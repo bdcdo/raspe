@@ -5,26 +5,18 @@ Samples reais, de ``tests/fixtures/capture/camara_deputados.py``.
 
 import pytest
 import responses
-from responses import matchers
 
 from raspe.exceptions import ValidationError
 from raspe.schemas import OutputCamaraDeputados
 from raspe.scrapers.camara_deputados import ScraperCamaraListaDeputados
-from tests._helpers import load_sample_bytes
+from tests._helpers import registrar_pagina_api
 
 URL = "https://dadosabertos.camara.leg.br/api/v2/deputados"
 COLUNAS = OutputCamaraDeputados.colunas()
 
 
 def _registrar(amostra: str, total: int, pagina: int = 1, **params: str) -> None:
-    """Registra a resposta com a query exata: os filtros, ``itens`` e ``pagina``."""
-    responses.add(
-        responses.GET, URL,
-        body=load_sample_bytes("camara_deputados", f"camara_deputados/{amostra}.json"),
-        headers={"X-Total-Count": str(total)},
-        content_type="application/json",
-        match=[matchers.query_param_matcher({**params, "itens": "100", "pagina": str(pagina)})],
-    )
+    registrar_pagina_api(URL, "camara_deputados", f"camara_deputados/{amostra}", total, pagina, **params)
 
 
 @pytest.fixture

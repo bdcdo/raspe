@@ -78,7 +78,9 @@ class ScraperCamaraListaDeputados(APIScraper):
     - Uma linha por deputado, legislatura e partido: a 57ª legislatura tem 883
       linhas e 649 deputados, porque quem trocou de partido aparece com cada
       sigla (às vezes com o mesmo ``uriPartido``). Duas das 883 linhas são
-      idênticas a outras; o raspador as mantém, como a API as devolve.
+      idênticas a outras; o raspador as mantém, como a API as devolve. Não há
+      campo único por linha, e as páginas da 57ª vieram iguais na ordem padrão e
+      na ordem por ``id``.
     - Pagina com ``itens`` e manda ``X-Total-Count``. ``siglaUf`` aceita várias
       siglas separadas por vírgula, mas o raspador recebe uma.
     """
@@ -126,8 +128,10 @@ class ScraperCamaraDespesas(APIScraper):
       manda ``idLegislatura`` com as legislaturas que têm dias no ano
       (``56,57`` em 2023), e vêm as 259.
     - Pagina com ``itens`` (no máximo 100) e manda ``X-Total-Count``. Não há
-      campo único por despesa (``codDocumento`` é ``"0"`` em telefonia e outras):
-      a conferência do total conta as linhas.
+      campo único por despesa (``codDocumento`` é ``"0"`` em telefonia e outras)
+      nem ordenação por mais de um campo: a conferência do total conta as linhas.
+      As 1.811 despesas do deputado 74041 na 57ª legislatura (19 páginas) vieram
+      iguais, sem repetição, na ordem padrão e na ordem por ``dataDocumento``.
     """
 
     nome = "CAMARA_DESPESAS"
@@ -155,14 +159,20 @@ class ScraperCamaraDespesas(APIScraper):
             dict: Parâmetros validados.
 
         Raises:
-            ValidationError: Se algum parâmetro for inválido, ou se faltarem ``ano`` e
-                ``id_legislatura`` (a API devolveria só os últimos meses, sem avisar).
+            ValidationError: Se algum parâmetro for inválido; se faltarem ``ano`` e
+                ``id_legislatura`` (a API devolveria só os últimos meses, sem avisar); ou se
+                ``ano`` for anterior a 1951 sem ``id_legislatura``.
         """
         kwargs = super()._validar_parametros(**kwargs)
         if kwargs.get('ano') is None and kwargs.get('id_legislatura') is None:
             raise ValidationError(
                 f"{type(self).__name__}.raspar() precisa de 'ano' ou 'id_legislatura': sem eles, a API devolve só "
                 "os últimos meses, sem avisar que cortou o resultado."
+            )
+        if kwargs.get('ano') is not None and kwargs.get('id_legislatura') is None and kwargs['ano'] < 1951:
+            raise ValidationError(
+                f"{type(self).__name__}.raspar(): para 'ano' anterior a 1951, passe também 'id_legislatura' (o "
+                "raspador só sabe a legislatura de cada ano a partir de 1951)."
             )
         return kwargs
 

@@ -132,14 +132,11 @@ _VOTACOES_CAMARA = tuple(
 )
 
 
-def _por_votacao(fabrica: str) -> tuple[str, ...]:
-    return (f"{fabrica}/votacao_01.json", f"{fabrica}/votacao_02.json")
-
-
 def _amostras(fabrica: str, *arquivos: str) -> tuple[str, ...]:
     return tuple(f"{fabrica}/{arquivo}.json" for arquivo in arquivos)
 
 
+_POR_VOTACAO = ("votacao_01", "votacao_02")
 _POR_DEPUTADO = ("deputado_01", "deputado_02")
 
 
@@ -163,14 +160,15 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ),
     ScraperCamaraVotacoesDetalhes: Registro(
         InputCamaraPorVotacao, OutputCamaraVotacoesDetalhes, ScraperCamaraVotacoesDetalhes, "camara_votacoes",
-        _por_votacao("camara_votacoes_detalhes"),
+        _amostras("camara_votacoes_detalhes", *_POR_VOTACAO),
     ),
     ScraperCamaraVotos: Registro(
-        InputCamaraPorVotacao, OutputCamaraVotos, ScraperCamaraVotos, "camara_votacoes", _por_votacao("camara_votos")
+        InputCamaraPorVotacao, OutputCamaraVotos, ScraperCamaraVotos, "camara_votacoes",
+        _amostras("camara_votos", *_POR_VOTACAO),
     ),
     ScraperCamaraOrientacoes: Registro(
         InputCamaraPorVotacao, OutputCamaraOrientacoes, ScraperCamaraOrientacoes, "camara_votacoes",
-        _por_votacao("camara_orientacoes"),
+        _amostras("camara_orientacoes", *_POR_VOTACAO),
     ),
     ScraperCamaraListaDeputados: Registro(
         InputCamaraDeputados, OutputCamaraDeputados, ScraperCamaraListaDeputados, "camara_deputados",

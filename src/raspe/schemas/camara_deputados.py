@@ -6,9 +6,10 @@ mandatos externos, ocupações, órgãos e profissões). As tabelas não têm bu
 por termo: a coluna ``id_deputado`` diz de qual deputado veio cada linha.
 """
 
+import re
 from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from .base import AnoMixin, InputBase, IntervaloDatasMixin, OutputRaiz
 
@@ -81,7 +82,9 @@ class InputCamaraDespesas(AnoMixin):
 
     id_deputado: int | list[int] = _id_deputado()
     ano: int | None = Field(
-        default=None, description="Ano da despesa, com quatro dígitos.", examples=[2024]
+        default=None,
+        description="Ano da despesa.",
+        examples=[2024],
     )
     mes: int | None = Field(default=None, ge=1, le=12, description="Mês da despesa, de 1 a 12.", examples=[3])
     id_legislatura: int | None = Field(
@@ -89,9 +92,23 @@ class InputCamaraDespesas(AnoMixin):
     )
     cnpj_cpf_fornecedor: str | None = Field(
         default=None,
-        description="CNPJ ou CPF do fornecedor, só os números.",
-        examples=["02558157000162"],
+        description="CNPJ (14 dígitos) ou CPF (11) do fornecedor, com ou sem pontuação.",
+        examples=["02012862000160", "02.012.862/0001-60"],
     )
+
+    @field_validator("cnpj_cpf_fornecedor")
+    @classmethod
+    def _so_digitos(cls, documento: str | None) -> str | None:
+        """Tira a pontuação e recusa o que não tem 11 ou 14 dígitos (a API só acha os dígitos puros)."""
+        if documento is None:
+            return None
+        digitos = re.sub(r"\D", "", documento)
+        if len(digitos) not in (11, 14):
+            raise ValueError(
+                f"'cnpj_cpf_fornecedor' precisa de 11 (CPF) ou 14 (CNPJ) dígitos; veio {documento!r}. "
+                "Passe como texto, para não perder o zero à esquerda."
+            )
+        return digitos
 
 
 class OutputCamaraDeputados(OutputRaiz):

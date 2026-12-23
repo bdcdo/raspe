@@ -9,12 +9,11 @@ from datetime import date, timedelta
 
 import pytest
 import responses
-from responses import matchers
 
 from raspe.exceptions import ValidationError
-from raspe.schemas import OutputCamaraDespesas
+from raspe.schemas import InputCamaraDespesas, OutputCamaraDespesas
 from raspe.scrapers.camara_deputados import ScraperCamaraDespesas, legislaturas_do_ano
-from tests._helpers import load_sample_bytes
+from tests._helpers import registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/deputados"
 COLUNAS = OutputCamaraDespesas.colunas()
@@ -22,12 +21,8 @@ TAM = "02012862000160"
 
 
 def _registrar(deputado: int, amostra: str, total: int, pagina: int = 1, **params: str) -> None:
-    responses.add(
-        responses.GET, f"{API}/{deputado}/despesas",
-        body=load_sample_bytes("camara_deputados", f"camara_despesas/{amostra}.json"),
-        headers={"X-Total-Count": str(total)},
-        content_type="application/json",
-        match=[matchers.query_param_matcher({**params, "itens": "100", "pagina": str(pagina)})],
+    registrar_pagina_api(
+        f"{API}/{deputado}/despesas", "camara_deputados", f"camara_despesas/{amostra}", total, pagina, **params
     )
 
 
@@ -85,6 +80,11 @@ class TestRasparContract:
         assert df["id_deputado"].tolist() == [204379] * 9
 
 
+def test_cnpj_com_pontuacao_vai_so_com_os_digitos():
+    entrada = InputCamaraDespesas(id_deputado=74041, ano=2025, cnpj_cpf_fornecedor="02.012.862/0001-60")
+    assert entrada.cnpj_cpf_fornecedor == TAM
+
+
 class TestAnoELegislatura:
     """Prova de que o ano não sai cortado: o raspador pede toda legislatura com dias no ano."""
 
@@ -123,6 +123,9 @@ class TestRecusas:
             ({"ano": 2024}, "'id_deputado': parâmetro obrigatório ausente"),
             ({"id_deputado": 74041, "ano": 2024, "mes": 13}, "mes"),
             ({"id_deputado": 74041, "ano": 24}, "quatro dígitos"),
+            ({"id_deputado": 74041, "ano": 1950}, "1951"),
+            ({"id_deputado": 74041, "ano": 2025, "cnpj_cpf_fornecedor": 2012862000160}, "11 \\(CPF\\) ou 14"),
+            ({"id_deputado": 74041, "ano": 2025, "cnpj_cpf_fornecedor": "123"}, "11 \\(CPF\\) ou 14"),
         ],
     )
     def test_recusa_antes_de_pedir(self, scraper, parametros, mensagem):

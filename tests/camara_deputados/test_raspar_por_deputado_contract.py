@@ -20,7 +20,7 @@ from raspe.scrapers.camara_deputados import (
     ScraperCamaraDeputadosOrgaos,
     ScraperCamaraDeputadosProfissoes,
 )
-from tests._helpers import load_sample_bytes
+from tests._helpers import load_sample_bytes, registrar_pagina_api
 from tests.test_samples_guardas import CPF_FICTICIO
 
 API = "https://dadosabertos.camara.leg.br/api/v2/deputados"
@@ -84,15 +84,26 @@ class TestRasparContract:
             raspador.raspar()
 
 
-@responses.activate(assert_all_requests_are_fired=True)
-def test_no_results():
-    """Deputado sem frentes (o 1, do Império): DataFrame vazio com as colunas do schema."""
-    _registrar("camara_deputados_frentes", "/frentes", 1, "no_results")
+# Deputado de cada vazio (o 1 é do Império). Detalhes e histórico não têm vazio: o id inexistente responde 404,
+# e todo deputado tem ao menos a linha de início de legislatura no histórico.
+SEM_LINHAS = {
+    ScraperCamaraDeputadosFrentes: 1,
+    ScraperCamaraDeputadosMandatosExternos: 221328,
+    ScraperCamaraDeputadosOcupacoes: 1,
+    ScraperCamaraDeputadosProfissoes: 1,
+}
 
-    df = ScraperCamaraDeputadosFrentes(debug=False).raspar(id_deputado=1)
+
+@responses.activate(assert_all_requests_are_fired=True)
+@pytest.mark.parametrize("classe", list(SEM_LINHAS), ids=lambda classe: classe.__name__)
+def test_no_results(classe):
+    pasta, sufixo, *_ = TABELAS[classe]
+    _registrar(pasta, sufixo, SEM_LINHAS[classe], "no_results")
+
+    df = classe(debug=False).raspar(id_deputado=SEM_LINHAS[classe])
 
     assert df.empty
-    assert list(df.columns) == ScraperCamaraDeputadosFrentes.schema_saida.colunas()
+    assert list(df.columns) == classe.schema_saida.colunas()
 
 
 class TestDetalhes:
@@ -118,12 +129,8 @@ class TestDetalhes:
 
 
 def _orgaos(deputado: int, amostra: str, total: int, pagina: int = 1, **datas: str) -> None:
-    responses.add(
-        responses.GET, f"{API}/{deputado}/orgaos",
-        body=load_sample_bytes("camara_deputados", f"camara_deputados_orgaos/{amostra}.json"),
-        headers={"X-Total-Count": str(total)},
-        content_type="application/json",
-        match=[matchers.query_param_matcher({**datas, "itens": "100", "pagina": str(pagina)})],
+    registrar_pagina_api(
+        f"{API}/{deputado}/orgaos", "camara_deputados", f"camara_deputados_orgaos/{amostra}", total, pagina, **datas
     )
 
 

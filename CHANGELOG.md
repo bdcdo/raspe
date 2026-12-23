@@ -12,7 +12,7 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   período, UF, partido, sexo ou nome), `raspe.camara_deputados_detalhes()`, `raspe.camara_despesas()` (cota
   parlamentar) e as tabelas por deputado `camara_deputados_frentes()`, `camara_deputados_historico()`,
   `camara_deputados_mandatos_externos()`, `camara_deputados_ocupacoes()`, `camara_deputados_orgaos()` e
-  `camara_deputados_profissoes()`, todas com `id_deputado` (valor ou lista). As despesas exigem `ano` ou
+  `camara_deputados_profissoes()`, que recebem `id_deputado` (valor ou lista). As despesas exigem `ano` ou
   `id_legislatura`, porque sem eles a API devolveria só os últimos meses, e o raspador pede as legislaturas do ano,
   porque a API filtra o ano só dentro da legislatura atual. Os órgãos exigem `data_inicio` (#29).
 - Adicionadas as votações da Câmara pela API oficial de Dados Abertos: `raspe.camara_votacoes()` (por período ou

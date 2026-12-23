@@ -9,8 +9,11 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import TypeVar
 
+import responses
 from pytest_mock import MockerFixture
+from responses import matchers
 
+from raspe.api_scraper import APIScraper
 from raspe.playwright_scraper import PlaywrightScraper
 
 P = TypeVar("P", bound=PlaywrightScraper)
@@ -73,6 +76,33 @@ def load_sample_bytes(scraper: str, relative_path: str) -> bytes:
         Conteúdo do arquivo como bytes.
     """
     return _resolve(scraper, relative_path).read_bytes()
+
+
+def registrar_pagina_api(
+    url: str, scraper: str, amostra: str, total: int, pagina: int = 1, **params: str
+) -> None:
+    """Registra no ``responses`` uma página de rota paginada das APIs de Dados Abertos.
+
+    A query tem de ser exatamente ``params`` mais ``itens`` e ``pagina``, como o
+    :class:`raspe.api_scraper.APIScraper` manda; o header ``X-Total-Count`` leva ``total``.
+
+    Args:
+        url: Endereço da rota, sem a query.
+        scraper: Pasta de testes da área (``camara_deputados``).
+        amostra: Caminho do sample dentro de ``samples/``, sem ``.json``.
+        total: Total que a API informa.
+        pagina: Página pedida.
+        **params: Os demais parâmetros da query.
+    """
+    responses.add(
+        responses.GET, url,
+        body=load_sample_bytes(scraper, f"{amostra}.json"),
+        headers={"X-Total-Count": str(total)},
+        content_type="application/json",
+        match=[matchers.query_param_matcher(
+            {**params, "itens": str(APIScraper.ITENS_POR_PAGINA), "pagina": str(pagina)}
+        )],
+    )
 
 
 def navegador_falso(mocker: MockerFixture, raspador: P) -> P:
