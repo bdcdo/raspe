@@ -2,14 +2,15 @@
 
 from pydantic import Field
 
-from .base import AnoMixin, IntervaloDatasMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin
+from .base import AnoMixin, AutoriaMixin, IntervaloDatasMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin
 
 
-class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, PesquisaOpcionalMixin):
+class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaMixin, PesquisaOpcionalMixin):
     """Parâmetros de ``ScraperSenadoProcessos.raspar()``.
 
     ``data_inicio`` e ``data_fim`` (do mixin) filtram pela data de apresentação do processo.
-    A busca precisa de ``ano`` ou de ``data_inicio``.
+    A busca precisa de ``ano``, ``data_inicio``, ``sigla_tipo``, ``numero``, ``id_autor``, ``numero_norma``
+    ou ``ano_norma``.
     """
 
     pesquisa: str | list[str] = Field(
@@ -32,6 +33,41 @@ class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, Pesquisa
         default="",
         description="Sigla da identificação do processo, como o Senado a escreve; vazio não filtra.",
         examples=["PL", "PEC"],
+    )
+    sigla_situacao: str = Field(
+        default="",
+        description=(
+            "Sigla da situação atual do processo, da lista em "
+            "`legis.senado.leg.br/dadosabertos/processo/tipos-situacao`; vazio não filtra."
+        ),
+        examples=["TNJR", "AGDREL"],
+    )
+    tramitando: bool | None = Field(
+        default=None,
+        description="`True` só os que ainda tramitam, `False` só os encerrados; sem valor, os dois.",
+        examples=[True],
+    )
+    sigla_tipo_deliberacao: str = Field(
+        default="",
+        description=(
+            "Sigla do tipo de deliberação, em maiúsculas, da lista em "
+            "`legis.senado.leg.br/dadosabertos/processo/tipos-decisao`; vazio não filtra."
+        ),
+        examples=["APROVADA_NO_PLENARIO"],
+    )
+    casa: str = Field(
+        default="",
+        description="Casa que identifica o processo: `SF` (Senado Federal) ou `CN` (Congresso Nacional).",
+        examples=["SF", "CN"],
+    )
+    tipo_norma: str = Field(
+        default="", description="Tipo da norma em que o processo se transformou.", examples=["LEI"]
+    )
+    numero_norma: int | None = Field(
+        default=None, ge=1, description="Número da norma em que o processo se transformou.", examples=[13989]
+    )
+    ano_norma: int | None = Field(
+        default=None, ge=1000, le=9999, description="Ano da norma em que o processo se transformou.", examples=[2020]
     )
     paginas: range | None = Field(
         default=None,

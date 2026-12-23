@@ -116,10 +116,10 @@ class TestJanelas:
         repetidos = json.loads(load_sample("senado_processos", "raspar/janela_01.json"))
         for processo in repetidos:
             processo["situacaoAtual"] = "MUDOU ENTRE AS CONSULTAS"
-        _registrar(_janela("2023-01-01", "2023-12-31", sigla="PL"), "janela_01")
-        _registrar(_janela("2024-01-01", "2024-12-31", sigla="PL"), json.dumps(repetidos).encode())
+        _registrar(_janela("2023-01-01", "2023-12-31", autor="Humberto Costa"), "janela_01")
+        _registrar(_janela("2024-01-01", "2024-12-31", autor="Humberto Costa"), json.dumps(repetidos).encode())
 
-        df = scraper.raspar(sigla_tipo="PL", data_inicio="2023-01-01", data_fim="2024-12-31")
+        df = scraper.raspar(autor="Humberto Costa", data_inicio="2023-01-01", data_fim="2024-12-31")
 
         assert len(df) == 29
         assert df["id"].is_unique
@@ -189,6 +189,19 @@ class TestJanelas:
             scraper.raspar(pesquisa="x", data_inicio="2030-01-01")
 
 
+class TestSampleFiltrado:
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_autor_e_tramitando(self, scraper):
+        _registrar({"codigoParlamentarAutor": "5008", "ano": "2023", "sigla": "PL", "tramitando": "S"}, "filtros")
+
+        df = scraper.raspar(id_autor=5008, ano=2023, sigla_tipo="PL", tramitando=True)
+
+        assert list(df.columns) == COLUNAS
+        assert not df.empty
+        assert (df["tramitando"] == "Sim").all()
+        assert df["autoria"].str.contains("Humberto Costa").all()
+
+
 class TestFiltros:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_sigla_tipo_e_datas_no_formato_brasileiro(self, scraper):
@@ -200,13 +213,64 @@ class TestFiltros:
 
     @pytest.mark.parametrize(
         "parametros",
-        [{}, {"pesquisa": "telemedicina"}, {"pesquisa": "telemedicina", "data_fim": "2020-12-31"}],
+        [
+            {},
+            {"pesquisa": "telemedicina"},
+            {"pesquisa": "telemedicina", "data_fim": "2020-12-31"},
+            {"autor": "Humberto Costa"},
+            {"sigla_situacao": "TNJR", "tramitando": False, "casa": "SF", "tipo_norma": "LEI"},
+        ],
         ids=str,
     )
     def test_sem_ano_e_sem_data_inicio_levanta_antes_da_busca(self, scraper, parametros):
         """Nesses casos a API devolveria só parte dos processos, sem avisar (visto ao vivo em 2026-11-16)."""
-        with pytest.raises(ValidationError, match="precisa de 'ano' ou de 'data_inicio'"):
+        with pytest.raises(ValidationError, match="precisa de um destes filtros: 'data_inicio', 'ano'"):
             scraper.raspar(**parametros)
+
+    @pytest.mark.parametrize(
+        ("parametros", "query"),
+        [
+            pytest.param({"sigla_tipo": "PL"}, {"sigla": "PL"}, id="sigla_tipo"),
+            pytest.param({"numero": 696}, {"numero": "696"}, id="numero"),
+            pytest.param({"id_autor": 5008}, {"codigoParlamentarAutor": "5008"}, id="id_autor"),
+            pytest.param({"numero_norma": 13989}, {"numeroNorma": "13989"}, id="numero_norma"),
+            pytest.param({"ano_norma": 2020}, {"anoNorma": "2020"}, id="ano_norma"),
+        ],
+    )
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_filtro_que_dispensa_o_periodo_sai_numa_consulta(self, scraper, parametros, query):
+        """Sozinho e com um período longo, que sem ele seria dividido em janelas."""
+        _registrar(query, "single_page")
+        _registrar(_janela("2019-01-01", "2023-12-31", **query), "single_page")
+
+        assert len(scraper.raspar(**parametros)) == 6
+        assert len(scraper.raspar(**parametros, data_inicio="2019-01-01", data_fim="2023-12-31")) == 6
+
+    @pytest.mark.parametrize(
+        ("parametros", "query"),
+        [
+            pytest.param({"autor": "Humberto Costa"}, {"autor": "Humberto Costa"}, id="autor"),
+            pytest.param({"sigla_situacao": "TNJR"}, {"siglaSituacao": "TNJR"}, id="sigla_situacao"),
+            pytest.param({"tramitando": True}, {"tramitando": "S"}, id="tramitando"),
+            pytest.param({"tramitando": False}, {"tramitando": "N"}, id="encerrados"),
+            pytest.param(
+                {"sigla_tipo_deliberacao": "APROVADA_NO_PLENARIO"},
+                {"siglaTipoDeliberacao": "APROVADA_NO_PLENARIO"},
+                id="sigla_tipo_deliberacao",
+            ),
+            pytest.param({"casa": "CN"}, {"casa": "CN"}, id="casa"),
+            pytest.param({"tipo_norma": "LEI"}, {"tipoNorma": "LEI"}, id="tipo_norma"),
+        ],
+    )
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_filtro_vai_para_a_api_em_cada_janela(self, scraper, mocker, parametros, query):
+        mocker.patch("time.sleep")
+        _registrar(_janela("2019-01-01", "2019-12-31", **query), "single_page")
+        _registrar(_janela("2020-01-01", "2020-12-31", **query), "no_results")
+
+        df = scraper.raspar(**parametros, data_inicio="2019-01-01", data_fim="2020-12-31")
+
+        assert len(df) == 6
 
     def test_parametro_desconhecido_levanta_antes_da_busca(self, scraper):
         with pytest.raises(ValidationError, match="'tipo_materia': parâmetro desconhecido"):

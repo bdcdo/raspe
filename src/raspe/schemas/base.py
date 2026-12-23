@@ -186,6 +186,31 @@ class AnoMixin(InputBase):
         return ano
 
 
+class AutoriaMixin(InputBase):
+    """Filtros por número e autor das APIs de proposições da Câmara e de processos do Senado.
+
+    Fica fora dos nomes canônicos: outras fontes têm ``numero`` de norma, que é texto.
+    """
+
+    numero: int | None = Field(
+        default=None, ge=1, description="Número da identificação (o 696 de PL 696/2020).", examples=[696]
+    )
+    autor: str = Field(
+        default="",
+        description="Nome do autor ou parte dele; vazio não filtra.",
+        examples=["Adriana Ventura", "Humberto Costa"],
+    )
+    id_autor: int | None = Field(
+        default=None,
+        ge=1,
+        description=(
+            "Código do parlamentar autor nos Dados Abertos da casa consultada: o `id` do deputado na Câmara, "
+            "o código do parlamentar no Senado."
+        ),
+        examples=[204528, 5008],
+    )
+
+
 class OutputBase(BaseModel):
     """Base de todo schema de saída: uma linha do DataFrame de ``raspar()``."""
 

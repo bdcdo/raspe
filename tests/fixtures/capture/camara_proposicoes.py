@@ -27,6 +27,8 @@ Cenários capturados (contagens de 16/11/2026):
 - ``single_page.json`` — busca ``telemedicina`` com ``ano=2020`` (9
   resultados, 1 página).
 - ``no_results.json`` — termo absurdo, ``dados`` vazio.
+- ``filtros.json`` — ``telemedicina`` com ``ano=2020``, ``sigla_uf_autor="SP"`` e ``cod_tema=56``
+  (1 página).
 """
 
 from pathlib import Path
@@ -44,6 +46,7 @@ CENARIOS = (
     ("page_02.json", {"pesquisa": TERMO_PAGINADO}, 2),
     ("single_page.json", {"pesquisa": "telemedicina", "ano": 2020}, 1),
     ("no_results.json", {"pesquisa": "termoinexistentexyz123"}, 1),
+    ("filtros.json", {"ano": 2020, "pesquisa": "telemedicina", "sigla_uf_autor": "SP", "cod_tema": 56}, 1),
 )
 
 

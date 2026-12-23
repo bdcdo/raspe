@@ -22,6 +22,11 @@ from ..base_scraper import BaseScraper
 from ..exceptions import APIError, ValidationError
 from ..schemas.camara_proposicoes import InputCamaraProposicoes, OutputCamaraProposicoes
 
+# Filtros com que a API responde sobre a base inteira (visto ao vivo em 2026-12-23).
+_FILTROS_SELETIVOS = (
+    'pesquisa', 'numero', 'autor', 'id_autor', 'sigla_partido_autor', 'sigla_uf_autor', 'cod_tema',
+)
+
 # Coluna do DataFrame -> campo de cada item de ``dados`` na resposta da API.
 _CAMPOS = {
     'id': 'id',
@@ -38,15 +43,19 @@ _CAMPOS = {
 class ScraperCamaraProposicoes(BaseScraper):
     """Raspador das proposições da Câmara dos Deputados, pela API de Dados Abertos.
 
-    Três regras da API, vistas ao vivo em 2026-11-16:
+    Regras da API, vistas ao vivo:
 
+    - Alguns filtros documentados não filtram (vistos ao vivo em 2026-12-23) e ficaram de
+      fora: ``codSituacao`` é ignorado, mesmo com código inexistente, e
+      ``tramitacaoSenado=true`` exclui proposições que passaram pelo Senado.
     - Sem filtro de tempo, ela só lista as proposições apresentadas ou
       movimentadas nos últimos 30 dias. Para a busca sem ``ano``,
       ``data_inicio`` nem ``data_fim`` cobrir a base inteira, como nas outras
       fontes do raspe, o raspador envia ``INICIO_DA_BASE`` como data inicial de
       apresentação quando nenhum dos três vem.
-    - A base inteira só sai com ``pesquisa``: sem termo, a API não responde a
-      tempo (504). Por isso ``raspar()`` sem ``pesquisa`` exige ``ano``,
+    - A base inteira só sai com ``pesquisa``, ``numero``, ``autor``, ``id_autor``,
+      ``sigla_partido_autor``, ``sigla_uf_autor`` ou ``cod_tema``: sem um deles, a API
+      não responde a tempo (504). Por isso ``raspar()`` sem nenhum deles exige ``ano``,
       ``data_inicio`` ou ``data_fim``.
     - ``data_inicio`` e ``data_fim`` juntas não podem distar mais de 3 meses (a
       API responde 400). O raspador divide o período maior em janelas seguidas
@@ -54,7 +63,7 @@ class ScraperCamaraProposicoes(BaseScraper):
       as proposições sem repetir. Uma data só (ou ``ano``) não tem esse limite,
       e a busca sai numa consulta.
 
-    No período dividido com ``pesquisa``, o raspador tenta antes a consulta só
+    No período dividido com um desses filtros, o raspador tenta antes a consulta só
     com ``data_inicio``, que costuma sair em menos requisições (ver :meth:`_coletar`).
     """
 
@@ -94,7 +103,7 @@ class ScraperCamaraProposicoes(BaseScraper):
         return self._api_method
 
     def _validar_parametros(self, **kwargs) -> dict[str, Any]:
-        """Valida os parâmetros e recusa a busca sem termo e sem filtro de tempo.
+        """Valida os parâmetros e recusa a busca sem filtro seletivo e sem filtro de tempo.
 
         Args:
             **kwargs: Parâmetros de ``raspar()``.
@@ -104,14 +113,15 @@ class ScraperCamaraProposicoes(BaseScraper):
 
         Raises:
             ValidationError: Se algum parâmetro for inválido, se faltarem
-                ``pesquisa`` e os três filtros de tempo (ver a docstring da classe),
+                filtro seletivo e filtro de tempo (ver a docstring da classe),
                 ou se ``paginas`` vier numa busca que sai em mais de uma consulta.
         """
         kwargs = super()._validar_parametros(**kwargs)
-        if not any(kwargs.get(nome) for nome in ('pesquisa', 'ano', 'data_inicio', 'data_fim')):
+        if not any(kwargs.get(nome) for nome in (*_FILTROS_SELETIVOS, 'ano', 'data_inicio', 'data_fim')):
+            seletivos = ", ".join(f"'{nome}'" for nome in _FILTROS_SELETIVOS)
             raise ValidationError(
-                f"{type(self).__name__}.raspar() precisa de 'pesquisa' ou de um filtro de tempo "
-                "('ano', 'data_inicio' ou 'data_fim'): sem eles, a API da Câmara não responde a tempo."
+                f"{type(self).__name__}.raspar() precisa de um destes filtros: {seletivos}; ou de um filtro de "
+                "tempo ('ano', 'data_inicio' ou 'data_fim'). Sem eles, a API da Câmara não responde a tempo."
             )
         if kwargs.get('paginas') is None:
             return kwargs
@@ -140,13 +150,13 @@ class ScraperCamaraProposicoes(BaseScraper):
         return self._consultas_por_janela(kwargs, data_inicio, data_fim, self.MESES_POR_CONSULTA)
 
     def _coletar(self, **kwargs) -> pd.DataFrame:
-        """Coleta a busca; no período longo com ``pesquisa``, tenta antes uma consulta só.
+        """Coleta a busca; no período longo com filtro seletivo, tenta antes uma consulta só.
 
         O período dividido em janelas custa ao menos uma requisição por janela, e
-        na busca por termo quase todas vêm vazias. Com ``pesquisa``, a consulta só
+        na busca por termo quase todas vêm vazias. Com filtro seletivo, a consulta só
         com ``data_inicio`` responde em 1 a 2 s e traz as mesmas proposições, mais
         as apresentadas depois de ``data_fim``, que o raspador tira (ver
-        :meth:`_coletar_sem_data_fim`). Sem ``pesquisa``, ela demora ou dá 504 em
+        :meth:`_coletar_sem_data_fim`). Sem filtro seletivo, ela demora ou dá 504 em
         período antigo, e a busca vai direto às janelas.
 
         Medido ao vivo em 2026-11-16 com ``pesquisa`` e períodos de 4 a 15 anos: os
@@ -163,7 +173,7 @@ class ScraperCamaraProposicoes(BaseScraper):
         janelas = len(self._dividir_busca(**kwargs))
         if janelas == 1:
             return super()._coletar(**kwargs)
-        if kwargs.get('pesquisa'):
+        if any(kwargs.get(nome) for nome in _FILTROS_SELETIVOS):
             df = self._coletar_sem_data_fim(janelas, **kwargs)
             if df is not None:
                 return df.reset_index(drop=True)
@@ -212,9 +222,6 @@ class ScraperCamaraProposicoes(BaseScraper):
             dict: Parâmetros comuns a todas as páginas. A ordenação por ``id``
             mantém a paginação estável entre uma requisição e a seguinte.
         """
-        pesquisa = kwargs.get('pesquisa')
-        ano = kwargs.get('ano')
-        sigla_tipo = kwargs.get('sigla_tipo')
         data_inicio = kwargs.get('data_inicio')
         data_fim = kwargs.get('data_fim')
 
@@ -223,13 +230,19 @@ class ScraperCamaraProposicoes(BaseScraper):
             'ordenarPor': 'id',
             'ordem': 'ASC',
         }
-        if pesquisa:
-            query['keywords'] = pesquisa
-        if sigla_tipo:
-            query['siglaTipo'] = sigla_tipo
-        if ano:
-            query['ano'] = ano
-        if not ano and not data_inicio and not data_fim:
+        filtros = {
+            'keywords': kwargs.get('pesquisa'),
+            'siglaTipo': kwargs.get('sigla_tipo'),
+            'ano': kwargs.get('ano'),
+            'numero': kwargs.get('numero'),
+            'autor': kwargs.get('autor'),
+            'idDeputadoAutor': kwargs.get('id_autor'),
+            'siglaPartidoAutor': kwargs.get('sigla_partido_autor'),
+            'siglaUfAutor': kwargs.get('sigla_uf_autor'),
+            'codTema': kwargs.get('cod_tema'),
+        }
+        query.update({nome: valor for nome, valor in filtros.items() if valor})
+        if not kwargs.get('ano') and not data_inicio and not data_fim:
             # Sem isto a API se limitaria aos últimos 30 dias (ver a docstring da classe).
             data_inicio = self.INICIO_DA_BASE
         if data_inicio:

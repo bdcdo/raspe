@@ -107,6 +107,17 @@ class TestRasparContract:
         assert len(df) == 100
 
 
+class TestSampleFiltrado:
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_uf_do_autor_e_tema(self, scraper):
+        _registrar({"keywords": "telemedicina", "ano": "2020", "siglaUfAutor": "SP", "codTema": "56"}, 4, "filtros")
+
+        df = scraper.raspar(pesquisa="telemedicina", ano=2020, sigla_uf_autor="SP", cod_tema=56)
+
+        assert list(df.columns) == COLUNAS
+        assert len(df) == 4
+
+
 class TestFiltros:
     """Cada parâmetro de ``raspar()`` vira o parâmetro certo da API (o matcher é estrito)."""
 
@@ -127,6 +138,36 @@ class TestFiltros:
                 {"ano": "2020", "dataApresentacaoFim": "2020-03-31"},
                 id="ano_e_data_fim",
             ),
+            pytest.param(
+                {"numero": 696},
+                {"dataApresentacaoInicio": "1900-01-01", "numero": "696"},
+                id="numero_sozinho",
+            ),
+            pytest.param(
+                {"autor": "Adriana Ventura"},
+                {"dataApresentacaoInicio": "1900-01-01", "autor": "Adriana Ventura"},
+                id="autor_sozinho",
+            ),
+            pytest.param(
+                {"id_autor": 204528},
+                {"dataApresentacaoInicio": "1900-01-01", "idDeputadoAutor": "204528"},
+                id="id_autor_sozinho",
+            ),
+            pytest.param(
+                {"sigla_partido_autor": "PT,PSOL"},
+                {"dataApresentacaoInicio": "1900-01-01", "siglaPartidoAutor": "PT,PSOL"},
+                id="sigla_partido_autor_sozinho",
+            ),
+            pytest.param(
+                {"sigla_uf_autor": "SP"},
+                {"dataApresentacaoInicio": "1900-01-01", "siglaUfAutor": "SP"},
+                id="sigla_uf_autor_sozinho",
+            ),
+            pytest.param(
+                {"cod_tema": 56},
+                {"dataApresentacaoInicio": "1900-01-01", "codTema": "56"},
+                id="cod_tema_sozinho",
+            ),
         ],
     )
     @responses.activate(assert_all_requests_are_fired=True)
@@ -141,7 +182,7 @@ class TestFiltros:
     @pytest.mark.parametrize("parametros", [{}, {"sigla_tipo": "PL"}, {"pesquisa": ""}], ids=str)
     def test_sem_pesquisa_e_sem_filtro_de_tempo_levanta_antes_da_busca(self, scraper, parametros):
         """A API responde 504 à base inteira sem termo (visto ao vivo em 2026-11-16); o erro vem antes, e explica."""
-        with pytest.raises(ValidationError, match="precisa de 'pesquisa' ou de um filtro de tempo"):
+        with pytest.raises(ValidationError, match="precisa de um destes filtros: 'pesquisa'"):
             scraper.raspar(**parametros)
 
     def test_parametro_desconhecido_levanta_antes_da_busca(self, scraper):
