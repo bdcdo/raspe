@@ -80,7 +80,6 @@ PENDENTES = {
     ("senado", "/processo/prazo"): "senado_prazos (PR 5)",
     ("senado", "/processo/relatoria"): "senado_relatorias (PR 5)",
     ("senado", "/processo/{id}"): "senado_processos_detalhes (PR 5)",
-    ("camara", "/deputados/{id}/discursos"): "camara_discursos (PR 6)",
     ("senado", "/discurso/texto-integral/{codigoPronunciamento}"): "senado_discursos_texto (PR 6)",
     ("senado", "/plenario/lista/discursos/{dataInicio}/{dataFim}"): "senado_discursos (PR 6)",
     ("senado", "/senador/{codigo}/apartes"): "senado_apartes (PR 6)",
