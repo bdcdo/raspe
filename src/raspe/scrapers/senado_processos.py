@@ -90,17 +90,17 @@ class ScraperSenadoProcessos(BaseScraper):
         self.sleep_time = 1
 
         self._api_base = "https://legis.senado.leg.br/dadosabertos/processo"
-        self._type: Literal['JSON'] = 'JSON'
+        self._type = 'JSON'
         # A API não pagina: ver _set_query_atual.
         self._query_page_name = ''
-        self._api_method: Literal['GET'] = 'GET'
+        self._api_method = 'GET'
 
     @property
     def api_base(self) -> str:
         return self._api_base
 
     @property
-    def type(self) -> Literal['JSON']:
+    def type(self) -> Literal['JSON', 'HTML']:
         return self._type
 
     @property
@@ -108,7 +108,7 @@ class ScraperSenadoProcessos(BaseScraper):
         return self._query_page_name
 
     @property
-    def api_method(self) -> Literal['GET']:
+    def api_method(self) -> Literal['GET', 'POST']:
         return self._api_method
 
     def _validar_parametros(self, **kwargs) -> dict[str, Any]:

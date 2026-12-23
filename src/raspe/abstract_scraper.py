@@ -101,7 +101,7 @@ class _LoggerDaInstancia(logging.LoggerAdapter):
         Returns:
             bool: True se passa pelo nível da instância e pelo dos loggers pais.
         """
-        return level >= self.level and self.logger.isEnabledFor(level)
+        return level >= self.level and bool(self.logger.isEnabledFor(level))
 
     def getEffectiveLevel(self) -> int:
         """Nível efetivo: o mais alto entre o da instância e o dos loggers pais.
@@ -440,7 +440,8 @@ class AbstractScraper(ABC):
                 primeiro_erro = primeiro_erro or e
                 continue
 
-            if single_result is None or single_result.empty:
+            # A anotação promete DataFrame, mas uma subclasse de fora pode devolver None.
+            if single_result is None or single_result.empty:  # ty: ignore[redundant-condition-strict]
                 sem_linhas[file] = ""
             else:
                 result.append(single_result)
