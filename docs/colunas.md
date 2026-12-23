@@ -230,6 +230,111 @@ Schema: `OutputCamaraProposicoes`.
 | `data_apresentacao` | texto | Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve. | 2020-03-18T10:54 |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.camara_proposicoes_autores()`
+
+Schema: `OutputCamaraProposicoesAutores`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro | Proposição pedida em `id_proposicao`. | 2239462 |
+| `uri` | texto ou nulo | Endereço do autor na API (o deputado, o órgão...), ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204528 |
+| `nome` | texto | Nome do autor. | Adriana Ventura |
+| `cod_tipo` | inteiro | Código do tipo de autor. | 10000 |
+| `tipo` | texto | Tipo de autor. | Deputado(a) |
+| `ordem_assinatura` | inteiro | Ordem de assinatura. | 1 |
+| `proponente` | inteiro | 1 se é proponente, 0 se só apoiou. | 1 |
+
+## `raspe.camara_proposicoes_detalhes()`
+
+Schema: `OutputCamaraProposicoesDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro | Proposição pedida em `id_proposicao`. | 2239462 |
+| `id` | inteiro | Identificador da proposição. | 2239462 |
+| `uri` | texto | Endereço da proposição na API. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2239462 |
+| `sigla_tipo` | texto | Sigla do tipo de proposição. | PL |
+| `cod_tipo` | inteiro | Código do tipo de proposição. | 139 |
+| `numero` | inteiro | Número da proposição. | 696 |
+| `ano` | inteiro | Ano da proposição. | 2020 |
+| `ementa` | texto | Ementa. | Dispõe sobre o uso da telemedicina |
+| `data_apresentacao` | texto | Data e hora da apresentação, em ISO 8601 sem fuso. | 2020-03-18T10:54 |
+| `uri_orgao_numerador` | texto ou nulo | Endereço do órgão que numerou a proposição, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/orgaos/180 |
+| `status_proposicao_data_hora` | texto ou nulo | Data e hora da última tramitação, ou nulo. | 2020-08-18T00:00 |
+| `status_proposicao_sequencia` | inteiro ou nulo | Número de sequência da última tramitação, ou nulo. | 39 |
+| `status_proposicao_sigla_orgao` | texto ou nulo | Órgão da última tramitação, ou nulo. | MESA |
+| `status_proposicao_uri_orgao` | texto ou nulo | Endereço desse órgão na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/orgaos/4 |
+| `status_proposicao_uri_ultimo_relator` | texto ou nulo | Endereço do último relator na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204518 |
+| `status_proposicao_regime` | texto ou nulo | Regime de tramitação, ou nulo. | Urgência (Art. 155, RICD) |
+| `status_proposicao_descricao_tramitacao` | texto ou nulo | Tipo da última tramitação, ou nulo. | Recebimento |
+| `status_proposicao_cod_tipo_tramitacao` | texto ou nulo | Código do tipo da última tramitação, como texto, ou nulo. | 500 |
+| `status_proposicao_descricao_situacao` | texto ou nulo | Situação da proposição, ou nulo. | Transformado em Norma Jurídica |
+| `status_proposicao_cod_situacao` | inteiro ou nulo | Código da situação, ou nulo. | 1140 |
+| `status_proposicao_despacho` | texto ou nulo | Despacho da última tramitação, ou nulo. | Recebimento do Ofício |
+| `status_proposicao_url` | texto ou nulo | Endereço do documento da última tramitação, ou nulo. | None |
+| `status_proposicao_ambito` | texto ou nulo | Âmbito da tramitação, ou nulo. | Regimental |
+| `status_proposicao_apreciacao` | texto ou nulo | Forma de apreciação, ou nulo. | Proposição Sujeita à Apreciação do Plenário |
+| `uri_autores` | texto | Endereço dos autores na API. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2239462/autores |
+| `descricao_tipo` | texto | Nome do tipo de proposição. | Projeto de Lei |
+| `ementa_detalhada` | texto ou nulo | Ementa detalhada (em geral vazia), ou nulo. |  |
+| `keywords` | texto ou nulo | Palavras-chave, separadas por vírgula, ou nulo. | Autorização, Telemedicina |
+| `uri_prop_principal` | texto ou nulo | Endereço da proposição principal, se esta é acessória, ou nulo. | None |
+| `uri_prop_anterior` | texto ou nulo | Endereço da proposição anterior, ou nulo. | None |
+| `uri_prop_posterior` | texto ou nulo | Endereço da proposição posterior, ou nulo. | None |
+| `url_inteiro_teor` | texto ou nulo | Endereço do inteiro teor, ou nulo. | https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127 |
+| `urn_final` | texto ou nulo | URN LexML da norma gerada, ou nulo. | None |
+| `texto` | texto ou nulo | Texto da proposição; a API o deixa nulo. | None |
+| `justificativa` | texto ou nulo | Justificativa; a API a deixa nula. | None |
+
+## `raspe.camara_proposicoes_relacionadas()`
+
+Schema: `OutputCamaraProposicoesRelacionadas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro | Proposição pedida em `id_proposicao`. | 2239462 |
+| `id` | inteiro | Identificador da proposição relacionada. | 2241901 |
+| `uri` | texto | Endereço da proposição relacionada na API. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2241901 |
+| `sigla_tipo` | texto | Sigla do tipo. | PPP |
+| `cod_tipo` | texto | Código do tipo, como texto. | 192 |
+| `numero` | texto | Número, como texto. | 1 |
+| `ano` | texto | Ano, como texto ("0" em pareceres e outros sem ano). | 0 |
+| `ementa` | texto ou nulo | Ementa, ou nulo. | Parecer proferido em Plenário |
+| `data_apresentacao` | texto ou nulo | Data e hora da apresentação, em ISO 8601 sem fuso, ou nulo. | 2020-03-25T19:00 |
+
+## `raspe.camara_proposicoes_temas()`
+
+Schema: `OutputCamaraProposicoesTemas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro | Proposição pedida em `id_proposicao`. | 2239462 |
+| `cod_tema` | inteiro | Código do tema (ver `/referencias/proposicoes/codTema`). | 56 |
+| `tema` | texto | Tema. | Saúde |
+| `relevancia` | inteiro ou nulo | Relevância do tema, como a API a registra, ou nulo. | 0 |
+
+## `raspe.camara_proposicoes_tramitacoes()`
+
+Schema: `OutputCamaraProposicoesTramitacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro | Proposição pedida em `id_proposicao`. | 2239462 |
+| `data_hora` | texto | Data e hora da tramitação, em ISO 8601 sem fuso. | 2020-03-18T10:54 |
+| `sequencia` | inteiro | Número de sequência (pode repetir e pular números). | 1 |
+| `sigla_orgao` | texto ou nulo | Órgão em que ocorreu, ou nulo. | PLEN |
+| `uri_orgao` | texto ou nulo | Endereço do órgão na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/orgaos/180 |
+| `uri_ultimo_relator` | texto ou nulo | Endereço do relator na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204518 |
+| `regime` | texto ou nulo | Regime de tramitação, ou nulo. | Urgência (Art. 155, RICD) |
+| `descricao_tramitacao` | texto ou nulo | Tipo de tramitação, ou nulo. | Apresentação de Proposição |
+| `cod_tipo_tramitacao` | texto ou nulo | Código do tipo de tramitação, como texto, ou nulo. | 100 |
+| `descricao_situacao` | texto ou nulo | Situação da proposição depois da tramitação, ou nulo. | Transformado em Norma Jurídica |
+| `cod_situacao` | inteiro ou nulo | Código da situação, ou nulo. | 1140 |
+| `despacho` | texto ou nulo | Despacho, ou nulo. | Apresentação do Projeto de Lei n. 696/2020 |
+| `url` | texto ou nulo | Endereço do documento da tramitação, ou nulo. | https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127 |
+| `ambito` | texto ou nulo | Âmbito, ou nulo. | Regimental |
+| `apreciacao` | texto ou nulo | Forma de apreciação, ou nulo. | Proposição Sujeita à Apreciação do Plenário |
+
 ## `raspe.camara_votacoes()`
 
 Schema: `OutputCamaraVotacoes`.

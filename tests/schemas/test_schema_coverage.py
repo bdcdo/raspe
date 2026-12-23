@@ -24,8 +24,10 @@ from raspe.schemas import (
     InputCamaraDeputadosOrgaos,
     InputCamaraDespesas,
     InputCamaraPorDeputado,
+    InputCamaraPorProposicao,
     InputCamaraPorVotacao,
     InputCamaraProposicoes,
+    InputCamaraTramitacoes,
     InputCamaraVotacoes,
     InputCapes,
     InputCFM,
@@ -53,6 +55,11 @@ from raspe.schemas import (
     OutputCamaraDespesas,
     OutputCamaraOrientacoes,
     OutputCamaraProposicoes,
+    OutputCamaraProposicoesAutores,
+    OutputCamaraProposicoesDetalhes,
+    OutputCamaraProposicoesRelacionadas,
+    OutputCamaraProposicoesTemas,
+    OutputCamaraProposicoesTramitacoes,
     OutputCamaraVotacoes,
     OutputCamaraVotacoesDetalhes,
     OutputCamaraVotos,
@@ -87,6 +94,13 @@ from raspe.scrapers.camara_deputados import (
     ScraperCamaraListaDeputados,
 )
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
+from raspe.scrapers.camara_proposicoes_detalhes import (
+    ScraperCamaraProposicoesAutores,
+    ScraperCamaraProposicoesDetalhes,
+    ScraperCamaraProposicoesRelacionadas,
+    ScraperCamaraProposicoesTemas,
+    ScraperCamaraProposicoesTramitacoes,
+)
 from raspe.scrapers.camara_votacoes import (
     ScraperCamaraOrientacoes,
     ScraperCamaraVotacoes,
@@ -149,6 +163,7 @@ def _amostras(fabrica: str, *arquivos: str) -> tuple[str, ...]:
 
 _POR_VOTACAO = ("votacao_01", "votacao_02")
 _POR_DEPUTADO = ("deputado_01", "deputado_02")
+_POR_PROPOSICAO = ("proposicao_01", "proposicao_02")
 
 
 ESPERADOS: dict[type[AbstractScraper], Registro] = {
@@ -229,6 +244,26 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoOrientacoes: Registro(
         InputSenadoOrientacoes, OutputSenadoOrientacoes, ScraperSenadoOrientacoes, "senado_votacoes",
         ("senado_orientacoes/typical.json", "senado_orientacoes/single_page.json"),
+    ),
+    ScraperCamaraProposicoesDetalhes: Registro(
+        InputCamaraPorProposicao, OutputCamaraProposicoesDetalhes, ScraperCamaraProposicoesDetalhes,
+        "camara_proposicoes_detalhes", _amostras("camara_proposicoes_detalhes", *_POR_PROPOSICAO),
+    ),
+    ScraperCamaraProposicoesAutores: Registro(
+        InputCamaraPorProposicao, OutputCamaraProposicoesAutores, ScraperCamaraProposicoesAutores,
+        "camara_proposicoes_detalhes", _amostras("camara_proposicoes_autores", *_POR_PROPOSICAO),
+    ),
+    ScraperCamaraProposicoesRelacionadas: Registro(
+        InputCamaraPorProposicao, OutputCamaraProposicoesRelacionadas, ScraperCamaraProposicoesRelacionadas,
+        "camara_proposicoes_detalhes", _amostras("camara_proposicoes_relacionadas", *_POR_PROPOSICAO),
+    ),
+    ScraperCamaraProposicoesTemas: Registro(
+        InputCamaraPorProposicao, OutputCamaraProposicoesTemas, ScraperCamaraProposicoesTemas,
+        "camara_proposicoes_detalhes", _amostras("camara_proposicoes_temas", *_POR_PROPOSICAO),
+    ),
+    ScraperCamaraProposicoesTramitacoes: Registro(
+        InputCamaraTramitacoes, OutputCamaraProposicoesTramitacoes, ScraperCamaraProposicoesTramitacoes,
+        "camara_proposicoes_detalhes", _amostras("camara_proposicoes_tramitacoes", *_POR_PROPOSICAO),
     ),
     ScraperSaudeLegis: Registro(InputSaudeLegis, OutputSaudeLegis, ScraperSaudeLegis, "saudelegis", _PARSE_HTML),
     ScraperANS: Registro(InputDatalegis, OutputDatalegis, ScraperANS, "datalegis", _PARSE_HTML),

@@ -24,6 +24,13 @@ from .camara_deputados import (
     ScraperCamaraListaDeputados,
 )
 from .camara_proposicoes import ScraperCamaraProposicoes
+from .camara_proposicoes_detalhes import (
+    ScraperCamaraProposicoesAutores,
+    ScraperCamaraProposicoesDetalhes,
+    ScraperCamaraProposicoesRelacionadas,
+    ScraperCamaraProposicoesTemas,
+    ScraperCamaraProposicoesTramitacoes,
+)
 from .camara_votacoes import (
     ScraperCamaraOrientacoes,
     ScraperCamaraVotacoes,
@@ -45,6 +52,11 @@ from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, Sc
 __all__ = [
     # Raspadores HTTP
     "ScraperCamaraDeputados",
+    "ScraperCamaraProposicoesAutores",
+    "ScraperCamaraProposicoesDetalhes",
+    "ScraperCamaraProposicoesRelacionadas",
+    "ScraperCamaraProposicoesTemas",
+    "ScraperCamaraProposicoesTramitacoes",
     "ScraperCamaraDeputadosDetalhes",
     "ScraperCamaraDeputadosFrentes",
     "ScraperCamaraDeputadosHistorico",
