@@ -42,6 +42,13 @@ from .scrapers.camara_deputados import (
     ScraperCamaraListaDeputados,
 )
 from .scrapers.camara_proposicoes import ScraperCamaraProposicoes
+from .scrapers.camara_proposicoes_detalhes import (
+    ScraperCamaraProposicoesAutores,
+    ScraperCamaraProposicoesDetalhes,
+    ScraperCamaraProposicoesRelacionadas,
+    ScraperCamaraProposicoesTemas,
+    ScraperCamaraProposicoesTramitacoes,
+)
 from .scrapers.camara_votacoes import (
     ScraperCamaraOrientacoes,
     ScraperCamaraVotacoes,
@@ -390,6 +397,102 @@ def camara_deputados_profissoes(**kwargs: Any) -> ScraperCamaraDeputadosProfisso
     return ScraperCamaraDeputadosProfissoes(**kwargs)
 
 
+def camara_proposicoes_detalhes(**kwargs: Any) -> ScraperCamaraProposicoesDetalhes:
+    """
+    Cria um raspador para os detalhes e o status atual de proposições da Câmara (API de Dados Abertos).
+
+    ``raspar(id_proposicao=...)`` aceita um id ou uma lista (os ``id`` de ``raspe.camara_proposicoes()``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraProposicoesDetalhes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_proposicoes_detalhes().raspar(id_proposicao=2239462)
+    """
+    return ScraperCamaraProposicoesDetalhes(**kwargs)
+
+
+def camara_proposicoes_autores(**kwargs: Any) -> ScraperCamaraProposicoesAutores:
+    """
+    Cria um raspador para os autores de proposições da Câmara (API de Dados Abertos).
+
+    ``raspar(id_proposicao=...)`` aceita um id ou uma lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraProposicoesAutores: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_proposicoes_autores().raspar(id_proposicao=[2239462, 2350000])
+    """
+    return ScraperCamaraProposicoesAutores(**kwargs)
+
+
+def camara_proposicoes_relacionadas(**kwargs: Any) -> ScraperCamaraProposicoesRelacionadas:
+    """
+    Cria um raspador para as proposições relacionadas a proposições da Câmara (API de Dados Abertos).
+
+    ``raspar(id_proposicao=...)`` aceita um id ou uma lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraProposicoesRelacionadas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_proposicoes_relacionadas().raspar(id_proposicao=2239462)
+    """
+    return ScraperCamaraProposicoesRelacionadas(**kwargs)
+
+
+def camara_proposicoes_temas(**kwargs: Any) -> ScraperCamaraProposicoesTemas:
+    """
+    Cria um raspador para as áreas temáticas de proposições da Câmara (API de Dados Abertos).
+
+    ``raspar(id_proposicao=...)`` aceita um id ou uma lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraProposicoesTemas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_proposicoes_temas().raspar(id_proposicao=2239462)
+    """
+    return ScraperCamaraProposicoesTemas(**kwargs)
+
+
+def camara_proposicoes_tramitacoes(**kwargs: Any) -> ScraperCamaraProposicoesTramitacoes:
+    """
+    Cria um raspador para o histórico de tramitação de proposições da Câmara (API de Dados Abertos).
+
+    ``raspar(id_proposicao=...)`` aceita um id ou uma lista; ``data_inicio`` e ``data_fim`` são opcionais
+    (sem elas, vem o histórico inteiro).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraProposicoesTramitacoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_proposicoes_tramitacoes().raspar(id_proposicao=2239462)
+    """
+    return ScraperCamaraProposicoesTramitacoes(**kwargs)
+
+
 def senado_processos(**kwargs: Any) -> ScraperSenadoProcessos:
     """
     Cria um raspador para os processos legislativos do Senado Federal, pela API oficial de Dados Abertos.
@@ -632,6 +735,11 @@ __all__ = [
     "camara_votacoes_detalhes",
     "camara_votos",
     "camara_orientacoes",
+    "camara_proposicoes_detalhes",
+    "camara_proposicoes_autores",
+    "camara_proposicoes_relacionadas",
+    "camara_proposicoes_temas",
+    "camara_proposicoes_tramitacoes",
     "camara_deputados",
     "camara_deputados_detalhes",
     "camara_despesas",

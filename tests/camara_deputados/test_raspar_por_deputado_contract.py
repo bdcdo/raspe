@@ -8,7 +8,6 @@ e profissões respondem tudo de uma vez, sem paginação. Os órgãos
 
 import pytest
 import responses
-from responses import matchers
 
 from raspe.exceptions import APIError, ValidationError
 from raspe.scrapers.camara_deputados import (
@@ -20,7 +19,7 @@ from raspe.scrapers.camara_deputados import (
     ScraperCamaraDeputadosOrgaos,
     ScraperCamaraDeputadosProfissoes,
 )
-from tests._helpers import load_sample_bytes, registrar_pagina_api
+from tests._helpers import registrar_pagina_api, registrar_resposta_api
 from tests.test_samples_guardas import CPF_FICTICIO
 
 API = "https://dadosabertos.camara.leg.br/api/v2/deputados"
@@ -37,13 +36,7 @@ TABELAS = {
 
 
 def _registrar(pasta: str, sufixo: str, deputado: int, amostra: str) -> None:
-    # Rota sem paginação: query vazia (a Câmara responde 400 a ``itens`` nesses sub-recursos).
-    responses.add(
-        responses.GET, f"{API}/{deputado}{sufixo}",
-        body=load_sample_bytes("camara_deputados", f"{pasta}/{amostra}.json"),
-        content_type="application/json",
-        match=[matchers.query_param_matcher({})],
-    )
+    registrar_resposta_api(f"{API}/{deputado}{sufixo}", "camara_deputados", f"{pasta}/{amostra}")
 
 
 @pytest.fixture(params=list(TABELAS), ids=lambda classe: classe.__name__)

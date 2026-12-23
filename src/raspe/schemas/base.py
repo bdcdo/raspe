@@ -25,6 +25,7 @@ import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from pydantic import ValidationError as PydanticValidationError
 from pydantic import field_validator
+from pydantic_core import PydanticUndefined
 
 from raspe.exceptions import ValidationError
 from raspe.utils import nivel_de_pilha_fora_do_pacote
@@ -53,18 +54,21 @@ def _recusar_pesquisa_vazia(pesquisa: str | list[str]) -> None:
         raise ValueError("'pesquisa' é obrigatória e não pode ser vazia.")
 
 
-def campo_de_ids(descricao: str, exemplo: Any) -> Any:
-    """Campo opcional de id que aceita valor ou lista, para as tabelas das APIs de Dados Abertos.
+def campo_de_ids(descricao: str, exemplo: Any, *, obrigatorio: bool = False) -> Any:
+    """Campo de id que aceita valor ou lista, para as tabelas das APIs de Dados Abertos.
 
     Args:
         descricao: O que o id identifica; a frase sobre a lista vai depois.
         exemplo: Um id real, que vira os exemplos ``exemplo`` e ``[exemplo]``.
+        obrigatorio: Se o campo é obrigatório (sem ele, o padrão é ``None``).
 
     Returns:
         O ``Field`` do pydantic.
     """
     return Field(
-        default=None, description=f"{descricao} Uma lista faz uma consulta por item.", examples=[exemplo, [exemplo]]
+        PydanticUndefined if obrigatorio else None,
+        description=f"{descricao} Uma lista faz uma consulta por item.",
+        examples=[exemplo, [exemplo]],
     )
 
 

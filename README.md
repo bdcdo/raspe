@@ -192,6 +192,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Presidência | `raspe.presidencia()` | Leis, decretos e legislação federal |
 | Câmara | `raspe.camara()` | Legislação federal na busca da Câmara |
 | Câmara (proposições) | `raspe.camara_proposicoes()` | Projetos de lei, PECs e demais proposições, pela API oficial de Dados Abertos |
+| Câmara (proposições, detalhes) | `raspe.camara_proposicoes_detalhes()`, `camara_proposicoes_autores()`, `camara_proposicoes_relacionadas()`, `camara_proposicoes_temas()`, `camara_proposicoes_tramitacoes()` | Status, autores, proposições relacionadas, temas e tramitação de cada proposição, pela API oficial de Dados Abertos |
 | Senado | `raspe.senado()` | Legislação federal na busca do Senado |
 | Senado (processos) | `raspe.senado_processos()` | Projetos de lei, PECs e demais processos legislativos, pela API oficial de Dados Abertos |
 | Câmara (votações) | `raspe.camara_votacoes()`, `camara_votacoes_detalhes()`, `camara_votos()`, `camara_orientacoes()` | Votações, voto de cada deputado e orientação de cada partido, pela API oficial de Dados Abertos |
@@ -272,6 +273,25 @@ Não há filtro de situação: a API documenta `codSituacao`, mas o ignora (vist
 - Sem filtro de tempo, a API só devolveria as proposições dos últimos 30 dias. O raspe pede a base inteira quando você não passa `ano`, `data_inicio` nem `data_fim`.
 - A base inteira só sai com `pesquisa`, `numero`, `autor`, `id_autor`, `sigla_partido_autor`, `sigla_uf_autor` ou `cod_tema`: sem um deles, a API não responde a tempo. Por isso a busca sem nenhum deles exige `ano`, `data_inicio` ou `data_fim`, e sem eles levanta `ValidationError`.
 - `data_inicio` e `data_fim` juntas não podem distar mais de 3 meses numa consulta. O raspe divide o período maior em janelas seguidas de até 3 meses, faz uma consulta por janela e junta as proposições sem repetir. Nessa busca dividida, `paginas` levanta `ValidationError`. Uma data só (ou `ano`) não tem o limite e sai numa consulta. Com `pesquisa`, `numero`, `autor` ou `id_autor`, o raspe tenta antes a consulta só com `data_inicio` e tira do resultado o que foi apresentado depois de `data_fim`: quando ela cabe em até tantas páginas quantas seriam as janelas, a busca sai em bem menos requisições, com as mesmas proposições. No período dividido, as proposições vêm em ordem de `id`.
+
+Cinco tabelas detalham cada proposição e se cruzam com a lista pelo id (`id` em `camara_proposicoes()`, `id_proposicao` nas demais):
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.camara_proposicoes_detalhes()` | proposição, com o status atual | `id_proposicao` |
+| `raspe.camara_proposicoes_autores()` | autor da proposição | `id_proposicao` |
+| `raspe.camara_proposicoes_relacionadas()` | proposição relacionada (parecer, requerimento, apensada) | `id_proposicao` |
+| `raspe.camara_proposicoes_temas()` | área temática | `id_proposicao` |
+| `raspe.camara_proposicoes_tramitacoes()` | tramitação | `id_proposicao`; `data_inicio`, `data_fim` |
+
+```python
+lista = raspe.camara_proposicoes().raspar(pesquisa="telemedicina", ano=2020)
+ids = lista["id"].tolist()
+autores = raspe.camara_proposicoes_autores().raspar(id_proposicao=ids)
+tramitacoes = raspe.camara_proposicoes_tramitacoes().raspar(id_proposicao=ids, data_inicio="2020-03-01")
+```
+
+Sem data, `camara_proposicoes_tramitacoes()` traz o histórico inteiro; as datas contam dias inteiros. As votações de uma proposição estão em `raspe.camara_votacoes().raspar(id_proposicao=...)`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

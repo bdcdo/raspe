@@ -8,6 +8,12 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as tabelas por proposição da Câmara pela API oficial de Dados Abertos:
+  `raspe.camara_proposicoes_detalhes()` (com o status atual), `raspe.camara_proposicoes_autores()`,
+  `raspe.camara_proposicoes_relacionadas()`, `raspe.camara_proposicoes_temas()` e
+  `raspe.camara_proposicoes_tramitacoes()`, que recebem `id_proposicao` (valor ou lista) e o devolvem como coluna.
+  As tramitações aceitam `data_inicio` e `data_fim`; sem elas, vem o histórico inteiro. `raspe.camara_proposicoes()`
+  segue como está (#29).
 - Adicionados os deputados da Câmara pela API oficial de Dados Abertos: `raspe.camara_deputados()` (por legislatura,
   período, UF, partido, sexo ou nome), `raspe.camara_deputados_detalhes()`, `raspe.camara_despesas()` (cota
   parlamentar) e as tabelas por deputado `camara_deputados_frentes()`, `camara_deputados_historico()`,
