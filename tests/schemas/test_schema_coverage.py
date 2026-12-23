@@ -20,7 +20,9 @@ from raspe.abstract_scraper import AbstractScraper
 from raspe.schemas import (
     InputBase,
     InputCamara,
+    InputCamaraPorVotacao,
     InputCamaraProposicoes,
+    InputCamaraVotacoes,
     InputCapes,
     InputCFM,
     InputDatalegis,
@@ -33,7 +35,11 @@ from raspe.schemas import (
     InputSenadoProcessos,
     OutputBase,
     OutputCamara,
+    OutputCamaraOrientacoes,
     OutputCamaraProposicoes,
+    OutputCamaraVotacoes,
+    OutputCamaraVotacoesDetalhes,
+    OutputCamaraVotos,
     OutputCapes,
     OutputCFM,
     OutputDatalegis,
@@ -41,6 +47,7 @@ from raspe.schemas import (
     OutputIpea,
     OutputNYT,
     OutputPresidencia,
+    OutputRaiz,
     OutputSaudeLegis,
     OutputSenado,
     OutputSenadoProcessos,
@@ -50,6 +57,12 @@ from raspe.scrapers.ans import ScraperANS
 from raspe.scrapers.anvisa import ScraperANVISA
 from raspe.scrapers.camara import ScraperCamaraDeputados
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
+from raspe.scrapers.camara_votacoes import (
+    ScraperCamaraOrientacoes,
+    ScraperCamaraVotacoes,
+    ScraperCamaraVotacoesDetalhes,
+    ScraperCamaraVotos,
+)
 from raspe.scrapers.capes import ScraperCapes
 from raspe.scrapers.cfm import ScraperCFM
 from raspe.scrapers.datalegis import ScraperDatalegis
@@ -77,7 +90,7 @@ class Registro:
     """
 
     entrada: type[InputBase]
-    saida: type[OutputBase]
+    saida: type[OutputRaiz]
     construir: Callable[[], AbstractScraper]
     pasta: str
     amostras: tuple[str, ...]
@@ -88,6 +101,16 @@ _PAGINAS_JSON = ("raspar/page_01.json", "raspar/page_02.json", "raspar/single_pa
 _PARSE_HTML = ("parse/typical.html",)
 # A API do Senado não pagina: as amostras são as consultas de uma busca dividida por período.
 _JANELAS_JSON = ("raspar/janela_01.json", "raspar/janela_02.json", "raspar/single_page.json")
+# Tabelas das APIs de Dados Abertos: uma pasta por área, uma subpasta de samples por fábrica.
+_VOTACOES_CAMARA = tuple(
+    f"camara_votacoes/{arquivo}.json"
+    for arquivo in ("page_01", "page_02", "single_page", "proposicao", "evento")
+)
+
+
+def _por_votacao(fabrica: str) -> tuple[str, ...]:
+    return (f"{fabrica}/votacao_01.json", f"{fabrica}/votacao_02.json")
+
 
 ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperPresidencia: Registro(InputPresidencia, OutputPresidencia, ScraperPresidencia, "presidencia", _PAGINAS_HTML),
@@ -103,6 +126,20 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ),
     ScraperSenadoProcessos: Registro(
         InputSenadoProcessos, OutputSenadoProcessos, ScraperSenadoProcessos, "senado_processos", _JANELAS_JSON
+    ),
+    ScraperCamaraVotacoes: Registro(
+        InputCamaraVotacoes, OutputCamaraVotacoes, ScraperCamaraVotacoes, "camara_votacoes", _VOTACOES_CAMARA
+    ),
+    ScraperCamaraVotacoesDetalhes: Registro(
+        InputCamaraPorVotacao, OutputCamaraVotacoesDetalhes, ScraperCamaraVotacoesDetalhes, "camara_votacoes",
+        _por_votacao("camara_votacoes_detalhes"),
+    ),
+    ScraperCamaraVotos: Registro(
+        InputCamaraPorVotacao, OutputCamaraVotos, ScraperCamaraVotos, "camara_votacoes", _por_votacao("camara_votos")
+    ),
+    ScraperCamaraOrientacoes: Registro(
+        InputCamaraPorVotacao, OutputCamaraOrientacoes, ScraperCamaraOrientacoes, "camara_votacoes",
+        _por_votacao("camara_orientacoes"),
     ),
     ScraperSaudeLegis: Registro(InputSaudeLegis, OutputSaudeLegis, ScraperSaudeLegis, "saudelegis", _PARSE_HTML),
     ScraperANS: Registro(InputDatalegis, OutputDatalegis, ScraperANS, "datalegis", _PARSE_HTML),
@@ -188,4 +225,4 @@ def _schemas_definidos(base: type) -> set[type]:
 def test_todo_schema_do_pacote_tem_raspador():
     """Schema concreto sem raspador é código morto que a documentação mostraria."""
     assert _schemas_definidos(InputBase) == set(ENTRADAS.values())
-    assert _schemas_definidos(OutputBase) == {registro.saida for registro in ESPERADOS.values()}
+    assert _schemas_definidos(OutputRaiz) == {registro.saida for registro in ESPERADOS.values()}

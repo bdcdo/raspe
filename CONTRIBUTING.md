@@ -1,0 +1,154 @@
+# Contribuindo com o raspe
+
+As regras gerais do projeto (idioma, estilo, hooks, testes, CHANGELOG, Git) estão no
+[`CLAUDE.md`](CLAUDE.md). Este documento trata das tabelas das APIs de Dados Abertos da
+Câmara e do Senado (issue #29): aonde a série quer chegar, quando uma tabela está pronta e
+como acrescentar uma.
+
+## Estado-alvo
+
+Todo endpoint GET não descontinuado das APIs de Dados Abertos da Câmara
+(`dadosabertos.camara.leg.br/api/v2`) e do Senado (`legis.senado.leg.br/dadosabertos`) tem
+uma fábrica no raspe, ou fica fora com o motivo escrito. Da API administrativa do Senado
+(`adm.senado.gov.br/adm-dadosabertos`) entra só o que é de senador: CEAPS, auxílio-moradia e
+imóveis funcionais, escritórios de apoio.
+
+- Uma fábrica plana por tabela (`raspe.camara_votos()`, `raspe.senado_votacoes()`), com
+  `raspar()`, schemas de entrada e de saída e contratos com samples reais.
+- `id_*` aceita valor ou lista, e o id volta como coluna com o mesmo nome. Objetos aninhados
+  viram colunas com prefixo; listas ficam na célula.
+- Onde a API tem janela padrão ou limite de período, o raspador exige o filtro ou divide o
+  período. Nada de devolver a janela padrão sem avisar.
+- `raspe.camara()` e `raspe.senado()` ficam como estão (HTML): as APIs não buscam normas por
+  palavra-chave.
+- Os arquivos anuais da Câmara entram em `camara_arquivos(...)`, exceção à regra do schema de
+  saída (as colunas variam por arquivo).
+- Fora do escopo: cache, rate limit configurável, async, helpers de join e CLI.
+
+## A série de PRs
+
+Cada endpoint pendente está em `PENDENTES`, em
+[`tests/apis/test_cobertura_endpoints.py`](tests/apis/test_cobertura_endpoints.py), com a
+fábrica prevista e a posição na série: `"camara_despesas (PR 3)"`. A lista só encolhe.
+
+| PR | Câmara | Senado |
+| --- | --- | --- |
+| 1 | Fundação (`APIScraper`, cobertura, guardas) e votações | |
+| 2 | | Votações e orientações (plenário e comissões) |
+| 3 | Deputados e despesas | Senadores |
+| 4 | Proposições (detalhes, autores, tramitações...) e `camara_proposicoes()` na base declarativa | |
+| 5 | | Processos (detalhes, documentos, emendas...) e `senado_processos()` na base declarativa |
+| 6 | Discursos | Discursos |
+| 7 | Órgãos | Comissões, mesa, blocos, composição |
+| 8 | Eventos | Reuniões, plenário, requerimentos de CPI |
+| 9 | Blocos, frentes, grupos, partidos, legislaturas, referências | Referências |
+| 10 | | Vídeos, notas taquigráficas, autores e o resto |
+| último | `camara_arquivos(...)`, notebook de cruzamento das tabelas, fechamento da #29 | |
+
+A Câmara e o Senado podem andar em paralelo. Os dois lados mexem nos mesmos arquivos
+compartilhados (`src/raspe/__init__.py`, README, CHANGELOG, `docs/colunas.md`, `PENDENTES`):
+atualize a branch com a `main` antes de cada merge.
+
+## Definição de pronto
+
+1. **Cobertura.** O teste de cobertura confere que todo endpoint GET não descontinuado tem
+   rota numa tabela, ou está em `EXCLUIDOS` com o motivo, ou em `PENDENTES`, contra a cópia do
+   Swagger em `tests/apis/`. O teste `integration` do mesmo arquivo compara a cópia com o
+   Swagger ao vivo (`pytest -m integration tests/apis`).
+2. **Schemas e contratos.** Cada fábrica tem schemas de entrada e de saída, entrada em
+   [`docs/colunas.md`](docs/colunas.md) e contratos com samples reais: typical (com paginação,
+   onde houver), single_page e no_results.
+3. **Janelas.** Cada endpoint com janela padrão ou limite de período tem teste que prova que o
+   resultado não sai cortado: as janelas cobrem o período sem buraco e respeitam o limite da API.
+4. **Chamada real.** Cada PR registra na descrição uma chamada real das fábricas novas (o que
+   foi pedido, quantas linhas vieram, o total que a API informou) e atualiza README e CHANGELOG.
+
+## Como acrescentar uma tabela
+
+A base declarativa ([`src/raspe/api_scraper.py`](src/raspe/api_scraper.py)) faz a paginação, a
+divisão de período, a leitura do JSON, os ids como coluna e a conferência do total. Uma tabela
+nova é quase só declaração. O exemplo completo é
+[`src/raspe/scrapers/camara_votacoes.py`](src/raspe/scrapers/camara_votacoes.py).
+
+### 1. Sonde a API ao vivo antes de escrever
+
+O Swagger não conta os cortes silenciosos. Para cada endpoint, confira com `curl`:
+
+- **Sem filtro de data**, quantos itens vêm e de que período. Se vier só uma janela recente,
+  a rota exige `data_inicio` (`exige_periodo=True`).
+- **Com as duas datas**, qual a maior distância aceita (a API responde 400 além dela) e se as
+  datas precisam cair no mesmo ano. Isso vira `meses_por_consulta` ou `mesmo_ano`.
+- **Dia a dia**: a soma de `dataInicio=dataFim=D` e `dataInicio=dataFim=D+1` deve bater com
+  `dataInicio=D&dataFim=D+1`. Nas votações da Câmara não bate: o filtro deixa de fora quase todo
+  o último dia. Onde isso acontecer, declare `coluna_data` na rota.
+- **Paginação**: se `itens` e `pagina` são aceitos (os sub-recursos da Câmara respondem 400) e se
+  o header `X-Total-Count` vem.
+- **Filtro por id**: se o parâmetro de query (`?idProposicao=`) acha o mesmo que o sub-recurso
+  (`/proposicoes/{id}/votacoes`). Nas votações não achava; use o sub-recurso.
+- **Campos nulos**: rode algumas janelas de anos diferentes e veja quais campos vêm `null`.
+
+Escreva o que achou, com data e números, na docstring da classe.
+
+### 2. Schemas, em `src/raspe/schemas/<area>.py`
+
+- Entrada: herda de `InputBase` (ou de `IntervaloDatasMixin`, se tiver `data_inicio` e
+  `data_fim`), com cada `id_*` como `int | list[int] | None` (ou `str`, se o id for texto) e os
+  filtros que as rotas aceitam.
+- Saída: herda de `OutputRaiz` (sem `termo_busca`: quem diz de onde veio a linha é a coluna de
+  id). Primeiro as colunas de id, com o nome do parâmetro, e depois os campos do item na ordem da
+  API, já achatados e em snake_case (`deputado_sigla_partido`). Campo que pode faltar ou vir
+  `null` leva `| None`; campo obrigatório que falta é erro na leitura. Cada campo tem descrição e
+  um exemplo que aparece nos samples.
+- Exporte os schemas em `src/raspe/schemas/__init__.py`.
+
+### 3. A classe, em `src/raspe/scrapers/<area>.py`
+
+```python
+class ScraperCamaraVotos(APIScraper):
+    """Votos de cada deputado numa votação (``/votacoes/{id}/votos``)."""
+
+    nome = "CAMARA_VOTOS"
+    api_raiz = API_CAMARA
+    schema_entrada = InputCamaraPorVotacao
+    schema_saida = OutputCamaraVotos
+    rotas = {'id_votacao': Rota("/votacoes/{id}/votos")}
+```
+
+`rotas` liga o parâmetro de id à rota; a chave `None` é a rota sem id. Os atributos da
+[`Rota`](src/raspe/api_scraper.py): `paginada`, `filtros` (parâmetro de `raspar()` -> da API),
+`fixos` (ordenação estável, como `ordenarPor=id`), `meses_por_consulta`, `mesmo_ano`,
+`exige_periodo` e `coluna_data`. Declare `coluna_id` quando o período for dividido, para tirar
+as linhas repetidas entre janelas. Filtro que a rota não aceita é recusado com
+`ValidationError` antes da coleta.
+
+No Senado, a resposta não vem em `dados`: sobrescreva `_itens()` para devolver a lista de
+registros. A paginação do Senado também é outra; se a rota não paginar, deixe `paginada=False`.
+
+### 4. Ligações
+
+- Fábrica em `src/raspe/__init__.py`, com docstring e exemplo, e no `__all__`.
+- Import em `src/raspe/scrapers/__init__.py` e nome em `src/raspe/scraper_manager.py`.
+- Registro em `ESPERADOS`, em `tests/schemas/test_schema_coverage.py`.
+- Tire os endpoints atendidos de `PENDENTES`. O teste de cobertura reprova enquanto estiverem lá.
+
+### 5. Samples e contratos
+
+- Script de captura por área, `tests/fixtures/capture/<area>.py`, que usa as classes do raspe
+  (o teste de proveniência confere) e grava em `tests/<area>/samples/<fabrica>/`. Escreva na
+  docstring do script o total de cada cenário e a data da captura.
+- Nenhum CPF real nos samples: troque o CPF de deputado e o de fornecedor pessoa física por
+  `CPF_FICTICIO` (`tests/test_samples_guardas.py`).
+- Contratos em `tests/<area>/test_raspar_contract.py` (e `test_raspar_<grupo>_contract.py`, quando a
+  área tem várias tabelas), com `responses` e `query_param_matcher`
+  na query exata, `mocker.patch("time.sleep")` onde houver mais de uma requisição e colunas por
+  igualdade com o schema. Um teste por regra de período (janelas, mesmo ano, até hoje, recusa) e
+  um teste parametrizado que prova que as janelas cobrem o período sem buraco.
+- Os testes offline não tocam a rede: o `tests/conftest.py` reprova qualquer conexão externa.
+
+### 6. Fechamento
+
+- `python -m raspe.schemas.documentacao` para regerar `docs/colunas.md`.
+- README (seção da área, com as regras da API que o usuário precisa saber) e CHANGELOG
+  (`Adicionado`).
+- `pre-commit run --all-files` e `pytest`.
+- Chamada real das fábricas novas, registrada na descrição do PR.

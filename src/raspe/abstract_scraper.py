@@ -21,7 +21,7 @@ import pandas as pd
 from tqdm import tqdm
 
 from raspe.exceptions import ScraperError
-from raspe.schemas.base import InputBase, OutputBase, conferir_saida, validar_entrada
+from raspe.schemas.base import InputBase, OutputRaiz, conferir_saida, validar_entrada
 from raspe.utils import nivel_de_pilha_fora_do_pacote, validar_intervalo_datas
 
 # Como dividir uma busca que passa do teto da fonte, no aviso de _avisar_teto.
@@ -33,7 +33,7 @@ _PARAMETROS_DO_TERMO = ('pesquisa', 'assunto', 'termo', 'q', 'query')
 # Fora da classe porque, dentro dela, o nome 'type' é a propriedade abstrata
 # declarada mais abaixo, e o pylint lê 'type[...]' como uso antes da definição.
 _SchemaEntrada = type[InputBase] | None
-_SchemaSaida = type[OutputBase] | None
+_SchemaSaida = type[OutputRaiz] | None
 
 
 class _HandlerRaspe(logging.StreamHandler):
@@ -570,6 +570,19 @@ class AbstractScraper(ABC):
             return resultado
         return conferir_saida(resultado, self.schema_saida, metodo=f"{type(self).__name__}.raspar()")
 
+    @classmethod
+    def _com_termo_busca(cls) -> bool:
+        """Diz se o DataFrame do raspador leva a coluna ``termo_busca``.
+
+        Leva quando não há schema de saída ou quando ele a declara. As tabelas das
+        APIs sem busca por termo (:mod:`raspe.api_scraper`) não a declaram: nelas,
+        a coluna do id pedido diz de onde veio cada linha.
+
+        Returns:
+            bool: True se ``termo_busca`` faz parte do resultado.
+        """
+        return cls.schema_saida is None or 'termo_busca' in cls.schema_saida.model_fields
+
     def _raspar(self, **kwargs) -> pd.DataFrame:
         """Coleta os dados com os parâmetros já validados por :meth:`raspar`.
 
@@ -587,7 +600,7 @@ class AbstractScraper(ABC):
         result = self._coletar(**kwargs)
 
         termo_param = next((k for k in kwargs if k in _PARAMETROS_DO_TERMO), None)
-        if termo_param:
+        if termo_param and self._com_termo_busca():
             termo_busca = str(kwargs[termo_param])
             result = result.assign(termo_busca=termo_busca)
             self.logger.debug(f"Adicionada coluna termo_busca={termo_busca} aos resultados")

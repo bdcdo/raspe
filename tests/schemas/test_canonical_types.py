@@ -12,6 +12,7 @@ linhas das amostras passam no schema de saída.
 import math
 import re
 
+import pandas as pd
 import pytest
 from pydantic import TypeAdapter
 
@@ -24,7 +25,7 @@ from raspe.schemas import (
     PesquisaObrigatoriaMixin,
     PesquisaOpcionalMixin,
 )
-from tests.schemas.test_output_parity import extrair
+from tests.schemas.test_output_parity import acrescentadas, extrair
 from tests.schemas.test_schema_coverage import ENTRADAS, ESPERADOS
 
 # Campo canônico para os mixins que o declaram. O tipo aceito sai do próprio
@@ -70,10 +71,15 @@ def test_campo_canonico_vem_do_mixin_com_o_mesmo_tipo(schema):
         )
 
 
-@pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)
-def test_todo_schema_de_entrada_tem_pesquisa(schema):
-    """Sem 'pesquisa' o raspador não ganharia a coluna termo_busca."""
-    assert "pesquisa" in schema.model_fields
+@pytest.mark.parametrize("classe", list(ENTRADAS), ids=lambda classe: classe.__name__)
+def test_pesquisa_na_entrada_se_e_so_se_termo_busca_na_saida(classe):
+    """Sem 'pesquisa' o raspador não ganharia a coluna termo_busca; sem busca por termo, a coluna seria vazia.
+
+    As tabelas das APIs sem busca por termo (schema de saída direto de ``OutputRaiz``)
+    não têm nenhuma das duas: a coluna do id pedido diz de onde veio cada linha.
+    """
+    com_termo = classe.schema_saida is None or "termo_busca" in classe.schema_saida.model_fields
+    assert ("pesquisa" in ENTRADAS[classe].model_fields) == com_termo
 
 
 @pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)
@@ -116,11 +122,14 @@ def test_todo_campo_tem_descricao_e_exemplo_valido(schema):
 def test_linhas_da_amostra_passam_no_schema_de_saida(classe):
     """Tipo de coluna errado (número como texto, booleano como texto) reprova aqui."""
     registro = ESPERADOS[classe]
-    df = extrair(registro, registro.amostras[0]).assign(termo_busca="natjus")
+    # As colunas que raspar() acrescenta depois do parser recebem o primeiro exemplo do schema.
+    df = extrair(registro, registro.amostras[0]).assign(
+        **{coluna: registro.saida.model_fields[coluna].examples[0] for coluna in acrescentadas(registro)}
+    )
     for linha in df.to_dict(orient="records"):
-        # O pandas guarda texto ausente como NaN; o schema o declara como None.
+        # O pandas guarda texto ausente como NaN e inteiro ausente (Int64) como NA; o schema os declara como None.
         normalizada = {
-            coluna: None if isinstance(valor, float) and math.isnan(valor) else valor
+            coluna: None if valor is pd.NA or (isinstance(valor, float) and math.isnan(valor)) else valor
             for coluna, valor in linha.items()
         }
         registro.saida.model_validate(normalizada, strict=True)

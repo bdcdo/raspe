@@ -8,6 +8,13 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as votações da Câmara pela API oficial de Dados Abertos: `raspe.camara_votacoes()` (por período ou
+  por `id_proposicao`, `id_orgao` ou `id_evento`), `raspe.camara_votacoes_detalhes()`, `raspe.camara_votos()` e
+  `raspe.camara_orientacoes()` (por `id_votacao`). Os ids aceitam valor ou lista e voltam como coluna. A busca por
+  período exige `data_inicio`, porque sem ela a API devolveria só uma janela recente sem avisar, e sai em consultas
+  de até 3 meses (por órgão, uma por ano). O filtro de data da API deixa de fora quase todas as votações do último
+  dia: o raspador pede até o dia seguinte e corta pela coluna `data`. É a parte das votações da migração para as
+  APIs oficiais (#29).
 - Adicionado o raspador `raspe.senado_processos()`, que lista os processos legislativos do Senado Federal e do
   Congresso Nacional (projetos de lei, PECs, requerimentos) pela API oficial de Dados Abertos
   (`legis.senado.leg.br/dadosabertos/processo`), com 21 colunas por processo e os filtros `pesquisa`, `ano`,
@@ -123,6 +130,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Corrigida a leitura de respostas comprimidas em Brotli ou Zstandard: os raspadores pediam `br` e `zstd` sem ter como
   descomprimir, e `raspe.camara()` falhava em toda busca com o erro de página sem contagem de resultados.
 - Corrigida a ementa cortada com `...` em `raspe.senado()`; ela agora vem inteira.
+- Corrigida a busca por lista em todos os raspadores HTTP, que não esperava entre um item e o seguinte: a pausa entre
+  requisições agora vale para páginas, janelas de período e itens da lista.
+- Corrigidos os raspadores de API JSON, que gravavam uma página de manutenção em HTML e só falhavam depois, ao ler;
+  agora a coleta para na hora, com o endereço e o começo da resposta.
 - Corrigido o exemplo de filtro por tipo no notebook do Senado: `LEI - Lei` é uma opção observada no portal e a busca devolveu 50 registros em cinco páginas.
 - Corrigido o Senado para preservar o erro original de um item mesmo quando o diagnóstico também falha.
 - Corrigida a Câmara para preparar a sessão somente na primeira requisição, depois da validação dos parâmetros.
