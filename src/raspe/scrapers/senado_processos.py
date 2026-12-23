@@ -55,6 +55,11 @@ _CAMPOS_OPCIONAIS = {
 }
 
 
+def _dispensa_periodo(parametros: dict[str, Any]) -> bool:
+    """Diz se a busca tem um filtro com que a API não limita o período."""
+    return any(parametros.get(nome) for nome in _FILTROS_SEM_LIMITE_DE_PERIODO)
+
+
 def _hoje() -> str:
     """Devolve a data de hoje em YYYY-MM-DD (função própria para os testes fixarem o dia)."""
     return date.today().isoformat()
@@ -134,7 +139,7 @@ class ScraperSenadoProcessos(BaseScraper):
                 docstring da classe), ou se o período até hoje começar no futuro.
         """
         kwargs = super()._validar_parametros(**kwargs)
-        if any(kwargs.get(nome) for nome in _FILTROS_SEM_LIMITE_DE_PERIODO):
+        if _dispensa_periodo(kwargs):
             return kwargs
         if not kwargs.get('data_inicio'):
             filtros = ", ".join(f"'{nome}'" for nome in ('data_inicio', *_FILTROS_SEM_LIMITE_DE_PERIODO))
@@ -156,7 +161,7 @@ class ScraperSenadoProcessos(BaseScraper):
             list[dict]: Com filtro que dispensa o período, a busca como veio. Sem ele,
             uma consulta por janela, de ``data_inicio`` até ``data_fim`` ou, sem ela, até hoje.
         """
-        if any(kwargs.get(nome) for nome in _FILTROS_SEM_LIMITE_DE_PERIODO):
+        if _dispensa_periodo(kwargs):
             return [kwargs]
         return self._consultas_por_janela(
             kwargs, kwargs['data_inicio'], kwargs.get('data_fim') or _hoje(), self.MESES_POR_CONSULTA

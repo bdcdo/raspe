@@ -1,8 +1,16 @@
 """Schemas de ``raspe.camara_proposicoes().raspar()``: proposições na API de Dados Abertos da Câmara."""
 
-from pydantic import Field, field_validator
+from pydantic import Field
 
-from .base import AnoMixin, AutoriaMixin, IntervaloDatasMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin
+from .base import (
+    AnoMixin,
+    AutoriaMixin,
+    IntervaloDatasMixin,
+    OutputBase,
+    PaginasMixin,
+    PesquisaOpcionalMixin,
+    TextoAparado,
+)
 
 
 class InputCamaraProposicoes(
@@ -21,12 +29,12 @@ class InputCamaraProposicoes(
         ),
         examples=[2020],
     )
-    sigla_tipo: str = Field(
+    sigla_tipo: TextoAparado = Field(
         default="",
         description="Sigla do tipo de proposição, como a Câmara a escreve; vazio não filtra.",
         examples=["PL", "PEC"],
     )
-    sigla_partido_autor: str = Field(
+    sigla_partido_autor: TextoAparado = Field(
         default="",
         description=(
             "Sigla do partido de algum dos autores; várias separadas por vírgula somam os resultados. "
@@ -34,7 +42,7 @@ class InputCamaraProposicoes(
         ),
         examples=["PT", "PT,PSOL"],
     )
-    sigla_uf_autor: str = Field(
+    sigla_uf_autor: TextoAparado = Field(
         default="",
         description=(
             "Sigla da UF pela qual algum dos autores foi eleito; várias separadas por vírgula somam os "
@@ -51,12 +59,6 @@ class InputCamaraProposicoes(
         ),
         examples=[56],
     )
-
-    @field_validator("sigla_tipo", "sigla_partido_autor", "sigla_uf_autor")
-    @classmethod
-    def _aparar_siglas(cls, sigla: str) -> str:
-        """Tira os espaços das pontas, para sigla em branco não passar por filtro."""
-        return sigla.strip()
 
 
 class OutputCamaraProposicoes(OutputBase):

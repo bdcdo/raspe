@@ -22,13 +22,12 @@ from ..base_scraper import BaseScraper
 from ..exceptions import APIError, ValidationError
 from ..schemas.camara_proposicoes import InputCamaraProposicoes, OutputCamaraProposicoes
 
-# Filtros com que a API responde sobre a base inteira (visto ao vivo em 2026-12-23).
-_FILTROS_SELETIVOS = (
-    'pesquisa', 'numero', 'autor', 'id_autor', 'sigla_partido_autor', 'sigla_uf_autor', 'cod_tema',
-)
-# Destes, os que valem a consulta só com a data inicial (ver _coletar). Partido, UF e tema
-# dão páginas demais: a consulta leva até 17 s, dá 504 e quase sempre é descartada.
+# Filtros com que a API responde sobre a base inteira (visto ao vivo em 2026-12-23) e que
+# valem a consulta só com a data inicial (ver _coletar).
 _FILTROS_DO_ATALHO = ('pesquisa', 'numero', 'autor', 'id_autor')
+# Também respondem sobre a base inteira, mas dão páginas demais para o atalho: a consulta
+# leva até 17 s, dá 504 e quase sempre seria descartada.
+_FILTROS_SELETIVOS = (*_FILTROS_DO_ATALHO, 'sigla_partido_autor', 'sigla_uf_autor', 'cod_tema')
 
 # Coluna do DataFrame -> campo de cada item de ``dados`` na resposta da API.
 _CAMPOS = {
@@ -66,7 +65,7 @@ class ScraperCamaraProposicoes(BaseScraper):
       as proposições sem repetir. Uma data só (ou ``ano``) não tem esse limite,
       e a busca sai numa consulta.
 
-    No período dividido com ``pesquisa``, ``numero``, ``autor`` ou ``id_autor``, o raspador tenta antes a consulta só
+    No período dividido com um filtro restrito (``_FILTROS_DO_ATALHO``), o raspador tenta antes a consulta só
     com ``data_inicio``, que costuma sair em menos requisições (ver :meth:`_coletar`).
     """
 
@@ -156,12 +155,11 @@ class ScraperCamaraProposicoes(BaseScraper):
         """Coleta a busca; no período longo com filtro restrito, tenta antes uma consulta só.
 
         O período dividido em janelas custa ao menos uma requisição por janela, e
-        na busca por termo quase todas vêm vazias. Com ``pesquisa``, ``numero``, ``autor`` ou
-        ``id_autor``, a consulta só
-        com ``data_inicio`` responde em 1 a 2 s e traz as mesmas proposições, mais
-        as apresentadas depois de ``data_fim``, que o raspador tira (ver
-        :meth:`_coletar_sem_data_fim`). Sem um deles, ela demora ou dá 504 em
-        período antigo, e a busca vai direto às janelas.
+        na busca por termo quase todas vêm vazias. Com um filtro restrito
+        (``_FILTROS_DO_ATALHO``), a consulta só com ``data_inicio`` responde em poucos
+        segundos e traz as mesmas proposições, mais as apresentadas depois de
+        ``data_fim``, que o raspador tira (ver :meth:`_coletar_sem_data_fim`). Sem ele,
+        ela demora ou dá 504 em período antigo, e a busca vai direto às janelas.
 
         Medido ao vivo em 2026-11-16 com ``pesquisa`` e períodos de 4 a 15 anos: os
         dois caminhos devolveram os mesmos ``id``, com 1 a 3 requisições no lugar

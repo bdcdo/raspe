@@ -18,15 +18,19 @@ import difflib
 import types
 import warnings
 from datetime import date
-from typing import Any, ClassVar, Literal, Union, get_args, get_origin
+from typing import Annotated, Any, ClassVar, Literal, Union, get_args, get_origin
 
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from pydantic import ValidationError as PydanticValidationError
 from pydantic import field_validator
 
 from raspe.exceptions import ValidationError
 from raspe.utils import nivel_de_pilha_fora_do_pacote
+
+# Filtro de texto sem os espaços das pontas: em branco, vale como ausente. Um autor em branco
+# dá erro 500 na API da Câmara.
+TextoAparado = Annotated[str, StringConstraints(strip_whitespace=True)]
 
 _DESCRICAO_PESQUISA = (
     "Termo de busca. Uma lista dispara uma busca por item, e a coluna "
@@ -195,7 +199,7 @@ class AutoriaMixin(InputBase):
     numero: int | None = Field(
         default=None, ge=1, description="Número da identificação (o 696 de PL 696/2020).", examples=[696]
     )
-    autor: str = Field(
+    autor: TextoAparado = Field(
         default="",
         description="Nome do autor ou parte dele; vazio não filtra.",
         examples=["Adriana Ventura", "Humberto Costa"],
@@ -209,12 +213,6 @@ class AutoriaMixin(InputBase):
         ),
         examples=[204528, 5008],
     )
-
-    @field_validator("autor")
-    @classmethod
-    def _aparar_autor(cls, autor: str) -> str:
-        """Tira os espaços das pontas: um nome em branco dá erro 500 na API da Câmara."""
-        return autor.strip()
 
 
 class OutputBase(BaseModel):

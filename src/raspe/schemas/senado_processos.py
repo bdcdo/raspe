@@ -1,8 +1,18 @@
 """Schemas de ``raspe.senado_processos().raspar()``: processos legislativos na API de Dados Abertos do Senado."""
 
-from pydantic import Field, field_validator
+from typing import Annotated
 
-from .base import AnoMixin, AutoriaMixin, IntervaloDatasMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin
+from pydantic import Field, StringConstraints
+
+from .base import (
+    AnoMixin,
+    AutoriaMixin,
+    IntervaloDatasMixin,
+    OutputBase,
+    PaginasMixin,
+    PesquisaOpcionalMixin,
+    TextoAparado,
+)
 
 
 class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaMixin, PesquisaOpcionalMixin):
@@ -29,12 +39,12 @@ class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaM
         ),
         examples=[2020],
     )
-    sigla_tipo: str = Field(
+    sigla_tipo: TextoAparado = Field(
         default="",
         description="Sigla da identificação do processo, como o Senado a escreve; vazio não filtra.",
         examples=["PL", "PEC"],
     )
-    sigla_situacao: str = Field(
+    sigla_situacao: TextoAparado = Field(
         default="",
         description=(
             "Sigla da situação atual do processo, da lista em "
@@ -47,7 +57,8 @@ class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaM
         description="`True` só os que ainda tramitam, `False` só os encerrados; sem valor, os dois.",
         examples=[True],
     )
-    sigla_tipo_deliberacao: str = Field(
+    # A API só reconhece esta sigla em maiúsculas; em minúsculas, devolve a lista vazia.
+    sigla_tipo_deliberacao: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)] = Field(
         default="",
         description=(
             "Sigla do tipo de deliberação, da lista em "
@@ -55,12 +66,12 @@ class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaM
         ),
         examples=["APROVADA_NO_PLENARIO"],
     )
-    casa: str = Field(
+    casa: TextoAparado = Field(
         default="",
         description="Casa que identifica o processo: `SF` (Senado Federal) ou `CN` (Congresso Nacional).",
         examples=["SF", "CN"],
     )
-    tipo_norma: str = Field(
+    tipo_norma: TextoAparado = Field(
         default="", description="Tipo da norma em que o processo se transformou.", examples=["LEI"]
     )
     numero_norma: int | None = Field(
@@ -69,18 +80,6 @@ class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaM
     ano_norma: int | None = Field(
         default=None, ge=1000, le=9999, description="Ano da norma em que o processo se transformou.", examples=[2020]
     )
-
-    @field_validator("sigla_tipo", "sigla_situacao", "sigla_tipo_deliberacao", "casa", "tipo_norma")
-    @classmethod
-    def _aparar_siglas(cls, sigla: str) -> str:
-        """Tira os espaços das pontas, para sigla em branco não passar por filtro."""
-        return sigla.strip()
-
-    @field_validator("sigla_tipo_deliberacao")
-    @classmethod
-    def _deliberacao_em_maiusculas(cls, sigla: str) -> str:
-        """A API só reconhece esta sigla em maiúsculas; em minúsculas, devolve a lista vazia."""
-        return sigla.upper()
     paginas: range | None = Field(
         default=None,
         description=(
