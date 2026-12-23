@@ -198,6 +198,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Câmara (votações) | `raspe.camara_votacoes()`, `camara_votacoes_detalhes()`, `camara_votos()`, `camara_orientacoes()` | Votações, voto de cada deputado e orientação de cada partido, pela API oficial de Dados Abertos |
 | Câmara (deputados) | `raspe.camara_deputados()`, `camara_despesas()` e outras seis tabelas por deputado | Deputados, dados pessoais, despesas da cota parlamentar, frentes, órgãos e carreira, pela API oficial de Dados Abertos |
 | Câmara (discursos) | `raspe.camara_discursos()` | Discursos de deputados, com transcrição, resumo e palavras-chave, pela API oficial de Dados Abertos |
+| Câmara (órgãos) | `raspe.camara_orgaos()`, `camara_orgaos_detalhes()`, `camara_orgaos_membros()` | Comissões e demais órgãos, com os membros de cada um, pela API oficial de Dados Abertos |
 | Senado (votações) | `raspe.senado_votacoes()`, `senado_votacoes_comissao()`, `senado_orientacoes()` | Votações do Plenário e das comissões, com o voto de cada senador e a orientação das lideranças, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
@@ -596,6 +597,32 @@ Regras da API:
 - Sem `ano` nem `id_legislatura`, a API devolveria só os últimos meses de despesas; por isso `camara_despesas()` exige um dos dois. A API filtra o ano só dentro da legislatura pedida (sem ela, a atual): com `ano`, o raspe pede as legislaturas que têm dias naquele ano. Em 2023, janeiro é da 56ª legislatura e o resto do ano, da 57ª.
 - Sem data, a API listaria só os órgãos de que o deputado é membro hoje; por isso `camara_deputados_orgaos()` exige `data_inicio`. Sem `data_fim`, vai até hoje.
 - `camara_deputados_detalhes()` traz o CPF do deputado, como a API o publica.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Câmara: órgãos pela API oficial
+
+Comissões, Mesa, Plenário e demais órgãos da [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html). O `id` da lista é o `id_orgao` das demais tabelas e o de `raspe.camara_votacoes(id_orgao=...)`:
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.camara_orgaos()` | órgão | `sigla`, `cod_tipo_orgao`; `data_inicio` e `data_fim` (data de criação) |
+| `raspe.camara_orgaos_detalhes()` | órgão, com datas, sala e página | `id_orgao` |
+| `raspe.camara_orgaos_membros()` | deputado, cargo e período no órgão | `id_orgao` com `data_inicio`; `data_fim` |
+
+```python
+import raspe
+
+comissoes = raspe.camara_orgaos().raspar(cod_tipo_orgao=2)          # comissões permanentes
+cpis = raspe.camara_orgaos().raspar(cod_tipo_orgao=4, data_inicio="2019-02-01")
+membros = raspe.camara_orgaos_membros().raspar(id_orgao=2003, data_inicio="2023-02-01")
+```
+
+Regras da API (vistas em 23/12/2026):
+
+- Sem data, `camara_orgaos()` traz só os órgãos sem data de fim: os ativos e os que não têm data nenhuma (comissões de medida provisória, unidades administrativas). Com data, só os órgãos com data de criação, e as datas filtram pela criação, não pelo período de atividade: a CCJC, criada em 2011, não vem com `data_inicio="2024-01-01"`. Para a lista mais completa, junte a busca sem data com a de `data_inicio="1900-01-01"`.
+- Com `sigla`, a API ignora as datas; o raspe recusa os dois juntos.
+- Sem data, a API listaria só os membros de hoje; por isso `camara_orgaos_membros()` exige `data_inicio`. Vêm as participações que tocam o período.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

@@ -222,6 +222,67 @@ Schema: `OutputCamaraDiscursos`.
 | `sumario` | texto ou nulo | Resumo do discurso (às vezes vazio), ou nulo. | O Deputado celebrou os 47 anos de sua ordenação presbiteral |
 | `transcricao` | texto | Transcrição do discurso. | O SR. LUIZ COUTO (Bloco/PT - PB. Sem revisão do orador.) - Sr. Presidente |
 
+## `raspe.camara_orgaos()`
+
+Schema: `OutputCamaraOrgaos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador do órgão. | 2003 |
+| `uri` | texto | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
+| `sigla` | texto | Sigla do órgão. | CCJC |
+| `nome` | texto | Nome do órgão. | Comissão de Constituição e Justiça e de Cidadania |
+| `apelido` | texto ou nulo | Nome curto do órgão, ou nulo. | Constituição e Justiça e de Cidadania |
+| `cod_tipo_orgao` | inteiro | Código do tipo de órgão. | 2 |
+| `tipo_orgao` | texto | Tipo de órgão. | Comissão Permanente |
+| `nome_publicacao` | texto ou nulo | Nome do órgão na publicação, ou nulo. | Comissão de Constituição e Justiça e de Cidadania |
+| `nome_resumido` | texto ou nulo | Nome resumido do órgão, ou nulo. | Constituição e Justiça |
+
+## `raspe.camara_orgaos_detalhes()`
+
+Schema: `OutputCamaraOrgaosDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_orgao` | inteiro | Órgão pedido em `id_orgao`. | 2003 |
+| `id` | inteiro | Identificador do órgão. | 2003 |
+| `uri` | texto | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
+| `sigla` | texto | Sigla do órgão. | CCJC |
+| `nome` | texto | Nome do órgão. | Comissão de Constituição e Justiça e de Cidadania |
+| `apelido` | texto ou nulo | Nome curto do órgão, ou nulo. | Constituição e Justiça e de Cidadania |
+| `cod_tipo_orgao` | inteiro | Código do tipo de órgão. | 2 |
+| `tipo_orgao` | texto | Tipo de órgão. | Comissão Permanente |
+| `nome_publicacao` | texto ou nulo | Nome do órgão na publicação, ou nulo. | Comissão de Constituição e Justiça e de Cidadania |
+| `nome_resumido` | texto ou nulo | Nome resumido do órgão, ou nulo. | Constituição e Justiça |
+| `data_inicio` | texto ou nulo | Data de criação do órgão, em ISO 8601 sem fuso, ou nulo. | 2011-03-02T00:00 |
+| `data_instalacao` | texto ou nulo | Data de instalação (a mais recente, nas comissões permanentes), ou nulo. | 2026-02-10T00:00 |
+| `data_fim` | texto ou nulo | Data de encerramento, ou nulo se o órgão segue ativo. | None |
+| `data_fim_original` | texto ou nulo | Data de encerramento prevista, ou nulo. | None |
+| `casa` | texto ou nulo | Casa do órgão (em geral vazio), ou nulo. |  |
+| `sala` | texto ou nulo | Sala de reunião, ou nulo. | Anexo II, Plenário 01 |
+| `url_website` | texto ou nulo | Página do órgão, ou nulo. | https://www.camara.leg.br/CCJC |
+
+## `raspe.camara_orgaos_membros()`
+
+Schema: `OutputCamaraOrgaosMembros`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_orgao` | inteiro | Órgão pedido em `id_orgao`. | 2003 |
+| `id` | inteiro | Identificador do deputado, o `id` de `raspe.camara_deputados()`. | 73604 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/73604 |
+| `nome` | texto | Nome parlamentar. | Rui Falcão |
+| `sigla_partido` | texto ou nulo | Partido do deputado, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/134 |
+| `sigla_uf` | texto ou nulo | UF do deputado, ou nulo. | SP |
+| `id_legislatura` | inteiro | Legislatura do mandato. | 57 |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/73604.jpg |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo. | dep.ruifalcao@camara.leg.br |
+| `titulo` | texto | Cargo no órgão. | Presidente |
+| `cod_titulo` | inteiro | Código do cargo. | 1 |
+| `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2023-03-15 |
+| `data_fim` | texto ou nulo | Fim no cargo, AAAA-MM-DD, ou nulo se segue nele. | 2024-03-06 |
+
 ## `raspe.camara_orientacoes()`
 
 Schema: `OutputCamaraOrientacoes`.

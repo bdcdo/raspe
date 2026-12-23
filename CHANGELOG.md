@@ -8,6 +8,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionados os órgãos da Câmara pela API oficial de Dados Abertos: `raspe.camara_orgaos()` (por `sigla`,
+  `cod_tipo_orgao` e data de criação), `raspe.camara_orgaos_detalhes()` e `raspe.camara_orgaos_membros()`, que
+  recebem `id_orgao` (valor ou lista). Os membros exigem `data_inicio`, porque sem ela a API devolveria só os de
+  hoje; `sigla` não combina com as datas, que a API ignoraria (#29).
 - Adicionados os discursos de deputados da Câmara pela API oficial de Dados Abertos: `raspe.camara_discursos()`, que
   recebe `id_deputado` (valor ou lista) e exige `data_inicio`, porque sem ela a API devolveria só os últimos sete
   dias. O período de mais de 4 anos sai em janelas de 4 anos (a API recusa 5 anos ou mais). Não há filtro de legislatura: o da
