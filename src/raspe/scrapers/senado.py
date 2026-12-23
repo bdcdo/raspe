@@ -204,12 +204,17 @@ class ScraperSenadoFederal(BaseScraper, HTMLScraper):
                     raise ValueError(f"Esperados a data e o trecho, encontrados {len(partes)} blocos")
                 data_norma, trecho = partes
 
+                # O texto do parágrafo vem cortado com "..."; o ``title`` traz a ementa inteira.
+                # Sem ``title``, só um parágrafo em branco passa: o texto visível pode estar cortado.
+                titulo_ementa = str(ementa.get('title') or '').strip()
+                if not titulo_ementa and ementa.get_text().strip():
+                    raise ValueError("Ementa sem o atributo 'title'")
+
                 lista_infos.append([
                     links_h3[0].get_text().strip(),
                     links_h3[0]['href'],
                     links_h3[1]['href'] if len(links_h3) > 1 else None,
-                    # O texto do parágrafo vem cortado com "..."; o ``title`` traz a ementa inteira.
-                    str(ementa['title']).strip() or None,
+                    titulo_ementa or None,
                     data_norma.get_text().strip().removesuffix('-').strip() or None,
                     trecho.get_text().strip() or None,
                 ])

@@ -80,6 +80,26 @@ class TestRasparContract:
         df = scraper.raspar(pesquisa="doenças raras")
         assert df["link_detalhes"].isna().all()
 
+    @responses.activate
+    def test_ementa_em_branco_e_nula_e_sem_title_levanta_erro(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        abertura = '<p class="sf-busca-resultados-item-ementa"'
+        pagina = '<a data-click-type="dynnav.colecao.Legislação Federal">1</a>{}'
+        item = (
+            '<div class="col-xs-12 col-md-12 sf-busca-resultados"><div class="sf-busca-resultados-item">'
+            '<h3><a href="https://legis.senado.leg.br/norma/1">Lei nº 1</a></h3>' + abertura + '>{}</p>'
+            '<p class="sf-busca-resultados-item-snippet"><span>01/01/1900 - </span><span>Art. 1º</span></p>'
+            '</div></div>'
+        )
+        for texto in ("  ", "Ementa cortada..."):
+            responses.add(responses.GET, API_URL, body=pagina.format(item.format(texto)))
+            if texto.strip():
+                with pytest.raises(ScraperError, match="sem o atributo 'title'"):
+                    scraper.raspar(pesquisa="x")
+            else:
+                assert scraper.raspar(pesquisa="x")["ementa"].isna().all()
+            responses.reset()
+
     @pytest.mark.parametrize("bloco, erro", [
         ("sf-busca-resultados-item-ementa", "Ementa não encontrada"),
         ("sf-busca-resultados-item-snippet", "data e o trecho"),
