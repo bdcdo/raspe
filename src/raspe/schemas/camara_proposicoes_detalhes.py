@@ -12,22 +12,18 @@ from typing import Any
 
 from pydantic import Field
 
-from .base import InputBase, IntervaloDatasMixin, OutputRaiz
+from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
 _API = "https://dadosabertos.camara.leg.br/api/v2"
 _URI_PL_696 = f"{_API}/proposicoes/2239462"
 _URI_PLEN = f"{_API}/orgaos/180"
-_DESPACHO = "Apresentação do Projeto de Lei n. 696/2020"
+_INTEIRO_TEOR = "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127"
 
 
 def _id_proposicao() -> Any:
     """Campo obrigatório ``id_proposicao``, que aceita valor ou lista."""
-    return Field(
-        description=(
-            "Identificador da proposição, como o `id` de `raspe.camara_proposicoes()`. Uma lista faz uma "
-            "consulta por item."
-        ),
-        examples=[2239462, [2239462, 2350000]],
+    return campo_de_ids(
+        "Identificador da proposição, como o `id` de `raspe.camara_proposicoes()`.", 2239462, obrigatorio=True
     )
 
 
@@ -55,15 +51,19 @@ class OutputCamaraProposicoesDetalhes(OutputRaiz):
     """Detalhes de uma proposição da Câmara (``/proposicoes/{id}``), com o status atual."""
 
     id_proposicao: int = _coluna_id_proposicao()
-    id: int = Field(description="Identificador da proposição.", examples=[2239462])
+    id: int = Field(description="Identificador da proposição na Câmara.", examples=[2239462])
     uri: str = Field(description="Endereço da proposição na API.", examples=[_URI_PL_696])
     sigla_tipo: str = Field(description="Sigla do tipo de proposição.", examples=["PL"])
-    cod_tipo: int = Field(description="Código do tipo de proposição.", examples=[139])
+    cod_tipo: int = Field(description="Código numérico do tipo de proposição.", examples=[139])
     numero: int = Field(description="Número da proposição.", examples=[696])
-    ano: int = Field(description="Ano da proposição.", examples=[2020])
-    ementa: str = Field(description="Ementa.", examples=["Dispõe sobre o uso da telemedicina"])
+    ano: int = Field(
+        description="Ano da identificação da proposição, que pode diferir do ano de `data_apresentacao`.",
+        examples=[2020],
+    )
+    ementa: str = Field(description="Ementa da proposição.", examples=["Dispõe sobre o uso da telemedicina"])
     data_apresentacao: str = Field(
-        description="Data e hora da apresentação, em ISO 8601 sem fuso.", examples=["2020-03-18T10:54"]
+        description="Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve.",
+        examples=["2020-03-18T10:54"],
     )
     uri_orgao_numerador: str | None = Field(
         description="Endereço do órgão que numerou a proposição, ou nulo.", examples=[_URI_PLEN]
@@ -120,7 +120,7 @@ class OutputCamaraProposicoesDetalhes(OutputRaiz):
     uri_prop_posterior: str | None = Field(description="Endereço da proposição posterior, ou nulo.", examples=[None])
     url_inteiro_teor: str | None = Field(
         description="Endereço do inteiro teor, ou nulo.",
-        examples=["https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127"],
+        examples=[_INTEIRO_TEOR],
     )
     urn_final: str | None = Field(description="URN LexML da norma gerada, ou nulo.", examples=[None])
     texto: str | None = Field(description="Texto da proposição; a API o deixa nulo.", examples=[None])
@@ -199,10 +199,12 @@ class OutputCamaraProposicoesTramitacoes(OutputRaiz):
         examples=["Transformado em Norma Jurídica"],
     )
     cod_situacao: int | None = Field(description="Código da situação, ou nulo.", examples=[1140])
-    despacho: str | None = Field(description="Despacho, ou nulo.", examples=[_DESPACHO])
+    despacho: str | None = Field(
+        description="Despacho, ou nulo.", examples=["Apresentação do Projeto de Lei n. 696/2020"]
+    )
     url: str | None = Field(
         description="Endereço do documento da tramitação, ou nulo.",
-        examples=["https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127"],
+        examples=[_INTEIRO_TEOR],
     )
     ambito: str | None = Field(description="Âmbito, ou nulo.", examples=["Regimental"])
     apreciacao: str | None = Field(

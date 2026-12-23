@@ -10,7 +10,7 @@ Cinco tabelas, que se cruzam com ``raspe.camara_proposicoes()`` pela coluna
 - ``raspe.camara_proposicoes_temas()``: as áreas temáticas;
 - ``raspe.camara_proposicoes_tramitacoes()``: o histórico de tramitação.
 
-As votações de uma proposição estão em ``raspe.camara_votacoes(id_proposicao=...)``.
+As votações de uma proposição estão em ``raspe.camara_votacoes().raspar(id_proposicao=...)``.
 
 Regras da API, vistas ao vivo em 2026-12-23:
 

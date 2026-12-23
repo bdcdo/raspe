@@ -107,6 +107,26 @@ def registrar_pagina_api(
     )
 
 
+def registrar_resposta_api(url: str, scraper: str, amostra: str, **params: str) -> None:
+    """Registra no ``responses`` a resposta de rota sem paginação das APIs de Dados Abertos.
+
+    A query tem de ser exatamente ``params``: nessas rotas o :class:`raspe.api_scraper.APIScraper`
+    não manda ``itens`` nem ``pagina`` (a Câmara responde 400 a ``itens`` nos sub-recursos).
+
+    Args:
+        url: Endereço da rota, sem a query.
+        scraper: Pasta de testes da área (``camara_deputados``).
+        amostra: Caminho do sample dentro de ``samples/``, sem ``.json``.
+        **params: Os parâmetros da query.
+    """
+    responses.add(
+        responses.GET, url,
+        body=load_sample_bytes(scraper, f"{amostra}.json"),
+        content_type="application/json",
+        match=[matchers.query_param_matcher(params)],
+    )
+
+
 def navegador_falso(mocker: MockerFixture, raspador: P) -> P:
     """Troca o navegador de um raspador Playwright por uma página falsa, sem abrir o Chromium.
 

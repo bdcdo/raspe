@@ -251,14 +251,14 @@ Schema: `OutputCamaraProposicoesDetalhes`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_proposicao` | inteiro | Proposição pedida em `id_proposicao`. | 2239462 |
-| `id` | inteiro | Identificador da proposição. | 2239462 |
+| `id` | inteiro | Identificador da proposição na Câmara. | 2239462 |
 | `uri` | texto | Endereço da proposição na API. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2239462 |
 | `sigla_tipo` | texto | Sigla do tipo de proposição. | PL |
-| `cod_tipo` | inteiro | Código do tipo de proposição. | 139 |
+| `cod_tipo` | inteiro | Código numérico do tipo de proposição. | 139 |
 | `numero` | inteiro | Número da proposição. | 696 |
-| `ano` | inteiro | Ano da proposição. | 2020 |
-| `ementa` | texto | Ementa. | Dispõe sobre o uso da telemedicina |
-| `data_apresentacao` | texto | Data e hora da apresentação, em ISO 8601 sem fuso. | 2020-03-18T10:54 |
+| `ano` | inteiro | Ano da identificação da proposição, que pode diferir do ano de `data_apresentacao`. | 2020 |
+| `ementa` | texto | Ementa da proposição. | Dispõe sobre o uso da telemedicina |
+| `data_apresentacao` | texto | Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve. | 2020-03-18T10:54 |
 | `uri_orgao_numerador` | texto ou nulo | Endereço do órgão que numerou a proposição, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/orgaos/180 |
 | `status_proposicao_data_hora` | texto ou nulo | Data e hora da última tramitação, ou nulo. | 2020-08-18T00:00 |
 | `status_proposicao_sequencia` | inteiro ou nulo | Número de sequência da última tramitação, ou nulo. | 39 |

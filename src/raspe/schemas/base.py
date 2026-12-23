@@ -53,18 +53,20 @@ def _recusar_pesquisa_vazia(pesquisa: str | list[str]) -> None:
         raise ValueError("'pesquisa' é obrigatória e não pode ser vazia.")
 
 
-def campo_de_ids(descricao: str, exemplo: Any) -> Any:
-    """Campo opcional de id que aceita valor ou lista, para as tabelas das APIs de Dados Abertos.
+def campo_de_ids(descricao: str, exemplo: Any, *, obrigatorio: bool = False) -> Any:
+    """Campo de id que aceita valor ou lista, para as tabelas das APIs de Dados Abertos.
 
     Args:
         descricao: O que o id identifica; a frase sobre a lista vai depois.
         exemplo: Um id real, que vira os exemplos ``exemplo`` e ``[exemplo]``.
+        obrigatorio: Se o campo é obrigatório (sem ele, o padrão é ``None``).
 
     Returns:
         O ``Field`` do pydantic.
     """
+    padrao = {} if obrigatorio else {"default": None}
     return Field(
-        default=None, description=f"{descricao} Uma lista faz uma consulta por item.", examples=[exemplo, [exemplo]]
+        **padrao, description=f"{descricao} Uma lista faz uma consulta por item.", examples=[exemplo, [exemplo]]
     )
 
 

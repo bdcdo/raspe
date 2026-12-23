@@ -11,20 +11,19 @@ from typing import Any, Literal
 
 from pydantic import Field, field_validator
 
-from .base import AnoMixin, InputBase, IntervaloDatasMixin, OutputRaiz
+from .base import AnoMixin, InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
 _API = "https://dadosabertos.camara.leg.br/api/v2"
 _URI_DEPUTADO = f"{_API}/deputados/74041"
 _URI_PT = f"{_API}/partidos/36844"
 _FOTO = "https://www.camara.leg.br/internet/deputado/bandep/74041.jpg"
-_ID_DEPUTADO_DESCRICAO = (
-    "Identificador do deputado, como o `id` de `raspe.camara_deputados()`. Uma lista faz uma consulta por item."
-)
 
 
 def _id_deputado() -> Any:
     """Campo obrigatório ``id_deputado``, que aceita valor ou lista."""
-    return Field(description=_ID_DEPUTADO_DESCRICAO, examples=[74041, [74041, 204379]])
+    return campo_de_ids(
+        "Identificador do deputado, como o `id` de `raspe.camara_deputados()`.", 74041, obrigatorio=True
+    )
 
 
 def _coluna_id_deputado() -> Any:

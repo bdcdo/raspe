@@ -291,7 +291,7 @@ autores = raspe.camara_proposicoes_autores().raspar(id_proposicao=ids)
 tramitacoes = raspe.camara_proposicoes_tramitacoes().raspar(id_proposicao=ids, data_inicio="2020-03-01")
 ```
 
-Sem data, `camara_proposicoes_tramitacoes()` traz o histórico inteiro; as datas contam dias inteiros. As votações de uma proposição estão em `raspe.camara_votacoes(id_proposicao=...)`.
+Sem data, `camara_proposicoes_tramitacoes()` traz o histórico inteiro; as datas contam dias inteiros. As votações de uma proposição estão em `raspe.camara_votacoes().raspar(id_proposicao=...)`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

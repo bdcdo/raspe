@@ -27,6 +27,7 @@ import requests
 
 from raspe.api_scraper import API_CAMARA, API_SENADO, APIScraper
 from raspe.schemas.documentacao import descobrir_raspadores
+from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
 
 PASTA = Path(__file__).parent
 
@@ -54,11 +55,8 @@ EXCLUIDOS = {
 # Endpoints atendidos por raspador fora da base declarativa -> (classe, motivo de ficar fora dela).
 FORA_DA_BASE = {
     ("camara", "/proposicoes"): (
-        "ScraperCamaraProposicoes",
-        "raspe.camara_proposicoes() busca por termo (pesquisa e termo_busca), aceita paginas, pede a base inteira "
-        "quando não vem filtro de tempo e, no período longo com filtro restrito, tenta a consulta só com a data "
-        "inicial, que economiza requisições. A base declarativa não tem nada disso, e levar tudo para ela custaria "
-        "mais que manter o raspador (decisão do PR 4 da série, P16).",
+        ScraperCamaraProposicoes,
+        "busca por termo (pesquisa e termo_busca), paginas e o atalho da data inicial, que a base não tem",
     ),
 }
 
@@ -254,16 +252,21 @@ def ativos() -> set[tuple[str, str]]:
     return {(api, caminho) for api in SWAGGERS for caminho, descontinuado in _copia(api).items() if not descontinuado}
 
 
-def cobertos() -> dict[tuple[str, str], str]:
-    """Endpoint -> tabela que o cobre, lido das rotas dos raspadores de :mod:`raspe.scrapers` e de ``FORA_DA_BASE``."""
+def das_rotas() -> dict[tuple[str, str], str]:
+    """Endpoint -> tabela que o cobre, lido das rotas dos raspadores de :mod:`raspe.scrapers`."""
     apis = {raiz: api for api, (raiz, *_) in SWAGGERS.items()}
-    das_rotas = {
+    return {
         (apis[classe.api_raiz], normalizar(rota.caminho)): classe.__name__
         for classe in descobrir_raspadores()
         if issubclass(classe, APIScraper)
         for rota in classe.rotas.values()
     }
-    return {**das_rotas, **{(api, normalizar(caminho)): classe for (api, caminho), (classe, _) in FORA_DA_BASE.items()}}
+
+
+def cobertos() -> dict[tuple[str, str], str]:
+    """Endpoint -> tabela que o cobre: as rotas e ``FORA_DA_BASE``."""
+    fora = {(api, normalizar(caminho)): classe.__name__ for (api, caminho), (classe, _) in FORA_DA_BASE.items()}
+    return {**das_rotas(), **fora}
 
 
 def _normalizadas(lista: dict[tuple[str, str], str]) -> set[tuple[str, str]]:
@@ -294,10 +297,12 @@ def test_listas_e_rotas_apontam_para_endpoints_ativos_do_swagger():
 
 def test_fora_da_base_aponta_para_raspador_fora_da_base_sem_rota_para_o_endpoint():
     """O raspador de ``FORA_DA_BASE`` existe e não é :class:`APIScraper`; se ganhar rota, sai de lá."""
-    fora_da_base = {classe.__name__: classe for classe in descobrir_raspadores() if not issubclass(classe, APIScraper)}
     for endpoint, (classe, motivo) in FORA_DA_BASE.items():
-        assert classe in fora_da_base, f"{endpoint}: {classe} não é raspador fora da base declarativa"
+        assert not issubclass(classe, APIScraper), f"{endpoint}: {classe.__name__} usa a base declarativa"
         assert motivo
+    com_rota = _normalizadas(FORA_DA_BASE) & set(das_rotas())
+    assert not com_rota, f"tire de FORA_DA_BASE os endpoints que ganharam rota: {sorted(com_rota)}"
+    assert not _normalizadas(FORA_DA_BASE) & _normalizadas(EXCLUIDOS)
 
 
 def test_exclusao_e_pendencia_nao_se_sobrepoem():
