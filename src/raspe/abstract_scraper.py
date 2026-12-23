@@ -72,7 +72,7 @@ def _configurar_logger_raspe() -> None:
 _configurar_logger_raspe()
 
 
-class _LoggerDaInstancia(logging.LoggerAdapter):
+class _LoggerDaInstancia(logging.LoggerAdapter[logging.Logger]):
     """Logger de uma instância de raspador, com nível próprio.
 
     As instâncias de uma fonte compartilham o logger ``raspe.<FONTE>``. O nível
@@ -101,7 +101,7 @@ class _LoggerDaInstancia(logging.LoggerAdapter):
         Returns:
             bool: True se passa pelo nível da instância e pelo dos loggers pais.
         """
-        return level >= self.level and bool(self.logger.isEnabledFor(level))
+        return level >= self.level and self.logger.isEnabledFor(level)
 
     def getEffectiveLevel(self) -> int:
         """Nível efetivo: o mais alto entre o da instância e o dos loggers pais.

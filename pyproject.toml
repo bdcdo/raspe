@@ -222,11 +222,13 @@ redundant-condition-strict = "error"
 # Os módulos de navegador usam atributos Optional inicializados sob demanda por
 # _ensure_playwright(); refatorá-los para narrowing é outro trabalho.
 [[tool.ty.overrides]]
-include = [
-    "src/raspe/playwright_scraper.py",
-    "src/raspe/scrapers/saudelegis.py",
-    "src/raspe/scrapers/datalegis.py",
-]
+include = ["src/raspe/scrapers/saudelegis.py", "src/raspe/scrapers/datalegis.py"]
+
+[tool.ty.overrides.rules]
+missing-union-attribute = "ignore"
+
+[[tool.ty.overrides]]
+include = ["src/raspe/playwright_scraper.py"]
 
 [tool.ty.overrides.rules]
 missing-union-attribute = "ignore"
