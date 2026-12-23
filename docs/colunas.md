@@ -126,6 +126,25 @@ Schema: `OutputPresidencia`.
 | `rotulo` | texto | Selo que o portal põe ao lado do nome, como "Veto Parcial"; vazio quando não há. | Veto Parcial |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.receita()`
+
+Schema: `OutputReceita`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador do ato no portal. | 113050 |
+| `tipo` | texto | Tipo do ato. | Instrução Normativa |
+| `sigla_tipo` | texto | Sigla do tipo do ato. | IN |
+| `numero` | texto | Número do ato. | 1982 |
+| `ano` | inteiro | Ano do ato, que pode diferir do ano de `data_publicacao`. | 2020 |
+| `orgao` | texto | Sigla do órgão que editou o ato; no ato conjunto, as siglas separadas por ponto e vírgula. | RFB |
+| `data_ato` | texto | Data do ato, em YYYY-MM-DD. | 2020-10-09 |
+| `data_publicacao` | texto | Data de publicação do ato, em YYYY-MM-DD. | 2020-10-13 |
+| `ementa` | texto | Ementa do ato, sem as marcas de HTML. | Altera a Instrução Normativa RFB nº 1.702, de 21 de março de 2017 |
+| `vigente` | booleano | Se o ato estava vigente na data da coleta, segundo o portal. | True |
+| `url` | texto | Endereço da página do ato, com o texto integral. | https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/113050 |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
 ## `raspe.saudelegis()`
 
 Schema: `OutputSaudeLegis`.

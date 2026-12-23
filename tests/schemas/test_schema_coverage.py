@@ -28,6 +28,7 @@ from raspe.schemas import (
     InputIpea,
     InputNYT,
     InputPresidencia,
+    InputReceita,
     InputSaudeLegis,
     InputSenadoProcessos,
     OutputBase,
@@ -39,6 +40,7 @@ from raspe.schemas import (
     OutputIpea,
     OutputNYT,
     OutputPresidencia,
+    OutputReceita,
     OutputSaudeLegis,
     OutputSenadoProcessos,
 )
@@ -53,6 +55,7 @@ from raspe.scrapers.folha import ScraperFolha
 from raspe.scrapers.ipea import ScraperIpea
 from raspe.scrapers.nyt import ScraperNYT
 from raspe.scrapers.presidencia import ScraperPresidencia
+from raspe.scrapers.receita import ScraperReceita
 from raspe.scrapers.saudelegis import ScraperSaudeLegis
 from raspe.scrapers.senado_processos import ScraperSenadoProcessos
 
@@ -97,6 +100,7 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoProcessos: Registro(
         InputSenadoProcessos, OutputSenadoProcessos, ScraperSenadoProcessos, "senado_processos", _JANELAS_JSON
     ),
+    ScraperReceita: Registro(InputReceita, OutputReceita, ScraperReceita, "receita", _PAGINAS_JSON),
     ScraperSaudeLegis: Registro(InputSaudeLegis, OutputSaudeLegis, ScraperSaudeLegis, "saudelegis", _PARSE_HTML),
     ScraperANS: Registro(InputDatalegis, OutputDatalegis, ScraperANS, "datalegis", _PARSE_HTML),
     ScraperANVISA: Registro(InputDatalegis, OutputDatalegis, ScraperANVISA, "datalegis", _PARSE_HTML),

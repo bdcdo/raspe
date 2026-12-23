@@ -1,0 +1,224 @@
+"""Raspador do portal de normas da Receita Federal (Sistema Normas).
+
+Consulta a API JSON que o próprio portal (``https://normas.receita.fazenda.gov.br``)
+usa. A busca cobre instruções normativas, portarias, atos declaratórios, soluções
+de consulta e os demais atos que a Receita publica, inclusive os revogados.
+
+Exemplo:
+    >>> import raspe
+    >>> df = raspe.receita().raspar(pesquisa="drawback", tipo="IN", ano=2022)
+    >>> df[["tipo", "numero", "data_publicacao", "ementa"]].head()
+"""
+
+import json
+from datetime import datetime
+from typing import Any, Literal
+
+import pandas as pd
+import requests
+from bs4 import BeautifulSoup
+
+from ..base_scraper import BaseScraper
+from ..exceptions import APIError, ValidationError
+from ..schemas.receita import InputReceita, OutputReceita
+
+
+def _data_iso(data: str) -> str:
+    """Converte a data do portal (DD/MM/YYYY) para YYYY-MM-DD."""
+    return datetime.strptime(data, "%d/%m/%Y").strftime("%Y-%m-%d")
+
+
+def _data_do_portal(data: str | None) -> str:
+    """Converte a data já validada (YYYY-MM-DD) para a do portal; sem data, texto vazio."""
+    return datetime.strptime(data, "%Y-%m-%d").strftime("%d/%m/%Y") if data else ""
+
+
+def _sem_html(texto: str | None) -> str:
+    """Tira as marcas de HTML da ementa e junta os espaços."""
+    return " ".join(BeautifulSoup(texto or "", "html.parser").get_text(" ").split())
+
+
+class ScraperReceita(BaseScraper):
+    """Raspador dos atos do portal de normas da Receita Federal.
+
+    Três regras da API, vistas ao vivo em 2026-12-23:
+
+    - A consulta vai num POST com corpo JSON, e não de formulário.
+    - Tipo e órgão são filtrados pelo identificador interno. O raspador os acha
+      pelo nome ou pela sigla no catálogo do portal, numa requisição a mais por
+      filtro. Uma sigla pode ter mais de um órgão (RFB tem dois, um para cada
+      nome da secretaria), e a busca vai com todos.
+    - A busca sem filtro nenhum devolve a base inteira, com cerca de 117 mil atos.
+    """
+
+    schema_entrada = InputReceita
+    schema_saida = OutputReceita
+
+    # A API aceita até 1.000 por página; 200 dá respostas de uns 200 a 500 KB.
+    ITENS_POR_PAGINA = 200
+    URL_API = "https://normas.receita.fazenda.gov.br/api"
+
+    def __init__(self, debug: bool = True):
+        super().__init__("RECEITA", debug)
+        self.session.headers.update({"Accept": "application/json"})
+
+        self._api_base = f"{self.URL_API}/indexacao/ato/pesquisar"
+        self._type: Literal['JSON'] = 'JSON'
+        self._query_page_name = 'paginacaoPaginaAtual'
+        self._api_method: Literal['POST'] = 'POST'
+
+    @property
+    def api_base(self) -> str:
+        return self._api_base
+
+    @property
+    def type(self) -> Literal['JSON']:
+        return self._type
+
+    @property
+    def query_page_name(self) -> str:
+        return self._query_page_name
+
+    @property
+    def api_method(self) -> Literal['POST']:
+        return self._api_method
+
+    def _set_r(self, query_atual: dict[str, Any]) -> requests.Response:
+        """Envia a consulta como JSON, a única forma que a API aceita.
+
+        Args:
+            query_atual: Corpo da consulta, com o número da página.
+
+        Returns:
+            requests.Response: Resposta da API.
+        """
+        return self.session.post(self.api_base, json=query_atual, timeout=self.timeout)
+
+    def _ids_no_catalogo(self, caminho: str, campo_id: str, campos: tuple[str, ...], valor: str, filtro: str) -> str:
+        """Acha no catálogo do portal os identificadores de um tipo de ato ou órgão.
+
+        Args:
+            caminho: Caminho do catálogo na API.
+            campo_id: Campo com o identificador.
+            campos: Campos em que ``valor`` pode aparecer (sigla, nome).
+            valor: Sigla ou nome pedido em ``raspar()``, sem diferenciar maiúsculas.
+            filtro: Nome do parâmetro de ``raspar()``, para a mensagem de erro.
+
+        Returns:
+            str: Identificadores separados por vírgula, como a API os recebe.
+
+        Raises:
+            APIError: Se o catálogo não responder com a lista esperada.
+            ValidationError: Se nenhum item tiver a sigla ou o nome pedido.
+            requests.RequestException: Se a requisição falhar com erro de rede.
+        """
+        resposta = self.session.get(f"{self.URL_API}/{caminho}", timeout=self.timeout)
+        self._levantar_se_recusada(resposta)
+        procurado = valor.strip().casefold()
+        ids = [
+            str(item[campo_id]) for item in resposta.json()
+            if any((item[campo] or "").strip().casefold() == procurado for campo in campos)
+        ]
+        if not ids:
+            raise ValidationError(
+                f"{type(self).__name__}.raspar(): '{filtro}' {valor!r} não existe no portal da Receita. "
+                f"A lista está em {self.URL_API}/{caminho}"
+            )
+        return ",".join(ids)
+
+    def _set_query_base(self, **kwargs) -> dict[str, Any]:
+        """Monta o corpo da consulta à API.
+
+        Args:
+            **kwargs: Parâmetros já validados; as datas chegam em YYYY-MM-DD.
+
+        Returns:
+            dict: Corpo comum a todas as páginas.
+
+        Raises:
+            ValidationError: Se ``tipo`` ou ``orgao`` não existir no portal.
+        """
+        tipo = kwargs.get('tipo')
+        orgao = kwargs.get('orgao')
+        return {
+            'tipoPesquisa': 'formulario',
+            'termo': kwargs.get('pesquisa') or '',
+            'tipoData': 'dataPublicacao',
+            'dataInicio': _data_do_portal(kwargs.get('data_inicio')),
+            'dataFim': _data_do_portal(kwargs.get('data_fim')),
+            'anoAto': str(kwargs.get('ano') or ''),
+            'numeroAto': kwargs.get('numero') or '',
+            'apenasAtosVigentes': bool(kwargs.get('apenas_vigentes')),
+            'apenasAtosInternos': False,
+            'publicado': True,
+            'internet': True,
+            'tiposAtosSelecionados': self._ids_no_catalogo(
+                'tipoAto', 'idTipoAto', ('siglaTipoAto', 'nomeTipoAto'), tipo, 'tipo'
+            ) if tipo else '',
+            'orgaosSelecionados': self._ids_no_catalogo(
+                'orgao', 'idOrgao', ('siglaOrgao',), orgao, 'orgao'
+            ) if orgao else '',
+            'refino': {},
+            'ordenacaoColuna': 'publicacao',
+            'ordenacaoDirecao': 'desc',
+            'paginacaoQuantidadePorPagina': self.ITENS_POR_PAGINA,
+            # Dispensa as contagens por órgão, tipo e ano, que o raspador não lê.
+            'skipAggregations': True,
+        }
+
+    def _find_n_pags(self, r0: requests.Response) -> int:
+        """Conta as páginas pelo total de atos que a API informa.
+
+        Args:
+            r0: Resposta da página 1.
+
+        Returns:
+            int: Número de páginas (0 sem resultados).
+
+        Raises:
+            APIError: Se a API recusar a consulta ou responder sem a contagem.
+        """
+        self._levantar_se_recusada(r0)
+        try:
+            total = int(r0.json()['quantidadeTotal'])
+        except (ValueError, KeyError, TypeError) as e:
+            raise APIError(
+                f"{self.nome_buscador}: resposta da API sem a contagem de resultados ('quantidadeTotal')",
+                status_code=r0.status_code,
+                response_text=r0.text,
+            ) from e
+        return self._paginas_para(total, self.ITENS_POR_PAGINA)
+
+    def _parse_page(self, path: str) -> pd.DataFrame:
+        """Lê uma página JSON da API, um ato por linha.
+
+        Args:
+            path: Caminho do arquivo JSON salvo.
+
+        Returns:
+            pd.DataFrame: DataFrame com as colunas de ``self.colunas``.
+
+        Raises:
+            KeyError: Se um ato vier sem um campo esperado. A API mudou de formato,
+                e :meth:`_parse_data` leva o erro a quem chamou.
+        """
+        with open(path, 'r', encoding='utf-8') as f:
+            atos = json.load(f)['atos']
+
+        registros = [
+            {
+                'id': ato['idAto'],
+                'tipo': ato['tipoAto']['nomeTipoAto'],
+                'sigla_tipo': ato['tipoAto']['siglaTipoAto'],
+                'numero': ato['numeroAto'],
+                'ano': int(ato['anoAto']),
+                'orgao': "; ".join(orgao['siglaOrgao'] for orgao in ato['orgaos']),
+                'data_ato': _data_iso(ato['dataAto']),
+                'data_publicacao': _data_iso(ato['dataPublicacao']),
+                'ementa': _sem_html(ato['ementa']),
+                'vigente': ato['vigente'] == '1',
+                'url': ato['urlVisualizacao'],
+            }
+            for ato in atos
+        ]
+        return pd.DataFrame(registros, columns=self.colunas)

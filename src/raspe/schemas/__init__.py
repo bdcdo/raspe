@@ -29,6 +29,7 @@ from .folha import InputFolha, OutputFolha
 from .ipea import InputIpea, OutputIpea
 from .nyt import InputNYT, OutputNYT
 from .presidencia import InputPresidencia, OutputPresidencia
+from .receita import InputReceita, OutputReceita
 from .saudelegis import InputSaudeLegis, OutputSaudeLegis
 from .senado import InputSenado
 from .senado_processos import InputSenadoProcessos, OutputSenadoProcessos
@@ -45,6 +46,7 @@ __all__ = [
     "InputIpea",
     "InputNYT",
     "InputPresidencia",
+    "InputReceita",
     "InputSaudeLegis",
     "InputSenado",
     "InputSenadoProcessos",
@@ -58,6 +60,7 @@ __all__ = [
     "OutputIpea",
     "OutputNYT",
     "OutputPresidencia",
+    "OutputReceita",
     "OutputSaudeLegis",
     "OutputSenadoProcessos",
     "PaginasMixin",

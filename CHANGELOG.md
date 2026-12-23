@@ -8,6 +8,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionado o raspador `raspe.receita()`, que lista os atos do portal de normas da Receita Federal
+  (`normas.receita.fazenda.gov.br`), com os filtros `pesquisa`, `ano`, `numero`, `tipo`, `orgao`, `data_inicio`,
+  `data_fim` e `apenas_vigentes` e onze colunas por ato.
 - Adicionado o raspador `raspe.senado_processos()`, que lista os processos legislativos do Senado Federal e do
   Congresso Nacional (projetos de lei, PECs, requerimentos) pela API oficial de Dados Abertos
   (`legis.senado.leg.br/dadosabertos/processo`), com os filtros `pesquisa`, `ano`, `sigla_tipo`, `data_inicio` e

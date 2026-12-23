@@ -197,13 +197,14 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
+| Receita Federal | `raspe.receita()` | Atos do portal de normas da Receita: instruções normativas, portarias, soluções de consulta e outros |
 | CAPES | `raspe.capes()` | Metadados de artigos do Portal de Periódicos da CAPES |
 | NYT | `raspe.nyt(api_key="...")` | Artigos do New York Times (requer API key) |
 | **SaudeLegis** | `raspe.saudelegis()` | Normas do Ministério da Saúde (requer browser) |
 | **ANS** | `raspe.ans()` | Atos da Agência Nacional de Saúde (requer browser) |
 | **ANVISA** | `raspe.anvisa()` | Atos da Agência de Vigilância Sanitária (requer browser) |
 
-**Paginação e vários termos.** Os dez raspadores HTTP aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: coletam todas as páginas até um limite interno e recebem um termo por chamada.
+**Paginação e vários termos.** Os onze raspadores HTTP aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: coletam todas as páginas até um limite interno e recebem um termo por chamada.
 
 ### Escolhendo a fonte pelo nome
 
@@ -297,6 +298,31 @@ df = raspe.senado_processos().raspar(pesquisa="inteligência artificial", data_i
 - A busca precisa de `ano` ou de `data_inicio`, e sem eles levanta `ValidationError`: só com `pesquisa`, a API devolveria apenas os processos que ainda tramitam, e só com `data_fim`, apenas os do ano anterior a ela.
 - Sem `ano`, cada consulta cobre no máximo um ano. O raspe divide o período (de `data_inicio` até `data_fim` ou, sem ela, até hoje) em janelas seguidas de até um ano, faz uma consulta por janela e junta os processos sem repetir. Com `ano`, a busca sai numa consulta só.
 - A API não pagina: cada consulta volta inteira. `paginas` só é aceito por paridade com os outros raspadores: `range(1, 2)` ou nenhum valor baixam tudo.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Receita Federal: portal de normas
+
+`raspe.receita()` consulta o [portal de normas da Receita Federal](https://normas.receita.fazenda.gov.br) e lista instruções normativas, portarias, atos declaratórios, soluções de consulta e os demais atos publicados, inclusive os revogados.
+
+```python
+import raspe
+
+df = raspe.receita().raspar(pesquisa="drawback", ano=2020)
+df = raspe.receita().raspar(tipo="IN", orgao="RFB", data_inicio="2024-01-01", data_fim="2024-12-31")
+df = raspe.receita().raspar(numero="2121", ano=2022, tipo="IN")
+```
+
+`pesquisa` procura no texto dos atos; entre aspas (`'"regime de drawback"'`), procura a expressão. Os outros filtros:
+
+- `ano`: o do ato, como o 2022 de IN RFB 2121/2022, que pode não ser o ano de publicação.
+- `data_inicio` e `data_fim`: data de publicação.
+- `tipo`: nome (`"Instrução Normativa"`) ou sigla (`"IN"`); `orgao`: sigla (`"RFB"`, `"Cosit"`). Um valor que o portal não tem levanta `ValidationError`, com o endereço da lista.
+- `apenas_vigentes=True`: tira os atos que não estão vigentes na data da busca.
+
+Sem filtro nenhum, a busca traz a base inteira (cerca de 117 mil atos em dezembro de 2026); use `paginas` para testar antes. O raspador traz a ementa e o endereço de cada ato (`url`), e não o texto integral.
+
+Para séries no tempo, veja antes o que o portal cobre em cada ano: de 2012 para 2013, o número de atos passa de 1.000 para 9.286, sobretudo com a entrada de atos das unidades locais.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

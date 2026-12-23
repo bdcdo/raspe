@@ -37,6 +37,7 @@ from .scrapers.folha import ScraperFolha
 from .scrapers.ipea import ScraperIpea
 from .scrapers.nyt import ScraperNYT
 from .scrapers.presidencia import ScraperPresidencia
+from .scrapers.receita import ScraperReceita
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
 from .scrapers.senado_processos import ScraperSenadoProcessos
@@ -136,6 +137,26 @@ def senado_processos(**kwargs: Any) -> ScraperSenadoProcessos:
         >>> df = raspe.senado_processos().raspar(pesquisa="telemedicina", ano=2020)
     """
     return ScraperSenadoProcessos(**kwargs)
+
+
+def receita(**kwargs: Any) -> ScraperReceita:
+    """
+    Cria um raspador para o portal de normas da Receita Federal.
+
+    Busca instruções normativas, portarias, atos declaratórios, soluções de
+    consulta e os demais atos da Receita, inclusive os revogados.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperReceita: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.receita().raspar(pesquisa="drawback", tipo="IN", ano=2022)
+    """
+    return ScraperReceita(**kwargs)
 
 
 def cfm(**kwargs):
@@ -293,6 +314,7 @@ __all__ = [
     "nyt",
     "folha",
     "capes",
+    "receita",
     # Scrapers Browser (Playwright)
     "saudelegis",
     "ans",
