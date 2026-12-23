@@ -6,12 +6,11 @@ Samples reais, de ``tests/fixtures/capture/senado_votacoes.py``.
 import pandas as pd
 import pytest
 import responses
-from responses import matchers
 
 from raspe.exceptions import APIError, ValidationError
 from raspe.schemas import OutputSenadoVotacoes
 from raspe.scrapers.senado_votacoes import ScraperSenadoVotacoes
-from tests._helpers import janelas_contiguas, load_sample_bytes
+from tests._helpers import janelas_contiguas, registrar_api
 
 URL = "https://legis.senado.leg.br/dadosabertos/votacao"
 COLUNAS = OutputSenadoVotacoes.colunas()
@@ -19,10 +18,7 @@ COLUNAS = OutputSenadoVotacoes.colunas()
 
 def _registrar(amostra: str, **params: str) -> None:
     """Registra a resposta de ``/votacao`` à query exata ``params``."""
-    responses.add(
-        responses.GET, URL, body=load_sample_bytes("senado_votacoes", f"senado_votacoes/{amostra}.json"),
-        content_type="application/json", match=[matchers.query_param_matcher(params)],
-    )
+    registrar_api(URL, "senado_votacoes", f"senado_votacoes/{amostra}", **params)
 
 
 @pytest.fixture

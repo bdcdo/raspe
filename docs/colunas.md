@@ -222,6 +222,139 @@ Schema: `OutputCamaraDiscursos`.
 | `sumario` | texto ou nulo | Resumo do discurso (às vezes vazio), ou nulo. | O Deputado celebrou os 47 anos de sua ordenação presbiteral |
 | `transcricao` | texto | Transcrição do discurso. | O SR. LUIZ COUTO (Bloco/PT - PB. Sem revisão do orador.) - Sr. Presidente |
 
+## `raspe.camara_eventos()`
+
+Schema: `OutputCamaraEventos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro ou nulo | Deputado pedido em `id_deputado`, ou nulo. | 74041 |
+| `id_orgao` | inteiro ou nulo | Órgão pedido em `id_orgao`, ou nulo. | 2003 |
+| `id` | inteiro | Identificador do evento. | 73166 |
+| `uri` | texto | Endereço do evento na API. | https://dadosabertos.camara.leg.br/api/v2/eventos/73166 |
+| `data_hora_inicio` | texto | Data e hora do início, em ISO 8601 sem fuso. | 2024-06-03T18:00 |
+| `data_hora_fim` | texto ou nulo | Data e hora do fim, ou nulo (evento não encerrado, ou sem o registro). | 2024-06-03T20:00 |
+| `situacao` | texto | Situação do evento. | Encerrada (Final) |
+| `descricao_tipo` | texto | Tipo de evento. | Audiência Pública |
+| `descricao` | texto ou nulo | Descrição do evento: o tema, os convidados, os requerimentos que o pediram. | O impacto da reforma tributária sobre questões de gênero |
+| `local_externo` | texto ou nulo | Local fora da Câmara, vazio ou nulo. | Câmara Municipal de São Paulo |
+| `local_camara_nome` | texto ou nulo | Local na Câmara, ou nulo. | Anexo II, Plenário 14 |
+| `local_camara_predio` | texto ou nulo | Prédio (a API manda nulo). | None |
+| `local_camara_sala` | texto ou nulo | Sala (a API manda nulo). | None |
+| `local_camara_andar` | texto ou nulo | Andar (a API manda nulo). | None |
+| `url_registro` | texto ou nulo | Gravação em vídeo, ou nulo. | https://www.youtube.com/watch?v=9-j6A7NoNo4 |
+| `orgao_id` | inteiro ou nulo | Órgão que promove o evento, o `id` de `raspe.camara_orgaos()`; nulo se o evento vier sem órgão. | 2003 |
+| `orgao_uri` | texto ou nulo | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
+| `orgao_sigla` | texto ou nulo | Sigla do órgão. | CCJC |
+| `orgao_nome` | texto ou nulo | Nome do órgão. | Comissão de Constituição e Justiça e de Cidadania |
+| `orgao_apelido` | texto ou nulo | Nome curto do órgão. | Constituição e Justiça e de Cidadania |
+| `orgao_cod_tipo_orgao` | inteiro ou nulo | Código do tipo de órgão. | 2 |
+| `orgao_tipo_orgao` | texto ou nulo | Tipo de órgão. | Comissão Permanente |
+| `orgao_nome_publicacao` | texto ou nulo | Nome do órgão na publicação. | Comissão de Constituição e Justiça e de Cidadania |
+| `orgao_nome_resumido` | texto ou nulo | Nome resumido do órgão. | Constituição e Justiça |
+
+## `raspe.camara_eventos_deputados()`
+
+Schema: `OutputCamaraEventosDeputados`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_evento` | inteiro | Evento pedido em `id_evento`. | 72163 |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome` | texto | Nome parlamentar. | Luiz Couto |
+| `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
+
+## `raspe.camara_eventos_detalhes()`
+
+Schema: `OutputCamaraEventosDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_evento` | inteiro | Evento pedido em `id_evento`. | 72163 |
+| `id` | inteiro | Identificador do evento. | 73166 |
+| `uri` | texto | Endereço do evento na API. | https://dadosabertos.camara.leg.br/api/v2/eventos/73166 |
+| `data_hora_inicio` | texto | Data e hora do início, em ISO 8601 sem fuso. | 2024-06-03T18:00 |
+| `data_hora_fim` | texto ou nulo | Data e hora do fim, ou nulo (evento não encerrado, ou sem o registro). | 2024-06-03T20:00 |
+| `situacao` | texto | Situação do evento. | Encerrada (Final) |
+| `descricao_tipo` | texto | Tipo de evento. | Audiência Pública |
+| `descricao` | texto ou nulo | Descrição do evento: o tema, os convidados, os requerimentos que o pediram. | O impacto da reforma tributária sobre questões de gênero |
+| `local_externo` | texto ou nulo | Local fora da Câmara, vazio ou nulo. | Câmara Municipal de São Paulo |
+| `local_camara_nome` | texto ou nulo | Local na Câmara, ou nulo. | Anexo II, Plenário 14 |
+| `local_camara_predio` | texto ou nulo | Prédio (a API manda nulo). | None |
+| `local_camara_sala` | texto ou nulo | Sala (a API manda nulo). | None |
+| `local_camara_andar` | texto ou nulo | Andar (a API manda nulo). | None |
+| `url_registro` | texto ou nulo | Gravação em vídeo, ou nulo. | https://www.youtube.com/watch?v=9-j6A7NoNo4 |
+| `orgaos` | lista de objetos | Órgãos que promovem o evento, cada um com `id`, `uri`, `sigla`, `nome`, `apelido`, `codTipoOrgao`, `tipoOrgao`, `nomePublicacao` e `nomeResumido`. A API às vezes repete o órgão; a lista sem repetição está em `raspe.camara_eventos_orgaos()`. | [{'id': 537870, 'uri': 'https://dadosabertos.camara.leg.br/api/v2/orgaos/537870', 'sigla': 'CMULHER', 'nome': 'Comissão de Defesa dos Direitos da Mulher', 'apelido': 'Defesa dos Direitos da Mulher', 'codTipoOrgao': 2, 'tipoOrgao': 'Comissão Permanente', 'nomePublicacao': 'Comissão de Defesa dos Direitos da Mulher', 'nomeResumido': 'Mulher'}] |
+| `requerimentos` | lista de objetos | Requerimentos que pediram o evento, cada um com `titulo` e `uri` (da proposição). | [{'titulo': 'REQ 123/2024 CE', 'uri': 'https://dadosabertos.camara.leg.br/api/v2/proposicoes/2433033'}] |
+| `url_documento_pauta` | texto ou nulo | Endereço da pauta na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/eventos/73020/pauta |
+| `uri_deputados` | texto ou nulo | A API manda nulo. | None |
+| `uri_convidados` | texto ou nulo | A API manda nulo. | None |
+| `fases` | lista de typing.Anys ou nulo | A API manda nulo. | None |
+
+## `raspe.camara_eventos_orgaos()`
+
+Schema: `OutputCamaraEventosOrgaos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_evento` | inteiro | Evento pedido em `id_evento`. | 72163 |
+| `id` | inteiro | Identificador do órgão. | 2003 |
+| `uri` | texto | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
+| `sigla` | texto | Sigla do órgão. | CCJC |
+| `nome` | texto | Nome do órgão. | Comissão de Constituição e Justiça e de Cidadania |
+| `apelido` | texto ou nulo | Nome curto do órgão, ou nulo. | Constituição e Justiça e de Cidadania |
+| `cod_tipo_orgao` | inteiro | Código do tipo de órgão. | 2 |
+| `tipo_orgao` | texto | Tipo de órgão. | Comissão Permanente |
+| `nome_publicacao` | texto ou nulo | Nome do órgão na publicação, ou nulo. | Comissão de Constituição e Justiça e de Cidadania |
+| `nome_resumido` | texto ou nulo | Nome resumido do órgão, ou nulo. | Constituição e Justiça |
+
+## `raspe.camara_eventos_pauta()`
+
+Schema: `OutputCamaraEventosPauta`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_evento` | inteiro | Evento pedido em `id_evento`. | 72163 |
+| `ordem` | inteiro | Posição do item na pauta. | 1 |
+| `topico` | texto ou nulo | Bloco da pauta. | Prioridade |
+| `regime` | texto ou nulo | Regime de tramitação. | Urgência (Art. 155, RICD) |
+| `cod_regime` | inteiro ou nulo | Código do regime de tramitação. | 21 |
+| `titulo` | texto ou nulo | Proposição em pauta, por extenso. | PL 1366/2022 (Nº Anterior: PLS 214/2015) |
+| `proposicao_id` | inteiro ou nulo | Proposição em pauta (às vezes o parecer, e não o projeto), o `id_proposicao` das tabelas de proposição; nulo se o item vier sem ela. | 2357149 |
+| `proposicao_uri` | texto ou nulo | Endereço da proposição na API. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2357149 |
+| `proposicao_sigla_tipo` | texto ou nulo | Sigla do tipo da proposição. | PRL |
+| `proposicao_cod_tipo` | inteiro ou nulo | Código do tipo da proposição. | 190 |
+| `proposicao_numero` | inteiro ou nulo | Número da proposição. | 2 |
+| `proposicao_ano` | inteiro ou nulo | Ano da proposição (0 em parte dos pareceres). | 0 |
+| `proposicao_ementa` | texto ou nulo | Ementa da proposição. | Parecer do Relator |
+| `proposicao_data_apresentacao` | texto ou nulo | Data e hora da apresentação, ou nulo. | 2022-05-25T16:20 |
+| `relator_id` | inteiro ou nulo | Relator, o `id` de `raspe.camara_deputados()`; nulo sem relator. | 178963 |
+| `relator_uri` | texto ou nulo | Endereço do relator na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/178963 |
+| `relator_nome` | texto ou nulo | Nome parlamentar do relator. | Covatti Filho |
+| `relator_sigla_partido` | texto ou nulo | Partido do relator. | PP |
+| `relator_uri_partido` | texto ou nulo | Endereço do partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/37903 |
+| `relator_sigla_uf` | texto ou nulo | Unidade da federação do relator. | RS |
+| `relator_id_legislatura` | inteiro ou nulo | Legislatura do relator. | 57 |
+| `relator_url_foto` | texto ou nulo | Foto do relator. | https://www.camara.leg.br/internet/deputado/bandep/178963.jpg |
+| `relator_email` | texto ou nulo | E-mail do relator. | dep.covattifilho@camara.leg.br |
+| `texto_parecer` | texto ou nulo | Texto do parecer em pauta, ou nulo. | Parecer do Relator, Dep. Covatti Filho (PP-RS) |
+| `proposicao_relacionada_id` | inteiro ou nulo | Projeto a que a proposição em pauta se refere (o PL do parecer), ou nulo. | 2324721 |
+| `proposicao_relacionada_uri` | texto ou nulo | Endereço do projeto na API. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2324721 |
+| `proposicao_relacionada_sigla_tipo` | texto ou nulo | Sigla do tipo do projeto. | PL |
+| `proposicao_relacionada_cod_tipo` | inteiro ou nulo | Código do tipo do projeto. | 139 |
+| `proposicao_relacionada_numero` | inteiro ou nulo | Número do projeto. | 1366 |
+| `proposicao_relacionada_ano` | inteiro ou nulo | Ano do projeto. | 2022 |
+| `proposicao_relacionada_ementa` | texto ou nulo | Ementa do projeto. | Altera a descrição |
+| `proposicao_relacionada_data_apresentacao` | texto ou nulo | A API manda nulo. | None |
+| `uri_votacao` | texto ou nulo | Votação do item na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/votacoes/2175977-108/ |
+| `situacao_item` | texto ou nulo | O que aconteceu com o item. | Não deliberado em razão do cumprimento do prazo de vista |
+
 ## `raspe.camara_orgaos()`
 
 Schema: `OutputCamaraOrgaos`.
@@ -715,6 +848,196 @@ Schema: `OutputSenadoProcessos`.
 | `data_ultima_atualizacao` | texto ou nulo | Data e hora da última atualização, em ISO 8601 sem fuso, ou nulo. | 2026-07-01T09:07:06.075 |
 | `url_documento` | texto ou nulo | Endereço do documento inicial do processo, ou nulo. | https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/aeb2ac05-c25d-40bb-ba82-710cef32ae5c |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `raspe.senado_senadores()` e `raspe.senado_senadores_afastados()`
+
+Schema: `OutputSenadoSenadores`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_parlamentar` | inteiro | Código do senador, o `id_senador` das tabelas por senador. | 5672 |
+| `codigo_publico_na_leg_atual` | inteiro ou nulo | Código público do senador na legislatura atual, se tiver mandato nela. | 800 |
+| `nome_parlamentar` | texto | Nome parlamentar. | Alan Rick |
+| `nome_completo_parlamentar` | texto | Nome civil completo. | Alan Rick Miranda |
+| `sexo_parlamentar` | texto | Sexo, por extenso. | Masculino |
+| `url_foto_parlamentar` | texto ou nulo | Foto oficial. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg |
+| `url_pagina_parlamentar` | texto ou nulo | Página do senador no site do Senado. | http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672 |
+| `url_pagina_particular` | texto ou nulo | Página pessoal informada pelo senador. | http://www.petecao.com.br/ |
+| `email_parlamentar` | texto ou nulo | E-mail institucional. | sen.alanrick@senado.leg.br |
+| `sigla_partido_parlamentar` | texto ou nulo | Partido atual, ou o último. | REPUBLICANOS |
+| `uf_parlamentar` | texto ou nulo | UF do mandato atual, ou do último. | AC |
+| `forma_tratamento` | texto | Forma de tratamento, como a API escreve. | Senador |
+| `telefones` | lista de objetos | Telefones do gabinete. | [{'NumeroTelefone': '33036333', 'OrdemPublicacao': '1', 'IndicadorFax': 'Não'}] |
+| `bloco_codigo_bloco` | inteiro ou nulo | Bloco parlamentar do senador. | 346 |
+| `bloco_nome_bloco` | texto ou nulo | Nome do bloco. | Bloco Parlamentar Aliança |
+| `bloco_nome_apelido` | texto ou nulo | Apelido do bloco. | BLALIANÇA |
+| `bloco_data_criacao` | texto ou nulo | Criação do bloco. | 2023-03-20 |
+| `membro_mesa` | texto ou nulo | Se é da Mesa (Sim ou Não). | Não |
+| `membro_lideranca` | texto ou nulo | Se tem cargo de liderança (Sim ou Não). | Sim |
+| `mandato_codigo_mandato` | inteiro | Código do mandato. | 596 |
+| `mandato_uf_parlamentar` | texto | UF do mandato. | AC |
+| `mandato_primeira_legislatura_do_mandato_numero_legislatura` | inteiro | Primeira legislatura do mandato. | 57 |
+| `mandato_primeira_legislatura_do_mandato_data_inicio` | texto | Início da primeira legislatura do mandato. | 2023-02-01 |
+| `mandato_primeira_legislatura_do_mandato_data_fim` | texto | Fim da primeira legislatura do mandato. | 2027-01-31 |
+| `mandato_segunda_legislatura_do_mandato_numero_legislatura` | inteiro | Segunda legislatura do mandato. | 58 |
+| `mandato_segunda_legislatura_do_mandato_data_inicio` | texto | Início da segunda legislatura do mandato. | 2027-02-01 |
+| `mandato_segunda_legislatura_do_mandato_data_fim` | texto | Fim da segunda legislatura do mandato. | 2031-01-31 |
+| `mandato_descricao_participacao` | texto | Titular ou suplente (1º Suplente, 2º Suplente). | Titular |
+| `mandato_titular_codigo_parlamentar` | inteiro ou nulo | Código do titular, quando o senador é suplente. | 4605 |
+| `mandato_titular_nome_parlamentar` | texto ou nulo | Nome do titular, quando o senador é suplente. | Flávio Dino |
+| `mandato_titular_descricao_participacao` | texto ou nulo | Participação do titular. | Titular |
+
+## `raspe.senado_senadores_cargos()`
+
+Schema: `OutputSenadoSenadoresCargos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo_comissao` | inteiro | Código da comissão. | 2583 |
+| `sigla_comissao` | texto | Sigla da comissão. | FPE |
+| `nome_comissao` | texto | Nome da comissão. | Frente Parlamentar Evangélica |
+| `sigla_casa_comissao` | texto | Casa da comissão: SF, CN ou CD. | CN |
+| `codigo_cargo` | inteiro | Código do cargo. | 248 |
+| `descricao_cargo` | texto | Cargo. | Secretário |
+| `data_inicio` | texto | Início no cargo. | 2023-03-15 |
+| `data_fim` | texto ou nulo | Fim no cargo, se encerrado. | 2025-02-01 |
+
+## `raspe.senado_senadores_comissoes()`
+
+Schema: `OutputSenadoSenadoresComissoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo_comissao` | inteiro | Código da comissão. | 2583 |
+| `sigla_comissao` | texto | Sigla da comissão. | FPE |
+| `nome_comissao` | texto | Nome da comissão. | Frente Parlamentar Evangélica |
+| `sigla_casa_comissao` | texto | Casa da comissão: SF, CN ou CD. | CN |
+| `descricao_participacao` | texto | Titular ou suplente. | Titular |
+| `data_inicio` | texto | Início da participação. | 2026-03-17 |
+| `data_fim` | texto ou nulo | Fim da participação, se encerrada. | 2023-12-06 |
+
+## `raspe.senado_senadores_detalhes()`
+
+Schema: `OutputSenadoSenadoresDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo_parlamentar` | inteiro | Código do senador, o `id_senador` das tabelas por senador. | 5672 |
+| `codigo_publico_na_leg_atual` | inteiro ou nulo | Código público do senador na legislatura atual, se tiver mandato nela. | 800 |
+| `nome_parlamentar` | texto | Nome parlamentar. | Alan Rick |
+| `nome_completo_parlamentar` | texto | Nome civil completo. | Alan Rick Miranda |
+| `sexo_parlamentar` | texto | Sexo, por extenso. | Masculino |
+| `url_foto_parlamentar` | texto ou nulo | Foto oficial. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg |
+| `url_pagina_parlamentar` | texto ou nulo | Página do senador no site do Senado. | http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672 |
+| `url_pagina_particular` | texto ou nulo | Página pessoal informada pelo senador. | https://acirgurgacz.com.br/ |
+| `email_parlamentar` | texto ou nulo | E-mail institucional. | sen.alanrick@senado.leg.br |
+| `sigla_partido_parlamentar` | texto ou nulo | Partido atual, ou o último. | REPUBLICANOS |
+| `uf_parlamentar` | texto ou nulo | UF do mandato atual, ou do último. | AC |
+| `data_nascimento` | texto ou nulo | Data de nascimento. | 1976-10-23 |
+| `data_falecimento` | texto ou nulo | Data de falecimento, se o senador morreu. | 2021-03-19 |
+| `naturalidade` | texto ou nulo | Cidade de nascimento. | Rio Branco |
+| `uf_naturalidade` | texto ou nulo | UF de nascimento. | AC |
+| `endereco_parlamentar` | texto ou nulo | Endereço do gabinete. | Ala Teotônio Vilela Gabinete 05 |
+| `telefones` | lista de objetos | Telefones do gabinete. | [{'NumeroTelefone': '33036333', 'OrdemPublicacao': '1', 'IndicadorFax': 'Não'}] |
+
+## `raspe.senado_senadores_filiacoes()`
+
+Schema: `OutputSenadoSenadoresFiliacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `partido_codigo_partido` | inteiro ou nulo | Código do partido; falta em parte das filiações antigas. | 521 |
+| `partido_sigla_partido` | texto ou nulo | Sigla do partido. | REPUBLICANOS |
+| `partido_nome_partido` | texto | Nome do partido. | Republicanos |
+| `data_filiacao` | texto ou nulo | Filiação; nas antigas, às vezes só o ano, em `ano_filiacao`. | 2025-11-12 |
+| `data_desfiliacao` | texto ou nulo | Desfiliação, se houve. | 2025-11-10 |
+| `ano_filiacao` | inteiro ou nulo | Ano da filiação, nas antigas sem data. | 1988 |
+| `ano_desfiliacao` | inteiro ou nulo | Ano da desfiliação, nas antigas sem data. | 1945 |
+
+## `raspe.senado_senadores_historico_academico()`
+
+Schema: `OutputSenadoSenadoresHistoricoAcademico`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `nome_curso` | texto | Curso. | licenciatura e bacharelado em Historia |
+| `grau_instrucao` | texto ou nulo | Grau de instrução. | Superior |
+| `estabelecimento` | texto ou nulo | Instituição. | Universidade Federal do Amapá, UNIFAP |
+| `local` | texto ou nulo | Cidade da instituição. | Macapá |
+
+## `raspe.senado_senadores_legislatura()`
+
+Schema: `OutputSenadoSenadoresLegislatura`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `legislatura` | inteiro | Legislatura pedida. | 57 |
+| `codigo_parlamentar` | inteiro | Código do senador, o `id_senador` das tabelas por senador. | 5672 |
+| `codigo_publico_na_leg_atual` | inteiro ou nulo | Código público do senador na legislatura atual, se tiver mandato nela. | 800 |
+| `nome_parlamentar` | texto | Nome parlamentar. | Alan Rick |
+| `nome_completo_parlamentar` | texto | Nome civil completo. | Alan Rick Miranda |
+| `sexo_parlamentar` | texto | Sexo, por extenso. | Masculino |
+| `url_foto_parlamentar` | texto ou nulo | Foto oficial. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg |
+| `url_pagina_parlamentar` | texto ou nulo | Página do senador no site do Senado. | http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672 |
+| `url_pagina_particular` | texto ou nulo | Página pessoal informada pelo senador. | http://www.petecao.com.br/ |
+| `email_parlamentar` | texto ou nulo | E-mail institucional. | sen.alanrick@senado.leg.br |
+| `sigla_partido_parlamentar` | texto ou nulo | Partido atual, ou o último. | REPUBLICANOS |
+| `uf_parlamentar` | texto ou nulo | UF do mandato atual, ou do último. | AC |
+| `forma_tratamento` | texto | Forma de tratamento, como a API escreve. | Senador |
+| `mandatos` | lista de objetos | Mandatos do senador na legislatura, quase sempre um, como a API os manda (as listas internas ainda embrulhadas, como `Suplentes` > `Suplente`). Os mesmos dados, em colunas, estão em `raspe.senado_senadores_mandatos()`. | [{'CodigoMandato': '570', 'UfParlamentar': 'SP', 'PrimeiraLegislaturaDoMandato': {'NumeroLegislatura': '56', 'DataInicio': '2019-02-01', 'DataFim': '2023-01-31'}, 'SegundaLegislaturaDoMandato': {'NumeroLegislatura': '57', 'DataInicio': '2023-02-01', 'DataFim': '2027-01-31'}, 'DescricaoParticipacao': '1º Suplente', 'Titular': {'DescricaoParticipacao': 'Titular', 'CodigoParlamentar': '5666', 'NomeParlamentar': 'Major Olimpio'}, 'Exercicios': {'Exercicio': [{'CodigoExercicio': '2966', 'DataInicio': '2021-03-31'}]}}] |
+
+## `raspe.senado_senadores_licencas()`
+
+Schema: `OutputSenadoSenadoresLicencas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo` | inteiro | Código da licença. | 27845 |
+| `data_inicio` | texto | Início da licença. | 2026-10-08 |
+| `data_inicio_prevista` | texto ou nulo | Início previsto. | 2026-10-08 |
+| `data_fim` | texto ou nulo | Fim da licença. | 2026-10-08 |
+| `data_fim_prevista` | texto ou nulo | Fim previsto. | 2026-10-08 |
+| `sigla_tipo_afastamento` | texto | Tipo do afastamento. | LICENCA_ATIVIDADE_PARLAMENTAR |
+| `descricao_tipo_afastamento` | texto | Descrição do tipo. | Missão política ou cultural de interesse parlamentar |
+
+## `raspe.senado_senadores_mandatos()`
+
+Schema: `OutputSenadoSenadoresMandatos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo_mandato` | inteiro ou nulo | Código do mandato; falta nos mandatos antigos e no registro avulso. | 596 |
+| `uf_parlamentar` | texto | UF do mandato. | AC |
+| `primeira_legislatura_do_mandato_numero_legislatura` | inteiro | Primeira legislatura do mandato. | 57 |
+| `primeira_legislatura_do_mandato_data_inicio` | texto | Início da primeira legislatura. | 2023-02-01 |
+| `primeira_legislatura_do_mandato_data_fim` | texto | Fim da primeira legislatura. | 2027-01-31 |
+| `segunda_legislatura_do_mandato_numero_legislatura` | inteiro | Segunda legislatura do mandato. | 58 |
+| `segunda_legislatura_do_mandato_data_inicio` | texto | Início da segunda legislatura. | 2027-02-01 |
+| `segunda_legislatura_do_mandato_data_fim` | texto | Fim da segunda legislatura. | 2031-01-31 |
+| `descricao_participacao` | texto ou nulo | Titular ou suplente; falta nos mandatos antigos e no registro avulso. | Titular |
+| `titular_codigo_parlamentar` | inteiro ou nulo | Código do titular, quando o mandato é de suplente. | 4605 |
+| `titular_nome_parlamentar` | texto ou nulo | Nome do titular, quando o mandato é de suplente. | Flávio Dino |
+| `titular_descricao_participacao` | texto ou nulo | Participação do titular. | Titular |
+| `suplentes` | lista de objetos | Suplentes do mandato. | [{'DescricaoParticipacao': '1º Suplente', 'CodigoParlamentar': '5615', 'NomeParlamentar': 'Gilberto Piselo'}] |
+| `exercicios` | lista de objetos | Períodos de exercício do mandato, com a causa do afastamento ao fim de cada um. | [{'CodigoExercicio': '2810', 'DataInicio': '2017-01-14', 'DataFim': '2023-01-31', 'SiglaCausaAfastamento': 'TER', 'DescricaoCausaAfastamento': 'Término do mandato'}] |
+| `partidos` | lista de objetos | Partidos do senador durante o mandato. | [{'CodigoPartido': '20', 'Sigla': 'PDT', 'Nome': 'Partido Democrático Trabalhista', 'DataFiliacao': '2009-11-05'}] |
+
+## `raspe.senado_senadores_profissoes()`
+
+Schema: `OutputSenadoSenadoresProfissoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `nome_profissao` | texto | Profissão. | Empresário |
+| `indicador_atividade_principal` | texto | Se é a atividade principal (Sim ou Não). | Não |
 
 ## `raspe.senado_votacoes()`
 

@@ -46,6 +46,10 @@ EXCLUIDOS = {
     ),
     ("senado", "/comissao/reuniao/{sigla}/documento/{tipoDocumento}"): "devolve um link para um documento",
     ("senado", "/comissao/agenda/atual/iCal"): "calendário iCal, não é tabela",
+    ("senado", "/senador/lista/legislatura/{legislaturaInicio}/{legislaturaFim}"): (
+        "os mesmos senadores que senado_senadores_legislatura com a lista das legislaturas, um registro por "
+        "senador (visto em 2026-12-23: de 55 a 57, 474, a união exata das três)"
+    ),
     ("senado", "/plenario/votacao/orientacaoBancada/{dataSessao}"): (
         "o mesmo que o período de um dia de senado_orientacoes (visto em 2026-12-23: 10 votações em 10/12/2024 "
         "nas duas rotas)"
@@ -62,18 +66,6 @@ FORA_DA_BASE = {
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
 PENDENTES = {
-    ("senado", "/senador/afastados"): "senado_senadores (PR 3)",
-    ("senado", "/senador/lista/atual"): "senado_senadores (PR 3)",
-    ("senado", "/senador/lista/legislatura/{legislaturaInicio}/{legislaturaFim}"): "senado_senadores (PR 3)",
-    ("senado", "/senador/lista/legislatura/{legislatura}"): "senado_senadores (PR 3)",
-    ("senado", "/senador/{codigo}"): "senado_senadores_detalhes (PR 3)",
-    ("senado", "/senador/{codigo}/cargos"): "senado_senadores_cargos (PR 3)",
-    ("senado", "/senador/{codigo}/comissoes"): "senado_senadores_comissoes (PR 3)",
-    ("senado", "/senador/{codigo}/filiacoes"): "senado_senadores_filiacoes (PR 3)",
-    ("senado", "/senador/{codigo}/historicoAcademico"): "senado_senadores_historico_academico (PR 3)",
-    ("senado", "/senador/{codigo}/licencas"): "senado_senadores_licencas (PR 3)",
-    ("senado", "/senador/{codigo}/mandatos"): "senado_senadores_mandatos (PR 3)",
-    ("senado", "/senador/{codigo}/profissao"): "senado_senadores_profissoes (PR 3)",
     ("senado", "/processo"): "senado_processos (existente, sem a base declarativa; PR 5)",
     ("senado", "/processo/documento"): "senado_documentos (PR 5)",
     ("senado", "/processo/emenda"): "senado_emendas (PR 5)",
@@ -100,13 +92,6 @@ PENDENTES = {
     ("senado", "/composicao/lista/{tipo}"): "senado_comissoes_membros (PR 7)",
     ("senado", "/composicao/mesaCN"): "senado_mesa (PR 7)",
     ("senado", "/composicao/mesaSF"): "senado_mesa (PR 7)",
-    ("camara", "/deputados/{id}/eventos"): "camara_eventos (PR 8)",
-    ("camara", "/eventos"): "camara_eventos (PR 8)",
-    ("camara", "/eventos/{id}"): "camara_eventos_detalhes (PR 8)",
-    ("camara", "/eventos/{id}/deputados"): "camara_eventos_deputados (PR 8)",
-    ("camara", "/eventos/{id}/orgaos"): "camara_eventos_orgaos (PR 8)",
-    ("camara", "/eventos/{id}/pauta"): "camara_eventos_pauta (PR 8)",
-    ("camara", "/orgaos/{id}/eventos"): "camara_eventos (PR 8)",
     ("senado", "/comissao/agenda/mes/{mesReferencia}"): "senado_reunioes (PR 8)",
     ("senado", "/comissao/agenda/{dataInicio}/{dataFim}"): "senado_reunioes (PR 8)",
     ("senado", "/comissao/agenda/{dataReferencia}"): "senado_reunioes (PR 8)",

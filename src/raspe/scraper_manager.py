@@ -23,6 +23,13 @@ from .scrapers.camara_deputados import (
     ScraperCamaraListaDeputados,
 )
 from .scrapers.camara_discursos import ScraperCamaraDiscursos
+from .scrapers.camara_eventos import (
+    ScraperCamaraEventos,
+    ScraperCamaraEventosDeputados,
+    ScraperCamaraEventosDetalhes,
+    ScraperCamaraEventosOrgaos,
+    ScraperCamaraEventosPauta,
+)
 from .scrapers.camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
 from .scrapers.camara_proposicoes import ScraperCamaraProposicoes
 from .scrapers.camara_proposicoes_detalhes import (
@@ -49,6 +56,19 @@ from .scrapers.receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
 from .scrapers.senado_processos import ScraperSenadoProcessos
+from .scrapers.senado_senadores import (
+    ScraperSenadoSenadores,
+    ScraperSenadoSenadoresAfastados,
+    ScraperSenadoSenadoresCargos,
+    ScraperSenadoSenadoresComissoes,
+    ScraperSenadoSenadoresDetalhes,
+    ScraperSenadoSenadoresFiliacoes,
+    ScraperSenadoSenadoresHistoricoAcademico,
+    ScraperSenadoSenadoresLegislatura,
+    ScraperSenadoSenadoresLicencas,
+    ScraperSenadoSenadoresMandatos,
+    ScraperSenadoSenadoresProfissoes,
+)
 from .scrapers.senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 
 # Mapeia o nome da fonte (em maiúsculas) para a classe do raspador.
@@ -59,6 +79,17 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "IPEA": ScraperIpea,
     "SENADO": ScraperSenadoFederal,
     "SENADO_PROCESSOS": ScraperSenadoProcessos,
+    "SENADO_SENADORES": ScraperSenadoSenadores,
+    "SENADO_SENADORES_AFASTADOS": ScraperSenadoSenadoresAfastados,
+    "SENADO_SENADORES_LEGISLATURA": ScraperSenadoSenadoresLegislatura,
+    "SENADO_SENADORES_DETALHES": ScraperSenadoSenadoresDetalhes,
+    "SENADO_SENADORES_PROFISSOES": ScraperSenadoSenadoresProfissoes,
+    "SENADO_SENADORES_MANDATOS": ScraperSenadoSenadoresMandatos,
+    "SENADO_SENADORES_LICENCAS": ScraperSenadoSenadoresLicencas,
+    "SENADO_SENADORES_HISTORICO_ACADEMICO": ScraperSenadoSenadoresHistoricoAcademico,
+    "SENADO_SENADORES_FILIACOES": ScraperSenadoSenadoresFiliacoes,
+    "SENADO_SENADORES_COMISSOES": ScraperSenadoSenadoresComissoes,
+    "SENADO_SENADORES_CARGOS": ScraperSenadoSenadoresCargos,
     "SENADO_VOTACOES": ScraperSenadoVotacoes,
     "SENADO_VOTACOES_COMISSAO": ScraperSenadoVotacoesComissao,
     "SENADO_ORIENTACOES": ScraperSenadoOrientacoes,
@@ -68,6 +99,11 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "CAMARA_VOTACOES_DETALHES": ScraperCamaraVotacoesDetalhes,
     "CAMARA_VOTOS": ScraperCamaraVotos,
     "CAMARA_ORIENTACOES": ScraperCamaraOrientacoes,
+    "CAMARA_EVENTOS": ScraperCamaraEventos,
+    "CAMARA_EVENTOS_DETALHES": ScraperCamaraEventosDetalhes,
+    "CAMARA_EVENTOS_DEPUTADOS": ScraperCamaraEventosDeputados,
+    "CAMARA_EVENTOS_ORGAOS": ScraperCamaraEventosOrgaos,
+    "CAMARA_EVENTOS_PAUTA": ScraperCamaraEventosPauta,
     "CAMARA_ORGAOS": ScraperCamaraOrgaos,
     "CAMARA_ORGAOS_DETALHES": ScraperCamaraOrgaosDetalhes,
     "CAMARA_ORGAOS_MEMBROS": ScraperCamaraOrgaosMembros,

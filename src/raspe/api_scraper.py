@@ -680,11 +680,16 @@ class SenadoAPIScraper(APIScraper):
         listas: Campo do registro -> chave do item dentro dele, para as listas
             que o XML embrulha (``{"Votos": {"Voto": [...]}}``). O campo vira a
             lista (``votos``), sempre lista, vazia se faltar.
+        sem_prefixo: Objetos do registro cujos campos sobem para o registro, sem
+            prefixo: ``{"IdentificacaoParlamentar": {"CodigoParlamentar": ...}}`` dá a
+            coluna ``codigo_parlamentar``, e não ``identificacao_parlamentar_codigo_parlamentar``.
+            Sobem antes de ``listas``, que então os vê como campos do registro.
     """
 
     api_raiz = API_SENADO
     registros: ClassVar[tuple[str, ...]] = ()
     listas: ClassVar[dict[str, str]] = {}
+    sem_prefixo: ClassVar[tuple[str, ...]] = ()
 
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
         """Os registros de uma resposta do Senado, seguindo ``registros``.
@@ -732,21 +737,37 @@ class SenadoAPIScraper(APIScraper):
         )
 
     def _desembrulhar(self, item: dict[str, Any]) -> dict[str, Any]:
-        """Troca cada campo de ``listas`` pela lista que ele embrulha.
+        """Sobe os campos de ``sem_prefixo`` e troca cada campo de ``listas`` pela lista que ele embrulha.
 
         Args:
             item: Registro da resposta.
 
         Returns:
-            dict: Cópia do registro, com cada campo de ``listas`` como lista.
+            dict: Cópia do registro, com os campos de ``sem_prefixo`` no registro e
+            cada campo de ``listas`` como lista.
 
         Raises:
             APIError: Se o embrulho não trouxer a chave esperada (a API mudou o
-                nome do item, e a lista sairia vazia sem aviso).
+                nome do item, e a lista sairia vazia sem aviso), ou se um campo de
+                ``sem_prefixo`` não for objeto ou tiver o nome de um campo do registro.
         """
-        if not self.listas:
+        if not self.listas and not self.sem_prefixo:
             return item
         item = dict(item)
+        for objeto in self.sem_prefixo:
+            campos = item.pop(objeto, None) or {}
+            if not isinstance(campos, dict):
+                raise APIError(
+                    f"{self.nome_buscador}: {objeto!r} de um registro de {self._url} não é um objeto, e a coleta "
+                    f"parou. Valor: {str(campos)[:TRECHO]}"
+                )
+            repetidos = sorted(campos.keys() & item.keys())
+            if repetidos:
+                raise APIError(
+                    f"{self.nome_buscador}: {objeto!r} de um registro de {self._url} repete os campos {repetidos} "
+                    "do registro, e a coleta parou."
+                )
+            item.update(campos)
         for campo, chave in self.listas.items():
             dentro = item.get(campo)
             # Embrulho vazio ({}) é lista vazia; embrulho com outra chave, fora do formato.

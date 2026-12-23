@@ -24,6 +24,13 @@ from .camara_deputados import (
     ScraperCamaraListaDeputados,
 )
 from .camara_discursos import ScraperCamaraDiscursos
+from .camara_eventos import (
+    ScraperCamaraEventos,
+    ScraperCamaraEventosDeputados,
+    ScraperCamaraEventosDetalhes,
+    ScraperCamaraEventosOrgaos,
+    ScraperCamaraEventosPauta,
+)
 from .camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
 from .camara_proposicoes import ScraperCamaraProposicoes
 from .camara_proposicoes_detalhes import (
@@ -51,11 +58,29 @@ from .receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
 from .saudelegis import ScraperSaudeLegis
 from .senado import ScraperSenadoFederal
 from .senado_processos import ScraperSenadoProcessos
+from .senado_senadores import (
+    ScraperSenadoSenadores,
+    ScraperSenadoSenadoresAfastados,
+    ScraperSenadoSenadoresCargos,
+    ScraperSenadoSenadoresComissoes,
+    ScraperSenadoSenadoresDetalhes,
+    ScraperSenadoSenadoresFiliacoes,
+    ScraperSenadoSenadoresHistoricoAcademico,
+    ScraperSenadoSenadoresLegislatura,
+    ScraperSenadoSenadoresLicencas,
+    ScraperSenadoSenadoresMandatos,
+    ScraperSenadoSenadoresProfissoes,
+)
 from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 
 __all__ = [
     # Raspadores HTTP
     "ScraperCamaraDeputados",
+    "ScraperCamaraEventos",
+    "ScraperCamaraEventosDeputados",
+    "ScraperCamaraEventosDetalhes",
+    "ScraperCamaraEventosOrgaos",
+    "ScraperCamaraEventosPauta",
     "ScraperCamaraOrgaos",
     "ScraperCamaraOrgaosDetalhes",
     "ScraperCamaraOrgaosMembros",
@@ -91,6 +116,17 @@ __all__ = [
     "ScraperSenadoFederal",
     "ScraperSenadoProcessos",
     "ScraperSenadoOrientacoes",
+    "ScraperSenadoSenadores",
+    "ScraperSenadoSenadoresAfastados",
+    "ScraperSenadoSenadoresCargos",
+    "ScraperSenadoSenadoresComissoes",
+    "ScraperSenadoSenadoresDetalhes",
+    "ScraperSenadoSenadoresFiliacoes",
+    "ScraperSenadoSenadoresHistoricoAcademico",
+    "ScraperSenadoSenadoresLegislatura",
+    "ScraperSenadoSenadoresLicencas",
+    "ScraperSenadoSenadoresMandatos",
+    "ScraperSenadoSenadoresProfissoes",
     "ScraperSenadoVotacoes",
     "ScraperSenadoVotacoesComissao",
     # Raspadores Playwright

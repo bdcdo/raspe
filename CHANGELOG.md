@@ -14,6 +14,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionadas duas tabelas por ato do portal de normas da Receita Federal, que recebem em `id_ato` o `id` de
   `raspe.receita()` (valor ou lista): `raspe.receita_textos()`, com o texto original, o compilado e o anotado, e
   `raspe.receita_relacoes()`, com os atos que cada ato altera ou revoga e os que o alteram ou revogam.
+- Adicionados os eventos da Câmara pela API oficial de Dados Abertos: `raspe.camara_eventos()` (por período, com
+  `id_deputado` ou `id_orgao`, tipo de evento, situação e tipo de órgão), que exige `data_inicio` e devolve um par
+  (evento, órgão) por linha, e `raspe.camara_eventos_detalhes()`, `raspe.camara_eventos_deputados()`,
+  `raspe.camara_eventos_orgaos()` e `raspe.camara_eventos_pauta()`, que recebem `id_evento` (valor ou lista) (#29).
 - Adicionados os órgãos da Câmara pela API oficial de Dados Abertos: `raspe.camara_orgaos()` (por `sigla`,
   `cod_tipo_orgao` e data de criação), `raspe.camara_orgaos_detalhes()` e `raspe.camara_orgaos_membros()`, que
   recebem `id_orgao` (valor ou lista). Os membros exigem `data_inicio`, porque sem ela a API devolveria só os de
@@ -49,6 +53,12 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   daqueles filtros, `senado_votacoes()` exige `data_inicio` e divide o período em consultas de 12 meses, porque a API
   devolveria só os últimos 12 meses sem avisar. Nas orientações, cuja data final a API trata como exclusiva, o raspador
   pede até o dia seguinte e corta pelo dia da votação (#29).
+- Adicionados os senadores pela API oficial de Dados Abertos do Senado: `raspe.senado_senadores()` (em exercício,
+  por `uf` e `participacao`), `raspe.senado_senadores_afastados()`, `raspe.senado_senadores_legislatura()` (por
+  `legislatura`, valor ou lista) e as tabelas por senador `senado_senadores_detalhes()`,
+  `senado_senadores_profissoes()`, `senado_senadores_mandatos()`, `senado_senadores_licencas()`,
+  `senado_senadores_historico_academico()`, `senado_senadores_filiacoes()`, `senado_senadores_comissoes()` e
+  `senado_senadores_cargos()`, que recebem `id_senador` (valor ou lista) (#29).
 - Adicionado o raspador `raspe.senado_processos()`, que lista os processos legislativos do Senado Federal e do
   Congresso Nacional (projetos de lei, PECs, requerimentos) pela API oficial de Dados Abertos
   (`legis.senado.leg.br/dadosabertos/processo`), com 21 colunas por processo e os filtros `pesquisa`, `ano`,
