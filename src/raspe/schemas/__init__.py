@@ -20,7 +20,7 @@ from .base import (
     descrever_tipo,
     validar_entrada,
 )
-from .camara import InputCamara
+from .camara import InputCamara, OutputCamara
 from .camara_proposicoes import InputCamaraProposicoes, OutputCamaraProposicoes
 from .capes import InputCapes, OutputCapes
 from .cfm import InputCFM, OutputCFM
@@ -30,7 +30,7 @@ from .ipea import InputIpea, OutputIpea
 from .nyt import InputNYT, OutputNYT
 from .presidencia import InputPresidencia, OutputPresidencia
 from .saudelegis import InputSaudeLegis, OutputSaudeLegis
-from .senado import InputSenado
+from .senado import InputSenado, OutputSenado
 from .senado_processos import InputSenadoProcessos, OutputSenadoProcessos
 
 __all__ = [
@@ -51,6 +51,7 @@ __all__ = [
     "IntervaloDatasMixin",
     "OutputBase",
     "OutputCFM",
+    "OutputCamara",
     "OutputCamaraProposicoes",
     "OutputCapes",
     "OutputDatalegis",
@@ -59,6 +60,7 @@ __all__ = [
     "OutputNYT",
     "OutputPresidencia",
     "OutputSaudeLegis",
+    "OutputSenado",
     "OutputSenadoProcessos",
     "PaginasMixin",
     "PesquisaNavegadorMixin",

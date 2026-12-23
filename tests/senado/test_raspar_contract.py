@@ -1,16 +1,9 @@
 """Contrato offline para ``ScraperSenadoFederal.raspar``.
 
-Os samples ``page_01``, ``page_02`` e ``single_page`` foram construídos à
-mão, com a estrutura que o parser lê (``a[data-click-type]`` com a contagem
-e ``div.sf-busca-resultados-item``) e texto de enchimento. Não há script de
-captura para eles: a busca HTML sai de cena com a reescrita do scraper
-sobre a API oficial do Senado (#29).
-
-``no_results.html`` e ``anti_robo.html`` são reais (2026-11-14). A busca sem
-resultados não traz o link da coleção com a contagem, só o aviso "Nenhum
-resultado encontrado" (capturada com navegador). ``anti_robo.html`` é a
-verificação anti-robô, servida com HTTP 200, que o raspador resolve sozinho;
-o IP do cliente foi trocado por um IP de documentação.
+``page_01``, ``page_02``, ``single_page`` e ``no_results`` são buscas reais,
+gravadas por ``python -m tests.fixtures.capture.senado``. ``anti_robo.html`` é
+a verificação anti-robô real (2026-11-14), servida com HTTP 200, que o
+raspador resolve sozinho; o IP do cliente foi trocado por um IP de documentação.
 """
 
 import hashlib
@@ -19,15 +12,16 @@ from urllib.parse import parse_qs
 import pytest
 import requests
 import responses
+from bs4 import BeautifulSoup
 from responses import registries
 
 from raspe.exceptions import ScraperError
+from raspe.schemas import OutputSenado
 from raspe.scrapers.senado import ScraperSenadoFederal
 from tests._helpers import load_sample_bytes
 
 API_URL = "https://www6g.senado.leg.br/busca"
 DESAFIO_URL = "https://www6g.senado.leg.br/_challenge"
-COLUNAS_OBRIGATORIAS = {"titulo", "link_norma", "link_detalhes", "descricao", "trecho_descricao"}
 
 
 @pytest.fixture
@@ -50,55 +44,74 @@ class TestRasparContract:
             status=200, content_type="text/html; charset=utf-8",
         )
 
-        df = scraper.raspar(pesquisa="tributário")
-        assert not df.empty
-        assert COLUNAS_OBRIGATORIAS <= set(df.columns)
-        assert len(df) == 3  # 2 + 1
+        df = scraper.raspar(pesquisa="doenças raras", paginas=range(1, 3))
+        assert list(df.columns) == OutputSenado.colunas()
+        assert len(df) == 20
+
+        norma = df.set_index("titulo").loc["Decreto nº 10.558 de 03/12/2020 (Publicação Original)"]
+        assert norma["ementa"] == "Institui o Comitê Interministerial de Doenças Raras."
+        assert norma["data_norma"] == "03/12/2020"
+        assert norma["trecho"].startswith("Institui o Comitê Interministerial")
 
     @responses.activate
     def test_single_page(self, scraper, mocker):
-        mocker.patch("time.sleep")
-        responses.add(
-            responses.GET, API_URL,
-            body=load_sample_bytes("senado", "raspar/single_page.html"),
-            status=200, content_type="text/html; charset=utf-8",
-        )
-
-        df = scraper.raspar(pesquisa="lei")
-        assert len(df) == 3
-        # O terceiro item tem só 1 link no h3 → link_detalhes = 'NA'
-        assert "NA" in df["link_detalhes"].values
-
-    @responses.activate
-    def test_descricao_nos_dois_layouts_do_item(self, scraper, mocker):
-        """``descricao`` sai de ``p[0]``, ou de ``p[1]`` quando ``p[0]`` é "Legislação".
-
-        O sample single_page traz os dois layouts que ``_parse_page`` trata:
-        a Lei e o Decreto no layout original (descrição, tipo, trecho) e a
-        Portaria no layout em que o primeiro ``<p>`` é o rótulo
-        "Legislação". Nos dois, ``trecho_descricao`` é o terceiro ``<p>``.
-        """
+        """A ementa cortada na tela sai inteira, do ``title`` do parágrafo."""
         mocker.patch("time.sleep")
         body = load_sample_bytes("senado", "raspar/single_page.html")
-        assert "<p>Legislação</p>".encode() in body, "o sample perdeu o layout com rótulo 'Legislação'"
+        assert "Lei Orgâ...".encode() in body, "o sample perdeu a ementa cortada"
         responses.add(
             responses.GET, API_URL,
             body=body,
             status=200, content_type="text/html; charset=utf-8",
         )
 
-        df = scraper.raspar(pesquisa="lei").set_index("titulo")
+        df = scraper.raspar(pesquisa="doenças raras", ano=2023)
+        assert list(df.columns) == OutputSenado.colunas()
+        assert len(df) == 4
+        ementa = df.set_index("titulo").loc["Lei nº 14.758 de 19/12/2023 (Publicação Original)", "ementa"]
+        assert ementa.endswith("(Lei Orgânica da Saúde).")
 
-        lei = df.loc["Lei nº 14.999/2024"]
-        assert lei["descricao"] == "Altera o código tributário nacional."
-        assert lei["trecho_descricao"] == "Estabelece regras de tributação para empresas de tecnologia."
+    @responses.activate
+    def test_resultado_sem_botao_da_ficha_tem_link_detalhes_nulo(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        body = load_sample_bytes("senado", "raspar/single_page.html").replace(b"<a class=\"btn", b"<span class=\"btn")
+        responses.add(
+            responses.GET, API_URL, body=body, status=200, content_type="text/html; charset=utf-8",
+        )
+        df = scraper.raspar(pesquisa="doenças raras")
+        assert df["link_detalhes"].isna().all()
 
-        portaria = df.loc["Portaria nº 12/2024"]
-        assert portaria["descricao"] == "Cria comissão técnica."
-        assert portaria["trecho_descricao"] == "Designa servidores para análise de propostas."
+    @pytest.mark.parametrize("texto, levanta", [("  ", False), ("Ementa cortada...", True)])
+    @responses.activate
+    def test_ementa_sem_title(self, scraper, mocker, texto, levanta):
+        """Em branco, a ementa é nula; com texto, que pode estar cortado, levanta erro."""
+        mocker.patch("time.sleep")
+        soup = BeautifulSoup(load_sample_bytes("senado", "raspar/single_page.html"), "html.parser")
+        for paragrafo in soup.select("p.sf-busca-resultados-item-ementa"):
+            del paragrafo["title"]
+            paragrafo.string = texto
+        responses.add(responses.GET, API_URL, body=str(soup), content_type="text/html; charset=utf-8")
 
-        # O rótulo nunca vaza para a coluna.
-        assert "Legislação" not in df["descricao"].values
+        if levanta:
+            with pytest.raises(ScraperError, match="sem o atributo 'title'"):
+                scraper.raspar(pesquisa="doenças raras")
+        else:
+            assert scraper.raspar(pesquisa="doenças raras")["ementa"].isna().all()
+
+    @pytest.mark.parametrize("bloco, erro", [
+        ("sf-busca-resultados-item-ementa", "Ementa não encontrada"),
+        ("sf-busca-resultados-item-snippet", "data e o trecho"),
+    ])
+    @responses.activate
+    def test_item_sem_o_bloco_esperado_levanta_erro(self, scraper, mocker, bloco, erro):
+        """Marcação mudada não vira coluna vazia."""
+        mocker.patch("time.sleep")
+        body = load_sample_bytes("senado", "raspar/single_page.html").replace(bloco.encode(), b"outra-classe")
+        responses.add(
+            responses.GET, API_URL, body=body, status=200, content_type="text/html; charset=utf-8",
+        )
+        with pytest.raises(ScraperError, match=erro):
+            scraper.raspar(pesquisa="doenças raras")
 
     @responses.activate
     def test_no_results(self, scraper, mocker):
@@ -110,7 +123,7 @@ class TestRasparContract:
         )
         df = scraper.raspar(pesquisa="xxxxxx_inexistente")
         assert df.empty
-        assert COLUNAS_OBRIGATORIAS <= set(df.columns)
+        assert list(df.columns) == OutputSenado.colunas()
 
     @responses.activate(registry=registries.OrderedRegistry)
     def test_resolve_a_verificacao_anti_robo_e_segue(self, scraper, mocker):
@@ -135,8 +148,8 @@ class TestRasparContract:
                 status=200, content_type="text/html; charset=utf-8",
             )
 
-        df = scraper.raspar(pesquisa="tributário")
-        assert len(df) == 3
+        df = scraper.raspar(pesquisa="doenças raras", paginas=range(1, 3))
+        assert len(df) == 20
 
         (campos,) = respostas_ao_desafio
         assert campos["ip"] == "203.0.113.10"

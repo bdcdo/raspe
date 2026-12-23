@@ -123,11 +123,9 @@ def gerar_documento_colunas() -> str:
     """
     fabricas = fabricas_por_raspador()
     grupos: dict[type[OutputBase], list[str]] = {}
-    sem_schema: list[str] = []
     for classe in descobrir_raspadores():
         nomes = fabricas.get(classe.__name__, [])
         if classe.schema_saida is None:
-            sem_schema.extend(nomes)
             continue
         grupos.setdefault(classe.schema_saida, []).extend(nomes)
 
@@ -143,9 +141,6 @@ def gerar_documento_colunas() -> str:
         linhas.append(f"Schema: `{schema.__name__}`.\n")
         linhas.extend(_tabela(schema))
         linhas.append("")
-    if sem_schema:
-        pendentes = ", ".join(f"`raspe.{nome}()`" for nome in sorted(sem_schema))
-        linhas.append(f"## Raspadores ainda sem schema de saída\n\n{pendentes}. As colunas deles estão no README.\n")
     return "\n".join(linhas).rstrip("\n") + "\n"
 
 
