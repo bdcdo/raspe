@@ -18,7 +18,8 @@ evento e órgão) são de 23/12/2026:
 - ``camara_eventos/page_01.json`` e ``page_02.json`` — eventos de comissões permanentes
   (tipo de órgão 2) de 01/06/2024 a 15/06/2024: 160 vínculos, 158 pares sem repetição, 146 eventos.
 - ``camara_eventos/orgao.json`` — eventos da Comissão de Defesa dos Direitos da Mulher (537870) em junho
-  de 2024: 14 linhas, 9 eventos. Os 4 eventos conjuntos saem duas vezes, com os dois órgãos em cada vez.
+  de 2024: 14 linhas, 9 eventos. 5 eventos saem duas vezes: os 4 conjuntos, com os dois órgãos em cada vez,
+  e a 73020, que lista a comissão duas vezes.
 - ``camara_eventos/deputado.json`` — eventos do deputado 74041 em junho de 2024: 34 vínculos, 29 eventos.
 - ``camara_eventos/no_results.json`` — eventos em andamento (situação 3) em junho de 2024: 0.
 - ``camara_eventos_detalhes/evento_01.json`` e ``evento_02.json`` — 73020 (audiência da Comissão da
@@ -26,7 +27,8 @@ evento e órgão) são de 23/12/2026:
   vazio: evento inexistente responde 404.
 - ``camara_eventos_deputados/evento.json`` — 72163: 104 deputados.
 - ``camara_eventos_deputados/no_results.json`` — 72293 (cancelado): 0.
-- ``camara_eventos_orgaos/evento_01.json`` e ``evento_02.json`` — 72163 (1 órgão) e 73293 (4 órgãos).
+- ``camara_eventos_orgaos/evento_01.json`` e ``evento_02.json`` — 72163 (1 órgão) e 73293 (4 órgãos). Não
+  há vazio visto: todo evento das amostras tem órgão.
 - ``camara_eventos_pauta/evento.json`` — 72163: 17 itens.
 - ``camara_eventos_pauta/no_results.json`` — 73020 (audiência pública, sem pauta): 0.
 """

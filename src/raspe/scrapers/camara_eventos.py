@@ -25,8 +25,9 @@ Regras da API, vistas ao vivo em 2026-12-23:
   evento pode sair partido entre duas páginas, cada parte com alguns órgãos.
 - O cadastro repete vínculos: o evento 74417 aparece 7 vezes ligado ao Plenário,
   e 8 reuniões da CCJC em 2024 listam a CCJC duas vezes. Em ``/orgaos/{id}/eventos``,
-  o evento sai repetido, uma vez por vínculo com o órgão (Plenário em 2024: 266
-  linhas, 253 eventos), com a lista completa de órgãos em cada vez.
+  o total conta linhas, e o evento com mais de um vínculo costuma sair repetido,
+  com a lista de órgãos em cada vez (Plenário em 2024: 266 linhas, 253 eventos;
+  Comissão da Mulher em junho de 2024: 14 linhas, 9 eventos, 5 deles duas vezes).
 - Por isso, a lista sai em pares (evento, órgão) sem repetição: cada órgão do
   evento numa linha, nas buscas por período e por deputado; o órgão pedido, na
   busca por órgão. A conferência do total conta os vínculos na resposta crua.
@@ -117,13 +118,16 @@ class ScraperCamaraEventos(APIScraper):
             corpo: Resposta decodificada.
 
         Returns:
-            list[dict]: O evento sem ``orgaos``, mais ``orgao`` (nulo se o evento vier sem órgão).
+            list[dict]: O evento sem ``orgaos``, mais ``orgao`` (nulo se o evento vier sem órgão; na busca
+            por órgão, ao menos o id do órgão pedido).
         """
         registros = []
         for evento in super()._itens(corpo):
             orgaos = evento.get('orgaos') or [None]
             if self._orgao_pedido is not None:
-                orgaos = [next((o for o in orgaos if o and o.get('id') == self._orgao_pedido), None)]
+                # Sem o órgão pedido na lista, fica ao menos o id dele: a API ligou o evento a ele.
+                pedido = {'id': self._orgao_pedido}
+                orgaos = [next((o for o in orgaos if o and o.get('id') == self._orgao_pedido), pedido)]
             base = {chave: valor for chave, valor in evento.items() if chave != 'orgaos'}
             registros.extend({**base, 'orgao': orgao} for orgao in orgaos)
         return registros

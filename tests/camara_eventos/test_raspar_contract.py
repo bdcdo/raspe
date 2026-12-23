@@ -3,6 +3,8 @@
 Samples reais de ``tests/fixtures/capture/camara_eventos.py``.
 """
 
+import json
+
 import pytest
 import responses
 
@@ -14,7 +16,7 @@ from raspe.scrapers.camara_eventos import (
     ScraperCamaraEventosOrgaos,
     ScraperCamaraEventosPauta,
 )
-from tests._helpers import registrar_pagina_api, registrar_resposta_api
+from tests._helpers import load_sample, registrar_pagina_api, registrar_resposta_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2"
 POR_ID = {"ordenarPor": "id", "ordem": "ASC"}
@@ -66,7 +68,7 @@ class TestEventos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_por_orgao_so_o_orgao_pedido(self):
-        # 14 linhas: os 4 eventos conjuntos vêm duas vezes, com os dois órgãos em cada vez.
+        # 14 linhas, 9 eventos: os 4 conjuntos vêm duas vezes, com os dois órgãos em cada vez, e a 73020 também.
         _eventos(f"/orgaos/{CMULHER}/eventos", "orgao", 14, **JUNHO)
 
         df = ScraperCamaraEventos(debug=False).raspar(id_orgao=CMULHER, data_inicio="2024-06-01", data_fim="2024-06-30")
@@ -74,6 +76,19 @@ class TestEventos:
         assert len(df) == 9 and df["id"].is_unique
         assert (df["id_orgao"] == CMULHER).all() and (df["orgao_id"] == CMULHER).all()
         assert 73136 in df["id"].tolist()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_por_orgao_sem_o_orgao_pedido_na_lista_fica_o_id_dele(self):
+        # Caso não visto ao vivo: o evento que a API liga ao órgão sem listá-lo em `orgaos`.
+        evento = json.loads(load_sample("camara_eventos", "camara_eventos/orgao.json"))["dados"][0]
+        responses.add(
+            responses.GET, f"{API}/orgaos/999/eventos", headers={"X-Total-Count": "1"},
+            json={"dados": [evento]},
+        )
+
+        df = ScraperCamaraEventos(debug=False).raspar(id_orgao=999, data_inicio="2024-06-01")
+
+        assert df["orgao_id"].tolist() == [999] and df["orgao_sigla"].isna().all()
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_por_orgao_o_tipo_de_evento_vai_como_id_tipo_evento(self):
@@ -86,7 +101,7 @@ class TestEventos:
         assert len(df) == 9
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_por_deputado(self):
+    def test_single_page_por_deputado(self):
         _eventos("/deputados/74041/eventos", "deputado", 34, **JUNHO)
 
         df = ScraperCamaraEventos(debug=False).raspar(
@@ -168,14 +183,22 @@ class TestDetalhes:
 
 class TestDeputados:
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_typical(self):
+    def test_typical_lista_de_eventos(self, mocker):
+        mocker.patch("time.sleep")
         _por_evento(72163, "deputados", "evento")
+        _por_evento(72293, "deputados", "no_results")
 
-        df = ScraperCamaraEventosDeputados(debug=False).raspar(id_evento=72163)
+        df = ScraperCamaraEventosDeputados(debug=False).raspar(id_evento=[72163, 72293])
 
         assert list(df.columns) == ScraperCamaraEventosDeputados.schema_saida.colunas()
         assert len(df) == 104 and df["id"].is_unique
         assert (df["id_evento"] == 72163).all()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_single_page(self):
+        _por_evento(72163, "deputados", "evento")
+
+        assert len(ScraperCamaraEventosDeputados(debug=False).raspar(id_evento=72163)) == 104
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
@@ -209,7 +232,17 @@ class TestOrgaos:
 
 class TestPauta:
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_typical(self):
+    def test_typical_lista_de_eventos(self, mocker):
+        mocker.patch("time.sleep")
+        _por_evento(72163, "pauta", "evento")
+        _por_evento(73020, "pauta", "no_results")
+
+        df = ScraperCamaraEventosPauta(debug=False).raspar(id_evento=[72163, 73020])
+
+        assert len(df) == 17 and (df["id_evento"] == 72163).all()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_single_page(self):
         _por_evento(72163, "pauta", "evento")
 
         df = ScraperCamaraEventosPauta(debug=False).raspar(id_evento=72163)

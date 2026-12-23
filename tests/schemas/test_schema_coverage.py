@@ -395,22 +395,25 @@ def test_base_intermediaria_tem_os_schemas_das_filhas():
 
 
 def _schemas_definidos(base: type) -> set[type]:
-    """Subclasses públicas de ``base`` definidas nos módulos de raspe.schemas, fora de raspe.schemas.base.
+    """Subclasses de ``base`` definidas nos módulos de raspe.schemas, fora de raspe.schemas.base.
 
     As bases e os mixins moram em ``raspe.schemas.base``; os schemas concretos,
-    nos módulos por raspador. A base privada de um módulo (``_Evento``, com os
-    campos comuns a dois schemas dele) não conta. A varredura lê os módulos, e não ``__all__``, para
-    pegar também o schema que alguém esqueceu de exportar.
+    nos módulos por raspador. A base privada de um módulo (``_Evento``, que outro
+    schema do módulo herda) não conta. A varredura lê os módulos, e não ``__all__``,
+    para pegar também o schema que alguém esqueceu de exportar.
     """
     encontrados: set[type] = set()
     for info in pkgutil.iter_modules(raspe.schemas.__path__):
         modulo = importlib.import_module(f"raspe.schemas.{info.name}")
-        for _, classe in inspect.getmembers(modulo, inspect.isclass):
-            if (
-                issubclass(classe, base) and classe.__module__ == modulo.__name__ != "raspe.schemas.base"
-                and not classe.__name__.startswith("_")
-            ):
-                encontrados.add(classe)
+        classes = [
+            classe for _, classe in inspect.getmembers(modulo, inspect.isclass)
+            if issubclass(classe, base) and classe.__module__ == modulo.__name__ != "raspe.schemas.base"
+        ]
+        bases_privadas = {
+            mae for classe in classes for mae in classe.__mro__[1:]
+            if mae.__name__.startswith("_") and mae.__module__ == modulo.__name__
+        }
+        encontrados.update(classe for classe in classes if classe not in bases_privadas)
     return encontrados
 
 
