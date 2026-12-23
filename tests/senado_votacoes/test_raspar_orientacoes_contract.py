@@ -31,15 +31,24 @@ def scraper():
 class TestRasparContract:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_data_final_exclusiva_vai_um_dia_depois(self, scraper):
-        """A API trata a data final como exclusiva: de 10 a 12/12/2024, a consulta vai até 13/12."""
+        """A API trata a data final como exclusiva: de 17 a 19/12/2024, a consulta vai até 20/12 (4 + 3 + 7)."""
+        _registrar("20241217", "20241220", "typical")
+
+        df = scraper.raspar(data_inicio="2024-12-17", data_fim="2024-12-19")
+
+        assert list(df.columns) == COLUNAS
+        assert df["data_inicio_votacao"].str[:10].value_counts().sort_index().tolist() == [4, 3, 7]
+        assert df["codigo_votacao_sve"].is_unique
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_dias_sem_sessao_no_meio(self, scraper):
+        """De 10 a 12/12/2024 (até 13/12): 20 votações, dos dias 10 e 12."""
         _registrar("20241210", "20241213", "single_page")
 
         df = scraper.raspar(data_inicio="2024-12-10", data_fim="2024-12-12")
 
-        assert list(df.columns) == COLUNAS
         assert len(df) == 20
         assert sorted(set(df["data_inicio_votacao"].str[:10])) == ["2024-12-10", "2024-12-12"]
-        assert df["codigo_votacao_sve"].is_unique
         assert {"partido", "voto", "dataHora"} <= set(df["orientacoes_lideranca"].explode().dropna().iloc[0])
 
     @responses.activate(assert_all_requests_are_fired=True)

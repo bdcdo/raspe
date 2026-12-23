@@ -15,7 +15,9 @@ Exemplo:
     >>> votos = votacoes.explode("votos")
 """
 
-from ..api_scraper import Rota, SenadoAPIScraper
+from typing import Any
+
+from ..api_scraper import FILTROS_DE_DATA, Rota, SenadoAPIScraper
 from ..schemas.senado_votacoes import (
     InputSenadoOrientacoes,
     InputSenadoVotacoes,
@@ -25,15 +27,19 @@ from ..schemas.senado_votacoes import (
     OutputSenadoVotacoesComissao,
 )
 
-_DATAS = {'data_inicio': 'dataInicio', 'data_fim': 'dataFim'}
 _FILTROS_VOTACAO = {
-    **_DATAS,
+    **FILTROS_DE_DATA,
     'id_processo': 'idProcesso',
     'codigo_sessao': 'codigoSessao',
     'codigo_materia': 'codigoMateria',
     'sigla_tipo': 'sigla',
     'numero': 'numero',
     'ano': 'ano',
+}
+
+# As três rotas de votação em comissão: datas em AAAAMMDD, corte pelo início da reunião.
+_COMISSAO: dict[str, Any] = {
+    'filtros': FILTROS_DE_DATA, 'formato_data': "%Y%m%d", 'coluna_data': 'data_hora_inicio_reuniao',
 }
 
 
@@ -97,17 +103,10 @@ class ScraperSenadoVotacoesComissao(SenadoAPIScraper):
     registros = ("*", "Votacoes", "Votacao")
     listas = {"Votos": "Voto"}
     rotas = {
-        'id_senador': Rota(
-            "/votacaoComissao/parlamentar/{id}", filtros=_DATAS, formato_data="%Y%m%d",
-            coluna_data='data_hora_inicio_reuniao',
-        ),
-        'sigla_comissao': Rota(
-            "/votacaoComissao/comissao/{id}", filtros=_DATAS, formato_data="%Y%m%d",
-            coluna_data='data_hora_inicio_reuniao',
-        ),
+        'id_senador': Rota("/votacaoComissao/parlamentar/{id}", **_COMISSAO),
+        'sigla_comissao': Rota("/votacaoComissao/comissao/{id}", **_COMISSAO),
         'materia': Rota(
-            "/votacaoComissao/materia/{sigla}/{numero}/{ano}", filtros=_DATAS, formato_data="%Y%m%d",
-            coluna_data='data_hora_inicio_reuniao',
+            "/votacaoComissao/materia/{sigla}/{numero}/{ano}", **_COMISSAO,
             padrao_id=r"(?P<sigla>[A-Za-z]+) (?P<numero>\d+)/(?P<ano>\d{4})",
         ),
     }
@@ -135,7 +134,6 @@ class ScraperSenadoOrientacoes(SenadoAPIScraper):
     schema_entrada = InputSenadoOrientacoes
     schema_saida = OutputSenadoOrientacoes
     registros = ("votacoes",)
-    coluna_id = 'codigo_votacao_sve'
     rotas = {
         None: Rota(
             "/plenario/votacao/orientacaoBancada/{data_inicio}/{data_fim}", formato_data="%Y%m%d",

@@ -9,20 +9,13 @@ from typing import Any
 
 from pydantic import Field
 
-from .base import AnoMixin, IntervaloDatasMixin, OutputRaiz
+from .base import AnoMixin, IntervaloDatasMixin, OutputRaiz, TextoAparado, campo_de_ids
 
 _VOTO_ALAN_RICK = {
     "codigoParlamentar": 5672, "descricaoVotoParlamentar": None, "nomeParlamentar": "Alan Rick",
     "sexoParlamentar": "M", "siglaPartidoParlamentar": "UNIÃO", "siglaUFParlamentar": "AC",
     "siglaVotoParlamentar": "Sim",
 }
-
-
-def _ids(descricao: str, exemplo: Any) -> Any:
-    """Campo de id que aceita valor ou lista, opcional."""
-    return Field(
-        default=None, description=f"{descricao} Uma lista faz uma consulta por item.", examples=[exemplo, [exemplo]]
-    )
 
 
 class InputSenadoVotacoes(AnoMixin, IntervaloDatasMixin):
@@ -33,19 +26,19 @@ class InputSenadoVotacoes(AnoMixin, IntervaloDatasMixin):
     precisa de ``data_inicio`` (sem ``data_fim``, vai até hoje) e sai em janelas de 12 meses.
     """
 
-    id_senador: int | list[int] | None = _ids(
+    id_senador: int | list[int] | None = campo_de_ids(
         "Código do senador (`codigo_parlamentar` nas listas de senadores). Cada votação traz só o voto dele "
         "em `votos`.",
         5672,
     )
-    id_processo: int | list[int] | None = _ids(
+    id_processo: int | list[int] | None = campo_de_ids(
         "Processo votado (o `id` de `raspe.senado_processos()`).", 8503515
     )
-    codigo_sessao: int | list[int] | None = _ids("Sessão do Plenário em que as votações ocorreram.", 412080)
+    codigo_sessao: int | list[int] | None = campo_de_ids("Sessão do Plenário em que as votações ocorreram.", 412080)
     codigo_materia: int | None = Field(
         default=None, description="Código da matéria votada no sistema anterior do Senado (MATE).", examples=[136886]
     )
-    sigla_tipo: str | None = Field(
+    sigla_tipo: TextoAparado | None = Field(
         default=None, description="Sigla do tipo da proposição votada, como o Senado a escreve.", examples=["PEC"]
     )
     numero: int | None = Field(
@@ -65,9 +58,9 @@ class InputSenadoVotacoesComissao(IntervaloDatasMixin):
     início da reunião; sem elas, vem o histórico inteiro.
     """
 
-    id_senador: int | list[int] | None = _ids("Código do senador votante.", 5672)
-    sigla_comissao: str | list[str] | None = _ids("Sigla da comissão (CCJ, CAE, CAS...).", "CCJ")
-    materia: str | list[str] | None = _ids(
+    id_senador: int | list[int] | None = campo_de_ids("Código do senador votante.", 5672)
+    sigla_comissao: str | list[str] | None = campo_de_ids("Sigla da comissão (CCJ, CAE, CAS...).", "CCJ")
+    materia: str | list[str] | None = campo_de_ids(
         "Matéria votada, como `SIGLA NÚMERO/ANO` (a `identificacao` de `raspe.senado_processos()`).", "PEC 45/2019"
     )
 

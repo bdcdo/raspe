@@ -53,6 +53,21 @@ def _recusar_pesquisa_vazia(pesquisa: str | list[str]) -> None:
         raise ValueError("'pesquisa' é obrigatória e não pode ser vazia.")
 
 
+def campo_de_ids(descricao: str, exemplo: Any) -> Any:
+    """Campo opcional de id que aceita valor ou lista, para as tabelas das APIs de Dados Abertos.
+
+    Args:
+        descricao: O que o id identifica; a frase sobre a lista vai depois.
+        exemplo: Um id real, que vira os exemplos ``exemplo`` e ``[exemplo]``.
+
+    Returns:
+        O ``Field`` do pydantic.
+    """
+    return Field(
+        default=None, description=f"{descricao} Uma lista faz uma consulta por item.", examples=[exemplo, [exemplo]]
+    )
+
+
 class InputBase(BaseModel):
     """Base de todo schema de entrada de ``raspar()``.
 

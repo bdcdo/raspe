@@ -11,7 +11,7 @@ from responses import matchers
 from raspe.exceptions import APIError, ValidationError
 from raspe.schemas import OutputSenadoVotacoes
 from raspe.scrapers.senado_votacoes import ScraperSenadoVotacoes
-from tests._helpers import load_sample_bytes
+from tests._helpers import janelas_contiguas, load_sample_bytes
 
 URL = "https://legis.senado.leg.br/dadosabertos/votacao"
 COLUNAS = OutputSenadoVotacoes.colunas()
@@ -166,11 +166,6 @@ class TestCortesDePeriodo:
         consultas = scraper._dividir_busca(  # pylint: disable=protected-access
             **scraper._validar_parametros(data_inicio=inicio, data_fim=fim)  # pylint: disable=protected-access
         )
-        assert consultas[0]["data_inicio"] == inicio and consultas[-1]["data_fim"] == fim
-        for anterior, seguinte in zip(consultas, consultas[1:]):
-            dia_seguinte = pd.Timestamp(anterior["data_fim"]) + pd.Timedelta(days=1)
-            assert pd.Timestamp(seguinte["data_inicio"]) == dia_seguinte
-        for consulta in consultas:
+        for comeco, termino in janelas_contiguas(consultas, inicio, fim):
             # A API aceita de D a D + 12 meses (2023-03-15 a 2024-03-15) e recusa um dia a mais.
-            limite = pd.Timestamp(consulta["data_inicio"]) + pd.DateOffset(months=12)
-            assert pd.Timestamp(consulta["data_fim"]) <= limite
+            assert termino <= comeco + pd.DateOffset(months=12)

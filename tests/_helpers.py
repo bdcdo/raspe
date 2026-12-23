@@ -5,10 +5,12 @@ e versionados em `tests/<scraper>/samples/`. Usados pelos contratos offline
 com `responses`.
 """
 
+from collections.abc import Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import TypeVar
 
+import pandas as pd
 import responses
 from pytest_mock import MockerFixture
 from responses import matchers
@@ -136,3 +138,22 @@ def navegador_falso(mocker: MockerFixture, raspador: P) -> P:
     mocker.patch.object(raspador, "_aguardar_cloudflare", mocker.AsyncMock())
     mocker.patch.object(raspador, "_ensure_playwright", return_value={"PlaywrightTimeout": PlaywrightTimeoutFalso})
     return raspador
+
+
+def janelas_contiguas(consultas: Sequence[dict], inicio: str, fim: str) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
+    """Confere que as janelas de um período dividido o cobrem inteiro, sem buraco nem sobreposição.
+
+    Args:
+        consultas: Saída de ``_dividir_busca``, com ``data_inicio`` e ``data_fim`` em cada consulta.
+        inicio: Primeiro dia do período pedido.
+        fim: Último dia do período pedido.
+
+    Returns:
+        As janelas, como ``(início, fim)``, para o teste conferir o limite da API.
+    """
+    janelas = [(pd.Timestamp(c["data_inicio"]), pd.Timestamp(c["data_fim"])) for c in consultas]
+    assert janelas[0][0] == pd.Timestamp(inicio) and janelas[-1][1] == pd.Timestamp(fim)
+    for (_, fim_anterior), (inicio_seguinte, _) in zip(janelas, janelas[1:]):
+        assert inicio_seguinte == fim_anterior + pd.Timedelta(days=1)
+    assert all(comeco <= termino for comeco, termino in janelas)
+    return janelas

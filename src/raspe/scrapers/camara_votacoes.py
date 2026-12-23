@@ -15,7 +15,7 @@ Exemplo:
     >>> votos = raspe.camara_votos().raspar(id_votacao=list(votacoes["id"]))
 """
 
-from ..api_scraper import API_CAMARA, APIScraper, Rota
+from ..api_scraper import API_CAMARA, FILTROS_DE_DATA, APIScraper, Rota
 from ..schemas.camara_votacoes import (
     InputCamaraPorVotacao,
     InputCamaraVotacoes,
@@ -25,7 +25,6 @@ from ..schemas.camara_votacoes import (
     OutputCamaraVotos,
 )
 
-_DATAS = {'data_inicio': 'dataInicio', 'data_fim': 'dataFim'}
 # Ordem crescente de id, que é única: a mesma consulta pagina sempre igual. Votação registrada durante a
 # coleta pode cair no meio (o id começa pelo da proposição) e deslocar as páginas; a base tira a repetida e
 # avisa quando os ids distintos não batem com o total (ver APIScraper._download_data).
@@ -65,13 +64,13 @@ class ScraperCamaraVotacoes(APIScraper):
     coluna_id = 'id'
     rotas = {
         None: Rota(
-            "/votacoes", paginada=True, filtros=_DATAS, fixos=_ORDEM, meses_por_consulta=3, exige_periodo=True,
+            "/votacoes", paginada=True, filtros=FILTROS_DE_DATA, fixos=_ORDEM, meses_por_consulta=3, exige_periodo=True,
             coluna_data='data',
         ),
         'id_proposicao': Rota("/proposicoes/{id}/votacoes"),
         'id_orgao': Rota(
-            "/orgaos/{id}/votacoes", paginada=True, filtros=_DATAS, fixos=_ORDEM, mesmo_ano=True, exige_periodo=True,
-            coluna_data='data',
+            "/orgaos/{id}/votacoes", paginada=True, filtros=FILTROS_DE_DATA, fixos=_ORDEM, mesmo_ano=True,
+            exige_periodo=True, coluna_data='data',
         ),
         'id_evento': Rota("/eventos/{id}/votacoes"),
     }

@@ -55,6 +55,9 @@ from .utils import nivel_de_pilha_fora_do_pacote
 API_CAMARA = "https://dadosabertos.camara.leg.br/api/v2"
 API_SENADO = "https://legis.senado.leg.br/dadosabertos"
 
+#: Filtro de período mais comum das duas APIs: ``data_inicio`` -> ``dataInicio``, ``data_fim`` -> ``dataFim``.
+FILTROS_DE_DATA = {'data_inicio': 'dataInicio', 'data_fim': 'dataFim'}
+
 
 @dataclass(frozen=True)
 class Rota:
@@ -363,9 +366,9 @@ class APIScraper(BaseScraper):
         kwargs = super()._validar_parametros(**kwargs)
         metodo = f"{type(self).__name__}.raspar()"
         # Lista vazia em qualquer filtro faria zero consultas e devolveria um DataFrame vazio sem aviso.
+        ids = self.parametros_de_id()
         for nome, valor in kwargs.items():
-            vazio = valor == [] or (isinstance(valor, list) and "" in valor)
-            if vazio or (valor == "" and nome in self.parametros_de_id()):
+            if (isinstance(valor, list) and (not valor or "" in valor)) or (valor == "" and nome in ids):
                 raise ValidationError(f"{metodo}: '{nome}' não pode ser vazio.")
         chave, rota = self._escolher_rota(kwargs)
         onde = f"com '{chave}'" if chave else "sem id"
