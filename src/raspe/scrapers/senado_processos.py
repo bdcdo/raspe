@@ -23,6 +23,9 @@ from ..base_scraper import BaseScraper
 from ..exceptions import APIError, ValidationError
 from ..schemas.senado_processos import InputSenadoProcessos, OutputSenadoProcessos
 
+# Com um destes, a API devolve os processos encerrados e os em tramitação sem limitar o período.
+_FILTROS_SEM_LIMITE_DE_PERIODO = ('ano', 'sigla_tipo', 'numero', 'id_autor', 'numero_norma', 'ano_norma')
+
 # Coluna do DataFrame -> campo de cada processo na resposta da API. Estes vêm em todo processo.
 _CAMPOS_OBRIGATORIOS = {
     'id': 'id',
@@ -52,6 +55,11 @@ _CAMPOS_OPCIONAIS = {
 }
 
 
+def _dispensa_periodo(parametros: dict[str, Any]) -> bool:
+    """Diz se a busca tem um filtro com que a API não limita o período."""
+    return any(parametros.get(nome) for nome in _FILTROS_SEM_LIMITE_DE_PERIODO)
+
+
 def _hoje() -> str:
     """Devolve a data de hoje em YYYY-MM-DD (função própria para os testes fixarem o dia)."""
     return date.today().isoformat()
@@ -60,27 +68,32 @@ def _hoje() -> str:
 class ScraperSenadoProcessos(BaseScraper):
     """Raspador dos processos legislativos do Senado Federal, pela API de Dados Abertos.
 
-    Quatro regras da API, vistas ao vivo em 2026-11-16:
+    Regras da API, vistas ao vivo em 2026-11-16 e 2026-12-23:
 
     - Ela devolve a consulta inteira numa resposta só, sem paginação.
-    - Só com ``pesquisa``, ela devolveria apenas os processos que ainda
-      tramitam, e só com ``data_fim``, apenas os do ano anterior a essa data.
-      Para o resultado não sair cortado sem aviso, ``raspar()`` exige ``ano``
-      ou ``data_inicio``.
-    - Sem ``ano``, o período de uma consulta não passa de um ano: com as duas
-      datas mais distantes, a API responde 400; só com ``data_inicio``, ela
-      corta o resultado em um ano, sem avisar. O raspador divide o período
-      (até ``data_fim`` ou, sem ela, até hoje) em janelas seguidas de até
-      ``MESES_POR_CONSULTA`` meses, faz uma consulta por janela e junta os
-      processos sem repetir.
-    - Com ``ano``, o período não tem limite, e a busca sai numa consulta só.
+    - ``ano``, ``sigla_tipo``, ``numero``, ``id_autor``, ``numero_norma`` e ``ano_norma``
+      dispensam o período: com um deles, a busca cobre qualquer intervalo e sai numa
+      consulta só.
+    - Sem nenhum deles, só com ``pesquisa`` (ou ``autor``) ela devolveria apenas os
+      processos que ainda tramitam, e só com ``data_fim``, apenas os do ano anterior a
+      essa data. Para o resultado não sair cortado sem aviso, ``raspar()`` exige então
+      ``data_inicio``.
+    - Também sem nenhum deles, o período de uma consulta não passa de um ano: com as duas
+      datas mais distantes, a API responde 400; só com ``data_inicio``, ela corta o
+      resultado em um ano, sem avisar. O raspador divide o período (até ``data_fim`` ou,
+      sem ela, até hoje) em janelas seguidas de até ``MESES_POR_CONSULTA`` meses, faz uma
+      consulta por janela e junta os processos sem repetir.
+    - O assunto (``codAssuntoGeral`` e ``codAssuntoEspecifico``) não é filtro do
+      raspador: os processos apresentados de 2022 em diante não têm essa classificação,
+      e a busca voltaria vazia sem aviso. A descrição da situação (``situacao``) também
+      não, porque a API ignora valor que não reconhece; use ``sigla_situacao``.
     """
 
     schema_entrada = InputSenadoProcessos
     schema_saida = OutputSenadoProcessos
     coluna_id = 'id'
 
-    # Maior período que a API aceita numa consulta sem ``ano``.
+    # Maior período que a API aceita numa consulta sem os filtros de _FILTROS_SEM_LIMITE_DE_PERIODO.
     MESES_POR_CONSULTA = 12
 
     def __init__(self, debug: bool = True):
@@ -112,7 +125,7 @@ class ScraperSenadoProcessos(BaseScraper):
         return self._api_method
 
     def _validar_parametros(self, **kwargs) -> dict[str, Any]:
-        """Valida os parâmetros e recusa a busca sem ``ano`` e sem ``data_inicio``.
+        """Valida os parâmetros e recusa a busca que a API cortaria sem avisar.
 
         Args:
             **kwargs: Parâmetros de ``raspar()``.
@@ -122,15 +135,16 @@ class ScraperSenadoProcessos(BaseScraper):
 
         Raises:
             ValidationError: Se algum parâmetro for inválido, se faltarem
-                ``ano`` e ``data_inicio`` (ver a docstring da classe), ou se o
-                período até hoje começar no futuro.
+                ``data_inicio`` e os filtros que dispensam o período (ver a
+                docstring da classe), ou se o período até hoje começar no futuro.
         """
         kwargs = super()._validar_parametros(**kwargs)
-        if kwargs.get('ano'):
+        if _dispensa_periodo(kwargs):
             return kwargs
         if not kwargs.get('data_inicio'):
+            filtros = ", ".join(f"'{nome}'" for nome in ('data_inicio', *_FILTROS_SEM_LIMITE_DE_PERIODO))
             raise ValidationError(
-                f"{type(self).__name__}.raspar() precisa de 'ano' ou de 'data_inicio': sem eles, a API do Senado "
+                f"{type(self).__name__}.raspar() precisa de um destes filtros: {filtros}. Sem eles, a API do Senado "
                 "só devolve os processos que ainda tramitam ou, com 'data_fim', os do ano anterior a ela."
             )
         if not kwargs.get('data_fim') and kwargs['data_inicio'] > _hoje():
@@ -138,16 +152,16 @@ class ScraperSenadoProcessos(BaseScraper):
         return kwargs
 
     def _dividir_busca(self, **kwargs) -> list[dict[str, Any]]:
-        """Sem ``ano``, divide o período em janelas de até ``MESES_POR_CONSULTA`` meses.
+        """Divide o período em janelas de até ``MESES_POR_CONSULTA`` meses, quando a API o limita.
 
         Args:
             **kwargs: Parâmetros já validados; as datas chegam em YYYY-MM-DD.
 
         Returns:
-            list[dict]: Com ``ano``, a busca como veio. Sem ele, uma consulta
-            por janela, de ``data_inicio`` até ``data_fim`` ou, sem ela, até hoje.
+            list[dict]: Com filtro que dispensa o período, a busca como veio. Sem ele,
+            uma consulta por janela, de ``data_inicio`` até ``data_fim`` ou, sem ela, até hoje.
         """
-        if kwargs.get('ano'):
+        if _dispensa_periodo(kwargs):
             return [kwargs]
         return self._consultas_por_janela(
             kwargs, kwargs['data_inicio'], kwargs.get('data_fim') or _hoje(), self.MESES_POR_CONSULTA
@@ -162,14 +176,28 @@ class ScraperSenadoProcessos(BaseScraper):
         Returns:
             dict: Parâmetros da consulta.
         """
-        nomes = {
+        filtros = {
             'termo': kwargs.get('pesquisa'),
             'sigla': kwargs.get('sigla_tipo'),
             'ano': kwargs.get('ano'),
+            'numero': kwargs.get('numero'),
+            'autor': kwargs.get('autor'),
+            'codigoParlamentarAutor': kwargs.get('id_autor'),
+            'siglaSituacao': kwargs.get('sigla_situacao'),
+            'siglaTipoDeliberacao': kwargs.get('sigla_tipo_deliberacao'),
+            'casa': kwargs.get('casa'),
+            'tipoNorma': kwargs.get('tipo_norma'),
+            'numeroNorma': kwargs.get('numero_norma'),
+            'anoNorma': kwargs.get('ano_norma'),
             'dataInicioApresentacao': kwargs.get('data_inicio'),
             'dataFimApresentacao': kwargs.get('data_fim'),
         }
-        return {nome: valor for nome, valor in nomes.items() if valor}
+        query = {nome: valor for nome, valor in filtros.items() if valor}
+        # ``False`` também filtra: só a ausência do parâmetro traz os dois casos.
+        tramitando = kwargs.get('tramitando')
+        if tramitando is not None:
+            query['tramitando'] = 'S' if tramitando else 'N'
+        return query
 
     def _set_query_atual(self, query_real: dict[str, Any], pag: int) -> dict[str, Any]:
         """Devolve a consulta sem parâmetro de página, que a API não tem.

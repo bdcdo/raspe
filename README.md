@@ -249,13 +249,26 @@ import raspe
 df = raspe.camara_proposicoes().raspar(pesquisa="telemedicina")
 df = raspe.camara_proposicoes().raspar(pesquisa="telemedicina", ano=2020, sigla_tipo="PL")
 df = raspe.camara_proposicoes().raspar(pesquisa="telemedicina", data_inicio="2020-03-01", data_fim="2020-03-31")
+df = raspe.camara_proposicoes().raspar(ano=2023, sigla_tipo="PL", sigla_partido_autor="PT,PSOL", cod_tema=56)
+df = raspe.camara_proposicoes().raspar(autor="Adriana Ventura")
 ```
 
-Além de `pesquisa`, aceita `ano` (o da identificação da proposição, como o 2020 de PL 696/2020, que pode não ser o ano de apresentação), `sigla_tipo` (como `"PL"` ou `"PEC"`), `data_inicio` e `data_fim`, que filtram pela data de apresentação. Três regras da API:
+Além de `pesquisa`, aceita `ano` (o da identificação da proposição, como o 2020 de PL 696/2020, que pode não ser o ano de apresentação), `sigla_tipo` (como `"PL"` ou `"PEC"`), `data_inicio` e `data_fim`, que filtram pela data de apresentação, e os filtros abaixo.
+
+| Parâmetro | Filtra por |
+| --- | --- |
+| `numero` | número da proposição (o 696 de PL 696/2020) |
+| `autor` | nome do autor, ou parte dele |
+| `id_autor` | `id` do deputado autor na API (`/api/v2/deputados`) |
+| `sigla_partido_autor` | partido de algum dos autores; vários separados por vírgula |
+| `sigla_uf_autor` | UF de algum dos autores; várias separadas por vírgula |
+| `cod_tema` | [código da área temática](https://dadosabertos.camara.leg.br/api/v2/referencias/proposicoes/codTema) |
+
+Não há filtro de situação: a API documenta `codSituacao`, mas o ignora (visto em 23/12/2026). Regras da API:
 
 - Sem filtro de tempo, a API só devolveria as proposições dos últimos 30 dias. O raspe pede a base inteira quando você não passa `ano`, `data_inicio` nem `data_fim`.
-- A base inteira só sai com `pesquisa`: sem termo, a API não responde a tempo. Por isso a busca sem `pesquisa` exige `ano`, `data_inicio` ou `data_fim`, e sem eles levanta `ValidationError`.
-- `data_inicio` e `data_fim` juntas não podem distar mais de 3 meses numa consulta. O raspe divide o período maior em janelas seguidas de até 3 meses, faz uma consulta por janela e junta as proposições sem repetir. Nessa busca dividida, `paginas` levanta `ValidationError`. Uma data só (ou `ano`) não tem o limite e sai numa consulta. Com `pesquisa`, o raspe tenta antes a consulta só com `data_inicio` e tira do resultado o que foi apresentado depois de `data_fim`: quando ela cabe em até tantas páginas quantas seriam as janelas, a busca sai em bem menos requisições, com as mesmas proposições. No período dividido, as proposições vêm em ordem de `id`.
+- A base inteira só sai com `pesquisa`, `numero`, `autor`, `id_autor`, `sigla_partido_autor`, `sigla_uf_autor` ou `cod_tema`: sem um deles, a API não responde a tempo. Por isso a busca sem nenhum deles exige `ano`, `data_inicio` ou `data_fim`, e sem eles levanta `ValidationError`.
+- `data_inicio` e `data_fim` juntas não podem distar mais de 3 meses numa consulta. O raspe divide o período maior em janelas seguidas de até 3 meses, faz uma consulta por janela e junta as proposições sem repetir. Nessa busca dividida, `paginas` levanta `ValidationError`. Uma data só (ou `ano`) não tem o limite e sai numa consulta. Com `pesquisa`, `numero`, `autor` ou `id_autor`, o raspe tenta antes a consulta só com `data_inicio` e tira do resultado o que foi apresentado depois de `data_fim`: quando ela cabe em até tantas páginas quantas seriam as janelas, a busca sai em bem menos requisições, com as mesmas proposições. No período dividido, as proposições vêm em ordem de `id`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
@@ -269,12 +282,28 @@ import raspe
 df = raspe.senado_processos().raspar(pesquisa="telemedicina", ano=2020)
 df = raspe.senado_processos().raspar(pesquisa="telemedicina", ano=2020, sigla_tipo="PL")
 df = raspe.senado_processos().raspar(pesquisa="inteligência artificial", data_inicio="2023-01-01", data_fim="2024-12-31")
+df = raspe.senado_processos().raspar(id_autor=5008, tramitando=True)
+df = raspe.senado_processos().raspar(numero_norma=13989, ano_norma=2020)
 ```
 
-`pesquisa` procura o termo nas palavras-chave do processo. Os outros filtros são `ano` (o da identificação do processo, como o 2020 de PL 696/2020, que pode não ser o ano de apresentação), `sigla_tipo` (como `"PL"` ou `"PEC"`), `data_inicio` e `data_fim`, que filtram pela data de apresentação. Três regras da API:
+`pesquisa` procura o termo nas palavras-chave do processo. Os outros filtros são `ano` (o da identificação do processo, como o 2020 de PL 696/2020, que pode não ser o ano de apresentação), `sigla_tipo` (como `"PL"` ou `"PEC"`), `data_inicio` e `data_fim`, que filtram pela data de apresentação, e os abaixo.
 
-- A busca precisa de `ano` ou de `data_inicio`, e sem eles levanta `ValidationError`: só com `pesquisa`, a API devolveria apenas os processos que ainda tramitam, e só com `data_fim`, apenas os do ano anterior a ela.
-- Sem `ano`, cada consulta cobre no máximo um ano. O raspe divide o período (de `data_inicio` até `data_fim` ou, sem ela, até hoje) em janelas seguidas de até um ano, faz uma consulta por janela e junta os processos sem repetir. Com `ano`, a busca sai numa consulta só.
+| Parâmetro | Filtra por |
+| --- | --- |
+| `numero` | número do processo (o 696 de PL 696/2020) |
+| `autor` | nome do autor, ou parte dele |
+| `id_autor` | código do parlamentar autor nos Dados Abertos do Senado |
+| `sigla_situacao` | [sigla da situação atual](https://legis.senado.leg.br/dadosabertos/processo/tipos-situacao), como `"TNJR"` (transformada em norma) |
+| `tramitando` | `True` só os que tramitam, `False` só os encerrados |
+| `sigla_tipo_deliberacao` | [sigla da deliberação](https://legis.senado.leg.br/dadosabertos/processo/tipos-decisao) |
+| `casa` | `"SF"` (Senado) ou `"CN"` (Congresso) |
+| `tipo_norma`, `numero_norma`, `ano_norma` | norma em que o processo se transformou |
+
+A API do Senado não informa partido nem UF do autor como filtro. Não há filtro de assunto: os processos de 2022 em diante não têm a classificação que a API filtra, e a busca voltaria vazia sem aviso. Regras da API:
+
+- `ano`, `sigla_tipo`, `numero`, `id_autor`, `numero_norma` e `ano_norma` dispensam o período: com um deles, a busca cobre qualquer intervalo numa consulta só.
+- Sem nenhum deles, a busca precisa de `data_inicio` e sem ela levanta `ValidationError`: só com `pesquisa` ou `autor`, a API devolveria apenas os processos que ainda tramitam, e só com `data_fim`, apenas os do ano anterior a ela.
+- Também sem nenhum deles, cada consulta cobre no máximo um ano. O raspe divide o período (de `data_inicio` até `data_fim` ou, sem ela, até hoje) em janelas seguidas de até um ano, faz uma consulta por janela e junta os processos sem repetir.
 - A API não pagina: cada consulta volta inteira. `paginas` só é aceito por paridade com os outros raspadores: `range(1, 2)` ou nenhum valor baixam tudo.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).

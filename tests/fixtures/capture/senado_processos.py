@@ -24,6 +24,8 @@ Cenários capturados (contagens de 16/11/2026):
 - ``single_page.json`` — busca ``telemedicina`` com ``ano=2020`` (6
   processos, 1 consulta).
 - ``no_results.json`` — termo absurdo, lista vazia.
+- ``filtros.json`` — PLs de 2023 do parlamentar 5008 que ainda tramitam (capturado em
+  23/12/2026).
 """
 
 from pathlib import Path
@@ -42,6 +44,7 @@ CENARIOS = (
     ("janela_02.json", {"pesquisa": TERMO_DIVIDIDO, "data_inicio": "2024-01-01", "data_fim": "2024-12-31"}, 1),
     ("single_page.json", {"pesquisa": "telemedicina", "ano": 2020}, 1),
     ("no_results.json", {"pesquisa": "termoinexistentexyz123", "ano": 2020}, 1),
+    ("filtros.json", {"id_autor": 5008, "ano": 2023, "sigla_tipo": "PL", "tramitando": True}, 1),
 )
 
 
