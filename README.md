@@ -200,6 +200,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Câmara (deputados) | `raspe.camara_deputados()`, `camara_despesas()` e outras seis tabelas por deputado | Deputados, dados pessoais, despesas da cota parlamentar, frentes, órgãos e carreira, pela API oficial de Dados Abertos |
 | Câmara (discursos) | `raspe.camara_discursos()` | Discursos de deputados, com transcrição, resumo e palavras-chave, pela API oficial de Dados Abertos |
 | Câmara (órgãos) | `raspe.camara_orgaos()`, `camara_orgaos_detalhes()`, `camara_orgaos_membros()` | Comissões e demais órgãos, com os membros de cada um, pela API oficial de Dados Abertos |
+| Câmara (eventos) | `raspe.camara_eventos()`, `camara_eventos_detalhes()`, `camara_eventos_deputados()`, `camara_eventos_orgaos()`, `camara_eventos_pauta()` | Sessões, reuniões e audiências, com a presença de deputados, os órgãos e a pauta, pela API oficial de Dados Abertos |
 | Senado (votações) | `raspe.senado_votacoes()`, `senado_votacoes_comissao()`, `senado_orientacoes()` | Votações do Plenário e das comissões, com o voto de cada senador e a orientação das lideranças, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
@@ -650,6 +651,35 @@ Regras da API (vistas em 23/12/2026):
 - Sem data, `camara_orgaos()` traz só os órgãos sem data de fim: os ativos e os que não têm data nenhuma (comissões de medida provisória, unidades administrativas). Com data, só os órgãos com data de criação, e as datas filtram pela criação, não pelo período de atividade: a CCJC, criada em 2011, não vem com `data_inicio="2024-01-01"`. Para a lista mais completa, junte a busca sem data com a de `data_inicio="1900-01-01"`.
 - Com `sigla`, a API ignora as datas; o raspe recusa os dois juntos.
 - Sem data, a API listaria só os membros de hoje; por isso `camara_orgaos_membros()` exige `data_inicio`. Vêm as participações que tocam o período.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Câmara: eventos pela API oficial
+
+Sessões do Plenário, reuniões e audiências de comissões e demais eventos da [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html). O `id` da lista é o `id_evento` das demais tabelas e o de `raspe.camara_votacoes(id_evento=...)`:
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.camara_eventos()` | evento e órgão que o promove | `data_inicio` (obrigatória), `data_fim`; um de `id_deputado` e `id_orgao`; sem id, `cod_tipo_evento`, `cod_situacao` e `cod_tipo_orgao`; com `id_orgao`, `cod_tipo_evento` |
+| `raspe.camara_eventos_detalhes()` | evento, com os órgãos e os requerimentos em lista | `id_evento` |
+| `raspe.camara_eventos_deputados()` | deputado presente no evento | `id_evento` |
+| `raspe.camara_eventos_orgaos()` | órgão do evento | `id_evento` |
+| `raspe.camara_eventos_pauta()` | item da pauta, com a proposição e o relator | `id_evento` |
+
+```python
+import raspe
+
+audiencias = raspe.camara_eventos().raspar(cod_tipo_evento=120, data_inicio="2024-06-01", data_fim="2024-06-30")
+ccjc = raspe.camara_eventos().raspar(id_orgao=2003, data_inicio="2024-01-01", data_fim="2024-12-31")
+pauta = raspe.camara_eventos_pauta().raspar(id_evento=ccjc["id"].tolist())
+```
+
+Regras da API (vistas em 23/12/2026):
+
+- Sem data inicial, a API devolveria só os eventos em volta de hoje; por isso `camara_eventos()` exige `data_inicio`. Sem `data_fim`, vêm também os eventos já marcados para depois de hoje.
+- A API conta e pagina vínculos entre evento e órgão, não eventos, e o cadastro repete vínculos. O raspe devolve um par (evento, órgão) por linha, sem repetição: a audiência conjunta de duas comissões sai em duas linhas. Com `id_orgao`, sai só o órgão pedido; os demais estão em `camara_eventos_orgaos()`.
+- A lista e os detalhes podem dar horas de início diferentes para o mesmo evento (a audiência 73020 começa às 14:28 na lista e às 14:00 nos detalhes).
+- `camara_eventos_detalhes()` às vezes repete o órgão em `orgaos`; `camara_eventos_orgaos()` traz a lista sem repetição.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

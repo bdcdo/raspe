@@ -222,6 +222,139 @@ Schema: `OutputCamaraDiscursos`.
 | `sumario` | texto ou nulo | Resumo do discurso (às vezes vazio), ou nulo. | O Deputado celebrou os 47 anos de sua ordenação presbiteral |
 | `transcricao` | texto | Transcrição do discurso. | O SR. LUIZ COUTO (Bloco/PT - PB. Sem revisão do orador.) - Sr. Presidente |
 
+## `raspe.camara_eventos()`
+
+Schema: `OutputCamaraEventos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro ou nulo | Deputado pedido em `id_deputado`, ou nulo. | 74041 |
+| `id_orgao` | inteiro ou nulo | Órgão pedido em `id_orgao`, ou nulo. | 2003 |
+| `id` | inteiro | Identificador do evento. | 73166 |
+| `uri` | texto | Endereço do evento na API. | https://dadosabertos.camara.leg.br/api/v2/eventos/73166 |
+| `data_hora_inicio` | texto | Data e hora do início, em ISO 8601 sem fuso. | 2024-06-03T18:00 |
+| `data_hora_fim` | texto ou nulo | Data e hora do fim, ou nulo (evento não encerrado, ou sem o registro). | 2024-06-03T20:00 |
+| `situacao` | texto | Situação do evento. | Encerrada (Final) |
+| `descricao_tipo` | texto | Tipo de evento. | Audiência Pública |
+| `descricao` | texto ou nulo | Descrição do evento: o tema, os convidados, os requerimentos que o pediram. | O impacto da reforma tributária sobre questões de gênero |
+| `local_externo` | texto ou nulo | Local fora da Câmara, vazio ou nulo. | Câmara Municipal de São Paulo |
+| `local_camara_nome` | texto ou nulo | Local na Câmara, ou nulo. | Anexo II, Plenário 14 |
+| `local_camara_predio` | texto ou nulo | Prédio (a API manda nulo). | None |
+| `local_camara_sala` | texto ou nulo | Sala (a API manda nulo). | None |
+| `local_camara_andar` | texto ou nulo | Andar (a API manda nulo). | None |
+| `url_registro` | texto ou nulo | Gravação em vídeo, ou nulo. | https://www.youtube.com/watch?v=9-j6A7NoNo4 |
+| `orgao_id` | inteiro ou nulo | Órgão que promove o evento, o `id` de `raspe.camara_orgaos()`; nulo se o evento vier sem órgão. | 2003 |
+| `orgao_uri` | texto ou nulo | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
+| `orgao_sigla` | texto ou nulo | Sigla do órgão. | CCJC |
+| `orgao_nome` | texto ou nulo | Nome do órgão. | Comissão de Constituição e Justiça e de Cidadania |
+| `orgao_apelido` | texto ou nulo | Nome curto do órgão. | Constituição e Justiça e de Cidadania |
+| `orgao_cod_tipo_orgao` | inteiro ou nulo | Código do tipo de órgão. | 2 |
+| `orgao_tipo_orgao` | texto ou nulo | Tipo de órgão. | Comissão Permanente |
+| `orgao_nome_publicacao` | texto ou nulo | Nome do órgão na publicação. | Comissão de Constituição e Justiça e de Cidadania |
+| `orgao_nome_resumido` | texto ou nulo | Nome resumido do órgão. | Constituição e Justiça |
+
+## `raspe.camara_eventos_deputados()`
+
+Schema: `OutputCamaraEventosDeputados`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_evento` | inteiro | Evento pedido em `id_evento`. | 72163 |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome` | texto | Nome parlamentar. | Luiz Couto |
+| `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
+
+## `raspe.camara_eventos_detalhes()`
+
+Schema: `OutputCamaraEventosDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_evento` | inteiro | Evento pedido em `id_evento`. | 72163 |
+| `id` | inteiro | Identificador do evento. | 73166 |
+| `uri` | texto | Endereço do evento na API. | https://dadosabertos.camara.leg.br/api/v2/eventos/73166 |
+| `data_hora_inicio` | texto | Data e hora do início, em ISO 8601 sem fuso. | 2024-06-03T18:00 |
+| `data_hora_fim` | texto ou nulo | Data e hora do fim, ou nulo (evento não encerrado, ou sem o registro). | 2024-06-03T20:00 |
+| `situacao` | texto | Situação do evento. | Encerrada (Final) |
+| `descricao_tipo` | texto | Tipo de evento. | Audiência Pública |
+| `descricao` | texto ou nulo | Descrição do evento: o tema, os convidados, os requerimentos que o pediram. | O impacto da reforma tributária sobre questões de gênero |
+| `local_externo` | texto ou nulo | Local fora da Câmara, vazio ou nulo. | Câmara Municipal de São Paulo |
+| `local_camara_nome` | texto ou nulo | Local na Câmara, ou nulo. | Anexo II, Plenário 14 |
+| `local_camara_predio` | texto ou nulo | Prédio (a API manda nulo). | None |
+| `local_camara_sala` | texto ou nulo | Sala (a API manda nulo). | None |
+| `local_camara_andar` | texto ou nulo | Andar (a API manda nulo). | None |
+| `url_registro` | texto ou nulo | Gravação em vídeo, ou nulo. | https://www.youtube.com/watch?v=9-j6A7NoNo4 |
+| `orgaos` | lista de objetos | Órgãos que promovem o evento, cada um com `id`, `uri`, `sigla`, `nome`, `apelido`, `codTipoOrgao`, `tipoOrgao`, `nomePublicacao` e `nomeResumido`. A API às vezes repete o órgão; a lista sem repetição está em `raspe.camara_eventos_orgaos()`. | [{'id': 537870, 'uri': 'https://dadosabertos.camara.leg.br/api/v2/orgaos/537870', 'sigla': 'CMULHER', 'nome': 'Comissão de Defesa dos Direitos da Mulher', 'apelido': 'Defesa dos Direitos da Mulher', 'codTipoOrgao': 2, 'tipoOrgao': 'Comissão Permanente', 'nomePublicacao': 'Comissão de Defesa dos Direitos da Mulher', 'nomeResumido': 'Mulher'}] |
+| `requerimentos` | lista de objetos | Requerimentos que pediram o evento, cada um com `titulo` e `uri` (da proposição). | [{'titulo': 'REQ 123/2024 CE', 'uri': 'https://dadosabertos.camara.leg.br/api/v2/proposicoes/2433033'}] |
+| `url_documento_pauta` | texto ou nulo | Endereço da pauta na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/eventos/73020/pauta |
+| `uri_deputados` | texto ou nulo | A API manda nulo. | None |
+| `uri_convidados` | texto ou nulo | A API manda nulo. | None |
+| `fases` | lista de typing.Anys ou nulo | A API manda nulo. | None |
+
+## `raspe.camara_eventos_orgaos()`
+
+Schema: `OutputCamaraEventosOrgaos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_evento` | inteiro | Evento pedido em `id_evento`. | 72163 |
+| `id` | inteiro | Identificador do órgão. | 2003 |
+| `uri` | texto | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
+| `sigla` | texto | Sigla do órgão. | CCJC |
+| `nome` | texto | Nome do órgão. | Comissão de Constituição e Justiça e de Cidadania |
+| `apelido` | texto ou nulo | Nome curto do órgão, ou nulo. | Constituição e Justiça e de Cidadania |
+| `cod_tipo_orgao` | inteiro | Código do tipo de órgão. | 2 |
+| `tipo_orgao` | texto | Tipo de órgão. | Comissão Permanente |
+| `nome_publicacao` | texto ou nulo | Nome do órgão na publicação, ou nulo. | Comissão de Constituição e Justiça e de Cidadania |
+| `nome_resumido` | texto ou nulo | Nome resumido do órgão, ou nulo. | Constituição e Justiça |
+
+## `raspe.camara_eventos_pauta()`
+
+Schema: `OutputCamaraEventosPauta`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_evento` | inteiro | Evento pedido em `id_evento`. | 72163 |
+| `ordem` | inteiro | Posição do item na pauta. | 1 |
+| `topico` | texto ou nulo | Bloco da pauta. | Prioridade |
+| `regime` | texto ou nulo | Regime de tramitação. | Urgência (Art. 155, RICD) |
+| `cod_regime` | inteiro ou nulo | Código do regime de tramitação. | 21 |
+| `titulo` | texto ou nulo | Proposição em pauta, por extenso. | PL 1366/2022 (Nº Anterior: PLS 214/2015) |
+| `proposicao_id` | inteiro ou nulo | Proposição em pauta (às vezes o parecer, e não o projeto), o `id_proposicao` das tabelas de proposição; nulo se o item vier sem ela. | 2357149 |
+| `proposicao_uri` | texto ou nulo | Endereço da proposição na API. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2357149 |
+| `proposicao_sigla_tipo` | texto ou nulo | Sigla do tipo da proposição. | PRL |
+| `proposicao_cod_tipo` | inteiro ou nulo | Código do tipo da proposição. | 190 |
+| `proposicao_numero` | inteiro ou nulo | Número da proposição. | 2 |
+| `proposicao_ano` | inteiro ou nulo | Ano da proposição (0 em parte dos pareceres). | 0 |
+| `proposicao_ementa` | texto ou nulo | Ementa da proposição. | Parecer do Relator |
+| `proposicao_data_apresentacao` | texto ou nulo | Data e hora da apresentação, ou nulo. | 2022-05-25T16:20 |
+| `relator_id` | inteiro ou nulo | Relator, o `id` de `raspe.camara_deputados()`; nulo sem relator. | 178963 |
+| `relator_uri` | texto ou nulo | Endereço do relator na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/178963 |
+| `relator_nome` | texto ou nulo | Nome parlamentar do relator. | Covatti Filho |
+| `relator_sigla_partido` | texto ou nulo | Partido do relator. | PP |
+| `relator_uri_partido` | texto ou nulo | Endereço do partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/37903 |
+| `relator_sigla_uf` | texto ou nulo | Unidade da federação do relator. | RS |
+| `relator_id_legislatura` | inteiro ou nulo | Legislatura do relator. | 57 |
+| `relator_url_foto` | texto ou nulo | Foto do relator. | https://www.camara.leg.br/internet/deputado/bandep/178963.jpg |
+| `relator_email` | texto ou nulo | E-mail do relator. | dep.covattifilho@camara.leg.br |
+| `texto_parecer` | texto ou nulo | Texto do parecer em pauta, ou nulo. | Parecer do Relator, Dep. Covatti Filho (PP-RS) |
+| `proposicao_relacionada_id` | inteiro ou nulo | Projeto a que a proposição em pauta se refere (o PL do parecer), ou nulo. | 2324721 |
+| `proposicao_relacionada_uri` | texto ou nulo | Endereço do projeto na API. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2324721 |
+| `proposicao_relacionada_sigla_tipo` | texto ou nulo | Sigla do tipo do projeto. | PL |
+| `proposicao_relacionada_cod_tipo` | inteiro ou nulo | Código do tipo do projeto. | 139 |
+| `proposicao_relacionada_numero` | inteiro ou nulo | Número do projeto. | 1366 |
+| `proposicao_relacionada_ano` | inteiro ou nulo | Ano do projeto. | 2022 |
+| `proposicao_relacionada_ementa` | texto ou nulo | Ementa do projeto. | Altera a descrição |
+| `proposicao_relacionada_data_apresentacao` | texto ou nulo | A API manda nulo. | None |
+| `uri_votacao` | texto ou nulo | Votação do item na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/votacoes/2175977-108/ |
+| `situacao_item` | texto ou nulo | O que aconteceu com o item. | Não deliberado em razão do cumprimento do prazo de vista |
+
 ## `raspe.camara_orgaos()`
 
 Schema: `OutputCamaraOrgaos`.
