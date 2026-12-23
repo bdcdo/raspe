@@ -40,8 +40,8 @@ import types
 import warnings
 from dataclasses import dataclass, field
 from datetime import date, timedelta
-from functools import cache
-from typing import Any, ClassVar, Literal, Union, get_args, get_origin
+from functools import cache, cached_property
+from typing import Any, ClassVar, Literal, NoReturn, Union, get_args, get_origin
 from urllib.parse import quote
 
 import pandas as pd
@@ -116,24 +116,49 @@ class Rota:
         """Diz se a rota divide o período em janelas."""
         return self.meses_por_consulta is not None or self.mesmo_ano
 
-    @property
+    @cached_property
     def grupos_do_id(self) -> tuple[str, ...]:
         """Os grupos nomeados de ``padrao_id``, que vão no caminho no lugar do id."""
         return tuple(re.compile(self.padrao_id).groupindex) if self.padrao_id else ()
 
-    @property
+    @cached_property
     def no_caminho(self) -> tuple[str, ...]:
         """Os parâmetros de ``raspar()`` que vão no caminho (fora o id e os grupos de ``padrao_id``)."""
         nomes: list[str] = _CAMPO_DO_CAMINHO.findall(self.caminho)
         return tuple(nome for nome in nomes if nome != 'id' and nome not in self.grupos_do_id)
 
     def periodo_livre(self, kwargs: dict[str, Any]) -> bool:
-        """Diz se a consulta tem um filtro de ``dispensam_periodo``, com que a API não limita o período."""
+        """Diz se a consulta tem um filtro de ``dispensam_periodo``, com que a API não limita o período.
+
+        Args:
+            kwargs: Parâmetros da consulta.
+
+        Returns:
+            bool: ``True`` se algum desses filtros veio com valor.
+        """
         return any(kwargs.get(nome) is not None for nome in self.dispensam_periodo)
 
     def divide(self, kwargs: dict[str, Any]) -> bool:
-        """Diz se esta consulta sai em janelas: a rota limita o período e nenhum filtro o dispensa."""
+        """Diz se esta consulta sai em janelas: a rota limita o período e nenhum filtro o dispensa.
+
+        Args:
+            kwargs: Parâmetros da consulta.
+
+        Returns:
+            bool: ``True`` se o período da consulta é dividido.
+        """
         return self.divide_periodo and not self.periodo_livre(kwargs)
+
+    def preenche_fim(self, kwargs: dict[str, Any]) -> bool:
+        """Diz se ``data_fim`` que falta vai até hoje: a consulta sai em janelas ou a data vai no caminho.
+
+        Args:
+            kwargs: Parâmetros da consulta.
+
+        Returns:
+            bool: ``True`` se ``data_fim`` ausente vira a data de hoje.
+        """
+        return self.divide(kwargs) or 'data_fim' in self.no_caminho
 
 
 _CAMPO_DO_CAMINHO = re.compile(r"\{(\w+)\}")
@@ -360,15 +385,13 @@ class APIScraper(BaseScraper):
                 campo = self.schema_entrada.model_fields.get(chave) if self.schema_entrada else None
                 exemplo = f" (como {campo.examples[0]!r})" if campo and campo.examples else ""
                 raise ValidationError(f"{metodo}: '{chave}' fora do formato esperado{exemplo}: {fora}.")
-        if (rota.exige_periodo or 'data_inicio' in rota.no_caminho) and not rota.periodo_livre(kwargs) \
-                and not kwargs.get('data_inicio'):
+        if rota.exige_periodo and not rota.periodo_livre(kwargs) and not kwargs.get('data_inicio'):
             livres = f" ou um destes filtros: {list(rota.dispensam_periodo)}" if rota.dispensam_periodo else ""
             raise ValidationError(
                 f"{metodo} precisa de 'data_inicio' {'com' if chave else 'sem'} id{livres}: sem ela, a API devolve "
                 "só uma janela padrão recente (ou recusa a consulta), sem avisar que cortou o resultado."
             )
-        if kwargs.get('data_inicio') and not kwargs.get('data_fim') \
-                and (rota.divide(kwargs) or 'data_fim' in rota.no_caminho):
+        if kwargs.get('data_inicio') and not kwargs.get('data_fim') and rota.preenche_fim(kwargs):
             if kwargs['data_inicio'] > _hoje():
                 raise ValidationError(f"'data_inicio' ({kwargs['data_inicio']}) não pode ser posterior a hoje.")
             kwargs['data_fim'] = _hoje()
@@ -418,7 +441,7 @@ class APIScraper(BaseScraper):
             dentro = dias <= kwargs['data_fim']
             if kwargs.get('data_inicio'):
                 dentro &= dias >= kwargs['data_inicio']
-            df = df[dentro.fillna(False).astype(bool)].reset_index(drop=True)
+            df = df[dentro.fillna(False)].reset_index(drop=True)
         for nome in self.parametros_de_id():
             df[nome] = kwargs.get(nome)
         return self._tipar(df)
@@ -436,7 +459,8 @@ class APIScraper(BaseScraper):
         self._rota_atual = rota
         valores = dict(kwargs)
         if rota.coluna_data is not None and valores.get('data_fim'):
-            if rota.mesmo_ano and valores['data_fim'].endswith('-12-31') and 'data_fim' not in rota.no_caminho:
+            # Sem data_fim, a API vai até o fim do ano de data_inicio: só vale na janela de um ano (a dividida).
+            if rota.mesmo_ano and rota.divide(valores) and valores['data_fim'].endswith('-12-31'):
                 valores['data_fim'] = None
             else:
                 valores['data_fim'] = _dia_seguinte(valores['data_fim'])
@@ -444,13 +468,12 @@ class APIScraper(BaseScraper):
             if valores.get(nome):
                 valores[nome] = date.fromisoformat(valores[nome]).strftime(rota.formato_data)
         no_caminho = {nome: valores[nome] for nome in rota.no_caminho}
-        if chave is not None:
-            casou = re.fullmatch(rota.padrao_id, str(valores[chave])) if rota.padrao_id is not None else None
-            if casou is not None:
-                # _validar_parametros já conferiu que o id casa com padrao_id.
-                no_caminho.update(casou.groupdict())
-            else:
-                no_caminho['id'] = valores[chave]
+        if chave is not None and rota.padrao_id is not None:
+            # _validar_parametros já conferiu que o id casa com padrao_id.
+            casou = re.fullmatch(rota.padrao_id, str(valores[chave]))
+            no_caminho.update(casou.groupdict() if casou else {})
+        elif chave is not None:
+            no_caminho['id'] = valores[chave]
         self._url = self.api_raiz + rota.caminho.format(
             **{nome: quote(str(valor), safe="") for nome, valor in no_caminho.items()}
         )
@@ -607,23 +630,27 @@ class APIScraper(BaseScraper):
             dtype = _dtype(campo.annotation)
             if dtype is None or coluna not in df.columns:
                 continue
-            if dtype == "Int64" and df[coluna].dtype == object:
+            if dtype == "Int64":
                 # Parte das rotas do Senado manda número como texto ("5672"); valor que não é número é erro.
                 df[coluna] = pd.to_numeric(df[coluna])
             df[coluna] = df[coluna].astype(dtype)
         return df
 
 
+# Marca do embrulho de lista sem a chave esperada (``None`` é lista vazia).
+_FORA = object()
+
+
 def _como_lista(no: Any) -> list[Any] | None:
     """Lista de registros de um nó do JSON do Senado: objeto único vira lista de um, ausente vira vazia.
 
     Nas rotas que o Senado converte de XML, coleção de um item só chega como objeto,
-    e coleção vazia some da resposta (ou chega nula).
+    e coleção vazia some da resposta (ou chega nula, ou como texto vazio).
 
     Returns:
         list | None: A lista; ``None`` se o nó não for lista, objeto ou nulo.
     """
-    if no is None:
+    if no is None or no == "":
         return []
     if isinstance(no, dict):
         return [no]
@@ -657,8 +684,10 @@ class SenadoAPIScraper(APIScraper):
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
         """Os registros de uma resposta do Senado, seguindo ``registros``.
 
-        Depois da primeira chave, a que falta ou vem nula é coleção vazia (o XML
-        convertido omite o elemento sem itens).
+        Na resposta de XML convertido (a raiz traz ``Metadados``), a chave que falta
+        depois da raiz é coleção vazia: o XML omite o elemento sem itens. Sem
+        ``Metadados``, a chave que falta é resposta fora do formato (um erro com
+        status 200, por exemplo).
 
         Args:
             corpo: Resposta decodificada.
@@ -670,36 +699,59 @@ class SenadoAPIScraper(APIScraper):
             APIError: Se a resposta não tiver a forma de ``registros``.
         """
         no = corpo
+        xml_convertido = False
         for nivel, chave in enumerate(self.registros):
-            if not isinstance(no, dict):
-                no = _FORA_DO_FORMATO
-                break
+            if not isinstance(no, dict) or (chave == "*" and len(no) != 1):
+                self._fora_do_formato(corpo)
             if chave == "*":
-                no = next(iter(no.values())) if len(no) == 1 else _FORA_DO_FORMATO
-            elif nivel and no.get(chave) is None:
+                no = next(iter(no.values()))
+            elif xml_convertido and no.get(chave) in (None, ""):
                 return []
+            elif chave not in no:
+                self._fora_do_formato(corpo)
             else:
-                no = no.get(chave, _FORA_DO_FORMATO)
+                no = no[chave]
+            if nivel == 0:
+                xml_convertido = isinstance(no, dict) and "Metadados" in no
         itens = _como_lista(no)
         if itens is None or not all(isinstance(item, dict) for item in itens):
-            caminho = " > ".join(self.registros) or "uma lista"
-            raise APIError(
-                f"{self.nome_buscador}: a resposta de {self._url} não traz os registros em {caminho}, e a coleta "
-                f"parou. Começo do corpo: {str(corpo)[:TRECHO]}"
-            )
+            self._fora_do_formato(corpo)
         return [self._desembrulhar(item) for item in itens]
 
+    def _fora_do_formato(self, corpo: Any) -> NoReturn:
+        """Levanta ``APIError``: a resposta não tem os registros onde ``registros`` diz."""
+        caminho = " > ".join(self.registros) or "uma lista"
+        raise APIError(
+            f"{self.nome_buscador}: a resposta de {self._url} não traz os registros em {caminho}, e a coleta "
+            f"parou. Começo do corpo: {str(corpo)[:TRECHO]}"
+        )
+
     def _desembrulhar(self, item: dict[str, Any]) -> dict[str, Any]:
-        """Troca cada campo de ``listas`` pela lista que ele embrulha."""
+        """Troca cada campo de ``listas`` pela lista que ele embrulha.
+
+        Args:
+            item: Registro da resposta.
+
+        Returns:
+            dict: Cópia do registro, com cada campo de ``listas`` como lista.
+
+        Raises:
+            APIError: Se o embrulho não trouxer a chave esperada (a API mudou o
+                nome do item, e a lista sairia vazia sem aviso).
+        """
         if not self.listas:
             return item
         item = dict(item)
         for campo, chave in self.listas.items():
-            embrulho = item.get(campo)
-            dentro = embrulho.get(chave) if isinstance(embrulho, dict) else embrulho
-            item[campo] = _como_lista(dentro) or []
+            dentro = item.get(campo)
+            # Embrulho vazio ({}) é lista vazia; embrulho com outra chave, fora do formato.
+            if isinstance(dentro, dict):
+                dentro = dentro.get(chave, _FORA if dentro else None)
+            lista = _como_lista(dentro)
+            if lista is None:
+                raise APIError(
+                    f"{self.nome_buscador}: o campo {campo!r} de um registro de {self._url} não traz a lista "
+                    f"{chave!r}, e a coleta parou. Campo: {str(item.get(campo))[:TRECHO]}"
+                )
+            item[campo] = lista
         return item
-
-
-# Marca de nó ausente no caminho de ``registros`` (``None`` é coleção vazia).
-_FORA_DO_FORMATO = object()

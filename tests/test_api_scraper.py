@@ -83,6 +83,20 @@ def test_colunas_do_parser_sao_as_do_schema_sem_as_de_id():
     assert ScraperCamaraOrientacoes.parametros_lidos() == {"id_votacao"}
 
 
+def test_mesmo_ano_com_filtro_que_dispensa_o_periodo_nao_tira_data_fim_de_outro_ano():
+    """Sem janelas (o filtro dispensa o período), a consulta de 2015 a 2024 não pode ir sem ``dataFim``."""
+    classe = type("MesmoAnoLivre", (APIScraper,), {
+        "nome": "X", "api_raiz": API_CAMARA, "coluna_id": "id", "schema_entrada": _InputSintetico,
+        "rotas": {"id_senador": Rota("/x/{id}", filtros={"data_inicio": "di", "data_fim": "df"}, mesmo_ano=True,
+                                     coluna_data="data", dispensam_periodo=("id_senador",))},
+    })
+    scraper = classe(debug=False)
+    query = scraper._set_query_base(**scraper._validar_parametros(
+        id_senador=1, data_inicio="2015-01-01", data_fim="2024-12-31"
+    ))
+    assert query == {"di": "2015-01-01", "df": "2025-01-01"}
+
+
 def test_rota_com_coluna_data_que_divide_o_periodo_exige_coluna_id():
     """Sem ``coluna_id``, a votação do dia seguinte, que entra em duas janelas, sairia repetida."""
     with pytest.raises(TypeError, match="exige 'coluna_id'"):
@@ -180,16 +194,36 @@ class TestSenado:
         with pytest.raises(ValidationError, match=r"'materia' fora do formato esperado \(como 'PEC 45/2019'\)"):
             _Senado(debug=False).raspar(materia=["PEC 45/2019", "PEC45/2019"])
 
+    @pytest.mark.parametrize(
+        "corpo",
+        [[{"Codigo": "1"}], {"Erro": {"Mensagem": "parâmetro inválido"}}, {"A": {}, "B": {}}],
+        ids=["lista", "erro_com_status_200", "duas_raizes"],
+    )
     @responses.activate
-    def test_resposta_fora_do_formato_levanta(self):
-        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json=[{"Codigo": "1"}])
+    def test_resposta_fora_do_formato_levanta(self, corpo):
+        """Sem ``Metadados`` na raiz, a chave que falta não é coleção vazia: é resposta fora do formato."""
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json=corpo)
         with pytest.raises(APIError, match=r"não traz os registros em \* > Votacoes > Votacao"):
+            _Senado(debug=False).raspar(materia="PEC 45/2019")
+
+    @responses.activate
+    def test_colecao_vazia_como_texto_vazio(self):
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019",
+                      json={"VotacoesComissao": {"Metadados": {}, "Votacoes": ""}})
+        assert _Senado(debug=False).raspar(materia="PEC 45/2019").empty
+
+    @responses.activate
+    def test_lista_embrulhada_com_outra_chave_levanta(self):
+        """A API que renomeia o item (``Voto`` -> ``VotoParlamentar``) não pode zerar a lista sem aviso."""
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019",
+                      json=_corpo({"Codigo": "1", "Votos": {"VotoParlamentar": [{"a": 1}]}}))
+        with pytest.raises(APIError, match="'Votos' de um registro .* não traz a lista 'Voto'"):
             _Senado(debug=False).raspar(materia="PEC 45/2019")
 
     def test_parametro_do_caminho_e_obrigatorio_e_data_fim_vai_ate_hoje(self, mocker):
         mocker.patch("raspe.api_scraper._hoje", return_value="2024-12-20")
         scraper = _Senado(debug=False)
-        with pytest.raises(ValidationError, match="precisa de 'data_inicio'"):
+        with pytest.raises(ValidationError, match=r"precisa de \['data_inicio'\] sem id: a API os pede no caminho"):
             scraper.raspar(data_fim="2024-12-10")
         assert scraper._validar_parametros(data_inicio="2024-12-01")["data_fim"] == "2024-12-20"
         assert _Senado.parametros_lidos() == {"id_senador", "materia", "sigla", "data_inicio", "data_fim"}
@@ -207,12 +241,8 @@ class TestSenado:
 def test_coluna_data_so_com_data_fim_corta_o_que_passa_dela():
     """Rota que ignora ``data_fim`` sem ``data_inicio``: o corte pela coluna tira o que passa do fim."""
 
-    class _SoFim(SenadoAPIScraper):
+    class _SoFim(_Senado):
         nome = "SENADO_SO_FIM"
-        schema_entrada = _InputSintetico
-        schema_saida = _OutputSintetico
-        registros = ("*", "Votacoes", "Votacao")
-        listas = {"Votos": "Voto"}
         rotas = {"id_senador": Rota("/x/{id}", filtros={"data_fim": "dataFim"}, coluna_data="data",
                                     formato_data="%Y%m%d")}
 
