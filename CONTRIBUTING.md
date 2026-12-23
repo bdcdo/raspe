@@ -129,7 +129,9 @@ tirar as linhas repetidas entre janelas. Filtro que a rota não aceita é recusa
 No Senado, a tabela herda de `SenadoAPIScraper` (a raiz já é `API_SENADO`) e declara onde estão
 os registros: `registros` é o caminho de chaves até a lista (vazio se a resposta já é a lista;
 `"*"` casa a raiz, cujo nome muda de rota para rota) e `listas` desembrulha as listas do XML
-convertido (`{"Votos": {"Voto": [...]}}` vira a coluna `votos`). Registro único que chega como
+convertido (`{"Votos": {"Voto": [...]}}` vira a coluna `votos`). `sem_prefixo` sobe os campos de
+um objeto para o registro (`IdentificacaoParlamentar` > `CodigoParlamentar` vira `codigo_parlamentar`).
+Registro único que chega como
 objeto e coleção vazia que some da resposta já são tratados. Número que chega como texto vira
 inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagina.
 

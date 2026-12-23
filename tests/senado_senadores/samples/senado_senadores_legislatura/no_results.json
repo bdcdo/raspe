@@ -1,0 +1,11 @@
+{
+    "ListaParlamentarLegislatura": {
+        "Metadados": {
+    "Versao": "23/12/2026 19:42:42",
+    "VersaoServico": "4",
+    "DataVersaoServico": "2021-09-09",
+ "DescricaoDataSet": "Retorna a lista de Senadores de uma Legislatura."
+}
+
+    }
+}

@@ -57,6 +57,19 @@ from .receita import ScraperReceita
 from .saudelegis import ScraperSaudeLegis
 from .senado import ScraperSenadoFederal
 from .senado_processos import ScraperSenadoProcessos
+from .senado_senadores import (
+    ScraperSenadoSenadores,
+    ScraperSenadoSenadoresAfastados,
+    ScraperSenadoSenadoresCargos,
+    ScraperSenadoSenadoresComissoes,
+    ScraperSenadoSenadoresDetalhes,
+    ScraperSenadoSenadoresFiliacoes,
+    ScraperSenadoSenadoresHistoricoAcademico,
+    ScraperSenadoSenadoresLegislatura,
+    ScraperSenadoSenadoresLicencas,
+    ScraperSenadoSenadoresMandatos,
+    ScraperSenadoSenadoresProfissoes,
+)
 from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 
 __all__ = [
@@ -100,6 +113,17 @@ __all__ = [
     "ScraperSenadoFederal",
     "ScraperSenadoProcessos",
     "ScraperSenadoOrientacoes",
+    "ScraperSenadoSenadores",
+    "ScraperSenadoSenadoresAfastados",
+    "ScraperSenadoSenadoresCargos",
+    "ScraperSenadoSenadoresComissoes",
+    "ScraperSenadoSenadoresDetalhes",
+    "ScraperSenadoSenadoresFiliacoes",
+    "ScraperSenadoSenadoresHistoricoAcademico",
+    "ScraperSenadoSenadoresLegislatura",
+    "ScraperSenadoSenadoresLicencas",
+    "ScraperSenadoSenadoresMandatos",
+    "ScraperSenadoSenadoresProfissoes",
     "ScraperSenadoVotacoes",
     "ScraperSenadoVotacoesComissao",
     # Raspadores Playwright

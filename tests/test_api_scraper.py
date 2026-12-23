@@ -190,6 +190,33 @@ class TestSenado:
         vazio = scraper.raspar(materia="PL 1/2020")
         assert vazio.empty and list(vazio.columns) == _OutputSintetico.colunas()
 
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_sem_prefixo_sobe_os_campos_antes_das_listas(self):
+        """Os campos do objeto sobem sem prefixo, e a lista embrulhada dentro dele é desembrulhada."""
+
+        class _SemPrefixo(_Senado):
+            sem_prefixo = ("Identificacao",)
+
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json=_corpo(
+            {"Identificacao": {"Codigo": "7", "Votos": {"Voto": {"a": 1}}}, "Data": None},
+        ))
+        responses.add(responses.GET, SENADO + "/materia/PL/1/2020", json=_corpo(
+            {"Identificacao": {"Codigo": "8"}, "Codigo": "9"},
+        ))
+        responses.add(responses.GET, SENADO + "/materia/PL/2/2020", json=_corpo(
+            {"Identificacao": [{"Codigo": "8"}, {"Codigo": "9"}]},
+        ))
+        scraper = _SemPrefixo(debug=False)
+
+        df = scraper.raspar(materia="PEC 45/2019")
+        assert df["codigo"].tolist() == [7]
+        assert df["votos"].tolist() == [[{"a": 1}]]
+
+        with pytest.raises(APIError, match=r"'Identificacao' de um registro de .* repete os campos \['Codigo'\]"):
+            scraper.raspar(materia="PL 1/2020")
+        with pytest.raises(APIError, match=r"'Identificacao' de um registro de .* não é um objeto"):
+            scraper.raspar(materia="PL 2/2020")
+
     def test_id_fora_do_padrao_levanta_antes_de_buscar(self):
         with pytest.raises(ValidationError, match=r"'materia' fora do formato esperado \(como 'PEC 45/2019'\)"):
             _Senado(debug=False).raspar(materia=["PEC 45/2019", "PEC45/2019"])

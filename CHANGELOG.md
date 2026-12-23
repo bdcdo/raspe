@@ -50,6 +50,12 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   daqueles filtros, `senado_votacoes()` exige `data_inicio` e divide o período em consultas de 12 meses, porque a API
   devolveria só os últimos 12 meses sem avisar. Nas orientações, cuja data final a API trata como exclusiva, o raspador
   pede até o dia seguinte e corta pelo dia da votação (#29).
+- Adicionados os senadores pela API oficial de Dados Abertos do Senado: `raspe.senado_senadores()` (em exercício,
+  por `uf` e `participacao`), `raspe.senado_senadores_afastados()`, `raspe.senado_senadores_legislatura()` (por
+  `legislatura`, valor ou lista) e as tabelas por senador `senado_senadores_detalhes()`,
+  `senado_senadores_profissoes()`, `senado_senadores_mandatos()`, `senado_senadores_licencas()`,
+  `senado_senadores_historico_academico()`, `senado_senadores_filiacoes()`, `senado_senadores_comissoes()` e
+  `senado_senadores_cargos()`, que recebem `id_senador` (valor ou lista) (#29).
 - Adicionado o raspador `raspe.senado_processos()`, que lista os processos legislativos do Senado Federal e do
   Congresso Nacional (projetos de lei, PECs, requerimentos) pela API oficial de Dados Abertos
   (`legis.senado.leg.br/dadosabertos/processo`), com 21 colunas por processo e os filtros `pesquisa`, `ano`,

@@ -46,7 +46,13 @@ from raspe.schemas import (
     InputSaudeLegis,
     InputSenado,
     InputSenadoOrientacoes,
+    InputSenadoPorSenador,
     InputSenadoProcessos,
+    InputSenadoSenadores,
+    InputSenadoSenadoresAfastados,
+    InputSenadoSenadoresComissoes,
+    InputSenadoSenadoresLegislatura,
+    InputSenadoSenadoresLicencas,
     InputSenadoVotacoes,
     InputSenadoVotacoesComissao,
     OutputBase,
@@ -92,6 +98,16 @@ from raspe.schemas import (
     OutputSenado,
     OutputSenadoOrientacoes,
     OutputSenadoProcessos,
+    OutputSenadoSenadores,
+    OutputSenadoSenadoresCargos,
+    OutputSenadoSenadoresComissoes,
+    OutputSenadoSenadoresDetalhes,
+    OutputSenadoSenadoresFiliacoes,
+    OutputSenadoSenadoresHistoricoAcademico,
+    OutputSenadoSenadoresLegislatura,
+    OutputSenadoSenadoresLicencas,
+    OutputSenadoSenadoresMandatos,
+    OutputSenadoSenadoresProfissoes,
     OutputSenadoVotacoes,
     OutputSenadoVotacoesComissao,
 )
@@ -144,6 +160,19 @@ from raspe.scrapers.receita import ScraperReceita
 from raspe.scrapers.saudelegis import ScraperSaudeLegis
 from raspe.scrapers.senado import ScraperSenadoFederal
 from raspe.scrapers.senado_processos import ScraperSenadoProcessos
+from raspe.scrapers.senado_senadores import (
+    ScraperSenadoSenadores,
+    ScraperSenadoSenadoresAfastados,
+    ScraperSenadoSenadoresCargos,
+    ScraperSenadoSenadoresComissoes,
+    ScraperSenadoSenadoresDetalhes,
+    ScraperSenadoSenadoresFiliacoes,
+    ScraperSenadoSenadoresHistoricoAcademico,
+    ScraperSenadoSenadoresLegislatura,
+    ScraperSenadoSenadoresLicencas,
+    ScraperSenadoSenadoresMandatos,
+    ScraperSenadoSenadoresProfissoes,
+)
 from raspe.scrapers.senado_votacoes import (
     ScraperSenadoOrientacoes,
     ScraperSenadoVotacoes,
@@ -273,6 +302,7 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
         InputSenadoOrientacoes, OutputSenadoOrientacoes, ScraperSenadoOrientacoes, "senado_votacoes",
         ("senado_orientacoes/typical.json", "senado_orientacoes/single_page.json"),
     ),
+<<<<<<< HEAD
     ScraperCamaraProposicoesDetalhes: Registro(
         InputCamaraPorProposicao, OutputCamaraProposicoesDetalhes, ScraperCamaraProposicoesDetalhes,
         "camara_proposicoes_detalhes", _amostras("camara_proposicoes_detalhes", *_POR_PROPOSICAO),
@@ -328,6 +358,51 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperCamaraEventosPauta: Registro(
         InputCamaraPorEvento, OutputCamaraEventosPauta, ScraperCamaraEventosPauta, "camara_eventos",
         _amostras("camara_eventos_pauta", "evento", "no_results"),
+=======
+    ScraperSenadoSenadores: Registro(
+        InputSenadoSenadores, OutputSenadoSenadores, ScraperSenadoSenadores,
+        "senado_senadores", _amostras("senado_senadores", "single_page", "uf", "suplentes"),
+    ),
+    ScraperSenadoSenadoresAfastados: Registro(
+        InputSenadoSenadoresAfastados, OutputSenadoSenadores, ScraperSenadoSenadoresAfastados,
+        "senado_senadores", _amostras("senado_senadores_afastados", "single_page"),
+    ),
+    ScraperSenadoSenadoresLegislatura: Registro(
+        InputSenadoSenadoresLegislatura, OutputSenadoSenadoresLegislatura, ScraperSenadoSenadoresLegislatura,
+        "senado_senadores", _amostras("senado_senadores_legislatura", "single_page", "leg_56", "leg_57"),
+    ),
+    ScraperSenadoSenadoresDetalhes: Registro(
+        InputSenadoPorSenador, OutputSenadoSenadoresDetalhes, ScraperSenadoSenadoresDetalhes,
+        "senado_senadores", _amostras("senado_senadores_detalhes", "5672", "5012", "4981", "5666"),
+    ),
+    ScraperSenadoSenadoresProfissoes: Registro(
+        InputSenadoPorSenador, OutputSenadoSenadoresProfissoes, ScraperSenadoSenadoresProfissoes,
+        "senado_senadores", _amostras("senado_senadores_profissoes", "4981", "5012"),
+    ),
+    ScraperSenadoSenadoresMandatos: Registro(
+        InputSenadoPorSenador, OutputSenadoSenadoresMandatos, ScraperSenadoSenadoresMandatos,
+        "senado_senadores", _amostras("senado_senadores_mandatos", "4981", "5672", "6358"),
+    ),
+    ScraperSenadoSenadoresLicencas: Registro(
+        InputSenadoSenadoresLicencas, OutputSenadoSenadoresLicencas, ScraperSenadoSenadoresLicencas,
+        "senado_senadores", _amostras("senado_senadores_licencas", "5672", "4981_2020"),
+    ),
+    ScraperSenadoSenadoresHistoricoAcademico: Registro(
+        InputSenadoPorSenador, OutputSenadoSenadoresHistoricoAcademico, ScraperSenadoSenadoresHistoricoAcademico,
+        "senado_senadores", _amostras("senado_senadores_historico_academico", "5012", "35"),
+    ),
+    ScraperSenadoSenadoresFiliacoes: Registro(
+        InputSenadoPorSenador, OutputSenadoSenadoresFiliacoes, ScraperSenadoSenadoresFiliacoes,
+        "senado_senadores", _amostras("senado_senadores_filiacoes", "5672", "4981", "1451", "1569"),
+    ),
+    ScraperSenadoSenadoresComissoes: Registro(
+        InputSenadoSenadoresComissoes, OutputSenadoSenadoresComissoes, ScraperSenadoSenadoresComissoes,
+        "senado_senadores", _amostras("senado_senadores_comissoes", "ativas", "ccj"),
+    ),
+    ScraperSenadoSenadoresCargos: Registro(
+        InputSenadoSenadoresComissoes, OutputSenadoSenadoresCargos, ScraperSenadoSenadoresCargos,
+        "senado_senadores", _amostras("senado_senadores_cargos", "5672", "5012"),
+>>>>>>> e6b31de (feat: senadores pela API de Dados Abertos do Senado (#29))
     ),
     ScraperSaudeLegis: Registro(InputSaudeLegis, OutputSaudeLegis, ScraperSaudeLegis, "saudelegis", _PARSE_HTML),
     ScraperANS: Registro(InputDatalegis, OutputDatalegis, ScraperANS, "datalegis", _PARSE_HTML),
@@ -398,13 +473,20 @@ def _schemas_definidos(base: type) -> set[type]:
     """Subclasses de ``base`` definidas nos módulos de raspe.schemas, fora de raspe.schemas.base.
 
     As bases e os mixins moram em ``raspe.schemas.base``; os schemas concretos,
+<<<<<<< HEAD
     nos módulos por raspador. A base privada de um módulo (``_Evento``, que outro
     schema do módulo herda) não conta. A varredura lê os módulos, e não ``__all__``,
     para pegar também o schema que alguém esqueceu de exportar.
+=======
+    nos módulos por raspador, que podem ter partes comuns privadas (``_Identificacao``).
+    A varredura lê os módulos, e não ``__all__``, para pegar também o schema que
+    alguém esqueceu de exportar.
+>>>>>>> e6b31de (feat: senadores pela API de Dados Abertos do Senado (#29))
     """
     encontrados: set[type] = set()
     for info in pkgutil.iter_modules(raspe.schemas.__path__):
         modulo = importlib.import_module(f"raspe.schemas.{info.name}")
+<<<<<<< HEAD
         classes = [
             classe for _, classe in inspect.getmembers(modulo, inspect.isclass)
             if issubclass(classe, base) and classe.__module__ == modulo.__name__ != "raspe.schemas.base"
@@ -414,6 +496,15 @@ def _schemas_definidos(base: type) -> set[type]:
             if mae.__name__.startswith("_") and mae.__module__ == modulo.__name__
         }
         encontrados.update(classe for classe in classes if classe not in bases_privadas)
+=======
+        for _, classe in inspect.getmembers(modulo, inspect.isclass):
+            # Classe privada (``_Identificacao``) é parte comum de schemas do módulo, não schema concreto;
+            # raspador que a use como schema cai em test_todo_raspador_esta_registrado.
+            privada = classe.__name__.startswith("_")
+            do_modulo = classe.__module__ == modulo.__name__ != "raspe.schemas.base"
+            if issubclass(classe, base) and do_modulo and not privada:
+                encontrados.add(classe)
+>>>>>>> e6b31de (feat: senadores pela API de Dados Abertos do Senado (#29))
     return encontrados
 
 
