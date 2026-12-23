@@ -43,17 +43,9 @@ repos:
 
   - repo: local
     hooks:
-      - id: mypy
-        name: mypy
-        entry: .venv/bin/mypy
-        language: system
-        types: [python]
-        files: ^src/
-        pass_filenames: false
-        args: [src]
-      - id: pyright
-        name: pyright
-        entry: .venv/bin/pyright
+      - id: ty
+        name: ty
+        entry: .venv/bin/ty check
         language: system
         types: [python]
         pass_filenames: false

@@ -124,11 +124,11 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
         soup = BeautifulSoup(html_content, 'html.parser')
 
         resultado_busca = soup.find('div', class_='resultado-busca')
-        if not resultado_busca or not isinstance(resultado_busca, Tag):
+        if not resultado_busca:
             return pd.DataFrame(columns=self.colunas)
 
         ul_element = resultado_busca.find('ul')
-        if not ul_element or not isinstance(ul_element, Tag):
+        if not ul_element:
             return pd.DataFrame(columns=self.colunas)
 
         itens = ul_element.find_all('li')
@@ -137,7 +137,7 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
         for item in itens:
             try:
                 link_element = item.find('a')
-                if not isinstance(link_element, Tag):
+                if not link_element:
                     raise ValueError("Nenhum link encontrado no item")
 
                 lista_infos.append([
@@ -168,7 +168,7 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
             ValueError: Se o item não tem o parágrafo.
         """
         paragrafo = item.find('p', class_=classe)
-        if not isinstance(paragrafo, Tag):
+        if not paragrafo:
             raise ValueError(f"Parágrafo '{classe}' não encontrado")
         return paragrafo.get_text().strip().removeprefix(rotulo).strip() or None
 

@@ -73,16 +73,16 @@ class ScraperCamaraProposicoes(BaseScraper):
         self.session.headers.update({"Accept": "application/json"})
 
         self._api_base = "https://dadosabertos.camara.leg.br/api/v2/proposicoes"
-        self._type: Literal['JSON'] = 'JSON'
+        self._type = 'JSON'
         self._query_page_name = 'pagina'
-        self._api_method: Literal['GET'] = 'GET'
+        self._api_method = 'GET'
 
     @property
     def api_base(self) -> str:
         return self._api_base
 
     @property
-    def type(self) -> Literal['JSON']:
+    def type(self) -> Literal['JSON', 'HTML']:
         return self._type
 
     @property
@@ -90,7 +90,7 @@ class ScraperCamaraProposicoes(BaseScraper):
         return self._query_page_name
 
     @property
-    def api_method(self) -> Literal['GET']:
+    def api_method(self) -> Literal['GET', 'POST']:
         return self._api_method
 
     def _validar_parametros(self, **kwargs) -> dict[str, Any]:
@@ -199,7 +199,8 @@ class ScraperCamaraProposicoes(BaseScraper):
         df = self._ler_e_limpar(self._baixar_paginas(query, r0, n_pags))
         # ``data_apresentacao`` vem como "2020-02-04T14:02"; os 10 primeiros caracteres são o dia.
         ate_o_fim = df['data_apresentacao'].astype('string').str[:10].le(kwargs['data_fim']).fillna(False)
-        return df.loc[ate_o_fim]
+        filtrado: pd.DataFrame = df.loc[ate_o_fim]
+        return filtrado
 
     def _set_query_base(self, **kwargs) -> dict[str, Any]:
         """Monta os parâmetros da consulta à API.

@@ -76,8 +76,8 @@ class ScraperCapes(BaseScraper, HTMLScraper):
         super().__init__("capes", debug)
 
         self._api_base = f"{_BASE_DOMAIN}/index.php/acervo/buscador.html"
-        self._api_method: Literal['GET'] = 'GET'
-        self._type: Literal['HTML'] = 'HTML'
+        self._api_method = 'GET'
+        self._type = 'HTML'
         self._query_page_name = 'page'
 
         self.session.headers.update({
@@ -100,7 +100,7 @@ class ScraperCapes(BaseScraper, HTMLScraper):
         return self._api_base
 
     @property
-    def type(self) -> Literal['HTML']:
+    def type(self) -> Literal['JSON', 'HTML']:
         return self._type
 
     @property
@@ -108,7 +108,7 @@ class ScraperCapes(BaseScraper, HTMLScraper):
         return self._query_page_name
 
     @property
-    def api_method(self) -> Literal['GET']:
+    def api_method(self) -> Literal['GET', 'POST']:
         return self._api_method
 
     def _set_query_base(self, **kwargs) -> dict[str, Any]:
