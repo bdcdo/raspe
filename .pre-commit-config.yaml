@@ -57,12 +57,13 @@ repos:
         pass_filenames: false
         args: ["-q", "-p", "no:cacheprovider"]
       # O hook pytest acima só dispara com arquivo de src/ ou tests/ no commit: um
-      # `git add -f .coverage` isolado passaria no commit local. Este roda em todo commit, com a
-      # mesmo script de tests/test_repositorio.py, que só usa a biblioteca padrão: roda com o
-      # python3 do sistema, sem o .venv, para não travar commit só de documentação.
+      # `git add -f .coverage` isolado passaria no commit local. Este roda em todo commit, com o
+      # mesmo script de tests/test_repositorio.py, que só usa a biblioteca padrão. language: python
+      # dispensa o .venv, para não travar commit só de documentação, e o python3 do sistema,
+      # que pode ser antigo demais para o script.
       - id: gitignore-versionado
         name: nenhum arquivo versionado coberto pelo .gitignore
-        entry: python3 scripts/gitignore_versionado.py
-        language: system
+        entry: python scripts/gitignore_versionado.py
+        language: python
         always_run: true
         pass_filenames: false
