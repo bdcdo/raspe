@@ -21,6 +21,7 @@ from bs4 import BeautifulSoup
 from ..base_scraper import BaseScraper
 from ..exceptions import APIError, ValidationError
 from ..schemas.receita import InputReceita, OutputReceita
+from ..utils import texto_exibido
 
 
 def _data_iso(data: str) -> str:
@@ -33,9 +34,11 @@ def _data_do_portal(data: str | None) -> str:
     return datetime.strptime(data, "%Y-%m-%d").strftime("%d/%m/%Y") if data else ""
 
 
-def _sem_html(texto: str | None) -> str:
-    """Tira as marcas de HTML da ementa e junta os espaços."""
-    return " ".join(BeautifulSoup(texto or "", "html.parser").get_text(" ").split())
+# Filtro de ``raspar()`` -> catálogo na API, campo do identificador e campos em que o valor é procurado.
+_CATALOGOS = {
+    'tipo': ('tipoAto', 'idTipoAto', ('siglaTipoAto', 'nomeTipoAto')),
+    'orgao': ('orgao', 'idOrgao', ('siglaOrgao',)),
+}
 
 
 class ScraperReceita(BaseScraper):
@@ -53,6 +56,9 @@ class ScraperReceita(BaseScraper):
 
     schema_entrada = InputReceita
     schema_saida = OutputReceita
+    # A lista vai do ato mais novo para o mais antigo: o que o portal publica durante a
+    # coleta empurra os demais, e o fim de uma página volta no começo da seguinte.
+    coluna_id = 'id'
 
     # A API aceita até 1.000 por página; 200 dá respostas de uns 200 a 500 KB.
     ITENS_POR_PAGINA = 200
@@ -66,6 +72,8 @@ class ScraperReceita(BaseScraper):
         self._type: Literal['JSON'] = 'JSON'
         self._query_page_name = 'paginacaoPaginaAtual'
         self._api_method: Literal['POST'] = 'POST'
+        # Catálogos de tipos e órgãos já baixados, por caminho na API.
+        self._catalogos: dict[str, list[dict[str, Any]]] = {}
 
     @property
     def api_base(self) -> str:
@@ -94,29 +102,57 @@ class ScraperReceita(BaseScraper):
         """
         return self.session.post(self.api_base, json=query_atual, timeout=self.timeout)
 
-    def _ids_no_catalogo(self, caminho: str, campo_id: str, campos: tuple[str, ...], valor: str, filtro: str) -> str:
-        """Acha no catálogo do portal os identificadores de um tipo de ato ou órgão.
+    def _catalogo(self, caminho: str) -> list[dict[str, Any]]:
+        """Baixa um catálogo do portal, uma vez por instância do raspador.
 
         Args:
             caminho: Caminho do catálogo na API.
-            campo_id: Campo com o identificador.
-            campos: Campos em que ``valor`` pode aparecer (sigla, nome).
-            valor: Sigla ou nome pedido em ``raspar()``, sem diferenciar maiúsculas.
-            filtro: Nome do parâmetro de ``raspar()``, para a mensagem de erro.
 
         Returns:
-            str: Identificadores separados por vírgula, como a API os recebe.
+            list[dict]: Itens do catálogo.
 
         Raises:
-            APIError: Se o catálogo não responder com a lista esperada.
-            ValidationError: Se nenhum item tiver a sigla ou o nome pedido.
+            RateLimitError: Se o rate limit (429) persistir após todas as tentativas.
+            APIError: Se o catálogo não responder com uma lista.
             requests.RequestException: Se a requisição falhar com erro de rede.
         """
-        resposta = self.session.get(f"{self.URL_API}/{caminho}", timeout=self.timeout)
-        self._levantar_se_recusada(resposta)
+        if caminho not in self._catalogos:
+            resposta = self._com_retry(lambda: self.session.get(f"{self.URL_API}/{caminho}", timeout=self.timeout))
+            self._levantar_se_recusada(resposta)
+            try:
+                itens = resposta.json()
+            except ValueError:
+                itens = None
+            if not isinstance(itens, list):
+                raise APIError(
+                    f"{self.nome_buscador}: o catálogo '{caminho}' do portal não veio como lista",
+                    status_code=resposta.status_code,
+                    response_text=resposta.text,
+                )
+            self._catalogos[caminho] = itens
+        return self._catalogos[caminho]
+
+    def _ids_no_catalogo(self, filtro: str, valor: str) -> str:
+        """Acha no catálogo do portal os identificadores de um tipo de ato ou órgão.
+
+        Args:
+            filtro: Nome do parâmetro de ``raspar()``, chave de ``_CATALOGOS``.
+            valor: Sigla ou nome pedido, sem diferenciar maiúsculas; vazio não filtra.
+
+        Returns:
+            str: Identificadores separados por vírgula, como a API os recebe; vazio sem ``valor``.
+
+        Raises:
+            ValidationError: Se nenhum item tiver a sigla ou o nome pedido.
+            ScraperError: Os erros de :meth:`_catalogo`.
+            requests.RequestException: Idem.
+        """
+        caminho, campo_id, campos = _CATALOGOS[filtro]
         procurado = valor.strip().casefold()
+        if not procurado:
+            return ""
         ids = [
-            str(item[campo_id]) for item in resposta.json()
+            str(item[campo_id]) for item in self._catalogo(caminho)
             if any((item[campo] or "").strip().casefold() == procurado for campo in campos)
         ]
         if not ids:
@@ -138,26 +174,20 @@ class ScraperReceita(BaseScraper):
         Raises:
             ValidationError: Se ``tipo`` ou ``orgao`` não existir no portal.
         """
-        tipo = kwargs.get('tipo')
-        orgao = kwargs.get('orgao')
         return {
             'tipoPesquisa': 'formulario',
-            'termo': kwargs.get('pesquisa') or '',
+            'termo': kwargs['pesquisa'],
             'tipoData': 'dataPublicacao',
-            'dataInicio': _data_do_portal(kwargs.get('data_inicio')),
-            'dataFim': _data_do_portal(kwargs.get('data_fim')),
-            'anoAto': str(kwargs.get('ano') or ''),
-            'numeroAto': kwargs.get('numero') or '',
-            'apenasAtosVigentes': bool(kwargs.get('apenas_vigentes')),
+            'dataInicio': _data_do_portal(kwargs['data_inicio']),
+            'dataFim': _data_do_portal(kwargs['data_fim']),
+            'anoAto': str(kwargs['ano'] or ''),
+            'numeroAto': kwargs['numero'],
+            'apenasAtosVigentes': kwargs['apenas_vigentes'],
             'apenasAtosInternos': False,
             'publicado': True,
             'internet': True,
-            'tiposAtosSelecionados': self._ids_no_catalogo(
-                'tipoAto', 'idTipoAto', ('siglaTipoAto', 'nomeTipoAto'), tipo, 'tipo'
-            ) if tipo else '',
-            'orgaosSelecionados': self._ids_no_catalogo(
-                'orgao', 'idOrgao', ('siglaOrgao',), orgao, 'orgao'
-            ) if orgao else '',
+            'tiposAtosSelecionados': self._ids_no_catalogo('tipo', kwargs['tipo']),
+            'orgaosSelecionados': self._ids_no_catalogo('orgao', kwargs['orgao']),
             'refino': {},
             'ordenacaoColuna': 'publicacao',
             'ordenacaoDirecao': 'desc',
@@ -215,7 +245,7 @@ class ScraperReceita(BaseScraper):
                 'orgao': "; ".join(orgao['siglaOrgao'] for orgao in ato['orgaos']),
                 'data_ato': _data_iso(ato['dataAto']),
                 'data_publicacao': _data_iso(ato['dataPublicacao']),
-                'ementa': _sem_html(ato['ementa']),
+                'ementa': texto_exibido(BeautifulSoup(ato['ementa'] or '', 'html.parser')),
                 'vigente': ato['vigente'] == '1',
                 'url': ato['urlVisualizacao'],
             }

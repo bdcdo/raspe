@@ -1,3 +1,4 @@
+import copy
 import inspect
 import os
 import re
@@ -7,6 +8,7 @@ from datetime import datetime
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup as bs
+from bs4 import Tag
 
 from raspe.exceptions import ValidationError
 
@@ -351,3 +353,41 @@ def dividir_periodo(data_inicio: str, data_fim: str, meses: int) -> list[tuple[s
         janelas.append((inicio.date().isoformat(), fim.date().isoformat()))
         inicio = proximo
     return janelas
+
+
+# Elementos que o navegador exibe em bloco: os que aparecem nas fontes
+# que usam :func:`texto_exibido`. Antes e depois de cada um ele quebra a linha, mesmo sem
+# espaço no HTML.
+_ELEMENTOS_DE_BLOCO = ['blockquote', 'div', 'li', 'p']
+
+
+def texto_exibido(elemento: Tag) -> str:
+    """Extrai o texto de um elemento como o navegador o exibe.
+
+    O portal da CAPES, por exemplo, destaca o termo buscado com ``<b>``, e o
+    espaço em volta do destaque vem do HTML: em ``E-<b>NATJUS</b> NA`` há
+    espaço só depois do ``<b>``. Entre nós inline, o navegador emenda o texto
+    como está e reduz cada sequência de espaço em branco (quebra de linha e
+    recuo incluídos) a um espaço. Juntar os nós sem separador e depois
+    normalizar o espaço reproduz isso. ``get_text(strip=True)`` corta o espaço
+    de cada nó e cola as palavras (``E-NATJUSNA``); ``get_text(' ', strip=True)``
+    põe espaço em toda fronteira de nó, inclusive onde o HTML não tem
+    (``E- NATJUS``).
+
+    ``<br>`` e os elementos de ``_ELEMENTOS_DE_BLOCO`` são a exceção: neles o
+    navegador quebra a linha mesmo sem espaço no HTML (``Color</p><p>Book.``
+    aparece em duas linhas), e as palavras dos dois lados colariam. Por isso
+    cada um recebe um espaço antes e outro depois, que a normalização reduz a
+    um só. A inserção é feita numa cópia para não alterar a árvore de origem.
+
+    Args:
+        elemento: Tag cujo texto será extraído.
+
+    Returns:
+        Texto com o espaço em branco normalizado e sem espaço nas pontas.
+    """
+    copia = copy.copy(elemento)
+    for fronteira in copia.find_all(['br', *_ELEMENTOS_DE_BLOCO]):
+        fronteira.insert_before(' ')
+        fronteira.insert_after(' ')
+    return ' '.join(copia.get_text().split())

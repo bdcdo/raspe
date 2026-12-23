@@ -115,6 +115,26 @@ class TestRasparContract:
         assert scraper.raspar(pesquisa="drawback").loc[0, "orgao"] == "RFB; PGFN"
 
 
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_ato_que_volta_na_pagina_seguinte_sai_uma_vez(self, scraper, mocker):
+        """Ato publicado no meio da coleta empurra a lista, e a página 2 repete atos da 1."""
+        mocker.patch("time.sleep")
+        _registrar({"termo": "repetro"}, "page_01", "page_01")
+
+        df = scraper.raspar(pesquisa="repetro")
+
+        assert len(df) == 200
+        assert df["id"].is_unique
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_marca_no_meio_da_palavra_nao_vira_espaco(self, scraper):
+        pagina = json.loads(load_sample("receita", "raspar/single_page.json"))
+        pagina["atos"][0]["ementa"] = "<p>Revoga a NE n<strike>º</strike> 18.</p><p>Assunto:<br/>IPI</p>"
+        _registrar({"termo": "drawback"}, json.dumps(pagina).encode())
+
+        assert scraper.raspar(pesquisa="drawback").loc[0, "ementa"] == "Revoga a NE nº 18. Assunto: IPI"
+
+
 class TestFiltros:
     """Cada parâmetro de ``raspar()`` vira o campo certo do corpo (o matcher exige o corpo inteiro)."""
 
@@ -123,6 +143,7 @@ class TestFiltros:
         [
             pytest.param({}, {}, id="sem_filtro"),
             pytest.param({"numero": 2121}, {"numeroAto": "2121"}, id="numero"),
+            pytest.param({"tipo": " ", "orgao": ""}, {}, id="tipo_e_orgao_em_branco"),
             pytest.param({"apenas_vigentes": True}, {"apenasAtosVigentes": True}, id="apenas_vigentes"),
             pytest.param({"data_inicio": "2020-03-01"}, {"dataInicio": "01/03/2020"}, id="so_data_inicio"),
         ],
@@ -148,6 +169,18 @@ class TestFiltros:
 
         assert len(scraper.raspar(orgao="rfb")) == 6
 
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_catalogo_repete_apos_503_e_serve_a_todos_os_termos(self, scraper, mocker):
+        """Um GET com 503, outro com o catálogo, e nenhum a mais para o segundo termo da lista."""
+        mocker.patch("time.sleep")
+        responses.add(responses.GET, f"{API}/tipoAto", status=503)
+        responses.add(responses.GET, f"{API}/tipoAto", json=TIPOS)
+        for termo in ("drawback", "repetro"):
+            _registrar({"termo": termo, "tiposAtosSelecionados": "42"}, "single_page")
+
+        assert len(scraper.raspar(pesquisa=["drawback", "repetro"], tipo="IN")) == 12
+        assert len(responses.calls) == 4
+
     @pytest.mark.parametrize(
         ("filtro", "caminho", "catalogo"), [("tipo", "tipoAto", TIPOS), ("orgao", "orgao", ORGAOS)]
     )
@@ -165,6 +198,14 @@ class TestFiltros:
 
 
 class TestErros:
+    @pytest.mark.parametrize("corpo", ["<html>manutenção</html>", "{}"])
+    @responses.activate
+    def test_catalogo_fora_do_formato_levanta_erro(self, scraper, corpo):
+        responses.add(responses.GET, f"{API}/tipoAto", status=200, body=corpo)
+
+        with pytest.raises(APIError, match="o catálogo 'tipoAto' do portal não veio como lista"):
+            scraper.raspar(tipo="IN")
+
     @responses.activate
     def test_consulta_recusada_leva_a_explicacao_da_api(self, scraper):
         responses.add(
