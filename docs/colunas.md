@@ -272,12 +272,12 @@ Schema: `OutputCamaraOrgaosMembros`.
 | `id` | inteiro | Identificador do deputado, o `id` de `raspe.camara_deputados()`. | 73604 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/73604 |
 | `nome` | texto | Nome parlamentar. | Rui Falcão |
-| `sigla_partido` | texto ou nulo | Partido do deputado, ou nulo. | PT |
-| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/134 |
-| `sigla_uf` | texto ou nulo | UF do deputado, ou nulo. | SP |
-| `id_legislatura` | inteiro | Legislatura do mandato. | 57 |
+| `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/134 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | SP |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
 | `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/73604.jpg |
-| `email` | texto ou nulo | E-mail do gabinete, ou nulo. | dep.ruifalcao@camara.leg.br |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.ruifalcao@camara.leg.br |
 | `titulo` | texto | Cargo no órgão. | Presidente |
 | `cod_titulo` | inteiro | Código do cargo. | 1 |
 | `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2023-03-15 |

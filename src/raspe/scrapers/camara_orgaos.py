@@ -28,7 +28,8 @@ Regras da API, vistas ao vivo em 2026-12-23:
 - As duas listas paginam com ``itens`` e mandam ``X-Total-Count``. ``/orgaos``
   vai ordenada por ``id`` (os 2.397 desde 1900 vieram sem repetição). Os
   membros não têm ordenação nem chave única: os 195 da CCJC em 2023 vieram iguais
-  com páginas de 100 e de 37.
+  com páginas de 100 e de 37. A conferência do total conta linhas e não pega uma
+  troca de posição entre páginas, se a composição mudar durante a coleta.
 
 Exemplo:
     >>> import raspe
@@ -55,6 +56,7 @@ class ScraperCamaraOrgaos(APIScraper):
 
     nome = "CAMARA_ORGAOS"
     api_raiz = API_CAMARA
+    coluna_id = 'id'
     schema_entrada = InputCamaraOrgaos
     schema_saida = OutputCamaraOrgaos
     rotas = {

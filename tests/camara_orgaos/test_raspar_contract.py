@@ -109,13 +109,13 @@ class TestDetalhes:
 class TestMembros:
     """Sem data, a API lista só os membros de hoje: o raspador exige ``data_inicio``."""
 
-    CCJC_2023 = {"dataInicio": "2023-02-01", "dataFim": "2023-12-31"}
+    PERIODO_2023 = {"dataInicio": "2023-02-01", "dataFim": "2023-12-31"}
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_paginacao(self, mocker):
         dormir = mocker.patch("time.sleep")
-        _membros(2003, "page_01", 195, 1, **self.CCJC_2023)
-        _membros(2003, "page_02", 195, 2, **self.CCJC_2023)
+        _membros(2003, "page_01", 195, 1, **self.PERIODO_2023)
+        _membros(2003, "page_02", 195, 2, **self.PERIODO_2023)
 
         df = ScraperCamaraOrgaosMembros(debug=False).raspar(
             id_orgao=2003, data_inicio="2023-02-01", data_fim="2023-12-31"
@@ -129,7 +129,7 @@ class TestMembros:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        _membros(4, "single_page", 7, **self.CCJC_2023)
+        _membros(4, "single_page", 7, **self.PERIODO_2023)
 
         df = ScraperCamaraOrgaosMembros(debug=False).raspar(id_orgao=4, data_inicio="2023-02-01", data_fim="2023-12-31")
 

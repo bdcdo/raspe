@@ -13,6 +13,9 @@ from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
 _API = "https://dadosabertos.camara.leg.br/api/v2"
 _CCJC = "Comissão de Constituição e Justiça e de Cidadania"
+_URI_CCJC = f"{_API}/orgaos/2003"
+_APELIDO_CCJC = "Constituição e Justiça e de Cidadania"
+_RESUMIDO_CCJC = "Constituição e Justiça"
 
 
 def _id_orgao() -> Any:
@@ -68,17 +71,17 @@ class OutputCamaraOrgaos(OutputRaiz):
     """Órgãos da Câmara (``/orgaos``), um por linha."""
 
     id: int = Field(description="Identificador do órgão.", examples=[2003])
-    uri: str = Field(description="Endereço do órgão na API.", examples=[f"{_API}/orgaos/2003"])
+    uri: str = Field(description="Endereço do órgão na API.", examples=[_URI_CCJC])
     sigla: str = Field(description="Sigla do órgão.", examples=["CCJC"])
     nome: str = Field(description="Nome do órgão.", examples=[_CCJC])
     apelido: str | None = Field(
-        description="Nome curto do órgão, ou nulo.", examples=["Constituição e Justiça e de Cidadania"]
+        description="Nome curto do órgão, ou nulo.", examples=[_APELIDO_CCJC]
     )
     cod_tipo_orgao: int = Field(description="Código do tipo de órgão.", examples=[2])
     tipo_orgao: str = Field(description="Tipo de órgão.", examples=["Comissão Permanente"])
     nome_publicacao: str | None = Field(description="Nome do órgão na publicação, ou nulo.", examples=[_CCJC])
     nome_resumido: str | None = Field(
-        description="Nome resumido do órgão, ou nulo.", examples=["Constituição e Justiça"]
+        description="Nome resumido do órgão, ou nulo.", examples=[_RESUMIDO_CCJC]
     )
 
 
@@ -87,17 +90,17 @@ class OutputCamaraOrgaosDetalhes(OutputRaiz):
 
     id_orgao: int = _coluna_id_orgao()
     id: int = Field(description="Identificador do órgão.", examples=[2003])
-    uri: str = Field(description="Endereço do órgão na API.", examples=[f"{_API}/orgaos/2003"])
+    uri: str = Field(description="Endereço do órgão na API.", examples=[_URI_CCJC])
     sigla: str = Field(description="Sigla do órgão.", examples=["CCJC"])
     nome: str = Field(description="Nome do órgão.", examples=[_CCJC])
     apelido: str | None = Field(
-        description="Nome curto do órgão, ou nulo.", examples=["Constituição e Justiça e de Cidadania"]
+        description="Nome curto do órgão, ou nulo.", examples=[_APELIDO_CCJC]
     )
     cod_tipo_orgao: int = Field(description="Código do tipo de órgão.", examples=[2])
     tipo_orgao: str = Field(description="Tipo de órgão.", examples=["Comissão Permanente"])
     nome_publicacao: str | None = Field(description="Nome do órgão na publicação, ou nulo.", examples=[_CCJC])
     nome_resumido: str | None = Field(
-        description="Nome resumido do órgão, ou nulo.", examples=["Constituição e Justiça"]
+        description="Nome resumido do órgão, ou nulo.", examples=[_RESUMIDO_CCJC]
     )
     data_inicio: str | None = Field(
         description="Data de criação do órgão, em ISO 8601 sem fuso, ou nulo.", examples=["2011-03-02T00:00"]
@@ -122,17 +125,22 @@ class OutputCamaraOrgaosMembros(OutputRaiz):
     id: int = Field(description="Identificador do deputado, o `id` de `raspe.camara_deputados()`.", examples=[73604])
     uri: str = Field(description="Endereço do deputado na API.", examples=[f"{_API}/deputados/73604"])
     nome: str = Field(description="Nome parlamentar.", examples=["Rui Falcão"])
-    sigla_partido: str | None = Field(description="Partido do deputado, ou nulo.", examples=["PT"])
+    sigla_partido: str | None = Field(description="Sigla do partido, ou nulo.", examples=["PT"])
     uri_partido: str | None = Field(
-        description="Endereço do partido na API, ou nulo.", examples=[f"{_API}/partidos/134"]
+        description="Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas "
+        "diferentes do mesmo deputado.",
+        examples=[f"{_API}/partidos/134"],
     )
-    sigla_uf: str | None = Field(description="UF do deputado, ou nulo.", examples=["SP"])
-    id_legislatura: int = Field(description="Legislatura do mandato.", examples=[57])
+    sigla_uf: str | None = Field(description="Unidade da federação do mandato, ou nulo.", examples=["SP"])
+    id_legislatura: int = Field(description="Legislatura.", examples=[57])
     url_foto: str | None = Field(
         description="Endereço da foto, ou nulo.",
         examples=["https://www.camara.leg.br/internet/deputado/bandep/73604.jpg"],
     )
-    email: str | None = Field(description="E-mail do gabinete, ou nulo.", examples=["dep.ruifalcao@camara.leg.br"])
+    email: str | None = Field(
+        description="E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual).",
+        examples=["dep.ruifalcao@camara.leg.br"],
+    )
     titulo: str = Field(description="Cargo no órgão.", examples=["Presidente", "Titular"])
     cod_titulo: int = Field(description="Código do cargo.", examples=[1])
     data_inicio: str = Field(description="Início no cargo, AAAA-MM-DD.", examples=["2023-03-15"])

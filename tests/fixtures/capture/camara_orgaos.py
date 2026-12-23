@@ -38,11 +38,11 @@ ORGAOS = (
     ("no_results.json", {"cod_tipo_orgao": 4}, 1),
 )
 DETALHES = (("orgao_01.json", {"id_orgao": 2003}, 1), ("orgao_02.json", {"id_orgao": 535409}, 1))
-CCJC_2023 = {"id_orgao": 2003, "data_inicio": "2023-02-01", "data_fim": "2023-12-31"}
+PERIODO_2023 = {"data_inicio": "2023-02-01", "data_fim": "2023-12-31"}
 MEMBROS = (
-    ("page_01.json", CCJC_2023, 1),
-    ("page_02.json", CCJC_2023, 2),
-    ("single_page.json", {**CCJC_2023, "id_orgao": 4}, 1),
+    ("page_01.json", {"id_orgao": 2003, **PERIODO_2023}, 1),
+    ("page_02.json", {"id_orgao": 2003, **PERIODO_2023}, 2),
+    ("single_page.json", {"id_orgao": 4, **PERIODO_2023}, 1),
     ("no_results.json", {"id_orgao": 535409, "data_inicio": "2000-01-01", "data_fim": "2026-12-23"}, 1),
 )
 
