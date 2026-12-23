@@ -51,7 +51,7 @@ FONTES: list[dict[str, Any]] = [
         "paginas": range(1, 7),
         "coluna_titulo": "titulo",
         "coluna_link": "link",
-        "colunas_texto": ["descricao", "ementa"],
+        "colunas_texto": ["ementa"],
     },
     {
         "nome": "Senado",
@@ -60,7 +60,7 @@ FONTES: list[dict[str, Any]] = [
         "paginas": range(1, 7),
         "coluna_titulo": "titulo",
         "coluna_link": "link_norma",
-        "colunas_texto": ["descricao", "trecho_descricao"],
+        "colunas_texto": ["ementa", "trecho"],
     },
 ]
 

@@ -10,12 +10,12 @@ from bs4 import Tag
 from ..base_scraper import BaseScraper
 from ..exceptions import ScraperError
 from ..html_scraper import HTMLScraper
-from ..schemas.senado import InputSenado
+from ..schemas.senado import InputSenado, OutputSenado
 
 
 class ScraperSenadoFederal(BaseScraper, HTMLScraper):
     schema_entrada = InputSenado
-    colunas = ['titulo', 'link_norma', 'link_detalhes', 'descricao', 'trecho_descricao']
+    schema_saida = OutputSenado
 
     # Teto de tentativas da prova de trabalho anti-robô, o mesmo do script da página.
     MAX_TENTATIVAS_DESAFIO = 10_000_000
@@ -186,40 +186,37 @@ class ScraperSenadoFederal(BaseScraper, HTMLScraper):
 
         for idx, item in enumerate(itens, 1):
             try:
-                # Extrair informações passo a passo para identificar onde falha
                 h3_element = item.find('h3')
                 if not h3_element:
                     raise ValueError("Elemento h3 não encontrado")
 
-                # Verificar links dentro do h3
                 links_h3 = h3_element.find_all('a')
-                if len(links_h3) < 1:
+                if not links_h3:
                     raise ValueError("Nenhum link encontrado no h3")
 
-                titulo = links_h3[0].text.strip()
-                link_norma = links_h3[0]['href']
-                # Se há apenas 1 link, usar o mesmo para ambos os campos
-                link_detalhes = links_h3[1]['href'] if len(links_h3) > 1 else 'NA'
+                ementa = item.find('p', class_='sf-busca-resultados-item-ementa')
+                if not isinstance(ementa, Tag):
+                    raise ValueError("Ementa não encontrada")
 
-                # Verificar elementos p
-                p_elements = item.find_all('p')
-                if len(p_elements) < 3:
-                    raise ValueError(f"Esperados pelo menos 3 elementos p, encontrados {len(p_elements)}")
+                partes = item.select('p.sf-busca-resultados-item-snippet > span')
+                if len(partes) != 2:
+                    raise ValueError(f"Esperados a data e o trecho, encontrados {len(partes)} blocos")
+                data_norma, trecho = partes
 
-                # Tentar diferentes estruturas para descrição
-                # Estrutura original: p[0] é a descrição
-                # Estrutura nova: p[1] é a descrição (quando p[0] é "Legislação")
-                first_p_text = p_elements[0].text.strip()
-                if first_p_text == "Legislação" and len(p_elements) > 1:
-                    # Nova estrutura: p[1] é a descrição
-                    descricao = p_elements[1].text.strip()
-                else:
-                    # Estrutura original: p[0] é a descrição
-                    descricao = first_p_text
+                # O texto do parágrafo vem cortado com "..."; o ``title`` traz a ementa inteira.
+                # Sem ``title``, só um parágrafo em branco passa: o texto visível pode estar cortado.
+                titulo_ementa = str(ementa.get('title') or '').strip()
+                if not titulo_ementa and ementa.get_text().strip():
+                    raise ValueError("Ementa sem o atributo 'title'")
 
-                trecho_descricao = p_elements[2].text.strip()
-
-                lista_infos.append([titulo, link_norma, link_detalhes, descricao, trecho_descricao])
+                lista_infos.append([
+                    links_h3[0].get_text().strip(),
+                    links_h3[0]['href'],
+                    links_h3[1]['href'] if len(links_h3) > 1 else None,
+                    titulo_ementa or None,
+                    data_norma.get_text().strip().removesuffix('-').strip() or None,
+                    trecho.get_text().strip() or None,
+                ])
             except Exception as e:
                 self.logger.warning(
                     f"Erro ao processar item {idx} de {len(itens)} em {path}: {e}"

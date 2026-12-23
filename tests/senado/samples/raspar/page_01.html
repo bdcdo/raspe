@@ -1,25 +1,1618 @@
 <!DOCTYPE html>
-<html lang="pt-BR"><head><title>Busca Senado</title></head>
-<body>
-<a data-click-type="dynnav.colecao.Legislação Federal">Legislação Federal (15)</a>
-<div class="col-xs-12 col-md-12 sf-busca-resultados">
-  <div class="sf-busca-resultados-item">
-    <h3>
-      <a href="/n1.html">Norma 1</a>
-      <a href="/d1.html">Det 1</a>
-    </h3>
-    <p>Descrição 1</p>
-    <p>Tipo</p>
-    <p>Trecho 1</p>
-  </div>
-  <div class="sf-busca-resultados-item">
-    <h3>
-      <a href="/n2.html">Norma 2</a>
-      <a href="/d2.html">Det 2</a>
-    </h3>
-    <p>Descrição 2</p>
-    <p>Tipo</p>
-    <p>Trecho 2</p>
-  </div>
+
+<html lang="pt-br" xmlns="https://www.w3.org/1999/xhtml">
+<head>
+<title>Busca - Portal
+	do Senado Federal</title>
+<meta content="text/html; charset=utf-8" http-equiv="content-type"/>
+<meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="Senado Federal" name="author"/>
+<link href="/busca/img/senado/favicon-1e9cba8c4ebe7e7ca05977fb79db1333.ico" rel="shortcut icon" type="image/x-icon"/>
+<link href="/busca/img/senado/icones-tablet/16x16-9556f53d61ea27c0a250f1d6e4daea4a.png" rel="icon" type="image/png"/>
+<link href="/busca/img/senado/icones-tablet/114x114-f518f01eda9d9e673d5fcdfdbbbb68af.png" rel="apple-touch-icon" type="image/png"/>
+<link href="/busca/img/senado/icones-tablet/96x96-771031a98ac3cb24d4aeed813c376cf2.png" rel="apple-touch-icon-precomposed" type="image/png"/>
+<link href="/busca/lib/bootstrap/css/bootstrap.min-2f624089c65f12185e79925bc5a7fc42.css" rel="stylesheet" type="text/css"/>
+<link href="/busca/lib/bootstrap-datepicker/bootstrap-datepicker3-37bea465194488a73a0c1448be2692e3.css" rel="stylesheet" type="text/css"/>
+<link href="/busca/lib/yamm/yamm-84ea7a1e48f84b490a061928d9ef8a0d.css" rel="stylesheet" type="text/css"/>
+<link href="/busca/lib/typeahead/typeahead-a2913fa024d1b1d21828023780812afc.css" rel="stylesheet" type="text/css"/>
+<link href="/busca/css/onebox-senador-1611d277c12b27fc3638cfd1b869454a.css" rel="stylesheet" type="text/css"/>
+<link href="/busca/css/application-1ad96bdf2f7743a79b97af1c63df4a6e.css" rel="stylesheet" type="text/css"/>
+<link href="https://www.senado.leg.br/inc/essencial-2020/css/essencial.css" rel="stylesheet" type="text/css"/>
+
+
+
+
+
+<meta content="Busca do Portal do Senado Federal" name="description"/>
+<meta content="senado federal, busca" name="keywords"/>
+<meta content="noindex, nofollow" name="robots"/>
+</head>
+<body class="">
+<a class="sr-only" href="#conteudoPrincipal">Ir para conteúdo
+		principal</a>
+<div class="sf-wrapper">
+<div class="js-sidebar-mountpoint" data-url="https://www12.senado.leg.br/hpsenado/wssidebar.json"></div>
 </div>
-</body></html>
+<div class="sf-wrapper">
+<nav class="Triad navbar_global">
+<div>
+<button class="btn btn-lg btn-secondary js-sidebar-action" id="jstoggle" type="button">
+<i class="fas fa-bars"></i><span class="u-hideLower title-n">
+					Menu</span>
+</button>
+</div>
+<div><a class="navbar_global-brand" href="https://www.senado.leg.br" title="Senado Federal"><img alt="Senado Federal" src="https://www.senado.leg.br/noticias/essencial/images/senado.svg"/></a>
+</div>
+<div>
+<div class="Rail Rail--fenced u-hideLower">
+<a class="js-vlibras" role="button" title="acessibilidade">
+<img src="https://www.senado.leg.br/noticias/essencial/images/hands.svg" width="25px"/></a><a class="link link-deep" href="https://www12.senado.leg.br/institucional/responsabilidade-social/acessibilidade/pages/acessibilidade-no-portal-do-senado">Acessibilidade</a><a class="link link-deep" href="http://www12.senado.gov.br/institucional/falecomosenado">Fale
+					com o Senado</a>
+</div>
+<a class="btn btn-lg btn-secondary u-hideUpper" href="http://www12.senado.gov.br/institucional/falecomosenado"><i class="fas fa-phone"></i></a>
+</div>
+</nav>
+</div>
+<section class="conteudo" id="conteudoPrincipal">
+<div class="container">
+<h1 class="sr-only">Resultados da Busca</h1>
+<div class="row sf-busca-topo-form">
+<div class="col-md-12">
+<form action="/busca/" class="sf-busca-form" method="get">
+<input name="colecao" type="hidden" value="Legislação Federal"/>
+<div class="form-group">
+<label class="sr-only" for="q">Pesquisar</label>
+<div class="input-group">
+<input aria-label="Pesquisar" class="form-control input-lg typeahead" id="busca-query" maxlength="200" name="q" placeholder="Digite o que você está buscando" type="text" value="doenças raras"/>
+<div class="input-group-btn" id="search-addon">
+<button class="btn btn-default btn-lg" type="submit">
+<i class="glyphicon glyphicon-search"></i>
+</button>
+</div>
+</div>
+</div>
+</form>
+</div>
+</div>
+<div class="row">
+<div class="col-xs-12">
+<div class="row">
+<div class="col-xs-12">
+<div class="sf-busca-resultado-colecoes-nav clearfix" id="sf_busca_colecoes_nav">
+<ul>
+<li>
+<a data-click-type="dynnav.clear.Portal" href="/busca/?q=doen%C3%A7as+raras">Tudo</a>
+</li>
+<li class="active"><a data-click-type="dynnav.colecao.Legislação Federal" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Legisla%C3%A7%C3%A3o%20Federal"><span>Legislação</span> <span class="badge">101</span>
+</a></li>
+<li><a data-click-type="dynnav.colecao.Notícias" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Not%C3%ADcias"><span>Notícias</span>
+</a></li>
+<li><a data-click-type="dynnav.colecao.Projetos e Matérias - Proposições" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Projetos%20e%20Mat%C3%A9rias%20-%20Proposi%C3%A7%C3%B5es"><span>Proposições</span>
+</a></li>
+<li><a data-click-type="dynnav.colecao.Senadores" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Senadores"><span>Senadores</span>
+</a></li>
+<li><a data-click-type="dynnav.colecao.Pronunciamentos" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Pronunciamentos"><span>Pronunciamentos</span>
+</a></li>
+<li title="Outras coleções..."><a data-target="#modalColecoes" data-toggle="modal" href="#"><i class="glyphicon glyphicon-option-vertical"></i> Mais</a></li>
+</ul>
+</div>
+<a class="painel-toggle collapsed pull-right btn btn-primary" data-target="#painel-filtros" data-toggle="button" href="#" id="botao-painel-filtros" type="button"> <span class="glyphicon glyphicon-filter"></span> Filtros <span class="badge">1</span>
+</a>
+<div class="dropdown pull-right sf-mr-1">
+<a aria-expanded="false" aria-haspopup="true" class="dropdown-toggle sf-pointer btn btn-primary" data-toggle="dropdown" type="button"> <span>Classificar por ...</span>  <span class="caret"></span>
+</a>
+<ul class="dropdown-menu sf-busca-dropdown-menu-right" role="menu">
+<li><a data-click-type="sort" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ordem=relevancia">Relevância (classificação atual)</a></li>
+<li><a data-click-type="sort" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ordem=data">Data </a></li>
+</ul>
+</div>
+<button aria-expanded="false" class="btn btn-primary pull-right collapsed sf-mr-1 visible-sm visible-xs" data-target="#modalColecoes" data-toggle="modal" type="button">
+<span class="glyphicon glyphicon-tags"></span> Coleções
+						</button>
+<div class="modal" id="modalColecoes" role="dialog" tabindex="-1">
+<div class="modal-dialog sf-busca-modal-lg" role="document">
+<div class="modal-content">
+<div class="modal-header">
+<button aria-label="Close" class="close" data-dismiss="modal" type="button">
+<span aria-hidden="true">×</span>
+</button>
+<h4 class="modal-title" id="myModalLabel">Escolher outra
+								Coleção</h4>
+</div>
+<div class="modal-body">
+<div class="sf-busca-filtro-avancado-content">
+<p>Selecione um portal (ou uma coleção) para restringir os
+						resultados da busca aos documentos do portal escolhido (ou coleção
+						escolhida).</p>
+<div class="row">
+<div class="col-md-3">
+<br/>
+<p class="clearfix">
+<b><a data-click-type="dynnav.Portal.Institucional" href="/busca/?q=doen%C3%A7as+raras&amp;portal=Institucional"><span class="text-muted" title="Talvez haja resultados para este portal">
+<span class="sf-busca-valor-filtro sf-busca-valor-filtro-portal">Institucional</span>
+</span></a></b>
+</p>
+<ul class="list-unstyled">
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Sobre o Senado" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Sobre%20o%20Senado">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Sobre o Senado</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Fale com o Senado" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Fale%20com%20o%20Senado">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Fale com o Senado</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Responsabilidade Social" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Responsabilidade%20Social">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Responsabilidade Social</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Delegacia Virtual" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Delegacia%20Virtual">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Delegacia Virtual</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Arquivo" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Arquivo">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Arquivo</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Biblioteca" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Biblioteca">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Biblioteca</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.DataSenado" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=DataSenado">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">DataSenado</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Escola de Governo" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Escola%20de%20Governo">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Escola de Governo</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Interlegis" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Interlegis">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Interlegis</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Museu" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Museu">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Museu</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Observatório da Mulher" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Observat%C3%B3rio%20da%20Mulher">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Observatório da Mulher</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Presidência" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Presid%C3%AAncia">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Presidência</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Procuradoria da Mulher" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Procuradoria%20da%20Mulher">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Procuradoria da Mulher</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.SIS/Saúde" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=SIS/Sa%C3%BAde">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">SIS/Saúde</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Serviços" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Servi%C3%A7os">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Serviços</span>
+</span>
+</a></li>
+</ul>
+</div>
+<div class="col-md-3">
+<br/>
+<p class="clearfix">
+<b><a data-click-type="dynnav.Portal.Senadores" href="/busca/?q=doen%C3%A7as+raras&amp;portal=Senadores"><span class="text-muted" title="Talvez haja resultados para este portal">
+<span class="sf-busca-valor-filtro sf-busca-valor-filtro-portal">Senadores</span>
+</span></a></b>
+</p>
+<ul class="list-unstyled">
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Senadores" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Senadores">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Senadores</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Páginas Portal Senadores" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=P%C3%A1ginas%20Portal%20Senadores">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Páginas Portal Senadores</span>
+</span>
+</a></li>
+</ul>
+</div>
+<div class="col-md-3">
+<br/>
+<p class="clearfix">
+<b><a data-click-type="dynnav.Portal.Atividade Legislativa" href="/busca/?q=doen%C3%A7as+raras&amp;portal=Atividade%20Legislativa"><span>
+<span class="sf-busca-valor-filtro sf-busca-valor-filtro-portal">Atividade Legislativa</span> <small class="pull-right sf-busca-filtro-quantidade"><em>101</em></small>
+</span></a></b>
+</p>
+<ul class="list-unstyled">
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Projetos e Matérias - Proposições" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Projetos%20e%20Mat%C3%A9rias%20-%20Proposi%C3%A7%C3%B5es">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Projetos e Matérias - Proposições</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Projetos e Matérias - Documentos" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Projetos%20e%20Mat%C3%A9rias%20-%20Documentos">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Projetos e Matérias - Documentos</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Pronunciamentos" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Pronunciamentos">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Pronunciamentos</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Questões de Ordem" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Quest%C3%B5es%20de%20Ordem">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Questões de Ordem</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Legislação Federal" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Legisla%C3%A7%C3%A3o%20Federal">
+<span>
+<span class="sf-busca-valor-filtro">Legislação Federal</span> <small class="pull-right sf-busca-filtro-quantidade"><em>101</em></small>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Relatórios Legislativos e Outros" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Relat%C3%B3rios%20Legislativos%20e%20Outros">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Relatórios Legislativos e Outros</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Órgãos do Parlamento" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=%C3%93rg%C3%A3os%20do%20Parlamento">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Órgãos do Parlamento</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Comissões" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Comiss%C3%B5es">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Comissões</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Sessões e Reuniões" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Sess%C3%B5es%20e%20Reuni%C3%B5es">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Sessões e Reuniões</span>
+</span>
+</a></li>
+</ul>
+</div>
+<div class="col-md-3">
+<br/>
+<p class="clearfix">
+<b><a data-click-type="dynnav.Portal.Publicações" href="/busca/?q=doen%C3%A7as+raras&amp;portal=Publica%C3%A7%C3%B5es"><span class="text-muted" title="Talvez haja resultados para este portal">
+<span class="sf-busca-valor-filtro sf-busca-valor-filtro-portal">Publicações</span>
+</span></a></b>
+</p>
+<ul class="list-unstyled">
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Anais do Senado" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Anais%20do%20Senado">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Anais do Senado</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Diários" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Di%C3%A1rios">
+<span title="Coleção com busca separada das demais">
+<span class="sf-busca-valor-filtro">Diários</span> <i class="glyphicon glyphicon-info-sign"></i>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Estudos Legislativos" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Estudos%20Legislativos">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Estudos Legislativos</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Gênese do Texto da Constituição de 1988" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=G%C3%AAnese%20do%20Texto%20da%20Constitui%C3%A7%C3%A3o%20de%201988">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Gênese do Texto da Constituição de 1988</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Revista de Informação Legislativa" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Revista%20de%20Informa%C3%A7%C3%A3o%20Legislativa">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Revista de Informação Legislativa</span>
+</span>
+</a></li>
+</ul>
+</div>
+</div>
+<div class="row">
+<div class="col-md-3">
+<br/>
+<p class="clearfix">
+<b><a data-click-type="dynnav.Portal.Comunicação" href="/busca/?q=doen%C3%A7as+raras&amp;portal=Comunica%C3%A7%C3%A3o"><span class="text-muted" title="Talvez haja resultados para este portal">
+<span class="sf-busca-valor-filtro sf-busca-valor-filtro-portal">Comunicação</span>
+</span></a></b>
+</p>
+<ul class="list-unstyled">
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Notícias" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Not%C3%ADcias">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Notícias</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Infográficos" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Infogr%C3%A1ficos">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Infográficos</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Vídeos" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=V%C3%ADdeos">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Vídeos</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Áudios" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=%C3%81udios">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Áudios</span>
+</span>
+</a></li>
+</ul>
+</div>
+<div class="col-md-3">
+<br/>
+<p class="clearfix">
+<b><a data-click-type="dynnav.Portal.Orçamento" href="/busca/?q=doen%C3%A7as+raras&amp;portal=Or%C3%A7amento"><span class="text-muted" title="Talvez haja resultados para este portal">
+<span class="sf-busca-valor-filtro sf-busca-valor-filtro-portal">Orçamento</span>
+</span></a></b>
+</p>
+<ul class="list-unstyled">
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Legislação Orçamentária" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Legisla%C3%A7%C3%A3o%20Or%C3%A7ament%C3%A1ria">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Legislação Orçamentária</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Estudos Orçamentários" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Estudos%20Or%C3%A7ament%C3%A1rios">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Estudos Orçamentários</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Siga Brasil" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Siga%20Brasil">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Siga Brasil</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Orçamento Fácil" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Or%C3%A7amento%20F%C3%A1cil">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Orçamento Fácil</span>
+</span>
+</a></li>
+</ul>
+</div>
+<div class="col-md-3">
+<br/>
+<p class="clearfix">
+<b><a data-click-type="dynnav.Portal.Transparência" href="/busca/?q=doen%C3%A7as+raras&amp;portal=Transpar%C3%AAncia"><span class="text-muted" title="Talvez haja resultados para este portal">
+<span class="sf-busca-valor-filtro sf-busca-valor-filtro-portal">Transparência</span>
+</span></a></b>
+</p>
+<ul class="list-unstyled">
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Senadores - Transparência" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Senadores%20-%20Transpar%C3%AAncia">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Senadores - Transparência</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Gestão e Governança" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Gest%C3%A3o%20e%20Governan%C3%A7a">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Gestão e Governança</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Licitações e Contratos" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Licita%C3%A7%C3%B5es%20e%20Contratos">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Licitações e Contratos</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Gestão de Pessoas" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Gest%C3%A3o%20de%20Pessoas">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Gestão de Pessoas</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Orçamento e Finanças" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Or%C3%A7amento%20e%20Finan%C3%A7as">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Orçamento e Finanças</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Dados Abertos" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Dados%20Abertos">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Dados Abertos</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Prestação de Contas" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Presta%C3%A7%C3%A3o%20de%20Contas">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Prestação de Contas</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Índice de Transparência" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=%C3%8Dndice%20de%20Transpar%C3%AAncia">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Índice de Transparência</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Lei de Acesso à Informação" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Lei%20de%20Acesso%20%C3%A0%20Informa%C3%A7%C3%A3o">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Lei de Acesso à Informação</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Outros Documentos de Transparência" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Outros%20Documentos%20de%20Transpar%C3%AAncia">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Outros Documentos de Transparência</span>
+</span>
+</a></li>
+</ul>
+</div>
+<div class="col-md-3">
+<br/>
+<p class="clearfix">
+<b><a data-click-type="dynnav.Portal.e-Cidadania" href="/busca/?q=doen%C3%A7as+raras&amp;portal=e-Cidadania"><span class="text-muted" title="Talvez haja resultados para este portal">
+<span class="sf-busca-valor-filtro sf-busca-valor-filtro-portal">e-Cidadania</span>
+</span></a></b>
+</p>
+<ul class="list-unstyled">
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Evento Interativo" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Evento%20Interativo">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Evento Interativo</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Ideia Legislativa" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Ideia%20Legislativa">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Ideia Legislativa</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Consulta Pública" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Consulta%20P%C3%BAblica">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Consulta Pública</span>
+</span>
+</a></li>
+<li class="sf-busca-colecoes-item clearfix"><a data-click-type="dynnav.Coleção.Oficina Legislativa" href="/busca/?q=doen%C3%A7as+raras&amp;colecao=Oficina%20Legislativa">
+<span class="text-muted" title="Talvez haja resultados para esta coleção">
+<span class="sf-busca-valor-filtro">Oficina Legislativa</span>
+</span>
+</a></li>
+</ul>
+</div>
+</div>
+<hr/>
+<div class="row">
+<div class="col-md-12">
+<a class="btn btn-default sf-busca-filtro-remover" data-click-type="dynnav.clear.Portal" href="/busca/?q=doen%C3%A7as+raras">Remover
+								filtro de Portal/Coleção <span class="glyphicon glyphicon-remove"></span>
+</a>
+</div>
+</div>
+</div>
+</div>
+<div class="modal-footer">
+<button class="btn btn-default" data-dismiss="modal" type="button">Fechar</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-xs-12">
+<div class="sf-busca-filtro-painel-ativos">
+<ul class="list-inline">
+<li><strong>Filtros Ativos:</strong></li>
+<li><span>Coleção:</span>
+<span>
+<a class="btn btn-default sf-busca-filtro-remover" data-click-type="dynnav.clear.colecao" href="/busca/?q=doen%C3%A7as+raras" title="Remover filtro Legislação Federal"><span>Legislação Federal</span> <span class="glyphicon glyphicon-remove text-danger"></span></a>
+</span></li>
+<li><span> <a class="btn btn-primary btn-block" data-click-type="dynnav.clear" href="/busca/?q=doen%C3%A7as%20raras"><span class="glyphicon glyphicon-refresh"></span> Limpar todos
+									filtros</a>
+</span></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="row">
+<div class="col-xs-12">
+<div class="hidden sf-busca-painel-filtros clearfix" id="painel-filtros">
+<h2 class="sr-only">
+<small>Filtros</small>
+</h2>
+<p>
+<strong>Refinar a pesquisa:</strong>
+</p>
+<div class="row">
+<div class="col-md-4 col-sm-6">
+<div class="panel panel-default">
+<div class="collapse-toggle panel-heading" data-target="#filtrosData" data-toggle="collapse">
+<h3 class="panel-title facet-field-heading">
+<a class="accordion-toggle accordion-caret" data-toggle="collapse" href="#filtrosData">Data</a>
+</h3>
+</div>
+<div class="panel-collapse facet-content collapse in" id="filtrosData">
+<div class="panel-body" id="filtrosData_body">
+<div class="dropdown sf-mr-1">
+<a aria-expanded="true" aria-haspopup="true" class="dropdown-toggle sf-pointer btn btn-primary" data-toggle="dropdown" type="button"> <span>Intervalos
+															padrão...</span>  <span class="caret"></span>
+</a>
+<ul class="dropdown-menu" role="menu">
+<li><a data-click-type="dynnav.Data.Ontem" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;dataInicial=22%2F12%2F2026&amp;dataFinal=22%2F12%2F2026">Ontem</a></li>
+<li><a data-click-type="dynnav.Data.Últimos 7 dias" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;dataInicial=17%2F12%2F2026&amp;dataFinal=23%2F12%2F2026">Últimos 7 dias</a></li>
+<li><a data-click-type="dynnav.Data.Últimos 30 dias" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;dataInicial=24%2F11%2F2026&amp;dataFinal=23%2F12%2F2026">Últimos 30 dias</a></li>
+<li><a data-click-type="dynnav.Data.Mês atual" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;dataInicial=01%2F12%2F2026&amp;dataFinal=23%2F12%2F2026">Mês atual</a></li>
+<li><a data-click-type="dynnav.Data.Mês passado" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;dataInicial=01%2F11%2F2026&amp;dataFinal=30%2F11%2F2026">Mês passado</a></li>
+<li><a data-click-type="dynnav.Data.Ano atual" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;dataInicial=01%2F01%2F2026&amp;dataFinal=23%2F12%2F2026">Ano atual</a></li>
+<li><a data-click-type="dynnav.Data.Ano passado" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;dataInicial=01%2F01%2F2025&amp;dataFinal=31%2F12%2F2025">Ano passado</a></li>
+</ul>
+</div>
+<p class="sf-mt-1">
+<b>Intervalo personalizado</b>
+</p>
+<form action="/busca/" method="get">
+<input name="colecao" type="hidden" value="Legislação Federal"/>
+<input name="p" type="hidden" value="1"/>
+<input name="q" type="hidden" value="doenças raras"/>
+<div class="input-group" id="datepickerGroup">
+<input class="input-sm form-control input-date" name="dataInicial" type="text" value=""/>
+<span class="input-group-addon"> a </span> <input class="input-sm form-control input-date" name="dataFinal" type="text" value=""/>
+</div>
+<button class="input-sm btn btn-default form-control" type="submit">
+<i class="glyphicon glyphicon-filter"></i> Filtrar
+													</button>
+</form>
+</div>
+</div>
+</div>
+</div>
+
+
+
+
+
+<div class="col-md-4 col-sm-6">
+<div class="panel panel-default">
+<div class="collapse-toggle panel-heading">
+<h3 class="panel-title facet-field-heading">
+<a class="accordion-toggle accordion-caret" data-toggle="collapse" href="#filtros_ano">Ano</a>
+</h3>
+</div>
+<div class="panel-collapse facet-content collapse in" id="filtros_ano">
+<div class="panel-body sf-busca-filtro-typeahead">
+<ul class="list-unstyled sf-busca-filtro-lista-facetas">
+<li class="clearfix"><a data-click-type="dynnav.ano.2026" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2026">
+<span> <span class="sf-busca-valor-filtro">2026</span> <small class="pull-right sf-busca-filtro-quantidade"><em>4</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2025" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2025">
+<span> <span class="sf-busca-valor-filtro">2025</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2023" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2023">
+<span> <span class="sf-busca-valor-filtro">2023</span> <small class="pull-right sf-busca-filtro-quantidade"><em>4</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2022" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2022">
+<span> <span class="sf-busca-valor-filtro">2022</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li title="Algumas ocorrências omitidas. Use o campo abaixo para digitar outras opções."><a class="painel-toggle" data-target="#filtros_adicionais_ano">
+													Ver mais ...</a></li>
+</ul>
+<div class="hidden" id="filtros_adicionais_ano">
+<form action="/busca/" method="get">
+<input name="colecao" type="hidden" value="Legislação Federal"/>
+<input name="p" type="hidden" value="1"/>
+<input name="q" type="hidden" value="doenças raras"/>
+<div class="form-group">
+<label class="sr-only" for="filtro_typeahead_ano">Filtrar:</label>
+<div class="input-group">
+<input class="form-control typeahead" id="filtro_typeahead_ano" name="ano" placeholder="Digite outro(a) 'Ano'" title="Use este campo para digitar o valor desejado de 'Ano'" type="text"/>
+<span class="input-group-btn">
+<button class="btn btn-default" type="submit">
+<i class="glyphicon glyphicon-filter"></i>
+</button>
+</span>
+</div>
+</div>
+</form>
+<ul class="list-unstyled sf-busca-filtro-lista-facetas">
+<li class="clearfix"><a data-click-type="dynnav.ano.2021" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2021">
+<span> <span class="sf-busca-valor-filtro">2021</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2020" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2020">
+<span> <span class="sf-busca-valor-filtro">2020</span> <small class="pull-right sf-busca-filtro-quantidade"><em>6</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2019" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2019">
+<span> <span class="sf-busca-valor-filtro">2019</span> <small class="pull-right sf-busca-filtro-quantidade"><em>8</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2018" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2018">
+<span> <span class="sf-busca-valor-filtro">2018</span> <small class="pull-right sf-busca-filtro-quantidade"><em>6</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2017" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2017">
+<span> <span class="sf-busca-valor-filtro">2017</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2016" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2016">
+<span> <span class="sf-busca-valor-filtro">2016</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2012" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2012">
+<span> <span class="sf-busca-valor-filtro">2012</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2010" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2010">
+<span> <span class="sf-busca-valor-filtro">2010</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2008" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2008">
+<span> <span class="sf-busca-valor-filtro">2008</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2006" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2006">
+<span> <span class="sf-busca-valor-filtro">2006</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2003" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2003">
+<span> <span class="sf-busca-valor-filtro">2003</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2002" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2002">
+<span> <span class="sf-busca-valor-filtro">2002</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.2001" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=2001">
+<span> <span class="sf-busca-valor-filtro">2001</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1999" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1999">
+<span> <span class="sf-busca-valor-filtro">1999</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1998" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1998">
+<span> <span class="sf-busca-valor-filtro">1998</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1994" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1994">
+<span> <span class="sf-busca-valor-filtro">1994</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1992" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1992">
+<span> <span class="sf-busca-valor-filtro">1992</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1991" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1991">
+<span> <span class="sf-busca-valor-filtro">1991</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1990" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1990">
+<span> <span class="sf-busca-valor-filtro">1990</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1986" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1986">
+<span> <span class="sf-busca-valor-filtro">1986</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1980" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1980">
+<span> <span class="sf-busca-valor-filtro">1980</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1973" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1973">
+<span> <span class="sf-busca-valor-filtro">1973</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1972" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1972">
+<span> <span class="sf-busca-valor-filtro">1972</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1970" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1970">
+<span> <span class="sf-busca-valor-filtro">1970</span> <small class="pull-right sf-busca-filtro-quantidade"><em>4</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1966" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1966">
+<span> <span class="sf-busca-valor-filtro">1966</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1963" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1963">
+<span> <span class="sf-busca-valor-filtro">1963</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1960" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1960">
+<span> <span class="sf-busca-valor-filtro">1960</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1959" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1959">
+<span> <span class="sf-busca-valor-filtro">1959</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1957" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1957">
+<span> <span class="sf-busca-valor-filtro">1957</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1953" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1953">
+<span> <span class="sf-busca-valor-filtro">1953</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1951" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1951">
+<span> <span class="sf-busca-valor-filtro">1951</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1948" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1948">
+<span> <span class="sf-busca-valor-filtro">1948</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1945" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1945">
+<span> <span class="sf-busca-valor-filtro">1945</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1943" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1943">
+<span> <span class="sf-busca-valor-filtro">1943</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1940" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1940">
+<span> <span class="sf-busca-valor-filtro">1940</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1939" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1939">
+<span> <span class="sf-busca-valor-filtro">1939</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1936" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1936">
+<span> <span class="sf-busca-valor-filtro">1936</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1934" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1934">
+<span> <span class="sf-busca-valor-filtro">1934</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1931" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1931">
+<span> <span class="sf-busca-valor-filtro">1931</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1929" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1929">
+<span> <span class="sf-busca-valor-filtro">1929</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1926" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1926">
+<span> <span class="sf-busca-valor-filtro">1926</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1925" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1925">
+<span> <span class="sf-busca-valor-filtro">1925</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1921" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1921">
+<span> <span class="sf-busca-valor-filtro">1921</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1920" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1920">
+<span> <span class="sf-busca-valor-filtro">1920</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1919" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1919">
+<span> <span class="sf-busca-valor-filtro">1919</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1916" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1916">
+<span> <span class="sf-busca-valor-filtro">1916</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1913" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1913">
+<span> <span class="sf-busca-valor-filtro">1913</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1910" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1910">
+<span> <span class="sf-busca-valor-filtro">1910</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.ano.1884" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;ano=1884">
+<span> <span class="sf-busca-valor-filtro">1884</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+<div class="col-md-4 col-sm-6">
+<div class="panel panel-default">
+<div class="collapse-toggle panel-heading">
+<h3 class="panel-title facet-field-heading">
+<a class="accordion-toggle accordion-caret" data-toggle="collapse" href="#filtros_tipo-materia">Tipo</a>
+</h3>
+</div>
+<div class="panel-collapse facet-content collapse in" id="filtros_tipo-materia">
+<div class="panel-body sf-busca-filtro-typeahead">
+<ul class="list-unstyled sf-busca-filtro-lista-facetas">
+<li class="clearfix"><a data-click-type="dynnav.tipo-materia.LEI - Lei" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;tipo-materia=LEI%20-%20Lei">
+<span> <span class="sf-busca-valor-filtro">LEI - Lei</span> <small class="pull-right sf-busca-filtro-quantidade"><em>40</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.tipo-materia.DEC - Decreto" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;tipo-materia=DEC%20-%20Decreto">
+<span> <span class="sf-busca-valor-filtro">DEC - Decreto</span> <small class="pull-right sf-busca-filtro-quantidade"><em>39</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.tipo-materia.RSF - Resolução do Senado Federal" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;tipo-materia=RSF%20-%20Resolu%C3%A7%C3%A3o%20do%20Senado%20Federal">
+<span> <span class="sf-busca-valor-filtro">RSF - Resolução do Senado Federal</span> <small class="pull-right sf-busca-filtro-quantidade"><em>11</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.tipo-materia.AMS - Ato da Mesa do Senado Federal" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;tipo-materia=AMS%20-%20Ato%20da%20Mesa%20do%20Senado%20Federal">
+<span> <span class="sf-busca-valor-filtro">AMS - Ato da Mesa do Senado Federal</span> <small class="pull-right sf-busca-filtro-quantidade"><em>4</em></small>
+</span>
+</a></li>
+<li title="Algumas ocorrências omitidas. Use o campo abaixo para digitar outras opções."><a class="painel-toggle" data-target="#filtros_adicionais_tipo-materia">
+													Ver mais ...</a></li>
+</ul>
+<div class="hidden" id="filtros_adicionais_tipo-materia">
+<form action="/busca/" method="get">
+<input name="colecao" type="hidden" value="Legislação Federal"/>
+<input name="p" type="hidden" value="1"/>
+<input name="q" type="hidden" value="doenças raras"/>
+<div class="form-group">
+<label class="sr-only" for="filtro_typeahead_tipo-materia">Filtrar:</label>
+<div class="input-group">
+<input class="form-control typeahead" id="filtro_typeahead_tipo-materia" name="tipo-materia" placeholder="Digite outro(a) 'Tipo'" title="Use este campo para digitar o valor desejado de 'Tipo'" type="text"/>
+<span class="input-group-btn">
+<button class="btn btn-default" type="submit">
+<i class="glyphicon glyphicon-filter"></i>
+</button>
+</span>
+</div>
+</div>
+</form>
+<ul class="list-unstyled sf-busca-filtro-lista-facetas">
+<li class="clearfix"><a data-click-type="dynnav.tipo-materia.MSVP - Mensagem de Veto Parcial" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;tipo-materia=MSVP%20-%20Mensagem%20de%20Veto%20Parcial">
+<span> <span class="sf-busca-valor-filtro">MSVP - Mensagem de Veto Parcial</span> <small class="pull-right sf-busca-filtro-quantidade"><em>4</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.tipo-materia.AMC - Ato da Mesa Diretora do Congresso Nacional" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;tipo-materia=AMC%20-%20Ato%20da%20Mesa%20Diretora%20do%20Congresso%20Nacional">
+<span> <span class="sf-busca-valor-filtro">AMC - Ato da Mesa Diretora do Congresso Nacional</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.tipo-materia.DEL - Decreto-Lei" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;tipo-materia=DEL%20-%20Decreto-Lei">
+<span> <span class="sf-busca-valor-filtro">DEL - Decreto-Lei</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.tipo-materia.LCP - Lei Complementar" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;tipo-materia=LCP%20-%20Lei%20Complementar">
+<span> <span class="sf-busca-valor-filtro">LCP - Lei Complementar</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+
+<div class="col-md-4 col-sm-6">
+<div class="panel panel-default">
+<div class="collapse-toggle panel-heading">
+<h3 class="panel-title facet-field-heading">
+<a class="accordion-toggle accordion-caret" data-toggle="collapse" href="#filtros_apelido">Apelido</a>
+</h3>
+</div>
+<div class="panel-collapse facet-content collapse in" id="filtros_apelido">
+<div class="panel-body">
+<div>
+<form action="/busca/" method="get">
+<input name="colecao" type="hidden" value="Legislação Federal"/>
+<input name="p" type="hidden" value="1"/>
+<input name="q" type="hidden" value="doenças raras"/>
+<div class="input-group">
+<input class="form-control" name="apelido" type="text" value=""/>
+<div class="input-group-btn" id="search-addon">
+<button class="btn btn-default" type="submit">
+<i class="glyphicon glyphicon-filter"></i>
+</button>
+</div>
+</div>
+</form>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+<div class="col-md-4 col-sm-6">
+<div class="panel panel-default">
+<div class="collapse-toggle panel-heading">
+<h3 class="panel-title facet-field-heading">
+<a class="accordion-toggle accordion-caret" data-toggle="collapse" href="#filtros_identificacao">Identificação</a>
+</h3>
+</div>
+<div class="panel-collapse facet-content collapse in" id="filtros_identificacao">
+<div class="panel-body">
+<div>
+<form action="/busca/" method="get">
+<input name="colecao" type="hidden" value="Legislação Federal"/>
+<input name="p" type="hidden" value="1"/>
+<input name="q" type="hidden" value="doenças raras"/>
+<div class="input-group">
+<input class="form-control" name="identificacao" type="text" value=""/>
+<div class="input-group-btn" id="search-addon">
+<button class="btn btn-default" type="submit">
+<i class="glyphicon glyphicon-filter"></i>
+</button>
+</div>
+</div>
+</form>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="col-md-4 col-sm-6">
+<div class="panel panel-default">
+<div class="collapse-toggle panel-heading">
+<h3 class="panel-title facet-field-heading">
+<a class="accordion-toggle accordion-caret" data-toggle="collapse" href="#filtros_assunto">Assunto</a>
+</h3>
+</div>
+<div class="panel-collapse facet-content collapse in" id="filtros_assunto">
+<div class="panel-body sf-busca-filtro-typeahead">
+<ul class="list-unstyled sf-busca-filtro-lista-facetas">
+<li class="clearfix"><a data-click-type="dynnav.assunto.SENADO" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=SENADO">
+<span> <span class="sf-busca-valor-filtro">SENADO</span> <small class="pull-right sf-busca-filtro-quantidade"><em>14</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.MINISTERIO DA GUERRA" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=MINISTERIO%20DA%20GUERRA">
+<span> <span class="sf-busca-valor-filtro">MINISTERIO DA GUERRA</span> <small class="pull-right sf-busca-filtro-quantidade"><em>9</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.REGULAMENTO" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=REGULAMENTO">
+<span> <span class="sf-busca-valor-filtro">REGULAMENTO</span> <small class="pull-right sf-busca-filtro-quantidade"><em>9</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.REGIMENTO INTERNO" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=REGIMENTO%20INTERNO">
+<span> <span class="sf-busca-valor-filtro">REGIMENTO INTERNO</span> <small class="pull-right sf-busca-filtro-quantidade"><em>7</em></small>
+</span>
+</a></li>
+<li title="Algumas ocorrências omitidas. Use o campo abaixo para digitar outras opções."><a class="painel-toggle" data-target="#filtros_adicionais_assunto">
+													Ver mais ...</a></li>
+</ul>
+<div class="hidden" id="filtros_adicionais_assunto">
+<form action="/busca/" method="get">
+<input name="colecao" type="hidden" value="Legislação Federal"/>
+<input name="p" type="hidden" value="1"/>
+<input name="q" type="hidden" value="doenças raras"/>
+<div class="form-group">
+<label class="sr-only" for="filtro_typeahead_assunto">Filtrar:</label>
+<div class="input-group">
+<input class="form-control typeahead" id="filtro_typeahead_assunto" name="assunto" placeholder="Digite outro(a) 'Assunto'" title="Use este campo para digitar o valor desejado de 'Assunto'" type="text"/>
+<span class="input-group-btn">
+<button class="btn btn-default" type="submit">
+<i class="glyphicon glyphicon-filter"></i>
+</button>
+</span>
+</div>
+</div>
+</form>
+<ul class="list-unstyled sf-busca-filtro-lista-facetas">
+<li class="clearfix"><a data-click-type="dynnav.assunto.Saúde" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Sa%C3%BAde">
+<span> <span class="sf-busca-valor-filtro">Saúde</span> <small class="pull-right sf-busca-filtro-quantidade"><em>6</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.ORGANIZAÇÃO ADMINISTRATIVA" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=ORGANIZA%C3%87%C3%83O%20ADMINISTRATIVA">
+<span> <span class="sf-busca-valor-filtro">ORGANIZAÇÃO ADMINISTRATIVA</span> <small class="pull-right sf-busca-filtro-quantidade"><em>6</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Data Comemorativa" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Data%20Comemorativa">
+<span> <span class="sf-busca-valor-filtro">Data Comemorativa</span> <small class="pull-right sf-busca-filtro-quantidade"><em>5</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Previdência Social" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Previd%C3%AAncia%20Social">
+<span> <span class="sf-busca-valor-filtro">Previdência Social</span> <small class="pull-right sf-busca-filtro-quantidade"><em>4</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.POLITICA DO MEIO AMBIENTE" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=POLITICA%20DO%20MEIO%20AMBIENTE">
+<span> <span class="sf-busca-valor-filtro">POLITICA DO MEIO AMBIENTE</span> <small class="pull-right sf-busca-filtro-quantidade"><em>4</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.REGIMENTO" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=REGIMENTO">
+<span> <span class="sf-busca-valor-filtro">REGIMENTO</span> <small class="pull-right sf-busca-filtro-quantidade"><em>4</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.REGULAMENTO INTERNO E DOS SERVIÇOS GERAIS  (RISG)" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=REGULAMENTO%20INTERNO%20E%20DOS%20SERVI%C3%87OS%20GERAIS%20%20(RISG)">
+<span> <span class="sf-busca-valor-filtro">REGULAMENTO INTERNO E DOS SERVIÇOS GERAIS  (RISG)</span> <small class="pull-right sf-busca-filtro-quantidade"><em>4</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Administração Pública Direta" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Administra%C3%A7%C3%A3o%20P%C3%BAblica%20Direta">
+<span> <span class="sf-busca-valor-filtro">Administração Pública Direta</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Ciência, Tecnologia e Informática" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Ci%C3%AAncia,%20Tecnologia%20e%20Inform%C3%A1tica">
+<span> <span class="sf-busca-valor-filtro">Ciência, Tecnologia e Informática</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Diretrizes Orçamentárias" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Diretrizes%20Or%C3%A7ament%C3%A1rias">
+<span> <span class="sf-busca-valor-filtro">Diretrizes Orçamentárias</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Organização Administrativa" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Organiza%C3%A7%C3%A3o%20Administrativa">
+<span> <span class="sf-busca-valor-filtro">Organização Administrativa</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Plano Plurianual (PPA)" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Plano%20Plurianual%20(PPA)">
+<span> <span class="sf-busca-valor-filtro">Plano Plurianual (PPA)</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Tributos" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Tributos">
+<span> <span class="sf-busca-valor-filtro">Tributos</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.ATO INTERNACIONAL" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=ATO%20INTERNACIONAL">
+<span> <span class="sf-busca-valor-filtro">ATO INTERNACIONAL</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.PESSOAL" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=PESSOAL">
+<span> <span class="sf-busca-valor-filtro">PESSOAL</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.PROCESSO LEGISLATIVO" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=PROCESSO%20LEGISLATIVO">
+<span> <span class="sf-busca-valor-filtro">PROCESSO LEGISLATIVO</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.REGULAMENTO ADMINISTRATIVO" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=REGULAMENTO%20ADMINISTRATIVO">
+<span> <span class="sf-busca-valor-filtro">REGULAMENTO ADMINISTRATIVO</span> <small class="pull-right sf-busca-filtro-quantidade"><em>3</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Crédito Adicional" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Cr%C3%A9dito%20Adicional">
+<span> <span class="sf-busca-valor-filtro">Crédito Adicional</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Desporto e Lazer" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Desporto%20e%20Lazer">
+<span> <span class="sf-busca-valor-filtro">Desporto e Lazer</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Orçamento Anual" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Or%C3%A7amento%20Anual">
+<span> <span class="sf-busca-valor-filtro">Orçamento Anual</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Proteção Social" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Prote%C3%A7%C3%A3o%20Social">
+<span> <span class="sf-busca-valor-filtro">Proteção Social</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Saúde Pública" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Sa%C3%BAde%20P%C3%BAblica">
+<span> <span class="sf-busca-valor-filtro">Saúde Pública</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.CODIGO DE VENCIMENTOS E VANTAGENS DOS MILITARES  (CVVM)" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=CODIGO%20DE%20VENCIMENTOS%20E%20VANTAGENS%20DOS%20MILITARES%20%20(CVVM)">
+<span> <span class="sf-busca-valor-filtro">CODIGO DE VENCIMENTOS E VANTAGENS DOS MILITARES  (CVVM)</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.ENSINO SUPERIOR" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=ENSINO%20SUPERIOR">
+<span> <span class="sf-busca-valor-filtro">ENSINO SUPERIOR</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.ESCOLA MILITAR" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=ESCOLA%20MILITAR">
+<span> <span class="sf-busca-valor-filtro">ESCOLA MILITAR</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.EXECUTIVO" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=EXECUTIVO">
+<span> <span class="sf-busca-valor-filtro">EXECUTIVO</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.SERVIÇO PUBLICO" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=SERVI%C3%87O%20PUBLICO">
+<span> <span class="sf-busca-valor-filtro">SERVIÇO PUBLICO</span> <small class="pull-right sf-busca-filtro-quantidade"><em>2</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Administração Tributária" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Administra%C3%A7%C3%A3o%20Tribut%C3%A1ria">
+<span> <span class="sf-busca-valor-filtro">Administração Tributária</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Agropecuária e Abastecimento" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Agropecu%C3%A1ria%20e%20Abastecimento">
+<span> <span class="sf-busca-valor-filtro">Agropecuária e Abastecimento</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Contribuição Social" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Contribui%C3%A7%C3%A3o%20Social">
+<span> <span class="sf-busca-valor-filtro">Contribuição Social</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Controle Externo" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Controle%20Externo">
+<span> <span class="sf-busca-valor-filtro">Controle Externo</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Crianças e Adolescentes" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Crian%C3%A7as%20e%20Adolescentes">
+<span> <span class="sf-busca-valor-filtro">Crianças e Adolescentes</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Crédito Especial" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Cr%C3%A9dito%20Especial">
+<span> <span class="sf-busca-valor-filtro">Crédito Especial</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Crédito Suplementar" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Cr%C3%A9dito%20Suplementar">
+<span> <span class="sf-busca-valor-filtro">Crédito Suplementar</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Desoneração Fiscal" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Desonera%C3%A7%C3%A3o%20Fiscal">
+<span> <span class="sf-busca-valor-filtro">Desoneração Fiscal</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Direito Notarial e Registral" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Direito%20Notarial%20e%20Registral">
+<span> <span class="sf-busca-valor-filtro">Direito Notarial e Registral</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Educação" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Educa%C3%A7%C3%A3o">
+<span> <span class="sf-busca-valor-filtro">Educação</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Educação Básica" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Educa%C3%A7%C3%A3o%20B%C3%A1sica">
+<span> <span class="sf-busca-valor-filtro">Educação Básica</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Finanças Públicas" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Finan%C3%A7as%20P%C3%BAblicas">
+<span> <span class="sf-busca-valor-filtro">Finanças Públicas</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Fiscalização e Controle" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Fiscaliza%C3%A7%C3%A3o%20e%20Controle">
+<span> <span class="sf-busca-valor-filtro">Fiscalização e Controle</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Fundos Públicos" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Fundos%20P%C3%BAblicos">
+<span> <span class="sf-busca-valor-filtro">Fundos Públicos</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Habitação" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Habita%C3%A7%C3%A3o">
+<span> <span class="sf-busca-valor-filtro">Habitação</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Intervenção na Propriedade Privada" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Interven%C3%A7%C3%A3o%20na%20Propriedade%20Privada">
+<span> <span class="sf-busca-valor-filtro">Intervenção na Propriedade Privada</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Licitação e Contratos" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Licita%C3%A7%C3%A3o%20e%20Contratos">
+<span> <span class="sf-busca-valor-filtro">Licitação e Contratos</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Mulheres" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Mulheres">
+<span> <span class="sf-busca-valor-filtro">Mulheres</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Organização Federativa" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Organiza%C3%A7%C3%A3o%20Federativa">
+<span> <span class="sf-busca-valor-filtro">Organização Federativa</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Pesquisa Científica" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Pesquisa%20Cient%C3%ADfica">
+<span> <span class="sf-busca-valor-filtro">Pesquisa Científica</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Pessoas com Deficiência" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Pessoas%20com%20Defici%C3%AAncia">
+<span> <span class="sf-busca-valor-filtro">Pessoas com Deficiência</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Projeto da Lei Orçamentária Anual" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Projeto%20da%20Lei%20Or%C3%A7ament%C3%A1ria%20Anual">
+<span> <span class="sf-busca-valor-filtro">Projeto da Lei Orçamentária Anual</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.Projeto de Lei do Plano Plurianual" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=Projeto%20de%20Lei%20do%20Plano%20Plurianual">
+<span> <span class="sf-busca-valor-filtro">Projeto de Lei do Plano Plurianual</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.ADMINISTRAÇÃO FEDERAL" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=ADMINISTRA%C3%87%C3%83O%20FEDERAL">
+<span> <span class="sf-busca-valor-filtro">ADMINISTRAÇÃO FEDERAL</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.CAMPANHA" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=CAMPANHA">
+<span> <span class="sf-busca-valor-filtro">CAMPANHA</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.CODIGO" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=CODIGO">
+<span> <span class="sf-busca-valor-filtro">CODIGO</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.CODIGO FLORESTAL" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=CODIGO%20FLORESTAL">
+<span> <span class="sf-busca-valor-filtro">CODIGO FLORESTAL</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.DEPARTAMENTO DE CORREIOS E TELEGRAFOS  (DCT)" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=DEPARTAMENTO%20DE%20CORREIOS%20E%20TELEGRAFOS%20%20(DCT)">
+<span> <span class="sf-busca-valor-filtro">DEPARTAMENTO DE CORREIOS E TELEGRAFOS  (DCT)</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.DEPARTAMENTO NACIONAL DE PORTOS E VIAS NAVEGAVEIS  (DNPVN)" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=DEPARTAMENTO%20NACIONAL%20DE%20PORTOS%20E%20VIAS%20NAVEGAVEIS%20%20(DNPVN)">
+<span> <span class="sf-busca-valor-filtro">DEPARTAMENTO NACIONAL DE PORTOS E VIAS NAVEGAVEIS  (DNPVN)</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.DISTRITO FEDERAL (DF)" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=DISTRITO%20FEDERAL%20(DF)">
+<span> <span class="sf-busca-valor-filtro">DISTRITO FEDERAL (DF)</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.ENSINO MEDIO" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=ENSINO%20MEDIO">
+<span> <span class="sf-busca-valor-filtro">ENSINO MEDIO</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.FORÇAS ARMADAS" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=FOR%C3%87AS%20ARMADAS">
+<span> <span class="sf-busca-valor-filtro">FORÇAS ARMADAS</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.FUNDO DE GARANTIA POR TEMPO DE SERVIÇO  (FGTS)" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=FUNDO%20DE%20GARANTIA%20POR%20TEMPO%20DE%20SERVI%C3%87O%20%20(FGTS)">
+<span> <span class="sf-busca-valor-filtro">FUNDO DE GARANTIA POR TEMPO DE SERVIÇO  (FGTS)</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.INFANTARIA" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=INFANTARIA">
+<span> <span class="sf-busca-valor-filtro">INFANTARIA</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.INSPETORIA" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=INSPETORIA">
+<span> <span class="sf-busca-valor-filtro">INSPETORIA</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.ITAMARATI  (MRE)" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=ITAMARATI%20%20(MRE)">
+<span> <span class="sf-busca-valor-filtro">ITAMARATI  (MRE)</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.JUSTIÇA" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=JUSTI%C3%87A">
+<span> <span class="sf-busca-valor-filtro">JUSTIÇA</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.LEGISLATIVO" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=LEGISLATIVO">
+<span> <span class="sf-busca-valor-filtro">LEGISLATIVO</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.LEGISLAÇÃO" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=LEGISLA%C3%87%C3%83O">
+<span> <span class="sf-busca-valor-filtro">LEGISLAÇÃO</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.MEDICAMENTOS" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=MEDICAMENTOS">
+<span> <span class="sf-busca-valor-filtro">MEDICAMENTOS</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.ORGANIZAÇÃO MILITAR  (OM)" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=ORGANIZA%C3%87%C3%83O%20MILITAR%20%20(OM)">
+<span> <span class="sf-busca-valor-filtro">ORGANIZAÇÃO MILITAR  (OM)</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.PLANO NACIONAL DE DESENVOLVIMENTO  (PND)" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=PLANO%20NACIONAL%20DE%20DESENVOLVIMENTO%20%20(PND)">
+<span> <span class="sf-busca-valor-filtro">PLANO NACIONAL DE DESENVOLVIMENTO  (PND)</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.POLITICA CIENTIFICA E TECNOLOGICA" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=POLITICA%20CIENTIFICA%20E%20TECNOLOGICA">
+<span> <span class="sf-busca-valor-filtro">POLITICA CIENTIFICA E TECNOLOGICA</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.PRESIDENCIA DA REPUBLICA" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=PRESIDENCIA%20DA%20REPUBLICA">
+<span> <span class="sf-busca-valor-filtro">PRESIDENCIA DA REPUBLICA</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.REFORMA ADMINISTRATIVA" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=REFORMA%20ADMINISTRATIVA">
+<span> <span class="sf-busca-valor-filtro">REFORMA ADMINISTRATIVA</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.SANIDADE ANIMAL" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=SANIDADE%20ANIMAL">
+<span> <span class="sf-busca-valor-filtro">SANIDADE ANIMAL</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.SERVIÇO" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=SERVI%C3%87O">
+<span> <span class="sf-busca-valor-filtro">SERVIÇO</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.TIRO DE GUERRA" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=TIRO%20DE%20GUERRA">
+<span> <span class="sf-busca-valor-filtro">TIRO DE GUERRA</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto.TRIBUTOS" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto=TRIBUTOS">
+<span> <span class="sf-busca-valor-filtro">TRIBUTOS</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+<div class="col-md-4 col-sm-6">
+<div class="panel panel-default">
+<div class="collapse-toggle panel-heading">
+<h3 class="panel-title facet-field-heading">
+<a class="accordion-toggle accordion-caret" data-toggle="collapse" href="#filtros_assunto-geral">Assunto Geral</a>
+</h3>
+</div>
+<div class="panel-collapse facet-content collapse in" id="filtros_assunto-geral">
+<div class="panel-body sf-busca-filtro-typeahead">
+<ul class="list-unstyled sf-busca-filtro-lista-facetas">
+<li class="clearfix"><a data-click-type="dynnav.assunto-geral.Política Social" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto-geral=Pol%C3%ADtica%20Social">
+<span> <span class="sf-busca-valor-filtro">Política Social</span> <small class="pull-right sf-busca-filtro-quantidade"><em>15</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto-geral.Orçamento Público" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto-geral=Or%C3%A7amento%20P%C3%BAblico">
+<span> <span class="sf-busca-valor-filtro">Orçamento Público</span> <small class="pull-right sf-busca-filtro-quantidade"><em>10</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto-geral.Economia e Desenvolvimento" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto-geral=Economia%20e%20Desenvolvimento">
+<span> <span class="sf-busca-valor-filtro">Economia e Desenvolvimento</span> <small class="pull-right sf-busca-filtro-quantidade"><em>8</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto-geral.Administração Pública" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto-geral=Administra%C3%A7%C3%A3o%20P%C3%BAblica">
+<span> <span class="sf-busca-valor-filtro">Administração Pública</span> <small class="pull-right sf-busca-filtro-quantidade"><em>5</em></small>
+</span>
+</a></li>
+<li title="Algumas ocorrências omitidas. Use o campo abaixo para digitar outras opções."><a class="painel-toggle" data-target="#filtros_adicionais_assunto-geral">
+													Ver mais ...</a></li>
+</ul>
+<div class="hidden" id="filtros_adicionais_assunto-geral">
+<form action="/busca/" method="get">
+<input name="colecao" type="hidden" value="Legislação Federal"/>
+<input name="p" type="hidden" value="1"/>
+<input name="q" type="hidden" value="doenças raras"/>
+<div class="form-group">
+<label class="sr-only" for="filtro_typeahead_assunto-geral">Filtrar:</label>
+<div class="input-group">
+<input class="form-control typeahead" id="filtro_typeahead_assunto-geral" name="assunto-geral" placeholder="Digite outro(a) 'Assunto Geral'" title="Use este campo para digitar o valor desejado de 'Assunto Geral'" type="text"/>
+<span class="input-group-btn">
+<button class="btn btn-default" type="submit">
+<i class="glyphicon glyphicon-filter"></i>
+</button>
+</span>
+</div>
+</div>
+</form>
+<ul class="list-unstyled sf-busca-filtro-lista-facetas">
+<li class="clearfix"><a data-click-type="dynnav.assunto-geral.Honorífico" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto-geral=Honor%C3%ADfico">
+<span> <span class="sf-busca-valor-filtro">Honorífico</span> <small class="pull-right sf-busca-filtro-quantidade"><em>5</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto-geral.Jurídico" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto-geral=Jur%C3%ADdico">
+<span> <span class="sf-busca-valor-filtro">Jurídico</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+<li class="clearfix"><a data-click-type="dynnav.assunto-geral.Organização do Estado" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;assunto-geral=Organiza%C3%A7%C3%A3o%20do%20Estado">
+<span> <span class="sf-busca-valor-filtro">Organização do Estado</span> <small class="pull-right sf-busca-filtro-quantidade"><em>1</em></small>
+</span>
+</a></li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</div>
+<div class="alert alert-info">
+<p>
+<a data-target="#modalColecoes" data-toggle="modal" href="#"><span class="glyphicon glyphicon-filter"></span> <b>Escolha
+											um portal ou coleção</b></a>.
+								</p>
+<p>
+<button aria-expanded="false" class="btn btn-primary sf-mr-1" data-target="#modalColecoes" data-toggle="modal" type="button">
+<span class="glyphicon glyphicon-tags"></span> Coleções
+									</button>
+</p>
+</div>
+<ul class="list-inline">
+<li><a href="/busca/dicas" target="blank"><i class="glyphicon glyphicon-question-sign"></i> Dicas de
+										pesquisa</a></li>
+</ul>
+</div>
+</div>
+</div>
+<div>
+<div>
+</div>
+</div>
+</div>
+<div class="col-xs-12 col-md-12 sf-busca-resultados">
+<div>
+<h2 class="sr-only">Resultados da Busca</h2>
+<div class="sf-busca-resultados-item">
+<div>
+<p class="label label-primary sf-busca-label-colecao">Legislação</p>
+</div>
+<div class="row">
+<h3 class="col-lg-12">
+<a data-click-type="c" data-rank="1" href="https://legis.senado.leg.br/norma/32956034/publicacao/32957954">Decreto nº 10.558 de 03/12/2020 (Publicação Original)</a>
+<a class="btn btn-info pull-right" href="https://legis.senado.leg.br/norma/32956034" title="Decreto nº 10.558 de 03/12/2020"><span class="glyphicon glyphicon-link"></span> <span>Detalhes da Norma</span></a>
+</h3>
+</div>
+<p class="sf-busca-resultados-item-ementa" title="Institui o Comitê Interministerial de Doenças Raras.">Institui o Comitê Interministerial de Doenças Raras.</p>
+<p class="sf-busca-resultados-item-snippet">
+<span>03/12/2020 - </span>
+<span>Institui o Comitê Interministerial de <b>Doenças Raras</b>. <b>...</b> DECRETA: Art. 1º Fica  instituído o Comitê Interministerial de <b>Doenças Raras</b> no âmbito do Ministério  da Mulher, da Família e dos Direitos Humanos. Art. <b>...</b> </span>
+</p>
+</div>
+<div class="sf-busca-resultados-item">
+<div>
+<p class="label label-primary sf-busca-label-colecao">Legislação</p>
+</div>
+<div class="row">
+<h3 class="col-lg-12">
+<a data-click-type="c" data-rank="2" href="https://legis.senado.leg.br/norma/37120113/publicacao/37120356">Lei nº 14.593 de 02/06/2023 (Publicação Original)</a>
+<a class="btn btn-info pull-right" href="https://legis.senado.leg.br/norma/37120113" title="Lei nº 14.593 de 02/06/2023"><span class="glyphicon glyphicon-link"></span> <span>Detalhes da Norma</span></a>
+</h3>
+</div>
+<p class="sf-busca-resultados-item-ementa" title="Altera a Lei nº 13.693, de 10 de julho de 2018, para instituir a Semana Nacional da Informação, Capacitação e Pesquisa sobre Doenças Raras e alterar a denominação do Dia Nacional de Doenças Raras.">Altera a Lei nº 13.693, de 10 de julho de 2018, para instituir a Semana Nacional da Informação, Capacitação e Pesquisa sobre Doenças Raras e alterar a denominação do Dia Nacional de Doenças Raras.</p>
+<p class="sf-busca-resultados-item-snippet">
+<span>02/06/2023 - </span>
+<span>Altera a Lei nº 13.693, de 10 de julho de 2018, para instituir a Semana  Nacional da Informação, Capacitação e Pesquisa sobre <b>Doenças Raras</b> e  alterar a denominação do Dia Nacional de <b>Doenças Raras</b>. <b>...</b> </span>
+</p>
+</div>
+<div class="sf-busca-resultados-item">
+<div>
+<p class="label label-primary sf-busca-label-colecao">Legislação</p>
+</div>
+<div class="row">
+<h3 class="col-lg-12">
+<a data-click-type="c" data-rank="3" href="https://legis.senado.leg.br/norma/27435393/publicacao/37121265">Lei nº 13.693 de 10/07/2018 (Compilação Monovigente na CD)</a>
+<a class="btn btn-info pull-right" href="https://legis.senado.leg.br/norma/27435393" title="Lei nº 13.693 de 10/07/2018"><span class="glyphicon glyphicon-link"></span> <span>Detalhes da Norma</span></a>
+</h3>
+</div>
+<p class="sf-busca-resultados-item-ementa" title="Institui o Dia Nacional da Informação, Capacitação e Pesquisa sobre Doenças Raras e a Semana Nacional da Informação, Capacitação e Pesquisa sobre Doenças Raras.">Institui o Dia Nacional da Informação, Capacitação e Pesquisa sobre Doenças Raras e a Semana Nacional da Informação, Capacitação e Pesquisa sobre Doenças Raras.</p>
+<p class="sf-busca-resultados-item-snippet">
+<span>10/07/2018 - </span>
+<span><b>...</b> LEI Nº 13.693, DE 10 DE JULHO DE 2018. Institui o Dia Nacional da Informação,  Capacitação e Pesquisa sobre <b>Doenças Raras</b> e a Semana Nacional da  Informação, Capacitação e Pesquisa sobre <b>Doenças Raras</b>. <b>...</b> </span>
+</p>
+</div>
+<div class="sf-busca-resultados-item">
+<div>
+<p class="label label-primary sf-busca-label-colecao">Legislação</p>
+</div>
+<div class="row">
+<h3 class="col-lg-12">
+<a data-click-type="c" data-rank="4" href="https://legis.senado.leg.br/norma/31799408/publicacao/31801451">Lei nº 13.930 de 10/12/2019 (Publicação Original)</a>
+<a class="btn btn-info pull-right" href="https://legis.senado.leg.br/norma/31799408" title="Lei nº 13.930 de 10/12/2019"><span class="glyphicon glyphicon-link"></span> <span>Detalhes da Norma</span></a>
+</h3>
+</div>
+<p class="sf-busca-resultados-item-ementa" title="Altera a Lei nº 10.332, de 19 de dezembro de 2001, para garantir aplicação de percentual dos recursos do Programa de Fomento à Pesquisa em Saúde em atividades relacionadas ao desenvolvimento tecnológico de medicamentos, imunobiológicos, produtos para a saúde e outras modalidades terapêuticas destinados ao tratamento de doenças raras ou negligenciadas.">Altera a Lei nº 10.332, de 19 de dezembro de 2001, para garantir aplicação de percentual dos recursos do Programa de Fomento à Pesquisa em Saúde em atividades relacionadas ao desenvolvimento tecnológico de medicamentos, imunobiológicos, ...</p>
+<p class="sf-busca-resultados-item-snippet">
+<span>10/12/2019 - </span>
+<span><b>...</b> em atividades relacionadas ao desenvolvimento tecnológico de medicamentos,  imunobiológicos, produtos para a saúde e outras modalidades terapêuticas  destinados ao tratamento de <b>doenças raras</b> ou negligenciadas. <b>...</b> </span>
+</p>
+</div>
+<div class="sf-busca-resultados-item">
+<div>
+<p class="label label-primary sf-busca-label-colecao">Legislação</p>
+</div>
+<div class="row">
+<h3 class="col-lg-12">
+<a data-click-type="c" data-rank="5" href="https://legis.senado.leg.br/norma/27435393/publicacao/27435484">Lei nº 13.693 de 10/07/2018 (Publicação Original)</a>
+<a class="btn btn-info pull-right" href="https://legis.senado.leg.br/norma/27435393" title="Lei nº 13.693 de 10/07/2018"><span class="glyphicon glyphicon-link"></span> <span>Detalhes da Norma</span></a>
+</h3>
+</div>
+<p class="sf-busca-resultados-item-ementa" title="Institui o Dia Nacional da Informação, Capacitação e Pesquisa sobre Doenças Raras e a Semana Nacional da Informação, Capacitação e Pesquisa sobre Doenças Raras.">Institui o Dia Nacional da Informação, Capacitação e Pesquisa sobre Doenças Raras e a Semana Nacional da Informação, Capacitação e Pesquisa sobre Doenças Raras.</p>
+<p class="sf-busca-resultados-item-snippet">
+<span>10/07/2018 - </span>
+<span>LEI Nº 13.693, DE 10 DE JULHO DE 2018. Institui o Dia Nacional de <b>Doenças</b> <b>Raras</b>. <b>...</b> Art. 1º Fica instituído o Dia Nacional de <b>Doenças Raras</b>, que será  celebrado, anualmente, no último dia do mês de fevereiro. Art. <b>...</b> </span>
+</p>
+</div>
+<div class="sf-busca-resultados-item">
+<div>
+<p class="label label-primary sf-busca-label-colecao">Legislação</p>
+</div>
+<div class="row">
+<h3 class="col-lg-12">
+<a data-click-type="c" data-rank="6" href="https://legis.senado.leg.br/norma/43892398/publicacao/43893756">Lei nº 15.505 de 15/09/2026 (Publicação Original)</a>
+<a class="btn btn-info pull-right" href="https://legis.senado.leg.br/norma/43892398" title="Lei nº 15.505 de 15/09/2026"><span class="glyphicon glyphicon-link"></span> <span>Detalhes da Norma</span></a>
+</h3>
+</div>
+<p class="sf-busca-resultados-item-ementa" title="Institui a Política Nacional de Conscientização e Orientação sobre a Linfangioleiomiomatose.">Institui a Política Nacional de Conscientização e Orientação sobre a Linfangioleiomiomatose.</p>
+<p class="sf-busca-resultados-item-snippet">
+<span>15/09/2026 - </span>
+<span><b>...</b> III – implantação de sistema nacional de coleta e processamento de dados  sobre casos de LAM, para aprimorar o conhecimento epidemiológico e clínico  acerca da <b>doença</b> e dar suporte à tomada de decisões. Art. <b>...</b> </span>
+</p>
+</div>
+<div class="sf-busca-resultados-item">
+<div>
+<p class="label label-primary sf-busca-label-colecao">Legislação</p>
+</div>
+<div class="row">
+<h3 class="col-lg-12">
+<a data-click-type="c" data-rank="7" href="https://legis.senado.leg.br/norma/35364791/publicacao/35367768">Decreto nº 10.916 de 28/12/2021 (Publicação Original)</a>
+<a class="btn btn-info pull-right" href="https://legis.senado.leg.br/norma/35364791" title="Decreto nº 10.916 de 28/12/2021"><span class="glyphicon glyphicon-link"></span> <span>Detalhes da Norma</span></a>
+</h3>
+</div>
+<p class="sf-busca-resultados-item-ementa" title="Altera o Decreto nº 10.558, de 3 de dezembro de 2020, que institui o Comitê Interministerial de Doenças Raras.">Altera o Decreto nº 10.558, de 3 de dezembro de 2020, que institui o Comitê Interministerial de Doenças Raras.</p>
+<p class="sf-busca-resultados-item-snippet">
+<span>28/12/2021 - </span>
+<span>Altera o Decreto nº 10.558, de 3 de dezembro de 2020, que institui o  Comitê Interministerial de <b>Doenças Raras</b>. O PRESIDENTE DA  REPÚBLICA, no uso da atribuição que lhe confere o art. <b>...</b> </span>
+</p>
+</div>
+<div class="sf-busca-resultados-item">
+<div>
+<p class="label label-primary sf-busca-label-colecao">Legislação</p>
+</div>
+<div class="row">
+<h3 class="col-lg-12">
+<a data-click-type="c" data-rank="8" href="https://legis.senado.leg.br/norma/43788061/publicacao/43788126">Lei nº 15.502 de 10/09/2026 (Publicação Original)</a>
+<a class="btn btn-info pull-right" href="https://legis.senado.leg.br/norma/43788061" title="Lei nº 15.502 de 10/09/2026"><span class="glyphicon glyphicon-link"></span> <span>Detalhes da Norma</span></a>
+</h3>
+</div>
+<p class="sf-busca-resultados-item-ementa" title="Altera o Decreto-Lei nº 1.804, de 3 de setembro de 1980, que dispõe sobre tributação simplificada das remessas postais internacionais.">Altera o Decreto-Lei nº 1.804, de 3 de setembro de 1980, que dispõe sobre tributação simplificada das remessas postais internacionais.</p>
+<p class="sf-busca-resultados-item-snippet">
+<span>10/09/2026 - </span>
+<span><b>...</b> 2º-C. No caso de produtos acabados pertencentes a classes de medicamentos  sem similar nacional, importados por pessoa física para uso próprio ou  individual, para tratamento de <b>doenças raras</b> ou negligenciadas: <b>...</b> </span>
+</p>
+</div>
+<div class="sf-busca-resultados-item">
+<div>
+<p class="label label-primary sf-busca-label-colecao">Legislação</p>
+</div>
+<div class="row">
+<h3 class="col-lg-12">
+<a data-click-type="c" data-rank="9" href="https://legis.senado.leg.br/norma/40402925/publicacao/40416450">Lei nº 15.107 de 06/03/2025 (Publicação Original)</a>
+<a class="btn btn-info pull-right" href="https://legis.senado.leg.br/norma/40402925" title="Lei nº 15.107 de 06/03/2025"><span class="glyphicon glyphicon-link"></span> <span>Detalhes da Norma</span></a>
+</h3>
+</div>
+<p class="sf-busca-resultados-item-ementa" title="Institui o Dia Nacional de Conscientização sobre a Esclerose Tuberosa.">Institui o Dia Nacional de Conscientização sobre a Esclerose Tuberosa.</p>
+<p class="sf-busca-resultados-item-snippet">
+<span>06/03/2025 - </span>
+<span><b>...</b> Art. 2º No Dia Nacional de Conscientização sobre a Esclerose Tuberosa e  na semana em que recair a data, as entidades públicas e privadas promoverão  ações voltadas à temática dessa <b>doença rara</b>, abrangendo, entre <b>...</b> </span>
+</p>
+</div>
+<div class="sf-busca-resultados-item">
+<div>
+<p class="label label-primary sf-busca-label-colecao">Legislação</p>
+</div>
+<div class="row">
+<h3 class="col-lg-12">
+<a data-click-type="c" data-rank="10" href="https://legis.senado.leg.br/norma/32447398/publicacao/32447538">Lei nº 14.023 de 08/07/2020 (Publicação Original)</a>
+<a class="btn btn-info pull-right" href="https://legis.senado.leg.br/norma/32447398" title="Lei nº 14.023 de 08/07/2020"><span class="glyphicon glyphicon-link"></span> <span>Detalhes da Norma</span></a>
+</h3>
+</div>
+<p class="sf-busca-resultados-item-ementa" title="Altera a Lei nº 13.979, de 6 de fevereiro de 2020, para determinar a adoção de medidas imediatas que preservem a saúde e a vida de todos os profissionais considerados essenciais ao controle de doenças e à manutenção da ordem pública, durante a emergência de saúde pública decorrente do coronavírus responsável pelo surto de 2019.">Altera a Lei nº 13.979, de 6 de fevereiro de 2020, para determinar a adoção de medidas imediatas que preservem a saúde e a vida de todos os profissionais considerados essenciais ao controle de doenças e à manutenção da ordem pública, dur...</p>
+<p class="sf-busca-resultados-item-snippet">
+<span>08/07/2020 - </span>
+<span><b>...</b> XVII – cuidadores e atendentes de pessoas com deficiência, de pessoas  idosas ou de pessoas com <b>doenças raras</b>; XVIII – biólogos, biomédicos e  técnicos em análises clínicas; XIX – médicos-veterinários; <b>...</b> </span>
+</p>
+</div>
+</div>
+<nav class="text-center">
+<ul class="pagination">
+<li class="hidden-xs hidden-sm disabled"><a data-click-type="nav.page" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;p=1">Primeira</a></li>
+<li class="disabled"><a data-click-type="nav.prev" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;p=1">Anterior</a>
+</li>
+<li class="hidden-xs disabled"><a data-click-type="nav.page" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;p=1">1</a></li>
+<li class="hidden-xs"><a data-click-type="nav.page" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;p=2">2</a></li>
+<li class="hidden-xs"><a data-click-type="nav.page" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;p=3">3</a></li>
+<li class="hidden-xs"><a data-click-type="nav.page" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;p=4">4</a></li>
+<li class="hidden-xs"><a data-click-type="nav.page" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;p=5">5</a></li>
+<li><a data-click-type="nav.next" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;p=2">Próxima</a>
+</li>
+<li class="hidden-xs hidden-sm"><a data-click-type="nav.page" href="/busca/?colecao=Legisla%C3%A7%C3%A3o+Federal&amp;q=doen%C3%A7as+raras&amp;p=11">Última</a></li>
+</ul>
+</nav>
+</div>
+</div>
+</div>
+</section>
+<div class="sf-wrapper">
+<footer class="Footer">
+<div class="container">
+<div class="Triad Triad--stackable">
+<div class="Rail gamma my-2"><a class="link link-deep--facebook" href="https://www.facebook.com/SenadoFederal" target="_blank" title="Facebook"><i class="fab fa-facebook"></i></a><a class="link link-deep--twitter" href="https://twitter.com/senadofederal" target="_blank" title="Twitter"><i class="fab fa-twitter"></i></a><a class="link link-deep--instagram" href="https://www.instagram.com/senadofederal" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a><a class="link link-deep--youtube" href="https://www.youtube.com/user/TVSenadoOficial" target="_blank" title="Youtube"><i class="fab fa-youtube"></i></a></div>
+<div class="Rail my-2"><a href="https://www.camara.leg.br" target="_blank" title="Câmara dos Deputados"><img alt="Câmara dos Deputados" src="https://www.senado.leg.br/noticias/essencial/images/icon-camara.svg"/></a><a href="https://www.congressonacional.leg.br" target="_blank" title="Congresso Nacional"><img alt="Congresso Nacional" src="https://www.senado.leg.br/noticias/essencial/images/icon-congresso.svg"/></a><a href="https://www.tcu.gov.br" target="_blank" title="Tribunal de Contas da União"><img alt="Tribunal de Contas da União" src="https://www.senado.leg.br/noticias/essencial/images/icon-tcu.svg"/></a></div>
+<div class="Rail Rail--fenced my-2"><a class="link link-deep" href="https://www12.senado.leg.br/institucional/carta-de-servicos/en/carta-de-servicos">ENGLISH</a><a class="link link-deep" href="https://www12.senado.leg.br/institucional/carta-de-servicos/es/carta-de-servicos">ESPAÑOL</a><a class="link link-deep" href="https://www12.senado.leg.br/institucional/carta-de-servicos/fr/carta-de-servicos">FRANÇAIS</a></div>
+</div>
+<div class="divider my-2"></div>
+<div class="Triad Triad--stackable">
+<div class="my-2"><a class="link link-deep" href="https://intranet.senado.leg.br" title="Intranet"><i class="fas fa-lock mr-1"></i>  Intranet</a></div>
+<div class="Rail Rail--fenced Rail--stackable my-2"><a class="link link-deep" href="https://www12.senado.leg.br/institucional/pessoas/pessoas">Servidor efetivo</a><a class="link link-deep" href="https://www12.senado.leg.br/institucional/pessoas/pessoas">Servidor comissionado</a><a class="link link-deep" href="https://www12.senado.leg.br/institucional/pessoas/pessoas">Servidor aposentado</a><a class="link link-deep" href="https://www12.senado.leg.br/institucional/pessoas/pessoas">Pensionista</a></div>
+<div class="my-2"><a class="link link-deep" href="https://www12.senado.leg.br/institucional/falecomosenado" title="fale com o Senado"><i class="fas fa-phone u-flip-x mr-1"></i>  Fale com o Senado</a></div>
+</div>
+<div class="divider my-2"></div>
+<div class="d-flex justify-content-xl-center"><span class="my-2">Senado Federal - Praça dos Três Poderes - Brasília DF - CEP 70165-900 |  <span class="text-nowrap">Telefone: 0800 0 61 2211</span></span></div>
+</div>
+</footer>
+</div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<div style="display: none;">versão: -</div>
+</body>
+</html>

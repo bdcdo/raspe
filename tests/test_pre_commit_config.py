@@ -6,6 +6,8 @@ decide pelo estado do git, e não pelo conteúdo dos arquivos que recebe, passa
 sempre, e o CI mostra ``Passed`` sem ter examinado nada. Estes testes reprovam a
 configuração quando um hook desse tipo entra sem o argumento que o faz examinar
 os arquivos.
+
+Também reprovam hook que, no commit local, dependa de interpretador do PATH.
 """
 
 from pathlib import Path
@@ -32,6 +34,10 @@ _ARGUMENTO_OBRIGATORIO = {
 # repositório, examina os arquivos e serve no lugar dele.
 _INERTES_NO_CI = {"forbid-new-submodules"}
 
+# Linguagens que executam o ``entry`` com o que houver na máquina, sem ambiente do
+# pre-commit; ``unsupported`` e ``unsupported_script`` são os nomes novos das duas.
+_SEM_AMBIENTE_PROPRIO = {"system", "script", "unsupported", "unsupported_script"}
+
 
 def _hooks() -> list[dict]:
     """Lista os hooks de todos os repositórios do ``.pre-commit-config.yaml``."""
@@ -52,3 +58,18 @@ def test_hook_dependente_do_git_recebe_argumento(hook_id, argumento):
 def test_nenhum_hook_inerte_no_ci():
     presentes = sorted(_INERTES_NO_CI & {hook["id"] for hook in _hooks()})
     assert not presentes, f"{presentes} passam sempre no checkout do CI; use um hook que examine os arquivos."
+
+
+def test_hook_local_nao_depende_do_python_do_sistema():
+    """Hook local roda no ambiente do pre-commit (``language: python``) ou no ``.venv``.
+
+    Com ``language: system`` ou ``script``, um ``python3`` no ``entry`` ou no shebang é o do
+    PATH de quem commita, que pode ser mais antigo que o ``requires-python`` do projeto (o
+    ``/usr/bin/python3`` do macOS é 3.9) e quebrar o hook, bloqueando o commit.
+    """
+    dependentes = [
+        hook["id"]
+        for hook in _hooks()
+        if hook.get("language") in _SEM_AMBIENTE_PROPRIO and not hook.get("entry", "").startswith(".venv/bin/")
+    ]
+    assert not dependentes, f"{dependentes} dependem do PATH; use language: python ou um entry em .venv/bin/."

@@ -78,7 +78,8 @@ jobs:
           path: ~/.cache/pre-commit
           key: pre-commit-${{ runner.os }}-py${{ env.PYTHON_LINT }}-${{ hashFiles('.pre-commit-config.yaml') }}
 
-      # Monta aqui os ambientes dos hooks remotos do .pre-commit-config.yaml,
+      # Monta aqui os ambientes que o pre-commit cria para os hooks do
+      # .pre-commit-config.yaml (os remotos e os locais com language: python),
       # para que a rede fique nos passos de instalação e o passo seguinte só
       # rode os hooks.
       - name: Instala os ambientes dos hooks
