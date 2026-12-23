@@ -11,6 +11,17 @@ from .abstract_scraper import AbstractScraper
 from .scrapers.ans import ScraperANS
 from .scrapers.anvisa import ScraperANVISA
 from .scrapers.camara import ScraperCamaraDeputados
+from .scrapers.camara_deputados import (
+    ScraperCamaraDeputadosDetalhes,
+    ScraperCamaraDeputadosFrentes,
+    ScraperCamaraDeputadosHistorico,
+    ScraperCamaraDeputadosMandatosExternos,
+    ScraperCamaraDeputadosOcupacoes,
+    ScraperCamaraDeputadosOrgaos,
+    ScraperCamaraDeputadosProfissoes,
+    ScraperCamaraDespesas,
+    ScraperCamaraListaDeputados,
+)
 from .scrapers.camara_proposicoes import ScraperCamaraProposicoes
 from .scrapers.camara_votacoes import (
     ScraperCamaraOrientacoes,
@@ -42,6 +53,15 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "CAMARA_VOTACOES_DETALHES": ScraperCamaraVotacoesDetalhes,
     "CAMARA_VOTOS": ScraperCamaraVotos,
     "CAMARA_ORIENTACOES": ScraperCamaraOrientacoes,
+    "CAMARA_DEPUTADOS": ScraperCamaraListaDeputados,
+    "CAMARA_DEPUTADOS_DETALHES": ScraperCamaraDeputadosDetalhes,
+    "CAMARA_DESPESAS": ScraperCamaraDespesas,
+    "CAMARA_DEPUTADOS_FRENTES": ScraperCamaraDeputadosFrentes,
+    "CAMARA_DEPUTADOS_HISTORICO": ScraperCamaraDeputadosHistorico,
+    "CAMARA_DEPUTADOS_MANDATOS_EXTERNOS": ScraperCamaraDeputadosMandatosExternos,
+    "CAMARA_DEPUTADOS_OCUPACOES": ScraperCamaraDeputadosOcupacoes,
+    "CAMARA_DEPUTADOS_ORGAOS": ScraperCamaraDeputadosOrgaos,
+    "CAMARA_DEPUTADOS_PROFISSOES": ScraperCamaraDeputadosProfissoes,
     "CAPES": ScraperCapes,
     "CFM": ScraperCFM,
     "FOLHA": ScraperFolha,

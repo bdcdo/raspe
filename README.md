@@ -195,6 +195,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado | `raspe.senado()` | Legislação federal na busca do Senado |
 | Senado (processos) | `raspe.senado_processos()` | Projetos de lei, PECs e demais processos legislativos, pela API oficial de Dados Abertos |
 | Câmara (votações) | `raspe.camara_votacoes()`, `camara_votacoes_detalhes()`, `camara_votos()`, `camara_orientacoes()` | Votações, voto de cada deputado e orientação de cada partido, pela API oficial de Dados Abertos |
+| Câmara (deputados) | `raspe.camara_deputados()`, `camara_despesas()` e outras seis tabelas por deputado | Deputados, dados pessoais, despesas da cota parlamentar, frentes, órgãos e carreira, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -510,6 +511,40 @@ Os ids aceitam um valor ou uma lista: o raspe faz uma consulta por item e põe o
 - O filtro de data da API deixa de fora quase todas as votações do último dia do período. O raspe pede até o dia seguinte e tira do resultado o que passa de `data_fim`.
 - `id_proposicao` e `id_evento` trazem todas as votações de uma vez e não aceitam filtro de data: filtre o DataFrame depois.
 - Votação simbólica não tem votos registrados: `camara_votos()` devolve um DataFrame vazio para ela.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Câmara: deputados e despesas pela API oficial
+
+Tabelas da [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html) que se cruzam pelo id do deputado (`id` na lista, `id_deputado` nas demais):
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.camara_deputados()` | deputado, legislatura e partido | `id_legislatura`, `data_inicio` e `data_fim`, `sigla_uf`, `sigla_partido`, `sigla_sexo`, `nome` |
+| `raspe.camara_deputados_detalhes()` | deputado, com dados pessoais e último status | `id_deputado` |
+| `raspe.camara_despesas()` | despesa da cota parlamentar | `id_deputado` com `ano` ou `id_legislatura`; `mes`, `cnpj_cpf_fornecedor` |
+| `raspe.camara_deputados_orgaos()` | participação do deputado num órgão | `id_deputado` com `data_inicio`; `data_fim` |
+| `raspe.camara_deputados_frentes()` | frente parlamentar do deputado | `id_deputado` |
+| `raspe.camara_deputados_historico()` | mudança no exercício do mandato | `id_deputado` |
+| `raspe.camara_deputados_mandatos_externos()` | outro cargo eletivo | `id_deputado` |
+| `raspe.camara_deputados_ocupacoes()` | emprego ou atividade declarada | `id_deputado` |
+| `raspe.camara_deputados_profissoes()` | profissão declarada | `id_deputado` |
+
+```python
+import raspe
+
+paraibanos = raspe.camara_deputados().raspar(id_legislatura=57, sigla_uf="PB")
+ids = paraibanos["id"].unique().tolist()
+despesas = raspe.camara_despesas().raspar(id_deputado=ids, ano=2024)
+comissoes = raspe.camara_deputados_orgaos().raspar(id_deputado=ids, data_inicio="2023-02-01")
+```
+
+Regras da API:
+
+- Sem `id_legislatura` nem datas, `camara_deputados()` lista só os deputados em exercício hoje. O deputado que trocou de partido na legislatura aparece uma vez com cada sigla.
+- Sem `ano` nem `id_legislatura`, a API devolveria só os últimos meses de despesas; por isso `camara_despesas()` exige um dos dois. A API filtra o ano só dentro da legislatura pedida (sem ela, a atual): com `ano`, o raspe pede as legislaturas que têm dias naquele ano. Em 2023, janeiro é da 56ª legislatura e o resto do ano, da 57ª.
+- Sem data, a API listaria só os órgãos de que o deputado é membro hoje; por isso `camara_deputados_orgaos()` exige `data_inicio`. Sem `data_fim`, vai até hoje.
+- `camara_deputados_detalhes()` traz o CPF do deputado, como a API o publica.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

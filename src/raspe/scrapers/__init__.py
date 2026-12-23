@@ -12,6 +12,17 @@ efetivamente aberto.
 from .ans import ScraperANS
 from .anvisa import ScraperANVISA
 from .camara import ScraperCamaraDeputados
+from .camara_deputados import (
+    ScraperCamaraDeputadosDetalhes,
+    ScraperCamaraDeputadosFrentes,
+    ScraperCamaraDeputadosHistorico,
+    ScraperCamaraDeputadosMandatosExternos,
+    ScraperCamaraDeputadosOcupacoes,
+    ScraperCamaraDeputadosOrgaos,
+    ScraperCamaraDeputadosProfissoes,
+    ScraperCamaraDespesas,
+    ScraperCamaraListaDeputados,
+)
 from .camara_proposicoes import ScraperCamaraProposicoes
 from .camara_votacoes import (
     ScraperCamaraOrientacoes,
@@ -33,6 +44,15 @@ from .senado_processos import ScraperSenadoProcessos
 __all__ = [
     # Raspadores HTTP
     "ScraperCamaraDeputados",
+    "ScraperCamaraDeputadosDetalhes",
+    "ScraperCamaraDeputadosFrentes",
+    "ScraperCamaraDeputadosHistorico",
+    "ScraperCamaraDeputadosMandatosExternos",
+    "ScraperCamaraDeputadosOcupacoes",
+    "ScraperCamaraDeputadosOrgaos",
+    "ScraperCamaraDeputadosProfissoes",
+    "ScraperCamaraDespesas",
+    "ScraperCamaraListaDeputados",
     "ScraperCamaraOrientacoes",
     "ScraperCamaraProposicoes",
     "ScraperCamaraVotacoes",
