@@ -217,7 +217,7 @@ def test_senado_diagnostico_quebrado_preserva_erro_e_linhas(mocker, tmp_path):
     def encontrar(self, name=None, *args, **kwargs):
         nonlocal chamadas
         if (name == "h3" and "sf-busca-resultados-item" in self.get("class", [])
-                and "Norma 1" in self.get_text()):
+                and "Decreto nº 10.558 de 03/12/2020 (Publicação Original)" in self.get_text()):
             chamadas += 1
             if chamadas == 1:
                 raise ValueError("erro original")
@@ -226,7 +226,7 @@ def test_senado_diagnostico_quebrado_preserva_erro_e_linhas(mocker, tmp_path):
         return original(self, name, *args, **kwargs)
 
     mocker.patch.object(Tag, "find", encontrar)
-    with pytest.warns(UserWarning, match=r"1 de 2 itens.*ValueError: erro original"):
+    with pytest.warns(UserWarning, match=r"1 de 10 itens.*ValueError: erro original"):
         df = ScraperSenadoFederal()._parse_page(caminho)
     assert not df.empty
     assert chamadas == 1

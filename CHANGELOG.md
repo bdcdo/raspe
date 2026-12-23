@@ -46,7 +46,7 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o parâmetro `debug` aos raspadores da Presidência, do Senado, da Câmara, da CAPES, do CFM, da Folha,
   do IPEA e do NYT, que também passa pelas funções `raspe.<fonte>()`: `raspe.ipea(debug=False)`.
 - Adicionados schemas pydantic de entrada e saída em `raspe.schemas` (atributos `schema_entrada` e `schema_saida`)
-  para todos os raspadores. Câmara e Senado têm só o de entrada; as colunas deles ficam no README.
+  para todos os raspadores.
 - Adicionado `docs/colunas.md`, com coluna, tipo, descrição e exemplo de cada fonte, gerado dos schemas por
   `python -m raspe.schemas.documentacao`.
 - Adicionados ao README tipo, descrição e exemplo de cada coluna da Câmara e do Senado, que ficam fora de
@@ -57,6 +57,14 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
+- **Quebra de compatibilidade** em `raspe.camara()`: `ementa` passou a trazer a ementa (antes trazia a situação da
+  norma), a situação foi para a coluna nova `situacao`, as duas sem os rótulos `Ementa:` e `Situação:`, e `descricao`
+  deixou de existir.
+- **Quebra de compatibilidade** em `raspe.senado()`: `descricao` passou a se chamar `ementa`, como na Câmara, e
+  `trecho_descricao` foi dividida em `data_norma` (DD/MM/AAAA) e `trecho`. `link_detalhes` passou a ser nulo, e não o
+  texto `NA`, quando o resultado não traz a ficha.
+- Em `raspe.camara()` e `raspe.senado()`, o item sem a marcação esperada passou a contar como item não lido (aviso, ou
+  `ScraperError` quando nenhum é lido), em vez de virar coluna vazia.
 - O `_paginar_por_numero` padrão do `PlaywrightScraper` passou a levantar `NotImplementedError`, em vez de clicar e
   dormir sem conferir se a página mudou. Raspador próprio com `NUMBERED_LINKS` ou `SELECT_DROPDOWN` o implementa.
 - Unificado na `AbstractScraper` o `_raspar` dos raspadores HTTP e com navegador. Raspador próprio implementa
@@ -111,6 +119,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigida a leitura de respostas comprimidas em Brotli ou Zstandard: os raspadores pediam `br` e `zstd` sem ter como
+  descomprimir, e `raspe.camara()` falhava em toda busca com o erro de página sem contagem de resultados.
+- Corrigida a ementa cortada com `...` em `raspe.senado()`; ela agora vem inteira.
 - Corrigido o exemplo de filtro por tipo no notebook do Senado: `LEI - Lei` é uma opção observada no portal e a busca devolveu 50 registros em cinco páginas.
 - Corrigido o Senado para preservar o erro original de um item mesmo quando o diagnóstico também falha.
 - Corrigida a Câmara para preparar a sessão somente na primeira requisição, depois da validação dos parâmetros.

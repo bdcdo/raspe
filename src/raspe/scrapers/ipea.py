@@ -37,7 +37,6 @@ class ScraperIpea(BaseScraper, HTMLScraper):
 
         self.session.headers.update({
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-            "Accept-Encoding": "gzip, deflate, br, zstd",
             "Accept-Language": "pt-BR,en-US;q=0.7,en;q=0.3",
             "Connection": "keep-alive",
             "DNT": "1",

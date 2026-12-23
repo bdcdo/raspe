@@ -16,6 +16,18 @@ Schema: `OutputDatalegis`.
 | `situacao` | texto ou nulo | Situação do ato (vigente, revogado etc.), ou nulo quando o portal não a traz. | Em vigor |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.camara()`
+
+Schema: `OutputCamara`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `link` | texto | Endereço da norma no portal da Câmara. | https://www2.camara.leg.br/legin/fed/decret/1910-1919/decreto-8332-3-novembro-1910-498462-norma-pe.html |
+| `titulo` | texto | Tipo, número e data da norma. | Decreto nº 8.332, de 3 de Novembro de 1910 |
+| `ementa` | texto ou nulo | Ementa da norma, ou nulo quando o portal não a traz. | Approva o Codigo do Processo Civil e Commercial do Distrito Federal |
+| `situacao` | texto ou nulo | Situação da norma, ou nulo quando o portal não a preenche. | Revogada |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
 ## `raspe.camara_proposicoes()`
 
 Schema: `OutputCamaraProposicoes`.
@@ -140,6 +152,20 @@ Schema: `OutputSaudeLegis`.
 | `link_url` | texto | Endereço do texto completo, ou vazio quando o portal não o traz. | /doc/portaria-123-2024.pdf |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.senado()`
+
+Schema: `OutputSenado`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `titulo` | texto | Tipo, número e data da norma e, entre parênteses, a versão do texto. | Decreto nº 10.558 de 03/12/2020 (Publicação Original) |
+| `link_norma` | texto | Endereço do texto da norma nessa versão. | https://legis.senado.leg.br/norma/32956034/publicacao/32957954 |
+| `link_detalhes` | texto ou nulo | Endereço da ficha da norma, ou nulo quando o resultado não traz o botão da ficha. | https://legis.senado.leg.br/norma/32956034 |
+| `ementa` | texto ou nulo | Ementa da norma, inteira (a página a mostra cortada quando é longa). | Institui o Comitê Interministerial de Doenças Raras. |
+| `data_norma` | texto ou nulo | Data da norma, em DD/MM/AAAA. | 03/12/2020 |
+| `trecho` | texto ou nulo | Trecho do texto da norma que a busca mostra, em geral em volta do termo pesquisado. | Institui o Comitê Interministerial de Doenças Raras. |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
 ## `raspe.senado_processos()`
 
 Schema: `OutputSenadoProcessos`.
@@ -168,7 +194,3 @@ Schema: `OutputSenadoProcessos`.
 | `data_ultima_atualizacao` | texto ou nulo | Data e hora da última atualização, em ISO 8601 sem fuso, ou nulo. | 2026-07-01T09:07:06.075 |
 | `url_documento` | texto ou nulo | Endereço do documento inicial do processo, ou nulo. | https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/aeb2ac05-c25d-40bb-ba82-710cef32ae5c |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
-
-## Raspadores ainda sem schema de saída
-
-`raspe.camara()`, `raspe.senado()`. As colunas deles estão no README.
