@@ -254,7 +254,7 @@ class TestFiltros:
             pytest.param({"tramitando": True}, {"tramitando": "S"}, id="tramitando"),
             pytest.param({"tramitando": False}, {"tramitando": "N"}, id="encerrados"),
             pytest.param(
-                {"sigla_tipo_deliberacao": "APROVADA_NO_PLENARIO"},
+                {"sigla_tipo_deliberacao": " aprovada_no_plenario "},
                 {"siglaTipoDeliberacao": "APROVADA_NO_PLENARIO"},
                 id="sigla_tipo_deliberacao",
             ),

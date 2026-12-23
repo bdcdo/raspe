@@ -1,6 +1,6 @@
 """Schemas de ``raspe.senado_processos().raspar()``: processos legislativos na API de Dados Abertos do Senado."""
 
-from pydantic import Field
+from pydantic import Field, field_validator
 
 from .base import AnoMixin, AutoriaMixin, IntervaloDatasMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin
 
@@ -50,7 +50,7 @@ class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaM
     sigla_tipo_deliberacao: str = Field(
         default="",
         description=(
-            "Sigla do tipo de deliberação, em maiúsculas, da lista em "
+            "Sigla do tipo de deliberação, da lista em "
             "`legis.senado.leg.br/dadosabertos/processo/tipos-decisao`; vazio não filtra."
         ),
         examples=["APROVADA_NO_PLENARIO"],
@@ -69,6 +69,18 @@ class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaM
     ano_norma: int | None = Field(
         default=None, ge=1000, le=9999, description="Ano da norma em que o processo se transformou.", examples=[2020]
     )
+
+    @field_validator("sigla_tipo", "sigla_situacao", "sigla_tipo_deliberacao", "casa", "tipo_norma")
+    @classmethod
+    def _aparar_siglas(cls, sigla: str) -> str:
+        """Tira os espaços das pontas, para sigla em branco não passar por filtro."""
+        return sigla.strip()
+
+    @field_validator("sigla_tipo_deliberacao")
+    @classmethod
+    def _deliberacao_em_maiusculas(cls, sigla: str) -> str:
+        """A API só reconhece esta sigla em maiúsculas; em minúsculas, devolve a lista vazia."""
+        return sigla.upper()
     paginas: range | None = Field(
         default=None,
         description=(

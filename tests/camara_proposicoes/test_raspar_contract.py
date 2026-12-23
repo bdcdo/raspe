@@ -118,6 +118,31 @@ class TestSampleFiltrado:
         assert len(df) == 4
 
 
+class TestFiltrosNoPeriodoLongo:
+    """Período de 6 meses: autor tenta a consulta só com ``data_inicio``; partido vai direto às janelas."""
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_autor_sai_numa_requisicao(self, scraper):
+        _registrar({"autor": "Adriana Ventura", "dataApresentacaoInicio": "2020-01-01"}, 9, "single_page")
+
+        scraper.raspar(autor=" Adriana Ventura ", data_inicio="2020-01-01", data_fim="2020-06-30")
+
+        assert len(responses.calls) == 1
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_partido_vai_direto_as_janelas(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        for inicio, fim in (("2020-01-01", "2020-03-31"), ("2020-04-01", "2020-06-30")):
+            _registrar(
+                {"siglaPartidoAutor": "PT", "dataApresentacaoInicio": inicio, "dataApresentacaoFim": fim},
+                0, "no_results",
+            )
+
+        df = scraper.raspar(sigla_partido_autor="PT", data_inicio="2020-01-01", data_fim="2020-06-30")
+
+        assert df.empty
+
+
 class TestFiltros:
     """Cada parâmetro de ``raspar()`` vira o parâmetro certo da API (o matcher é estrito)."""
 

@@ -21,7 +21,7 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   oito colunas por proposição e os filtros `pesquisa`, `ano`, `sigla_tipo`, `data_inicio`, `data_fim`, `numero`,
   `autor`, `id_autor`, `sigla_partido_autor`, `sigla_uf_autor` e `cod_tema`. O período de mais de 3 meses entre
   `data_inicio` e `data_fim`, que a API recusa numa consulta só, sai em consultas de até 3 meses, juntadas sem repetir
-  proposição. Com `pesquisa` ou um dos filtros de número, autor ou tema, o raspador tenta antes a consulta só com
+  proposição. Com `pesquisa`, `numero`, `autor` ou `id_autor`, o raspador tenta antes a consulta só com
   `data_inicio` e tira o que foi apresentado depois de `data_fim`; ela vale quando cabe em até tantas páginas quantas
   seriam as consultas de 3 meses. É a primeira parte da migração da Câmara e do Senado para as APIs oficiais (#29);
   `raspe.camara()` segue como está.

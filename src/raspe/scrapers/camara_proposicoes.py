@@ -26,6 +26,9 @@ from ..schemas.camara_proposicoes import InputCamaraProposicoes, OutputCamaraPro
 _FILTROS_SELETIVOS = (
     'pesquisa', 'numero', 'autor', 'id_autor', 'sigla_partido_autor', 'sigla_uf_autor', 'cod_tema',
 )
+# Destes, os que valem a consulta só com a data inicial (ver _coletar). Partido, UF e tema
+# dão páginas demais: a consulta leva até 17 s, dá 504 e quase sempre é descartada.
+_FILTROS_DO_ATALHO = ('pesquisa', 'numero', 'autor', 'id_autor')
 
 # Coluna do DataFrame -> campo de cada item de ``dados`` na resposta da API.
 _CAMPOS = {
@@ -63,7 +66,7 @@ class ScraperCamaraProposicoes(BaseScraper):
       as proposições sem repetir. Uma data só (ou ``ano``) não tem esse limite,
       e a busca sai numa consulta.
 
-    No período dividido com um desses filtros, o raspador tenta antes a consulta só
+    No período dividido com ``pesquisa``, ``numero``, ``autor`` ou ``id_autor``, o raspador tenta antes a consulta só
     com ``data_inicio``, que costuma sair em menos requisições (ver :meth:`_coletar`).
     """
 
@@ -150,13 +153,14 @@ class ScraperCamaraProposicoes(BaseScraper):
         return self._consultas_por_janela(kwargs, data_inicio, data_fim, self.MESES_POR_CONSULTA)
 
     def _coletar(self, **kwargs) -> pd.DataFrame:
-        """Coleta a busca; no período longo com filtro seletivo, tenta antes uma consulta só.
+        """Coleta a busca; no período longo com filtro restrito, tenta antes uma consulta só.
 
         O período dividido em janelas custa ao menos uma requisição por janela, e
-        na busca por termo quase todas vêm vazias. Com filtro seletivo, a consulta só
+        na busca por termo quase todas vêm vazias. Com ``pesquisa``, ``numero``, ``autor`` ou
+        ``id_autor``, a consulta só
         com ``data_inicio`` responde em 1 a 2 s e traz as mesmas proposições, mais
         as apresentadas depois de ``data_fim``, que o raspador tira (ver
-        :meth:`_coletar_sem_data_fim`). Sem filtro seletivo, ela demora ou dá 504 em
+        :meth:`_coletar_sem_data_fim`). Sem um deles, ela demora ou dá 504 em
         período antigo, e a busca vai direto às janelas.
 
         Medido ao vivo em 2026-11-16 com ``pesquisa`` e períodos de 4 a 15 anos: os
@@ -173,7 +177,7 @@ class ScraperCamaraProposicoes(BaseScraper):
         janelas = len(self._dividir_busca(**kwargs))
         if janelas == 1:
             return super()._coletar(**kwargs)
-        if any(kwargs.get(nome) for nome in _FILTROS_SELETIVOS):
+        if any(kwargs.get(nome) for nome in _FILTROS_DO_ATALHO):
             df = self._coletar_sem_data_fim(janelas, **kwargs)
             if df is not None:
                 return df.reset_index(drop=True)

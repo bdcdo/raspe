@@ -289,7 +289,7 @@ Não há filtro de situação: a API documenta `codSituacao`, mas o ignora (vist
 
 - Sem filtro de tempo, a API só devolveria as proposições dos últimos 30 dias. O raspe pede a base inteira quando você não passa `ano`, `data_inicio` nem `data_fim`.
 - A base inteira só sai com `pesquisa`, `numero`, `autor`, `id_autor`, `sigla_partido_autor`, `sigla_uf_autor` ou `cod_tema`: sem um deles, a API não responde a tempo. Por isso a busca sem nenhum deles exige `ano`, `data_inicio` ou `data_fim`, e sem eles levanta `ValidationError`.
-- `data_inicio` e `data_fim` juntas não podem distar mais de 3 meses numa consulta. O raspe divide o período maior em janelas seguidas de até 3 meses, faz uma consulta por janela e junta as proposições sem repetir. Nessa busca dividida, `paginas` levanta `ValidationError`. Uma data só (ou `ano`) não tem o limite e sai numa consulta. Com `pesquisa` ou um dos filtros da tabela, o raspe tenta antes a consulta só com `data_inicio` e tira do resultado o que foi apresentado depois de `data_fim`: quando ela cabe em até tantas páginas quantas seriam as janelas, a busca sai em bem menos requisições, com as mesmas proposições. No período dividido, as proposições vêm em ordem de `id`.
+- `data_inicio` e `data_fim` juntas não podem distar mais de 3 meses numa consulta. O raspe divide o período maior em janelas seguidas de até 3 meses, faz uma consulta por janela e junta as proposições sem repetir. Nessa busca dividida, `paginas` levanta `ValidationError`. Uma data só (ou `ano`) não tem o limite e sai numa consulta. Com `pesquisa`, `numero`, `autor` ou `id_autor`, o raspe tenta antes a consulta só com `data_inicio` e tira do resultado o que foi apresentado depois de `data_fim`: quando ela cabe em até tantas páginas quantas seriam as janelas, a busca sai em bem menos requisições, com as mesmas proposições. No período dividido, as proposições vêm em ordem de `id`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
@@ -316,7 +316,7 @@ df = raspe.senado_processos().raspar(numero_norma=13989, ano_norma=2020)
 | `id_autor` | código do parlamentar autor nos Dados Abertos do Senado |
 | `sigla_situacao` | [sigla da situação atual](https://legis.senado.leg.br/dadosabertos/processo/tipos-situacao), como `"TNJR"` (transformada em norma) |
 | `tramitando` | `True` só os que tramitam, `False` só os encerrados |
-| `sigla_tipo_deliberacao` | [sigla da deliberação](https://legis.senado.leg.br/dadosabertos/processo/tipos-decisao), em maiúsculas |
+| `sigla_tipo_deliberacao` | [sigla da deliberação](https://legis.senado.leg.br/dadosabertos/processo/tipos-decisao) |
 | `casa` | `"SF"` (Senado) ou `"CN"` (Congresso) |
 | `tipo_norma`, `numero_norma`, `ano_norma` | norma em que o processo se transformou |
 

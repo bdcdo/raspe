@@ -210,6 +210,12 @@ class AutoriaMixin(InputBase):
         examples=[204528, 5008],
     )
 
+    @field_validator("autor")
+    @classmethod
+    def _aparar_autor(cls, autor: str) -> str:
+        """Tira os espaços das pontas: um nome em branco dá erro 500 na API da Câmara."""
+        return autor.strip()
+
 
 class OutputBase(BaseModel):
     """Base de todo schema de saída: uma linha do DataFrame de ``raspar()``."""
