@@ -196,6 +196,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (processos) | `raspe.senado_processos()` | Projetos de lei, PECs e demais processos legislativos, pela API oficial de Dados Abertos |
 | Câmara (votações) | `raspe.camara_votacoes()`, `camara_votacoes_detalhes()`, `camara_votos()`, `camara_orientacoes()` | Votações, voto de cada deputado e orientação de cada partido, pela API oficial de Dados Abertos |
 | Câmara (deputados) | `raspe.camara_deputados()`, `camara_despesas()` e outras seis tabelas por deputado | Deputados, dados pessoais, despesas da cota parlamentar, frentes, órgãos e carreira, pela API oficial de Dados Abertos |
+| Senado (votações) | `raspe.senado_votacoes()`, `senado_votacoes_comissao()`, `senado_orientacoes()` | Votações do Plenário e das comissões, com o voto de cada senador e a orientação das lideranças, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -307,6 +308,35 @@ A API do Senado não informa partido nem UF do autor como filtro. Não há filtr
 - Sem nenhum deles, a busca precisa de `data_inicio` e sem ela levanta `ValidationError`: só com `pesquisa` ou `autor`, a API devolveria apenas os processos que ainda tramitam, e só com `data_fim`, apenas os do ano anterior a ela.
 - Também sem nenhum deles, cada consulta cobre no máximo um ano. O raspe divide o período (de `data_inicio` até `data_fim` ou, sem ela, até hoje) em janelas seguidas de até um ano, faz uma consulta por janela e junta os processos sem repetir.
 - A API não pagina: cada consulta volta inteira. `paginas` só é aceito por paridade com os outros raspadores: `range(1, 2)` ou nenhum valor baixam tudo.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: votações pela API oficial
+
+Três tabelas da [API de Dados Abertos do Senado](https://legis.senado.leg.br/dadosabertos/api-docs/swagger-ui/index.html), uma linha por votação, com os votos de cada senador numa coluna de listas (`df.explode("votos")` dá uma linha por voto):
+
+```python
+import raspe
+
+# Plenário: votações nominais
+df = raspe.senado_votacoes().raspar(data_inicio="2023-01-01", data_fim="2024-12-31")
+df = raspe.senado_votacoes().raspar(id_senador=5672)          # só o voto dele, em toda a série
+df = raspe.senado_votacoes().raspar(id_processo=8503515)      # o id de raspe.senado_processos()
+
+# Comissões
+df = raspe.senado_votacoes_comissao().raspar(sigla_comissao="CCJ", data_inicio="2024-01-01")
+df = raspe.senado_votacoes_comissao().raspar(materia="PEC 45/2019")
+df = raspe.senado_votacoes_comissao().raspar(id_senador=[5672, 5982])
+
+# Orientação das lideranças no Plenário
+df = raspe.senado_orientacoes().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+```
+
+Regras da API (vistas em 23/12/2026):
+
+- `senado_votacoes()` só traz votações nominais; a secreta vem com os totais. Sem `id_senador`, `id_processo`, `codigo_sessao`, `codigo_materia`, `numero` ou `ano`, a API devolveria só os últimos 12 meses e aceita no máximo 12 meses por consulta. Por isso, sem um desses filtros, a busca exige `data_inicio` (sem `data_fim`, vai até hoje) e o raspe divide o período em janelas de 12 meses. `ano` é o da proposição votada, e não o da votação. Com `id_senador`, cada votação traz só o voto dele.
+- `senado_votacoes_comissao()` pede um de `id_senador`, `sigla_comissao` ou `materia` (`"PEC 45/2019"`), com valor ou lista. Sem datas, vem o histórico inteiro. A API ignora `data_fim` sem `data_inicio`; o raspe corta as votações posteriores a ela.
+- `senado_orientacoes()` pede `data_inicio`. A API trata a data final como exclusiva; o raspe pede até o dia seguinte e devolve só o período pedido. A série começa em outubro de 2018.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

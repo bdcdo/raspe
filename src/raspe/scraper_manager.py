@@ -38,6 +38,7 @@ from .scrapers.presidencia import ScraperPresidencia
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
 from .scrapers.senado_processos import ScraperSenadoProcessos
+from .scrapers.senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 
 # Mapeia o nome da fonte (em maiúsculas) para a classe do raspador.
 # Deve cobrir todas as factories expostas em `raspe.__all__`.
@@ -47,6 +48,9 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "IPEA": ScraperIpea,
     "SENADO": ScraperSenadoFederal,
     "SENADO_PROCESSOS": ScraperSenadoProcessos,
+    "SENADO_VOTACOES": ScraperSenadoVotacoes,
+    "SENADO_VOTACOES_COMISSAO": ScraperSenadoVotacoesComissao,
+    "SENADO_ORIENTACOES": ScraperSenadoOrientacoes,
     "CAMARA": ScraperCamaraDeputados,
     "CAMARA_PROPOSICOES": ScraperCamaraProposicoes,
     "CAMARA_VOTACOES": ScraperCamaraVotacoes,

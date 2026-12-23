@@ -44,16 +44,14 @@ EXCLUIDOS = {
     ),
     ("senado", "/comissao/reuniao/{sigla}/documento/{tipoDocumento}"): "devolve um link para um documento",
     ("senado", "/comissao/agenda/atual/iCal"): "calendário iCal, não é tabela",
+    ("senado", "/plenario/votacao/orientacaoBancada/{dataSessao}"): (
+        "o mesmo que o período de um dia de senado_orientacoes (visto em 2026-12-23: 10 votações em 10/12/2024 "
+        "nas duas rotas)"
+    ),
 }
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
 PENDENTES = {
-    ("senado", "/plenario/votacao/orientacaoBancada/{dataInicio}/{dataFim}"): "senado_orientacoes (PR 2)",
-    ("senado", "/plenario/votacao/orientacaoBancada/{dataSessao}"): "senado_orientacoes (PR 2)",
-    ("senado", "/votacao"): "senado_votacoes (PR 2)",
-    ("senado", "/votacaoComissao/comissao/{siglaComissao}"): "senado_votacoes_comissao (PR 2)",
-    ("senado", "/votacaoComissao/materia/{sigla}/{numero}/{ano}"): "senado_votacoes_comissao (PR 2)",
-    ("senado", "/votacaoComissao/parlamentar/{codigo}"): "senado_votacoes_comissao (PR 2)",
     ("senado", "/senador/afastados"): "senado_senadores (PR 3)",
     ("senado", "/senador/lista/atual"): "senado_senadores (PR 3)",
     ("senado", "/senador/lista/legislatura/{legislaturaInicio}/{legislaturaFim}"): "senado_senadores (PR 3)",

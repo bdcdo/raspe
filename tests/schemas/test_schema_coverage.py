@@ -36,7 +36,10 @@ from raspe.schemas import (
     InputPresidencia,
     InputSaudeLegis,
     InputSenado,
+    InputSenadoOrientacoes,
     InputSenadoProcessos,
+    InputSenadoVotacoes,
+    InputSenadoVotacoesComissao,
     OutputBase,
     OutputCamara,
     OutputCamaraDeputados,
@@ -63,7 +66,10 @@ from raspe.schemas import (
     OutputRaiz,
     OutputSaudeLegis,
     OutputSenado,
+    OutputSenadoOrientacoes,
     OutputSenadoProcessos,
+    OutputSenadoVotacoes,
+    OutputSenadoVotacoesComissao,
 )
 from raspe.schemas.documentacao import descobrir_raspadores, fabricas_por_raspador
 from raspe.scrapers.ans import ScraperANS
@@ -97,6 +103,11 @@ from raspe.scrapers.presidencia import ScraperPresidencia
 from raspe.scrapers.saudelegis import ScraperSaudeLegis
 from raspe.scrapers.senado import ScraperSenadoFederal
 from raspe.scrapers.senado_processos import ScraperSenadoProcessos
+from raspe.scrapers.senado_votacoes import (
+    ScraperSenadoOrientacoes,
+    ScraperSenadoVotacoes,
+    ScraperSenadoVotacoesComissao,
+)
 
 
 @dataclass(frozen=True)
@@ -206,6 +217,18 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperCamaraDeputadosProfissoes: Registro(
         InputCamaraPorDeputado, OutputCamaraDeputadosProfissoes, ScraperCamaraDeputadosProfissoes, "camara_deputados",
         _amostras("camara_deputados_profissoes", *_POR_DEPUTADO),
+    ),
+    ScraperSenadoVotacoes: Registro(
+        InputSenadoVotacoes, OutputSenadoVotacoes, ScraperSenadoVotacoes, "senado_votacoes",
+        _amostras("senado_votacoes", "single_page", "processo", "sessao", "senador"),
+    ),
+    ScraperSenadoVotacoesComissao: Registro(
+        InputSenadoVotacoesComissao, OutputSenadoVotacoesComissao, ScraperSenadoVotacoesComissao, "senado_votacoes",
+        _amostras("senado_votacoes_comissao", "comissao", "voto_unico", "senador", "materia"),
+    ),
+    ScraperSenadoOrientacoes: Registro(
+        InputSenadoOrientacoes, OutputSenadoOrientacoes, ScraperSenadoOrientacoes, "senado_votacoes",
+        ("senado_orientacoes/typical.json", "senado_orientacoes/single_page.json"),
     ),
     ScraperSaudeLegis: Registro(InputSaudeLegis, OutputSaudeLegis, ScraperSaudeLegis, "saudelegis", _PARSE_HTML),
     ScraperANS: Registro(InputDatalegis, OutputDatalegis, ScraperANS, "datalegis", _PARSE_HTML),

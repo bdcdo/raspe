@@ -419,6 +419,36 @@ Schema: `OutputSenado`.
 | `trecho` | texto ou nulo | Trecho do texto da norma que a busca mostra, em geral em volta do termo pesquisado. | Institui o Comitê Interministerial de Doenças Raras. |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.senado_orientacoes()`
+
+Schema: `OutputSenadoOrientacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_votacao_sve` | inteiro | Código da votação no sistema eletrônico de votação. | 10646 |
+| `sequencial_votacao` | inteiro | Sequencial da votação (o `sequencial_votacao` de `raspe.senado_votacoes()`). | 4199 |
+| `descricao_votacao` | texto ou nulo | O que foi votado, ou nulo. | Escolha da Senhora GILDA MOTTA SANTOS NEVES |
+| `data_inicio_votacao` | texto | Data e hora de abertura da votação, em ISO 8601 sem fuso. | 2024-12-10T16:39:46 |
+| `data_termino_votacao` | texto | Data e hora de encerramento da votação. | 2024-12-10T16:52:13 |
+| `sigla_tipo_materia` | texto | Sigla do tipo da matéria votada. | MSF |
+| `descricao_materia` | texto | A matéria votada por extenso. | Mensagem nº 32, de 2024 - Gilda Motta Santos Neves (Turquia) |
+| `numero_materia` | inteiro | Número da matéria. | 32 |
+| `ano_materia` | inteiro | Ano da matéria. | 2024 |
+| `dispositivo` | texto ou nulo | Dispositivo destacado em votação separada, ou nulo. | Art. 21 |
+| `descricao_sessao` | texto | Descrição da sessão. | Sessão Deliberativa Ordinária, às 14 horas |
+| `tipo_sessao` | texto | Tipo da sessão. | Deliberativa Ordinária |
+| `numero_sessao` | inteiro | Número da sessão. | 179 |
+| `presidente_sessao` | texto | Quem presidia a sessão. | Rodrigo Pacheco |
+| `qtd_votos_sim` | inteiro | Votos sim. | 39 |
+| `qtd_votos_nao` | inteiro | Votos não. | 1 |
+| `qtd_votos_abstencao` | inteiro | Abstenções. | 1 |
+| `qtd_obstrucoes` | inteiro | Obstruções. | 0 |
+| `quorum_inicial` | inteiro | Quórum na abertura da votação. | 64 |
+| `quorum_final` | inteiro | Quórum no encerramento da votação. | 65 |
+| `orientacoes_lideranca` | lista de objetos | Um dicionário por liderança que orientou, com `partido` (partido, bloco ou liderança como Governo e Oposição), `voto` (`SIM`, `NÃO`, `LIVRE` ou nulo) e `dataHora`. Vazia quando ninguém orientou. | [{'dataHora': '2024-12-12T14:06:59', 'partido': 'PL', 'voto': 'SIM'}] |
+| `votos_parlamentar` | lista de objetos | Um dicionário por senador, com `nomeParlamentar`, `partido`, `uf` e `voto` (`SIM`, `NÃO`, `ABSTENÇÃO`, `SECRETO` na votação secreta). | [{'nomeParlamentar': 'Ivete da Silveira ', 'partido': 'MDB', 'voto': 'SECRETO', 'uf': 'SC'}] |
+| `votos_lideranca` | lista de objetos | Votos das lideranças, como a API os manda; vazia em todas as votações vistas. | [] |
+
 ## `raspe.senado_processos()`
 
 Schema: `OutputSenadoProcessos`.
@@ -447,3 +477,76 @@ Schema: `OutputSenadoProcessos`.
 | `data_ultima_atualizacao` | texto ou nulo | Data e hora da última atualização, em ISO 8601 sem fuso, ou nulo. | 2026-07-01T09:07:06.075 |
 | `url_documento` | texto ou nulo | Endereço do documento inicial do processo, ou nulo. | https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/aeb2ac05-c25d-40bb-ba82-710cef32ae5c |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `raspe.senado_votacoes()`
+
+Schema: `OutputSenadoVotacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro ou nulo | Senador pedido em `id_senador`, ou nulo. | 5672 |
+| `ano` | inteiro | Ano da proposição votada. | 2019 |
+| `casa_sessao` | texto | Casa da sessão: `SF` (Senado) ou `CN` (Congresso). | SF |
+| `codigo_materia` | inteiro | Código da matéria no sistema anterior do Senado (MATE). | 158930 |
+| `codigo_sessao` | inteiro | Código da sessão do Plenário. | 368878 |
+| `codigo_sessao_legislativa` | inteiro | Código da sessão legislativa (o ano legislativo). | 868 |
+| `codigo_sessao_votacao` | inteiro | Código da votação na sessão. | 6773 |
+| `data_apresentacao` | texto | Dia de apresentação da proposição, em YYYY-MM-DD. | 2023-08-03 |
+| `data_sessao` | texto | Dia da sessão, em YYYY-MM-DD. | 2023-11-08 |
+| `descricao_votacao` | texto | O que foi votado, como o Senado descreve. | Votação nominal da Emenda nº 803 (Substitutivo) |
+| `ementa` | texto | Ementa da proposição votada. | Altera o Sistema Tributário Nacional. |
+| `id_processo` | inteiro | Processo votado (o `id` de `raspe.senado_processos()`). | 8503515 |
+| `identificacao` | texto | Sigla, número e ano da proposição. | PEC 45/2019 |
+| `informe_legislativo_casa_colegiado` | texto ou nulo | Casa do colegiado do informe legislativo da votação, ou nulo. | SF |
+| `informe_legislativo_casa_ente_adm` | texto ou nulo | Casa do órgão que registrou o informe, ou nulo. | SF |
+| `informe_legislativo_codigo_colegiado` | inteiro ou nulo | Código do colegiado do informe, ou nulo. | 1998 |
+| `informe_legislativo_data` | texto ou nulo | Dia do informe, em YYYY-MM-DD, ou nulo. | 2023-11-08 |
+| `informe_legislativo_id` | inteiro ou nulo | Identificador do informe, ou nulo. | 2169461 |
+| `informe_legislativo_id_ente_adm` | inteiro ou nulo | Identificador do órgão que registrou o informe, ou nulo. | 13594 |
+| `informe_legislativo_id_evento` | inteiro ou nulo | Identificador do evento do informe, ou nulo. | 10622002 |
+| `informe_legislativo_nome_colegiado` | texto ou nulo | Nome do colegiado do informe, ou nulo. | Plenário do Senado Federal |
+| `informe_legislativo_nome_ente_adm` | texto ou nulo | Nome do órgão que registrou o informe, ou nulo. | Secretaria de Atas e Diários |
+| `informe_legislativo_numero_autuacao` | inteiro ou nulo | Número da autuação do processo no informe, ou nulo. | 1 |
+| `informe_legislativo_sigla_colegiado` | texto ou nulo | Sigla do colegiado do informe, ou nulo. | PLEN |
+| `informe_legislativo_sigla_ente_adm` | texto ou nulo | Sigla do órgão que registrou o informe, ou nulo. | SEADI |
+| `informe_legislativo_texto` | texto ou nulo | Texto do informe legislativo (o resultado da votação, por extenso), ou nulo. | (Sessão Deliberativa Ordinária, realizada em 08/11/2023) |
+| `numero` | texto | Número da proposição, como texto. | 45 |
+| `numero_sessao` | inteiro | Número da sessão. | 169 |
+| `resultado_votacao` | texto | Resultado: `A` (aprovada) ou `R` (rejeitada). | A |
+| `sequencial_sessao` | inteiro | Sequencial da sessão no dia. | 1 |
+| `sequencial_votacao` | inteiro ou nulo | Sequencial da votação, ou nulo. | 4092 |
+| `sigla` | texto | Sigla do tipo da proposição. | PEC |
+| `sigla_tipo_sessao` | texto | Sigla do tipo de sessão (`DOR`, deliberativa ordinária). | DOR |
+| `total_votos_abstencao` | inteiro ou nulo | Total de abstenções, só nas votações secretas; nulo nas nominais (conte em `votos`). | 1 |
+| `total_votos_nao` | inteiro ou nulo | Total de votos não, só nas votações secretas, ou nulo. | 2 |
+| `total_votos_sim` | inteiro ou nulo | Total de votos sim, só nas votações secretas, ou nulo. | 62 |
+| `votacao_secreta` | texto | `S` se a votação foi secreta, `N` se não. | N |
+| `votos` | lista de objetos | Um dicionário por senador, com `codigoParlamentar`, `nomeParlamentar`, `sexoParlamentar`, `siglaPartidoParlamentar`, `siglaUFParlamentar`, `siglaVotoParlamentar` (`Sim`, `Não`, `AP`, `LS`, `Votou` na secreta...) e `descricaoVotoParlamentar`. Com `id_senador`, só o voto dele. Use `df.explode('votos')` para uma linha por voto. | [{'codigoParlamentar': 5672, 'descricaoVotoParlamentar': None, 'nomeParlamentar': 'Alan Rick', 'sexoParlamentar': 'M', 'siglaPartidoParlamentar': 'UNIÃO', 'siglaUFParlamentar': 'AC', 'siglaVotoParlamentar': 'Sim'}] |
+
+## `raspe.senado_votacoes_comissao()`
+
+Schema: `OutputSenadoVotacoesComissao`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro ou nulo | Senador pedido em `id_senador`, ou nulo. | 5672 |
+| `sigla_comissao` | texto ou nulo | Comissão pedida em `sigla_comissao`, ou nulo. | CCJ |
+| `materia` | texto ou nulo | Matéria pedida em `materia`, ou nulo. | PEC 45/2019 |
+| `codigo_votacao` | inteiro | Código da votação. | 42401 |
+| `sigla_casa_colegiado` | texto | Casa da comissão: `SF` ou `CN`. | SF |
+| `codigo_reuniao` | inteiro | Código da reunião da comissão. | 15077 |
+| `data_hora_inicio_reuniao` | texto | Data e hora de início da reunião, em ISO 8601 sem fuso. | 2026-11-25T09:05:00 |
+| `numero_reuniao_colegiado` | inteiro | Número da reunião na comissão. | 20 |
+| `tipo_reuniao` | texto | Tipo da reunião. | Extraordinária |
+| `codigo_colegiado` | inteiro | Código da comissão. | 34 |
+| `sigla_colegiado` | texto | Sigla da comissão. | CCJ |
+| `nome_colegiado` | texto | Nome da comissão. | Comissão de Constituição, Justiça e Cidadania |
+| `codigo_parlamentar_presidente` | inteiro | Código do senador que presidia a reunião. | 5899 |
+| `nome_parlamentar_presidente` | texto | Nome do senador que presidia a reunião. | Vanderlan Cardoso |
+| `identificacao_materia` | texto ou nulo | Sigla, número e ano da matéria votada, ou nulo (votação sem matéria). | PL 1229/2024 |
+| `descricao_identificacao_materia` | texto ou nulo | A matéria votada por extenso, ou nulo. | Projeto de Lei n° 1229, de 2024 |
+| `descricao_votacao` | texto | O que foi votado. | PL 1229/2024 (nos termos do Parecer) |
+| `votos` | lista de objetos | Um dicionário por senador, com `CodigoParlamentar`, `NomeParlamentar`, `SiglaPartidoParlamentar`, `SiglaCasaParlamentar`, `QualidadeVoto` (`S` sim, `N` não, `A` abstenção) e `VotoPresidente` (`true` ou `false`), todos como texto, como a API os manda. | [{'CodigoParlamentar': '5988', 'NomeParlamentar': 'Soraya Thronicke', 'SiglaPartidoParlamentar': 'PSB', 'SiglaCasaParlamentar': 'SF', 'QualidadeVoto': 'S', 'VotoPresidente': 'false'}] |
+| `total_votos_sim` | inteiro | Total de votos sim. | 16 |
+| `total_votos_nao` | inteiro | Total de votos não. | 2 |
+| `total_votos_abstencao` | inteiro | Total de abstenções. | 0 |
