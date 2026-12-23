@@ -24,7 +24,10 @@ from raspe.schemas import (
     InputCamaraDeputadosOrgaos,
     InputCamaraDespesas,
     InputCamaraDiscursos,
+    InputCamaraOrgaos,
+    InputCamaraOrgaosMembros,
     InputCamaraPorDeputado,
+    InputCamaraPorOrgao,
     InputCamaraPorProposicao,
     InputCamaraPorVotacao,
     InputCamaraProposicoes,
@@ -55,6 +58,9 @@ from raspe.schemas import (
     OutputCamaraDeputadosProfissoes,
     OutputCamaraDespesas,
     OutputCamaraDiscursos,
+    OutputCamaraOrgaos,
+    OutputCamaraOrgaosDetalhes,
+    OutputCamaraOrgaosMembros,
     OutputCamaraOrientacoes,
     OutputCamaraProposicoes,
     OutputCamaraProposicoesAutores,
@@ -96,6 +102,7 @@ from raspe.scrapers.camara_deputados import (
     ScraperCamaraListaDeputados,
 )
 from raspe.scrapers.camara_discursos import ScraperCamaraDiscursos
+from raspe.scrapers.camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
 from raspe.scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesAutores,
@@ -267,6 +274,18 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperCamaraProposicoesTramitacoes: Registro(
         InputCamaraTramitacoes, OutputCamaraProposicoesTramitacoes, ScraperCamaraProposicoesTramitacoes,
         "camara_proposicoes_detalhes", _amostras("camara_proposicoes_tramitacoes", *_POR_PROPOSICAO),
+    ),
+    ScraperCamaraOrgaos: Registro(
+        InputCamaraOrgaos, OutputCamaraOrgaos, ScraperCamaraOrgaos, "camara_orgaos",
+        _amostras("camara_orgaos", "page_01", "page_02", "single_page", "no_results"),
+    ),
+    ScraperCamaraOrgaosDetalhes: Registro(
+        InputCamaraPorOrgao, OutputCamaraOrgaosDetalhes, ScraperCamaraOrgaosDetalhes, "camara_orgaos",
+        _amostras("camara_orgaos_detalhes", "orgao_01", "orgao_02"),
+    ),
+    ScraperCamaraOrgaosMembros: Registro(
+        InputCamaraOrgaosMembros, OutputCamaraOrgaosMembros, ScraperCamaraOrgaosMembros, "camara_orgaos",
+        _amostras("camara_orgaos_membros", "page_01", "page_02", "single_page", "no_results"),
     ),
     ScraperCamaraDiscursos: Registro(
         InputCamaraDiscursos, OutputCamaraDiscursos, ScraperCamaraDiscursos, "camara_discursos",

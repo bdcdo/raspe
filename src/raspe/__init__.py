@@ -42,6 +42,7 @@ from .scrapers.camara_deputados import (
     ScraperCamaraListaDeputados,
 )
 from .scrapers.camara_discursos import ScraperCamaraDiscursos
+from .scrapers.camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
 from .scrapers.camara_proposicoes import ScraperCamaraProposicoes
 from .scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesAutores,
@@ -514,6 +515,64 @@ def camara_discursos(**kwargs: Any) -> ScraperCamaraDiscursos:
     return ScraperCamaraDiscursos(**kwargs)
 
 
+def camara_orgaos(**kwargs: Any) -> ScraperCamaraOrgaos:
+    """
+    Cria um raspador para a lista de órgãos da Câmara (comissões, Mesa, Plenário...), pela API de Dados Abertos.
+
+    Filtra por ``sigla``, ``cod_tipo_orgao`` e pela data de criação (``data_inicio`` e ``data_fim``); sem
+    datas, vêm os órgãos sem data de fim.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraOrgaos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_orgaos().raspar(cod_tipo_orgao=2)
+    """
+    return ScraperCamaraOrgaos(**kwargs)
+
+
+def camara_orgaos_detalhes(**kwargs: Any) -> ScraperCamaraOrgaosDetalhes:
+    """
+    Cria um raspador para os detalhes de órgãos da Câmara (API de Dados Abertos).
+
+    ``raspar(id_orgao=...)`` aceita um id ou uma lista (os ``id`` de ``raspe.camara_orgaos()``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraOrgaosDetalhes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_orgaos_detalhes().raspar(id_orgao=2003)
+    """
+    return ScraperCamaraOrgaosDetalhes(**kwargs)
+
+
+def camara_orgaos_membros(**kwargs: Any) -> ScraperCamaraOrgaosMembros:
+    """
+    Cria um raspador para os membros de órgãos da Câmara num período (API de Dados Abertos).
+
+    ``raspar(id_orgao=...)`` aceita um id ou uma lista e pede ``data_inicio``; sem ``data_fim``, vai até hoje.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraOrgaosMembros: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_orgaos_membros().raspar(id_orgao=2003, data_inicio="2023-02-01")
+    """
+    return ScraperCamaraOrgaosMembros(**kwargs)
+
+
 def senado_processos(**kwargs: Any) -> ScraperSenadoProcessos:
     """
     Cria um raspador para os processos legislativos do Senado Federal, pela API oficial de Dados Abertos.
@@ -756,6 +815,9 @@ __all__ = [
     "camara_votacoes_detalhes",
     "camara_votos",
     "camara_orientacoes",
+    "camara_orgaos",
+    "camara_orgaos_detalhes",
+    "camara_orgaos_membros",
     "camara_discursos",
     "camara_proposicoes_detalhes",
     "camara_proposicoes_autores",
