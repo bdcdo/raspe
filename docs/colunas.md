@@ -28,6 +28,179 @@ Schema: `OutputCamara`.
 | `situacao` | texto ou nulo | Situação da norma, ou nulo quando o portal não a preenche. | Revogada |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.camara_deputados()`
+
+Schema: `OutputCamaraDeputados`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome` | texto | Nome parlamentar. | Luiz Couto |
+| `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
+
+## `raspe.camara_deputados_detalhes()`
+
+Schema: `OutputCamaraDeputadosDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome_civil` | texto | Nome civil. | LUIZ ALBUQUERQUE COUTO |
+| `ultimo_status_id` | inteiro | Identificador do deputado, repetido no último status. | 74041 |
+| `ultimo_status_uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `ultimo_status_nome` | texto | Nome parlamentar no último status. | Luiz Couto |
+| `ultimo_status_sigla_partido` | texto ou nulo | Partido no último status, ou nulo. | PT |
+| `ultimo_status_uri_partido` | texto ou nulo | Endereço do partido na API; nos detalhes, a API o deixa nulo. | None |
+| `ultimo_status_sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
+| `ultimo_status_id_legislatura` | inteiro | Legislatura do último status. | 57 |
+| `ultimo_status_url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `ultimo_status_email` | texto ou nulo | E-mail no último status; a API o deixa nulo, e o do gabinete está em `ultimo_status_gabinete_email`. | None |
+| `ultimo_status_data` | texto ou nulo | Dia do último status, em YYYY-MM-DD, ou nulo. | 2023-02-01 |
+| `ultimo_status_nome_eleitoral` | texto | Nome eleitoral. | Luiz Couto |
+| `ultimo_status_gabinete_nome` | texto ou nulo | Gabinete, ou nulo. | 442 |
+| `ultimo_status_gabinete_predio` | texto ou nulo | Prédio do gabinete, ou nulo. | 4 |
+| `ultimo_status_gabinete_sala` | texto ou nulo | Sala do gabinete, ou nulo. | 442 |
+| `ultimo_status_gabinete_andar` | texto ou nulo | Andar do gabinete, ou nulo. | 4 |
+| `ultimo_status_gabinete_telefone` | texto ou nulo | Telefone do gabinete, ou nulo. | 3215-5442 |
+| `ultimo_status_gabinete_email` | texto ou nulo | E-mail do gabinete, ou nulo. | dep.luizcouto@camara.leg.br |
+| `ultimo_status_situacao` | texto ou nulo | Situação no último status, ou nulo. | Exercício |
+| `ultimo_status_condicao_eleitoral` | texto ou nulo | Condição eleitoral (titular ou suplente), ou nulo. | Titular |
+| `ultimo_status_descricao_status` | texto ou nulo | Descrição da última mudança de status, ou nulo. | None |
+| `cpf` | texto ou nulo | CPF do deputado, só os números, ou nulo. Nos samples do raspe, trocado por um fictício. | 00000000000 |
+| `sexo` | texto | Sexo: M ou F. | M |
+| `url_website` | texto ou nulo | Página pessoal, ou nulo. | None |
+| `rede_social` | lista de textos | Endereços das redes sociais, como a API os lista. | ['https://twitter.com/acaciofavacho'] |
+| `data_nascimento` | texto ou nulo | Data de nascimento, em YYYY-MM-DD, ou nulo. | 1945-02-13 |
+| `data_falecimento` | texto ou nulo | Data de falecimento, em YYYY-MM-DD, ou nulo. | None |
+| `uf_nascimento` | texto ou nulo | Unidade da federação de nascimento, ou nulo. | PB |
+| `municipio_nascimento` | texto ou nulo | Município de nascimento, ou nulo. | Soledade |
+| `escolaridade` | texto ou nulo | Escolaridade declarada, ou nulo. | Superior |
+
+## `raspe.camara_deputados_frentes()`
+
+Schema: `OutputCamaraDeputadosFrentes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `id` | inteiro | Identificador da frente. | 55703 |
+| `uri` | texto | Endereço da frente na API. | https://dadosabertos.camara.leg.br/api/v2/frentes/55703 |
+| `titulo` | texto | Nome da frente. | Frente Parlamentar Mista do Serviço Exterior Brasileiro |
+| `id_legislatura` | inteiro | Legislatura da frente. | 57 |
+
+## `raspe.camara_deputados_historico()`
+
+Schema: `OutputCamaraDeputadosHistorico`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome` | texto | Nome parlamentar. | Luiz Couto |
+| `nome_eleitoral` | texto | Nome eleitoral. | LUIZ COUTO |
+| `sigla_partido` | texto ou nulo | Partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `email` | texto ou nulo | E-mail; a API costuma deixá-lo nulo. | None |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `data_hora` | texto | Data e hora da mudança, em ISO 8601 sem fuso. | 2023-02-01T00:00 |
+| `situacao` | texto ou nulo | Situação depois da mudança, ou nulo. | Exercício |
+| `condicao_eleitoral` | texto ou nulo | Condição eleitoral (titular ou suplente), ou nulo. | Titular |
+| `descricao_status` | texto ou nulo | Descrição da mudança, ou nulo. | Alteração de partido |
+
+## `raspe.camara_deputados_mandatos_externos()`
+
+Schema: `OutputCamaraDeputadosMandatosExternos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `cargo` | texto | Cargo. | Deputado(a) Estadual |
+| `sigla_uf` | texto ou nulo | Unidade da federação do cargo, ou nulo. | PB |
+| `municipio` | texto ou nulo | Município do cargo, ou nulo. | Macapá |
+| `ano_inicio` | texto ou nulo | Ano de início, como texto, ou nulo. | 1995 |
+| `ano_fim` | texto ou nulo | Ano de fim, como texto, ou nulo. | 1999 |
+| `sigla_partido_eleicao` | texto ou nulo | Partido pelo qual foi eleito, ou nulo. | PT |
+| `uri_partido_eleicao` | texto ou nulo | Endereço desse partido na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+
+## `raspe.camara_deputados_ocupacoes()`
+
+Schema: `OutputCamaraDeputadosOcupacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `titulo` | texto ou nulo | Cargo ou atividade, ou nulo. | Professor |
+| `entidade` | texto ou nulo | Entidade, ou nulo. | Universidade Federal da Paraíba - UFPB |
+| `entidade_uf` | texto ou nulo | Unidade da federação da entidade, ou nulo. | PB |
+| `entidade_pais` | texto ou nulo | País da entidade, ou nulo. | BRASIL |
+| `ano_inicio` | inteiro ou nulo | Ano de início, ou nulo. | 1991 |
+| `ano_fim` | inteiro ou nulo | Ano de fim, ou nulo. | 1993 |
+
+## `raspe.camara_deputados_orgaos()`
+
+Schema: `OutputCamaraDeputadosOrgaos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `id_orgao` | inteiro | Identificador do órgão. | 2003 |
+| `uri_orgao` | texto | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
+| `sigla_orgao` | texto | Sigla do órgão. | CCJC |
+| `nome_orgao` | texto | Nome do órgão. | Comissão de Constituição e Justiça e de Cidadania |
+| `nome_publicacao` | texto ou nulo | Nome do órgão na publicação, ou nulo. | Comissão de Constituição e Justiça e de Cidadania |
+| `titulo` | texto | Cargo do deputado no órgão. | Titular |
+| `cod_titulo` | texto | Código do cargo, como texto. | 101 |
+| `data_inicio` | texto | Início da participação, em ISO 8601 sem fuso. | 2003-02-26T00:00 |
+| `data_fim` | texto ou nulo | Fim da participação, em ISO 8601 sem fuso, ou nulo se ainda é membro. | 2004-02-15T23:59 |
+
+## `raspe.camara_deputados_profissoes()`
+
+Schema: `OutputCamaraDeputadosProfissoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `data_hora` | texto ou nulo | Data e hora da declaração, em ISO 8601 sem fuso, ou nulo. | 2018-08-14T16:36 |
+| `cod_tipo_profissao` | inteiro ou nulo | Código da profissão (ver `/referencias/deputados/codTipoProfissao`), ou nulo. | 391 |
+| `titulo` | texto ou nulo | Profissão, ou nulo. | Professor |
+
+## `raspe.camara_despesas()`
+
+Schema: `OutputCamaraDespesas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `ano` | inteiro | Ano da despesa. | 2025 |
+| `mes` | inteiro | Mês da despesa. | 3 |
+| `legislatura` | inteiro | Legislatura em que a despesa ocorreu. | 57 |
+| `tipo_despesa` | texto | Tipo de despesa, como a Câmara o registra. | TELEFONIA |
+| `cod_documento` | texto | Código do documento na Câmara ("0" quando não há). | 301709 |
+| `tipo_documento` | texto | Tipo de documento fiscal. | Nota Fiscal |
+| `cod_tipo_documento` | inteiro | Código do tipo de documento. | 0 |
+| `data_documento` | texto ou nulo | Data de emissão do documento, em ISO 8601 sem fuso, ou nulo. | 2025-01-10T12:00:00 |
+| `num_documento` | texto | Número do documento. | 9572214853237 |
+| `valor_documento` | <class 'float'> | Valor do documento, em reais. | 1490.67 |
+| `url_documento` | texto ou nulo | Endereço da imagem do documento, ou nulo. | https://www.camara.leg.br/cota-parlamentar/documentos/publ/3308/2023/7506338.pdf |
+| `nome_fornecedor` | texto | Nome do fornecedor. | RAMAL |
+| `cnpj_cpf_fornecedor` | texto | CNPJ ou CPF do fornecedor, só os números. Nos samples do raspe, o CPF de pessoa física é trocado por um fictício. | 00000000000006 |
+| `valor_liquido` | <class 'float'> | Valor líquido reembolsado, em reais. | -353.7 |
+| `valor_glosa` | <class 'float'> | Valor glosado (não reembolsado), em reais. | 0.0 |
+| `num_ressarcimento` | texto ou nulo | Número do ressarcimento, ou nulo. | 0 |
+| `cod_lote` | inteiro | Código do lote. | 0 |
+| `parcela` | inteiro | Parcela do documento (0 quando não é parcelado). | 0 |
+
 ## `raspe.camara_orientacoes()`
 
 Schema: `OutputCamaraOrientacoes`.

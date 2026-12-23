@@ -22,6 +22,21 @@ from .base import (
     validar_entrada,
 )
 from .camara import InputCamara, OutputCamara
+from .camara_deputados import (
+    InputCamaraDeputados,
+    InputCamaraDeputadosOrgaos,
+    InputCamaraDespesas,
+    InputCamaraPorDeputado,
+    OutputCamaraDeputados,
+    OutputCamaraDeputadosDetalhes,
+    OutputCamaraDeputadosFrentes,
+    OutputCamaraDeputadosHistorico,
+    OutputCamaraDeputadosMandatosExternos,
+    OutputCamaraDeputadosOcupacoes,
+    OutputCamaraDeputadosOrgaos,
+    OutputCamaraDeputadosProfissoes,
+    OutputCamaraDespesas,
+)
 from .camara_proposicoes import InputCamaraProposicoes, OutputCamaraProposicoes
 from .camara_votacoes import (
     InputCamaraPorVotacao,
@@ -47,6 +62,10 @@ __all__ = [
     "InputBase",
     "InputCFM",
     "InputCamara",
+    "InputCamaraDeputados",
+    "InputCamaraDeputadosOrgaos",
+    "InputCamaraDespesas",
+    "InputCamaraPorDeputado",
     "InputCamaraPorVotacao",
     "InputCamaraProposicoes",
     "InputCamaraVotacoes",
@@ -63,6 +82,15 @@ __all__ = [
     "OutputBase",
     "OutputCFM",
     "OutputCamara",
+    "OutputCamaraDeputados",
+    "OutputCamaraDeputadosDetalhes",
+    "OutputCamaraDeputadosFrentes",
+    "OutputCamaraDeputadosHistorico",
+    "OutputCamaraDeputadosMandatosExternos",
+    "OutputCamaraDeputadosOcupacoes",
+    "OutputCamaraDeputadosOrgaos",
+    "OutputCamaraDeputadosProfissoes",
+    "OutputCamaraDespesas",
     "OutputCamaraOrientacoes",
     "OutputCamaraProposicoes",
     "OutputCamaraVotacoes",

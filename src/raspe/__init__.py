@@ -30,6 +30,17 @@ from .exceptions import (
 from .scrapers.ans import ScraperANS
 from .scrapers.anvisa import ScraperANVISA
 from .scrapers.camara import ScraperCamaraDeputados
+from .scrapers.camara_deputados import (
+    ScraperCamaraDeputadosDetalhes,
+    ScraperCamaraDeputadosFrentes,
+    ScraperCamaraDeputadosHistorico,
+    ScraperCamaraDeputadosMandatosExternos,
+    ScraperCamaraDeputadosOcupacoes,
+    ScraperCamaraDeputadosOrgaos,
+    ScraperCamaraDeputadosProfissoes,
+    ScraperCamaraDespesas,
+    ScraperCamaraListaDeputados,
+)
 from .scrapers.camara_proposicoes import ScraperCamaraProposicoes
 from .scrapers.camara_votacoes import (
     ScraperCamaraOrientacoes,
@@ -201,6 +212,181 @@ def camara_orientacoes(**kwargs: Any) -> ScraperCamaraOrientacoes:
         >>> df = raspe.camara_orientacoes().raspar(id_votacao="1713431-120")
     """
     return ScraperCamaraOrientacoes(**kwargs)
+
+
+def camara_deputados(**kwargs: Any) -> ScraperCamaraListaDeputados:
+    """
+    Cria um raspador para a lista de deputados da Câmara, pela API oficial de Dados Abertos.
+
+    ``raspar()`` filtra por ``id_legislatura`` (valor ou lista), ``data_inicio`` e ``data_fim``, ``sigla_uf``,
+    ``sigla_partido``, ``sigla_sexo`` e ``nome``. Sem legislatura nem datas, a API lista só os deputados em
+    exercício hoje. Uma linha por deputado, legislatura e partido.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraListaDeputados: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_deputados().raspar(id_legislatura=57, sigla_uf="PB")
+    """
+    return ScraperCamaraListaDeputados(**kwargs)
+
+
+def camara_deputados_detalhes(**kwargs: Any) -> ScraperCamaraDeputadosDetalhes:
+    """
+    Cria um raspador para os dados pessoais e o último status de deputados da Câmara (API de Dados Abertos).
+
+    ``raspar(id_deputado=...)`` aceita um id ou uma lista (os ``id`` de ``raspe.camara_deputados()``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraDeputadosDetalhes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_deputados_detalhes().raspar(id_deputado=74041)
+    """
+    return ScraperCamaraDeputadosDetalhes(**kwargs)
+
+
+def camara_despesas(**kwargs: Any) -> ScraperCamaraDespesas:
+    """
+    Cria um raspador para as despesas da cota parlamentar de deputados da Câmara (API de Dados Abertos).
+
+    ``raspar(id_deputado=..., ano=...)``: exige ``ano`` ou ``id_legislatura``, porque sem eles a API devolve
+    só os últimos meses. Filtra também por ``mes`` e ``cnpj_cpf_fornecedor``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraDespesas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_despesas().raspar(id_deputado=[74041, 204379], ano=2024)
+    """
+    return ScraperCamaraDespesas(**kwargs)
+
+
+def camara_deputados_frentes(**kwargs: Any) -> ScraperCamaraDeputadosFrentes:
+    """
+    Cria um raspador para as frentes parlamentares de deputados da Câmara (API de Dados Abertos).
+
+    ``raspar(id_deputado=...)`` aceita um id ou uma lista e traz as frentes de todas as legislaturas.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraDeputadosFrentes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_deputados_frentes().raspar(id_deputado=74041)
+    """
+    return ScraperCamaraDeputadosFrentes(**kwargs)
+
+
+def camara_deputados_historico(**kwargs: Any) -> ScraperCamaraDeputadosHistorico:
+    """
+    Cria um raspador para as mudanças no exercício do mandato de deputados da Câmara (API de Dados Abertos).
+
+    ``raspar(id_deputado=...)`` aceita um id ou uma lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraDeputadosHistorico: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_deputados_historico().raspar(id_deputado=74041)
+    """
+    return ScraperCamaraDeputadosHistorico(**kwargs)
+
+
+def camara_deputados_mandatos_externos(**kwargs: Any) -> ScraperCamaraDeputadosMandatosExternos:
+    """
+    Cria um raspador para os outros cargos eletivos de deputados da Câmara (API de Dados Abertos).
+
+    ``raspar(id_deputado=...)`` aceita um id ou uma lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraDeputadosMandatosExternos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_deputados_mandatos_externos().raspar(id_deputado=74041)
+    """
+    return ScraperCamaraDeputadosMandatosExternos(**kwargs)
+
+
+def camara_deputados_ocupacoes(**kwargs: Any) -> ScraperCamaraDeputadosOcupacoes:
+    """
+    Cria um raspador para os empregos e atividades de deputados da Câmara (API de Dados Abertos).
+
+    ``raspar(id_deputado=...)`` aceita um id ou uma lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraDeputadosOcupacoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_deputados_ocupacoes().raspar(id_deputado=74041)
+    """
+    return ScraperCamaraDeputadosOcupacoes(**kwargs)
+
+
+def camara_deputados_orgaos(**kwargs: Any) -> ScraperCamaraDeputadosOrgaos:
+    """
+    Cria um raspador para os órgãos de que deputados da Câmara foram ou são membros (API de Dados Abertos).
+
+    ``raspar(id_deputado=..., data_inicio=...)``: exige ``data_inicio``, porque sem ela a API lista só os
+    órgãos de hoje; sem ``data_fim``, vai até hoje.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraDeputadosOrgaos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_deputados_orgaos().raspar(id_deputado=74041, data_inicio="2023-02-01")
+    """
+    return ScraperCamaraDeputadosOrgaos(**kwargs)
+
+
+def camara_deputados_profissoes(**kwargs: Any) -> ScraperCamaraDeputadosProfissoes:
+    """
+    Cria um raspador para as profissões declaradas por deputados da Câmara (API de Dados Abertos).
+
+    ``raspar(id_deputado=...)`` aceita um id ou uma lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraDeputadosProfissoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_deputados_profissoes().raspar(id_deputado=74041)
+    """
+    return ScraperCamaraDeputadosProfissoes(**kwargs)
 
 
 def senado_processos(**kwargs: Any) -> ScraperSenadoProcessos:
@@ -379,6 +565,15 @@ __all__ = [
     "camara_votacoes_detalhes",
     "camara_votos",
     "camara_orientacoes",
+    "camara_deputados",
+    "camara_deputados_detalhes",
+    "camara_despesas",
+    "camara_deputados_frentes",
+    "camara_deputados_historico",
+    "camara_deputados_mandatos_externos",
+    "camara_deputados_ocupacoes",
+    "camara_deputados_orgaos",
+    "camara_deputados_profissoes",
     "cfm",
     "nyt",
     "folha",
