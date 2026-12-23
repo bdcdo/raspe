@@ -2,12 +2,12 @@
 
 Duas conferências por raspador registrado em ``ESPERADOS``:
 
-- as colunas que ``_parse_page`` tira da amostra ``typical``, mais
-  ``termo_busca`` (que ``raspar()`` acrescenta), são as colunas de
-  ``Output.colunas()``, na mesma ordem;
+- as colunas que ``_parse_page`` tira da amostra ``typical`` são as de
+  ``Output.colunas()`` sem as que ``raspar()`` acrescenta depois do parser
+  (``termo_busca`` ou, nas tabelas das APIs, as colunas de id), na mesma ordem;
 - cada exemplo declarado no schema aparece nos valores extraídos das
-  amostras, para que a documentação gerada não mostre valor inventado.
-  ``termo_busca`` fica de fora, porque o valor dele vem de quem chama.
+  amostras, para que a documentação gerada não mostre valor inventado. As
+  colunas acrescentadas ficam de fora, porque o valor delas vem de quem chama.
 """
 
 import functools
@@ -32,12 +32,20 @@ def _extrair(registro: Registro, amostra: str) -> pd.DataFrame:
     return registro.construir()._parse_page(str(caminho))  # pylint: disable=protected-access
 
 
+def acrescentadas(registro: Registro) -> list[str]:
+    """Colunas que ``raspar()`` põe depois do parser: as do schema que ``colunas`` não tem."""
+    colunas = registro.construir().colunas
+    return [coluna for coluna in registro.saida.colunas() if coluna not in colunas]
+
+
 def _aparece(exemplo: object, valores: list[object]) -> bool:
-    """Igualdade, ou trecho de texto: o exemplo de um campo longo pode ser recorte do valor."""
+    """Igualdade, ou recorte: o exemplo de um campo longo pode ser trecho do texto ou parte da lista."""
     for valor in valores:
         if valor == exemplo:
             return True
         if isinstance(exemplo, str) and isinstance(valor, str) and exemplo in valor:
+            return True
+        if isinstance(exemplo, list) and exemplo and isinstance(valor, list) and all(x in valor for x in exemplo):
             return True
     return False
 
@@ -47,7 +55,9 @@ def test_colunas_da_amostra_typical_sao_as_do_schema(classe):
     registro = ESPERADOS[classe]
     df = extrair(registro, registro.amostras[0])
     assert len(df) > 0, "a amostra typical precisa ter linhas para a paridade dizer algo"
-    assert list(df.columns) + ["termo_busca"] == registro.saida.colunas()
+    fora = acrescentadas(registro)
+    assert fora == (["termo_busca"] if "termo_busca" in registro.saida.model_fields else fora)
+    assert list(df.columns) == [coluna for coluna in registro.saida.colunas() if coluna not in fora]
 
 
 # Agrupado por schema: ANS e ANVISA dividem o OutputDatalegis, e o exemplo de
@@ -61,9 +71,10 @@ def test_exemplos_do_schema_saem_das_amostras(schema):
     df = pd.concat(
         [extrair(registro, amostra) for registro in registros for amostra in registro.amostras], ignore_index=True
     )
+    fora = {coluna for registro in registros for coluna in acrescentadas(registro)}
     ausentes = []
     for coluna, campo in schema.model_fields.items():
-        if coluna == "termo_busca":
+        if coluna in fora:
             continue
         assert campo.examples, f"{schema.__name__}.{coluna} sem exemplo"
         valores = df[coluna].tolist()

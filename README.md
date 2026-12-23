@@ -194,6 +194,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Câmara (proposições) | `raspe.camara_proposicoes()` | Projetos de lei, PECs e demais proposições, pela API oficial de Dados Abertos |
 | Senado | `raspe.senado()` | Legislação federal na busca do Senado |
 | Senado (processos) | `raspe.senado_processos()` | Projetos de lei, PECs e demais processos legislativos, pela API oficial de Dados Abertos |
+| Câmara (votações) | `raspe.camara_votacoes()`, `camara_votacoes_detalhes()`, `camara_votos()`, `camara_orientacoes()` | Votações, voto de cada deputado e orientação de cada partido, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -203,7 +204,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | **ANS** | `raspe.ans()` | Atos da Agência Nacional de Saúde (requer browser) |
 | **ANVISA** | `raspe.anvisa()` | Atos da Agência de Vigilância Sanitária (requer browser) |
 
-**Paginação e vários termos.** Os dez raspadores HTTP aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: coletam todas as páginas até um limite interno e recebem um termo por chamada.
+**Paginação e vários termos.** Os raspadores HTTP de busca por termo aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: coletam todas as páginas até um limite interno e recebem um termo por chamada.
 
 ### Escolhendo a fonte pelo nome
 
@@ -481,6 +482,37 @@ dados.to_excel("artigos_nyt.xlsx", index=False)
 
 ---
 
+### Câmara: votações pela API oficial
+
+Quatro tabelas da [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html), que se cruzam pelo id da votação (`"2196833-395"`, por exemplo):
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.camara_votacoes()` | votação | `data_inicio` e `data_fim`; ou `id_proposicao`, `id_orgao` ou `id_evento` |
+| `raspe.camara_votacoes_detalhes()` | votação, com efeitos e proposições afetadas | `id_votacao` |
+| `raspe.camara_votos()` | voto de um deputado numa votação nominal | `id_votacao` |
+| `raspe.camara_orientacoes()` | orientação de um partido ou bloco numa votação | `id_votacao` |
+
+```python
+import raspe
+
+votacoes = raspe.camara_votacoes().raspar(data_inicio="2024-01-01", data_fim="2024-06-30")
+da_pec = raspe.camara_votacoes().raspar(id_proposicao=2196833)          # PEC 45/2019
+da_ccjc = raspe.camara_votacoes().raspar(id_orgao=2003, data_inicio="2023-05-01", data_fim="2023-05-31")
+votos = raspe.camara_votos().raspar(id_votacao=da_pec["id"].tolist())
+orientacoes = raspe.camara_orientacoes().raspar(id_votacao=da_pec["id"].tolist())
+```
+
+Os ids aceitam um valor ou uma lista: o raspe faz uma consulta por item e põe o id pedido numa coluna de mesmo nome (`id_votacao`, `id_proposicao`...), que diz de onde veio cada linha. Essas tabelas não têm `pesquisa` nem `termo_busca`. Regras da API:
+
+- Sem `data_inicio`, a API devolveria só uma janela recente (os últimos meses, ou o ano corrente na busca por órgão) sem avisar. Por isso a busca por período e a por `id_orgao` exigem `data_inicio`; sem `data_fim`, vão até hoje.
+- A busca por período sai em consultas de até 3 meses, e a por órgão, numa consulta por ano. O raspe junta as votações sem repetir.
+- O filtro de data da API deixa de fora quase todas as votações do último dia do período. O raspe pede até o dia seguinte e tira do resultado o que passa de `data_fim`.
+- `id_proposicao` e `id_evento` trazem todas as votações de uma vez e não aceitam filtro de data: filtre o DataFrame depois.
+- Votação simbólica não tem votos registrados: `camara_votos()` devolve um DataFrame vazio para ela.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
 ## 🛡️ Robustez e Validações
 
 ### Retry Automático
@@ -539,7 +571,7 @@ O raspe não possui raspadores para tribunais estaduais e federais nem para comu
 
 ## 🤝 Contribuindo
 
-Encontrou um bug? Tem uma sugestão? Abra uma [issue no GitHub](https://github.com/bdcdo/raspe/issues) ou envie um email.
+Encontrou um bug? Tem uma sugestão? Abra uma [issue no GitHub](https://github.com/bdcdo/raspe/issues) ou envie um email. Para acrescentar uma tabela das APIs de Dados Abertos, veja o [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 

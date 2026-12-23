@@ -23,6 +23,7 @@ import textwrap
 import pytest
 
 from raspe.abstract_scraper import AbstractScraper
+from raspe.api_scraper import APIScraper
 from tests.schemas.test_schema_coverage import ENTRADAS
 
 
@@ -68,10 +69,30 @@ def chaves_lidas(classe: type[AbstractScraper]) -> set[str]:
     return chaves
 
 
+def parametros_lidos(classe: type[AbstractScraper]) -> set[str]:
+    """O que o raspador lê de ``kwargs``.
+
+    As tabelas das APIs (:class:`raspe.api_scraper.APIScraper`) leem pelo nome
+    declarado nas rotas (``parametros_lidos()``), e a base delas lê as datas e
+    ``paginas`` de toda tabela, tenha ou não o filtro; por isso, nelas, as
+    leituras literais que contam são só as da própria tabela.
+    """
+    if not issubclass(classe, APIScraper):
+        return chaves_lidas(classe)
+    proprias = {chave for base in classe.__mro__ if base is not APIScraper and issubclass(base, APIScraper)
+                for chave in _chaves_da_classe(base)}
+    return proprias | classe.parametros_lidos()
+
+
+def _chaves_da_classe(base: type) -> set[str]:
+    arvore = ast.parse(textwrap.dedent(inspect.getsource(base)))
+    return {chave for chave in map(_chave_literal, ast.walk(arvore)) if chave is not None}
+
+
 @pytest.mark.parametrize("classe", list(ENTRADAS), ids=lambda classe: classe.__name__)
 def test_kwargs_lidos_sao_os_campos_do_schema(classe):
     campos = set(ENTRADAS[classe].model_fields)
-    lidas = chaves_lidas(classe)
+    lidas = parametros_lidos(classe)
     nome = classe.__name__
     assert lidas - campos == set(), f"{nome} lê kwargs que o schema não declara: {sorted(lidas - campos)}"
     assert campos - lidas == set(), f"o schema de {nome} declara campos que ninguém lê: {sorted(campos - lidas)}"

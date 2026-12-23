@@ -12,7 +12,6 @@ Exemplo:
 """
 
 import json
-import time
 from typing import Any, Literal
 
 import pandas as pd
@@ -179,8 +178,6 @@ class ScraperCamaraProposicoes(BaseScraper):
             df = self._coletar_sem_data_fim(janelas, **kwargs)
             if df is not None:
                 return df.reset_index(drop=True)
-            # Pausa entre a consulta descartada e a primeira janela.
-            time.sleep(self.sleep_time)
         return super()._coletar(**kwargs).sort_values('id', ignore_index=True)
 
     def _coletar_sem_data_fim(self, max_paginas: int, **kwargs) -> pd.DataFrame | None:

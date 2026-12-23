@@ -31,6 +31,12 @@ from .scrapers.ans import ScraperANS
 from .scrapers.anvisa import ScraperANVISA
 from .scrapers.camara import ScraperCamaraDeputados
 from .scrapers.camara_proposicoes import ScraperCamaraProposicoes
+from .scrapers.camara_votacoes import (
+    ScraperCamaraOrientacoes,
+    ScraperCamaraVotacoes,
+    ScraperCamaraVotacoesDetalhes,
+    ScraperCamaraVotos,
+)
 from .scrapers.capes import ScraperCapes
 from .scrapers.cfm import ScraperCFM
 from .scrapers.folha import ScraperFolha
@@ -115,6 +121,86 @@ def camara_proposicoes(**kwargs: Any) -> ScraperCamaraProposicoes:
         >>> df = raspe.camara_proposicoes().raspar(pesquisa="telemedicina", ano=2020)
     """
     return ScraperCamaraProposicoes(**kwargs)
+
+
+def camara_votacoes(**kwargs: Any) -> ScraperCamaraVotacoes:
+    """
+    Cria um raspador para as votações da Câmara dos Deputados, pela API oficial de Dados Abertos.
+
+    ``raspar()`` busca por período (``data_inicio`` e ``data_fim``) ou pelas votações de uma
+    proposição (``id_proposicao``), de um órgão (``id_orgao``, com período) ou de um evento
+    (``id_evento``). Cada id aceita valor ou lista e volta como coluna. O período longo sai em
+    várias consultas, porque a API corta o resultado sem avisar.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraVotacoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_votacoes().raspar(data_inicio="2024-01-01", data_fim="2024-06-30")
+        >>> df = raspe.camara_votacoes().raspar(id_proposicao=[2239462, 2196833])
+    """
+    return ScraperCamaraVotacoes(**kwargs)
+
+
+def camara_votacoes_detalhes(**kwargs: Any) -> ScraperCamaraVotacoesDetalhes:
+    """
+    Cria um raspador para os detalhes das votações da Câmara dos Deputados (API de Dados Abertos).
+
+    ``raspar(id_votacao=...)`` aceita um id ou uma lista (os ``id`` de ``raspe.camara_votacoes()``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraVotacoesDetalhes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_votacoes_detalhes().raspar(id_votacao="1713431-120")
+    """
+    return ScraperCamaraVotacoesDetalhes(**kwargs)
+
+
+def camara_votos(**kwargs: Any) -> ScraperCamaraVotos:
+    """
+    Cria um raspador para os votos dos deputados nas votações nominais da Câmara (API de Dados Abertos).
+
+    ``raspar(id_votacao=...)`` aceita um id ou uma lista. Votação simbólica não tem votos.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraVotos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_votos().raspar(id_votacao=["1713431-120", "1713431-127"])
+    """
+    return ScraperCamaraVotos(**kwargs)
+
+
+def camara_orientacoes(**kwargs: Any) -> ScraperCamaraOrientacoes:
+    """
+    Cria um raspador para a orientação das lideranças nas votações da Câmara (API de Dados Abertos).
+
+    ``raspar(id_votacao=...)`` aceita um id ou uma lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraOrientacoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_orientacoes().raspar(id_votacao="1713431-120")
+    """
+    return ScraperCamaraOrientacoes(**kwargs)
 
 
 def senado_processos(**kwargs: Any) -> ScraperSenadoProcessos:
@@ -289,6 +375,10 @@ __all__ = [
     "senado_processos",
     "camara",
     "camara_proposicoes",
+    "camara_votacoes",
+    "camara_votacoes_detalhes",
+    "camara_votos",
+    "camara_orientacoes",
     "cfm",
     "nyt",
     "folha",

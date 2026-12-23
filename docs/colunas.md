@@ -2,7 +2,7 @@
 
 <!-- Gerado por `python -m raspe.schemas.documentacao` a partir dos schemas de saída em `src/raspe/schemas/`. Não editar à mão. -->
 
-Cada raspador devolve um `pandas.DataFrame` com exatamente estas colunas, nesta ordem, inclusive quando a busca não tem resultado. A coluna `termo_busca` repete o termo pesquisado, o que permite empilhar buscas diferentes num mesmo DataFrame. Os exemplos saem das amostras usadas nos testes do pacote.
+Cada raspador devolve um `pandas.DataFrame` com exatamente estas colunas, nesta ordem, inclusive quando a busca não tem resultado. A coluna `termo_busca` repete o termo pesquisado, o que permite empilhar buscas diferentes num mesmo DataFrame. Nas tabelas das APIs de Dados Abertos sem busca por termo, quem faz esse papel são as colunas de id (`id_votacao`, `id_proposicao`...), com o id pedido. Os exemplos saem das amostras usadas nos testes do pacote.
 
 ## `raspe.ans()` e `raspe.anvisa()`
 
@@ -28,6 +28,19 @@ Schema: `OutputCamara`.
 | `situacao` | texto ou nulo | Situação da norma, ou nulo quando o portal não a preenche. | Revogada |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.camara_orientacoes()`
+
+Schema: `OutputCamaraOrientacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_votacao` | texto | Votação pedida em `id_votacao`. | 1713431-120 |
+| `orientacao_voto` | texto | Voto recomendado pela liderança. | Não |
+| `cod_tipo_lideranca` | texto | Tipo de liderança, como a API o codifica: P para partido, B para bloco, federação ou liderança como a Minoria. | P |
+| `sigla_partido_bloco` | texto | Sigla do partido, bloco ou liderança que orientou. | PL |
+| `cod_partido_bloco` | inteiro ou nulo | Identificador do partido ou bloco, ou nulo (blocos e lideranças de governo e minoria). | 37906 |
+| `uri_partido_bloco` | texto ou nulo | Endereço do partido ou bloco na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
+
 ## `raspe.camara_proposicoes()`
 
 Schema: `OutputCamaraProposicoes`.
@@ -43,6 +56,73 @@ Schema: `OutputCamaraProposicoes`.
 | `ementa` | texto | Ementa da proposição. | Dispõe sobre o uso da telemedicina durante a crise causada pelo coronavírus |
 | `data_apresentacao` | texto | Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve. | 2020-03-18T10:54 |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `raspe.camara_votacoes()`
+
+Schema: `OutputCamaraVotacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro ou nulo | Proposição pedida em `id_proposicao`, ou nulo. | 2239462 |
+| `id_orgao` | inteiro ou nulo | Órgão pedido em `id_orgao`, ou nulo. | 2003 |
+| `id_evento` | inteiro ou nulo | Evento pedido em `id_evento`, ou nulo. | 85781 |
+| `id` | texto | Identificador da votação. | 1713431-120 |
+| `uri` | texto | Endereço da votação na API. | https://dadosabertos.camara.leg.br/api/v2/votacoes/1713431-120 |
+| `data` | texto | Dia da votação, em YYYY-MM-DD. | 2023-05-30 |
+| `data_hora_registro` | texto ou nulo | Data e hora do registro da votação, em ISO 8601 sem fuso, ou nulo. | 2023-05-30T15:21:30 |
+| `sigla_orgao` | texto | Sigla do órgão em que a votação ocorreu. | CCJC |
+| `uri_orgao` | texto | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
+| `uri_evento` | texto ou nulo | Endereço do evento (sessão ou reunião) na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/eventos/68223 |
+| `proposicao_objeto` | texto ou nulo | Proposição que foi objeto da votação, como a API a descreve, ou nulo. | REQ 25/2023 CCJC |
+| `uri_proposicao_objeto` | texto ou nulo | Endereço da proposição objeto da votação, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2360801 |
+| `descricao` | texto | Descrição do resultado, como a Câmara a registra. | Rejeitado o Requerimento de Retirada de Pauta. |
+| `aprovacao` | inteiro ou nulo | 1 se aprovada, 0 se rejeitada, ou nulo quando a Câmara não registra. | 0 |
+
+## `raspe.camara_votacoes_detalhes()`
+
+Schema: `OutputCamaraVotacoesDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_votacao` | texto | Votação pedida em `id_votacao`. | 1713431-120 |
+| `efeitos_registrados` | lista de objetos | Efeitos da votação registrados pela Câmara, cada um como um dicionário. | [] |
+| `proposicoes_afetadas` | lista de objetos | Proposições afetadas pela votação, cada uma com `id`, `uri`, `siglaTipo`, `codTipo`, `numero`, `ano`, `ementa` e `dataApresentacao`. | [{'id': 2196833, 'uri': 'https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833', 'siglaTipo': 'PEC', 'codTipo': 136, 'numero': 45, 'ano': 2019, 'ementa': 'Altera o Sistema Tributário Nacional e dá outras providências.  NOVA EMENTA: Altera o Sistema Tributário Nacional.', 'dataApresentacao': '2019-04-03T21:31'}] |
+| `id` | texto | Identificador da votação. | 1713431-120 |
+| `uri` | texto | Endereço da votação na API. | https://dadosabertos.camara.leg.br/api/v2/votacoes/1713431-120 |
+| `data` | texto | Dia da votação, em YYYY-MM-DD. | 2023-05-30 |
+| `data_hora_registro` | texto ou nulo | Data e hora do registro da votação, em ISO 8601 sem fuso, ou nulo. | 2023-05-30T15:21:30 |
+| `sigla_orgao` | texto | Sigla do órgão em que a votação ocorreu. | CCJC |
+| `uri_orgao` | texto | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
+| `id_orgao` | inteiro | Identificador do órgão. | 2003 |
+| `uri_evento` | texto ou nulo | Endereço do evento na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/eventos/68223 |
+| `id_evento` | inteiro ou nulo | Identificador do evento, ou nulo. | 68223 |
+| `descricao` | texto | Descrição do resultado, como a Câmara a registra. | Rejeitado o Requerimento de Retirada de Pauta. |
+| `aprovacao` | inteiro ou nulo | 1 se aprovada, 0 se rejeitada, ou nulo quando a Câmara não registra. | 0 |
+| `desc_ultima_abertura_votacao` | texto ou nulo | O que estava em votação, na última abertura do painel, ou nulo. | Votação do Requerimento de Retirada de Pauta |
+| `data_hora_ultima_abertura_votacao` | texto ou nulo | Data e hora da última abertura do painel, ou nulo. | 2023-05-30T15:04:08 |
+| `ultima_apresentacao_proposicao_data_hora_registro` | texto ou nulo | Data e hora da última apresentação de proposição antes da votação, ou nulo. | 2023-04-25T11:06:40 |
+| `ultima_apresentacao_proposicao_descricao` | texto ou nulo | Descrição da última apresentação de proposição antes da votação, ou nulo. | Parecer do Relator |
+| `ultima_apresentacao_proposicao_uri_proposicao_citada` | texto ou nulo | Endereço da proposição citada nessa apresentação, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2372853 |
+| `objetos_possiveis` | lista de objetos | Proposições que poderiam ser objeto da votação, no mesmo formato de `proposicoes_afetadas`. | [{'id': 2366097, 'uri': 'https://dadosabertos.camara.leg.br/api/v2/proposicoes/2366097', 'siglaTipo': 'RPD', 'codTipo': 328, 'numero': 11, 'ano': 0, 'ementa': 'Requerimento de Retirada de Matéria da Pauta - PL 2932/2015', 'dataApresentacao': '2023-05-30T13:32'}] |
+
+## `raspe.camara_votos()`
+
+Schema: `OutputCamaraVotos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_votacao` | texto | Votação pedida em `id_votacao`. | 1713431-120 |
+| `tipo_voto` | texto | Voto do deputado. | Sim |
+| `data_registro_voto` | texto | Data e hora do registro do voto, em ISO 8601 sem fuso. | 2023-05-30T15:21:30 |
+| `deputado_id` | inteiro | Identificador do deputado. | 74041 |
+| `deputado_uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `deputado_nome` | texto | Nome parlamentar do deputado. | Luiz Couto |
+| `deputado_sigla_partido` | texto | Partido do deputado na data do voto. | PT |
+| `deputado_uri_partido` | texto | Endereço do partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `deputado_sigla_uf` | texto | Unidade da federação do deputado. | PB |
+| `deputado_id_legislatura` | inteiro | Legislatura do mandato do deputado. | 57 |
+| `deputado_url_foto` | texto | Endereço da foto do deputado. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `deputado_email` | texto ou nulo | E-mail do gabinete do deputado, ou nulo. | dep.luizcouto@camara.leg.br |
 
 ## `raspe.capes()`
 

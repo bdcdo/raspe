@@ -355,6 +355,19 @@ class TestRasparListaTermos:
         assert set(df["termo_busca"]) == {"a", "b"}
 
     @responses.activate
+    def test_lista_pausa_entre_os_itens(self, mocker):
+        """Cada item é uma busca nova, e a pausa vale entre elas como entre páginas (antes não havia)."""
+        dormir = mocker.patch("time.sleep")
+        for termo in ["a", "b", "c"]:
+            _termo_ok(termo)
+
+        scraper = _DummyHTTPScraper()
+        scraper.sleep_time = 0.5
+        scraper.raspar(termo=["a", "b", "c"])
+
+        assert dormir.call_args_list == [mocker.call(0.5)] * 2
+
+    @responses.activate
     def test_termo_sem_resultados_nao_alarga_os_tipos(self, mocker):
         """Um termo vazio na lista não muda o tipo das colunas dos demais."""
         mocker.patch("time.sleep")

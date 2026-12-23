@@ -30,7 +30,7 @@ from typing import Any
 import raspe
 import raspe.scrapers
 from raspe.abstract_scraper import AbstractScraper
-from raspe.schemas.base import OutputBase, descrever_tipo
+from raspe.schemas.base import OutputRaiz, descrever_tipo
 
 _CABECALHO = """\
 # Colunas devolvidas por `raspar()`
@@ -40,7 +40,8 @@ Não editar à mão. -->
 
 Cada raspador devolve um `pandas.DataFrame` com exatamente estas colunas, nesta ordem, inclusive quando a busca não \
 tem resultado. A coluna `termo_busca` repete o termo pesquisado, o que permite empilhar buscas diferentes num mesmo \
-DataFrame. Os exemplos saem das amostras usadas nos testes do pacote.
+DataFrame. Nas tabelas das APIs de Dados Abertos sem busca por termo, quem faz esse papel são as colunas de id \
+(`id_votacao`, `id_proposicao`...), com o id pedido. Os exemplos saem das amostras usadas nos testes do pacote.
 """
 
 
@@ -99,7 +100,7 @@ def _celula(valor: Any) -> str:
     return texto.replace("|", "\\|")
 
 
-def _tabela(schema: type[OutputBase]) -> list[str]:
+def _tabela(schema: type[OutputRaiz]) -> list[str]:
     """Monta as linhas da tabela de colunas de um schema de saída."""
     linhas = ["| Coluna | Tipo | Descrição | Exemplo |", "| --- | --- | --- | --- |"]
     for coluna in schema.colunas():
@@ -122,7 +123,7 @@ def gerar_documento_colunas() -> str:
         Documento Markdown, terminado em quebra de linha.
     """
     fabricas = fabricas_por_raspador()
-    grupos: dict[type[OutputBase], list[str]] = {}
+    grupos: dict[type[OutputRaiz], list[str]] = {}
     for classe in descobrir_raspadores():
         nomes = fabricas.get(classe.__name__, [])
         if classe.schema_saida is None:
