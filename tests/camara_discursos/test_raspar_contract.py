@@ -19,7 +19,8 @@ COLUNAS = ScraperCamaraDiscursos.schema_saida.colunas()
 
 def _registrar(deputado: int, amostra: str, total: int, pagina: int = 1, **datas: str) -> None:
     registrar_pagina_api(
-        f"{API}/{deputado}/discursos", "camara_discursos", f"camara_discursos/{amostra}", total, pagina, **datas
+        f"{API}/{deputado}/discursos", "camara_discursos", f"camara_discursos/{amostra}", total, pagina,
+        ordenarPor="dataHoraInicio", ordem="ASC", **datas,
     )
 
 

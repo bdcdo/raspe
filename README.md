@@ -613,7 +613,7 @@ df = raspe.camara_discursos().raspar(id_deputado=160541, data_inicio="2015-01-01
 Regras da API:
 
 - Sem data inicial, a API devolveria só os discursos dos últimos sete dias; por isso `camara_discursos()` exige `data_inicio`. Sem `data_fim`, vai até hoje.
-- A API recusa período de 5 anos ou mais; o raspe divide o período maior em janelas de 4 anos e junta os discursos.
+- A API recusa período de 5 anos ou mais; o raspe divide o período de mais de 4 anos em janelas de 4 anos e junta os discursos.
 - Não há filtro de legislatura: o da API mistura no resultado os discursos dos últimos sete dias (visto em 23/12/2026). Use as datas: a legislatura N vai de 1º de fevereiro de `1795 + 4 * N` a 31 de janeiro, quatro anos depois (a 57ª, de `2023-02-01` a `2027-01-31`).
 - `data_hora_fim`, `url_audio`, `url_video` e as datas da fase do evento vêm sempre nulos; `uri_evento` vem vazio quando a API não liga o discurso a um evento.
 

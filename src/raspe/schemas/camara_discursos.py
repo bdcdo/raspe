@@ -7,7 +7,8 @@ coluna ``id_deputado`` diz de qual deputado veio cada discurso e cruza com o
 
 from pydantic import Field
 
-from .base import IntervaloDatasMixin, OutputRaiz, campo_de_ids
+from .base import IntervaloDatasMixin, OutputRaiz
+from .camara_deputados import _coluna_id_deputado, _id_deputado
 
 _TEXTO = (
     "https://imagem.camara.gov.br/dc_20b.asp?largura=&altura=&tipoForm=diarios&selCodColecaoCsv=D&Datain=20%2F12%2F2023"
@@ -18,21 +19,16 @@ _TEXTO = (
 class InputCamaraDiscursos(IntervaloDatasMixin):
     """Parâmetros de ``ScraperCamaraDiscursos.raspar()``.
 
-    Pede ``data_inicio``: sem ela, a API devolve só os últimos sete dias. Sem
-    ``data_fim``, vai até hoje. A legislatura N vai de 1º de fevereiro de
-    ``1795 + 4 * N`` a 31 de janeiro, quatro anos depois (a 57ª, de 2023-02-01 a
-    2027-01-31).
+    Pede ``data_inicio``; sem ``data_fim``, vai até hoje (regras em :mod:`raspe.scrapers.camara_discursos`).
     """
 
-    id_deputado: int | list[int] = campo_de_ids(
-        "Identificador do deputado, como o `id` de `raspe.camara_deputados()`.", 74041, obrigatorio=True
-    )
+    id_deputado: int | list[int] = _id_deputado()
 
 
 class OutputCamaraDiscursos(OutputRaiz):
     """Discursos de deputados da Câmara (``/deputados/{id}/discursos``), um por linha."""
 
-    id_deputado: int = Field(description="Deputado pedido em `id_deputado`.", examples=[74041])
+    id_deputado: int = _coluna_id_deputado()
     data_hora_inicio: str = Field(
         description="Data e hora do início do discurso, em ISO 8601 sem fuso.", examples=["2023-12-19T16:52"]
     )

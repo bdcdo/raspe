@@ -16,11 +16,15 @@ Regras da API, vistas ao vivo em 2026-12-23:
   legislatura N vai de 1º de fevereiro de ``1795 + 4 * N`` a 31 de janeiro,
   quatro anos depois, e sai pelas datas.
 - As datas não podem distar 5 anos ou mais (de 01/01/2019 a 31/12/2023 vale;
-  até 01/01/2024, 400). O raspador divide o período em janelas de 4 anos.
-  As datas contam dias inteiros.
+  até 01/01/2024, 400). O raspador divide o período de mais de 4 anos em
+  janelas de 4 anos. As datas contam dias inteiros.
 - Pagina com ``itens`` (no máximo 100) e manda ``X-Total-Count``. O discurso não
-  tem id: os 240 do deputado 74041 na 57ª vieram iguais, sem repetição, na ordem
-  padrão (do mais novo ao mais velho) e na ordem por ``dataHoraInicio``.
+  tem id. O raspador pede a ordem por ``dataHoraInicio`` crescente, em que o
+  discurso novo entra na última página e não empurra os outros durante a coleta.
+  Os 773 discursos do deputado 74041 de 2015-02-01 a 2019-01-31 vieram iguais
+  nas duas ordens, com páginas de 100 e de 7, apesar dos 24 empates de horário.
+  Há linha repetida na própria API (dois discursos iguais em 10/04/2015, também
+  na consulta só daquele dia), e o raspador a mantém, como a API manda.
 - ``dataHoraFim``, ``urlAudio``, ``urlVideo`` e as datas da fase vêm sempre
   nulos (590 discursos de dois deputados); ``uriEvento`` vem vazio em 418 deles.
 
@@ -30,7 +34,7 @@ Exemplo:
     >>> df = raspe.camara_discursos().raspar(id_deputado=160541, data_inicio="2015-01-01", data_fim="2023-12-31")
 """
 
-from ..api_scraper import API_CAMARA, APIScraper, Rota
+from ..api_scraper import API_CAMARA, FILTROS_DE_DATA, APIScraper, Rota
 from ..schemas.camara_discursos import InputCamaraDiscursos, OutputCamaraDiscursos
 
 
@@ -45,8 +49,9 @@ class ScraperCamaraDiscursos(APIScraper):
         'id_deputado': Rota(
             "/deputados/{id}/discursos",
             paginada=True,
-            filtros={'data_inicio': 'dataInicio', 'data_fim': 'dataFim'},
-            meses_por_consulta=48,
+            filtros=FILTROS_DE_DATA,
+            fixos={'ordenarPor': 'dataHoraInicio', 'ordem': 'ASC'},
+            meses_por_consulta=48,  # margem ao limite da API, que recusa 5 anos e não documenta a conta
             exige_periodo=True,
         ),
     }

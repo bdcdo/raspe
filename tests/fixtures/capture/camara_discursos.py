@@ -33,7 +33,8 @@ def transcricao_curta(corpo: bytes) -> bytes:
     """Corta a transcrição de cada discurso em ``TRANSCRICAO_MAX`` caracteres."""
     dados = json.loads(corpo)
     for discurso in dados["dados"]:
-        discurso["transcricao"] = discurso["transcricao"][:TRANSCRICAO_MAX]
+        if discurso.get("transcricao"):
+            discurso["transcricao"] = discurso["transcricao"][:TRANSCRICAO_MAX]
     return json.dumps(dados, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
 
 
