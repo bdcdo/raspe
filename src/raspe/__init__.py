@@ -57,6 +57,7 @@ from .scrapers.presidencia import ScraperPresidencia
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
 from .scrapers.senado_processos import ScraperSenadoProcessos
+from .scrapers.senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 from .utils import check, expand, extract, remove_duplicates, validar_data, validar_intervalo_datas
 
 __version__ = version("raspe")
@@ -410,6 +411,69 @@ def senado_processos(**kwargs: Any) -> ScraperSenadoProcessos:
     return ScraperSenadoProcessos(**kwargs)
 
 
+def senado_votacoes(**kwargs: Any) -> ScraperSenadoVotacoes:
+    """
+    Cria um raspador para as votações nominais do Plenário do Senado (API de Dados Abertos).
+
+    Uma linha por votação, com o voto de cada senador na coluna ``votos``. Sem
+    ``id_senador``, ``id_processo``, ``codigo_sessao``, ``codigo_materia``, ``numero`` ou
+    ``ano``, ``raspar()`` pede ``data_inicio`` e divide o período em janelas de 12 meses.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoVotacoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_votacoes().raspar(data_inicio="2023-01-01", data_fim="2024-12-31")
+        >>> df = raspe.senado_votacoes().raspar(id_senador=5672)
+    """
+    return ScraperSenadoVotacoes(**kwargs)
+
+
+def senado_votacoes_comissao(**kwargs: Any) -> ScraperSenadoVotacoesComissao:
+    """
+    Cria um raspador para as votações nas comissões do Senado e do Congresso (API de Dados Abertos).
+
+    ``raspar()`` pede um de ``id_senador``, ``sigla_comissao`` ou ``materia`` (``"PEC 45/2019"``),
+    com valor ou lista; ``data_inicio`` e ``data_fim`` são opcionais.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoVotacoesComissao: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_votacoes_comissao().raspar(sigla_comissao="CCJ", data_inicio="2024-01-01")
+        >>> df = raspe.senado_votacoes_comissao().raspar(materia="PEC 45/2019")
+    """
+    return ScraperSenadoVotacoesComissao(**kwargs)
+
+
+def senado_orientacoes(**kwargs: Any) -> ScraperSenadoOrientacoes:
+    """
+    Cria um raspador para a orientação das lideranças nas votações do Plenário do Senado (API de Dados Abertos).
+
+    Uma linha por votação, com as orientações em ``orientacoes_lideranca``.
+    ``raspar()`` pede ``data_inicio`` (sem ``data_fim``, vai até hoje).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoOrientacoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_orientacoes().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+    """
+    return ScraperSenadoOrientacoes(**kwargs)
+
+
 def cfm(**kwargs):
     """
     Cria um raspador para normas do CFM (Conselho Federal de Medicina).
@@ -559,6 +623,9 @@ __all__ = [
     "ipea",
     "senado",
     "senado_processos",
+    "senado_votacoes",
+    "senado_votacoes_comissao",
+    "senado_orientacoes",
     "camara",
     "camara_proposicoes",
     "camara_votacoes",

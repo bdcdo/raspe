@@ -40,6 +40,7 @@ from .presidencia import ScraperPresidencia
 from .saudelegis import ScraperSaudeLegis
 from .senado import ScraperSenadoFederal
 from .senado_processos import ScraperSenadoProcessos
+from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 
 __all__ = [
     # Raspadores HTTP
@@ -66,6 +67,9 @@ __all__ = [
     "ScraperPresidencia",
     "ScraperSenadoFederal",
     "ScraperSenadoProcessos",
+    "ScraperSenadoOrientacoes",
+    "ScraperSenadoVotacoes",
+    "ScraperSenadoVotacoesComissao",
     # Raspadores Playwright
     "ScraperANS",
     "ScraperANVISA",

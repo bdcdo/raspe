@@ -22,6 +22,13 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   de até 3 meses (por órgão, uma por ano). O filtro de data da API deixa de fora quase todas as votações do último
   dia: o raspador pede até o dia seguinte e corta pela coluna `data`. É a parte das votações da migração para as
   APIs oficiais (#29).
+- Adicionadas as votações do Senado pela API oficial de Dados Abertos: `raspe.senado_votacoes()` (votações nominais
+  do Plenário, por período ou por `id_senador`, `id_processo`, `codigo_sessao`, `codigo_materia`, `numero` ou `ano`),
+  `raspe.senado_votacoes_comissao()` (por `id_senador`, `sigla_comissao` ou `materia`) e `raspe.senado_orientacoes()`
+  (orientação das lideranças no Plenário, por período). Os votos de cada senador ficam numa coluna de listas. Sem um
+  daqueles filtros, `senado_votacoes()` exige `data_inicio` e divide o período em consultas de 12 meses, porque a API
+  devolveria só os últimos 12 meses sem avisar. Nas orientações, cuja data final a API trata como exclusiva, o raspador
+  pede até o dia seguinte e corta pelo dia da votação (#29).
 - Adicionado o raspador `raspe.senado_processos()`, que lista os processos legislativos do Senado Federal e do
   Congresso Nacional (projetos de lei, PECs, requerimentos) pela API oficial de Dados Abertos
   (`legis.senado.leg.br/dadosabertos/processo`), com 21 colunas por processo e os filtros `pesquisa`, `ano`,

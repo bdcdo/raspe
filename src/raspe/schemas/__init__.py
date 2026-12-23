@@ -56,6 +56,14 @@ from .presidencia import InputPresidencia, OutputPresidencia
 from .saudelegis import InputSaudeLegis, OutputSaudeLegis
 from .senado import InputSenado, OutputSenado
 from .senado_processos import InputSenadoProcessos, OutputSenadoProcessos
+from .senado_votacoes import (
+    InputSenadoOrientacoes,
+    InputSenadoVotacoes,
+    InputSenadoVotacoesComissao,
+    OutputSenadoOrientacoes,
+    OutputSenadoVotacoes,
+    OutputSenadoVotacoesComissao,
+)
 
 __all__ = [
     "AnoMixin",
@@ -78,6 +86,9 @@ __all__ = [
     "InputSaudeLegis",
     "InputSenado",
     "InputSenadoProcessos",
+    "InputSenadoOrientacoes",
+    "InputSenadoVotacoes",
+    "InputSenadoVotacoesComissao",
     "IntervaloDatasMixin",
     "OutputBase",
     "OutputCFM",
@@ -106,6 +117,9 @@ __all__ = [
     "OutputSaudeLegis",
     "OutputSenado",
     "OutputSenadoProcessos",
+    "OutputSenadoOrientacoes",
+    "OutputSenadoVotacoes",
+    "OutputSenadoVotacoesComissao",
     "PaginasMixin",
     "PesquisaNavegadorMixin",
     "PesquisaObrigatoriaMixin",

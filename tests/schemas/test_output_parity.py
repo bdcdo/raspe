@@ -77,6 +77,7 @@ def test_exemplos_do_schema_saem_das_amostras(schema):
         if coluna in fora:
             continue
         assert campo.examples, f"{schema.__name__}.{coluna} sem exemplo"
-        valores = df[coluna].tolist()
+        # Inteiro nulo (Int64) vem como pd.NA, que não se compara com ``==``.
+        valores = [valor for valor in df[coluna].tolist() if valor is not pd.NA]
         ausentes.extend(f"{coluna}={exemplo!r}" for exemplo in campo.examples if not _aparece(exemplo, valores))
     assert not ausentes, f"exemplos de {schema.__name__} que nenhuma amostra contém: {ausentes}"
