@@ -41,6 +41,7 @@ from .scrapers.camara_deputados import (
     ScraperCamaraDespesas,
     ScraperCamaraListaDeputados,
 )
+from .scrapers.camara_discursos import ScraperCamaraDiscursos
 from .scrapers.camara_proposicoes import ScraperCamaraProposicoes
 from .scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesAutores,
@@ -493,6 +494,26 @@ def camara_proposicoes_tramitacoes(**kwargs: Any) -> ScraperCamaraProposicoesTra
     return ScraperCamaraProposicoesTramitacoes(**kwargs)
 
 
+def camara_discursos(**kwargs: Any) -> ScraperCamaraDiscursos:
+    """
+    Cria um raspador para os discursos de deputados da Câmara (API de Dados Abertos).
+
+    ``raspar(id_deputado=...)`` aceita um id ou uma lista (os ``id`` de ``raspe.camara_deputados()``) e pede
+    ``data_inicio``; sem ``data_fim``, vai até hoje. O período longo sai em janelas de 4 anos.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraDiscursos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_discursos().raspar(id_deputado=74041, data_inicio="2023-02-01")
+    """
+    return ScraperCamaraDiscursos(**kwargs)
+
+
 def senado_processos(**kwargs: Any) -> ScraperSenadoProcessos:
     """
     Cria um raspador para os processos legislativos do Senado Federal, pela API oficial de Dados Abertos.
@@ -735,6 +756,7 @@ __all__ = [
     "camara_votacoes_detalhes",
     "camara_votos",
     "camara_orientacoes",
+    "camara_discursos",
     "camara_proposicoes_detalhes",
     "camara_proposicoes_autores",
     "camara_proposicoes_relacionadas",

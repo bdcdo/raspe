@@ -201,6 +201,27 @@ Schema: `OutputCamaraDespesas`.
 | `cod_lote` | inteiro | Código do lote. | 0 |
 | `parcela` | inteiro | Parcela do documento (0 quando não é parcelado). | 0 |
 
+## `raspe.camara_discursos()`
+
+Schema: `OutputCamaraDiscursos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `data_hora_inicio` | texto | Data e hora do início do discurso, em ISO 8601 sem fuso. | 2023-12-19T16:52 |
+| `data_hora_fim` | texto ou nulo | Data e hora do fim (a API manda nulo). | None |
+| `uri_evento` | texto | Endereço do evento em que o discurso foi feito; vazio quando a API não o liga a um evento. |  |
+| `fase_evento_titulo` | texto ou nulo | Fase do evento em que o discurso foi feito, ou nulo. | Breves Comunicações |
+| `fase_evento_data_hora_inicio` | texto ou nulo | Início da fase do evento (a API manda nulo). | None |
+| `fase_evento_data_hora_fim` | texto ou nulo | Fim da fase do evento (a API manda nulo). | None |
+| `tipo_discurso` | texto | Tipo do discurso. | BREVES COMUNICAÇÕES |
+| `url_texto` | texto ou nulo | Endereço da página do Diário da Câmara com o discurso, ou nulo. | https://imagem.camara.gov.br/dc_20b.asp?largura=&altura=&tipoForm=diarios&selCodColecaoCsv=D&Datain=20%2F12%2F2023&txPagina=29&txSuplemento=&enviar=Pesquisar |
+| `url_audio` | texto ou nulo | Endereço do áudio (a API manda nulo). | None |
+| `url_video` | texto ou nulo | Endereço do vídeo (a API manda nulo). | None |
+| `keywords` | texto ou nulo | Palavras-chave do discurso, separadas por vírgula, ou nulo. | Ordenação (direito canônico),Igreja,Ordem religiosa,Data comemorativa |
+| `sumario` | texto ou nulo | Resumo do discurso (às vezes vazio), ou nulo. | O Deputado celebrou os 47 anos de sua ordenação presbiteral |
+| `transcricao` | texto | Transcrição do discurso. | O SR. LUIZ COUTO (Bloco/PT - PB. Sem revisão do orador.) - Sr. Presidente |
+
 ## `raspe.camara_orientacoes()`
 
 Schema: `OutputCamaraOrientacoes`.

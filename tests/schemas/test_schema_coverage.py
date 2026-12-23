@@ -23,6 +23,7 @@ from raspe.schemas import (
     InputCamaraDeputados,
     InputCamaraDeputadosOrgaos,
     InputCamaraDespesas,
+    InputCamaraDiscursos,
     InputCamaraPorDeputado,
     InputCamaraPorProposicao,
     InputCamaraPorVotacao,
@@ -53,6 +54,7 @@ from raspe.schemas import (
     OutputCamaraDeputadosOrgaos,
     OutputCamaraDeputadosProfissoes,
     OutputCamaraDespesas,
+    OutputCamaraDiscursos,
     OutputCamaraOrientacoes,
     OutputCamaraProposicoes,
     OutputCamaraProposicoesAutores,
@@ -93,6 +95,7 @@ from raspe.scrapers.camara_deputados import (
     ScraperCamaraDespesas,
     ScraperCamaraListaDeputados,
 )
+from raspe.scrapers.camara_discursos import ScraperCamaraDiscursos
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
 from raspe.scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesAutores,
@@ -264,6 +267,10 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperCamaraProposicoesTramitacoes: Registro(
         InputCamaraTramitacoes, OutputCamaraProposicoesTramitacoes, ScraperCamaraProposicoesTramitacoes,
         "camara_proposicoes_detalhes", _amostras("camara_proposicoes_tramitacoes", *_POR_PROPOSICAO),
+    ),
+    ScraperCamaraDiscursos: Registro(
+        InputCamaraDiscursos, OutputCamaraDiscursos, ScraperCamaraDiscursos, "camara_discursos",
+        _amostras("camara_discursos", "page_01", "page_02", "single_page", "no_results"),
     ),
     ScraperSaudeLegis: Registro(InputSaudeLegis, OutputSaudeLegis, ScraperSaudeLegis, "saudelegis", _PARSE_HTML),
     ScraperANS: Registro(InputDatalegis, OutputDatalegis, ScraperANS, "datalegis", _PARSE_HTML),

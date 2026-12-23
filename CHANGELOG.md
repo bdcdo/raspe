@@ -8,6 +8,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionados os discursos de deputados da Câmara pela API oficial de Dados Abertos: `raspe.camara_discursos()`, que
+  recebe `id_deputado` (valor ou lista) e exige `data_inicio`, porque sem ela a API devolveria só os últimos sete
+  dias. O período de mais de 4 anos sai em janelas de 4 anos (a API recusa 5 anos ou mais). Não há filtro de legislatura: o da
+  API mistura no resultado os discursos dos últimos sete dias (#29).
 - Adicionadas as tabelas por proposição da Câmara pela API oficial de Dados Abertos:
   `raspe.camara_proposicoes_detalhes()` (com o status atual), `raspe.camara_proposicoes_autores()`,
   `raspe.camara_proposicoes_relacionadas()`, `raspe.camara_proposicoes_temas()` e

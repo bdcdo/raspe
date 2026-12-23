@@ -197,6 +197,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (processos) | `raspe.senado_processos()` | Projetos de lei, PECs e demais processos legislativos, pela API oficial de Dados Abertos |
 | Câmara (votações) | `raspe.camara_votacoes()`, `camara_votacoes_detalhes()`, `camara_votos()`, `camara_orientacoes()` | Votações, voto de cada deputado e orientação de cada partido, pela API oficial de Dados Abertos |
 | Câmara (deputados) | `raspe.camara_deputados()`, `camara_despesas()` e outras seis tabelas por deputado | Deputados, dados pessoais, despesas da cota parlamentar, frentes, órgãos e carreira, pela API oficial de Dados Abertos |
+| Câmara (discursos) | `raspe.camara_discursos()` | Discursos de deputados, com transcrição, resumo e palavras-chave, pela API oficial de Dados Abertos |
 | Senado (votações) | `raspe.senado_votacoes()`, `senado_votacoes_comissao()`, `senado_orientacoes()` | Votações do Plenário e das comissões, com o voto de cada senador e a orientação das lideranças, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
@@ -595,6 +596,26 @@ Regras da API:
 - Sem `ano` nem `id_legislatura`, a API devolveria só os últimos meses de despesas; por isso `camara_despesas()` exige um dos dois. A API filtra o ano só dentro da legislatura pedida (sem ela, a atual): com `ano`, o raspe pede as legislaturas que têm dias naquele ano. Em 2023, janeiro é da 56ª legislatura e o resto do ano, da 57ª.
 - Sem data, a API listaria só os órgãos de que o deputado é membro hoje; por isso `camara_deputados_orgaos()` exige `data_inicio`. Sem `data_fim`, vai até hoje.
 - `camara_deputados_detalhes()` traz o CPF do deputado, como a API o publica.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Câmara: discursos pela API oficial
+
+`raspe.camara_discursos()` traz os discursos de deputados (`id_deputado`, valor ou lista), um por linha, com a transcrição, o resumo, as palavras-chave, o tipo e a fase do evento, pela [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html).
+
+```python
+import raspe
+
+df = raspe.camara_discursos().raspar(id_deputado=[74041, 160541], data_inicio="2023-02-01")
+df = raspe.camara_discursos().raspar(id_deputado=160541, data_inicio="2015-01-01", data_fim="2023-12-31")
+```
+
+Regras da API:
+
+- Sem data inicial, a API devolveria só os discursos dos últimos sete dias; por isso `camara_discursos()` exige `data_inicio`. Sem `data_fim`, vai até hoje.
+- A API recusa período de 5 anos ou mais; o raspe divide o período de mais de 4 anos em janelas de 4 anos e junta os discursos.
+- Não há filtro de legislatura: o da API mistura no resultado os discursos dos últimos sete dias (visto em 23/12/2026). Use as datas: a legislatura N vai de 1º de fevereiro de `1795 + 4 * N` a 31 de janeiro, quatro anos depois (a 57ª, de `2023-02-01` a `2027-01-31`).
+- `data_hora_fim`, `url_audio`, `url_video` e as datas da fase do evento vêm sempre nulos; `uri_evento` vem vazio quando a API não liga o discurso a um evento.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
