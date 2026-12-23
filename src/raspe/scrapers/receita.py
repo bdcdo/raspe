@@ -10,7 +10,6 @@ Exemplo:
     >>> df[["tipo", "numero", "data_publicacao", "ementa"]].head()
 """
 
-import json
 from datetime import datetime
 from typing import Any, Literal
 
@@ -19,6 +18,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from ..base_scraper import BaseScraper
+from ..corpo_json import exigir_json, ler_json
 from ..exceptions import APIError, ValidationError
 from ..schemas.receita import InputReceita, OutputReceita
 from ..utils import texto_exibido
@@ -113,16 +113,13 @@ class ScraperReceita(BaseScraper):
 
         Raises:
             RateLimitError: Se o rate limit (429) persistir após todas as tentativas.
-            APIError: Se o catálogo não responder com uma lista.
+            APIError: Se o portal recusar o pedido ou não responder com uma lista.
             requests.RequestException: Se a requisição falhar com erro de rede.
         """
         if caminho not in self._catalogos:
             resposta = self._com_retry(lambda: self.session.get(f"{self.URL_API}/{caminho}", timeout=self.timeout))
             self._levantar_se_recusada(resposta)
-            try:
-                itens = resposta.json()
-            except ValueError:
-                itens = None
+            itens = exigir_json(resposta, self.nome_buscador)
             if not isinstance(itens, list):
                 raise APIError(
                     f"{self.nome_buscador}: o catálogo '{caminho}' do portal não veio como lista",
@@ -210,7 +207,7 @@ class ScraperReceita(BaseScraper):
         """
         self._levantar_se_recusada(r0)
         try:
-            total = int(r0.json()['quantidadeTotal'])
+            total = int(exigir_json(r0, self.nome_buscador)['quantidadeTotal'])
         except (ValueError, KeyError, TypeError) as e:
             raise APIError(
                 f"{self.nome_buscador}: resposta da API sem a contagem de resultados ('quantidadeTotal')",
@@ -232,9 +229,6 @@ class ScraperReceita(BaseScraper):
             KeyError: Se um ato vier sem um campo esperado. A API mudou de formato,
                 e :meth:`_parse_data` leva o erro a quem chamou.
         """
-        with open(path, 'r', encoding='utf-8') as f:
-            atos = json.load(f)['atos']
-
         registros = [
             {
                 'id': ato['idAto'],
@@ -249,6 +243,6 @@ class ScraperReceita(BaseScraper):
                 'vigente': ato['vigente'] == '1',
                 'url': ato['urlVisualizacao'],
             }
-            for ato in atos
+            for ato in ler_json(path)['atos']
         ]
         return pd.DataFrame(registros, columns=self.colunas)

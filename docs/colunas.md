@@ -28,6 +28,261 @@ Schema: `OutputCamara`.
 | `situacao` | texto ou nulo | Situação da norma, ou nulo quando o portal não a preenche. | Revogada |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.camara_deputados()`
+
+Schema: `OutputCamaraDeputados`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome` | texto | Nome parlamentar. | Luiz Couto |
+| `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
+
+## `raspe.camara_deputados_detalhes()`
+
+Schema: `OutputCamaraDeputadosDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome_civil` | texto | Nome civil. | LUIZ ALBUQUERQUE COUTO |
+| `ultimo_status_id` | inteiro | Identificador do deputado, repetido no último status. | 74041 |
+| `ultimo_status_uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `ultimo_status_nome` | texto | Nome parlamentar no último status. | Luiz Couto |
+| `ultimo_status_sigla_partido` | texto ou nulo | Partido no último status, ou nulo. | PT |
+| `ultimo_status_uri_partido` | texto ou nulo | Endereço do partido na API; nos detalhes, a API o deixa nulo. | None |
+| `ultimo_status_sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
+| `ultimo_status_id_legislatura` | inteiro | Legislatura do último status. | 57 |
+| `ultimo_status_url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `ultimo_status_email` | texto ou nulo | E-mail no último status; a API o deixa nulo, e o do gabinete está em `ultimo_status_gabinete_email`. | None |
+| `ultimo_status_data` | texto ou nulo | Dia do último status, em YYYY-MM-DD, ou nulo. | 2023-02-01 |
+| `ultimo_status_nome_eleitoral` | texto | Nome eleitoral. | Luiz Couto |
+| `ultimo_status_gabinete_nome` | texto ou nulo | Gabinete, ou nulo. | 442 |
+| `ultimo_status_gabinete_predio` | texto ou nulo | Prédio do gabinete, ou nulo. | 4 |
+| `ultimo_status_gabinete_sala` | texto ou nulo | Sala do gabinete, ou nulo. | 442 |
+| `ultimo_status_gabinete_andar` | texto ou nulo | Andar do gabinete, ou nulo. | 4 |
+| `ultimo_status_gabinete_telefone` | texto ou nulo | Telefone do gabinete, ou nulo. | 3215-5442 |
+| `ultimo_status_gabinete_email` | texto ou nulo | E-mail do gabinete, ou nulo. | dep.luizcouto@camara.leg.br |
+| `ultimo_status_situacao` | texto ou nulo | Situação no último status, ou nulo. | Exercício |
+| `ultimo_status_condicao_eleitoral` | texto ou nulo | Condição eleitoral (titular ou suplente), ou nulo. | Titular |
+| `ultimo_status_descricao_status` | texto ou nulo | Descrição da última mudança de status, ou nulo. | None |
+| `cpf` | texto ou nulo | CPF do deputado, só os números, ou nulo. Nos samples do raspe, trocado por um fictício. | 00000000000 |
+| `sexo` | texto | Sexo: M ou F. | M |
+| `url_website` | texto ou nulo | Página pessoal, ou nulo. | None |
+| `rede_social` | lista de textos | Endereços das redes sociais, como a API os lista. | ['https://twitter.com/acaciofavacho'] |
+| `data_nascimento` | texto ou nulo | Data de nascimento, em YYYY-MM-DD, ou nulo. | 1945-02-13 |
+| `data_falecimento` | texto ou nulo | Data de falecimento, em YYYY-MM-DD, ou nulo. | None |
+| `uf_nascimento` | texto ou nulo | Unidade da federação de nascimento, ou nulo. | PB |
+| `municipio_nascimento` | texto ou nulo | Município de nascimento, ou nulo. | Soledade |
+| `escolaridade` | texto ou nulo | Escolaridade declarada, ou nulo. | Superior |
+
+## `raspe.camara_deputados_frentes()`
+
+Schema: `OutputCamaraDeputadosFrentes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `id` | inteiro | Identificador da frente. | 55703 |
+| `uri` | texto | Endereço da frente na API. | https://dadosabertos.camara.leg.br/api/v2/frentes/55703 |
+| `titulo` | texto | Nome da frente. | Frente Parlamentar Mista do Serviço Exterior Brasileiro |
+| `id_legislatura` | inteiro | Legislatura da frente. | 57 |
+
+## `raspe.camara_deputados_historico()`
+
+Schema: `OutputCamaraDeputadosHistorico`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome` | texto | Nome parlamentar. | Luiz Couto |
+| `nome_eleitoral` | texto | Nome eleitoral. | LUIZ COUTO |
+| `sigla_partido` | texto ou nulo | Partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `email` | texto ou nulo | E-mail; a API costuma deixá-lo nulo. | None |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `data_hora` | texto | Data e hora da mudança, em ISO 8601 sem fuso. | 2023-02-01T00:00 |
+| `situacao` | texto ou nulo | Situação depois da mudança, ou nulo. | Exercício |
+| `condicao_eleitoral` | texto ou nulo | Condição eleitoral (titular ou suplente), ou nulo. | Titular |
+| `descricao_status` | texto ou nulo | Descrição da mudança, ou nulo. | Alteração de partido |
+
+## `raspe.camara_deputados_mandatos_externos()`
+
+Schema: `OutputCamaraDeputadosMandatosExternos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `cargo` | texto | Cargo. | Deputado(a) Estadual |
+| `sigla_uf` | texto ou nulo | Unidade da federação do cargo, ou nulo. | PB |
+| `municipio` | texto ou nulo | Município do cargo, ou nulo. | Macapá |
+| `ano_inicio` | texto ou nulo | Ano de início, como texto, ou nulo. | 1995 |
+| `ano_fim` | texto ou nulo | Ano de fim, como texto, ou nulo. | 1999 |
+| `sigla_partido_eleicao` | texto ou nulo | Partido pelo qual foi eleito, ou nulo. | PT |
+| `uri_partido_eleicao` | texto ou nulo | Endereço desse partido na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+
+## `raspe.camara_deputados_ocupacoes()`
+
+Schema: `OutputCamaraDeputadosOcupacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `titulo` | texto ou nulo | Cargo ou atividade, ou nulo. | Professor |
+| `entidade` | texto ou nulo | Entidade, ou nulo. | Universidade Federal da Paraíba - UFPB |
+| `entidade_uf` | texto ou nulo | Unidade da federação da entidade, ou nulo. | PB |
+| `entidade_pais` | texto ou nulo | País da entidade, ou nulo. | BRASIL |
+| `ano_inicio` | inteiro ou nulo | Ano de início, ou nulo. | 1991 |
+| `ano_fim` | inteiro ou nulo | Ano de fim, ou nulo. | 1993 |
+
+## `raspe.camara_deputados_orgaos()`
+
+Schema: `OutputCamaraDeputadosOrgaos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `id_orgao` | inteiro | Identificador do órgão. | 2003 |
+| `uri_orgao` | texto | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
+| `sigla_orgao` | texto | Sigla do órgão. | CCJC |
+| `nome_orgao` | texto | Nome do órgão. | Comissão de Constituição e Justiça e de Cidadania |
+| `nome_publicacao` | texto ou nulo | Nome do órgão na publicação, ou nulo. | Comissão de Constituição e Justiça e de Cidadania |
+| `titulo` | texto | Cargo do deputado no órgão. | Titular |
+| `cod_titulo` | texto | Código do cargo, como texto. | 101 |
+| `data_inicio` | texto | Início da participação, em ISO 8601 sem fuso. | 2003-02-26T00:00 |
+| `data_fim` | texto ou nulo | Fim da participação, em ISO 8601 sem fuso, ou nulo se ainda é membro. | 2004-02-15T23:59 |
+
+## `raspe.camara_deputados_profissoes()`
+
+Schema: `OutputCamaraDeputadosProfissoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `data_hora` | texto ou nulo | Data e hora da declaração, em ISO 8601 sem fuso, ou nulo. | 2018-08-14T16:36 |
+| `cod_tipo_profissao` | inteiro ou nulo | Código da profissão (ver `/referencias/deputados/codTipoProfissao`), ou nulo. | 391 |
+| `titulo` | texto ou nulo | Profissão, ou nulo. | Professor |
+
+## `raspe.camara_despesas()`
+
+Schema: `OutputCamaraDespesas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `ano` | inteiro | Ano da despesa. | 2025 |
+| `mes` | inteiro | Mês da despesa. | 3 |
+| `legislatura` | inteiro | Legislatura em que a despesa ocorreu. | 57 |
+| `tipo_despesa` | texto | Tipo de despesa, como a Câmara o registra. | TELEFONIA |
+| `cod_documento` | texto | Código do documento na Câmara ("0" quando não há). | 301709 |
+| `tipo_documento` | texto | Tipo de documento fiscal. | Nota Fiscal |
+| `cod_tipo_documento` | inteiro | Código do tipo de documento. | 0 |
+| `data_documento` | texto ou nulo | Data de emissão do documento, em ISO 8601 sem fuso, ou nulo. | 2025-01-10T12:00:00 |
+| `num_documento` | texto | Número do documento. | 9572214853237 |
+| `valor_documento` | <class 'float'> | Valor do documento, em reais. | 1490.67 |
+| `url_documento` | texto ou nulo | Endereço da imagem do documento, ou nulo. | https://www.camara.leg.br/cota-parlamentar/documentos/publ/3308/2023/7506338.pdf |
+| `nome_fornecedor` | texto | Nome do fornecedor. | RAMAL |
+| `cnpj_cpf_fornecedor` | texto | CNPJ ou CPF do fornecedor, só os números. Nos samples do raspe, o CPF de pessoa física é trocado por um fictício. | 00000000000006 |
+| `valor_liquido` | <class 'float'> | Valor líquido reembolsado, em reais. | -353.7 |
+| `valor_glosa` | <class 'float'> | Valor glosado (não reembolsado), em reais. | 0.0 |
+| `num_ressarcimento` | texto ou nulo | Número do ressarcimento, ou nulo. | 0 |
+| `cod_lote` | inteiro | Código do lote. | 0 |
+| `parcela` | inteiro | Parcela do documento (0 quando não é parcelado). | 0 |
+
+## `raspe.camara_discursos()`
+
+Schema: `OutputCamaraDiscursos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `data_hora_inicio` | texto | Data e hora do início do discurso, em ISO 8601 sem fuso. | 2023-12-19T16:52 |
+| `data_hora_fim` | texto ou nulo | Data e hora do fim (a API manda nulo). | None |
+| `uri_evento` | texto | Endereço do evento em que o discurso foi feito; vazio quando a API não o liga a um evento. |  |
+| `fase_evento_titulo` | texto ou nulo | Fase do evento em que o discurso foi feito, ou nulo. | Breves Comunicações |
+| `fase_evento_data_hora_inicio` | texto ou nulo | Início da fase do evento (a API manda nulo). | None |
+| `fase_evento_data_hora_fim` | texto ou nulo | Fim da fase do evento (a API manda nulo). | None |
+| `tipo_discurso` | texto | Tipo do discurso. | BREVES COMUNICAÇÕES |
+| `url_texto` | texto ou nulo | Endereço da página do Diário da Câmara com o discurso, ou nulo. | https://imagem.camara.gov.br/dc_20b.asp?largura=&altura=&tipoForm=diarios&selCodColecaoCsv=D&Datain=20%2F12%2F2023&txPagina=29&txSuplemento=&enviar=Pesquisar |
+| `url_audio` | texto ou nulo | Endereço do áudio (a API manda nulo). | None |
+| `url_video` | texto ou nulo | Endereço do vídeo (a API manda nulo). | None |
+| `keywords` | texto ou nulo | Palavras-chave do discurso, separadas por vírgula, ou nulo. | Ordenação (direito canônico),Igreja,Ordem religiosa,Data comemorativa |
+| `sumario` | texto ou nulo | Resumo do discurso (às vezes vazio), ou nulo. | O Deputado celebrou os 47 anos de sua ordenação presbiteral |
+| `transcricao` | texto | Transcrição do discurso. | O SR. LUIZ COUTO (Bloco/PT - PB. Sem revisão do orador.) - Sr. Presidente |
+
+## `raspe.camara_orgaos()`
+
+Schema: `OutputCamaraOrgaos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador do órgão. | 2003 |
+| `uri` | texto | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
+| `sigla` | texto | Sigla do órgão. | CCJC |
+| `nome` | texto | Nome do órgão. | Comissão de Constituição e Justiça e de Cidadania |
+| `apelido` | texto ou nulo | Nome curto do órgão, ou nulo. | Constituição e Justiça e de Cidadania |
+| `cod_tipo_orgao` | inteiro | Código do tipo de órgão. | 2 |
+| `tipo_orgao` | texto | Tipo de órgão. | Comissão Permanente |
+| `nome_publicacao` | texto ou nulo | Nome do órgão na publicação, ou nulo. | Comissão de Constituição e Justiça e de Cidadania |
+| `nome_resumido` | texto ou nulo | Nome resumido do órgão, ou nulo. | Constituição e Justiça |
+
+## `raspe.camara_orgaos_detalhes()`
+
+Schema: `OutputCamaraOrgaosDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_orgao` | inteiro | Órgão pedido em `id_orgao`. | 2003 |
+| `id` | inteiro | Identificador do órgão. | 2003 |
+| `uri` | texto | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
+| `sigla` | texto | Sigla do órgão. | CCJC |
+| `nome` | texto | Nome do órgão. | Comissão de Constituição e Justiça e de Cidadania |
+| `apelido` | texto ou nulo | Nome curto do órgão, ou nulo. | Constituição e Justiça e de Cidadania |
+| `cod_tipo_orgao` | inteiro | Código do tipo de órgão. | 2 |
+| `tipo_orgao` | texto | Tipo de órgão. | Comissão Permanente |
+| `nome_publicacao` | texto ou nulo | Nome do órgão na publicação, ou nulo. | Comissão de Constituição e Justiça e de Cidadania |
+| `nome_resumido` | texto ou nulo | Nome resumido do órgão, ou nulo. | Constituição e Justiça |
+| `data_inicio` | texto ou nulo | Data de criação do órgão, em ISO 8601 sem fuso, ou nulo. | 2011-03-02T00:00 |
+| `data_instalacao` | texto ou nulo | Data de instalação (a mais recente, nas comissões permanentes), ou nulo. | 2026-02-10T00:00 |
+| `data_fim` | texto ou nulo | Data de encerramento, ou nulo se o órgão segue ativo. | None |
+| `data_fim_original` | texto ou nulo | Data de encerramento prevista, ou nulo. | None |
+| `casa` | texto ou nulo | Casa do órgão (em geral vazio), ou nulo. |  |
+| `sala` | texto ou nulo | Sala de reunião, ou nulo. | Anexo II, Plenário 01 |
+| `url_website` | texto ou nulo | Página do órgão, ou nulo. | https://www.camara.leg.br/CCJC |
+
+## `raspe.camara_orgaos_membros()`
+
+Schema: `OutputCamaraOrgaosMembros`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_orgao` | inteiro | Órgão pedido em `id_orgao`. | 2003 |
+| `id` | inteiro | Identificador do deputado, o `id` de `raspe.camara_deputados()`. | 73604 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/73604 |
+| `nome` | texto | Nome parlamentar. | Rui Falcão |
+| `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/134 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | SP |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/73604.jpg |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.ruifalcao@camara.leg.br |
+| `titulo` | texto | Cargo no órgão. | Presidente |
+| `cod_titulo` | inteiro | Código do cargo. | 1 |
+| `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2023-03-15 |
+| `data_fim` | texto ou nulo | Fim no cargo, AAAA-MM-DD, ou nulo se segue nele. | 2024-03-06 |
+
 ## `raspe.camara_orientacoes()`
 
 Schema: `OutputCamaraOrientacoes`.
@@ -56,6 +311,111 @@ Schema: `OutputCamaraProposicoes`.
 | `ementa` | texto | Ementa da proposição. | Dispõe sobre o uso da telemedicina durante a crise causada pelo coronavírus |
 | `data_apresentacao` | texto | Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve. | 2020-03-18T10:54 |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `raspe.camara_proposicoes_autores()`
+
+Schema: `OutputCamaraProposicoesAutores`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro | Proposição pedida em `id_proposicao`. | 2239462 |
+| `uri` | texto ou nulo | Endereço do autor na API (o deputado, o órgão...), ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204528 |
+| `nome` | texto | Nome do autor. | Adriana Ventura |
+| `cod_tipo` | inteiro | Código do tipo de autor. | 10000 |
+| `tipo` | texto | Tipo de autor. | Deputado(a) |
+| `ordem_assinatura` | inteiro | Ordem de assinatura. | 1 |
+| `proponente` | inteiro | 1 se é proponente, 0 se só apoiou. | 1 |
+
+## `raspe.camara_proposicoes_detalhes()`
+
+Schema: `OutputCamaraProposicoesDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro | Proposição pedida em `id_proposicao`. | 2239462 |
+| `id` | inteiro | Identificador da proposição na Câmara. | 2239462 |
+| `uri` | texto | Endereço da proposição na API. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2239462 |
+| `sigla_tipo` | texto | Sigla do tipo de proposição. | PL |
+| `cod_tipo` | inteiro | Código numérico do tipo de proposição. | 139 |
+| `numero` | inteiro | Número da proposição. | 696 |
+| `ano` | inteiro | Ano da identificação da proposição, que pode diferir do ano de `data_apresentacao`. | 2020 |
+| `ementa` | texto | Ementa da proposição. | Dispõe sobre o uso da telemedicina |
+| `data_apresentacao` | texto | Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve. | 2020-03-18T10:54 |
+| `uri_orgao_numerador` | texto ou nulo | Endereço do órgão que numerou a proposição, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/orgaos/180 |
+| `status_proposicao_data_hora` | texto ou nulo | Data e hora da última tramitação, ou nulo. | 2020-08-18T00:00 |
+| `status_proposicao_sequencia` | inteiro ou nulo | Número de sequência da última tramitação, ou nulo. | 39 |
+| `status_proposicao_sigla_orgao` | texto ou nulo | Órgão da última tramitação, ou nulo. | MESA |
+| `status_proposicao_uri_orgao` | texto ou nulo | Endereço desse órgão na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/orgaos/4 |
+| `status_proposicao_uri_ultimo_relator` | texto ou nulo | Endereço do último relator na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204518 |
+| `status_proposicao_regime` | texto ou nulo | Regime de tramitação, ou nulo. | Urgência (Art. 155, RICD) |
+| `status_proposicao_descricao_tramitacao` | texto ou nulo | Tipo da última tramitação, ou nulo. | Recebimento |
+| `status_proposicao_cod_tipo_tramitacao` | texto ou nulo | Código do tipo da última tramitação, como texto, ou nulo. | 500 |
+| `status_proposicao_descricao_situacao` | texto ou nulo | Situação da proposição, ou nulo. | Transformado em Norma Jurídica |
+| `status_proposicao_cod_situacao` | inteiro ou nulo | Código da situação, ou nulo. | 1140 |
+| `status_proposicao_despacho` | texto ou nulo | Despacho da última tramitação, ou nulo. | Recebimento do Ofício |
+| `status_proposicao_url` | texto ou nulo | Endereço do documento da última tramitação, ou nulo. | None |
+| `status_proposicao_ambito` | texto ou nulo | Âmbito da tramitação, ou nulo. | Regimental |
+| `status_proposicao_apreciacao` | texto ou nulo | Forma de apreciação, ou nulo. | Proposição Sujeita à Apreciação do Plenário |
+| `uri_autores` | texto | Endereço dos autores na API. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2239462/autores |
+| `descricao_tipo` | texto | Nome do tipo de proposição. | Projeto de Lei |
+| `ementa_detalhada` | texto ou nulo | Ementa detalhada (em geral vazia), ou nulo. |  |
+| `keywords` | texto ou nulo | Palavras-chave, separadas por vírgula, ou nulo. | Autorização, Telemedicina |
+| `uri_prop_principal` | texto ou nulo | Endereço da proposição principal, se esta é acessória, ou nulo. | None |
+| `uri_prop_anterior` | texto ou nulo | Endereço da proposição anterior, ou nulo. | None |
+| `uri_prop_posterior` | texto ou nulo | Endereço da proposição posterior, ou nulo. | None |
+| `url_inteiro_teor` | texto ou nulo | Endereço do inteiro teor, ou nulo. | https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127 |
+| `urn_final` | texto ou nulo | URN LexML da norma gerada, ou nulo. | None |
+| `texto` | texto ou nulo | Texto da proposição; a API o deixa nulo. | None |
+| `justificativa` | texto ou nulo | Justificativa; a API a deixa nula. | None |
+
+## `raspe.camara_proposicoes_relacionadas()`
+
+Schema: `OutputCamaraProposicoesRelacionadas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro | Proposição pedida em `id_proposicao`. | 2239462 |
+| `id` | inteiro | Identificador da proposição relacionada. | 2241901 |
+| `uri` | texto | Endereço da proposição relacionada na API. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2241901 |
+| `sigla_tipo` | texto | Sigla do tipo. | PPP |
+| `cod_tipo` | texto | Código do tipo, como texto. | 192 |
+| `numero` | texto | Número, como texto. | 1 |
+| `ano` | texto | Ano, como texto ("0" em pareceres e outros sem ano). | 0 |
+| `ementa` | texto ou nulo | Ementa, ou nulo. | Parecer proferido em Plenário |
+| `data_apresentacao` | texto ou nulo | Data e hora da apresentação, em ISO 8601 sem fuso, ou nulo. | 2020-03-25T19:00 |
+
+## `raspe.camara_proposicoes_temas()`
+
+Schema: `OutputCamaraProposicoesTemas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro | Proposição pedida em `id_proposicao`. | 2239462 |
+| `cod_tema` | inteiro | Código do tema (ver `/referencias/proposicoes/codTema`). | 56 |
+| `tema` | texto | Tema. | Saúde |
+| `relevancia` | inteiro ou nulo | Relevância do tema, como a API a registra, ou nulo. | 0 |
+
+## `raspe.camara_proposicoes_tramitacoes()`
+
+Schema: `OutputCamaraProposicoesTramitacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro | Proposição pedida em `id_proposicao`. | 2239462 |
+| `data_hora` | texto | Data e hora da tramitação, em ISO 8601 sem fuso. | 2020-03-18T10:54 |
+| `sequencia` | inteiro | Número de sequência (pode repetir e pular números). | 1 |
+| `sigla_orgao` | texto ou nulo | Órgão em que ocorreu, ou nulo. | PLEN |
+| `uri_orgao` | texto ou nulo | Endereço do órgão na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/orgaos/180 |
+| `uri_ultimo_relator` | texto ou nulo | Endereço do relator na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204518 |
+| `regime` | texto ou nulo | Regime de tramitação, ou nulo. | Urgência (Art. 155, RICD) |
+| `descricao_tramitacao` | texto ou nulo | Tipo de tramitação, ou nulo. | Apresentação de Proposição |
+| `cod_tipo_tramitacao` | texto ou nulo | Código do tipo de tramitação, como texto, ou nulo. | 100 |
+| `descricao_situacao` | texto ou nulo | Situação da proposição depois da tramitação, ou nulo. | Transformado em Norma Jurídica |
+| `cod_situacao` | inteiro ou nulo | Código da situação, ou nulo. | 1140 |
+| `despacho` | texto ou nulo | Despacho, ou nulo. | Apresentação do Projeto de Lei n. 696/2020 |
+| `url` | texto ou nulo | Endereço do documento da tramitação, ou nulo. | https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127 |
+| `ambito` | texto ou nulo | Âmbito, ou nulo. | Regimental |
+| `apreciacao` | texto ou nulo | Forma de apreciação, ou nulo. | Proposição Sujeita à Apreciação do Plenário |
 
 ## `raspe.camara_votacoes()`
 
@@ -265,6 +625,36 @@ Schema: `OutputSenado`.
 | `trecho` | texto ou nulo | Trecho do texto da norma que a busca mostra, em geral em volta do termo pesquisado. | Institui o Comitê Interministerial de Doenças Raras. |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.senado_orientacoes()`
+
+Schema: `OutputSenadoOrientacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_votacao_sve` | inteiro | Código da votação no sistema eletrônico de votação. | 10646 |
+| `sequencial_votacao` | inteiro | Sequencial da votação (o `sequencial_votacao` de `raspe.senado_votacoes()`). | 4199 |
+| `descricao_votacao` | texto ou nulo | O que foi votado, ou nulo. | Escolha da Senhora GILDA MOTTA SANTOS NEVES |
+| `data_inicio_votacao` | texto | Data e hora de abertura da votação, em ISO 8601 sem fuso. | 2024-12-10T16:39:46 |
+| `data_termino_votacao` | texto | Data e hora de encerramento da votação. | 2024-12-10T16:52:13 |
+| `sigla_tipo_materia` | texto | Sigla do tipo da matéria votada. | MSF |
+| `descricao_materia` | texto | A matéria votada por extenso. | Mensagem nº 32, de 2024 - Gilda Motta Santos Neves (Turquia) |
+| `numero_materia` | inteiro | Número da matéria. | 32 |
+| `ano_materia` | inteiro | Ano da matéria. | 2024 |
+| `dispositivo` | texto ou nulo | Dispositivo destacado em votação separada, ou nulo. | Art. 21 |
+| `descricao_sessao` | texto | Descrição da sessão. | Sessão Deliberativa Ordinária, às 14 horas |
+| `tipo_sessao` | texto | Tipo da sessão. | Deliberativa Ordinária |
+| `numero_sessao` | inteiro | Número da sessão. | 179 |
+| `presidente_sessao` | texto | Quem presidia a sessão. | Rodrigo Pacheco |
+| `qtd_votos_sim` | inteiro | Votos sim. | 39 |
+| `qtd_votos_nao` | inteiro | Votos não. | 1 |
+| `qtd_votos_abstencao` | inteiro | Abstenções. | 1 |
+| `qtd_obstrucoes` | inteiro | Obstruções. | 0 |
+| `quorum_inicial` | inteiro | Quórum na abertura da votação. | 64 |
+| `quorum_final` | inteiro | Quórum no encerramento da votação. | 65 |
+| `orientacoes_lideranca` | lista de objetos | Um dicionário por liderança que orientou, com `partido` (partido, bloco ou liderança como Governo e Oposição), `voto` (`SIM`, `NÃO`, `LIVRE` ou nulo) e `dataHora`. Vazia quando ninguém orientou. | [{'dataHora': '2024-12-12T14:06:59', 'partido': 'PL', 'voto': 'SIM'}] |
+| `votos_parlamentar` | lista de objetos | Um dicionário por senador, com `nomeParlamentar`, `partido`, `uf` e `voto` (`SIM`, `NÃO`, `ABSTENÇÃO`, `SECRETO` na votação secreta). | [{'nomeParlamentar': 'Ivete da Silveira ', 'partido': 'MDB', 'voto': 'SECRETO', 'uf': 'SC'}] |
+| `votos_lideranca` | lista de objetos | Votos das lideranças, como a API os manda; vazia em todas as votações vistas. | [] |
+
 ## `raspe.senado_processos()`
 
 Schema: `OutputSenadoProcessos`.
@@ -293,3 +683,76 @@ Schema: `OutputSenadoProcessos`.
 | `data_ultima_atualizacao` | texto ou nulo | Data e hora da última atualização, em ISO 8601 sem fuso, ou nulo. | 2026-07-01T09:07:06.075 |
 | `url_documento` | texto ou nulo | Endereço do documento inicial do processo, ou nulo. | https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/aeb2ac05-c25d-40bb-ba82-710cef32ae5c |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `raspe.senado_votacoes()`
+
+Schema: `OutputSenadoVotacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro ou nulo | Senador pedido em `id_senador`, ou nulo. | 5672 |
+| `ano` | inteiro | Ano da proposição votada. | 2019 |
+| `casa_sessao` | texto | Casa da sessão: `SF` (Senado) ou `CN` (Congresso). | SF |
+| `codigo_materia` | inteiro | Código da matéria no sistema anterior do Senado (MATE). | 158930 |
+| `codigo_sessao` | inteiro | Código da sessão do Plenário. | 368878 |
+| `codigo_sessao_legislativa` | inteiro | Código da sessão legislativa (o ano legislativo). | 868 |
+| `codigo_sessao_votacao` | inteiro | Código da votação na sessão. | 6773 |
+| `data_apresentacao` | texto | Dia de apresentação da proposição, em YYYY-MM-DD. | 2023-08-03 |
+| `data_sessao` | texto | Dia da sessão, em YYYY-MM-DD. | 2023-11-08 |
+| `descricao_votacao` | texto | O que foi votado, como o Senado descreve. | Votação nominal da Emenda nº 803 (Substitutivo) |
+| `ementa` | texto | Ementa da proposição votada. | Altera o Sistema Tributário Nacional. |
+| `id_processo` | inteiro | Processo votado (o `id` de `raspe.senado_processos()`). | 8503515 |
+| `identificacao` | texto | Sigla, número e ano da proposição. | PEC 45/2019 |
+| `informe_legislativo_casa_colegiado` | texto ou nulo | Casa do colegiado do informe legislativo da votação, ou nulo. | SF |
+| `informe_legislativo_casa_ente_adm` | texto ou nulo | Casa do órgão que registrou o informe, ou nulo. | SF |
+| `informe_legislativo_codigo_colegiado` | inteiro ou nulo | Código do colegiado do informe, ou nulo. | 1998 |
+| `informe_legislativo_data` | texto ou nulo | Dia do informe, em YYYY-MM-DD, ou nulo. | 2023-11-08 |
+| `informe_legislativo_id` | inteiro ou nulo | Identificador do informe, ou nulo. | 2169461 |
+| `informe_legislativo_id_ente_adm` | inteiro ou nulo | Identificador do órgão que registrou o informe, ou nulo. | 13594 |
+| `informe_legislativo_id_evento` | inteiro ou nulo | Identificador do evento do informe, ou nulo. | 10622002 |
+| `informe_legislativo_nome_colegiado` | texto ou nulo | Nome do colegiado do informe, ou nulo. | Plenário do Senado Federal |
+| `informe_legislativo_nome_ente_adm` | texto ou nulo | Nome do órgão que registrou o informe, ou nulo. | Secretaria de Atas e Diários |
+| `informe_legislativo_numero_autuacao` | inteiro ou nulo | Número da autuação do processo no informe, ou nulo. | 1 |
+| `informe_legislativo_sigla_colegiado` | texto ou nulo | Sigla do colegiado do informe, ou nulo. | PLEN |
+| `informe_legislativo_sigla_ente_adm` | texto ou nulo | Sigla do órgão que registrou o informe, ou nulo. | SEADI |
+| `informe_legislativo_texto` | texto ou nulo | Texto do informe legislativo (o resultado da votação, por extenso), ou nulo. | (Sessão Deliberativa Ordinária, realizada em 08/11/2023) |
+| `numero` | texto | Número da proposição, como texto. | 45 |
+| `numero_sessao` | inteiro | Número da sessão. | 169 |
+| `resultado_votacao` | texto | Resultado: `A` (aprovada) ou `R` (rejeitada). | A |
+| `sequencial_sessao` | inteiro | Sequencial da sessão no dia. | 1 |
+| `sequencial_votacao` | inteiro ou nulo | Sequencial da votação, ou nulo. | 4092 |
+| `sigla` | texto | Sigla do tipo da proposição. | PEC |
+| `sigla_tipo_sessao` | texto | Sigla do tipo de sessão (`DOR`, deliberativa ordinária). | DOR |
+| `total_votos_abstencao` | inteiro ou nulo | Total de abstenções, só nas votações secretas; nulo nas nominais (conte em `votos`). | 1 |
+| `total_votos_nao` | inteiro ou nulo | Total de votos não, só nas votações secretas, ou nulo. | 2 |
+| `total_votos_sim` | inteiro ou nulo | Total de votos sim, só nas votações secretas, ou nulo. | 62 |
+| `votacao_secreta` | texto | `S` se a votação foi secreta, `N` se não. | N |
+| `votos` | lista de objetos | Um dicionário por senador, com `codigoParlamentar`, `nomeParlamentar`, `sexoParlamentar`, `siglaPartidoParlamentar`, `siglaUFParlamentar`, `siglaVotoParlamentar` (`Sim`, `Não`, `AP`, `LS`, `Votou` na secreta...) e `descricaoVotoParlamentar`. Com `id_senador`, só o voto dele. Use `df.explode('votos')` para uma linha por voto. | [{'codigoParlamentar': 5672, 'descricaoVotoParlamentar': None, 'nomeParlamentar': 'Alan Rick', 'sexoParlamentar': 'M', 'siglaPartidoParlamentar': 'UNIÃO', 'siglaUFParlamentar': 'AC', 'siglaVotoParlamentar': 'Sim'}] |
+
+## `raspe.senado_votacoes_comissao()`
+
+Schema: `OutputSenadoVotacoesComissao`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro ou nulo | Senador pedido em `id_senador`, ou nulo. | 5672 |
+| `sigla_comissao` | texto ou nulo | Comissão pedida em `sigla_comissao`, ou nulo. | CCJ |
+| `materia` | texto ou nulo | Matéria pedida em `materia`, ou nulo. | PEC 45/2019 |
+| `codigo_votacao` | inteiro | Código da votação. | 42401 |
+| `sigla_casa_colegiado` | texto | Casa da comissão: `SF` ou `CN`. | SF |
+| `codigo_reuniao` | inteiro | Código da reunião da comissão. | 15077 |
+| `data_hora_inicio_reuniao` | texto | Data e hora de início da reunião, em ISO 8601 sem fuso. | 2026-11-25T09:05:00 |
+| `numero_reuniao_colegiado` | inteiro | Número da reunião na comissão. | 20 |
+| `tipo_reuniao` | texto | Tipo da reunião. | Extraordinária |
+| `codigo_colegiado` | inteiro | Código da comissão. | 34 |
+| `sigla_colegiado` | texto | Sigla da comissão. | CCJ |
+| `nome_colegiado` | texto | Nome da comissão. | Comissão de Constituição, Justiça e Cidadania |
+| `codigo_parlamentar_presidente` | inteiro | Código do senador que presidia a reunião. | 5899 |
+| `nome_parlamentar_presidente` | texto | Nome do senador que presidia a reunião. | Vanderlan Cardoso |
+| `identificacao_materia` | texto ou nulo | Sigla, número e ano da matéria votada, ou nulo (votação sem matéria). | PL 1229/2024 |
+| `descricao_identificacao_materia` | texto ou nulo | A matéria votada por extenso, ou nulo. | Projeto de Lei n° 1229, de 2024 |
+| `descricao_votacao` | texto | O que foi votado. | PL 1229/2024 (nos termos do Parecer) |
+| `votos` | lista de objetos | Um dicionário por senador, com `CodigoParlamentar`, `NomeParlamentar`, `SiglaPartidoParlamentar`, `SiglaCasaParlamentar`, `QualidadeVoto` (`S` sim, `N` não, `A` abstenção) e `VotoPresidente` (`true` ou `false`), todos como texto, como a API os manda. | [{'CodigoParlamentar': '5988', 'NomeParlamentar': 'Soraya Thronicke', 'SiglaPartidoParlamentar': 'PSB', 'SiglaCasaParlamentar': 'SF', 'QualidadeVoto': 'S', 'VotoPresidente': 'false'}] |
+| `total_votos_sim` | inteiro | Total de votos sim. | 16 |
+| `total_votos_nao` | inteiro | Total de votos não. | 2 |
+| `total_votos_abstencao` | inteiro | Total de abstenções. | 0 |

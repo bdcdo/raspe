@@ -14,12 +14,13 @@ O **raspe** foi desenvolvido para **pesquisadores** que precisam coletar grandes
 
 ## 🎯 O que o raspe faz?
 
-O raspe automatiza a coleta de dados de 11 fontes:
+O raspe automatiza a coleta de dados de 12 fontes:
 
 **Legislação federal**
 - 🏛️ **Presidência da República** - Leis, decretos e legislação federal
 - 📋 **Câmara dos Deputados** - Legislação federal na busca da Câmara
 - 📜 **Senado Federal** - Legislação federal na busca do Senado
+- 🧾 **Receita Federal** - Instruções normativas, portarias, soluções de consulta e outros atos
 
 **Saúde**
 - 🩺 **CFM** - Normas do Conselho Federal de Medicina e dos CRMs
@@ -161,7 +162,7 @@ Três notebooks explicam esses exemplos célula por célula:
 - [`11_multiplas_fontes.ipynb`](notebooks/11_multiplas_fontes.ipynb): a mesma busca na Presidência, na Câmara e no Senado, comparadas;
 - [`12_analise_longitudinal.ipynb`](notebooks/12_analise_longitudinal.ipynb): a produção acadêmica sobre judicialização de medicamentos ano a ano.
 
-Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 11 fontes (a ANS ainda não tem).
+Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 12 fontes (a ANS e a Receita ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
 
@@ -192,9 +193,14 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Presidência | `raspe.presidencia()` | Leis, decretos e legislação federal |
 | Câmara | `raspe.camara()` | Legislação federal na busca da Câmara |
 | Câmara (proposições) | `raspe.camara_proposicoes()` | Projetos de lei, PECs e demais proposições, pela API oficial de Dados Abertos |
+| Câmara (proposições, detalhes) | `raspe.camara_proposicoes_detalhes()`, `camara_proposicoes_autores()`, `camara_proposicoes_relacionadas()`, `camara_proposicoes_temas()`, `camara_proposicoes_tramitacoes()` | Status, autores, proposições relacionadas, temas e tramitação de cada proposição, pela API oficial de Dados Abertos |
 | Senado | `raspe.senado()` | Legislação federal na busca do Senado |
 | Senado (processos) | `raspe.senado_processos()` | Projetos de lei, PECs e demais processos legislativos, pela API oficial de Dados Abertos |
 | Câmara (votações) | `raspe.camara_votacoes()`, `camara_votacoes_detalhes()`, `camara_votos()`, `camara_orientacoes()` | Votações, voto de cada deputado e orientação de cada partido, pela API oficial de Dados Abertos |
+| Câmara (deputados) | `raspe.camara_deputados()`, `camara_despesas()` e outras seis tabelas por deputado | Deputados, dados pessoais, despesas da cota parlamentar, frentes, órgãos e carreira, pela API oficial de Dados Abertos |
+| Câmara (discursos) | `raspe.camara_discursos()` | Discursos de deputados, com transcrição, resumo e palavras-chave, pela API oficial de Dados Abertos |
+| Câmara (órgãos) | `raspe.camara_orgaos()`, `camara_orgaos_detalhes()`, `camara_orgaos_membros()` | Comissões e demais órgãos, com os membros de cada um, pela API oficial de Dados Abertos |
+| Senado (votações) | `raspe.senado_votacoes()`, `senado_votacoes_comissao()`, `senado_orientacoes()` | Votações do Plenário e das comissões, com o voto de cada senador e a orientação das lideranças, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -272,6 +278,25 @@ Não há filtro de situação: a API documenta `codSituacao`, mas o ignora (vist
 - A base inteira só sai com `pesquisa`, `numero`, `autor`, `id_autor`, `sigla_partido_autor`, `sigla_uf_autor` ou `cod_tema`: sem um deles, a API não responde a tempo. Por isso a busca sem nenhum deles exige `ano`, `data_inicio` ou `data_fim`, e sem eles levanta `ValidationError`.
 - `data_inicio` e `data_fim` juntas não podem distar mais de 3 meses numa consulta. O raspe divide o período maior em janelas seguidas de até 3 meses, faz uma consulta por janela e junta as proposições sem repetir. Nessa busca dividida, `paginas` levanta `ValidationError`. Uma data só (ou `ano`) não tem o limite e sai numa consulta. Com `pesquisa`, `numero`, `autor` ou `id_autor`, o raspe tenta antes a consulta só com `data_inicio` e tira do resultado o que foi apresentado depois de `data_fim`: quando ela cabe em até tantas páginas quantas seriam as janelas, a busca sai em bem menos requisições, com as mesmas proposições. No período dividido, as proposições vêm em ordem de `id`.
 
+Cinco tabelas detalham cada proposição e se cruzam com a lista pelo id (`id` em `camara_proposicoes()`, `id_proposicao` nas demais):
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.camara_proposicoes_detalhes()` | proposição, com o status atual | `id_proposicao` |
+| `raspe.camara_proposicoes_autores()` | autor da proposição | `id_proposicao` |
+| `raspe.camara_proposicoes_relacionadas()` | proposição relacionada (parecer, requerimento, apensada) | `id_proposicao` |
+| `raspe.camara_proposicoes_temas()` | área temática | `id_proposicao` |
+| `raspe.camara_proposicoes_tramitacoes()` | tramitação | `id_proposicao`; `data_inicio`, `data_fim` |
+
+```python
+lista = raspe.camara_proposicoes().raspar(pesquisa="telemedicina", ano=2020)
+ids = lista["id"].tolist()
+autores = raspe.camara_proposicoes_autores().raspar(id_proposicao=ids)
+tramitacoes = raspe.camara_proposicoes_tramitacoes().raspar(id_proposicao=ids, data_inicio="2020-03-01")
+```
+
+Sem data, `camara_proposicoes_tramitacoes()` traz o histórico inteiro; as datas contam dias inteiros. As votações de uma proposição estão em `raspe.camara_votacoes().raspar(id_proposicao=...)`.
+
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### Senado: processos pela API oficial
@@ -332,6 +357,35 @@ df = raspe.receita().raspar(numero="2121", ano=2022, tipo="IN")
 Sem filtro nenhum, a busca traz a base inteira (cerca de 117 mil atos em dezembro de 2026); use `paginas` para testar antes. O raspador traz a ementa e o endereço de cada ato (`url`), e não o texto integral.
 
 Para séries no tempo, veja antes o que o portal cobre em cada ano: de 2012 para 2013, o número de atos passa de 1.000 para 9.286, sobretudo com a entrada de atos das unidades locais.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: votações pela API oficial
+
+Três tabelas da [API de Dados Abertos do Senado](https://legis.senado.leg.br/dadosabertos/api-docs/swagger-ui/index.html), uma linha por votação, com os votos de cada senador numa coluna de listas (`df.explode("votos")` dá uma linha por voto):
+
+```python
+import raspe
+
+# Plenário: votações nominais
+df = raspe.senado_votacoes().raspar(data_inicio="2023-01-01", data_fim="2024-12-31")
+df = raspe.senado_votacoes().raspar(id_senador=5672)          # só o voto dele, em toda a série
+df = raspe.senado_votacoes().raspar(id_processo=8503515)      # o id de raspe.senado_processos()
+
+# Comissões
+df = raspe.senado_votacoes_comissao().raspar(sigla_comissao="CCJ", data_inicio="2024-01-01")
+df = raspe.senado_votacoes_comissao().raspar(materia="PEC 45/2019")
+df = raspe.senado_votacoes_comissao().raspar(id_senador=[5672, 5982])
+
+# Orientação das lideranças no Plenário
+df = raspe.senado_orientacoes().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+```
+
+Regras da API (vistas em 23/12/2026):
+
+- `senado_votacoes()` só traz votações nominais; a secreta vem com os totais. Sem `id_senador`, `id_processo`, `codigo_sessao`, `codigo_materia`, `numero` ou `ano`, a API devolveria só os últimos 12 meses e aceita no máximo 12 meses por consulta. Por isso, sem um desses filtros, a busca exige `data_inicio` (sem `data_fim`, vai até hoje) e o raspe divide o período em janelas de 12 meses. `ano` é o da proposição votada, e não o da votação. Com `id_senador`, cada votação traz só o voto dele.
+- `senado_votacoes_comissao()` pede um de `id_senador`, `sigla_comissao` ou `materia` (`"PEC 45/2019"`), com valor ou lista. Sem datas, vem o histórico inteiro. A API ignora `data_fim` sem `data_inicio`; o raspe corta as votações posteriores a ela.
+- `senado_orientacoes()` pede `data_inicio`. A API trata a data final como exclusiva; o raspe pede até o dia seguinte e devolve só o período pedido. A série começa em outubro de 2018.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
@@ -536,6 +590,86 @@ Os ids aceitam um valor ou uma lista: o raspe faz uma consulta por item e põe o
 - O filtro de data da API deixa de fora quase todas as votações do último dia do período. O raspe pede até o dia seguinte e tira do resultado o que passa de `data_fim`.
 - `id_proposicao` e `id_evento` trazem todas as votações de uma vez e não aceitam filtro de data: filtre o DataFrame depois.
 - Votação simbólica não tem votos registrados: `camara_votos()` devolve um DataFrame vazio para ela.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Câmara: deputados e despesas pela API oficial
+
+Tabelas da [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html) que se cruzam pelo id do deputado (`id` na lista, `id_deputado` nas demais):
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.camara_deputados()` | deputado, legislatura e partido | `id_legislatura`, `data_inicio` e `data_fim`, `sigla_uf`, `sigla_partido`, `sigla_sexo`, `nome` |
+| `raspe.camara_deputados_detalhes()` | deputado, com dados pessoais e último status | `id_deputado` |
+| `raspe.camara_despesas()` | despesa da cota parlamentar | `id_deputado` com `ano` ou `id_legislatura`; `mes`, `cnpj_cpf_fornecedor` |
+| `raspe.camara_deputados_orgaos()` | participação do deputado num órgão | `id_deputado` com `data_inicio`; `data_fim` |
+| `raspe.camara_deputados_frentes()` | frente parlamentar do deputado | `id_deputado` |
+| `raspe.camara_deputados_historico()` | mudança no exercício do mandato | `id_deputado` |
+| `raspe.camara_deputados_mandatos_externos()` | outro cargo eletivo | `id_deputado` |
+| `raspe.camara_deputados_ocupacoes()` | emprego ou atividade declarada | `id_deputado` |
+| `raspe.camara_deputados_profissoes()` | profissão declarada | `id_deputado` |
+
+```python
+import raspe
+
+paraibanos = raspe.camara_deputados().raspar(id_legislatura=57, sigla_uf="PB")
+ids = paraibanos["id"].unique().tolist()
+despesas = raspe.camara_despesas().raspar(id_deputado=ids, ano=2024)
+comissoes = raspe.camara_deputados_orgaos().raspar(id_deputado=ids, data_inicio="2023-02-01")
+```
+
+Regras da API:
+
+- Sem `id_legislatura` nem datas, `camara_deputados()` lista só os deputados em exercício hoje. O deputado que trocou de partido na legislatura aparece uma vez com cada sigla.
+- Sem `ano` nem `id_legislatura`, a API devolveria só os últimos meses de despesas; por isso `camara_despesas()` exige um dos dois. A API filtra o ano só dentro da legislatura pedida (sem ela, a atual): com `ano`, o raspe pede as legislaturas que têm dias naquele ano. Em 2023, janeiro é da 56ª legislatura e o resto do ano, da 57ª.
+- Sem data, a API listaria só os órgãos de que o deputado é membro hoje; por isso `camara_deputados_orgaos()` exige `data_inicio`. Sem `data_fim`, vai até hoje.
+- `camara_deputados_detalhes()` traz o CPF do deputado, como a API o publica.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Câmara: órgãos pela API oficial
+
+Comissões, Mesa, Plenário e demais órgãos da [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html). O `id` da lista é o `id_orgao` das demais tabelas e o de `raspe.camara_votacoes(id_orgao=...)`:
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.camara_orgaos()` | órgão | `sigla`, `cod_tipo_orgao`; `data_inicio` e `data_fim` (data de criação) |
+| `raspe.camara_orgaos_detalhes()` | órgão, com datas, sala e página | `id_orgao` |
+| `raspe.camara_orgaos_membros()` | deputado, cargo e período no órgão | `id_orgao` com `data_inicio`; `data_fim` |
+
+```python
+import raspe
+
+comissoes = raspe.camara_orgaos().raspar(cod_tipo_orgao=2)          # comissões permanentes
+cpis = raspe.camara_orgaos().raspar(cod_tipo_orgao=4, data_inicio="2019-02-01")
+membros = raspe.camara_orgaos_membros().raspar(id_orgao=2003, data_inicio="2023-02-01")
+```
+
+Regras da API (vistas em 23/12/2026):
+
+- Sem data, `camara_orgaos()` traz só os órgãos sem data de fim: os ativos e os que não têm data nenhuma (comissões de medida provisória, unidades administrativas). Com data, só os órgãos com data de criação, e as datas filtram pela criação, não pelo período de atividade: a CCJC, criada em 2011, não vem com `data_inicio="2024-01-01"`. Para a lista mais completa, junte a busca sem data com a de `data_inicio="1900-01-01"`.
+- Com `sigla`, a API ignora as datas; o raspe recusa os dois juntos.
+- Sem data, a API listaria só os membros de hoje; por isso `camara_orgaos_membros()` exige `data_inicio`. Vêm as participações que tocam o período.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Câmara: discursos pela API oficial
+
+`raspe.camara_discursos()` traz os discursos de deputados (`id_deputado`, valor ou lista), um por linha, com a transcrição, o resumo, as palavras-chave, o tipo e a fase do evento, pela [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html).
+
+```python
+import raspe
+
+df = raspe.camara_discursos().raspar(id_deputado=[74041, 160541], data_inicio="2023-02-01")
+df = raspe.camara_discursos().raspar(id_deputado=160541, data_inicio="2015-01-01", data_fim="2023-12-31")
+```
+
+Regras da API:
+
+- Sem data inicial, a API devolveria só os discursos dos últimos sete dias; por isso `camara_discursos()` exige `data_inicio`. Sem `data_fim`, vai até hoje.
+- A API recusa período de 5 anos ou mais; o raspe divide o período de mais de 4 anos em janelas de 4 anos e junta os discursos.
+- Não há filtro de legislatura: o da API mistura no resultado os discursos dos últimos sete dias (visto em 23/12/2026). Use as datas: a legislatura N vai de 1º de fevereiro de `1795 + 4 * N` a 31 de janeiro, quatro anos depois (a 57ª, de `2023-02-01` a `2027-01-31`).
+- `data_hora_fim`, `url_audio`, `url_video` e as datas da fase do evento vêm sempre nulos; `uri_evento` vem vazio quando a API não liga o discurso a um evento.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

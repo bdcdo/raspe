@@ -11,6 +11,27 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o raspador `raspe.receita()`, que lista os atos do portal de normas da Receita Federal
   (`normas.receita.fazenda.gov.br`), com os filtros `pesquisa`, `ano`, `numero`, `tipo`, `orgao`, `data_inicio`,
   `data_fim` e `apenas_vigentes` e onze colunas por ato.
+- Adicionados os órgãos da Câmara pela API oficial de Dados Abertos: `raspe.camara_orgaos()` (por `sigla`,
+  `cod_tipo_orgao` e data de criação), `raspe.camara_orgaos_detalhes()` e `raspe.camara_orgaos_membros()`, que
+  recebem `id_orgao` (valor ou lista). Os membros exigem `data_inicio`, porque sem ela a API devolveria só os de
+  hoje; `sigla` não combina com as datas, que a API ignoraria (#29).
+- Adicionados os discursos de deputados da Câmara pela API oficial de Dados Abertos: `raspe.camara_discursos()`, que
+  recebe `id_deputado` (valor ou lista) e exige `data_inicio`, porque sem ela a API devolveria só os últimos sete
+  dias. O período de mais de 4 anos sai em janelas de 4 anos (a API recusa 5 anos ou mais). Não há filtro de legislatura: o da
+  API mistura no resultado os discursos dos últimos sete dias (#29).
+- Adicionadas as tabelas por proposição da Câmara pela API oficial de Dados Abertos:
+  `raspe.camara_proposicoes_detalhes()` (com o status atual), `raspe.camara_proposicoes_autores()`,
+  `raspe.camara_proposicoes_relacionadas()`, `raspe.camara_proposicoes_temas()` e
+  `raspe.camara_proposicoes_tramitacoes()`, que recebem `id_proposicao` (valor ou lista) e o devolvem como coluna.
+  As tramitações aceitam `data_inicio` e `data_fim`; sem elas, vem o histórico inteiro. `raspe.camara_proposicoes()`
+  segue como está (#29).
+- Adicionados os deputados da Câmara pela API oficial de Dados Abertos: `raspe.camara_deputados()` (por legislatura,
+  período, UF, partido, sexo ou nome), `raspe.camara_deputados_detalhes()`, `raspe.camara_despesas()` (cota
+  parlamentar) e as tabelas por deputado `camara_deputados_frentes()`, `camara_deputados_historico()`,
+  `camara_deputados_mandatos_externos()`, `camara_deputados_ocupacoes()`, `camara_deputados_orgaos()` e
+  `camara_deputados_profissoes()`, que recebem `id_deputado` (valor ou lista). As despesas exigem `ano` ou
+  `id_legislatura`, porque sem eles a API devolveria só os últimos meses, e o raspador pede as legislaturas do ano,
+  porque a API filtra o ano só dentro da legislatura atual. Os órgãos exigem `data_inicio` (#29).
 - Adicionadas as votações da Câmara pela API oficial de Dados Abertos: `raspe.camara_votacoes()` (por período ou
   por `id_proposicao`, `id_orgao` ou `id_evento`), `raspe.camara_votacoes_detalhes()`, `raspe.camara_votos()` e
   `raspe.camara_orientacoes()` (por `id_votacao`). Os ids aceitam valor ou lista e voltam como coluna. A busca por
@@ -18,6 +39,13 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   de até 3 meses (por órgão, uma por ano). O filtro de data da API deixa de fora quase todas as votações do último
   dia: o raspador pede até o dia seguinte e corta pela coluna `data`. É a parte das votações da migração para as
   APIs oficiais (#29).
+- Adicionadas as votações do Senado pela API oficial de Dados Abertos: `raspe.senado_votacoes()` (votações nominais
+  do Plenário, por período ou por `id_senador`, `id_processo`, `codigo_sessao`, `codigo_materia`, `numero` ou `ano`),
+  `raspe.senado_votacoes_comissao()` (por `id_senador`, `sigla_comissao` ou `materia`) e `raspe.senado_orientacoes()`
+  (orientação das lideranças no Plenário, por período). Os votos de cada senador ficam numa coluna de listas. Sem um
+  daqueles filtros, `senado_votacoes()` exige `data_inicio` e divide o período em consultas de 12 meses, porque a API
+  devolveria só os últimos 12 meses sem avisar. Nas orientações, cuja data final a API trata como exclusiva, o raspador
+  pede até o dia seguinte e corta pelo dia da votação (#29).
 - Adicionado o raspador `raspe.senado_processos()`, que lista os processos legislativos do Senado Federal e do
   Congresso Nacional (projetos de lei, PECs, requerimentos) pela API oficial de Dados Abertos
   (`legis.senado.leg.br/dadosabertos/processo`), com 21 colunas por processo e os filtros `pesquisa`, `ano`,

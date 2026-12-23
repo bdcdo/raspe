@@ -114,7 +114,6 @@ class TestRasparContract:
 
         assert scraper.raspar(pesquisa="drawback").loc[0, "orgao"] == "RFB; PGFN"
 
-
     @responses.activate(assert_all_requests_are_fired=True)
     def test_ato_que_volta_na_pagina_seguinte_sai_uma_vez(self, scraper, mocker):
         """Ato publicado no meio da coleta empurra a lista, e a página 2 repete atos da 1."""
@@ -198,12 +197,18 @@ class TestFiltros:
 
 
 class TestErros:
-    @pytest.mark.parametrize("corpo", ["<html>manutenção</html>", "{}"])
+    @pytest.mark.parametrize(
+        ("corpo", "mensagem"),
+        [
+            ("<html>manutenção</html>", "tipoAto .* não é JSON"),
+            ("{}", "o catálogo 'tipoAto' do portal não veio como lista"),
+        ],
+    )
     @responses.activate
-    def test_catalogo_fora_do_formato_levanta_erro(self, scraper, corpo):
+    def test_catalogo_fora_do_formato_levanta_erro(self, scraper, corpo, mensagem):
         responses.add(responses.GET, f"{API}/tipoAto", status=200, body=corpo)
 
-        with pytest.raises(APIError, match="o catálogo 'tipoAto' do portal não veio como lista"):
+        with pytest.raises(APIError, match=mensagem):
             scraper.raspar(tipo="IN")
 
     @responses.activate
@@ -216,12 +221,19 @@ class TestErros:
         with pytest.raises(APIError, match=r"RECEITA: a API recusou a consulta \(HTTP 400\): Failed to read request"):
             scraper.raspar(pesquisa="drawback")
 
-    @pytest.mark.parametrize("corpo", ["<html>manutenção</html>", "{}", '{"quantidadeTotal": null}'])
+    @pytest.mark.parametrize(
+        ("corpo", "mensagem"),
+        [
+            ("<html>manutenção</html>", "não é JSON"),
+            ("{}", "sem a contagem de resultados"),
+            ('{"quantidadeTotal": null}', "sem a contagem de resultados"),
+        ],
+    )
     @responses.activate
-    def test_resposta_sem_contagem_levanta_erro(self, scraper, corpo):
+    def test_resposta_sem_contagem_levanta_erro(self, scraper, corpo, mensagem):
         responses.add(responses.POST, BUSCA, status=200, body=corpo)
 
-        with pytest.raises(APIError, match="sem a contagem de resultados"):
+        with pytest.raises(APIError, match=mensagem):
             scraper.raspar(pesquisa="drawback")
 
     @responses.activate

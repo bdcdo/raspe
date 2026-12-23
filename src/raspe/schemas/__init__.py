@@ -22,7 +22,40 @@ from .base import (
     validar_entrada,
 )
 from .camara import InputCamara, OutputCamara
+from .camara_deputados import (
+    InputCamaraDeputados,
+    InputCamaraDeputadosOrgaos,
+    InputCamaraDespesas,
+    InputCamaraPorDeputado,
+    OutputCamaraDeputados,
+    OutputCamaraDeputadosDetalhes,
+    OutputCamaraDeputadosFrentes,
+    OutputCamaraDeputadosHistorico,
+    OutputCamaraDeputadosMandatosExternos,
+    OutputCamaraDeputadosOcupacoes,
+    OutputCamaraDeputadosOrgaos,
+    OutputCamaraDeputadosProfissoes,
+    OutputCamaraDespesas,
+)
+from .camara_discursos import InputCamaraDiscursos, OutputCamaraDiscursos
+from .camara_orgaos import (
+    InputCamaraOrgaos,
+    InputCamaraOrgaosMembros,
+    InputCamaraPorOrgao,
+    OutputCamaraOrgaos,
+    OutputCamaraOrgaosDetalhes,
+    OutputCamaraOrgaosMembros,
+)
 from .camara_proposicoes import InputCamaraProposicoes, OutputCamaraProposicoes
+from .camara_proposicoes_detalhes import (
+    InputCamaraPorProposicao,
+    InputCamaraTramitacoes,
+    OutputCamaraProposicoesAutores,
+    OutputCamaraProposicoesDetalhes,
+    OutputCamaraProposicoesRelacionadas,
+    OutputCamaraProposicoesTemas,
+    OutputCamaraProposicoesTramitacoes,
+)
 from .camara_votacoes import (
     InputCamaraPorVotacao,
     InputCamaraVotacoes,
@@ -42,12 +75,30 @@ from .receita import InputReceita, OutputReceita
 from .saudelegis import InputSaudeLegis, OutputSaudeLegis
 from .senado import InputSenado, OutputSenado
 from .senado_processos import InputSenadoProcessos, OutputSenadoProcessos
+from .senado_votacoes import (
+    InputSenadoOrientacoes,
+    InputSenadoVotacoes,
+    InputSenadoVotacoesComissao,
+    OutputSenadoOrientacoes,
+    OutputSenadoVotacoes,
+    OutputSenadoVotacoesComissao,
+)
 
 __all__ = [
     "AnoMixin",
     "InputBase",
     "InputCFM",
     "InputCamara",
+    "InputCamaraOrgaos",
+    "InputCamaraOrgaosMembros",
+    "InputCamaraPorOrgao",
+    "InputCamaraDiscursos",
+    "InputCamaraPorProposicao",
+    "InputCamaraTramitacoes",
+    "InputCamaraDeputados",
+    "InputCamaraDeputadosOrgaos",
+    "InputCamaraDespesas",
+    "InputCamaraPorDeputado",
     "InputCamaraPorVotacao",
     "InputCamaraProposicoes",
     "InputCamaraVotacoes",
@@ -61,10 +112,31 @@ __all__ = [
     "InputSaudeLegis",
     "InputSenado",
     "InputSenadoProcessos",
+    "InputSenadoOrientacoes",
+    "InputSenadoVotacoes",
+    "InputSenadoVotacoesComissao",
     "IntervaloDatasMixin",
     "OutputBase",
     "OutputCFM",
     "OutputCamara",
+    "OutputCamaraOrgaos",
+    "OutputCamaraOrgaosDetalhes",
+    "OutputCamaraOrgaosMembros",
+    "OutputCamaraDiscursos",
+    "OutputCamaraProposicoesAutores",
+    "OutputCamaraProposicoesDetalhes",
+    "OutputCamaraProposicoesRelacionadas",
+    "OutputCamaraProposicoesTemas",
+    "OutputCamaraProposicoesTramitacoes",
+    "OutputCamaraDeputados",
+    "OutputCamaraDeputadosDetalhes",
+    "OutputCamaraDeputadosFrentes",
+    "OutputCamaraDeputadosHistorico",
+    "OutputCamaraDeputadosMandatosExternos",
+    "OutputCamaraDeputadosOcupacoes",
+    "OutputCamaraDeputadosOrgaos",
+    "OutputCamaraDeputadosProfissoes",
+    "OutputCamaraDespesas",
     "OutputCamaraOrientacoes",
     "OutputCamaraProposicoes",
     "OutputCamaraVotacoes",
@@ -81,6 +153,9 @@ __all__ = [
     "OutputSaudeLegis",
     "OutputSenado",
     "OutputSenadoProcessos",
+    "OutputSenadoOrientacoes",
+    "OutputSenadoVotacoes",
+    "OutputSenadoVotacoesComissao",
     "PaginasMixin",
     "PesquisaNavegadorMixin",
     "PesquisaObrigatoriaMixin",

@@ -9,20 +9,11 @@ from typing import Any
 
 from pydantic import Field
 
-from .base import InputBase, IntervaloDatasMixin, OutputRaiz
+from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
 _URI_VOTACAO = "https://dadosabertos.camara.leg.br/api/v2/votacoes/1713431-120"
 _URI_CCJC = "https://dadosabertos.camara.leg.br/api/v2/orgaos/2003"
 _URI_EVENTO = "https://dadosabertos.camara.leg.br/api/v2/eventos/68223"
-
-
-def _ids(descricao: str, exemplo: int) -> Any:
-    """Campo de id numérico que aceita valor ou lista, opcional."""
-    return Field(
-        default=None,
-        description=f"{descricao} Uma lista faz uma consulta por item.",
-        examples=[exemplo, [exemplo]],
-    )
 
 
 class InputCamaraVotacoes(IntervaloDatasMixin):
@@ -33,11 +24,13 @@ class InputCamaraVotacoes(IntervaloDatasMixin):
     ``id_evento`` não aceitam datas.
     """
 
-    id_proposicao: int | list[int] | None = _ids(
+    id_proposicao: int | list[int] | None = campo_de_ids(
         "Proposição cujas votações se quer (o `id` de `raspe.camara_proposicoes()`).", 2239462
     )
-    id_orgao: int | list[int] | None = _ids("Órgão da Câmara em que as votações ocorreram (2003 é a CCJC).", 2003)
-    id_evento: int | list[int] | None = _ids("Evento (sessão ou reunião) em que as votações ocorreram.", 85781)
+    id_orgao: int | list[int] | None = campo_de_ids(
+        "Órgão da Câmara em que as votações ocorreram (2003 é a CCJC).", 2003
+    )
+    id_evento: int | list[int] | None = campo_de_ids("Evento (sessão ou reunião) em que as votações ocorreram.", 85781)
 
 
 class InputCamaraPorVotacao(InputBase):

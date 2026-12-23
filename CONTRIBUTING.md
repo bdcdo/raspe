@@ -36,7 +36,7 @@ fábrica prevista e a posição na série: `"camara_despesas (PR 3)"`. A lista s
 | 1 | Fundação (`APIScraper`, cobertura, guardas) e votações | |
 | 2 | | Votações e orientações (plenário e comissões) |
 | 3 | Deputados e despesas | Senadores |
-| 4 | Proposições (detalhes, autores, tramitações...) e `camara_proposicoes()` na base declarativa | |
+| 4 | Proposições (detalhes, autores, tramitações...); `camara_proposicoes()` fica fora da base (`FORA_DA_BASE`) | |
 | 5 | | Processos (detalhes, documentos, emendas...) e `senado_processos()` na base declarativa |
 | 6 | Discursos | Discursos |
 | 7 | Órgãos | Comissões, mesa, blocos, composição |
@@ -52,7 +52,8 @@ atualize a branch com a `main` antes de cada merge.
 ## Definição de pronto
 
 1. **Cobertura.** O teste de cobertura confere que todo endpoint GET não descontinuado tem
-   rota numa tabela, ou está em `EXCLUIDOS` com o motivo, ou em `PENDENTES`, contra a cópia do
+   rota numa tabela, ou está em `EXCLUIDOS` com o motivo, ou em `PENDENTES`, ou em `FORA_DA_BASE`
+   (raspador que não usa a base declarativa, com o motivo), contra a cópia do
    Swagger em `tests/apis/`. O teste `integration` do mesmo arquivo compara a cópia com o
    Swagger ao vivo (`pytest -m integration tests/apis`).
 2. **Schemas e contratos.** Cada fábrica tem schemas de entrada e de saída, entrada em

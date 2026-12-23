@@ -12,7 +12,27 @@ efetivamente aberto.
 from .ans import ScraperANS
 from .anvisa import ScraperANVISA
 from .camara import ScraperCamaraDeputados
+from .camara_deputados import (
+    ScraperCamaraDeputadosDetalhes,
+    ScraperCamaraDeputadosFrentes,
+    ScraperCamaraDeputadosHistorico,
+    ScraperCamaraDeputadosMandatosExternos,
+    ScraperCamaraDeputadosOcupacoes,
+    ScraperCamaraDeputadosOrgaos,
+    ScraperCamaraDeputadosProfissoes,
+    ScraperCamaraDespesas,
+    ScraperCamaraListaDeputados,
+)
+from .camara_discursos import ScraperCamaraDiscursos
+from .camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
 from .camara_proposicoes import ScraperCamaraProposicoes
+from .camara_proposicoes_detalhes import (
+    ScraperCamaraProposicoesAutores,
+    ScraperCamaraProposicoesDetalhes,
+    ScraperCamaraProposicoesRelacionadas,
+    ScraperCamaraProposicoesTemas,
+    ScraperCamaraProposicoesTramitacoes,
+)
 from .camara_votacoes import (
     ScraperCamaraOrientacoes,
     ScraperCamaraVotacoes,
@@ -30,10 +50,29 @@ from .receita import ScraperReceita
 from .saudelegis import ScraperSaudeLegis
 from .senado import ScraperSenadoFederal
 from .senado_processos import ScraperSenadoProcessos
+from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 
 __all__ = [
     # Raspadores HTTP
     "ScraperCamaraDeputados",
+    "ScraperCamaraOrgaos",
+    "ScraperCamaraOrgaosDetalhes",
+    "ScraperCamaraOrgaosMembros",
+    "ScraperCamaraDiscursos",
+    "ScraperCamaraProposicoesAutores",
+    "ScraperCamaraProposicoesDetalhes",
+    "ScraperCamaraProposicoesRelacionadas",
+    "ScraperCamaraProposicoesTemas",
+    "ScraperCamaraProposicoesTramitacoes",
+    "ScraperCamaraDeputadosDetalhes",
+    "ScraperCamaraDeputadosFrentes",
+    "ScraperCamaraDeputadosHistorico",
+    "ScraperCamaraDeputadosMandatosExternos",
+    "ScraperCamaraDeputadosOcupacoes",
+    "ScraperCamaraDeputadosOrgaos",
+    "ScraperCamaraDeputadosProfissoes",
+    "ScraperCamaraDespesas",
+    "ScraperCamaraListaDeputados",
     "ScraperCamaraOrientacoes",
     "ScraperCamaraProposicoes",
     "ScraperCamaraVotacoes",
@@ -48,6 +87,9 @@ __all__ = [
     "ScraperReceita",
     "ScraperSenadoFederal",
     "ScraperSenadoProcessos",
+    "ScraperSenadoOrientacoes",
+    "ScraperSenadoVotacoes",
+    "ScraperSenadoVotacoesComissao",
     # Raspadores Playwright
     "ScraperANS",
     "ScraperANVISA",

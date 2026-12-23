@@ -5,12 +5,17 @@ e versionados em `tests/<scraper>/samples/`. Usados pelos contratos offline
 com `responses`.
 """
 
+from collections.abc import Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import TypeVar
 
+import pandas as pd
+import responses
 from pytest_mock import MockerFixture
+from responses import matchers
 
+from raspe.api_scraper import APIScraper
 from raspe.playwright_scraper import PlaywrightScraper
 
 P = TypeVar("P", bound=PlaywrightScraper)
@@ -75,6 +80,53 @@ def load_sample_bytes(scraper: str, relative_path: str) -> bytes:
     return _resolve(scraper, relative_path).read_bytes()
 
 
+def registrar_pagina_api(
+    url: str, scraper: str, amostra: str, total: int, pagina: int = 1, **params: str
+) -> None:
+    """Registra no ``responses`` uma página de rota paginada das APIs de Dados Abertos.
+
+    A query tem de ser exatamente ``params`` mais ``itens`` e ``pagina``, como o
+    :class:`raspe.api_scraper.APIScraper` manda; o header ``X-Total-Count`` leva ``total``.
+
+    Args:
+        url: Endereço da rota, sem a query.
+        scraper: Pasta de testes da área (``camara_deputados``).
+        amostra: Caminho do sample dentro de ``samples/``, sem ``.json``.
+        total: Total que a API informa.
+        pagina: Página pedida.
+        **params: Os demais parâmetros da query.
+    """
+    responses.add(
+        responses.GET, url,
+        body=load_sample_bytes(scraper, f"{amostra}.json"),
+        headers={"X-Total-Count": str(total)},
+        content_type="application/json",
+        match=[matchers.query_param_matcher(
+            {**params, "itens": str(APIScraper.ITENS_POR_PAGINA), "pagina": str(pagina)}
+        )],
+    )
+
+
+def registrar_resposta_api(url: str, scraper: str, amostra: str, **params: str) -> None:
+    """Registra no ``responses`` a resposta de rota sem paginação das APIs de Dados Abertos.
+
+    A query tem de ser exatamente ``params``: nessas rotas o :class:`raspe.api_scraper.APIScraper`
+    não manda ``itens`` nem ``pagina`` (a Câmara responde 400 a ``itens`` nos sub-recursos).
+
+    Args:
+        url: Endereço da rota, sem a query.
+        scraper: Pasta de testes da área (``camara_deputados``).
+        amostra: Caminho do sample dentro de ``samples/``, sem ``.json``.
+        **params: Os parâmetros da query.
+    """
+    responses.add(
+        responses.GET, url,
+        body=load_sample_bytes(scraper, f"{amostra}.json"),
+        content_type="application/json",
+        match=[matchers.query_param_matcher(params)],
+    )
+
+
 def navegador_falso(mocker: MockerFixture, raspador: P) -> P:
     """Troca o navegador de um raspador Playwright por uma página falsa, sem abrir o Chromium.
 
@@ -106,3 +158,22 @@ def navegador_falso(mocker: MockerFixture, raspador: P) -> P:
     mocker.patch.object(raspador, "_aguardar_cloudflare", mocker.AsyncMock())
     mocker.patch.object(raspador, "_ensure_playwright", return_value={"PlaywrightTimeout": PlaywrightTimeoutFalso})
     return raspador
+
+
+def janelas_contiguas(consultas: Sequence[dict], inicio: str, fim: str) -> list[tuple[pd.Timestamp, pd.Timestamp]]:
+    """Confere que as janelas de um período dividido o cobrem inteiro, sem buraco nem sobreposição.
+
+    Args:
+        consultas: Saída de ``_dividir_busca``, com ``data_inicio`` e ``data_fim`` em cada consulta.
+        inicio: Primeiro dia do período pedido.
+        fim: Último dia do período pedido.
+
+    Returns:
+        As janelas, como ``(início, fim)``, para o teste conferir o limite da API.
+    """
+    janelas = [(pd.Timestamp(c["data_inicio"]), pd.Timestamp(c["data_fim"])) for c in consultas]
+    assert janelas[0][0] == pd.Timestamp(inicio) and janelas[-1][1] == pd.Timestamp(fim)
+    for (_, fim_anterior), (inicio_seguinte, _) in zip(janelas, janelas[1:]):
+        assert inicio_seguinte == fim_anterior + pd.Timedelta(days=1)
+    assert all(comeco <= termino for comeco, termino in janelas)
+    return janelas
