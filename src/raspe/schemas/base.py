@@ -25,6 +25,7 @@ import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from pydantic import ValidationError as PydanticValidationError
 from pydantic import field_validator
+from pydantic_core import PydanticUndefined
 
 from raspe.exceptions import ValidationError
 from raspe.utils import nivel_de_pilha_fora_do_pacote
@@ -64,9 +65,10 @@ def campo_de_ids(descricao: str, exemplo: Any, *, obrigatorio: bool = False) -> 
     Returns:
         O ``Field`` do pydantic.
     """
-    padrao = {} if obrigatorio else {"default": None}
     return Field(
-        **padrao, description=f"{descricao} Uma lista faz uma consulta por item.", examples=[exemplo, [exemplo]]
+        PydanticUndefined if obrigatorio else None,
+        description=f"{descricao} Uma lista faz uma consulta por item.",
+        examples=[exemplo, [exemplo]],
     )
 
 
