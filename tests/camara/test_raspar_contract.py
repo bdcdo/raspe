@@ -5,12 +5,8 @@ faz GET na página inicial da Câmara para estabelecer sessão. Mockamos
 esse método antes de instanciar — o foco do contrato é o fluxo de busca,
 não a inicialização da sessão.
 
-Os samples ``page_01``, ``page_02`` e ``single_page`` foram construídos à
-mão, com a estrutura que o parser lê (``div.busca-info__resultado`` com a
-contagem e ``div.resultado-busca li``) e texto de enchimento, e seguem
-assim porque a busca HTML sai de cena com a reescrita do scraper sobre a
-API oficial da Câmara (#29). ``no_results.html`` é uma busca real, gravada
-por ``python -m tests.fixtures.capture.camara``.
+Os samples são buscas reais por "doenças raras", gravadas por
+``python -m tests.fixtures.capture.camara``.
 """
 
 import pytest
@@ -18,11 +14,11 @@ import responses
 from responses import registries
 
 from raspe.exceptions import ScraperError
+from raspe.schemas import OutputCamara
 from raspe.scrapers.camara import ScraperCamaraDeputados
 from tests._helpers import load_sample_bytes
 
 API_URL = "https://www.camara.leg.br/legislacao/busca"
-COLUNAS_OBRIGATORIAS = {"link", "titulo", "descricao", "ementa"}
 
 
 @pytest.fixture(autouse=True)
@@ -39,23 +35,24 @@ def scraper():
 class TestRasparContract:
     @responses.activate(registry=registries.OrderedRegistry)
     def test_typical_paginacao(self, scraper, mocker):
-        """25 resultados → 2 páginas (o portal exibe 20 por página)."""
         mocker.patch("time.sleep")
-        responses.add(
-            responses.GET, API_URL,
-            body=load_sample_bytes("camara", "raspar/page_01.html"),
-            status=200, content_type="text/html; charset=utf-8",
-        )
-        responses.add(
-            responses.GET, API_URL,
-            body=load_sample_bytes("camara", "raspar/page_02.html"),
-            status=200, content_type="text/html; charset=utf-8",
-        )
+        # A página 1 vai duas vezes: a primeira resposta dá a contagem.
+        for sample in ("page_01", "page_02"):
+            responses.add(
+                responses.GET, API_URL,
+                body=load_sample_bytes("camara", f"raspar/{sample}.html"),
+                status=200, content_type="text/html; charset=utf-8",
+            )
 
-        df = scraper.raspar(pesquisa="educação")
-        assert not df.empty
-        assert COLUNAS_OBRIGATORIAS <= set(df.columns)
-        assert len(df) == 3  # 2 + 1
+        df = scraper.raspar(pesquisa="doenças raras", paginas=range(1, 3))
+        assert list(df.columns) == OutputCamara.colunas()
+        assert len(df) == 40
+
+        norma = df.set_index("titulo").loc["Decreto nº 8.332, de 3 de Novembro de 1910"]
+        assert norma["ementa"] == "Approva o Codigo do Processo Civil e Commercial do Distrito Federal"
+        assert norma["situacao"] == "Revogada"
+        # O portal mostra "Situação:" sem valor numa das normas.
+        assert df["situacao"].isna().sum() == 1
 
     @responses.activate
     def test_single_page(self, scraper, mocker):
@@ -66,9 +63,23 @@ class TestRasparContract:
             status=200, content_type="text/html; charset=utf-8",
         )
 
-        df = scraper.raspar(pesquisa="tributário")
-        assert len(df) == 3
-        assert COLUNAS_OBRIGATORIAS <= set(df.columns)
+        df = scraper.raspar(pesquisa="doenças raras", ano=2023)
+        assert list(df.columns) == OutputCamara.colunas()
+        assert len(df) == 4
+        assert not df["ementa"].str.startswith("Ementa").any()
+        assert set(df["situacao"]) == {"Não consta revogação expressa"}
+
+    @pytest.mark.parametrize("bloco", ["busca-resultados__descricao", "busca-resultados__situacao"])
+    @responses.activate
+    def test_item_sem_o_bloco_esperado_levanta_erro(self, scraper, mocker, bloco):
+        """Marcação mudada não vira coluna vazia."""
+        mocker.patch("time.sleep")
+        body = load_sample_bytes("camara", "raspar/single_page.html").replace(bloco.encode(), b"outra-classe")
+        responses.add(
+            responses.GET, API_URL, body=body, status=200, content_type="text/html; charset=utf-8",
+        )
+        with pytest.raises(ScraperError, match=bloco):
+            scraper.raspar(pesquisa="doenças raras")
 
     @responses.activate
     def test_no_results(self, scraper, mocker):
@@ -81,7 +92,7 @@ class TestRasparContract:
         )
         df = scraper.raspar(pesquisa="xxxxxx_inexistente")
         assert df.empty
-        assert COLUNAS_OBRIGATORIAS <= set(df.columns)
+        assert list(df.columns) == OutputCamara.colunas()
 
     @responses.activate
     def test_pagina_que_nao_e_de_resultados_levanta_erro(self, scraper, mocker):

@@ -2,10 +2,20 @@
 
 from pydantic import Field
 
-from .base import AnoMixin, IntervaloDatasMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin
+from .base import (
+    AnoMixin,
+    AutoriaMixin,
+    IntervaloDatasMixin,
+    OutputBase,
+    PaginasMixin,
+    PesquisaOpcionalMixin,
+    TextoAparado,
+)
 
 
-class InputCamaraProposicoes(PaginasMixin, AnoMixin, IntervaloDatasMixin, PesquisaOpcionalMixin):
+class InputCamaraProposicoes(
+    PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaMixin, PesquisaOpcionalMixin
+):
     """Parâmetros de ``ScraperCamaraProposicoes.raspar()``.
 
     ``data_inicio`` e ``data_fim`` (do mixin) filtram pela data de apresentação da proposição.
@@ -19,10 +29,35 @@ class InputCamaraProposicoes(PaginasMixin, AnoMixin, IntervaloDatasMixin, Pesqui
         ),
         examples=[2020],
     )
-    sigla_tipo: str = Field(
+    sigla_tipo: TextoAparado = Field(
         default="",
         description="Sigla do tipo de proposição, como a Câmara a escreve; vazio não filtra.",
         examples=["PL", "PEC"],
+    )
+    sigla_partido_autor: TextoAparado = Field(
+        default="",
+        description=(
+            "Sigla do partido de algum dos autores; várias separadas por vírgula somam os resultados. "
+            "Vazio não filtra."
+        ),
+        examples=["PT", "PT,PSOL"],
+    )
+    sigla_uf_autor: TextoAparado = Field(
+        default="",
+        description=(
+            "Sigla da UF pela qual algum dos autores foi eleito; várias separadas por vírgula somam os "
+            "resultados. Vazio não filtra."
+        ),
+        examples=["SP", "PE,SP"],
+    )
+    cod_tema: int | None = Field(
+        default=None,
+        ge=1,
+        description=(
+            "Código da área temática da proposição, da lista em "
+            "`dadosabertos.camara.leg.br/api/v2/referencias/proposicoes/codTema` (56 é Saúde)."
+        ),
+        examples=[56],
     )
 
 

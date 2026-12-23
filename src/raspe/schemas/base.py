@@ -5,7 +5,8 @@ Cada raspador declara dois schemas:
 - **Input** (subclasse de :class:`InputBase`): os parâmetros públicos de
   ``raspar()``. ``extra="forbid"`` faz um kwarg desconhecido virar erro, em vez
   de ser ignorado em silêncio e a busca rodar sem o filtro que o usuário pediu.
-- **Output** (subclasse de :class:`OutputBase`): as colunas do DataFrame que
+- **Output** (subclasse de :class:`OutputBase` ou, nas tabelas das APIs sem
+  busca por termo, de :class:`OutputRaiz`): as colunas do DataFrame que
   ``raspar()`` devolve, uma linha por registro.
 
 Os campos com nome canônico (``pesquisa``, ``data_inicio``, ``data_fim``,
@@ -18,15 +19,19 @@ import difflib
 import types
 import warnings
 from datetime import date
-from typing import Any, ClassVar, Literal, Union, get_args, get_origin
+from typing import Annotated, Any, ClassVar, Literal, Union, get_args, get_origin
 
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from pydantic import ValidationError as PydanticValidationError
 from pydantic import field_validator
 
 from raspe.exceptions import ValidationError
 from raspe.utils import nivel_de_pilha_fora_do_pacote
+
+# Filtro de texto sem os espaços das pontas: em branco, vale como ausente. Um autor em branco
+# dá erro 500 na API da Câmara.
+TextoAparado = Annotated[str, StringConstraints(strip_whitespace=True)]
 
 _DESCRICAO_PESQUISA = (
     "Termo de busca. Uma lista dispara uma busca por item, e a coluna "
@@ -186,10 +191,67 @@ class AnoMixin(InputBase):
         return ano
 
 
-class OutputBase(BaseModel):
-    """Base de todo schema de saída: uma linha do DataFrame de ``raspar()``."""
+class AutoriaMixin(InputBase):
+    """Filtros por número e autor das APIs de proposições da Câmara e de processos do Senado.
+
+    Fica fora dos nomes canônicos: outras fontes têm ``numero`` de norma, que é texto.
+    """
+
+    numero: int | None = Field(
+        default=None, ge=1, description="Número da identificação (o 696 de PL 696/2020).", examples=[696]
+    )
+    autor: TextoAparado = Field(
+        default="",
+        description="Nome do autor ou parte dele; vazio não filtra.",
+        examples=["Adriana Ventura", "Humberto Costa"],
+    )
+    id_autor: int | None = Field(
+        default=None,
+        ge=1,
+        description=(
+            "Código do parlamentar autor nos Dados Abertos da casa consultada: o `id` do deputado na Câmara, "
+            "o código do parlamentar no Senado."
+        ),
+        examples=[204528, 5008],
+    )
+
+
+class OutputRaiz(BaseModel):
+    """Raiz de todo schema de saída: uma linha do DataFrame de ``raspar()``.
+
+    As tabelas das APIs de Dados Abertos sem busca por termo herdam daqui
+    direto, sem ``termo_busca``: nelas, a coluna do id pedido (``id_votacao``,
+    ``id_proposicao``...) diz de onde veio cada linha. As demais herdam de
+    :class:`OutputBase`.
+    """
 
     model_config = ConfigDict(extra="forbid")
+
+    @classmethod
+    def colunas(cls) -> list[str]:
+        """Ordem das colunas no DataFrame: a ordem em que o schema as declara.
+
+        Returns:
+            Lista com o nome das colunas, na ordem em que ``raspar()`` as devolve.
+        """
+        return list(cls.model_fields)
+
+    @classmethod
+    def colunas_da_fonte(cls) -> list[str]:
+        """Colunas que o parser do raspador extrai; aqui, todas as do schema.
+
+        É o valor do atributo de classe ``colunas`` dos raspadores com schema. Os
+        raspadores de :mod:`raspe.api_scraper` tiram dele as colunas de id, que
+        acrescentam depois do parser.
+
+        Returns:
+            Lista com o nome das colunas, na ordem declarada.
+        """
+        return cls.colunas()
+
+
+class OutputBase(OutputRaiz):
+    """Base dos schemas de saída com ``termo_busca``: uma linha do DataFrame de ``raspar()``."""
 
     termo_busca: str = Field(
         description=(
@@ -286,6 +348,8 @@ def descrever_tipo(anotacao: Any) -> str:
     if origem is list:
         (item,) = get_args(anotacao)
         return f"lista de {descrever_tipo(item)}s"
+    if anotacao is dict or origem is dict:
+        return "objeto"
     if origem in (Union, types.UnionType):
         return " ou ".join(descrever_tipo(parte) for parte in get_args(anotacao))
     return str(anotacao)
@@ -356,7 +420,7 @@ def validar_entrada(schema: type[InputBase], parametros: dict[str, Any], metodo:
     return modelo.model_dump()
 
 
-def conferir_saida(df: pd.DataFrame, schema: type[OutputBase], metodo: str) -> pd.DataFrame:
+def conferir_saida(df: pd.DataFrame, schema: type[OutputRaiz], metodo: str) -> pd.DataFrame:
     """Confere as colunas do DataFrame de ``raspar()`` contra o schema de saída.
 
     - Sem linhas: devolve um DataFrame vazio com as colunas do schema, para que

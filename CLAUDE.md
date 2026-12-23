@@ -21,9 +21,8 @@ Novos scrapers devem:
 2. Implementar as propriedades abstratas: `api_base`, `type`, `query_page_name`, `api_method`
 3. Implementar os métodos: `_set_query_base()`, `_find_n_pags()`, `_parse_page()`
 4. Declarar `schema_entrada` e `schema_saida` (em `src/raspe/schemas/`), registrar em `tests/schemas/test_schema_coverage.py` e regerar `docs/colunas.md` com `python -m raspe.schemas.documentacao`
-5. Declarar as colunas do resultado no atributo de classe `colunas` e usá-lo no
-   `_parse_page()`; a busca sem resultados devolve um `DataFrame` vazio com essas colunas.
-   Com `schema_saida`, não declarar `colunas`: a base as tira do schema de saída
+5. Não declarar `colunas`: a base as tira do schema de saída. Usar `self.colunas` no
+   `_parse_page()`; a busca sem resultados devolve um `DataFrame` vazio com essas colunas
 6. No `_find_n_pags()`, quando a página não traz o marcador de contagem, devolver
    `self._confirmar_busca_vazia(soup)` (de `HTMLScraper`) em vez de 0: ele só aceita 0
    se a página traz o aviso de busca vazia e levanta `ScraperError` em página de
@@ -52,7 +51,7 @@ Novos scrapers devem:
 ## Desenvolvimento
 
 - Python >= 3.11, gerenciador `uv`
-- Criar o ambiente e instalar tudo (dev + browser; o pyright precisa do
+- Criar o ambiente e instalar tudo (dev + browser; o ty precisa do
   Playwright instalado para resolver os imports de `playwright_scraper.py`):
 
   ```bash
@@ -61,10 +60,10 @@ Novos scrapers devem:
   source .venv/bin/activate
   ```
 
-- Os hooks locais (mypy, pyright, pytest) chamam `.venv/bin/...`, então o
+- Os hooks locais (ty, pytest) chamam `.venv/bin/...`, então o
   ambiente precisa estar em `.venv/` na raiz do repo.
 - Ativar hooks: `pre-commit install`
-- Hooks rodam no commit: trailing whitespace, isort, pylint, flake8, mypy, pyright e pytest
+- Hooks rodam no commit: trailing whitespace, isort, pylint, flake8, ty e pytest
   (suíte offline, ~15 s), cada um só quando o commit traz arquivo do tipo ou pasta que ele
   cobre (o pytest, por exemplo, só com `src/` ou `tests/`). O `gitignore-versionado` roda em
   todo commit e reprova arquivo versionado que o `.gitignore` cobre
@@ -79,8 +78,7 @@ Novos scrapers devem:
   pre-commit run isort --all-files         # lint
   pre-commit run pylint --all-files        # lint (só src/)
   pre-commit run flake8 --all-files        # lint
-  pre-commit run mypy --all-files          # typecheck
-  pre-commit run pyright --all-files       # typecheck (warnings não falham; erros sim)
+  pre-commit run ty --all-files            # typecheck (aviso também reprova)
   ```
 
 - CI (`.github/workflows/ci.yml`), em todo PR e em push na `main`: o job `testes` roda

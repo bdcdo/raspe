@@ -13,6 +13,12 @@ from .ans import ScraperANS
 from .anvisa import ScraperANVISA
 from .camara import ScraperCamaraDeputados
 from .camara_proposicoes import ScraperCamaraProposicoes
+from .camara_votacoes import (
+    ScraperCamaraOrientacoes,
+    ScraperCamaraVotacoes,
+    ScraperCamaraVotacoesDetalhes,
+    ScraperCamaraVotos,
+)
 from .capes import ScraperCapes
 from .cfm import ScraperCFM
 from .datalegis import ScraperDatalegis
@@ -28,7 +34,11 @@ from .senado_processos import ScraperSenadoProcessos
 __all__ = [
     # Raspadores HTTP
     "ScraperCamaraDeputados",
+    "ScraperCamaraOrientacoes",
     "ScraperCamaraProposicoes",
+    "ScraperCamaraVotacoes",
+    "ScraperCamaraVotacoesDetalhes",
+    "ScraperCamaraVotos",
     "ScraperCapes",
     "ScraperCFM",
     "ScraperFolha",

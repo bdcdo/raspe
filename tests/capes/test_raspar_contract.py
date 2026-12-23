@@ -105,6 +105,7 @@ class TestRasparContract:
         """Relógio parado: dois termos sem resultado no mesmo segundo ganham um diretório cada (#43)."""
         relogio = mocker.patch("raspe.abstract_scraper.datetime")
         relogio.now.return_value = datetime(2026, 1, 1, 12, 0, 0)
+        mocker.patch("time.sleep")
 
         scraper.download_path = str(tmp_path)
         termos = ["termo_inexistente_a", "termo_inexistente_b"]

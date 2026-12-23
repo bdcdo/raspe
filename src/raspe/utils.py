@@ -168,7 +168,6 @@ def remove_duplicates(df: pd.DataFrame):
 def start_session():
     session = requests.Session()
     session.headers.update({
-            "Accept-Encoding": "gzip, deflate, br, zstd",
             "Accept-Language": "pt-BR,en-US;q=0.7,en;q=0.3",
             "Connection": "keep-alive",
             "Sec-Fetch-Dest": "empty",

@@ -11,19 +11,29 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o raspador `raspe.receita()`, que lista os atos do portal de normas da Receita Federal
   (`normas.receita.fazenda.gov.br`), com os filtros `pesquisa`, `ano`, `numero`, `tipo`, `orgao`, `data_inicio`,
   `data_fim` e `apenas_vigentes` e onze colunas por ato.
+- Adicionadas as votações da Câmara pela API oficial de Dados Abertos: `raspe.camara_votacoes()` (por período ou
+  por `id_proposicao`, `id_orgao` ou `id_evento`), `raspe.camara_votacoes_detalhes()`, `raspe.camara_votos()` e
+  `raspe.camara_orientacoes()` (por `id_votacao`). Os ids aceitam valor ou lista e voltam como coluna. A busca por
+  período exige `data_inicio`, porque sem ela a API devolveria só uma janela recente sem avisar, e sai em consultas
+  de até 3 meses (por órgão, uma por ano). O filtro de data da API deixa de fora quase todas as votações do último
+  dia: o raspador pede até o dia seguinte e corta pela coluna `data`. É a parte das votações da migração para as
+  APIs oficiais (#29).
 - Adicionado o raspador `raspe.senado_processos()`, que lista os processos legislativos do Senado Federal e do
   Congresso Nacional (projetos de lei, PECs, requerimentos) pela API oficial de Dados Abertos
-  (`legis.senado.leg.br/dadosabertos/processo`), com os filtros `pesquisa`, `ano`, `sigla_tipo`, `data_inicio` e
-  `data_fim` e 21 colunas por processo. A busca exige `ano` ou `data_inicio`, e sem `ano` o período sai em consultas
-  de até um ano, juntadas sem repetir processo. É a segunda parte da migração para as APIs oficiais (#29);
+  (`legis.senado.leg.br/dadosabertos/processo`), com 21 colunas por processo e os filtros `pesquisa`, `ano`,
+  `sigla_tipo`, `data_inicio`, `data_fim`, `numero`, `autor`, `id_autor`, `sigla_situacao`, `tramitando`,
+  `sigla_tipo_deliberacao`, `casa`, `tipo_norma`, `numero_norma` e `ano_norma`. A busca exige `data_inicio` ou um de
+  `ano`, `sigla_tipo`, `numero`, `id_autor`, `numero_norma` e `ano_norma`; sem nenhum destes seis, o período sai em
+  consultas de até um ano, juntadas sem repetir processo. É a segunda parte da migração para as APIs oficiais (#29);
   `raspe.senado()` segue como está.
 - Adicionado o raspador `raspe.camara_proposicoes()`, que lista proposições da Câmara dos Deputados (projetos de
   lei, PECs, requerimentos) pela API oficial de Dados Abertos (`dadosabertos.camara.leg.br/api/v2/proposicoes`), com
-  os filtros `pesquisa`, `ano`, `sigla_tipo`, `data_inicio` e `data_fim` e oito colunas por proposição. O período
-  de mais de 3 meses entre `data_inicio` e `data_fim`, que a API recusa numa consulta só, sai em consultas de até 3
-  meses, juntadas sem repetir proposição. Com `pesquisa`, o raspador tenta antes a consulta só com `data_inicio` e
-  tira o que foi apresentado depois de `data_fim`; ela vale quando cabe em até tantas páginas quantas seriam as
-  consultas de 3 meses. É a primeira parte da migração da Câmara e do Senado para as APIs oficiais (#29);
+  oito colunas por proposição e os filtros `pesquisa`, `ano`, `sigla_tipo`, `data_inicio`, `data_fim`, `numero`,
+  `autor`, `id_autor`, `sigla_partido_autor`, `sigla_uf_autor` e `cod_tema`. O período de mais de 3 meses entre
+  `data_inicio` e `data_fim`, que a API recusa numa consulta só, sai em consultas de até 3 meses, juntadas sem repetir
+  proposição. Com `pesquisa`, `numero`, `autor` ou `id_autor`, o raspador tenta antes a consulta só com
+  `data_inicio` e tira o que foi apresentado depois de `data_fim`; ela vale quando cabe em até tantas páginas quantas
+  seriam as consultas de 3 meses. É a primeira parte da migração da Câmara e do Senado para as APIs oficiais (#29);
   `raspe.camara()` segue como está.
 - Scraper para o Portal de Periódicos da CAPES (`raspe.capes()`).
   Coleta metadados de artigos, livros e capítulos a partir do
@@ -49,17 +59,23 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o parâmetro `debug` aos raspadores da Presidência, do Senado, da Câmara, da CAPES, do CFM, da Folha,
   do IPEA e do NYT, que também passa pelas funções `raspe.<fonte>()`: `raspe.ipea(debug=False)`.
 - Adicionados schemas pydantic de entrada e saída em `raspe.schemas` (atributos `schema_entrada` e `schema_saida`)
-  para todos os raspadores. Câmara e Senado têm só o de entrada; as colunas deles ficam no README.
+  para todos os raspadores.
 - Adicionado `docs/colunas.md`, com coluna, tipo, descrição e exemplo de cada fonte, gerado dos schemas por
   `python -m raspe.schemas.documentacao`.
-- Adicionados ao README tipo, descrição e exemplo de cada coluna da Câmara e do Senado, que ficam fora de
-  `docs/colunas.md` por ainda não terem schema de saída.
 - Adicionada a dependência `pydantic>=2.4`.
 - Adicionada a coluna `rotulo` à `presidencia()`, depois de `descricao`, com o selo que o portal põe ao lado do
   nome do ato, como "Veto Parcial"; vazia quando não há.
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
+- **Quebra de compatibilidade** em `raspe.camara()`: `ementa` passou a trazer a ementa (antes trazia a situação da
+  norma), a situação foi para a coluna nova `situacao`, as duas sem os rótulos `Ementa:` e `Situação:`, e `descricao`
+  deixou de existir.
+- **Quebra de compatibilidade** em `raspe.senado()`: `descricao` passou a se chamar `ementa`, como na Câmara, e
+  `trecho_descricao` foi dividida em `data_norma` (DD/MM/AAAA) e `trecho`. `link_detalhes` passou a ser nulo, e não o
+  texto `NA`, quando o resultado não traz a ficha.
+- Em `raspe.camara()` e `raspe.senado()`, o item sem a marcação esperada passou a contar como item não lido (aviso, ou
+  `ScraperError` quando nenhum é lido), em vez de virar coluna vazia.
 - O `_paginar_por_numero` padrão do `PlaywrightScraper` passou a levantar `NotImplementedError`, em vez de clicar e
   dormir sem conferir se a página mudou. Raspador próprio com `NUMBERED_LINKS` ou `SELECT_DROPDOWN` o implementa.
 - Unificado na `AbstractScraper` o `_raspar` dos raspadores HTTP e com navegador. Raspador próprio implementa
@@ -114,6 +130,13 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigida a leitura de respostas comprimidas em Brotli ou Zstandard: os raspadores pediam `br` e `zstd` sem ter como
+  descomprimir, e `raspe.camara()` falhava em toda busca com o erro de página sem contagem de resultados.
+- Corrigida a ementa cortada com `...` em `raspe.senado()`; ela agora vem inteira.
+- Corrigida a busca por lista em todos os raspadores HTTP, que não esperava entre um item e o seguinte: a pausa entre
+  requisições agora vale para páginas, janelas de período e itens da lista.
+- Corrigidos os raspadores de API JSON, que gravavam uma página de manutenção em HTML e só falhavam depois, ao ler;
+  agora a coleta para na hora, com o endereço e o começo da resposta.
 - Corrigido o exemplo de filtro por tipo no notebook do Senado: `LEI - Lei` é uma opção observada no portal e a busca devolveu 50 registros em cinco páginas.
 - Corrigido o Senado para preservar o erro original de um item mesmo quando o diagnóstico também falha.
 - Corrigida a Câmara para preparar a sessão somente na primeira requisição, depois da validação dos parâmetros.

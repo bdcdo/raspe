@@ -1,9 +1,8 @@
-"""Cobertura dos schemas: todo raspador público tem Input e Output, ou está na lista de pendentes.
+"""Cobertura dos schemas: todo raspador público tem Input e Output.
 
 Este módulo é o registro que os outros testes de ``tests/schemas/`` leem.
 Raspador novo em ``src/raspe/scrapers/`` reprova aqui até entrar em
-``ESPERADOS`` (com os schemas e as amostras) ou, com razão escrita, em
-``PENDENTES``. A descoberta varre os módulos de :mod:`raspe.scrapers` e é
+``ESPERADOS`` (com os schemas e as amostras). A descoberta varre os módulos de :mod:`raspe.scrapers` e é
 conferida contra as fábricas de :mod:`raspe`, para que um raspador exposto
 por fábrica não escape à varredura.
 """
@@ -20,7 +19,10 @@ import raspe.schemas
 from raspe.abstract_scraper import AbstractScraper
 from raspe.schemas import (
     InputBase,
+    InputCamara,
+    InputCamaraPorVotacao,
     InputCamaraProposicoes,
+    InputCamaraVotacoes,
     InputCapes,
     InputCFM,
     InputDatalegis,
@@ -30,9 +32,15 @@ from raspe.schemas import (
     InputPresidencia,
     InputReceita,
     InputSaudeLegis,
+    InputSenado,
     InputSenadoProcessos,
     OutputBase,
+    OutputCamara,
+    OutputCamaraOrientacoes,
     OutputCamaraProposicoes,
+    OutputCamaraVotacoes,
+    OutputCamaraVotacoesDetalhes,
+    OutputCamaraVotos,
     OutputCapes,
     OutputCFM,
     OutputDatalegis,
@@ -40,14 +48,23 @@ from raspe.schemas import (
     OutputIpea,
     OutputNYT,
     OutputPresidencia,
+    OutputRaiz,
     OutputReceita,
     OutputSaudeLegis,
+    OutputSenado,
     OutputSenadoProcessos,
 )
 from raspe.schemas.documentacao import descobrir_raspadores, fabricas_por_raspador
 from raspe.scrapers.ans import ScraperANS
 from raspe.scrapers.anvisa import ScraperANVISA
+from raspe.scrapers.camara import ScraperCamaraDeputados
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
+from raspe.scrapers.camara_votacoes import (
+    ScraperCamaraOrientacoes,
+    ScraperCamaraVotacoes,
+    ScraperCamaraVotacoesDetalhes,
+    ScraperCamaraVotos,
+)
 from raspe.scrapers.capes import ScraperCapes
 from raspe.scrapers.cfm import ScraperCFM
 from raspe.scrapers.datalegis import ScraperDatalegis
@@ -57,6 +74,7 @@ from raspe.scrapers.nyt import ScraperNYT
 from raspe.scrapers.presidencia import ScraperPresidencia
 from raspe.scrapers.receita import ScraperReceita
 from raspe.scrapers.saudelegis import ScraperSaudeLegis
+from raspe.scrapers.senado import ScraperSenadoFederal
 from raspe.scrapers.senado_processos import ScraperSenadoProcessos
 
 
@@ -75,7 +93,7 @@ class Registro:
     """
 
     entrada: type[InputBase]
-    saida: type[OutputBase]
+    saida: type[OutputRaiz]
     construir: Callable[[], AbstractScraper]
     pasta: str
     amostras: tuple[str, ...]
@@ -86,6 +104,16 @@ _PAGINAS_JSON = ("raspar/page_01.json", "raspar/page_02.json", "raspar/single_pa
 _PARSE_HTML = ("parse/typical.html",)
 # A API do Senado não pagina: as amostras são as consultas de uma busca dividida por período.
 _JANELAS_JSON = ("raspar/janela_01.json", "raspar/janela_02.json", "raspar/single_page.json")
+# Tabelas das APIs de Dados Abertos: uma pasta por área, uma subpasta de samples por fábrica.
+_VOTACOES_CAMARA = tuple(
+    f"camara_votacoes/{arquivo}.json"
+    for arquivo in ("page_01", "page_02", "single_page", "proposicao", "evento")
+)
+
+
+def _por_votacao(fabrica: str) -> tuple[str, ...]:
+    return (f"{fabrica}/votacao_01.json", f"{fabrica}/votacao_02.json")
+
 
 ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperPresidencia: Registro(InputPresidencia, OutputPresidencia, ScraperPresidencia, "presidencia", _PAGINAS_HTML),
@@ -94,6 +122,8 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperCFM: Registro(InputCFM, OutputCFM, ScraperCFM, "cfm", _PAGINAS_HTML),
     ScraperFolha: Registro(InputFolha, OutputFolha, ScraperFolha, "folha", _PAGINAS_HTML),
     ScraperNYT: Registro(InputNYT, OutputNYT, lambda: ScraperNYT(api_key="chave-de-teste"), "nyt", _PAGINAS_JSON),
+    ScraperCamaraDeputados: Registro(InputCamara, OutputCamara, ScraperCamaraDeputados, "camara", _PAGINAS_HTML),
+    ScraperSenadoFederal: Registro(InputSenado, OutputSenado, ScraperSenadoFederal, "senado", _PAGINAS_HTML),
     ScraperCamaraProposicoes: Registro(
         InputCamaraProposicoes, OutputCamaraProposicoes, ScraperCamaraProposicoes, "camara_proposicoes", _PAGINAS_JSON
     ),
@@ -101,20 +131,26 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
         InputSenadoProcessos, OutputSenadoProcessos, ScraperSenadoProcessos, "senado_processos", _JANELAS_JSON
     ),
     ScraperReceita: Registro(InputReceita, OutputReceita, ScraperReceita, "receita", _PAGINAS_JSON),
+    ScraperCamaraVotacoes: Registro(
+        InputCamaraVotacoes, OutputCamaraVotacoes, ScraperCamaraVotacoes, "camara_votacoes", _VOTACOES_CAMARA
+    ),
+    ScraperCamaraVotacoesDetalhes: Registro(
+        InputCamaraPorVotacao, OutputCamaraVotacoesDetalhes, ScraperCamaraVotacoesDetalhes, "camara_votacoes",
+        _por_votacao("camara_votacoes_detalhes"),
+    ),
+    ScraperCamaraVotos: Registro(
+        InputCamaraPorVotacao, OutputCamaraVotos, ScraperCamaraVotos, "camara_votacoes", _por_votacao("camara_votos")
+    ),
+    ScraperCamaraOrientacoes: Registro(
+        InputCamaraPorVotacao, OutputCamaraOrientacoes, ScraperCamaraOrientacoes, "camara_votacoes",
+        _por_votacao("camara_orientacoes"),
+    ),
     ScraperSaudeLegis: Registro(InputSaudeLegis, OutputSaudeLegis, ScraperSaudeLegis, "saudelegis", _PARSE_HTML),
     ScraperANS: Registro(InputDatalegis, OutputDatalegis, ScraperANS, "datalegis", _PARSE_HTML),
     ScraperANVISA: Registro(InputDatalegis, OutputDatalegis, ScraperANVISA, "datalegis", _PARSE_HTML),
 }
 
-# Por nome de fábrica, e não por classe, porque a reescrita pode trocar as
-# classes de lugar e de nome; a fábrica pública é o que fica. Os pendentes já
-# têm schema de entrada e falta o de saída.
-PENDENTES: dict[str, str] = {
-    "camara": "Sem schema de saída: as colunas, com tipo, descrição e exemplo, estão no README.",
-    "senado": "Sem schema de saída: as colunas, com tipo, descrição e exemplo, estão no README.",
-}
-
-# Schema de entrada de cada raspador, com ou sem schema de saída.
+# Schema de entrada de cada raspador, incluídas as bases intermediárias.
 ENTRADAS: dict[type[AbstractScraper], type[InputBase]] = {
     classe: classe.schema_entrada for classe in descobrir_raspadores() if classe.schema_entrada is not None
 }
@@ -131,18 +167,15 @@ def _fabricas(classe: type[AbstractScraper]) -> list[str]:
 
 
 def test_todo_raspador_esta_registrado():
-    """Raspador fora das três listas reprova, com o nome dele na mensagem."""
-    fora = []
-    for classe in descobrir_raspadores():
-        if classe in ESPERADOS or classe in BASES_INTERMEDIARIAS:
-            continue
-        fabricas = _fabricas(classe)
-        if not fabricas or not set(fabricas) <= set(PENDENTES):
-            fora.append(f"{classe.__name__} (fábricas: {fabricas or 'nenhuma'})")
+    """Raspador fora das duas listas reprova, com o nome dele na mensagem."""
+    fora = [
+        f"{classe.__name__} (fábricas: {_fabricas(classe) or 'nenhuma'})"
+        for classe in descobrir_raspadores()
+        if classe not in ESPERADOS and classe not in BASES_INTERMEDIARIAS
+    ]
     assert not fora, (
         "Raspadores sem schema registrado em tests/schemas/test_schema_coverage.py: "
-        f"{fora}. Declare schema_entrada e schema_saida e inclua o raspador em ESPERADOS, "
-        "ou ponha a fábrica em PENDENTES com a razão."
+        f"{fora}. Declare schema_entrada e schema_saida e inclua o raspador em ESPERADOS."
     )
 
 
@@ -151,8 +184,6 @@ def test_listas_apontam_para_raspadores_que_existem():
     descobertos = set(descobrir_raspadores())
     assert set(ESPERADOS) <= descobertos
     assert set(BASES_INTERMEDIARIAS) <= descobertos
-    fabricas_existentes = {nome for nomes in _FABRICAS.values() for nome in nomes}
-    assert set(PENDENTES) <= fabricas_existentes
     assert not set(ESPERADOS) & set(BASES_INTERMEDIARIAS)
 
 
@@ -168,18 +199,6 @@ def test_esperado_declara_os_schemas_registrados(classe):
     assert classe.schema_entrada is registro.entrada
     assert classe.schema_saida is registro.saida
     assert _fabricas(classe), f"{classe.__name__} tem schema mas nenhuma fábrica pública o devolve"
-
-
-@pytest.mark.parametrize("fabrica", list(PENDENTES))
-def test_pendente_tem_so_o_schema_de_entrada(fabrica):
-    """Quando o pendente ganhar schema de saída, este teste lembra de movê-lo para ESPERADOS."""
-    classes = [classe for classe in descobrir_raspadores() if fabrica in _fabricas(classe)]
-    assert classes, f"nenhum raspador devolvido por raspe.{fabrica}()"
-    for classe in classes:
-        assert classe.schema_saida is None, (
-            f"{classe.__name__} ganhou schema de saída: tire '{fabrica}' de PENDENTES e registre em ESPERADOS."
-        )
-        assert classe.schema_entrada is not None, f"{classe.__name__} sem schema de entrada"
 
 
 def test_base_intermediaria_tem_os_schemas_das_filhas():
@@ -210,4 +229,4 @@ def _schemas_definidos(base: type) -> set[type]:
 def test_todo_schema_do_pacote_tem_raspador():
     """Schema concreto sem raspador é código morto que a documentação mostraria."""
     assert _schemas_definidos(InputBase) == set(ENTRADAS.values())
-    assert _schemas_definidos(OutputBase) == {registro.saida for registro in ESPERADOS.values()}
+    assert _schemas_definidos(OutputRaiz) == {registro.saida for registro in ESPERADOS.values()}

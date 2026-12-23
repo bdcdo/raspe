@@ -69,9 +69,9 @@ class ScraperReceita(BaseScraper):
         self.session.headers.update({"Accept": "application/json"})
 
         self._api_base = f"{self.URL_API}/indexacao/ato/pesquisar"
-        self._type: Literal['JSON'] = 'JSON'
+        self._type = 'JSON'
         self._query_page_name = 'paginacaoPaginaAtual'
-        self._api_method: Literal['POST'] = 'POST'
+        self._api_method = 'POST'
         # Catálogos de tipos e órgãos já baixados, por caminho na API.
         self._catalogos: dict[str, list[dict[str, Any]]] = {}
 
@@ -80,7 +80,7 @@ class ScraperReceita(BaseScraper):
         return self._api_base
 
     @property
-    def type(self) -> Literal['JSON']:
+    def type(self) -> Literal['JSON', 'HTML']:
         return self._type
 
     @property
@@ -88,7 +88,7 @@ class ScraperReceita(BaseScraper):
         return self._query_page_name
 
     @property
-    def api_method(self) -> Literal['POST']:
+    def api_method(self) -> Literal['GET', 'POST']:
         return self._api_method
 
     def _set_r(self, query_atual: dict[str, Any]) -> requests.Response:

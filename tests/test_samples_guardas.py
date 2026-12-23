@@ -1,0 +1,98 @@
+"""Guardas dos samples versionados em ``tests/<pasta>/samples/``.
+
+Adaptadas de ``juscraper/tests/`` (``test_samples_proveniencia.py``,
+``test_capture_drift.py`` e ``test_samples_pseudonimizados.py``), em versão mínima:
+
+- **proveniência**: toda pasta com samples tem script de captura em
+  ``tests/fixtures/capture/<pasta>.py``, ou está em ``SEM_SCRIPT`` com o motivo
+  (lista que só encolhe);
+- **drift da captura**: todo script de captura importa o raspador de
+  ``raspe.scrapers``, para montar o pedido com o código dele, e não com URL e
+  parâmetros copiados, que divergiriam do raspador em silêncio;
+- **CPF**: nenhum sample traz CPF real. O de deputado (``/deputados/{id}``) e o
+  de fornecedor pessoa física (despesas) entram trocados por ``CPF_FICTICIO``.
+"""
+
+import ast
+import re
+from pathlib import Path
+
+import pytest
+
+TESTS = Path(__file__).parent
+CAPTURE = TESTS / "fixtures" / "capture"
+SCRIPTS = sorted(caminho for caminho in CAPTURE.glob("*.py") if not caminho.name.startswith("_"))
+
+#: Pastas com samples e sem script de captura -> motivo. Só encolhe.
+SEM_SCRIPT: dict[str, str] = {}
+
+#: O único CPF que pode aparecer num sample, com e sem máscara.
+CPF_FICTICIO = "00000000000"
+_CPF_COM_MASCARA = re.compile(r"(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)")
+# Campo JSON cujo nome tem "cpf" (cpf, cnpjCpfFornecedor...) com 11 dígitos, com ou sem máscara.
+_CAMPO_CPF = re.compile(r'"[A-Za-z_]*[Cc][Pp][Ff][A-Za-z_]*"\s*:\s*"([\d.\-]+)"')
+
+
+def pastas_sem_script(raiz: Path = TESTS) -> list[str]:
+    """Pastas de ``raiz`` com samples e sem ``fixtures/capture/<pasta>.py``. Arquivo oculto não conta."""
+    pastas = {
+        arquivo.relative_to(raiz).parts[0]
+        for arquivo in raiz.glob("*/samples/**/*")
+        if arquivo.is_file() and not arquivo.name.startswith(".")
+    }
+    return sorted(pasta for pasta in pastas if not (raiz / "fixtures" / "capture" / f"{pasta}.py").is_file())
+
+
+def test_toda_pasta_de_samples_tem_script_de_captura():
+    sem_origem = sorted(set(pastas_sem_script()) - set(SEM_SCRIPT))
+    assert not sem_origem, (
+        f"samples sem script de captura: {sem_origem}. Grave-os por tests/fixtures/capture/<pasta>.py, "
+        "ou ponha a pasta em SEM_SCRIPT com o motivo."
+    )
+
+
+def test_excecoes_ainda_valem():
+    vencidas = sorted(set(SEM_SCRIPT) - set(pastas_sem_script()))
+    assert not vencidas, f"tire de SEM_SCRIPT a pasta que ganhou script ou perdeu os samples: {vencidas}"
+
+
+def test_guarda_de_proveniencia_reprova_pasta_nova_sem_script(tmp_path):
+    for nome in ["xx/samples/raspar/a.json", "yy/samples/raspar/b.json", "zz/samples/.DS_Store",
+                 "fixtures/capture/yy.py"]:
+        (tmp_path / nome).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / nome).write_text("", encoding="utf-8")
+    assert pastas_sem_script(tmp_path) == ["xx"]
+
+
+@pytest.mark.parametrize("script", SCRIPTS, ids=lambda caminho: caminho.stem)
+def test_script_de_captura_usa_o_codigo_do_raspador(script):
+    arvore = ast.parse(script.read_text(encoding="utf-8"))
+    importados = {no.module for no in ast.walk(arvore) if isinstance(no, ast.ImportFrom) and no.module}
+    assert any(modulo.startswith("raspe.scrapers.") for modulo in importados), (
+        f"{script.name} não importa o raspador de raspe.scrapers: a captura tem de montar o pedido com o código "
+        "dele (query, sessão, rota), para não divergir do raspador em silêncio."
+    )
+
+
+def cpfs_reais(texto: str) -> list[str]:
+    """CPFs de ``texto`` que não são o fictício: os com máscara e os de campo JSON com "cpf" no nome."""
+    candidatos = _CPF_COM_MASCARA.findall(texto) + _CAMPO_CPF.findall(texto)
+    return [cpf for cpf in candidatos if len(re.sub(r"\D", "", cpf)) == 11 and re.sub(r"\D", "", cpf) != CPF_FICTICIO]
+
+
+SAMPLES = sorted(caminho for caminho in TESTS.glob("*/samples/**/*") if caminho.is_file())
+
+
+@pytest.mark.parametrize("sample", SAMPLES, ids=lambda caminho: caminho.relative_to(TESTS).as_posix())
+def test_sample_sem_cpf_real(sample):
+    assert not cpfs_reais(sample.read_text(encoding="utf-8", errors="replace")), (
+        f"{sample.relative_to(TESTS)} traz CPF real: troque por {CPF_FICTICIO!r} no script de captura."
+    )
+
+
+def test_guarda_de_cpf_acha_as_duas_formas_e_deixa_o_ficticio():
+    assert cpfs_reais('{"cpf": "12345678909"}') == ["12345678909"]
+    assert cpfs_reais('{"cnpjCpfFornecedor": "123.456.789-09"}') == ["123.456.789-09", "123.456.789-09"]
+    assert cpfs_reais('<td>CPF 123.456.789-09</td>') == ["123.456.789-09"]
+    assert not cpfs_reais(f'{{"cpf": "{CPF_FICTICIO}"}}')
+    assert not cpfs_reais('{"cnpjCpfFornecedor": "12345678000199"}')  # CNPJ, 14 dígitos

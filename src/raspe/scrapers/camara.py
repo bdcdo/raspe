@@ -8,12 +8,12 @@ from bs4 import Tag
 
 from ..base_scraper import BaseScraper
 from ..html_scraper import HTMLScraper
-from ..schemas.camara import InputCamara
+from ..schemas.camara import InputCamara, OutputCamara
 
 
 class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
     schema_entrada = InputCamara
-    colunas = ['link', 'titulo', 'descricao', 'ementa']
+    schema_saida = OutputCamara
 
     # O portal exibe 20 resultados por página e responde HTTP 500 a partir da
     # página 501 (visto ao vivo em 2026-11-14).
@@ -32,7 +32,6 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
                 'image/avif,image/webp,image/apng,*/*;q=0.8'
             ),
             'Accept-Language': 'pt-BR,pt;q=0.9,en;q=0.8',
-            'Accept-Encoding': 'gzip, deflate, br',
             'Connection': 'keep-alive',
             'Upgrade-Insecure-Requests': '1',
             'Sec-Fetch-Dest': 'document',
@@ -125,11 +124,11 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
         soup = BeautifulSoup(html_content, 'html.parser')
 
         resultado_busca = soup.find('div', class_='resultado-busca')
-        if not resultado_busca or not isinstance(resultado_busca, Tag):
+        if not resultado_busca:
             return pd.DataFrame(columns=self.colunas)
 
         ul_element = resultado_busca.find('ul')
-        if not ul_element or not isinstance(ul_element, Tag):
+        if not ul_element:
             return pd.DataFrame(columns=self.colunas)
 
         itens = ul_element.find_all('li')
@@ -138,31 +137,40 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
         for item in itens:
             try:
                 link_element = item.find('a')
-                if not link_element or not isinstance(link_element, Tag):
-                    continue
+                if not link_element:
+                    raise ValueError("Nenhum link encontrado no item")
 
-                link = link_element.get('href', '')
-                titulo = link_element.text or ''
-
-                div_element = item.find('div')
-                descricao = ''
-                if div_element and isinstance(div_element, Tag):
-                    p_element = div_element.find('p')
-                    if p_element and isinstance(p_element, Tag):
-                        descricao = p_element.text.strip()
-
-                ementa_element = item.find('p', class_='busca-resultados__situacao')
-                ementa = ''
-                if ementa_element and isinstance(ementa_element, Tag):
-                    ementa = ementa_element.text.strip()
-
-                lista_infos.append([link, titulo, descricao, ementa])
+                lista_infos.append([
+                    link_element['href'],
+                    link_element.get_text().strip(),
+                    self._ler_campo(item, 'busca-resultados__descricao', 'Ementa:'),
+                    self._ler_campo(item, 'busca-resultados__situacao', 'Situação:'),
+                ])
             except Exception as e:
                 self.logger.warning(f"Erro ao processar item em {path}: {e}")
                 erros.append(e)
 
         self._conferir_itens(path, erros, len(lista_infos))
         return pd.DataFrame(lista_infos, columns=self.colunas)
+
+    def _ler_campo(self, item: Tag, classe: str, rotulo: str) -> str | None:
+        """Lê um parágrafo do item sem o rótulo que o portal põe antes do valor.
+
+        Args:
+            item: Item da lista de resultados.
+            classe: Classe CSS do parágrafo.
+            rotulo: Rótulo a tirar do começo do texto.
+
+        Returns:
+            O valor, ou None quando o parágrafo só traz o rótulo.
+
+        Raises:
+            ValueError: Se o item não tem o parágrafo.
+        """
+        paragrafo = item.find('p', class_=classe)
+        if not paragrafo:
+            raise ValueError(f"Parágrafo '{classe}' não encontrado")
+        return paragrafo.get_text().strip().removeprefix(rotulo).strip() or None
 
     def _acessar_pagina_inicial(self):
         """Primeiro acessa a página inicial para estabelecer sessão"""

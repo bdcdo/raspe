@@ -35,7 +35,9 @@ import requests
 from tqdm import tqdm
 
 from raspe.abstract_scraper import AbstractScraper
+from raspe.corpo_json import exigir_json
 from raspe.exceptions import APIError, RateLimitError, ScraperError
+from raspe.intervalo import IntervaloEntrePedidos
 from raspe.utils import dividir_periodo, nivel_de_pilha_fora_do_pacote, start_session
 
 
@@ -53,7 +55,8 @@ class BaseScraper(AbstractScraper):
     Atributos:
         session: Instância de requests.Session para fazer requisições HTTP.
         api_base: URL base da API ou site a ser raspado.
-        sleep_time: Atraso entre requisições em segundos.
+        sleep_time: Intervalo mínimo, em segundos, entre duas requisições da instância: entre
+            páginas, entre as consultas de um período dividido e entre os itens de uma busca por lista.
         query_page_name: Nome do parâmetro de consulta usado para paginação.
         query_page_multiplier: Multiplicador para números de página na paginação.
         query_page_increment: Valor a ser adicionado aos números de página.
@@ -75,7 +78,8 @@ class BaseScraper(AbstractScraper):
 
         # Atributos específicos de HTTP
         self.session: requests.Session = start_session()
-        self.sleep_time: int = 2
+        self.sleep_time: float = 2
+        self._intervalo = IntervaloEntrePedidos()
         self.query_page_multiplier: int = 1
         self.query_page_increment: int = 0
         self.timeout: tuple[int, int] = (10, 30)
@@ -148,10 +152,9 @@ class BaseScraper(AbstractScraper):
                         break
                     continue
 
-                termo_busca_val = str(val)
-                df = df.assign(termo_busca=termo_busca_val)
-                self.logger.debug(f"Adicionada coluna termo_busca={termo_busca_val} aos resultados")
-
+                if self._com_termo_busca():
+                    df = df.assign(termo_busca=str(val))
+                    self.logger.debug(f"Adicionada coluna termo_busca={val} aos resultados")
                 dfs.append(df)
             if erros:
                 if not dfs:
@@ -166,7 +169,7 @@ class BaseScraper(AbstractScraper):
                     aviso += f". Por causa do rate limit, ficaram sem coletar: {nao_tentados!r}"
                 warnings.warn(aviso, stacklevel=nivel_de_pilha_fora_do_pacote())
             if not dfs:
-                return pd.DataFrame(columns=[*self.colunas, 'termo_busca'])
+                return pd.DataFrame(columns=[*self.colunas, *(['termo_busca'] if self._com_termo_busca() else [])])
             # Termos sem resultados entram só se todos vierem vazios: concatenar um DataFrame
             # vazio (colunas object) com os demais alargaria os tipos das colunas.
             return pd.concat([df for df in dfs if not df.empty] or dfs, ignore_index=True)
@@ -223,16 +226,17 @@ class BaseScraper(AbstractScraper):
             pd.DataFrame: As linhas de todas as consultas.
         """
         consultas = self._dividir_busca(**kwargs)
-        if len(consultas) > 1:
+        if len(consultas) == 1:
+            juntas = super()._coletar(**consultas[0])
+        else:
             self.logger.info(f"Busca dividida em {len(consultas)} consultas")
-        dfs: list[pd.DataFrame] = []
-        for i, consulta in enumerate(consultas):
-            if i:
-                time.sleep(self.sleep_time)
-            dfs.append(super()._coletar(**consulta))
-        # Como na busca por lista: consulta vazia só entra se todas vierem vazias.
-        juntas = pd.concat([df for df in dfs if not df.empty] or dfs[:1], ignore_index=True)
-        if self.coluna_id is None:
+            dfs: list[pd.DataFrame] = []
+            for consulta in consultas:
+                dfs.append(super()._coletar(**consulta))
+            # Como na busca por lista: consulta vazia só entra se todas vierem vazias.
+            juntas = pd.concat([df for df in dfs if not df.empty] or dfs[:1], ignore_index=True)
+        # Também na consulta única: paginação deslocada por registro novo repete linha.
+        if self.coluna_id is None or juntas.empty:
             return juntas
         return juntas.drop_duplicates(subset=self.coluna_id, ignore_index=True)
 
@@ -348,7 +352,6 @@ class BaseScraper(AbstractScraper):
                     self.logger.debug("Página 1 já baixada com a contagem")
                     r = r0
                 else:
-                    time.sleep(self.sleep_time)
                     self.logger.debug(f"Baixando página {pag}")
 
                     query_atual = self._set_query_atual(query_base, pag)
@@ -357,6 +360,9 @@ class BaseScraper(AbstractScraper):
                     r = self._request_with_retry(query_atual)
                 self.logger.debug(f"Response status: {r.status_code}")
                 r.raise_for_status()
+                if self.type == 'JSON':
+                    # Página de manutenção em HTML com status 200 para a coleta aqui, e não no parser.
+                    exigir_json(r, self.nome_buscador)
 
                 file_name = f"{download_dir}/{self.nome_buscador}_{pag:05d}.{self.type.lower()}"
                 with open(file_name, "w", encoding="utf-8") as f:
@@ -454,7 +460,9 @@ class BaseScraper(AbstractScraper):
 
         for attempt in range(retries):
             try:
-                r = enviar()
+                # Só a primeira tentativa espera o intervalo; entre as demais vale o backoff.
+                with self._intervalo.pedido(self.sleep_time if attempt == 0 else 0):
+                    r = enviar()
             except requests.ConnectionError as e:
                 # Inclui ConnectTimeout. O ReadTimeout sobe direto: o servidor recebeu o
                 # pedido e travou, e repetir só multiplicaria a espera.

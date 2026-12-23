@@ -1,0 +1,255 @@
+"""Base declarativa das tabelas das APIs (:mod:`raspe.api_scraper`), fora dos contratos por tabela."""
+
+import json
+from typing import Any
+
+import pytest
+import responses
+from pydantic import Field
+from responses import matchers
+
+from raspe.api_scraper import API_CAMARA, APIScraper, Rota, SenadoAPIScraper, achatar, nome_de_coluna
+from raspe.exceptions import APIError, ScraperError, ValidationError
+from raspe.schemas.base import IntervaloDatasMixin, OutputRaiz
+from raspe.scrapers.camara_votacoes import ScraperCamaraOrientacoes, ScraperCamaraVotos
+from tests._helpers import load_sample
+
+URL_VOTOS = "https://dadosabertos.camara.leg.br/api/v2/votacoes/1713431-120/votos"
+
+
+@pytest.mark.parametrize(
+    ("chave", "coluna"),
+    [
+        ("dataHoraRegistro", "data_hora_registro"),
+        ("siglaUF", "sigla_uf"),
+        ("deputado_", "deputado"),
+        ("CodigoParlamentar", "codigo_parlamentar"),
+        ("id", "id"),
+        ("urlWebSite", "url_web_site"),
+    ],
+)
+def test_nome_de_coluna(chave, coluna):
+    assert nome_de_coluna(chave) == coluna
+
+
+def test_achatar_poe_prefixo_no_objeto_aninhado_e_deixa_a_lista():
+    item = {"tipoVoto": "Sim", "deputado_": {"id": 1, "siglaUf": "SP"}, "temas": [{"cod": 1}], "nulo": None}
+    assert achatar(item) == {
+        "tipo_voto": "Sim", "deputado_id": 1, "deputado_sigla_uf": "SP", "temas": [{"cod": 1}], "nulo": None
+    }
+
+
+def _votos_sem(campo: str, quantos: int) -> bytes:
+    """Votos de 1713431-120 com ``campo`` tirado do deputado dos ``quantos`` primeiros itens."""
+    corpo = json.loads(load_sample("camara_votacoes", "camara_votos/votacao_01.json"))
+    for item in corpo["dados"][:quantos]:
+        del item["deputado_"][campo]
+    return json.dumps(corpo).encode()
+
+
+@responses.activate
+def test_campo_obrigatorio_ausente_em_parte_dos_itens_avisa():
+    """Campo que o schema declara sem nulo e some da resposta não vira coluna vazia: o item sai, com aviso."""
+    responses.add(responses.GET, URL_VOTOS, body=_votos_sem("nome", 2))
+
+    with pytest.warns(UserWarning, match=r"2 de 44 itens não puderam ser lidos .*deputado_nome"):
+        df = ScraperCamaraVotos(debug=False).raspar(id_votacao="1713431-120")
+
+    assert len(df) == 42
+
+
+@responses.activate
+def test_campo_obrigatorio_ausente_em_todos_os_itens_levanta():
+    responses.add(responses.GET, URL_VOTOS, body=_votos_sem("nome", 44))
+
+    with pytest.raises(ScraperError, match="nenhuma das 1 páginas baixadas rendeu resultados"):
+        ScraperCamaraVotos(debug=False).raspar(id_votacao="1713431-120")
+
+
+@responses.activate
+def test_campo_que_aceita_nulo_pode_faltar():
+    responses.add(responses.GET, URL_VOTOS, body=_votos_sem("email", 44))
+
+    df = ScraperCamaraVotos(debug=False).raspar(id_votacao="1713431-120")
+
+    assert len(df) == 44
+    assert df["deputado_email"].isna().all()
+
+
+def test_colunas_do_parser_sao_as_do_schema_sem_as_de_id():
+    assert ScraperCamaraOrientacoes.colunas == [
+        "orientacao_voto", "cod_tipo_lideranca", "sigla_partido_bloco", "cod_partido_bloco", "uri_partido_bloco"
+    ]
+    assert ScraperCamaraOrientacoes.parametros_lidos() == {"id_votacao"}
+
+
+def test_mesmo_ano_com_filtro_que_dispensa_o_periodo_nao_tira_data_fim_de_outro_ano():
+    """Sem janelas (o filtro dispensa o período), a consulta de 2015 a 2024 não pode ir sem ``dataFim``."""
+    classe = type("MesmoAnoLivre", (APIScraper,), {
+        "nome": "X", "api_raiz": API_CAMARA, "coluna_id": "id", "schema_entrada": _InputSintetico,
+        "rotas": {"id_senador": Rota("/x/{id}", filtros={"data_inicio": "di", "data_fim": "df"}, mesmo_ano=True,
+                                     coluna_data="data", dispensam_periodo=("id_senador",))},
+    })
+    scraper = classe(debug=False)
+    query = scraper._set_query_base(**scraper._validar_parametros(
+        id_senador=1, data_inicio="2015-01-01", data_fim="2024-12-31"
+    ))
+    assert query == {"di": "2015-01-01", "df": "2025-01-01"}
+
+
+def test_rota_com_coluna_data_que_divide_o_periodo_exige_coluna_id():
+    """Sem ``coluna_id``, a votação do dia seguinte, que entra em duas janelas, sairia repetida."""
+    with pytest.raises(TypeError, match="exige 'coluna_id'"):
+        type("SemColunaId", (APIScraper,), {
+            "nome": "X", "api_raiz": API_CAMARA,
+            "rotas": {None: Rota("/x", filtros={"data_fim": "dataFim"}, meses_por_consulta=3, coluna_data="data")},
+        })
+
+
+# --- Recursos que as rotas do Senado pedem (tabelas sintéticas) ---------------------------------------------
+
+class _InputSintetico(IntervaloDatasMixin):
+    """Entrada das tabelas sintéticas abaixo."""
+
+    id_senador: int | list[int] | None = Field(default=None, description="Senador.", examples=[5672])
+    materia: str | list[str] | None = Field(default=None, description="Matéria.", examples=["PEC 45/2019"])
+    sigla: str | None = Field(default=None, description="Sigla.", examples=["PEC"])
+
+
+class _OutputSintetico(OutputRaiz):
+    """Saída das tabelas sintéticas abaixo."""
+
+    id_senador: int | None = Field(description="Senador pedido.", examples=[5672])
+    materia: str | None = Field(description="Matéria pedida.", examples=["PEC 45/2019"])
+    codigo: int = Field(description="Código, que o XML convertido manda como texto.", examples=[1])
+    data: str | None = Field(description="Dia e hora.", examples=["2024-12-10T14:00:00"])
+    votos: list[dict[str, Any]] = Field(description="Votos.", examples=[[]])
+
+
+class _Senado(SenadoAPIScraper):
+    nome = "SENADO_SINTETICO"
+    schema_entrada = _InputSintetico
+    schema_saida = _OutputSintetico
+    registros = ("*", "Votacoes", "Votacao")
+    listas = {"Votos": "Voto"}
+    coluna_id = "codigo"
+    rotas = {
+        None: Rota(
+            "/votacao/{data_inicio}/{data_fim}", formato_data="%Y%m%d", coluna_data="data",
+            filtros={"sigla": "sigla"},
+        ),
+        "id_senador": Rota(
+            "/votacao", filtros={"id_senador": "codigoParlamentar", "data_inicio": "dataInicio", "data_fim": "dataFim"},
+            meses_por_consulta=12, exige_periodo=True, dispensam_periodo=("id_senador",),
+        ),
+        "materia": Rota(
+            "/materia/{sigla}/{numero}/{ano}", padrao_id=r"(?P<sigla>[A-Z]+) (?P<numero>\d+)/(?P<ano>\d{4})"
+        ),
+    }
+
+
+def _corpo(*votacoes: dict[str, Any]) -> dict[str, Any]:
+    """Resposta no formato do XML convertido: uma votação vira objeto, nenhuma some."""
+    if not votacoes:
+        return {"VotacoesComissao": {"Metadados": {"Versao": "1"}}}
+    lista: Any = votacoes[0] if len(votacoes) == 1 else list(votacoes)
+    return {"VotacoesComissao": {"Metadados": {"Versao": "1"}, "Votacoes": {"Votacao": lista}}}
+
+
+SENADO = "https://legis.senado.leg.br/dadosabertos"
+
+
+class TestSenado:
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_datas_no_caminho_no_formato_da_rota_e_ate_o_dia_seguinte(self):
+        """A data final vai no caminho, em AAAAMMDD e um dia depois; o corte pela coluna conta só o dia."""
+        responses.add(responses.GET, SENADO + "/votacao/20241210/20241213", json=_corpo(
+            {"Codigo": "1", "Data": "2024-12-10T14:00:00", "Votos": {"Voto": [{"a": 1}, {"a": 2}]}},
+            {"Codigo": "2", "Data": "2024-12-12T23:59:00", "Votos": {"Voto": {"a": 3}}},
+            {"Codigo": "3", "Data": "2024-12-13T10:00:00"},
+        ), match=[matchers.query_param_matcher({})])
+
+        df = _Senado(debug=False).raspar(data_inicio="2024-12-10", data_fim="2024-12-12")
+
+        assert df["codigo"].tolist() == [1, 2]
+        assert str(df["codigo"].dtype) == "Int64"
+        assert df["votos"].tolist() == [[{"a": 1}, {"a": 2}], [{"a": 3}]]
+        assert list(df.columns) == _OutputSintetico.colunas()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_registro_unico_e_colecao_vazia(self):
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json=_corpo({"Codigo": "7", "Data": None}))
+        responses.add(responses.GET, SENADO + "/materia/PL/1/2020", json=_corpo())
+        scraper = _Senado(debug=False)
+
+        df = scraper.raspar(materia="PEC 45/2019")
+        assert df["codigo"].tolist() == [7]
+        assert df["materia"].tolist() == ["PEC 45/2019"]
+        assert df["votos"].tolist() == [[]]
+
+        vazio = scraper.raspar(materia="PL 1/2020")
+        assert vazio.empty and list(vazio.columns) == _OutputSintetico.colunas()
+
+    def test_id_fora_do_padrao_levanta_antes_de_buscar(self):
+        with pytest.raises(ValidationError, match=r"'materia' fora do formato esperado \(como 'PEC 45/2019'\)"):
+            _Senado(debug=False).raspar(materia=["PEC 45/2019", "PEC45/2019"])
+
+    @pytest.mark.parametrize(
+        "corpo",
+        [[{"Codigo": "1"}], {"Erro": {"Mensagem": "parâmetro inválido"}}, {"A": {}, "B": {}}],
+        ids=["lista", "erro_com_status_200", "duas_raizes"],
+    )
+    @responses.activate
+    def test_resposta_fora_do_formato_levanta(self, corpo):
+        """Sem ``Metadados`` na raiz, a chave que falta não é coleção vazia: é resposta fora do formato."""
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json=corpo)
+        with pytest.raises(APIError, match=r"não traz os registros em \* > Votacoes > Votacao"):
+            _Senado(debug=False).raspar(materia="PEC 45/2019")
+
+    @responses.activate
+    def test_colecao_vazia_como_texto_vazio(self):
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019",
+                      json={"VotacoesComissao": {"Metadados": {}, "Votacoes": ""}})
+        assert _Senado(debug=False).raspar(materia="PEC 45/2019").empty
+
+    @responses.activate
+    def test_lista_embrulhada_com_outra_chave_levanta(self):
+        """A API que renomeia o item (``Voto`` -> ``VotoParlamentar``) não pode zerar a lista sem aviso."""
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019",
+                      json=_corpo({"Codigo": "1", "Votos": {"VotoParlamentar": [{"a": 1}]}}))
+        with pytest.raises(APIError, match="'Votos' de um registro .* não traz a lista 'Voto'"):
+            _Senado(debug=False).raspar(materia="PEC 45/2019")
+
+    def test_parametro_do_caminho_e_obrigatorio_e_data_fim_vai_ate_hoje(self, mocker):
+        mocker.patch("raspe.api_scraper._hoje", return_value="2024-12-20")
+        scraper = _Senado(debug=False)
+        with pytest.raises(ValidationError, match=r"precisa de \['data_inicio'\] sem id: a API os pede no caminho"):
+            scraper.raspar(data_fim="2024-12-10")
+        assert scraper._validar_parametros(data_inicio="2024-12-01")["data_fim"] == "2024-12-20"
+        assert _Senado.parametros_lidos() == {"id_senador", "materia", "sigla", "data_inicio", "data_fim"}
+
+    def test_filtro_que_dispensa_o_periodo(self, mocker):
+        """Com ``id_senador``, a rota não exige período nem divide em janelas de 12 meses."""
+        mocker.patch("raspe.api_scraper._hoje", return_value="2024-12-20")
+        scraper = _Senado(debug=False)
+        livre = scraper._validar_parametros(id_senador=5672, data_inicio="2015-01-01", data_fim="2024-12-31")
+        assert scraper._dividir_busca(**livre) == [livre]
+        assert scraper._validar_parametros(id_senador=5672)["data_fim"] is None
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_coluna_data_so_com_data_fim_corta_o_que_passa_dela():
+    """Rota que ignora ``data_fim`` sem ``data_inicio``: o corte pela coluna tira o que passa do fim."""
+
+    class _SoFim(_Senado):
+        nome = "SENADO_SO_FIM"
+        rotas = {"id_senador": Rota("/x/{id}", filtros={"data_fim": "dataFim"}, coluna_data="data",
+                                    formato_data="%Y%m%d")}
+
+    responses.add(responses.GET, SENADO + "/x/1", json=_corpo(
+        {"Codigo": "1", "Data": "2015-12-31T10:00:00"}, {"Codigo": "2", "Data": "2016-01-01T10:00:00"},
+    ), match=[matchers.query_param_matcher({"dataFim": "20160101"})])
+
+    df = _SoFim(debug=False).raspar(id_senador=1, data_fim="2015-12-31")
+
+    assert df["codigo"].tolist() == [1]

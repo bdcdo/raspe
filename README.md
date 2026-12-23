@@ -145,7 +145,7 @@ Após executar o código, você terá um **DataFrame** (uma tabela) com os dados
 - **Ver quantas linhas:** `print(len(dados))` - mostra o número total de registros
 - **Ver as colunas:** `print(dados.columns)` - mostra quais informações foram coletadas
 
-O que cada coluna significa, fonte por fonte, com tipo, descrição e exemplo, está em [`docs/colunas.md`](docs/colunas.md); as da Câmara e do Senado, na [seção dessas fontes](#presidência-câmara-senado-e-ipea). A busca sem resultado devolve uma tabela vazia com as mesmas colunas.
+O que cada coluna significa, fonte por fonte, com tipo, descrição e exemplo, está em [`docs/colunas.md`](docs/colunas.md). A busca sem resultado devolve uma tabela vazia com as mesmas colunas.
 
 ---
 
@@ -194,6 +194,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Câmara (proposições) | `raspe.camara_proposicoes()` | Projetos de lei, PECs e demais proposições, pela API oficial de Dados Abertos |
 | Senado | `raspe.senado()` | Legislação federal na busca do Senado |
 | Senado (processos) | `raspe.senado_processos()` | Projetos de lei, PECs e demais processos legislativos, pela API oficial de Dados Abertos |
+| Câmara (votações) | `raspe.camara_votacoes()`, `camara_votacoes_detalhes()`, `camara_votos()`, `camara_orientacoes()` | Votações, voto de cada deputado e orientação de cada partido, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -204,7 +205,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | **ANS** | `raspe.ans()` | Atos da Agência Nacional de Saúde (requer browser) |
 | **ANVISA** | `raspe.anvisa()` | Atos da Agência de Vigilância Sanitária (requer browser) |
 
-**Paginação e vários termos.** Os onze raspadores HTTP aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: coletam todas as páginas até um limite interno e recebem um termo por chamada.
+**Paginação e vários termos.** Os raspadores HTTP de busca por termo aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: coletam todas as páginas até um limite interno e recebem um termo por chamada.
 
 ### Escolhendo a fonte pelo nome
 
@@ -238,28 +239,7 @@ df = raspe.camara().raspar(pesquisa="saúde", ano=2023, tipo_materia="Lei Ordin�
 df = raspe.senado().raspar(pesquisa="saúde", ano=2023, tipo_materia="LEI - Lei")
 ```
 
-A Câmara e o Senado ainda não têm schema de saída, então as colunas deles ficam aqui, e não em `docs/colunas.md`. Os exemplos saem de uma busca real por "doenças raras" em 15/11/2026.
-
-Colunas de `raspe.camara()`:
-
-| Coluna | Tipo | Descrição | Exemplo |
-| --- | --- | --- | --- |
-| `link` | texto | Endereço da norma no portal da Câmara. | https://www2.camara.leg.br/legin/fed/decret/1910-1919/decreto-8332-3-novembro-1910-498462-norma-pe.html |
-| `titulo` | texto | Tipo, número e data da norma. | Decreto nº 8.332, de 3 de Novembro de 1910 |
-| `descricao` | texto | Ementa da norma, precedida de `Ementa: `, como o site a mostra, inclusive com espaços repetidos no meio do texto. | Ementa: Approva o Codigo do Processo Civil e Commercial do Distrito Federal |
-| `ementa` | texto | Apesar do nome, a situação da norma, precedida de `Situação:`, de uma quebra de linha e de espaços, como o site a mostra. A ementa está em `descricao`. | `'Situação:\n' + ' ' * 40 + 'Revogada'` |
-| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. Sem `pesquisa`, vem vazia. | doenças raras |
-
-Colunas de `raspe.senado()`:
-
-| Coluna | Tipo | Descrição | Exemplo |
-| --- | --- | --- | --- |
-| `titulo` | texto | Tipo, número e data da norma, com a versão do texto entre parênteses. | Decreto nº 10.558 de 03/12/2020 (Publicação Original) |
-| `link_norma` | texto | Endereço do texto da norma nessa versão. | https://legis.senado.leg.br/norma/32956034/publicacao/32957954 |
-| `link_detalhes` | texto | Endereço da ficha da norma, ou o texto `NA` quando o resultado traz um link só. | https://legis.senado.leg.br/norma/32956034 |
-| `descricao` | texto | Ementa da norma. | Institui o Comitê Interministerial de Doenças Raras. |
-| `trecho_descricao` | texto | Data da norma, ` - `, uma quebra de linha e o trecho do texto em que a busca achou o termo. | `'03/12/2020 - \nInstitui o Comitê Interministerial de Doenças Raras. ... DECRETA: Art. 1º Fica  instituído o Comitê Interministerial de Doenças Raras no âmbito do Ministério  da Mulher, da Família e dos Direitos Humanos. Art. ...'` |
-| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. Sem `pesquisa`, vem vazia. | doenças raras |
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### Câmara: proposições pela API oficial
 
@@ -271,13 +251,26 @@ import raspe
 df = raspe.camara_proposicoes().raspar(pesquisa="telemedicina")
 df = raspe.camara_proposicoes().raspar(pesquisa="telemedicina", ano=2020, sigla_tipo="PL")
 df = raspe.camara_proposicoes().raspar(pesquisa="telemedicina", data_inicio="2020-03-01", data_fim="2020-03-31")
+df = raspe.camara_proposicoes().raspar(ano=2023, sigla_tipo="PL", sigla_partido_autor="PT,PSOL", cod_tema=56)
+df = raspe.camara_proposicoes().raspar(autor="Adriana Ventura")
 ```
 
-Além de `pesquisa`, aceita `ano` (o da identificação da proposição, como o 2020 de PL 696/2020, que pode não ser o ano de apresentação), `sigla_tipo` (como `"PL"` ou `"PEC"`), `data_inicio` e `data_fim`, que filtram pela data de apresentação. Três regras da API:
+Além de `pesquisa`, aceita `ano` (o da identificação da proposição, como o 2020 de PL 696/2020, que pode não ser o ano de apresentação), `sigla_tipo` (como `"PL"` ou `"PEC"`), `data_inicio` e `data_fim`, que filtram pela data de apresentação, e os filtros abaixo.
+
+| Parâmetro | Filtra por |
+| --- | --- |
+| `numero` | número da proposição (o 696 de PL 696/2020) |
+| `autor` | nome do autor, ou parte dele |
+| `id_autor` | `id` do deputado autor na API (`/api/v2/deputados`) |
+| `sigla_partido_autor` | partido de algum dos autores; vários separados por vírgula |
+| `sigla_uf_autor` | UF de algum dos autores; várias separadas por vírgula |
+| `cod_tema` | [código da área temática](https://dadosabertos.camara.leg.br/api/v2/referencias/proposicoes/codTema) |
+
+Não há filtro de situação: a API documenta `codSituacao`, mas o ignora (visto em 23/12/2026). Regras da API:
 
 - Sem filtro de tempo, a API só devolveria as proposições dos últimos 30 dias. O raspe pede a base inteira quando você não passa `ano`, `data_inicio` nem `data_fim`.
-- A base inteira só sai com `pesquisa`: sem termo, a API não responde a tempo. Por isso a busca sem `pesquisa` exige `ano`, `data_inicio` ou `data_fim`, e sem eles levanta `ValidationError`.
-- `data_inicio` e `data_fim` juntas não podem distar mais de 3 meses numa consulta. O raspe divide o período maior em janelas seguidas de até 3 meses, faz uma consulta por janela e junta as proposições sem repetir. Nessa busca dividida, `paginas` levanta `ValidationError`. Uma data só (ou `ano`) não tem o limite e sai numa consulta. Com `pesquisa`, o raspe tenta antes a consulta só com `data_inicio` e tira do resultado o que foi apresentado depois de `data_fim`: quando ela cabe em até tantas páginas quantas seriam as janelas, a busca sai em bem menos requisições, com as mesmas proposições. No período dividido, as proposições vêm em ordem de `id`.
+- A base inteira só sai com `pesquisa`, `numero`, `autor`, `id_autor`, `sigla_partido_autor`, `sigla_uf_autor` ou `cod_tema`: sem um deles, a API não responde a tempo. Por isso a busca sem nenhum deles exige `ano`, `data_inicio` ou `data_fim`, e sem eles levanta `ValidationError`.
+- `data_inicio` e `data_fim` juntas não podem distar mais de 3 meses numa consulta. O raspe divide o período maior em janelas seguidas de até 3 meses, faz uma consulta por janela e junta as proposições sem repetir. Nessa busca dividida, `paginas` levanta `ValidationError`. Uma data só (ou `ano`) não tem o limite e sai numa consulta. Com `pesquisa`, `numero`, `autor` ou `id_autor`, o raspe tenta antes a consulta só com `data_inicio` e tira do resultado o que foi apresentado depois de `data_fim`: quando ela cabe em até tantas páginas quantas seriam as janelas, a busca sai em bem menos requisições, com as mesmas proposições. No período dividido, as proposições vêm em ordem de `id`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
@@ -291,12 +284,28 @@ import raspe
 df = raspe.senado_processos().raspar(pesquisa="telemedicina", ano=2020)
 df = raspe.senado_processos().raspar(pesquisa="telemedicina", ano=2020, sigla_tipo="PL")
 df = raspe.senado_processos().raspar(pesquisa="inteligência artificial", data_inicio="2023-01-01", data_fim="2024-12-31")
+df = raspe.senado_processos().raspar(id_autor=5008, tramitando=True)
+df = raspe.senado_processos().raspar(numero_norma=13989, ano_norma=2020)
 ```
 
-`pesquisa` procura o termo nas palavras-chave do processo. Os outros filtros são `ano` (o da identificação do processo, como o 2020 de PL 696/2020, que pode não ser o ano de apresentação), `sigla_tipo` (como `"PL"` ou `"PEC"`), `data_inicio` e `data_fim`, que filtram pela data de apresentação. Três regras da API:
+`pesquisa` procura o termo nas palavras-chave do processo. Os outros filtros são `ano` (o da identificação do processo, como o 2020 de PL 696/2020, que pode não ser o ano de apresentação), `sigla_tipo` (como `"PL"` ou `"PEC"`), `data_inicio` e `data_fim`, que filtram pela data de apresentação, e os abaixo.
 
-- A busca precisa de `ano` ou de `data_inicio`, e sem eles levanta `ValidationError`: só com `pesquisa`, a API devolveria apenas os processos que ainda tramitam, e só com `data_fim`, apenas os do ano anterior a ela.
-- Sem `ano`, cada consulta cobre no máximo um ano. O raspe divide o período (de `data_inicio` até `data_fim` ou, sem ela, até hoje) em janelas seguidas de até um ano, faz uma consulta por janela e junta os processos sem repetir. Com `ano`, a busca sai numa consulta só.
+| Parâmetro | Filtra por |
+| --- | --- |
+| `numero` | número do processo (o 696 de PL 696/2020) |
+| `autor` | nome do autor, ou parte dele |
+| `id_autor` | código do parlamentar autor nos Dados Abertos do Senado |
+| `sigla_situacao` | [sigla da situação atual](https://legis.senado.leg.br/dadosabertos/processo/tipos-situacao), como `"TNJR"` (transformada em norma) |
+| `tramitando` | `True` só os que tramitam, `False` só os encerrados |
+| `sigla_tipo_deliberacao` | [sigla da deliberação](https://legis.senado.leg.br/dadosabertos/processo/tipos-decisao) |
+| `casa` | `"SF"` (Senado) ou `"CN"` (Congresso) |
+| `tipo_norma`, `numero_norma`, `ano_norma` | norma em que o processo se transformou |
+
+A API do Senado não informa partido nem UF do autor como filtro. Não há filtro de assunto: os processos de 2022 em diante não têm a classificação que a API filtra, e a busca voltaria vazia sem aviso. Regras da API:
+
+- `ano`, `sigla_tipo`, `numero`, `id_autor`, `numero_norma` e `ano_norma` dispensam o período: com um deles, a busca cobre qualquer intervalo numa consulta só.
+- Sem nenhum deles, a busca precisa de `data_inicio` e sem ela levanta `ValidationError`: só com `pesquisa` ou `autor`, a API devolveria apenas os processos que ainda tramitam, e só com `data_fim`, apenas os do ano anterior a ela.
+- Também sem nenhum deles, cada consulta cobre no máximo um ano. O raspe divide o período (de `data_inicio` até `data_fim` ou, sem ela, até hoje) em janelas seguidas de até um ano, faz uma consulta por janela e junta os processos sem repetir.
 - A API não pagina: cada consulta volta inteira. `paginas` só é aceito por paridade com os outros raspadores: `range(1, 2)` ou nenhum valor baixam tudo.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
@@ -499,6 +508,37 @@ dados.to_excel("artigos_nyt.xlsx", index=False)
 
 ---
 
+### Câmara: votações pela API oficial
+
+Quatro tabelas da [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html), que se cruzam pelo id da votação (`"2196833-395"`, por exemplo):
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.camara_votacoes()` | votação | `data_inicio` e `data_fim`; ou `id_proposicao`, `id_orgao` ou `id_evento` |
+| `raspe.camara_votacoes_detalhes()` | votação, com efeitos e proposições afetadas | `id_votacao` |
+| `raspe.camara_votos()` | voto de um deputado numa votação nominal | `id_votacao` |
+| `raspe.camara_orientacoes()` | orientação de um partido ou bloco numa votação | `id_votacao` |
+
+```python
+import raspe
+
+votacoes = raspe.camara_votacoes().raspar(data_inicio="2024-01-01", data_fim="2024-06-30")
+da_pec = raspe.camara_votacoes().raspar(id_proposicao=2196833)          # PEC 45/2019
+da_ccjc = raspe.camara_votacoes().raspar(id_orgao=2003, data_inicio="2023-05-01", data_fim="2023-05-31")
+votos = raspe.camara_votos().raspar(id_votacao=da_pec["id"].tolist())
+orientacoes = raspe.camara_orientacoes().raspar(id_votacao=da_pec["id"].tolist())
+```
+
+Os ids aceitam um valor ou uma lista: o raspe faz uma consulta por item e põe o id pedido numa coluna de mesmo nome (`id_votacao`, `id_proposicao`...), que diz de onde veio cada linha. Essas tabelas não têm `pesquisa` nem `termo_busca`. Regras da API:
+
+- Sem `data_inicio`, a API devolveria só uma janela recente (os últimos meses, ou o ano corrente na busca por órgão) sem avisar. Por isso a busca por período e a por `id_orgao` exigem `data_inicio`; sem `data_fim`, vão até hoje.
+- A busca por período sai em consultas de até 3 meses, e a por órgão, numa consulta por ano. O raspe junta as votações sem repetir.
+- O filtro de data da API deixa de fora quase todas as votações do último dia do período. O raspe pede até o dia seguinte e tira do resultado o que passa de `data_fim`.
+- `id_proposicao` e `id_evento` trazem todas as votações de uma vez e não aceitam filtro de data: filtre o DataFrame depois.
+- Votação simbólica não tem votos registrados: `camara_votos()` devolve um DataFrame vazio para ela.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
 ## 🛡️ Robustez e Validações
 
 ### Retry Automático
@@ -557,7 +597,7 @@ O raspe não possui raspadores para tribunais estaduais e federais nem para comu
 
 ## 🤝 Contribuindo
 
-Encontrou um bug? Tem uma sugestão? Abra uma [issue no GitHub](https://github.com/bdcdo/raspe/issues) ou envie um email.
+Encontrou um bug? Tem uma sugestão? Abra uma [issue no GitHub](https://github.com/bdcdo/raspe/issues) ou envie um email. Para acrescentar uma tabela das APIs de Dados Abertos, veja o [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ---
 

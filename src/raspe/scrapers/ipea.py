@@ -31,13 +31,12 @@ class ScraperIpea(BaseScraper, HTMLScraper):
             )
 
         self._api_base = "https://www.ipea.gov.br/portal/coluna-5/central-de-conteudo/busca-publicacoes"
-        self._api_method: Literal['GET'] = 'GET'
-        self._type: Literal['HTML'] = 'HTML'
+        self._api_method = 'GET'
+        self._type = 'HTML'
         self._query_page_name = 'pagina'
 
         self.session.headers.update({
             "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-            "Accept-Encoding": "gzip, deflate, br, zstd",
             "Accept-Language": "pt-BR,en-US;q=0.7,en;q=0.3",
             "Connection": "keep-alive",
             "DNT": "1",
@@ -56,7 +55,7 @@ class ScraperIpea(BaseScraper, HTMLScraper):
         return self._api_base
 
     @property
-    def type(self) -> Literal['HTML']:
+    def type(self) -> Literal['JSON', 'HTML']:
         return self._type
 
     @property
@@ -64,7 +63,7 @@ class ScraperIpea(BaseScraper, HTMLScraper):
         return self._query_page_name
 
     @property
-    def api_method(self) -> Literal['GET']:
+    def api_method(self) -> Literal['GET', 'POST']:
         return self._api_method
 
     def _set_query_base(self, **kwargs) -> dict[str, Any]:

@@ -12,6 +12,7 @@ from .base import (
     InputBase,
     IntervaloDatasMixin,
     OutputBase,
+    OutputRaiz,
     PaginasMixin,
     PesquisaNavegadorMixin,
     PesquisaObrigatoriaMixin,
@@ -20,8 +21,16 @@ from .base import (
     descrever_tipo,
     validar_entrada,
 )
-from .camara import InputCamara
+from .camara import InputCamara, OutputCamara
 from .camara_proposicoes import InputCamaraProposicoes, OutputCamaraProposicoes
+from .camara_votacoes import (
+    InputCamaraPorVotacao,
+    InputCamaraVotacoes,
+    OutputCamaraOrientacoes,
+    OutputCamaraVotacoes,
+    OutputCamaraVotacoesDetalhes,
+    OutputCamaraVotos,
+)
 from .capes import InputCapes, OutputCapes
 from .cfm import InputCFM, OutputCFM
 from .datalegis import InputDatalegis, OutputDatalegis
@@ -31,7 +40,7 @@ from .nyt import InputNYT, OutputNYT
 from .presidencia import InputPresidencia, OutputPresidencia
 from .receita import InputReceita, OutputReceita
 from .saudelegis import InputSaudeLegis, OutputSaudeLegis
-from .senado import InputSenado
+from .senado import InputSenado, OutputSenado
 from .senado_processos import InputSenadoProcessos, OutputSenadoProcessos
 
 __all__ = [
@@ -39,7 +48,9 @@ __all__ = [
     "InputBase",
     "InputCFM",
     "InputCamara",
+    "InputCamaraPorVotacao",
     "InputCamaraProposicoes",
+    "InputCamaraVotacoes",
     "InputCapes",
     "InputDatalegis",
     "InputFolha",
@@ -53,15 +64,22 @@ __all__ = [
     "IntervaloDatasMixin",
     "OutputBase",
     "OutputCFM",
+    "OutputCamara",
+    "OutputCamaraOrientacoes",
     "OutputCamaraProposicoes",
+    "OutputCamaraVotacoes",
+    "OutputCamaraVotacoesDetalhes",
+    "OutputCamaraVotos",
     "OutputCapes",
     "OutputDatalegis",
     "OutputFolha",
     "OutputIpea",
     "OutputNYT",
+    "OutputRaiz",
     "OutputPresidencia",
     "OutputReceita",
     "OutputSaudeLegis",
+    "OutputSenado",
     "OutputSenadoProcessos",
     "PaginasMixin",
     "PesquisaNavegadorMixin",

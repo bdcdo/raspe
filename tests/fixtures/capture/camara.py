@@ -12,9 +12,7 @@ rodado como arquivo, o Python não põe a raiz do repositório no
 ``sys.path``. Sem ``--saida``, o sample vai para
 ``tests/camara/samples/raspar/`` e sobrescreve o commitado.
 
-Captura só ``no_results.html`` (busca real sem resultados, enxuta por
-``enxugar_html``). Os demais samples de ``tests/camara/samples/raspar/``
-foram construídos à mão replicando a estrutura do portal.
+As páginas passam por ``enxugar_html``.
 """
 
 from pathlib import Path
@@ -25,7 +23,12 @@ from tests.fixtures.capture._util import capturar_cenarios, enxugar_html, pasta_
 SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara" / "samples" / "raspar"
 
 # (arquivo de saída, parâmetros de raspar, página do raspe).
-CENARIOS = (("no_results.html", {"pesquisa": "xqzwvkjh"}, 1),)
+CENARIOS = (
+    ("page_01.html", {"pesquisa": "doenças raras"}, 1),
+    ("page_02.html", {"pesquisa": "doenças raras"}, 2),
+    ("single_page.html", {"pesquisa": "doenças raras", "ano": 2023}, 1),
+    ("no_results.html", {"pesquisa": "xqzwvkjh"}, 1),
+)
 
 
 def main() -> None:

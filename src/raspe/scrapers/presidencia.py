@@ -38,16 +38,16 @@ class ScraperPresidencia(BaseScraper, HTMLScraper):
         })
 
         self._api_base = "https://legislacao.presidencia.gov.br/pesquisa/ajax/resultado_pesquisa_legislacao.php"
-        self._type: Literal['HTML'] = 'HTML'
+        self._type = 'HTML'
         self._query_page_name = 'posicao'
-        self._api_method: Literal['POST'] = 'POST'
+        self._api_method = 'POST'
 
     @property
     def api_base(self) -> str:
         return self._api_base
 
     @property
-    def type(self) -> Literal['HTML']:
+    def type(self) -> Literal['JSON', 'HTML']:
         return self._type
 
     @property
@@ -55,7 +55,7 @@ class ScraperPresidencia(BaseScraper, HTMLScraper):
         return self._query_page_name
 
     @property
-    def api_method(self) -> Literal['POST']:
+    def api_method(self) -> Literal['GET', 'POST']:
         return self._api_method
 
     def _set_query_base(self, **kwargs) -> dict[str, Any]:
