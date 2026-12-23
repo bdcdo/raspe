@@ -302,7 +302,6 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
         InputSenadoOrientacoes, OutputSenadoOrientacoes, ScraperSenadoOrientacoes, "senado_votacoes",
         ("senado_orientacoes/typical.json", "senado_orientacoes/single_page.json"),
     ),
-<<<<<<< HEAD
     ScraperCamaraProposicoesDetalhes: Registro(
         InputCamaraPorProposicao, OutputCamaraProposicoesDetalhes, ScraperCamaraProposicoesDetalhes,
         "camara_proposicoes_detalhes", _amostras("camara_proposicoes_detalhes", *_POR_PROPOSICAO),
@@ -358,7 +357,7 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperCamaraEventosPauta: Registro(
         InputCamaraPorEvento, OutputCamaraEventosPauta, ScraperCamaraEventosPauta, "camara_eventos",
         _amostras("camara_eventos_pauta", "evento", "no_results"),
-=======
+    ),
     ScraperSenadoSenadores: Registro(
         InputSenadoSenadores, OutputSenadoSenadores, ScraperSenadoSenadores,
         "senado_senadores", _amostras("senado_senadores", "single_page", "uf", "suplentes"),
@@ -402,7 +401,6 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoSenadoresCargos: Registro(
         InputSenadoSenadoresComissoes, OutputSenadoSenadoresCargos, ScraperSenadoSenadoresCargos,
         "senado_senadores", _amostras("senado_senadores_cargos", "5672", "5012"),
->>>>>>> e6b31de (feat: senadores pela API de Dados Abertos do Senado (#29))
     ),
     ScraperSaudeLegis: Registro(InputSaudeLegis, OutputSaudeLegis, ScraperSaudeLegis, "saudelegis", _PARSE_HTML),
     ScraperANS: Registro(InputDatalegis, OutputDatalegis, ScraperANS, "datalegis", _PARSE_HTML),
@@ -473,20 +471,13 @@ def _schemas_definidos(base: type) -> set[type]:
     """Subclasses de ``base`` definidas nos módulos de raspe.schemas, fora de raspe.schemas.base.
 
     As bases e os mixins moram em ``raspe.schemas.base``; os schemas concretos,
-<<<<<<< HEAD
     nos módulos por raspador. A base privada de um módulo (``_Evento``, que outro
     schema do módulo herda) não conta. A varredura lê os módulos, e não ``__all__``,
     para pegar também o schema que alguém esqueceu de exportar.
-=======
-    nos módulos por raspador, que podem ter partes comuns privadas (``_Identificacao``).
-    A varredura lê os módulos, e não ``__all__``, para pegar também o schema que
-    alguém esqueceu de exportar.
->>>>>>> e6b31de (feat: senadores pela API de Dados Abertos do Senado (#29))
     """
     encontrados: set[type] = set()
     for info in pkgutil.iter_modules(raspe.schemas.__path__):
         modulo = importlib.import_module(f"raspe.schemas.{info.name}")
-<<<<<<< HEAD
         classes = [
             classe for _, classe in inspect.getmembers(modulo, inspect.isclass)
             if issubclass(classe, base) and classe.__module__ == modulo.__name__ != "raspe.schemas.base"
@@ -496,15 +487,6 @@ def _schemas_definidos(base: type) -> set[type]:
             if mae.__name__.startswith("_") and mae.__module__ == modulo.__name__
         }
         encontrados.update(classe for classe in classes if classe not in bases_privadas)
-=======
-        for _, classe in inspect.getmembers(modulo, inspect.isclass):
-            # Classe privada (``_Identificacao``) é parte comum de schemas do módulo, não schema concreto;
-            # raspador que a use como schema cai em test_todo_raspador_esta_registrado.
-            privada = classe.__name__.startswith("_")
-            do_modulo = classe.__module__ == modulo.__name__ != "raspe.schemas.base"
-            if issubclass(classe, base) and do_modulo and not privada:
-                encontrados.add(classe)
->>>>>>> e6b31de (feat: senadores pela API de Dados Abertos do Senado (#29))
     return encontrados
 
 
