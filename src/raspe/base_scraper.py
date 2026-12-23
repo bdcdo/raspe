@@ -27,6 +27,7 @@ Exemplo de uso:
 import time
 import warnings
 from abc import abstractmethod
+from collections.abc import Callable
 from typing import Any, ClassVar, Literal
 
 import pandas as pd
@@ -66,8 +67,9 @@ class BaseScraper(AbstractScraper):
         max_retry_after: Espera máxima, em segundos, pedida pelo header Retry-After de um 429.
     """
 
-    # Coluna que identifica o registro na fonte, para a busca dividida em várias consultas
-    # (ver _coletar) não repetir linha. ``None`` não tira repetição.
+    # Coluna que identifica o registro na fonte, para o resultado não repetir linha entre
+    # páginas nem entre as consultas de uma busca dividida (ver _coletar). ``None`` não tira
+    # repetição.
     coluna_id: ClassVar[str | None] = None
 
     def __init__(self, nome_buscador: str, debug: bool = True):
@@ -419,6 +421,22 @@ class BaseScraper(AbstractScraper):
         return r
 
     def _request_with_retry(self, query: dict, max_retries: int | None = None) -> requests.Response:
+        """Faz a requisição da busca com :meth:`_set_r` e o retry de :meth:`_com_retry`.
+
+        Args:
+            query: Parâmetros da requisição.
+            max_retries: Número máximo de tentativas. Se None, usa self.max_retries.
+
+        Returns:
+            requests.Response: Resposta da requisição.
+
+        Raises:
+            ScraperError: Os erros de :meth:`_com_retry`.
+            requests.RequestException: Idem.
+        """
+        return self._com_retry(lambda: self._set_r(query), max_retries)
+
+    def _com_retry(self, enviar: Callable[[], requests.Response], max_retries: int | None = None) -> requests.Response:
         """Faz uma requisição com retry automático para rate limit e erros de servidor.
 
         Implementa exponential backoff para erros 429 (rate limit), 5xx (servidor)
@@ -426,7 +444,7 @@ class BaseScraper(AbstractScraper):
         se disponível, limitado a ``self.max_retry_after`` segundos.
 
         Args:
-            query: Parâmetros da requisição.
+            enviar: Função sem argumentos que faz a requisição.
             max_retries: Número máximo de tentativas. Se None, usa self.max_retries.
 
         Returns:
@@ -444,7 +462,7 @@ class BaseScraper(AbstractScraper):
             try:
                 # Só a primeira tentativa espera o intervalo; entre as demais vale o backoff.
                 with self._intervalo.pedido(self.sleep_time if attempt == 0 else 0):
-                    r = self._set_r(query)
+                    r = enviar()
             except requests.ConnectionError as e:
                 # Inclui ConnectTimeout. O ReadTimeout sobe direto: o servidor recebeu o
                 # pedido e travou, e repetir só multiplicaria a espera.
