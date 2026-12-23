@@ -24,9 +24,11 @@ from raspe.schemas import (
     InputCamaraDeputadosOrgaos,
     InputCamaraDespesas,
     InputCamaraDiscursos,
+    InputCamaraEventos,
     InputCamaraOrgaos,
     InputCamaraOrgaosMembros,
     InputCamaraPorDeputado,
+    InputCamaraPorEvento,
     InputCamaraPorOrgao,
     InputCamaraPorProposicao,
     InputCamaraPorVotacao,
@@ -59,6 +61,11 @@ from raspe.schemas import (
     OutputCamaraDeputadosProfissoes,
     OutputCamaraDespesas,
     OutputCamaraDiscursos,
+    OutputCamaraEventos,
+    OutputCamaraEventosDeputados,
+    OutputCamaraEventosDetalhes,
+    OutputCamaraEventosOrgaos,
+    OutputCamaraEventosPauta,
     OutputCamaraOrgaos,
     OutputCamaraOrgaosDetalhes,
     OutputCamaraOrgaosMembros,
@@ -104,6 +111,13 @@ from raspe.scrapers.camara_deputados import (
     ScraperCamaraListaDeputados,
 )
 from raspe.scrapers.camara_discursos import ScraperCamaraDiscursos
+from raspe.scrapers.camara_eventos import (
+    ScraperCamaraEventos,
+    ScraperCamaraEventosDeputados,
+    ScraperCamaraEventosDetalhes,
+    ScraperCamaraEventosOrgaos,
+    ScraperCamaraEventosPauta,
+)
 from raspe.scrapers.camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
 from raspe.scrapers.camara_proposicoes_detalhes import (
@@ -295,6 +309,26 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
         InputCamaraDiscursos, OutputCamaraDiscursos, ScraperCamaraDiscursos, "camara_discursos",
         _amostras("camara_discursos", "page_01", "page_02", "single_page", "no_results"),
     ),
+    ScraperCamaraEventos: Registro(
+        InputCamaraEventos, OutputCamaraEventos, ScraperCamaraEventos, "camara_eventos",
+        _amostras("camara_eventos", "page_01", "page_02", "orgao", "deputado", "no_results"),
+    ),
+    ScraperCamaraEventosDetalhes: Registro(
+        InputCamaraPorEvento, OutputCamaraEventosDetalhes, ScraperCamaraEventosDetalhes, "camara_eventos",
+        _amostras("camara_eventos_detalhes", "evento_01", "evento_02"),
+    ),
+    ScraperCamaraEventosDeputados: Registro(
+        InputCamaraPorEvento, OutputCamaraEventosDeputados, ScraperCamaraEventosDeputados, "camara_eventos",
+        _amostras("camara_eventos_deputados", "evento", "no_results"),
+    ),
+    ScraperCamaraEventosOrgaos: Registro(
+        InputCamaraPorEvento, OutputCamaraEventosOrgaos, ScraperCamaraEventosOrgaos, "camara_eventos",
+        _amostras("camara_eventos_orgaos", "evento_01", "evento_02"),
+    ),
+    ScraperCamaraEventosPauta: Registro(
+        InputCamaraPorEvento, OutputCamaraEventosPauta, ScraperCamaraEventosPauta, "camara_eventos",
+        _amostras("camara_eventos_pauta", "evento", "no_results"),
+    ),
     ScraperSaudeLegis: Registro(InputSaudeLegis, OutputSaudeLegis, ScraperSaudeLegis, "saudelegis", _PARSE_HTML),
     ScraperANS: Registro(InputDatalegis, OutputDatalegis, ScraperANS, "datalegis", _PARSE_HTML),
     ScraperANVISA: Registro(InputDatalegis, OutputDatalegis, ScraperANVISA, "datalegis", _PARSE_HTML),
@@ -361,17 +395,21 @@ def test_base_intermediaria_tem_os_schemas_das_filhas():
 
 
 def _schemas_definidos(base: type) -> set[type]:
-    """Subclasses de ``base`` definidas nos módulos de raspe.schemas, fora de raspe.schemas.base.
+    """Subclasses públicas de ``base`` definidas nos módulos de raspe.schemas, fora de raspe.schemas.base.
 
     As bases e os mixins moram em ``raspe.schemas.base``; os schemas concretos,
-    nos módulos por raspador. A varredura lê os módulos, e não ``__all__``, para
+    nos módulos por raspador. A base privada de um módulo (``_Evento``, com os
+    campos comuns a dois schemas dele) não conta. A varredura lê os módulos, e não ``__all__``, para
     pegar também o schema que alguém esqueceu de exportar.
     """
     encontrados: set[type] = set()
     for info in pkgutil.iter_modules(raspe.schemas.__path__):
         modulo = importlib.import_module(f"raspe.schemas.{info.name}")
         for _, classe in inspect.getmembers(modulo, inspect.isclass):
-            if issubclass(classe, base) and classe.__module__ == modulo.__name__ != "raspe.schemas.base":
+            if (
+                issubclass(classe, base) and classe.__module__ == modulo.__name__ != "raspe.schemas.base"
+                and not classe.__name__.startswith("_")
+            ):
                 encontrados.add(classe)
     return encontrados
 

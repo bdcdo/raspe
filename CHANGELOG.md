@@ -11,6 +11,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o raspador `raspe.receita()`, que lista os atos do portal de normas da Receita Federal
   (`normas.receita.fazenda.gov.br`), com os filtros `pesquisa`, `ano`, `numero`, `tipo`, `orgao`, `data_inicio`,
   `data_fim` e `apenas_vigentes` e onze colunas por ato.
+- Adicionados os eventos da Câmara pela API oficial de Dados Abertos: `raspe.camara_eventos()` (por período, com
+  `id_deputado` ou `id_orgao`, tipo de evento, situação e tipo de órgão), que exige `data_inicio` e devolve um par
+  (evento, órgão) por linha, e `raspe.camara_eventos_detalhes()`, `raspe.camara_eventos_deputados()`,
+  `raspe.camara_eventos_orgaos()` e `raspe.camara_eventos_pauta()`, que recebem `id_evento` (valor ou lista) (#29).
 - Adicionados os órgãos da Câmara pela API oficial de Dados Abertos: `raspe.camara_orgaos()` (por `sigla`,
   `cod_tipo_orgao` e data de criação), `raspe.camara_orgaos_detalhes()` e `raspe.camara_orgaos_membros()`, que
   recebem `id_orgao` (valor ou lista). Os membros exigem `data_inicio`, porque sem ela a API devolveria só os de
