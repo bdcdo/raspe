@@ -72,6 +72,7 @@ from .ipea import InputIpea, OutputIpea
 from .nyt import InputNYT, OutputNYT
 from .presidencia import InputPresidencia, OutputPresidencia
 from .receita import InputReceita, OutputReceita
+from .receita_atos import InputReceitaPorAto, OutputReceitaRelacoes, OutputReceitaTextos
 from .saudelegis import InputSaudeLegis, OutputSaudeLegis
 from .senado import InputSenado, OutputSenado
 from .senado_processos import InputSenadoProcessos, OutputSenadoProcessos
@@ -109,6 +110,7 @@ __all__ = [
     "InputNYT",
     "InputPresidencia",
     "InputReceita",
+    "InputReceitaPorAto",
     "InputSaudeLegis",
     "InputSenado",
     "InputSenadoProcessos",
@@ -150,6 +152,8 @@ __all__ = [
     "OutputRaiz",
     "OutputPresidencia",
     "OutputReceita",
+    "OutputReceitaRelacoes",
+    "OutputReceitaTextos",
     "OutputSaudeLegis",
     "OutputSenado",
     "OutputSenadoProcessos",

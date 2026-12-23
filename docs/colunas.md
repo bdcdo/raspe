@@ -597,6 +597,38 @@ Schema: `OutputReceita`.
 | `url` | texto | Endereço da página do ato, com o texto integral. | https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/113050 |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.receita_relacoes()`
+
+Schema: `OutputReceitaRelacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_ato` | inteiro | Ato pedido em `id_ato`, o `id` de `raspe.receita()`. | 15453 |
+| `direcao` | um de 'feita', 'sofrida' | `feita` quando o ato pedido altera, revoga etc. o outro; `sofrida` quando é o outro que o faz. | feita |
+| `sigla` | texto | Sigla da relação no portal. | ALT |
+| `relacao` | texto | Relação, por extenso. | Altera |
+| `id_outro_ato` | inteiro | Identificador do outro ato no portal. | 15500 |
+| `titulo_outro_ato` | texto | Tipo, órgão e número do outro ato, abreviados. | IN SRF nº 577 |
+| `data_outro_ato` | texto | Data do outro ato, em YYYY-MM-DD. | 2005-12-05 |
+| `data_publicacao_outro_ato` | texto | Data de publicação do outro ato, em YYYY-MM-DD. | 2005-12-20 |
+| `data_vigencia` | texto ou nulo | Data em que a relação passou a valer, em YYYY-MM-DD, ou nulo quando o portal não informa. | 2020-11-01 |
+
+## `raspe.receita_textos()`
+
+Schema: `OutputReceitaTextos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_ato` | inteiro | Ato pedido em `id_ato`, o `id` de `raspe.receita()`. | 15453 |
+| `titulo` | texto | Tipo, órgão, número e data do ato, por extenso. | Instrução Normativa SRF nº 537, de 18 de abril de 2005 |
+| `publicacao` | texto | Onde o ato foi publicado, como o portal descreve. | Publicado(a) no DOU de 20/04/2005, seção 1, página 24 |
+| `data_publicacao` | texto | Data de publicação, em YYYY-MM-DD. | 2005-04-20 |
+| `data_vigencia_inicio` | texto | Data em que o ato entrou em vigor, em YYYY-MM-DD. | 2005-04-20 |
+| `vigente` | booleano | Se o ato estava vigente na data da coleta, segundo o portal. | False |
+| `texto_original` | texto | Texto como foi publicado, sem alterações posteriores nem anotações. | Art. 2º Esta Instrução Normativa entra em vigor na data de sua publicação. |
+| `texto_compilado` | texto | Texto com a última redação de cada dispositivo, sem os que foram revogados nem anotações. No ato revogado, é a última redação antes da revogação. | Art. 2º Esta Instrução Normativa entra em vigor na data de sua publicação. |
+| `texto_anotado` | texto | Todas as redações de cada dispositivo, inclusive as superadas e as revogadas, com as anotações do portal entre colchetes. | [Revogado(a) pelo(a) Instrução Normativa SRF nº 577, de 5 de dezembro de 2005] |
+
 ## `raspe.saudelegis()`
 
 Schema: `OutputSaudeLegis`.

@@ -64,6 +64,7 @@ from .scrapers.ipea import ScraperIpea
 from .scrapers.nyt import ScraperNYT
 from .scrapers.presidencia import ScraperPresidencia
 from .scrapers.receita import ScraperReceita
+from .scrapers.receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
 from .scrapers.senado_processos import ScraperSenadoProcessos
@@ -678,6 +679,47 @@ def receita(**kwargs: Any) -> ScraperReceita:
     return ScraperReceita(**kwargs)
 
 
+def receita_textos(**kwargs: Any) -> ScraperReceitaTextos:
+    """
+    Cria um raspador para o texto integral dos atos do portal de normas da Receita Federal.
+
+    Cada ato traz o texto original, o compilado (última redação) e o anotado
+    (todas as redações, com as anotações do portal).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperReceitaTextos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> atos = raspe.receita().raspar(pesquisa="drawback", ano=2020)
+        >>> df = raspe.receita_textos().raspar(id_ato=list(atos["id"]))
+    """
+    return ScraperReceitaTextos(**kwargs)
+
+
+def receita_relacoes(**kwargs: Any) -> ScraperReceitaRelacoes:
+    """
+    Cria um raspador para as relações entre atos do portal de normas da Receita Federal.
+
+    Traz os atos que cada ato altera, revoga ou retifica, e os que o alteram,
+    revogam ou retificam.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperReceitaRelacoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.receita_relacoes().raspar(id_ato=[15453, 113050])
+    """
+    return ScraperReceitaRelacoes(**kwargs)
+
+
 def cfm(**kwargs):
     """
     Cria um raspador para normas do CFM (Conselho Federal de Medicina).
@@ -855,6 +897,8 @@ __all__ = [
     "camara_deputados_orgaos",
     "camara_deputados_profissoes",
     "receita",
+    "receita_relacoes",
+    "receita_textos",
     "cfm",
     "nyt",
     "folha",

@@ -47,6 +47,7 @@ from .ipea import IpeaScraper, ScraperIpea
 from .nyt import ScraperNYT
 from .presidencia import ScraperPresidencia
 from .receita import ScraperReceita
+from .receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
 from .saudelegis import ScraperSaudeLegis
 from .senado import ScraperSenadoFederal
 from .senado_processos import ScraperSenadoProcessos
@@ -85,6 +86,8 @@ __all__ = [
     "ScraperNYT",
     "ScraperPresidencia",
     "ScraperReceita",
+    "ScraperReceitaRelacoes",
+    "ScraperReceitaTextos",
     "ScraperSenadoFederal",
     "ScraperSenadoProcessos",
     "ScraperSenadoOrientacoes",

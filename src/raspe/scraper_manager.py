@@ -45,6 +45,7 @@ from .scrapers.ipea import ScraperIpea
 from .scrapers.nyt import ScraperNYT
 from .scrapers.presidencia import ScraperPresidencia
 from .scrapers.receita import ScraperReceita
+from .scrapers.receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
 from .scrapers.senado_processos import ScraperSenadoProcessos
@@ -90,6 +91,8 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "FOLHA": ScraperFolha,
     "NYT": ScraperNYT,
     "RECEITA": ScraperReceita,
+    "RECEITA_RELACOES": ScraperReceitaRelacoes,
+    "RECEITA_TEXTOS": ScraperReceitaTextos,
     # Raspadores Playwright (requerem o extra `browser` para rodar)
     "SAUDELEGIS": ScraperSaudeLegis,
     "ANS": ScraperANS,

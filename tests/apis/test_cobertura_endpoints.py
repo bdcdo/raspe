@@ -249,12 +249,15 @@ def ativos() -> set[tuple[str, str]]:
 
 
 def das_rotas() -> dict[tuple[str, str], str]:
-    """Endpoint -> tabela que o cobre, lido das rotas dos raspadores de :mod:`raspe.scrapers`."""
+    """Endpoint -> tabela que o cobre, lido das rotas dos raspadores de :mod:`raspe.scrapers`.
+
+    A tabela de outra API (Receita Federal) fica de fora: não há cópia do Swagger dela aqui.
+    """
     apis = {raiz: api for api, (raiz, *_) in SWAGGERS.items()}
     return {
         (apis[classe.api_raiz], normalizar(rota.caminho)): classe.__name__
         for classe in descobrir_raspadores()
-        if issubclass(classe, APIScraper)
+        if issubclass(classe, APIScraper) and classe.api_raiz in apis
         for rota in classe.rotas.values()
     }
 

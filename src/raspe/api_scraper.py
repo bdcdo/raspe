@@ -242,7 +242,8 @@ class APIScraper(BaseScraper):
 
     Atributos de classe (a subclasse declara):
         nome: Nome da fonte no logger e na pasta de download (``CAMARA_VOTOS``).
-        api_raiz: :data:`API_CAMARA` ou :data:`API_SENADO`.
+        api_raiz: :data:`API_CAMARA`, :data:`API_SENADO` ou a raiz de outra API de mesma forma (um
+            endpoint por id, com resposta em JSON), como a do portal de normas da Receita Federal.
         rotas: Parâmetro de id que escolhe a rota -> :class:`Rota`. A chave
             ``None`` é a rota sem id; sem ela, um dos ids é obrigatório. Os ids
             são campos do schema de entrada e colunas do de saída.
