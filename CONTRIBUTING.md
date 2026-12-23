@@ -117,12 +117,20 @@ class ScraperCamaraVotos(APIScraper):
 `rotas` liga o parâmetro de id à rota; a chave `None` é a rota sem id. Os atributos da
 [`Rota`](src/raspe/api_scraper.py): `paginada`, `filtros` (parâmetro de `raspar()` -> da API),
 `fixos` (ordenação estável, como `ordenarPor=id`), `meses_por_consulta`, `mesmo_ano`,
-`exige_periodo` e `coluna_data`. Declare `coluna_id` quando o período for dividido, para tirar
-as linhas repetidas entre janelas. Filtro que a rota não aceita é recusado com
+`exige_periodo`, `coluna_data`, `formato_data` (`%Y%m%d` em boa parte do Senado),
+`dispensam_periodo` (filtros com que a API deixa de limitar o período) e `padrao_id` (regex com
+grupos nomeados que dividem o id no caminho: `PEC 45/2019` em `/materia/{sigla}/{numero}/{ano}`).
+O caminho também aceita `{<parâmetro>}`, como `/agenda/{data_inicio}/{data_fim}`: o parâmetro
+vai no caminho e fica obrigatório na rota. Declare `coluna_id` quando o período for dividido, para
+tirar as linhas repetidas entre janelas. Filtro que a rota não aceita é recusado com
 `ValidationError` antes da coleta.
 
-No Senado, a resposta não vem em `dados`: sobrescreva `_itens()` para devolver a lista de
-registros. A paginação do Senado também é outra; se a rota não paginar, deixe `paginada=False`.
+No Senado, a tabela herda de `SenadoAPIScraper` (a raiz já é `API_SENADO`) e declara onde estão
+os registros: `registros` é o caminho de chaves até a lista (vazio se a resposta já é a lista;
+`"*"` casa a raiz, cujo nome muda de rota para rota) e `listas` desembrulha as listas do XML
+convertido (`{"Votos": {"Voto": [...]}}` vira a coluna `votos`). Registro único que chega como
+objeto e coleção vazia que some da resposta já são tratados. Número que chega como texto vira
+inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagina.
 
 ### 4. Ligações
 
