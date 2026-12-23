@@ -89,22 +89,8 @@ class ScraperCamaraEventos(APIScraper):
         'id_deputado': _lista("/deputados/{id}/eventos"),
         'id_orgao': _lista("/orgaos/{id}/eventos", cod_tipo_evento='idTipoEvento'),
     }
-
-    def __init__(self, debug: bool = True):
-        super().__init__(debug)
-        self._orgao_pedido: int | None = None
-
-    def _set_query_base(self, **kwargs) -> dict[str, Any]:
-        """Guarda o órgão pedido, que :meth:`_itens` usa, e monta a consulta.
-
-        Args:
-            **kwargs: Parâmetros de uma consulta.
-
-        Returns:
-            dict: Parâmetros comuns a todas as páginas da consulta.
-        """
-        self._orgao_pedido = kwargs.get('id_orgao')
-        return super()._set_query_base(**kwargs)
+    # Órgão da consulta em curso, que _coletar guarda e _itens lê.
+    _orgao_pedido: int | None = None
 
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
         """Um registro por vínculo entre evento e órgão, com o órgão em ``orgao``.
@@ -133,7 +119,7 @@ class ScraperCamaraEventos(APIScraper):
         return registros
 
     def _coletar(self, **kwargs) -> pd.DataFrame:
-        """Coleta a busca e tira os pares (evento, órgão) repetidos pelo cadastro e pela paginação.
+        """Coleta a busca, com o órgão pedido à mão de :meth:`_itens`, e tira os pares (evento, órgão) repetidos.
 
         Args:
             **kwargs: Parâmetros já validados, com um valor só em cada id.
@@ -141,6 +127,7 @@ class ScraperCamaraEventos(APIScraper):
         Returns:
             pd.DataFrame: Uma linha por evento e órgão.
         """
+        self._orgao_pedido = kwargs.get('id_orgao')
         return super()._coletar(**kwargs).drop_duplicates(subset=['id', 'orgao_id'], ignore_index=True)
 
 

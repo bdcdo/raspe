@@ -11,16 +11,13 @@ from typing import Any
 from pydantic import Field
 
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
+from .camara_deputados import OutputCamaraDeputados
+from .camara_orgaos import OutputCamaraOrgaos
 
 _API = "https://dadosabertos.camara.leg.br/api/v2"
 _CCJC = "Comissão de Constituição e Justiça e de Cidadania"
 _CMULHER = "Comissão de Defesa dos Direitos da Mulher"
 _URI_EVENTO = f"{_API}/eventos/73166"
-
-
-def _id_evento() -> Any:
-    """Campo obrigatório ``id_evento``, que aceita valor ou lista."""
-    return campo_de_ids("Identificador do evento, como o `id` de `raspe.camara_eventos()`.", 72163, obrigatorio=True)
 
 
 def _codigo(descricao: str, exemplo: int) -> Any:
@@ -61,7 +58,9 @@ class InputCamaraEventos(IntervaloDatasMixin):
 class InputCamaraPorEvento(InputBase):
     """Parâmetros de ``raspar()`` nas tabelas de um evento (detalhes, deputados, órgãos, pauta)."""
 
-    id_evento: int | list[int] = _id_evento()
+    id_evento: int | list[int] = campo_de_ids(
+        "Identificador do evento, como o `id` de `raspe.camara_eventos()`.", 72163, obrigatorio=True
+    )
 
 
 class _PorEvento(OutputRaiz):
@@ -165,41 +164,12 @@ class OutputCamaraEventosDetalhes(_Evento, _PorEvento):
     fases: list[Any] | None = Field(description="A API manda nulo.", examples=[None])
 
 
-class OutputCamaraEventosDeputados(_PorEvento):
+class OutputCamaraEventosDeputados(OutputCamaraDeputados, _PorEvento):
     """Deputados de um evento da Câmara (``/eventos/{id}/deputados``): a presença registrada."""
 
-    id: int = Field(description="Identificador do deputado, o `id` de `raspe.camara_deputados()`.", examples=[74856])
-    uri: str = Field(description="Endereço do deputado na API.", examples=[f"{_API}/deputados/74856"])
-    nome: str = Field(description="Nome parlamentar.", examples=["Laura Carneiro"])
-    sigla_partido: str | None = Field(description="Sigla do partido, ou nulo.", examples=["PSD"])
-    uri_partido: str | None = Field(
-        description="Endereço do partido na API, ou nulo.", examples=[f"{_API}/partidos/36834"]
-    )
-    sigla_uf: str | None = Field(description="Unidade da federação do mandato, ou nulo.", examples=["RJ"])
-    id_legislatura: int = Field(description="Legislatura.", examples=[57])
-    url_foto: str | None = Field(
-        description="Endereço da foto, ou nulo.",
-        examples=["https://www.camara.leg.br/internet/deputado/bandep/74856.jpg"],
-    )
-    email: str | None = Field(description="E-mail do gabinete, ou nulo.", examples=["dep.lauracarneiro@camara.leg.br"])
 
-
-class OutputCamaraEventosOrgaos(_PorEvento):
+class OutputCamaraEventosOrgaos(OutputCamaraOrgaos, _PorEvento):
     """Órgãos de um evento da Câmara (``/eventos/{id}/orgaos``), sem repetição."""
-
-    id: int = Field(description="Identificador do órgão, o `id` de `raspe.camara_orgaos()`.", examples=[2003])
-    uri: str = Field(description="Endereço do órgão na API.", examples=[f"{_API}/orgaos/2003"])
-    sigla: str = Field(description="Sigla do órgão.", examples=["CCJC"])
-    nome: str = Field(description="Nome do órgão.", examples=[_CCJC])
-    apelido: str | None = Field(
-        description="Nome curto do órgão, ou nulo.", examples=["Constituição e Justiça e de Cidadania"]
-    )
-    cod_tipo_orgao: int = Field(description="Código do tipo de órgão.", examples=[2])
-    tipo_orgao: str = Field(description="Tipo de órgão.", examples=["Comissão Permanente"])
-    nome_publicacao: str | None = Field(description="Nome do órgão na publicação, ou nulo.", examples=[_CCJC])
-    nome_resumido: str | None = Field(
-        description="Nome resumido do órgão, ou nulo.", examples=["Constituição e Justiça"]
-    )
 
 
 class OutputCamaraEventosPauta(_PorEvento):

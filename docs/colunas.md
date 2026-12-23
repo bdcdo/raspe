@@ -260,15 +260,15 @@ Schema: `OutputCamaraEventosDeputados`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_evento` | inteiro | Evento pedido em `id_evento`. | 72163 |
-| `id` | inteiro | Identificador do deputado, o `id` de `raspe.camara_deputados()`. | 74856 |
-| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74856 |
-| `nome` | texto | Nome parlamentar. | Laura Carneiro |
-| `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PSD |
-| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/36834 |
-| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | RJ |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome` | texto | Nome parlamentar. | Luiz Couto |
+| `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
 | `id_legislatura` | inteiro | Legislatura. | 57 |
-| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74856.jpg |
-| `email` | texto ou nulo | E-mail do gabinete, ou nulo. | dep.lauracarneiro@camara.leg.br |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
 
 ## `raspe.camara_eventos_detalhes()`
 
@@ -304,7 +304,7 @@ Schema: `OutputCamaraEventosOrgaos`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_evento` | inteiro | Evento pedido em `id_evento`. | 72163 |
-| `id` | inteiro | Identificador do órgão, o `id` de `raspe.camara_orgaos()`. | 2003 |
+| `id` | inteiro | Identificador do órgão. | 2003 |
 | `uri` | texto | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
 | `sigla` | texto | Sigla do órgão. | CCJC |
 | `nome` | texto | Nome do órgão. | Comissão de Constituição e Justiça e de Cidadania |
