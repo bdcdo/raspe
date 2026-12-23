@@ -74,6 +74,19 @@ from .scrapers.receita import ScraperReceita
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
 from .scrapers.senado_processos import ScraperSenadoProcessos
+from .scrapers.senado_senadores import (
+    ScraperSenadoSenadores,
+    ScraperSenadoSenadoresAfastados,
+    ScraperSenadoSenadoresCargos,
+    ScraperSenadoSenadoresComissoes,
+    ScraperSenadoSenadoresDetalhes,
+    ScraperSenadoSenadoresFiliacoes,
+    ScraperSenadoSenadoresHistoricoAcademico,
+    ScraperSenadoSenadoresLegislatura,
+    ScraperSenadoSenadoresLicencas,
+    ScraperSenadoSenadoresMandatos,
+    ScraperSenadoSenadoresProfissoes,
+)
 from .scrapers.senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 from .utils import check, expand, extract, remove_duplicates, validar_data, validar_intervalo_datas
 
@@ -699,6 +712,222 @@ def senado_processos(**kwargs: Any) -> ScraperSenadoProcessos:
     return ScraperSenadoProcessos(**kwargs)
 
 
+def senado_senadores(**kwargs: Any) -> ScraperSenadoSenadores:
+    """
+    Cria um raspador para os senadores em exercício hoje (API de Dados Abertos do Senado).
+
+    Uma linha por senador, com o mandato atual e o bloco. Filtros: ``uf`` e ``participacao`` (T ou S).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadores: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores().raspar()
+        >>> df = raspe.senado_senadores().raspar(uf="SP")
+    """
+    return ScraperSenadoSenadores(**kwargs)
+
+
+def senado_senadores_afastados(**kwargs: Any) -> ScraperSenadoSenadoresAfastados:
+    """
+    Cria um raspador para os senadores afastados hoje (API de Dados Abertos do Senado).
+
+    Uma linha por senador fora de exercício, com as colunas de ``senado_senadores()``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresAfastados: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_afastados().raspar()
+    """
+    return ScraperSenadoSenadoresAfastados(**kwargs)
+
+
+def senado_senadores_legislatura(**kwargs: Any) -> ScraperSenadoSenadoresLegislatura:
+    """
+    Cria um raspador para os senadores com mandato numa legislatura (API de Dados Abertos do Senado).
+
+    Uma linha por senador e legislatura. ``raspar()`` pede ``legislatura`` (valor ou lista) e aceita ``uf``,
+    ``participacao`` (T ou S) e ``exercicio`` (S ou N).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresLegislatura: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_legislatura().raspar(legislatura=57)
+        >>> df = raspe.senado_senadores_legislatura().raspar(legislatura=[55, 56, 57], uf="SP")
+    """
+    return ScraperSenadoSenadoresLegislatura(**kwargs)
+
+
+def senado_senadores_detalhes(**kwargs: Any) -> ScraperSenadoSenadoresDetalhes:
+    """
+    Cria um raspador para os dados pessoais e de contato de senadores (API de Dados Abertos do Senado).
+
+    Uma linha por senador. ``raspar()`` pede ``id_senador`` (valor ou lista).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresDetalhes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_detalhes().raspar(id_senador=[5672, 5012])
+    """
+    return ScraperSenadoSenadoresDetalhes(**kwargs)
+
+
+def senado_senadores_profissoes(**kwargs: Any) -> ScraperSenadoSenadoresProfissoes:
+    """
+    Cria um raspador para as profissões de senadores (API de Dados Abertos do Senado).
+
+    Uma linha por profissão. ``raspar()`` pede ``id_senador`` (valor ou lista).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresProfissoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_profissoes().raspar(id_senador=4981)
+    """
+    return ScraperSenadoSenadoresProfissoes(**kwargs)
+
+
+def senado_senadores_mandatos(**kwargs: Any) -> ScraperSenadoSenadoresMandatos:
+    """
+    Cria um raspador para os mandatos de senadores (API de Dados Abertos do Senado).
+
+    Uma linha por mandato, com suplentes, exercícios e partidos em listas. ``raspar()`` pede
+    ``id_senador`` (valor ou lista).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresMandatos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_mandatos().raspar(id_senador=4981)
+    """
+    return ScraperSenadoSenadoresMandatos(**kwargs)
+
+
+def senado_senadores_licencas(**kwargs: Any) -> ScraperSenadoSenadoresLicencas:
+    """
+    Cria um raspador para as licenças e os afastamentos de senadores (API de Dados Abertos do Senado).
+
+    Uma linha por licença. ``raspar()`` pede ``id_senador`` (valor ou lista); ``data_inicio`` e
+    ``data_fim`` filtram pelo início da licença.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresLicencas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_licencas().raspar(id_senador=4981, data_inicio="2020-01-01")
+    """
+    return ScraperSenadoSenadoresLicencas(**kwargs)
+
+
+def senado_senadores_historico_academico(**kwargs: Any) -> ScraperSenadoSenadoresHistoricoAcademico:
+    """
+    Cria um raspador para o histórico acadêmico de senadores (API de Dados Abertos do Senado).
+
+    Uma linha por curso. ``raspar()`` pede ``id_senador`` (valor ou lista).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresHistoricoAcademico: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_historico_academico().raspar(id_senador=5012)
+    """
+    return ScraperSenadoSenadoresHistoricoAcademico(**kwargs)
+
+
+def senado_senadores_filiacoes(**kwargs: Any) -> ScraperSenadoSenadoresFiliacoes:
+    """
+    Cria um raspador para as filiações partidárias de senadores (API de Dados Abertos do Senado).
+
+    Uma linha por filiação. ``raspar()`` pede ``id_senador`` (valor ou lista).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresFiliacoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_filiacoes().raspar(id_senador=5672)
+    """
+    return ScraperSenadoSenadoresFiliacoes(**kwargs)
+
+
+def senado_senadores_comissoes(**kwargs: Any) -> ScraperSenadoSenadoresComissoes:
+    """
+    Cria um raspador para as comissões de que senadores são ou foram membros (API de Dados Abertos do Senado).
+
+    Uma linha por participação. ``raspar()`` pede ``id_senador`` (valor ou lista) e aceita
+    ``ativo`` (S ou N) e ``sigla_comissao``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresComissoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_comissoes().raspar(id_senador=5672, ativo="S")
+    """
+    return ScraperSenadoSenadoresComissoes(**kwargs)
+
+
+def senado_senadores_cargos(**kwargs: Any) -> ScraperSenadoSenadoresCargos:
+    """
+    Cria um raspador para os cargos de senadores em comissões (API de Dados Abertos do Senado).
+
+    Uma linha por cargo. ``raspar()`` pede ``id_senador`` (valor ou lista) e aceita ``ativo``
+    (S ou N) e ``sigla_comissao``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresCargos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_cargos().raspar(id_senador=4981)
+    """
+    return ScraperSenadoSenadoresCargos(**kwargs)
+
+
 def senado_votacoes(**kwargs: Any) -> ScraperSenadoVotacoes:
     """
     Cria um raspador para as votações nominais do Plenário do Senado (API de Dados Abertos).
@@ -931,6 +1160,17 @@ __all__ = [
     "ipea",
     "senado",
     "senado_processos",
+    "senado_senadores",
+    "senado_senadores_afastados",
+    "senado_senadores_legislatura",
+    "senado_senadores_detalhes",
+    "senado_senadores_profissoes",
+    "senado_senadores_mandatos",
+    "senado_senadores_licencas",
+    "senado_senadores_historico_academico",
+    "senado_senadores_filiacoes",
+    "senado_senadores_comissoes",
+    "senado_senadores_cargos",
     "senado_votacoes",
     "senado_votacoes_comissao",
     "senado_orientacoes",

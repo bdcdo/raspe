@@ -202,6 +202,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Câmara (órgãos) | `raspe.camara_orgaos()`, `camara_orgaos_detalhes()`, `camara_orgaos_membros()` | Comissões e demais órgãos, com os membros de cada um, pela API oficial de Dados Abertos |
 | Câmara (eventos) | `raspe.camara_eventos()`, `camara_eventos_detalhes()`, `camara_eventos_deputados()`, `camara_eventos_orgaos()`, `camara_eventos_pauta()` | Sessões, reuniões e audiências, com a presença de deputados, os órgãos e a pauta, pela API oficial de Dados Abertos |
 | Senado (votações) | `raspe.senado_votacoes()`, `senado_votacoes_comissao()`, `senado_orientacoes()` | Votações do Plenário e das comissões, com o voto de cada senador e a orientação das lideranças, pela API oficial de Dados Abertos |
+| Senado (senadores) | `raspe.senado_senadores()`, `senado_senadores_legislatura()` e outras nove tabelas por senador | Senadores em exercício, afastados ou por legislatura, dados pessoais, mandatos, licenças, filiações, comissões e cargos, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -387,6 +388,40 @@ Regras da API (vistas em 23/12/2026):
 - `senado_votacoes()` só traz votações nominais; a secreta vem com os totais. Sem `id_senador`, `id_processo`, `codigo_sessao`, `codigo_materia`, `numero` ou `ano`, a API devolveria só os últimos 12 meses e aceita no máximo 12 meses por consulta. Por isso, sem um desses filtros, a busca exige `data_inicio` (sem `data_fim`, vai até hoje) e o raspe divide o período em janelas de 12 meses. `ano` é o da proposição votada, e não o da votação. Com `id_senador`, cada votação traz só o voto dele.
 - `senado_votacoes_comissao()` pede um de `id_senador`, `sigla_comissao` ou `materia` (`"PEC 45/2019"`), com valor ou lista. Sem datas, vem o histórico inteiro. A API ignora `data_fim` sem `data_inicio`; o raspe corta as votações posteriores a ela.
 - `senado_orientacoes()` pede `data_inicio`. A API trata a data final como exclusiva; o raspe pede até o dia seguinte e devolve só o período pedido. A série começa em outubro de 2018.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: senadores pela API oficial
+
+Onze tabelas da API de Dados Abertos do Senado, que se cruzam pelo código do senador (`codigo_parlamentar` nas listas, `id_senador` nas demais e em `raspe.senado_votacoes()`):
+
+```python
+import raspe
+
+# Listas
+df = raspe.senado_senadores().raspar()                                # em exercício hoje
+df = raspe.senado_senadores().raspar(uf="SP", participacao="S")       # suplentes em exercício por SP
+df = raspe.senado_senadores_afastados().raspar()                      # afastados hoje
+df = raspe.senado_senadores_legislatura().raspar(legislatura=[56, 57], exercicio="S")
+
+# Tabelas por senador (id_senador aceita valor ou lista)
+ids = list(df["codigo_parlamentar"].unique())
+raspe.senado_senadores_detalhes().raspar(id_senador=ids)              # nascimento, naturalidade, contato
+raspe.senado_senadores_mandatos().raspar(id_senador=ids)              # com suplentes, exercícios e partidos
+raspe.senado_senadores_licencas().raspar(id_senador=ids, data_inicio="2023-02-01")
+raspe.senado_senadores_filiacoes().raspar(id_senador=ids)
+raspe.senado_senadores_comissoes().raspar(id_senador=ids, ativo="S")  # ou sigla_comissao="CCJ"
+raspe.senado_senadores_cargos().raspar(id_senador=ids)
+raspe.senado_senadores_profissoes().raspar(id_senador=ids)
+raspe.senado_senadores_historico_academico().raspar(id_senador=ids)
+```
+
+Regras da API (vistas em 23/12/2026):
+
+- `senado_senadores_legislatura()` traz titulares e suplentes com mandato na legislatura, em exercício ou não; com uma lista de legislaturas, o senador de mandato que atravessa duas aparece uma vez em cada, e a coluna `legislatura` diz de qual veio.
+- Código de senador inexistente não dá erro: a tabela sai vazia.
+- As licenças filtram pelo dia de início, com as duas pontas incluídas; sem datas, vêm todas.
+- Os valores vêm como a API os escreve, inclusive `"Sim"`/`"Não"` e o espaço no fim de `forma_tratamento` (`"Senador "`) na lista de senadores em exercício.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

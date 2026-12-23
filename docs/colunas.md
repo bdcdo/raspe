@@ -817,6 +817,196 @@ Schema: `OutputSenadoProcessos`.
 | `url_documento` | texto ou nulo | Endereço do documento inicial do processo, ou nulo. | https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/aeb2ac05-c25d-40bb-ba82-710cef32ae5c |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.senado_senadores()` e `raspe.senado_senadores_afastados()`
+
+Schema: `OutputSenadoSenadores`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_parlamentar` | inteiro | Código do senador, o `id_senador` das tabelas por senador. | 5672 |
+| `codigo_publico_na_leg_atual` | inteiro ou nulo | Código público do senador na legislatura atual, se tiver mandato nela. | 800 |
+| `nome_parlamentar` | texto | Nome parlamentar. | Alan Rick |
+| `nome_completo_parlamentar` | texto | Nome civil completo. | Alan Rick Miranda |
+| `sexo_parlamentar` | texto | Sexo, por extenso. | Masculino |
+| `url_foto_parlamentar` | texto ou nulo | Foto oficial. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg |
+| `url_pagina_parlamentar` | texto ou nulo | Página do senador no site do Senado. | http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672 |
+| `url_pagina_particular` | texto ou nulo | Página pessoal informada pelo senador. | http://www.petecao.com.br/ |
+| `email_parlamentar` | texto ou nulo | E-mail institucional. | sen.alanrick@senado.leg.br |
+| `sigla_partido_parlamentar` | texto ou nulo | Partido atual, ou o último. | REPUBLICANOS |
+| `uf_parlamentar` | texto ou nulo | UF do mandato atual, ou do último. | AC |
+| `forma_tratamento` | texto | Forma de tratamento, como a API escreve. | Senador |
+| `telefones` | lista de objetos | Telefones do gabinete. | [{'NumeroTelefone': '33036333', 'OrdemPublicacao': '1', 'IndicadorFax': 'Não'}] |
+| `bloco_codigo_bloco` | inteiro ou nulo | Bloco parlamentar do senador. | 346 |
+| `bloco_nome_bloco` | texto ou nulo | Nome do bloco. | Bloco Parlamentar Aliança |
+| `bloco_nome_apelido` | texto ou nulo | Apelido do bloco. | BLALIANÇA |
+| `bloco_data_criacao` | texto ou nulo | Criação do bloco. | 2023-03-20 |
+| `membro_mesa` | texto ou nulo | Se é da Mesa (Sim ou Não). | Não |
+| `membro_lideranca` | texto ou nulo | Se tem cargo de liderança (Sim ou Não). | Sim |
+| `mandato_codigo_mandato` | inteiro | Código do mandato. | 596 |
+| `mandato_uf_parlamentar` | texto | UF do mandato. | AC |
+| `mandato_primeira_legislatura_do_mandato_numero_legislatura` | inteiro | Primeira legislatura do mandato. | 57 |
+| `mandato_primeira_legislatura_do_mandato_data_inicio` | texto | Início da primeira legislatura do mandato. | 2023-02-01 |
+| `mandato_primeira_legislatura_do_mandato_data_fim` | texto | Fim da primeira legislatura do mandato. | 2027-01-31 |
+| `mandato_segunda_legislatura_do_mandato_numero_legislatura` | inteiro | Segunda legislatura do mandato. | 58 |
+| `mandato_segunda_legislatura_do_mandato_data_inicio` | texto | Início da segunda legislatura do mandato. | 2027-02-01 |
+| `mandato_segunda_legislatura_do_mandato_data_fim` | texto | Fim da segunda legislatura do mandato. | 2031-01-31 |
+| `mandato_descricao_participacao` | texto | Titular ou suplente (1º Suplente, 2º Suplente). | Titular |
+| `mandato_titular_codigo_parlamentar` | inteiro ou nulo | Código do titular, quando o senador é suplente. | 4605 |
+| `mandato_titular_nome_parlamentar` | texto ou nulo | Nome do titular, quando o senador é suplente. | Flávio Dino |
+| `mandato_titular_descricao_participacao` | texto ou nulo | Participação do titular. | Titular |
+
+## `raspe.senado_senadores_cargos()`
+
+Schema: `OutputSenadoSenadoresCargos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo_comissao` | inteiro | Código da comissão. | 2583 |
+| `sigla_comissao` | texto | Sigla da comissão. | FPE |
+| `nome_comissao` | texto | Nome da comissão. | Frente Parlamentar Evangélica |
+| `sigla_casa_comissao` | texto | Casa da comissão: SF, CN ou CD. | CN |
+| `codigo_cargo` | inteiro | Código do cargo. | 248 |
+| `descricao_cargo` | texto | Cargo. | Secretário |
+| `data_inicio` | texto | Início no cargo. | 2023-03-15 |
+| `data_fim` | texto ou nulo | Fim no cargo, se encerrado. | 2025-02-01 |
+
+## `raspe.senado_senadores_comissoes()`
+
+Schema: `OutputSenadoSenadoresComissoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo_comissao` | inteiro | Código da comissão. | 2583 |
+| `sigla_comissao` | texto | Sigla da comissão. | FPE |
+| `nome_comissao` | texto | Nome da comissão. | Frente Parlamentar Evangélica |
+| `sigla_casa_comissao` | texto | Casa da comissão: SF, CN ou CD. | CN |
+| `descricao_participacao` | texto | Titular ou suplente. | Titular |
+| `data_inicio` | texto | Início da participação. | 2026-03-17 |
+| `data_fim` | texto ou nulo | Fim da participação, se encerrada. | 2023-12-06 |
+
+## `raspe.senado_senadores_detalhes()`
+
+Schema: `OutputSenadoSenadoresDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo_parlamentar` | inteiro | Código do senador, o `id_senador` das tabelas por senador. | 5672 |
+| `codigo_publico_na_leg_atual` | inteiro ou nulo | Código público do senador na legislatura atual, se tiver mandato nela. | 800 |
+| `nome_parlamentar` | texto | Nome parlamentar. | Alan Rick |
+| `nome_completo_parlamentar` | texto | Nome civil completo. | Alan Rick Miranda |
+| `sexo_parlamentar` | texto | Sexo, por extenso. | Masculino |
+| `url_foto_parlamentar` | texto ou nulo | Foto oficial. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg |
+| `url_pagina_parlamentar` | texto ou nulo | Página do senador no site do Senado. | http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672 |
+| `url_pagina_particular` | texto ou nulo | Página pessoal informada pelo senador. | https://acirgurgacz.com.br/ |
+| `email_parlamentar` | texto ou nulo | E-mail institucional. | sen.alanrick@senado.leg.br |
+| `sigla_partido_parlamentar` | texto ou nulo | Partido atual, ou o último. | REPUBLICANOS |
+| `uf_parlamentar` | texto ou nulo | UF do mandato atual, ou do último. | AC |
+| `data_nascimento` | texto ou nulo | Data de nascimento. | 1976-10-23 |
+| `data_falecimento` | texto ou nulo | Data de falecimento, se o senador morreu. | 2021-03-19 |
+| `naturalidade` | texto ou nulo | Cidade de nascimento. | Rio Branco |
+| `uf_naturalidade` | texto ou nulo | UF de nascimento. | AC |
+| `endereco_parlamentar` | texto ou nulo | Endereço do gabinete. | Ala Teotônio Vilela Gabinete 05 |
+| `telefones` | lista de objetos | Telefones do gabinete. | [{'NumeroTelefone': '33036333', 'OrdemPublicacao': '1', 'IndicadorFax': 'Não'}] |
+
+## `raspe.senado_senadores_filiacoes()`
+
+Schema: `OutputSenadoSenadoresFiliacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `partido_codigo_partido` | inteiro ou nulo | Código do partido; falta em parte das filiações antigas. | 521 |
+| `partido_sigla_partido` | texto ou nulo | Sigla do partido. | REPUBLICANOS |
+| `partido_nome_partido` | texto | Nome do partido. | Republicanos |
+| `data_filiacao` | texto ou nulo | Filiação; nas antigas, às vezes só o ano, em `ano_filiacao`. | 2025-11-12 |
+| `data_desfiliacao` | texto ou nulo | Desfiliação, se houve. | 2025-11-10 |
+| `ano_filiacao` | inteiro ou nulo | Ano da filiação, nas antigas sem data. | 1988 |
+| `ano_desfiliacao` | inteiro ou nulo | Ano da desfiliação, nas antigas sem data. | 1945 |
+
+## `raspe.senado_senadores_historico_academico()`
+
+Schema: `OutputSenadoSenadoresHistoricoAcademico`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `nome_curso` | texto | Curso. | licenciatura e bacharelado em Historia |
+| `grau_instrucao` | texto ou nulo | Grau de instrução. | Superior |
+| `estabelecimento` | texto ou nulo | Instituição. | Universidade Federal do Amapá, UNIFAP |
+| `local` | texto ou nulo | Cidade da instituição. | Macapá |
+
+## `raspe.senado_senadores_legislatura()`
+
+Schema: `OutputSenadoSenadoresLegislatura`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `legislatura` | inteiro | Legislatura pedida. | 57 |
+| `codigo_parlamentar` | inteiro | Código do senador, o `id_senador` das tabelas por senador. | 5672 |
+| `codigo_publico_na_leg_atual` | inteiro ou nulo | Código público do senador na legislatura atual, se tiver mandato nela. | 800 |
+| `nome_parlamentar` | texto | Nome parlamentar. | Alan Rick |
+| `nome_completo_parlamentar` | texto | Nome civil completo. | Alan Rick Miranda |
+| `sexo_parlamentar` | texto | Sexo, por extenso. | Masculino |
+| `url_foto_parlamentar` | texto ou nulo | Foto oficial. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg |
+| `url_pagina_parlamentar` | texto ou nulo | Página do senador no site do Senado. | http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672 |
+| `url_pagina_particular` | texto ou nulo | Página pessoal informada pelo senador. | http://www.petecao.com.br/ |
+| `email_parlamentar` | texto ou nulo | E-mail institucional. | sen.alanrick@senado.leg.br |
+| `sigla_partido_parlamentar` | texto ou nulo | Partido atual, ou o último. | REPUBLICANOS |
+| `uf_parlamentar` | texto ou nulo | UF do mandato atual, ou do último. | AC |
+| `forma_tratamento` | texto | Forma de tratamento, como a API escreve. | Senador |
+| `mandatos` | lista de objetos | Mandatos do senador na legislatura, quase sempre um, como a API os manda (as listas internas ainda embrulhadas, como `Suplentes` > `Suplente`). Os mesmos dados, em colunas, estão em `raspe.senado_senadores_mandatos()`. | [{'CodigoMandato': '570', 'UfParlamentar': 'SP', 'PrimeiraLegislaturaDoMandato': {'NumeroLegislatura': '56', 'DataInicio': '2019-02-01', 'DataFim': '2023-01-31'}, 'SegundaLegislaturaDoMandato': {'NumeroLegislatura': '57', 'DataInicio': '2023-02-01', 'DataFim': '2027-01-31'}, 'DescricaoParticipacao': '1º Suplente', 'Titular': {'DescricaoParticipacao': 'Titular', 'CodigoParlamentar': '5666', 'NomeParlamentar': 'Major Olimpio'}, 'Exercicios': {'Exercicio': [{'CodigoExercicio': '2966', 'DataInicio': '2021-03-31'}]}}] |
+
+## `raspe.senado_senadores_licencas()`
+
+Schema: `OutputSenadoSenadoresLicencas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo` | inteiro | Código da licença. | 27845 |
+| `data_inicio` | texto | Início da licença. | 2026-10-08 |
+| `data_inicio_prevista` | texto ou nulo | Início previsto. | 2026-10-08 |
+| `data_fim` | texto ou nulo | Fim da licença. | 2026-10-08 |
+| `data_fim_prevista` | texto ou nulo | Fim previsto. | 2026-10-08 |
+| `sigla_tipo_afastamento` | texto | Tipo do afastamento. | LICENCA_ATIVIDADE_PARLAMENTAR |
+| `descricao_tipo_afastamento` | texto | Descrição do tipo. | Missão política ou cultural de interesse parlamentar |
+
+## `raspe.senado_senadores_mandatos()`
+
+Schema: `OutputSenadoSenadoresMandatos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo_mandato` | inteiro ou nulo | Código do mandato; falta nos mandatos antigos e no registro avulso. | 596 |
+| `uf_parlamentar` | texto | UF do mandato. | AC |
+| `primeira_legislatura_do_mandato_numero_legislatura` | inteiro | Primeira legislatura do mandato. | 57 |
+| `primeira_legislatura_do_mandato_data_inicio` | texto | Início da primeira legislatura. | 2023-02-01 |
+| `primeira_legislatura_do_mandato_data_fim` | texto | Fim da primeira legislatura. | 2027-01-31 |
+| `segunda_legislatura_do_mandato_numero_legislatura` | inteiro | Segunda legislatura do mandato. | 58 |
+| `segunda_legislatura_do_mandato_data_inicio` | texto | Início da segunda legislatura. | 2027-02-01 |
+| `segunda_legislatura_do_mandato_data_fim` | texto | Fim da segunda legislatura. | 2031-01-31 |
+| `descricao_participacao` | texto ou nulo | Titular ou suplente; falta nos mandatos antigos e no registro avulso. | Titular |
+| `titular_codigo_parlamentar` | inteiro ou nulo | Código do titular, quando o mandato é de suplente. | 4605 |
+| `titular_nome_parlamentar` | texto ou nulo | Nome do titular, quando o mandato é de suplente. | Flávio Dino |
+| `titular_descricao_participacao` | texto ou nulo | Participação do titular. | Titular |
+| `suplentes` | lista de objetos | Suplentes do mandato. | [{'DescricaoParticipacao': '1º Suplente', 'CodigoParlamentar': '5615', 'NomeParlamentar': 'Gilberto Piselo'}] |
+| `exercicios` | lista de objetos | Períodos de exercício do mandato, com a causa do afastamento ao fim de cada um. | [{'CodigoExercicio': '2810', 'DataInicio': '2017-01-14', 'DataFim': '2023-01-31', 'SiglaCausaAfastamento': 'TER', 'DescricaoCausaAfastamento': 'Término do mandato'}] |
+| `partidos` | lista de objetos | Partidos do senador durante o mandato. | [{'CodigoPartido': '20', 'Sigla': 'PDT', 'Nome': 'Partido Democrático Trabalhista', 'DataFiliacao': '2009-11-05'}] |
+
+## `raspe.senado_senadores_profissoes()`
+
+Schema: `OutputSenadoSenadoresProfissoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `nome_profissao` | texto | Profissão. | Empresário |
+| `indicador_atividade_principal` | texto | Se é a atividade principal (Sim ou Não). | Não |
+
 ## `raspe.senado_votacoes()`
 
 Schema: `OutputSenadoVotacoes`.

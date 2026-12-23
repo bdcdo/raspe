@@ -9,18 +9,14 @@ import responses
 from raspe.exceptions import ValidationError
 from raspe.schemas import OutputSenadoOrientacoes
 from raspe.scrapers.senado_votacoes import ScraperSenadoOrientacoes
-from tests._helpers import load_sample_bytes
+from tests._helpers import registrar_api
 
 API = "https://legis.senado.leg.br/dadosabertos/plenario/votacao/orientacaoBancada"
 COLUNAS = OutputSenadoOrientacoes.colunas()
 
 
 def _registrar(inicio: str, fim: str, amostra: str) -> None:
-    responses.add(
-        responses.GET, f"{API}/{inicio}/{fim}",
-        body=load_sample_bytes("senado_votacoes", f"senado_orientacoes/{amostra}.json"),
-        content_type="application/json",
-    )
+    registrar_api(f"{API}/{inicio}/{fim}", "senado_votacoes", f"senado_orientacoes/{amostra}")
 
 
 @pytest.fixture

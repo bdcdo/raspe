@@ -80,6 +80,23 @@ def load_sample_bytes(scraper: str, relative_path: str) -> bytes:
     return _resolve(scraper, relative_path).read_bytes()
 
 
+def registrar_api(url: str, scraper: str, amostra: str, **params: str) -> None:
+    """Registra no ``responses`` a resposta de uma rota sem paginação das APIs de Dados Abertos.
+
+    Args:
+        url: Endereço da rota, sem a query.
+        scraper: Pasta de testes da área (``senado_senadores``).
+        amostra: Caminho do sample dentro de ``samples/``, sem ``.json``.
+        **params: A query, que tem de ser exatamente esta.
+    """
+    responses.add(
+        responses.GET, url,
+        body=load_sample_bytes(scraper, f"{amostra}.json"),
+        content_type="application/json",
+        match=[matchers.query_param_matcher(params)],
+    )
+
+
 def registrar_pagina_api(
     url: str, scraper: str, amostra: str, total: int, pagina: int = 1, **params: str
 ) -> None:
