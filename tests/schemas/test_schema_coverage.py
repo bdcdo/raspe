@@ -126,12 +126,12 @@ def _fabricas(classe: type[AbstractScraper]) -> list[str]:
 
 
 def test_todo_raspador_esta_registrado():
-    """Raspador fora das três listas reprova, com o nome dele na mensagem."""
-    fora = []
-    for classe in descobrir_raspadores():
-        if classe in ESPERADOS or classe in BASES_INTERMEDIARIAS:
-            continue
-        fora.append(f"{classe.__name__} (fábricas: {_fabricas(classe) or 'nenhuma'})")
+    """Raspador fora das duas listas reprova, com o nome dele na mensagem."""
+    fora = [
+        f"{classe.__name__} (fábricas: {_fabricas(classe) or 'nenhuma'})"
+        for classe in descobrir_raspadores()
+        if classe not in ESPERADOS and classe not in BASES_INTERMEDIARIAS
+    ]
     assert not fora, (
         "Raspadores sem schema registrado em tests/schemas/test_schema_coverage.py: "
         f"{fora}. Declare schema_entrada e schema_saida e inclua o raspador em ESPERADOS."

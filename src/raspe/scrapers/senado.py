@@ -198,8 +198,7 @@ class ScraperSenadoFederal(BaseScraper, HTMLScraper):
                 if not isinstance(ementa, Tag):
                     raise ValueError("Ementa não encontrada")
 
-                snippet = item.find('p', class_='sf-busca-resultados-item-snippet')
-                partes = snippet.find_all('span', recursive=False) if isinstance(snippet, Tag) else []
+                partes = item.select('p.sf-busca-resultados-item-snippet > span')
                 if len(partes) != 2:
                     raise ValueError(f"Esperados a data e o trecho, encontrados {len(partes)} blocos")
                 data_norma, trecho = partes

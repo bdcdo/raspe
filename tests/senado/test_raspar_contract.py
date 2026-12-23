@@ -12,6 +12,7 @@ from urllib.parse import parse_qs
 import pytest
 import requests
 import responses
+from bs4 import BeautifulSoup
 from responses import registries
 
 from raspe.exceptions import ScraperError
@@ -80,25 +81,22 @@ class TestRasparContract:
         df = scraper.raspar(pesquisa="doenças raras")
         assert df["link_detalhes"].isna().all()
 
+    @pytest.mark.parametrize("texto, levanta", [("  ", False), ("Ementa cortada...", True)])
     @responses.activate
-    def test_ementa_em_branco_e_nula_e_sem_title_levanta_erro(self, scraper, mocker):
+    def test_ementa_sem_title(self, scraper, mocker, texto, levanta):
+        """Em branco, a ementa é nula; com texto, que pode estar cortado, levanta erro."""
         mocker.patch("time.sleep")
-        abertura = '<p class="sf-busca-resultados-item-ementa"'
-        pagina = '<a data-click-type="dynnav.colecao.Legislação Federal">1</a>{}'
-        item = (
-            '<div class="col-xs-12 col-md-12 sf-busca-resultados"><div class="sf-busca-resultados-item">'
-            '<h3><a href="https://legis.senado.leg.br/norma/1">Lei nº 1</a></h3>' + abertura + '>{}</p>'
-            '<p class="sf-busca-resultados-item-snippet"><span>01/01/1900 - </span><span>Art. 1º</span></p>'
-            '</div></div>'
-        )
-        for texto in ("  ", "Ementa cortada..."):
-            responses.add(responses.GET, API_URL, body=pagina.format(item.format(texto)))
-            if texto.strip():
-                with pytest.raises(ScraperError, match="sem o atributo 'title'"):
-                    scraper.raspar(pesquisa="x")
-            else:
-                assert scraper.raspar(pesquisa="x")["ementa"].isna().all()
-            responses.reset()
+        soup = BeautifulSoup(load_sample_bytes("senado", "raspar/single_page.html"), "html.parser")
+        for paragrafo in soup.select("p.sf-busca-resultados-item-ementa"):
+            del paragrafo["title"]
+            paragrafo.string = texto
+        responses.add(responses.GET, API_URL, body=str(soup), content_type="text/html; charset=utf-8")
+
+        if levanta:
+            with pytest.raises(ScraperError, match="sem o atributo 'title'"):
+                scraper.raspar(pesquisa="doenças raras")
+        else:
+            assert scraper.raspar(pesquisa="doenças raras")["ementa"].isna().all()
 
     @pytest.mark.parametrize("bloco, erro", [
         ("sf-busca-resultados-item-ementa", "Ementa não encontrada"),
