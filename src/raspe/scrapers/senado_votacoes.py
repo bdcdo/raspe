@@ -51,7 +51,10 @@ class ScraperSenadoVotacoes(SenadoAPIScraper):
       meses exatos (2023-03-15 a 2024-03-15: 145) e recusa (400) um dia a mais.
       O raspador exige então ``data_inicio`` (sem ``data_fim``, vai até hoje) e
       divide o período em janelas de 12 meses; com um daqueles filtros, a
-      consulta sai inteira (``codigoParlamentar=5672`` de 2019 a 2024: 236).
+      consulta sai inteira (``codigoParlamentar=5672`` de 2019 a 2024: 236), também
+      com uma data só (com ``dataInicio=2023-01-01``, as 452 até 2026; com
+      ``dataFim=2024-12-31``, as 236 desde 2023; ``ano=2019`` com
+      ``dataInicio=2019-01-01``, as 196 de 2019 a 2026).
     - As datas são inclusivas: 10/12/2024 (10) + 12/12/2024 (10) = 20, igual a
       10 a 12/12/2024; 17/12 (4) + 18/12 (3) = 7, igual a 17 a 18/12.
     - ``ano`` é o da proposição votada, e não o da votação (``ano=2019`` traz

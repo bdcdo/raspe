@@ -362,9 +362,10 @@ class APIScraper(BaseScraper):
         """
         kwargs = super()._validar_parametros(**kwargs)
         metodo = f"{type(self).__name__}.raspar()"
-        for nome in self.parametros_de_id():
-            valor = kwargs.get(nome)
-            if valor is not None and (valor in ("", []) or (isinstance(valor, list) and "" in valor)):
+        # Lista vazia em qualquer filtro faria zero consultas e devolveria um DataFrame vazio sem aviso.
+        for nome, valor in kwargs.items():
+            vazio = valor == [] or (isinstance(valor, list) and "" in valor)
+            if vazio or (valor == "" and nome in self.parametros_de_id()):
                 raise ValidationError(f"{metodo}: '{nome}' não pode ser vazio.")
         chave, rota = self._escolher_rota(kwargs)
         onde = f"com '{chave}'" if chave else "sem id"

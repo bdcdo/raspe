@@ -30,6 +30,7 @@ abaixo são as linhas de cada resposta, em 23/12/2026:
   comissão: 0.
 - ``senado_orientacoes/single_page.json`` — 10 a 12/12/2024 (a consulta vai até 13/12): 20.
 - ``senado_orientacoes/no_results.json`` — 11/12/2024 (sem sessão): 0.
+- ``senado_orientacoes/typical.json`` — 17 a 19/12/2024 (a consulta vai até 20/12): 14.
 """
 
 from pathlib import Path
@@ -63,6 +64,7 @@ COMISSAO = (
 ORIENTACOES = (
     ("single_page.json", {"data_inicio": "2024-12-10", "data_fim": "2024-12-12"}, 1),
     ("no_results.json", {"data_inicio": "2024-12-11", "data_fim": "2024-12-11"}, 1),
+    ("typical.json", {"data_inicio": "2024-12-17", "data_fim": "2024-12-19"}, 1),
 )
 
 
