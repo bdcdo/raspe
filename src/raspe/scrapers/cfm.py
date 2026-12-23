@@ -251,7 +251,7 @@ class ScraperCFM(BaseScraper, HTMLScraper):
         Returns:
             dict: Dicionário com os dados do artigo ou None se falhar
         """
-        result = {}
+        result: dict[str, str] = {}
 
         # Extrair informações do cabeçalho
         header = article.find('div', class_='card-header')

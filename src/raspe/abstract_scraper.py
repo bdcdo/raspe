@@ -72,7 +72,7 @@ def _configurar_logger_raspe() -> None:
 _configurar_logger_raspe()
 
 
-class _LoggerDaInstancia(logging.LoggerAdapter):
+class _LoggerDaInstancia(logging.LoggerAdapter[logging.Logger]):
     """Logger de uma instância de raspador, com nível próprio.
 
     As instâncias de uma fonte compartilham o logger ``raspe.<FONTE>``. O nível
@@ -440,7 +440,8 @@ class AbstractScraper(ABC):
                 primeiro_erro = primeiro_erro or e
                 continue
 
-            if single_result is None or single_result.empty:
+            # A anotação promete DataFrame, mas uma subclasse de fora pode devolver None.
+            if single_result is None or single_result.empty:  # ty: ignore[redundant-condition-strict]
                 sem_linhas[file] = ""
             else:
                 result.append(single_result)
