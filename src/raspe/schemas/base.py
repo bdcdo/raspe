@@ -57,6 +57,10 @@ def _recusar_pesquisa_vazia(pesquisa: str | list[str]) -> None:
         raise ValueError("'pesquisa' é obrigatória e não pode ser vazia.")
 
 
+# Frase que `campo_de_ids` põe no fim da descrição; o teste de tipos canônicos a procura nos ids.
+FRASE_DA_LISTA_DE_IDS = " Uma lista faz uma consulta por item."
+
+
 def campo_de_ids(descricao: str, exemplo: Any, *, obrigatorio: bool = False) -> Any:
     """Campo de id que aceita valor ou lista, para as tabelas das APIs de Dados Abertos.
 
@@ -70,7 +74,7 @@ def campo_de_ids(descricao: str, exemplo: Any, *, obrigatorio: bool = False) -> 
     """
     return Field(
         PydanticUndefined if obrigatorio else None,
-        description=f"{descricao} Uma lista faz uma consulta por item.",
+        description=descricao + FRASE_DA_LISTA_DE_IDS,
         examples=[exemplo, [exemplo]],
     )
 
