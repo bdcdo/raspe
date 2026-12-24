@@ -827,6 +827,10 @@ def _como_lista(no: Any) -> list[Any] | None:
     return None
 
 
+# Chaves que o XML convertido do Senado põe ao lado da coleção, e que ``"*"`` não conta.
+_METADADOS_XML = frozenset({"Metadados", "noNamespaceSchemaLocation"})
+
+
 class SenadoAPIScraper(APIScraper):
     """Base das tabelas da API de Dados Abertos do Senado: diz onde ficam os registros na resposta.
 
@@ -839,7 +843,10 @@ class SenadoAPIScraper(APIScraper):
     Atributos de classe (a subclasse declara):
         registros: Chaves do caminho até a lista de registros; vazio quando a
             resposta já é a lista. ``"*"`` casa a chave única do objeto (a raiz,
-            cujo nome muda de rota para rota na mesma tabela).
+            cujo nome muda de rota para rota na mesma tabela), sem contar os
+            metadados que o XML convertido põe ao lado da coleção (``Metadados``,
+            ``noNamespaceSchemaLocation``): ``("*", "*", "*")`` lê ``Lista* >
+            coleção > item`` de qualquer lista.
         listas: Campo do registro -> chave do item dentro dele, para as listas
             que o XML embrulha (``{"Votos": {"Voto": [...]}}``). O campo vira a
             lista (``votos``), sempre lista, vazia se faltar. Chave ``None`` é o item
@@ -902,11 +909,16 @@ class SenadoAPIScraper(APIScraper):
         no = corpo
         xml_convertido = False
         for nivel, (anterior, chave) in enumerate(zip((None, *self.registros), self.registros)):
-            if not isinstance(no, dict) or (chave == "*" and len(no) != 1):
+            if not isinstance(no, dict):
                 self._fora_do_formato(corpo)
             if chave == "*":
-                no = next(iter(no.values()))
-            elif xml_convertido and no.get(chave) in (None, ""):
+                dados = [nome for nome in no if nome not in _METADADOS_XML]
+                if xml_convertido and not dados:
+                    return []
+                if len(dados) != 1:
+                    self._fora_do_formato(corpo)
+                chave = dados[0]
+            if xml_convertido and no.get(chave) in (None, ""):
                 return []
             elif not no and anterior not in (None, "*"):
                 return []

@@ -345,6 +345,28 @@ class TestSenado:
         assert scraper.raspar(materia="processo/tipos autor")["codigo"].tolist() == [8]
 
     @responses.activate(assert_all_requests_are_fired=True)
+    def test_estrela_nao_conta_os_metadados_do_xml_convertido(self):
+        """``("*", "*", "*")`` lê ``Lista* > coleção > item``; sem a coleção, a lista está vazia."""
+
+        class _Lista(_Senado):
+            registros = ("*", "*", "*")
+
+        meta = {"noNamespaceSchemaLocation": "x.xsd", "Metadados": {"Versao": "1"}}
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json={
+            "ListaTipos": {**meta, "Tipos": {"Tipo": [{"Codigo": "7"}, {"Codigo": "8"}]}}
+        })
+        responses.add(responses.GET, SENADO + "/materia/PL/1/2020", json={"ListaTipos": meta})
+        responses.add(responses.GET, SENADO + "/materia/PL/2/2020", json={
+            "ListaTipos": {**meta, "Tipos": {"Tipo": {"Codigo": "7"}}, "Outros": {"Tipo": {"Codigo": "8"}}}
+        })
+        scraper = _Lista(debug=False)
+
+        assert scraper.raspar(materia="PEC 45/2019")["codigo"].tolist() == [7, 8]
+        assert scraper.raspar(materia="PL 1/2020").empty
+        with pytest.raises(APIError, match=r"não traz os registros em \* > \* > \*"):
+            scraper.raspar(materia="PL 2/2020")
+
+    @responses.activate(assert_all_requests_are_fired=True)
     def test_sem_prefixo_sobe_os_campos_antes_das_listas(self):
         """Os campos do objeto sobem sem prefixo, e a lista embrulhada dentro dele é desembrulhada."""
 
