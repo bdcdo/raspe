@@ -52,6 +52,7 @@ import requests
 from .base_scraper import BaseScraper
 from .corpo_json import TRECHO, exigir_json, ler_json
 from .exceptions import APIError, ValidationError
+from .schemas.base import campos_de_dia
 from .utils import API_CAMARA, API_SENADO, API_SENADO_ADM, nivel_de_pilha_fora_do_pacote
 
 #: Filtro de período mais comum das duas APIs: ``data_inicio`` -> ``dataInicio``, ``data_fim`` -> ``dataFim``.
@@ -81,12 +82,11 @@ class Rota:
             rota que divide o período sem ``exige_periodo``, ``data_fim`` sem
             ``data_inicio`` é recusada: sem o começo não há janelas, e a API
             escolheria o seu.
-        mesmo_ano: As duas datas de uma consulta precisam cair no mesmo ano; o
-            período que atravessa anos sai numa consulta por ano.
-        mesmo_mes: A rota só recebe o início e vai até o fim do mês dele
-            (``/plenario/agenda/mes/{data}``): o período sai numa consulta por mês do
-            calendário. ``data_fim`` não vai à API; a base corta as linhas pela
-            ``coluna_data``, que a rota tem de declarar.
+        calendario: ``'ano'`` ou ``'mes'``: as duas datas de uma consulta precisam
+            cair no mesmo ano (ou mês) do calendário, e o período sai numa consulta
+            por ano (ou por mês). A rota que só recebe o início e vai até o fim do
+            mês dele (``/plenario/agenda/mes/{data}``) não manda ``data_fim`` à API:
+            a base corta as linhas pela ``coluna_data``, que a rota tem de declarar.
         exige_periodo: Sem data inicial, a API devolve só uma janela padrão (os
             últimos meses, o ano corrente), sem avisar. ``raspar()`` exige
             ``data_inicio``. Sem ``data_fim``, vale o padrão da API, salvo onde
@@ -99,15 +99,20 @@ class Rota:
             filtro deixa de fora parte do último dia do período (as votações da
             Câmara tratam ``dataFim`` quase como exclusiva). Com ela, cada consulta
             vai até o dia seguinte ao fim da janela e as linhas de fora do período
-            pedido saem por esta coluna. Na rota ``mesmo_ano``, a janela que acaba
-            em 31/12 vai sem ``data_fim``, que a API leva até o fim do ano. A
+            pedido saem por esta coluna. Na rota ``calendario='ano'`` que manda
+            ``data_fim`` na query, a janela que acaba em 31/12 vai sem ela, e a API
+            a leva até o fim do ano. A
             coluna pode trazer a hora (``2024-12-10T14:00:00``): conta o dia. Só com
             ``data_fim``, saem as linhas posteriores a ela (há rota que ignora
             ``data_fim`` sem ``data_inicio``).
         formato_data: Formato (de ``strftime``) em que as datas vão à API, na query
-            e no caminho. O Senado usa ``%Y%m%d`` em boa parte das rotas.
+            e no caminho: as do período e todo filtro que o schema de entrada declara
+            :data:`~raspe.schemas.base.Dia`. O Senado usa ``%Y%m%d`` em boa parte das rotas.
         dispensam_periodo: Filtros com que a API deixa de limitar o período: com
-            um deles, a rota não exige ``data_inicio`` nem divide o período.
+            um deles, a rota não exige ``data_inicio`` nem divide o período. O id
+            que vai na query (em ``filtros``, sem ``{id}`` no caminho) e dispensa o
+            período entra aqui também, e a mesma rota serve à chave do id e à
+            ``None``: ``rotas = {None: rota, 'id_senador': rota}``.
         corpo_vazio_sem_registros: A API responde 200 sem corpo quando não há
             registro (reunião de comissão inexistente, sessão plenária sem pauta):
             a consulta sai sem linhas. Nas demais rotas, o corpo vazio é erro.
@@ -127,8 +132,7 @@ class Rota:
     filtros: dict[str, str] = field(default_factory=dict)
     fixos: dict[str, str] = field(default_factory=dict)
     meses_por_consulta: int | None = None
-    mesmo_ano: bool = False
-    mesmo_mes: bool = False
+    calendario: Literal['ano', 'mes'] | None = None
     exige_periodo: bool = False
     ate_hoje: bool = False
     coluna_data: str | None = None
@@ -138,19 +142,20 @@ class Rota:
     padrao_id: str | None = None
 
     def __post_init__(self) -> None:
-        """Confere as combinações que ``mesmo_mes`` e ``corpo_vazio_sem_registros`` supõem.
+        """Confere as combinações que ``calendario`` e ``corpo_vazio_sem_registros`` supõem.
 
         Raises:
-            TypeError: Se a rota ``mesmo_mes`` não declarar ``coluna_data``, mandar
-                ``data_fim`` à API ou dividir o período também de outro jeito; ou se a
-                rota ``corpo_vazio_sem_registros`` for paginada.
+            TypeError: Se a rota ``calendario`` também declarar ``meses_por_consulta``, ou
+                não mandar ``data_fim`` à API sem declarar ``coluna_data`` para o corte; ou
+                se a rota ``corpo_vazio_sem_registros`` for paginada.
         """
-        manda_data_fim = 'data_fim' in self.filtros or 'data_fim' in self.no_caminho
-        outra_divisao = self.mesmo_ano or self.meses_por_consulta is not None
-        if self.mesmo_mes and (self.coluna_data is None or manda_data_fim or outra_divisao):
+        if self.calendario is not None and self.meses_por_consulta is not None:
+            raise TypeError(f"Rota {self.caminho}: 'calendario' e 'meses_por_consulta' dividem o período cada um a "
+                            "seu jeito; declare só um.")
+        if self.corta_data_fim and self.coluna_data is None:
             raise TypeError(
-                f"Rota {self.caminho}: 'mesmo_mes' é para a rota que só recebe o início, com 'coluna_data' para o "
-                "corte em data_fim, sem 'mesmo_ano' nem 'meses_por_consulta'."
+                f"Rota {self.caminho}: a rota 'calendario' que não manda 'data_fim' à API precisa de 'coluna_data' "
+                "para cortar o último período em data_fim."
             )
         if self.corpo_vazio_sem_registros and self.paginada:
             # Na paginada, o corpo vazio sem X-Total-Count é falha, e não busca vazia.
@@ -159,7 +164,12 @@ class Rota:
     @property
     def divide_periodo(self) -> bool:
         """Diz se a rota divide o período em janelas."""
-        return self.meses_por_consulta is not None or self.mesmo_ano or self.mesmo_mes
+        return self.meses_por_consulta is not None or self.calendario is not None
+
+    @property
+    def corta_data_fim(self) -> bool:
+        """Diz se ``data_fim`` só serve ao corte local: rota ``calendario`` que não a manda à API."""
+        return self.calendario is not None and 'data_fim' not in self.filtros and 'data_fim' not in self.no_caminho
 
     @cached_property
     def grupos_do_id(self) -> tuple[str, ...]:
@@ -176,9 +186,9 @@ class Rota:
     def lidos(self) -> frozenset[str]:
         """Os parâmetros de ``raspar()`` que a rota lê, fora o id: os filtros, os do caminho e o ``data_fim`` local.
 
-        A rota ``mesmo_mes`` não manda ``data_fim`` à API, mas o lê para cortar o último mês.
+        A rota de :attr:`corta_data_fim` não manda ``data_fim`` à API, mas o lê para cortar o último período.
         """
-        return frozenset((*self.filtros, *self.no_caminho, *(('data_fim',) if self.mesmo_mes else ())))
+        return frozenset((*self.filtros, *self.no_caminho, *(('data_fim',) if self.corta_data_fim else ())))
 
     def periodo_livre(self, kwargs: dict[str, Any]) -> bool:
         """Diz se a consulta tem um filtro de ``dispensam_periodo``, com que a API não limita o período.
@@ -325,6 +335,8 @@ class APIScraper(BaseScraper):
     nome: ClassVar[str]
     api_raiz: ClassVar[str]
     rotas: ClassVar[dict[str | None, Rota]] = {}
+    # Parâmetros que vão à API no formato de data da rota: o período e os campos Dia do schema de entrada.
+    _campos_de_dia: ClassVar[frozenset[str]] = frozenset(FILTROS_DE_DATA)
 
     # Máximo de itens por página que a Câmara aceita.
     ITENS_POR_PAGINA = 100
@@ -344,6 +356,8 @@ class APIScraper(BaseScraper):
             raise TypeError(f"{cls.__name__}: rota com 'coluna_data' que divide o período exige 'coluna_id'.")
         if cls.schema_saida is not None and not declarou:
             cls.colunas = [coluna for coluna in cls.colunas if coluna not in cls.rotas]
+        if cls.schema_entrada is not None:
+            cls._campos_de_dia = frozenset(FILTROS_DE_DATA) | campos_de_dia(cls.schema_entrada)
         cls._conferir_coluna_id()
 
     @classmethod
@@ -528,7 +542,7 @@ class APIScraper(BaseScraper):
             return self._consultas_por_janela(kwargs, inicio, fim, rota.meses_por_consulta)
         return [
             {**kwargs, 'data_inicio': max(inicio, comeco), 'data_fim': min(fim, final)}
-            for comeco, final in (_meses(inicio, fim) if rota.mesmo_mes else _anos(inicio, fim))
+            for comeco, final in (_meses(inicio, fim) if rota.calendario == 'mes' else _anos(inicio, fim))
         ]
 
     def _coletar(self, **kwargs) -> pd.DataFrame:
@@ -599,12 +613,14 @@ class APIScraper(BaseScraper):
         self._rota_atual = rota
         valores = dict(kwargs)
         if rota.coluna_data is not None and valores.get('data_fim'):
-            # Sem data_fim, a API vai até o fim do ano de data_inicio: só vale na janela de um ano (a dividida).
-            if rota.mesmo_ano and rota.divide(valores) and valores['data_fim'].endswith('-12-31'):
+            # Sem data_fim, a API vai até o fim do ano de data_inicio: só vale na janela de um ano (a dividida), e
+            # só na query (no caminho, a data é obrigatória).
+            if (rota.calendario == 'ano' and rota.divide(valores) and 'data_fim' in rota.filtros
+                    and valores['data_fim'].endswith('-12-31')):
                 valores['data_fim'] = None
             else:
                 valores['data_fim'] = _dia_seguinte(valores['data_fim'])
-        for nome in ('data_inicio', 'data_fim'):
+        for nome in self._campos_de_dia:
             if valores.get(nome):
                 valores[nome] = date.fromisoformat(valores[nome]).strftime(rota.formato_data)
         no_caminho = {nome: valores[nome] for nome in rota.no_caminho}

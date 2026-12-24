@@ -7,14 +7,11 @@ detalhes, ``id_processo`` nas demais. As rotas são as novas da API, em JSON com
 tipos: os valores vêm como a API os escreve, inclusive ``"Sim"``/``"Não"``.
 """
 
-from datetime import date
 from typing import Any
 
 from pydantic import Field, ValidationInfo, field_validator
 
-from ..exceptions import ValidationError as ScraperValidationError
-from ..utils import validar_data
-from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, campo_de_ids
+from .base import Dia, InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, campo_de_ids
 
 _PROCESSO = "Processo (o `id` de `raspe.senado_processos()`)."
 _AUTOR = "Código do senador autor (`codigo_parlamentar` nas listas de senadores)."
@@ -87,18 +84,9 @@ class InputSenadoEmendas(_DoProcesso, IntervaloDatasMixin):
 
 
 class _DataReferencia(InputBase):
-    """``data_referencia``, das relatorias e dos prazos, normalizada para YYYY-MM-DD."""
+    """``data_referencia``, das relatorias e dos prazos."""
 
-    data_referencia: str | date | None = Field(default=None, description=_REFERENCIA, examples=["2024-11-12"])
-
-    @field_validator("data_referencia")
-    @classmethod
-    def _normalizar(cls, data: str | date | None) -> str | None:
-        """Passa a data para YYYY-MM-DD, o formato da API (aceita também DD/MM/YYYY e YYYYMMDD)."""
-        try:
-            return validar_data(str(data) if isinstance(data, date) else data, "data_referencia")
-        except ScraperValidationError as erro:
-            raise ValueError(str(erro)) from erro
+    data_referencia: Dia | None = Field(default=None, description=_REFERENCIA, examples=["2024-11-12"])
 
 
 class InputSenadoRelatorias(_DataReferencia, _DoProcesso):

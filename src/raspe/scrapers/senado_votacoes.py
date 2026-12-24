@@ -70,13 +70,13 @@ class ScraperSenadoVotacoes(SenadoAPIScraper):
     nome = "SENADO_VOTACOES"
     schema_entrada = InputSenadoVotacoes
     schema_saida = OutputSenadoVotacoes
-    rotas = {
-        None: Rota(
-            "/votacao", filtros=_FILTROS_VOTACAO, meses_por_consulta=12, exige_periodo=True,
-            dispensam_periodo=('id_processo', 'codigo_sessao', 'codigo_materia', 'numero', 'ano'),
-        ),
-        'id_senador': Rota("/votacao", filtros={**_FILTROS_VOTACAO, 'id_senador': 'codigoParlamentar'}),
-    }
+    # O id_senador vai na query e dispensa o período: a mesma rota serve à busca sem id.
+    _ROTA = Rota(
+        "/votacao", filtros={**_FILTROS_VOTACAO, 'id_senador': 'codigoParlamentar'}, meses_por_consulta=12,
+        exige_periodo=True,
+        dispensam_periodo=('id_senador', 'id_processo', 'codigo_sessao', 'codigo_materia', 'numero', 'ano'),
+    )
+    rotas = {None: _ROTA, 'id_senador': _ROTA}
 
 
 class ScraperSenadoVotacoesComissao(SenadoAPIScraper):

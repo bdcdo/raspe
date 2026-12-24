@@ -84,15 +84,14 @@ class ScraperSenadoDocumentos(SenadoAPIScraper):
     nome = "SENADO_DOCUMENTOS"
     schema_entrada = InputSenadoDocumentos
     schema_saida = OutputSenadoDocumentos
-    rotas = {
-        None: Rota(
-            "/processo/documento", filtros=_FILTROS_DOCUMENTO, meses_por_consulta=6, exige_periodo=True,
-            dispensam_periodo=('id_documento', 'codigo_materia', 'id_autor', 'id_ente_autor'),
-        ),
-        # O documento não traz o processo numa coluna (só na lista `apresentado_nos_processos`):
-        # pelo id, ele vai na coluna id_processo.
-        'id_processo': Rota("/processo/documento", filtros={**_FILTROS_DOCUMENTO, 'id_processo': 'idProcesso'}),
-    }
+    # O documento não traz o processo numa coluna (só na lista `apresentado_nos_processos`): pelo id, ele vai
+    # na coluna id_processo. O id vai na query e dispensa o período: a mesma rota serve à busca sem id.
+    _ROTA = Rota(
+        "/processo/documento", filtros={**_FILTROS_DOCUMENTO, 'id_processo': 'idProcesso'}, meses_por_consulta=6,
+        exige_periodo=True,
+        dispensam_periodo=('id_processo', 'id_documento', 'codigo_materia', 'id_autor', 'id_ente_autor'),
+    )
+    rotas = {None: _ROTA, 'id_processo': _ROTA}
 
 
 class ScraperSenadoEmendas(SenadoAPIScraper):
