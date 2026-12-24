@@ -119,9 +119,7 @@ class OutputSenadoNotasTaquigraficas(OutputRaiz):
         examples=[
             (
                 "O SR. PRESIDENTE (Randolfe Rodrigues. Bloco/PT - AP. Fala da Presidência.) – Havendo número "
-                "regimental, declaro aberta a 1ª Reunião da Comissão Mista da Medida Provisória 1.379, de 2026. \nDe "
-                "acordo com a Resolução nº 1, do Congresso Nacional, a Presidência desta Comissão ficará sob a "
-                "responsabilidad"
+                "regimental, declaro aberta a 1ª Reunião da Comissão Mista da Medida Provisória 1.379, de 2026."
             )
         ],
     )

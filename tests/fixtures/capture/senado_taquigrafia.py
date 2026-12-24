@@ -47,9 +47,10 @@ def _primeiros(valor: Any, n: int) -> Any:
 
 
 def _quarto_enxuto(quarto: dict) -> dict:
-    if "texto" in quarto:
+    if quarto.get("texto"):
         quarto["texto"] = quarto["texto"][:LETRAS_DO_TEXTO]
-    quarto["itens"] = _primeiros(quarto.get("itens"), FALAS_POR_QUARTO)
+    if "itens" in quarto:
+        quarto["itens"] = _primeiros(quarto["itens"], FALAS_POR_QUARTO)
     return quarto
 
 

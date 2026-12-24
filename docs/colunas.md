@@ -1461,7 +1461,7 @@ Schema: `OutputSenadoNotasTaquigraficas`.
 | `sequencia` | inteiro ou nulo | Ordem do quarto no encontro. | 7 |
 | `etapa` | inteiro ou nulo | Código da etapa da revisão do quarto. | 3 |
 | `cod_status_grupo_item` | inteiro ou nulo | Código da situação do quarto. | 3 |
-| `texto` | texto ou nulo | Texto do quarto, com a identificação de quem fala; falta em poucos. | O SR. PRESIDENTE (Randolfe Rodrigues. Bloco/PT - AP. Fala da Presidência.) – Havendo número regimental, declaro aberta a 1ª Reunião da Comissão Mista da Medida Provisória 1.379, de 2026.  De acordo com a Resolução nº 1, do Congresso Nacional, a Presidência desta Comissão ficará sob a responsabilidad |
+| `texto` | texto ou nulo | Texto do quarto, com a identificação de quem fala; falta em poucos. | O SR. PRESIDENTE (Randolfe Rodrigues. Bloco/PT - AP. Fala da Presidência.) – Havendo número regimental, declaro aberta a 1ª Reunião da Comissão Mista da Medida Provisória 1.379, de 2026. |
 | `link_audio` | texto ou nulo | Endereço do áudio do quarto. | https://legis.senado.leg.br/escriba-servicosweb/sessao/audio?d=12&np=162&sc=SF&dt=20261112&hiq=174000 |
 | `itens` | lista de objetos | Falas e marcações do quarto, em ordem: tipo, orador (código, nome, papel e, na sessão, partido e UF), como a API as escreve. | [{'codigo': '15386790', 'sequencia': '1', 'tipo': 'Palavra', 'codigoOrador': '1146810', 'nomeOrador': 'Randolfe Rodrigues', 'papelPalavra': 'Presidente', 'inicioEncontro': 'false', 'removerParagrafoInicial': 'false', 'isParagrafoAdicionadoFim': 'true', 'codigoReuniaoComiss': '15014', 'orador': None}] |
 
