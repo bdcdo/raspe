@@ -531,7 +531,8 @@ class APIScraper(BaseScraper):
         """O dia de cada valor da coluna de data, em YYYY-MM-DD, para o corte do período.
 
         Aceita YYYY-MM-DD, com ou sem a hora depois, e DD/MM/YYYY (a mesma coluna do
-        Senado traz os dois, conforme o ano). Nulo continua nulo.
+        Senado traz os dois, conforme o ano). Nulo e texto vazio ficam nulos, e o
+        corte tira a linha.
 
         Args:
             coluna: A coluna ``coluna_data``.
@@ -543,14 +544,16 @@ class APIScraper(BaseScraper):
             APIError: Se algum valor vier em outro formato: comparado como texto, ele
                 ficaria dentro ou fora do período por acaso.
         """
-        texto = coluna.astype("string")
-        partes = texto.str.extract(r"^(\d{2})/(\d{2})/(\d{4})")
-        dias: pd.Series = texto.str[:10].mask(partes[0].notna(), partes[2] + "-" + partes[1] + "-" + partes[0])
-        fora = texto[dias.notna() & ~dias.str.fullmatch(r"\d{4}-\d{2}-\d{2}").fillna(False)]
+        texto = coluna.astype("string").str.strip().replace("", pd.NA)
+        iso = texto.str.extract(r"^(\d{4}-\d{2}-\d{2})(?:$|[ T])")[0]
+        partes = texto.str.extract(r"^(\d{2})/(\d{2})/(\d{4})$")
+        dias: pd.Series = iso.fillna(partes[2] + "-" + partes[1] + "-" + partes[0])
+        validos = pd.to_datetime(dias, format="%Y-%m-%d", errors="coerce").notna()
+        fora = texto[texto.notna() & ~validos]
         if not fora.empty:
             raise APIError(
-                f"{self.nome_buscador}: a coluna de data {coluna.name!r} veio de {self._url} com valores fora dos "
-                f"formatos YYYY-MM-DD e DD/MM/YYYY: {list(dict.fromkeys(fora))[:5]}. A API pode ter mudado o formato."
+                f"{self.nome_buscador}: a coluna de data {coluna.name!r} veio com valores que não são datas em "
+                f"YYYY-MM-DD nem em DD/MM/YYYY: {list(dict.fromkeys(fora))[:5]}. A API pode ter mudado o formato."
             )
         return dias
 
