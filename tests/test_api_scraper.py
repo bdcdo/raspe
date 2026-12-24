@@ -98,6 +98,27 @@ def test_mesmo_ano_com_filtro_que_dispensa_o_periodo_nao_tira_data_fim_de_outro_
     assert query == {"di": "2015-01-01", "df": "2025-01-01"}
 
 
+@responses.activate
+def test_contagem_do_total_com_coluna_id_composta_usa_as_colunas_do_schema():
+    """Dois registros com o mesmo id e dias diferentes são dois, como o X-Total-Count diz: sem aviso."""
+
+    class _Saida(OutputRaiz):
+        id: int = Field(description="Id.", examples=[1])
+        data_hora_inicio: str = Field(description="Início.", examples=["2024-01-01"])
+
+    classe = type("Composta", (APIScraper,), {
+        "nome": "X", "api_raiz": API_CAMARA, "coluna_id": ("id", "data_hora_inicio"), "schema_saida": _Saida,
+        "rotas": {None: Rota("/x", paginada=True)},
+    })
+    responses.add(responses.GET, API_CAMARA + "/x", headers={"X-Total-Count": "2"}, json={"dados": [
+        {"id": 1, "dataHoraInicio": "2024-01-01"}, {"id": 1, "dataHoraInicio": "2024-01-02"},
+    ]})
+
+    df = classe(debug=False).raspar()
+
+    assert df["data_hora_inicio"].tolist() == ["2024-01-01", "2024-01-02"]
+
+
 def test_rota_com_coluna_data_que_divide_o_periodo_exige_coluna_id():
     """Sem ``coluna_id``, a votação do dia seguinte, que entra em duas janelas, sairia repetida."""
     with pytest.raises(TypeError, match="exige 'coluna_id'"):
@@ -202,6 +223,36 @@ class TestSenado:
         df = _PorMes(debug=False).raspar(data_inicio="2024-11-15", data_fim="2024-12-10")
 
         assert df["codigo"].tolist() == [1, 2, 3]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_coluna_id_composta_tira_so_a_linha_repetida_inteira(self, mocker):
+        """O registro de dois dias vem uma vez por dia, com o mesmo código: a chave composta guarda os dois dias.
+
+        A repetição entre janelas (o mesmo código e o mesmo dia) sai.
+        """
+        mocker.patch("time.sleep")
+
+        class _PorDia(_Senado):
+            coluna_id = ("codigo", "data")
+            rotas = {None: Rota("/agenda/mes/{data_inicio}", formato_data="%Y%m%d", mesmo_mes=True, coluna_data="data")}
+
+        responses.add(responses.GET, SENADO + "/agenda/mes/20241130", json=_corpo(
+            {"Codigo": "1", "Data": "2024-11-30"},
+        ))
+        responses.add(responses.GET, SENADO + "/agenda/mes/20241201", json=_corpo(
+            {"Codigo": "1", "Data": "2024-11-30"}, {"Codigo": "1", "Data": "2024-12-01"},
+        ))
+
+        df = _PorDia(debug=False).raspar(data_inicio="2024-11-30", data_fim="2024-12-01")
+
+        assert df["codigo"].tolist() == [1, 1]
+        assert df["data"].tolist() == ["2024-11-30", "2024-12-01"]
+
+    @pytest.mark.parametrize("coluna_id", [(), ("codigo", "id_senador"), ("codigo", "dta")],
+                             ids=["vazia", "com_id_de_rota", "fora_do_schema"])
+    def test_coluna_id_que_o_parser_nao_le_e_recusada(self, coluna_id):
+        with pytest.raises(TypeError, match="'coluna_id' precisa de colunas do schema de saída"):
+            type("ColunaIdRuim", (_Senado,), {"coluna_id": coluna_id})
 
     def test_data_fim_que_nao_vai_a_api_fora_de_mesmo_mes_e_recusada(self):
         with pytest.raises(ValidationError, match=r"não aceita \['data_fim'\]"):

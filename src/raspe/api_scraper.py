@@ -278,8 +278,9 @@ class APIScraper(BaseScraper):
         rotas: Parâmetro de id que escolhe a rota -> :class:`Rota`. A chave
             ``None`` é a rota sem id; sem ela, um dos ids é obrigatório. Os ids
             são campos do schema de entrada e colunas do de saída.
-        coluna_id: Coluna que identifica o registro, para tirar repetição entre
-            as janelas de um período dividido (ver :class:`BaseScraper`).
+        coluna_id: Coluna que identifica o registro, ou tupla de colunas (chave
+            composta), para tirar repetição entre as janelas de um período dividido
+            (ver :class:`BaseScraper`).
     """
 
     nome: ClassVar[str]
@@ -295,7 +296,8 @@ class APIScraper(BaseScraper):
         Raises:
             TypeError: Se uma rota com ``coluna_data`` divide o período e a tabela não
                 declara ``coluna_id``: as linhas do dia seguinte entram em duas janelas
-                vizinhas e só saem repetidas com ela.
+                vizinhas e só saem repetidas com ela. Também se ``coluna_id`` for inválida
+                (ver :meth:`_conferir_coluna_id`).
         """
         declarou = 'colunas' in cls.__dict__
         super().__init_subclass__(**kwargs)
@@ -303,6 +305,24 @@ class APIScraper(BaseScraper):
             raise TypeError(f"{cls.__name__}: rota com 'coluna_data' que divide o período exige 'coluna_id'.")
         if cls.schema_saida is not None and not declarou:
             cls.colunas = [coluna for coluna in cls.colunas if coluna not in cls.rotas]
+        cls._conferir_coluna_id()
+
+    @classmethod
+    def _conferir_coluna_id(cls) -> None:
+        """Levanta ``TypeError`` se ``coluna_id`` for tupla vazia ou tiver coluna que o parser não lê.
+
+        A repetição sai antes de :meth:`_coletar` acrescentar as colunas de id de rota,
+        que por isso também não servem.
+        """
+        if cls.coluna_id is None:
+            return
+        ids = cls.colunas_id()
+        fora = sorted(set(ids) - set(cls.colunas)) if cls.schema_saida is not None else []
+        if not ids or fora:
+            raise TypeError(
+                f"{cls.__name__}: 'coluna_id' precisa de colunas do schema de saída que o parser lê; "
+                f"veio {cls.coluna_id!r} (fora: {fora})."
+            )
 
     def __init__(self, debug: bool = True):
         super().__init__(self.nome, debug)
@@ -627,8 +647,10 @@ class APIScraper(BaseScraper):
             ]
             # Registro novo no meio da ordenação desloca as páginas: um item sai repetido e outro some, e
             # a contagem bruta ainda bate. Por isso conta os ids distintos, onde a tabela declara um.
-            if self.coluna_id is not None:
-                recebidos = len({str(item.get(self.coluna_id)) for item in itens})
+            # As colunas da chave são as do schema: conta pelo registro achatado, como o parser.
+            ids = self.colunas_id()
+            if ids:
+                recebidos = len({tuple(str(plano.get(c)) for c in ids) for plano in map(achatar, itens)})
             else:
                 recebidos = len(itens)
             if recebidos != self._total_esperado:

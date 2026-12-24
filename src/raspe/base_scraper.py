@@ -68,9 +68,16 @@ class BaseScraper(AbstractScraper):
     """
 
     # Coluna que identifica o registro na fonte, para o resultado não repetir linha entre
-    # páginas nem entre as consultas de uma busca dividida (ver _coletar). ``None`` não tira
-    # repetição.
-    coluna_id: ClassVar[str | None] = None
+    # páginas nem entre as consultas de uma busca dividida (ver _coletar). Uma tupla de colunas
+    # é a chave composta. ``None`` não tira repetição.
+    coluna_id: ClassVar[str | tuple[str, ...] | None] = None
+
+    @classmethod
+    def colunas_id(cls) -> list[str]:
+        """As colunas de ``coluna_id``, em lista (vazia sem ela)."""
+        if cls.coluna_id is None:
+            return []
+        return [cls.coluna_id] if isinstance(cls.coluna_id, str) else list(cls.coluna_id)
 
     def __init__(self, nome_buscador: str, debug: bool = True):
         """Inicializa o BaseScraper com configuração HTTP."""
@@ -217,7 +224,7 @@ class BaseScraper(AbstractScraper):
 
         A consulta que falha interrompe a busca: seguir sem ela devolveria um
         período com um buraco. Linha repetida é a que tem o mesmo valor em
-        ``coluna_id``; sem essa coluna declarada, nada é tirado.
+        ``coluna_id`` (em todas as colunas dela, se for composta); sem ela, nada é tirado.
 
         Args:
             **kwargs: Parâmetros já validados por :meth:`AbstractScraper.raspar`.
@@ -236,9 +243,10 @@ class BaseScraper(AbstractScraper):
             # Como na busca por lista: consulta vazia só entra se todas vierem vazias.
             juntas = pd.concat([df for df in dfs if not df.empty] or dfs[:1], ignore_index=True)
         # Também na consulta única: paginação deslocada por registro novo repete linha.
-        if self.coluna_id is None or juntas.empty:
+        ids = self.colunas_id()
+        if not ids or juntas.empty:
             return juntas
-        return juntas.drop_duplicates(subset=self.coluna_id, ignore_index=True)
+        return juntas.drop_duplicates(subset=ids, ignore_index=True)
 
     def _levantar_se_recusada(self, r0: requests.Response) -> None:
         """Levanta ``APIError`` se a API recusou a consulta, com a explicação que ela dá.
