@@ -180,9 +180,11 @@ from .senado_senadores import (
 from .senado_sessoes import (
     InputSenadoPorSessao,
     InputSenadoSessoes,
+    InputSenadoSessoesResultados,
     OutputSenadoSessoes,
     OutputSenadoSessoesDetalhes,
     OutputSenadoSessoesPauta,
+    OutputSenadoSessoesResultados,
 )
 from .senado_votacoes import (
     InputSenadoOrientacoes,
@@ -248,6 +250,7 @@ __all__ = [
     "InputSenadoReunioes",
     "InputSenadoPorSessao",
     "InputSenadoSessoes",
+    "InputSenadoSessoesResultados",
     "InputSenadoPorColegiado",
     "InputSenadoDiscursos",
     "InputSenadoDiscursosTexto",
@@ -337,6 +340,7 @@ __all__ = [
     "OutputSenadoSessoes",
     "OutputSenadoSessoesDetalhes",
     "OutputSenadoSessoesPauta",
+    "OutputSenadoSessoesResultados",
     "OutputSenadoDiscursos",
     "OutputSenadoDiscursosTexto",
     "OutputSenadoSenadoresApartes",

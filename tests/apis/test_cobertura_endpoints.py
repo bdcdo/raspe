@@ -110,6 +110,17 @@ EXCLUIDOS = {
         "recorte das sessões do Congresso (casa CN) da agenda do mês de senado_sessoes (as 4 de dezembro de 2024 "
         "nas duas); a mais, só o código e a sigla do tipo de sessão (visto em 2026-12-24)"
     ),
+    ("senado", "/plenario/resultado/{data}"): (
+        "recorte de um dia do resultado do mês de senado_sessoes_resultados (as 2 sessões de 19/12/2024, iguais "
+        "campo a campo, visto em 2026-12-24)"
+    ),
+    ("senado", "/plenario/resultado/cn/{data}"): (
+        "as sessões do Congresso do resultado do mês de senado_sessoes_resultados, em outro formato; o que traz a "
+        "mais (o processo e a origem da matéria) está em senado_sessoes_pauta (visto em 2026-12-24)"
+    ),
+    ("senado", "/plenario/encontro/{codigo}/resultado"): (
+        "igual ao encontroRealizado de senado_sessoes_detalhes (a sessão 449578 campo a campo, visto em 2026-12-24)"
+    ),
     ("senado", "/plenario/encontro/{codigo}/resumo"): (
         "repete o registro de senado_sessoes_detalhes e traz o login dos operadores do painel (loginOperador, "
         "em parte com 11 dígitos, como CPF; visto em 2026-12-24)"
@@ -154,10 +165,6 @@ FORA_DA_BASE = {
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
 PENDENTES = {
-    ("senado", "/plenario/encontro/{codigo}/resultado"): "senado_resultados_plenario (PR 8)",
-    ("senado", "/plenario/resultado/cn/{data}"): "senado_resultados_plenario (PR 8)",
-    ("senado", "/plenario/resultado/mes/{data}"): "senado_resultados_plenario (PR 8)",
-    ("senado", "/plenario/resultado/{data}"): "senado_resultados_plenario (PR 8)",
     ("senado", "/comissao/lista/tiposColegiado"): "senado_referencias (PR 9)",
     ("senado", "/composicao/lideranca/tipos"): "senado_referencias (PR 9)",
     ("senado", "/composicao/lideranca/tipos-unidade"): "senado_referencias (PR 9)",

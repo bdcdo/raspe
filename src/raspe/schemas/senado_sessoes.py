@@ -1,14 +1,16 @@
 """Schemas das sessões plenárias na API de Dados Abertos do Senado.
 
 Servem a ``raspe.senado_sessoes()`` (a agenda do plenário), a
-``raspe.senado_sessoes_pauta()`` e a ``raspe.senado_sessoes_detalhes()``, que cruzam
-pelo código da sessão: ``codigo_sessao`` na agenda, ``id_sessao`` (o ``codigo`` do
-detalhe, o ``codigo_encontro_legislativo`` da pauta) nas outras duas.
+``raspe.senado_sessoes_pauta()``, a ``raspe.senado_sessoes_detalhes()`` e a
+``raspe.senado_sessoes_resultados()``, que cruzam pelo código da sessão: ``codigo_sessao``
+na agenda e nos resultados, ``id_sessao`` (o ``codigo`` do detalhe, o
+``codigo_encontro_legislativo`` da pauta) nas outras duas.
 
-A agenda é XML convertido, e a pauta e o detalhe, JSON do sistema do plenário: as
-três mandam os números como texto (``"448189"``), e o raspador os converte nas
-colunas declaradas ``int``. Os demais valores vêm como a API os escreve, inclusive
-``"S"``/``"N"`` e as datas (AAAA-MM-DD na agenda, AAAA-MM-DD HH:MM:SS no detalhe).
+A agenda e os resultados são XML convertido, e a pauta e o detalhe, JSON do sistema do
+plenário: as quatro mandam os números como texto (``"448189"``), e o raspador os converte
+nas colunas declaradas ``int``. Os demais valores vêm como a API os escreve, inclusive
+``"S"``/``"N"`` e as datas (AAAA-MM-DD na agenda, AAAA-MM-DD HH:MM:SS no detalhe e, nos
+resultados, AAAA-MM-DD até 2018 e DD/MM/AAAA depois).
 """
 
 from typing import Any
@@ -29,6 +31,17 @@ class InputSenadoSessoes(IntervaloDatasMixin):
     ``data_inicio`` é obrigatória (sem ``data_fim``, vai até hoje) e filtra pelo dia da
     sessão. O período sai numa consulta por mês do calendário. A agenda começa em
     dezembro de 2014.
+    """
+
+
+class InputSenadoSessoesResultados(IntervaloDatasMixin):
+    """Parâmetros de ``ScraperSenadoSessoesResultados.raspar()``: o período dos resultados.
+
+    ``data_inicio`` é obrigatória (sem ``data_fim``, vai até hoje) e filtra pelo dia da
+    sessão. O período sai numa consulta por mês do calendário. Os resultados começam em
+    fevereiro de 2004, mas só trazem a deliberação desde novembro de 2022: até 2018, o
+    item vem sem ela, e de abril de 2017 a outubro de 2022 a API não traz nada. A sessão de
+    mais de um dia repete os itens em cada dia.
     """
 
 
@@ -997,3 +1010,97 @@ class OutputSenadoSessoesDetalhes(OutputRaiz):
         description="Sessão pedida em `id_sessao`, igual a `codigo`.",
         examples=[273718],
     )
+
+
+class OutputSenadoSessoesResultados(OutputRaiz):
+    """Saída de ``ScraperSenadoSessoesResultados.raspar()``: um item apreciado numa sessão por linha."""
+
+    codigo_sessao: int = Field(description=_SESSAO, examples=[2085])
+    numero_sessao: int | None = Field(default=None, description="Número da sessão.", examples=[59])
+    data_sessao: str = Field(
+        description="Dia da sessão: AAAA-MM-DD até 2018, DD/MM/AAAA desde novembro de 2022, como a API o manda.",
+        examples=["2011-04-28"],
+    )
+    hora_sessao: str | None = Field(default=None, description="Hora da sessão (HH:MM).", examples=["14:00"])
+    dia_sessao: str | None = Field(default=None, description="Dia da semana.", examples=["quinta-feira"])
+    tipo_sessao: str | None = Field(default=None, description="Sigla do tipo de sessão.", examples=["DOR"])
+    descricao_tipo_sessao: str | None = Field(
+        default=None, description="Tipo de sessão.", examples=["Sessão Deliberativa Ordinária"]
+    )
+    sigla_casa: str | None = Field(default=None, description="SF (Senado) ou CN (Congresso).", examples=["SF"])
+    codigo_item: int = Field(
+        description="Código do item, o `codigo` de `raspe.senado_sessoes_pauta()` nas sessões novas.", examples=[38163]
+    )
+    codigo_materia: int | None = Field(
+        default=None, description="Código da matéria (o legado, de `raspe.senado_processos()`).", examples=[84955]
+    )
+    id_identificacao: int | None = Field(
+        default=None, description="Identificação da matéria no processo (nas sessões novas).", examples=[8717820]
+    )
+    identificacao: str | None = Field(
+        default=None, description="Matéria, por extenso.", examples=["PROPOSTA DE EMENDA À CONSTITUIÇÃO Nº 54, DE 2024"]
+    )
+    parecer: str | None = Field(
+        default=None,
+        description="Pareceres e notas do item.",
+        examples=["Parecer nº 264, de 2024, de Plenário, Relator: Senador Eduardo Braga, favorável ao projeto."],
+    )
+    cabecalho: str | None = Field(
+        default=None,
+        description="Nota antes do item (a origem da matéria, o sobrestamento da pauta).",
+        examples=["(Adiada para esta data em virtude da aprovação do RQS nº 236, de 2011)"],
+    )
+    apreciacao_papeleta: str | None = Field(
+        default=None,
+        description="O que o plenário aprecia.",
+        examples=["Projeto de Lei nº 4.614, de 2024, do Deputado José Guimarães, que"],
+    )
+    ementa_papeleta: str | None = Field(
+        default=None,
+        description="Ementa da matéria.",
+        examples=["estima a receita e fixa a despesa da União para o exercício financeiro de 2025."],
+    )
+    sigla_casa_materia: str | None = Field(default=None, description="Casa da matéria.", examples=["CD"])
+    sigla_materia: str | None = Field(default=None, description="Sigla da matéria.", examples=["PL"])
+    numero_materia: str | None = Field(
+        default=None, description="Número da matéria, com zeros à esquerda.", examples=["00052"]
+    )
+    ano_materia: int | None = Field(default=None, description="Ano da matéria.", examples=[2008])
+    descricao_objetivo_processo: str | None = Field(
+        default=None, description="Papel da Casa (Iniciadora, Revisora).", examples=["Revisora"]
+    )
+    descricao_identificacao_materia: str | None = Field(
+        default=None, description="Matéria (sigla número/ano).", examples=["PLC 52/2008"]
+    )
+    origem_materia: str | None = Field(
+        default=None,
+        description="Número da matéria na Casa de origem.",
+        examples=["nº 2374 de 2003, na Casa de origem"],
+    )
+    texto_resultado: str | None = Field(
+        default=None,
+        description="Resultado, com o placar da votação nominal; nulo até 2018.",
+        examples=["Resultado da matéria: Aprovado o Projeto. \nA matéria vai à promulgação. \n\n"],
+    )
+    indicador_deliberacao: str | None = Field(
+        default=None,
+        description=(
+            "Código da deliberação: S (apreciado), N (não apreciado), R (retirado), A (adiado), C (apreciação não "
+            "concluída) ou P (prejudicado); sempre 0 até 2018, quando a API não traz o resultado."
+        ),
+        examples=["0"],
+    )
+    descricao_deliberacao: str | None = Field(
+        default=None, description="Deliberação, por extenso; sempre \"Não\" até 2018.", examples=["Não apreciado"]
+    )
+    sequencial_item: int | None = Field(default=None, description="Ordem do item na pauta.", examples=[2])
+    tipo_pauta: str | None = Field(default=None, description="O (Ordem do Dia) ou outra parte.", examples=["O"])
+    descricao_tipo_pauta: str | None = Field(default=None, description="Parte da sessão.", examples=["ORDEM DO DIA"])
+    codigo_tipo_apreciacao: int | None = Field(default=None, description="Código do tipo de apreciação.", examples=[1])
+    descricao_tipo_apreciacao: str | None = Field(
+        default=None,
+        description="Tipo de apreciação (discussão em turno único...).",
+        examples=["Discussão, em turno único"],
+    )
+    autor_materia: str | None = Field(default=None, description="Autor da matéria.", examples=["Deputado Sandro Mabel"])
+    indicador_revisado: str | None = Field(default=None, description=_SIM_NAO, examples=["S"])

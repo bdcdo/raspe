@@ -11,6 +11,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionadas as sessões plenárias do Senado e do Congresso pela API oficial de Dados Abertos:
   `raspe.senado_sessoes()`, a agenda por período (exige `data_inicio`, uma consulta por mês),
   `raspe.senado_sessoes_pauta()` e `raspe.senado_sessoes_detalhes()`, por código da sessão (`id_sessao`) (#29).
+- Adicionado o resultado das sessões plenárias do Senado e do Congresso pela API oficial de Dados Abertos:
+  `raspe.senado_sessoes_resultados()`, um item apreciado por linha num período (exige `data_inicio`, uma consulta
+  por mês) (#29).
 - Adicionadas as reuniões de comissão do Senado e do Congresso pela API oficial de Dados Abertos:
   `raspe.senado_reunioes()`, por período (exige `data_inicio`, em janelas de um mês, porque a API corta a consulta
   em 31 dias) ou por código (`id_reuniao`) (#29).

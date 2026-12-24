@@ -1,4 +1,4 @@
-"""Contratos offline de ``raspe.senado_sessoes()``, ``senado_sessoes_pauta()`` e ``senado_sessoes_detalhes()``.
+"""Contratos offline das tabelas de sessões plenárias do Senado (agenda, pauta, detalhes e resultados).
 
 Samples reais, de ``tests/fixtures/capture/senado_sessoes.py``.
 """
@@ -7,8 +7,18 @@ import pytest
 import responses
 
 from raspe.exceptions import APIError, ValidationError
-from raspe.schemas import OutputSenadoSessoes, OutputSenadoSessoesDetalhes, OutputSenadoSessoesPauta
-from raspe.scrapers.senado_sessoes import ScraperSenadoSessoes, ScraperSenadoSessoesDetalhes, ScraperSenadoSessoesPauta
+from raspe.schemas import (
+    OutputSenadoSessoes,
+    OutputSenadoSessoesDetalhes,
+    OutputSenadoSessoesPauta,
+    OutputSenadoSessoesResultados,
+)
+from raspe.scrapers.senado_sessoes import (
+    ScraperSenadoSessoes,
+    ScraperSenadoSessoesDetalhes,
+    ScraperSenadoSessoesPauta,
+    ScraperSenadoSessoesResultados,
+)
 from tests._helpers import registrar_404_api, registrar_api
 
 API = "https://legis.senado.leg.br/dadosabertos/plenario"
@@ -190,6 +200,72 @@ class TestDetalhes:
 
         assert df.empty
         assert list(df.columns) == OutputSenadoSessoesDetalhes.colunas()
+
+
+class TestResultados:
+    @pytest.fixture
+    def scraper(self):
+        return ScraperSenadoSessoesResultados(debug=False)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_um_item_por_linha_com_a_sessao(self, scraper, mocker):
+        """De 19/12/2024 a 31/01/2025: uma consulta por mês; a sessão de dois dias repete os itens em cada dia."""
+        dormir = mocker.patch("time.sleep")
+        _registrar("resultado/mes/20241219", "senado_sessoes_resultados", "janela_01")
+        _registrar("resultado/mes/20250101", "senado_sessoes_resultados", "no_results")
+
+        df = scraper.raspar(data_inicio="2024-12-19", data_fim="2025-01-31")
+
+        assert list(df.columns) == OutputSenadoSessoesResultados.colunas()
+        por_sessao = df.groupby(["codigo_sessao", "data_sessao"], sort=False).size()
+        assert por_sessao.to_dict() == {(444467, "19/12/2024"): 1, (448189, "19/12/2024"): 8, (448189, "20/12/2024"): 8}
+        assert df["descricao_deliberacao"].iloc[:3].tolist() == ["Não apreciado", "Apreciado", "Apreciado"]
+        assert df["texto_resultado"].notna().all()
+        dormir.assert_called_once_with(0.5)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_data_fim_corta_o_mes_com_data_dia_mes_ano(self, scraper):
+        """A data vem em DD/MM/AAAA nas sessões novas, e o corte em ``data_fim`` a entende."""
+        _registrar("resultado/mes/20241219", "senado_sessoes_resultados", "janela_01")
+
+        df = scraper.raspar(data_inicio="2024-12-19", data_fim="2024-12-19")
+
+        assert df["data_sessao"].eq("19/12/2024").all() and len(df) == 9
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_single_page_com_resultado(self, scraper):
+        _registrar("resultado/mes/20230110", "senado_sessoes_resultados", "single_page")
+
+        df = scraper.raspar(data_inicio="2023-01-10", data_fim="2023-01-31")
+
+        assert list(df.columns) == OutputSenadoSessoesResultados.colunas()
+        item = df.iloc[0]
+        assert item["codigo_sessao"] == 319936 and item["codigo_item"] == 319939
+        assert item["indicador_deliberacao"] == "S"
+        assert item["texto_resultado"].startswith("Resultado da matéria: Aprovado o Projeto.")
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_sessao_antiga_com_data_iso_e_sem_deliberacao(self, scraper):
+        """Até 2018, a data vem em AAAA-MM-DD e o item, sem a deliberação."""
+        _registrar("resultado/mes/20110428", "senado_sessoes_resultados", "datas_iso")
+
+        df = scraper.raspar(data_inicio="2011-04-28", data_fim="2011-04-28")
+
+        assert df["data_sessao"].tolist() == ["2011-04-28"]
+        assert df["indicador_deliberacao"].tolist() == ["0"] and df["texto_resultado"].isna().all()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_no_results_recesso(self, scraper):
+        _registrar("resultado/mes/20250101", "senado_sessoes_resultados", "no_results")
+
+        df = scraper.raspar(data_inicio="2025-01-01", data_fim="2025-01-31")
+
+        assert df.empty
+        assert list(df.columns) == OutputSenadoSessoesResultados.colunas()
+
+    def test_sem_periodo_e_recusado(self, scraper):
+        with pytest.raises(ValidationError, match="data_inicio"):
+            scraper.raspar()
 
 
 @pytest.mark.parametrize(("classe", "caminho"), [

@@ -108,7 +108,12 @@ from .senado_senadores import (
     ScraperSenadoSenadoresMandatos,
     ScraperSenadoSenadoresProfissoes,
 )
-from .senado_sessoes import ScraperSenadoSessoes, ScraperSenadoSessoesDetalhes, ScraperSenadoSessoesPauta
+from .senado_sessoes import (
+    ScraperSenadoSessoes,
+    ScraperSenadoSessoesDetalhes,
+    ScraperSenadoSessoesPauta,
+    ScraperSenadoSessoesResultados,
+)
 from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 
 __all__ = [
@@ -184,6 +189,7 @@ __all__ = [
     "ScraperSenadoSessoes",
     "ScraperSenadoSessoesDetalhes",
     "ScraperSenadoSessoesPauta",
+    "ScraperSenadoSessoesResultados",
     "ScraperSenadoDiscursos",
     "ScraperSenadoDiscursosTexto",
     "ScraperSenadoSenadoresApartes",
