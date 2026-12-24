@@ -107,7 +107,7 @@ class BaseScraper(AbstractScraper):
 
     @property
     @abstractmethod
-    def type(self) -> Literal['JSON', 'HTML']:
+    def type(self) -> Literal['JSON', 'HTML', 'CSV']:
         ...
 
     @property

@@ -22,7 +22,7 @@ imóveis funcionais, escritórios de apoio.
 - `raspe.camara()` e `raspe.senado()` ficam como estão (HTML): as APIs não buscam normas por
   palavra-chave.
 - Os arquivos anuais da Câmara entram em `camara_arquivos(...)`, exceção à regra do schema de
-  saída (as colunas variam por arquivo).
+  saída (as colunas variam por arquivo; ver [a exceção](#a-exceção-camara_arquivos)).
 - Fora do escopo: cache, rate limit configurável, async, helpers de join e CLI.
 
 ## A série de PRs
@@ -70,6 +70,26 @@ atualize a branch com a `main` antes de cada merge.
    foi pedido, quantas linhas vieram, o total que a API informou) e atualiza README e CHANGELOG.
 5. **Sem repetir a base.** A tabela e os contratos usam o que a base e os helpers já declaram
    (passos 3 e 5); o `tests/apis/test_guardas_base.py` reprova a cópia local.
+
+### A exceção: `camara_arquivos`
+
+`raspe.camara_arquivos()` não declara `schema_saida`, nem passa pela base declarativa. Os 33
+arquivos têm colunas próprias, que a Câmara muda sem aviso, e um schema por arquivo repetiria em
+Python 33 cabeçalhos que o próprio CSV já traz. O raspador devolve as colunas do cabeçalho, em
+snake_case e como texto. O que faz as vezes do schema:
+
+- **Entrada.** O `schema_entrada` (`InputCamaraArquivos`) existe e confere o nome do arquivo contra
+  o catálogo (`raspe.schemas.camara_arquivos.ARQUIVOS`), e o raspador exige o ano ou a legislatura
+  que cada arquivo pede.
+- **Colunas.** Os contratos de `tests/camara_arquivos/` conferem as colunas por igualdade, contra o
+  cabeçalho dos samples, e a busca vazia (arquivo só com cabeçalho) mantém as colunas.
+- **Catálogo.** O teste `integration` de `tests/camara_arquivos/test_catalogo.py` compara o catálogo
+  com a página de arquivos da Câmara e pede cada arquivo; é o equivalente ao teste de cobertura dos
+  Swaggers. O registro fica em `SEM_SCHEMA_DE_SAIDA`, em `tests/schemas/test_schema_coverage.py`,
+  com o motivo.
+
+Por não ter schema de saída, a tabela não aparece em [`docs/colunas.md`](docs/colunas.md); o
+README descreve as colunas e as regras dos arquivos.
 
 ## Como acrescentar uma tabela
 

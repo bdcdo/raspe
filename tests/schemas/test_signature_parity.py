@@ -24,6 +24,8 @@ import pytest
 
 from raspe.abstract_scraper import AbstractScraper
 from raspe.api_scraper import APIScraper
+from raspe.base_scraper import BaseScraper
+from raspe.scrapers.camara_arquivos import ScraperCamaraArquivos
 from tests.schemas.test_schema_coverage import ENTRADAS
 
 
@@ -89,10 +91,24 @@ def _chaves_da_classe(base: type) -> set[str]:
     return {chave for chave in map(_chave_literal, ast.walk(arvore)) if chave is not None}
 
 
+# Raspador -> chaves que só um método da base lê, método que o raspador sobrescreve sem chamar a base.
+# A leitura de AST vê o fonte de toda a MRO e não sabe disso.
+SOBRESCRITAS: dict[type[AbstractScraper], tuple[str, set[str]]] = {
+    # Um arquivo por pedido: o _download_data próprio não pagina.
+    ScraperCamaraArquivos: ("_download_data", {"paginas"}),
+}
+
+
+@pytest.mark.parametrize("classe", list(SOBRESCRITAS), ids=lambda classe: classe.__name__)
+def test_sobrescrita_ainda_vale(classe):
+    metodo, _ = SOBRESCRITAS[classe]
+    assert getattr(classe, metodo) is not getattr(BaseScraper, metodo)
+
+
 @pytest.mark.parametrize("classe", list(ENTRADAS), ids=lambda classe: classe.__name__)
 def test_kwargs_lidos_sao_os_campos_do_schema(classe):
     campos = set(ENTRADAS[classe].model_fields)
-    lidas = parametros_lidos(classe)
+    lidas = parametros_lidos(classe) - SOBRESCRITAS.get(classe, ("", set()))[1]
     nome = classe.__name__
     assert lidas - campos == set(), f"{nome} lê kwargs que o schema não declara: {sorted(lidas - campos)}"
     assert campos - lidas == set(), f"o schema de {nome} declara campos que ninguém lê: {sorted(campos - lidas)}"

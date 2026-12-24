@@ -30,6 +30,7 @@ from .exceptions import (
 from .scrapers.ans import ScraperANS
 from .scrapers.anvisa import ScraperANVISA
 from .scrapers.camara import ScraperCamaraDeputados
+from .scrapers.camara_arquivos import ScraperCamaraArquivos
 from .scrapers.camara_deputados import (
     ScraperCamaraDeputadosDetalhes,
     ScraperCamaraDeputadosFrentes,
@@ -224,6 +225,31 @@ def camara_proposicoes(**kwargs: Any) -> ScraperCamaraProposicoes:
         >>> df = raspe.camara_proposicoes().raspar(pesquisa="telemedicina", ano=2020)
     """
     return ScraperCamaraProposicoes(**kwargs)
+
+
+def camara_arquivos(**kwargs: Any) -> ScraperCamaraArquivos:
+    """
+    Cria um raspador para os arquivos de dados abertos da Câmara (por ano, por legislatura ou únicos).
+
+    ``raspar(arquivo=..., ano=...)`` baixa um arquivo inteiro num pedido só: todos os votos de um ano
+    (``votacoesVotos``), as proposições apresentadas num ano (``proposicoes``), as despesas da cota
+    parlamentar de todos os deputados (``cotas``). ``orgaosDeputados`` pede ``legislatura``; os arquivos
+    únicos (``deputados``, ``frentes``...) não pedem nada. As colunas são as do CSV, em snake_case e como
+    texto, sem schema de saída; nos arquivos separados por ano ou legislatura, ``ano_arquivo`` ou
+    ``legislatura_arquivo`` vem na frente. Ano sem arquivo levanta ``ScraperError``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraArquivos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> votos = raspe.camara_arquivos().raspar(arquivo="votacoesVotos", ano=2024)
+        >>> deputados = raspe.camara_arquivos().raspar(arquivo="deputados")
+    """
+    return ScraperCamaraArquivos(**kwargs)
 
 
 def camara_votacoes(**kwargs: Any) -> ScraperCamaraVotacoes:
@@ -2444,6 +2470,7 @@ __all__ = [
     "camara_frentes_detalhes",
     "camara_frentes_membros",
     "camara_legislaturas",
+    "camara_arquivos",
     "camara_lideres",
     "camara_mesa",
     "camara_partidos",

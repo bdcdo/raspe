@@ -22,6 +22,7 @@ from .base import (
     validar_entrada,
 )
 from .camara import InputCamara, OutputCamara
+from .camara_arquivos import InputCamaraArquivos
 from .camara_deputados import (
     InputCamaraDeputados,
     InputCamaraDeputadosOrgaos,
@@ -243,6 +244,7 @@ __all__ = [
     "InputBase",
     "InputCFM",
     "InputCamara",
+    "InputCamaraArquivos",
     "InputCamaraReferencias",
     "InputCamaraGrupos",
     "InputCamaraGruposMembros",

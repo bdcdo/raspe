@@ -204,6 +204,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Câmara (partidos e blocos) | `raspe.camara_partidos()`, `camara_partidos_detalhes()`, `camara_partidos_membros()`, `camara_partidos_lideres()`, `camara_blocos()`, `camara_blocos_partidos()` | Partidos, seus deputados e líderes, blocos e federações, pela API oficial de Dados Abertos |
 | Câmara (legislaturas, líderes e Mesa) | `raspe.camara_legislaturas()`, `camara_lideres()`, `camara_mesa()` | Legislaturas, líderes de bancada e Mesa Diretora de cada uma, pela API oficial de Dados Abertos |
 | Câmara (frentes e grupos) | `raspe.camara_frentes()`, `camara_grupos()` e mais cinco tabelas por frente ou grupo | Frentes parlamentares e grupos interparlamentares, com os membros, pela API oficial de Dados Abertos |
+| Câmara (arquivos anuais) | `raspe.camara_arquivos()` | Os arquivos de dados abertos da Câmara, um por chamada: votações, votos, orientações, proposições, eventos e licitações de um ano, a cota parlamentar de todos os deputados num ano, deputados, órgãos, frentes e funcionários |
 | Câmara (referências) | `raspe.camara_referencias()` | Códigos e siglas aceitos nos filtros das demais tabelas da Câmara (tipos de evento, de órgão, temas, situações), pela API oficial de Dados Abertos |
 | Senado (votações) | `raspe.senado_votacoes()`, `senado_votacoes_comissao()`, `senado_orientacoes()` | Votações do Plenário e das comissões, com o voto de cada senador e a orientação das lideranças, pela API oficial de Dados Abertos |
 | Senado (senadores) | `raspe.senado_senadores()`, `senado_senadores_legislatura()` e outras nove tabelas por senador | Senadores em exercício, afastados ou por legislatura, dados pessoais, mandatos, licenças, filiações, comissões e cargos, pela API oficial de Dados Abertos |
@@ -1196,6 +1197,37 @@ varias = raspe.camara_referencias().raspar(tabela=["orgaos/codTipoOrgao", "propo
 ```
 
 As tabelas: `deputados/codSituacao`, `deputados/codTipoProfissao`, `deputados/siglaUF`, `deputados/tipoDespesa`, `eventos/codSituacaoEvento`, `eventos/codTipoEvento`, `orgaos/codSituacao`, `orgaos/codTipoOrgao`, `proposicoes/codSituacao`, `proposicoes/codTema`, `proposicoes/codTipoAutor`, `proposicoes/codTipoTramitacao` e `proposicoes/siglaTipo`. Todas têm as colunas `cod`, `sigla`, `nome` e `descricao`, em texto; a tabela que se identifica pela sigla deixa `cod` vazio.
+
+### Câmara: arquivos anuais
+
+`raspe.camara_arquivos()` baixa num pedido só um dos arquivos de dados abertos da Câmara ([lista](https://dadosabertos.camara.leg.br/swagger/arquivos.html)): é o caminho rápido para séries longas, como todos os votos de um ano, que pela API exigem uma consulta por votação.
+
+```python
+import pandas as pd
+import raspe
+
+arquivos = raspe.camara_arquivos()
+
+# Arquivos anuais: um ano por chamada
+votos = arquivos.raspar(arquivo="votacoesVotos", ano=2024)
+despesas = arquivos.raspar(arquivo="cotas", ano=2024)  # cota parlamentar de todos os deputados
+proposicoes = pd.concat([arquivos.raspar(arquivo="proposicoes", ano=ano) for ano in (2023, 2024)])
+
+# Por legislatura e arquivos únicos
+membros = arquivos.raspar(arquivo="orgaosDeputados", legislatura=57)
+deputados = arquivos.raspar(arquivo="deputados")
+```
+
+São 33 arquivos. Por ano: `cotas`, `eventos`, `eventosOrgaos`, `eventosPresencaDeputados`, `eventosRequerimentos`, `licitacoes`, `licitacoesContratos`, `licitacoesItens`, `licitacoesPedidos`, `licitacoesPropostas`, `proposicoes`, `proposicoesAutores`, `proposicoesTemas`, `votacoes`, `votacoesObjetos`, `votacoesOrientacoes`, `votacoesProposicoes` e `votacoesVotos`. Por legislatura: `orgaosDeputados`. Únicos: `deputados`, `deputadosOcupacoes`, `deputadosProfissoes`, `frentes`, `frentesDeputados`, `funcionarios`, `grupos`, `gruposHistorico`, `gruposMembros`, `legislaturas`, `legislaturasMesas`, `orgaos`, `tecadCategorias` e `tecadTermos`.
+
+Diferente das demais tabelas, esta não tem schema de saída, e por isso não aparece em [`docs/colunas.md`](docs/colunas.md): as colunas são as do cabeçalho de cada arquivo, em snake_case (`deputado_.siglaUf` vira `deputado_sigla_uf`), e chegam todas como **texto**, como estão no arquivo. Converta as que precisar (`pd.to_numeric`, `pd.to_datetime`). Nos arquivos por ano ou legislatura, a primeira coluna é `ano_arquivo` ou `legislatura_arquivo`, o valor pedido.
+
+Regras dos arquivos (vistas em 24/12/2026):
+
+- Ano sem arquivo responde 404, e o raspador levanta `ScraperError`, em vez de devolver vazio. Cada arquivo começa num ano: `votacoes` e `proposicoes` têm 1990, `votacoesVotos` não.
+- Os arquivos grandes passam de 50 MB (`proposicoes` de 2024, a cota descompactada). Com `debug=True`, o padrão, o CSV fica na pasta de downloads; use `debug=False` para apagá-lo depois da leitura. Se a conexão cair no meio do arquivo, o download recomeça (até três vezes).
+- A cota parlamentar vem compactada, de outro endereço (`camara.leg.br/cotas`). A coluna `cpf` dela veio vazia em 2024; `txt_cnpjcpf` traz o CNPJ ou o CPF do fornecedor, como a Câmara o publica, e `sg_uf` é `NA` nas despesas das lideranças.
+- A Câmara atualiza os arquivos todo dia.
 
 ## 🛡️ Robustez e Validações
 

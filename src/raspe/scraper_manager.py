@@ -11,6 +11,7 @@ from .abstract_scraper import AbstractScraper
 from .scrapers.ans import ScraperANS
 from .scrapers.anvisa import ScraperANVISA
 from .scrapers.camara import ScraperCamaraDeputados
+from .scrapers.camara_arquivos import ScraperCamaraArquivos
 from .scrapers.camara_deputados import (
     ScraperCamaraDeputadosDetalhes,
     ScraperCamaraDeputadosFrentes,
@@ -208,6 +209,7 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "CAMARA_FRENTES_DETALHES": ScraperCamaraFrentesDetalhes,
     "CAMARA_FRENTES_MEMBROS": ScraperCamaraFrentesMembros,
     "CAMARA_LEGISLATURAS": ScraperCamaraLegislaturas,
+    "CAMARA_ARQUIVOS": ScraperCamaraArquivos,
     "CAMARA_LIDERES": ScraperCamaraLideres,
     "CAMARA_MESA": ScraperCamaraMesa,
     "CAMARA_PARTIDOS": ScraperCamaraPartidos,

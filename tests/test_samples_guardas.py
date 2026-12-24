@@ -11,11 +11,15 @@ Adaptadas de ``juscraper/tests/`` (``test_samples_proveniencia.py``,
   parâmetros copiados, que divergiriam do raspador em silêncio;
 - **CPF**: nenhum sample traz CPF real. O de deputado (``/deputados/{id}``), o
   de fornecedor pessoa física (despesas) e o de favorecido pessoa física (ofícios do
-  orçamento do Senado) entram trocados por ``CPF_FICTICIO``.
+  orçamento do Senado) entram trocados por ``CPF_FICTICIO``. Nos CSVs (arquivos da Câmara), vale
+  para as colunas com "cpf" ou "cnpj" no nome; o zip é lido por dentro.
 """
 
 import ast
+import csv
+import io
 import re
+import zipfile
 from pathlib import Path
 
 import pytest
@@ -99,14 +103,32 @@ def trocar_cpfs(texto: str) -> str:
     return _CAMPO_CPF.sub(trocar, texto)
 
 
+def cpfs_em_csv(texto: str) -> list[str]:
+    """CPFs que não são o fictício nas colunas de CSV (``;``) com "cpf" ou "cnpj" no nome."""
+    leitor = csv.DictReader(io.StringIO(texto.lstrip("\ufeff"), newline=""), delimiter=";")
+    colunas = [nome for nome in leitor.fieldnames or [] if re.search("cpf|cnpj", nome, re.IGNORECASE)]
+    valores = [linha[nome] or "" for linha in leitor for nome in colunas]
+    return [cpf for cpf in valores if _e_cpf(cpf) and re.sub(r"\D", "", cpf) != CPF_FICTICIO]
+
+
+def _textos(sample: Path) -> dict[str, str]:
+    """Nome -> texto do sample; o zip vira o texto de cada arquivo dele."""
+    if sample.suffix != ".zip":
+        return {sample.name: sample.read_text(encoding="utf-8", errors="replace")}
+    with zipfile.ZipFile(sample) as z:
+        return {nome: z.read(nome).decode("utf-8", errors="replace") for nome in z.namelist()}
+
+
 SAMPLES = sorted(caminho for caminho in TESTS.glob("*/samples/**/*") if caminho.is_file())
 
 
 @pytest.mark.parametrize("sample", SAMPLES, ids=lambda caminho: caminho.relative_to(TESTS).as_posix())
 def test_sample_sem_cpf_real(sample):
-    assert not cpfs_reais(sample.read_text(encoding="utf-8", errors="replace")), (
-        f"{sample.relative_to(TESTS)} traz CPF real: troque por {CPF_FICTICIO!r} no script de captura."
-    )
+    for nome, texto in _textos(sample).items():
+        achados = cpfs_reais(texto) + (cpfs_em_csv(texto) if nome.endswith(".csv") else [])
+        assert not achados, (
+            f"{sample.relative_to(TESTS)} ({nome}) traz CPF real: troque por {CPF_FICTICIO!r} no script de captura."
+        )
 
 
 def test_guarda_de_cpf_acha_as_duas_formas_e_deixa_o_ficticio():
@@ -117,6 +139,18 @@ def test_guarda_de_cpf_acha_as_duas_formas_e_deixa_o_ficticio():
     assert not cpfs_reais('{"cnpjCpfFornecedor": "12345678000199"}')  # CNPJ, 14 dígitos
     assert cpfs_reais('{"cnpjFavorecido": "12345678909"}') == ["12345678909"]
     assert cpfs_reais('{"cnpjFavorecido":"12345678909   "}') == ["12345678909"]
+
+
+def test_guarda_de_cpf_le_a_coluna_do_csv():
+    assert cpfs_em_csv('\ufeff"nome";"txtCNPJCPF"\n"A";"12345678909"\n"B";"12345678000199"\n') == ["12345678909"]
+    assert not cpfs_em_csv(f'"cpf";"outra"\n"{CPF_FICTICIO}";"12345678909"\n')
+
+
+def test_guarda_de_cpf_le_o_zip_por_dentro(tmp_path):
+    caminho = tmp_path / "a.zip"
+    with zipfile.ZipFile(caminho, "w") as z:
+        z.writestr("a.csv", '"cpf"\n"123.456.789-09"\n')
+    assert _textos(caminho) == {"a.csv": '"cpf"\n"123.456.789-09"\n'}
 
 
 def test_trocar_cpfs_troca_so_o_cpf_de_campo_json():
