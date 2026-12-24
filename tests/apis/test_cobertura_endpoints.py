@@ -98,10 +98,6 @@ FORA_DA_BASE = {
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
 PENDENTES = {
-    ("senado", "/discurso/texto-integral/{codigoPronunciamento}"): "senado_discursos_texto (PR 6)",
-    ("senado", "/plenario/lista/discursos/{dataInicio}/{dataFim}"): "senado_discursos (PR 6)",
-    ("senado", "/senador/{codigo}/apartes"): "senado_apartes (PR 6)",
-    ("senado", "/senador/{codigo}/discursos"): "senado_discursos (PR 6)",
     ("senado", "/comissao/lista/colegiados"): "senado_comissoes (PR 7)",
     ("senado", "/comissao/lista/mistas"): "senado_comissoes (PR 7)",
     ("senado", "/comissao/lista/{tipo}"): "senado_comissoes (PR 7)",
