@@ -725,12 +725,19 @@ class SenadoAPIScraper(APIScraper):
             prefixo: ``{"IdentificacaoParlamentar": {"CodigoParlamentar": ...}}`` dá a
             coluna ``codigo_parlamentar``, e não ``identificacao_parlamentar_codigo_parlamentar``.
             Sobem antes de ``listas``, que então os vê como campos do registro.
+        explodir: Lista embrulhada do registro, como ``(campo, chave)``, cujos itens
+            viram os registros, cada um com os campos do registro de fora:
+            ``("Pronunciamentos", "Pronunciamento")`` numa lista de sessões dá um
+            registro por pronunciamento, com os campos da sessão. O registro sem
+            itens não dá linha. Vem antes de ``sem_prefixo`` e ``listas``, que então
+            veem os campos do item.
     """
 
     api_raiz = API_SENADO
     registros: ClassVar[tuple[str, ...]] = ()
     listas: ClassVar[dict[str, str]] = {}
     sem_prefixo: ClassVar[tuple[str, ...]] = ()
+    explodir: ClassVar[tuple[str, str] | None] = None
 
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
         """Os registros de uma resposta do Senado, seguindo ``registros``.
@@ -744,10 +751,11 @@ class SenadoAPIScraper(APIScraper):
             corpo: Resposta decodificada.
 
         Returns:
-            list[dict]: Um dicionário por registro, com os campos de ``listas`` já como lista.
+            list[dict]: Um dicionário por registro (por item de ``explodir``, onde a
+            tabela o declara), com os campos de ``listas`` já como lista.
 
         Raises:
-            APIError: Se a resposta não tiver a forma de ``registros``.
+            APIError: Se a resposta não tiver a forma de ``registros`` ou de ``explodir``.
         """
         no = corpo
         xml_convertido = False
@@ -767,7 +775,32 @@ class SenadoAPIScraper(APIScraper):
         itens = _como_lista(no)
         if itens is None or not all(isinstance(item, dict) for item in itens):
             self._fora_do_formato(corpo)
+        if self.explodir is not None:
+            itens = [linha for item in itens for linha in self._explodido(item, *self.explodir)]
         return [self._desembrulhar(item) for item in itens]
+
+    def _explodido(self, item: dict[str, Any], campo: str, chave: str) -> list[dict[str, Any]]:
+        """Um registro por item da lista ``campo`` > ``chave``, com os demais campos de ``item``.
+
+        Raises:
+            APIError: Se a lista não vier embrulhada em ``chave``, se um item não for
+                objeto ou se tiver o nome de um campo de ``item``.
+        """
+        fora = {nome: valor for nome, valor in item.items() if nome != campo}
+        linhas = []
+        for dentro in self._lista_embrulhada(item, campo, chave):
+            problema = None
+            if not isinstance(dentro, dict):
+                problema = "não é um objeto"
+            elif repetidos := sorted(dentro.keys() & fora.keys()):
+                problema = f"repete os campos {repetidos}"
+            if problema:
+                raise APIError(
+                    f"{self.nome_buscador}: um item de {campo!r} de um registro de {self._url} {problema}, "
+                    "e a coleta parou."
+                )
+            linhas.append({**fora, **dentro})
+        return linhas
 
     def _fora_do_formato(self, corpo: Any) -> NoReturn:
         """Levanta ``APIError``: a resposta não tem os registros onde ``registros`` diz."""
@@ -810,15 +843,24 @@ class SenadoAPIScraper(APIScraper):
                 )
             item.update(campos)
         for campo, chave in self.listas.items():
-            dentro = item.get(campo)
-            # Embrulho vazio ({}) é lista vazia; embrulho com outra chave, fora do formato.
-            if isinstance(dentro, dict):
-                dentro = dentro.get(chave, _FORA if dentro else None)
-            lista = _como_lista(dentro)
-            if lista is None:
-                raise APIError(
-                    f"{self.nome_buscador}: o campo {campo!r} de um registro de {self._url} não traz a lista "
-                    f"{chave!r}, e a coleta parou. Campo: {str(item.get(campo))[:TRECHO]}"
-                )
-            item[campo] = lista
+            item[campo] = self._lista_embrulhada(item, campo, chave)
         return item
+
+    def _lista_embrulhada(self, item: dict[str, Any], campo: str, chave: str) -> list[Any]:
+        """A lista que o XML embrulha em ``item[campo][chave]``; vazia se o campo faltar.
+
+        Raises:
+            APIError: Se o embrulho não trouxer a chave esperada (a API mudou o nome
+                do item, e a lista sairia vazia sem aviso).
+        """
+        dentro = item.get(campo)
+        # Embrulho vazio ({}) é lista vazia; embrulho com outra chave, fora do formato.
+        if isinstance(dentro, dict):
+            dentro = dentro.get(chave, _FORA if dentro else None)
+        lista = _como_lista(dentro)
+        if lista is None:
+            raise APIError(
+                f"{self.nome_buscador}: o campo {campo!r} de um registro de {self._url} não traz a lista "
+                f"{chave!r}, e a coleta parou. Campo: {str(item.get(campo))[:TRECHO]}"
+            )
+        return lista
