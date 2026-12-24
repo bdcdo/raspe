@@ -17,7 +17,11 @@ from pydantic import Field
 
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
-_MEMBRO = "Código do parlamentar na base do Senado, também para deputados (nos senadores, o `codigo_parlamentar`)."
+#: Descrições das colunas de código de parlamentar, comuns às tabelas do Senado que trazem deputados.
+CODIGO_PARLAMENTAR_SENADO = (
+    "Código do parlamentar na base do Senado, também para deputados (nos senadores, o `codigo_parlamentar`)."
+)
+CODIGO_NA_CAMARA = "Código do parlamentar na Câmara (o `id` das tabelas de deputados), se tiver."
 
 # ---------------------------------------------------------------- entradas
 
@@ -243,8 +247,9 @@ class _Vaga(_PorColegiado):
 class OutputSenadoComissoesMembros(_Vaga):
     """Saída de ``ScraperSenadoComissoesMembros.raspar()``: uma vaga da composição atual por linha."""
 
-    codigo_membro: int | None = Field(default=None, description=_MEMBRO + " Nulo na vaga sem ninguém.",
-                                      examples=[5672])
+    codigo_membro: int | None = Field(
+        default=None, description=CODIGO_PARLAMENTAR_SENADO + " Nulo na vaga sem ninguém.", examples=[5672],
+    )
     tipo_vaga: str = Field(description="Titular ou Suplente.", examples=["Suplente"])
     indicador_vaga_ativa: str = Field(description="Se a vaga está ativa (Sim ou Não).", examples=["Sim"])
     data_inicio_membro_vaga: str | None = Field(
@@ -260,10 +265,10 @@ class OutputSenadoComissoesMistasMembros(_Vaga):
 
     # Os exemplos têm de estar nas amostras da tabela, e a CCJ (34) não é comissão mista.
     id_colegiado: int = Field(description="Comissão pedida em `id_colegiado`.", examples=[449])
-    codigo_membro: int = Field(description=_MEMBRO, examples=[6250])
+    codigo_membro: int = Field(description=CODIGO_PARLAMENTAR_SENADO, examples=[6250])
     codigo_deputado_na_camara: int | None = Field(
         default=None,
-        description="Código do parlamentar na Câmara (o `id` das tabelas de deputados), se tiver.",
+        description=CODIGO_NA_CAMARA,
         examples=[204549],
     )
     tipo_vaga: str = Field(description="Titular ou Suplente.", examples=["Suplente"])

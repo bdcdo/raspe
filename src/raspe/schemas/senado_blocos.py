@@ -16,6 +16,7 @@ from typing import Any, Literal
 from pydantic import Field
 
 from .base import InputBase, OutputRaiz, campo_de_ids
+from .senado_comissoes import CODIGO_NA_CAMARA, CODIGO_PARLAMENTAR_SENADO
 
 # ---------------------------------------------------------------- entradas
 
@@ -34,13 +35,7 @@ class InputSenadoBlocosDetalhes(InputBase):
 
 
 class InputSenadoLiderancas(InputBase):
-    """Parâmetros de ``ScraperSenadoLiderancas.raspar()``.
-
-    Sem filtro de código (``casa`` e os de tipo não contam), vêm só as lideranças vigentes. Com ``codigo``,
-    ``codigo_parlamentar``, ``codigo_partido`` ou ``codigo_bloco``, vêm vigentes e
-    encerradas; ``vigente=["S", "N"]`` traz toda a história. Não há filtro de período:
-    a API só devolveria as lideranças contidas inteiras nele (filtre ``data_designacao``).
-    """
+    """Parâmetros de ``ScraperSenadoLiderancas.raspar()``: sem filtro de código, só as vigentes (ver ``vigente``)."""
 
     codigo: int | list[int] | None = campo_de_ids("Código da designação, como a coluna `codigo`.", 15336)
     casa: Literal['SF', 'CD', 'CN'] | None = Field(
@@ -163,15 +158,12 @@ class OutputSenadoLiderancas(OutputRaiz):
         description="Descrição da unidade de liderança.", examples=["Liderança de Partido no Senado Federal"],
     )
     codigo_parlamentar: int = Field(
-        description=(
-            "Código do parlamentar na base do Senado, também para deputados (nos senadores, o "
-            "`codigo_parlamentar`)."
-        ),
+        description=CODIGO_PARLAMENTAR_SENADO,
         examples=[5012],
     )
     codigo_deputado: int | None = Field(
         default=None,
-        description="Código do parlamentar na Câmara (o `id` das tabelas de deputados), se tiver.",
+        description=CODIGO_NA_CAMARA,
         examples=[160509],
     )
     nome_parlamentar: str = Field(description="Nome parlamentar.", examples=["Randolfe Rodrigues"])
