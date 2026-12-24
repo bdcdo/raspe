@@ -52,7 +52,7 @@ import requests
 from .base_scraper import BaseScraper
 from .corpo_json import TRECHO, exigir_json, ler_json
 from .exceptions import APIError, ValidationError
-from .utils import API_CAMARA, API_SENADO, nivel_de_pilha_fora_do_pacote
+from .utils import API_CAMARA, API_SENADO, API_SENADO_ADM, nivel_de_pilha_fora_do_pacote
 
 #: Filtro de período mais comum das duas APIs: ``data_inicio`` -> ``dataInicio``, ``data_fim`` -> ``dataFim``.
 FILTROS_DE_DATA = {'data_inicio': 'dataInicio', 'data_fim': 'dataFim'}
@@ -301,8 +301,9 @@ class APIScraper(BaseScraper):
 
     Atributos de classe (a subclasse declara):
         nome: Nome da fonte no logger e na pasta de download (``CAMARA_VOTOS``).
-        api_raiz: :data:`API_CAMARA` ou :data:`API_SENADO` (já declarada em
-            :class:`CamaraAPIScraper` e :class:`SenadoAPIScraper`).
+        api_raiz: :data:`API_CAMARA`, :data:`API_SENADO` ou :data:`API_SENADO_ADM` (já
+            declarada em :class:`CamaraAPIScraper`, :class:`SenadoAPIScraper` e
+            :class:`SenadoAdmAPIScraper`).
         rotas: Parâmetro de id que escolhe a rota -> :class:`Rota`. A chave
             ``None`` é a rota sem id; sem ela, um dos ids é obrigatório. Os ids
             são campos do schema de entrada e colunas do de saída.
@@ -1106,3 +1107,15 @@ class SenadoAPIScraper(APIScraper):
                 f"Campo: {str(item.get(campo))[:TRECHO]}"
             )
         return lista
+
+
+class SenadoAdmAPIScraper(SenadoAPIScraper):
+    """Base das tabelas da API de Dados Abertos Administrativos do Senado: a raiz é :data:`API_SENADO_ADM`.
+
+    A API é outra, mas a resposta tem as formas que :class:`SenadoAPIScraper` já lê: a
+    lista de registros direto (``registros`` vazio) ou dentro de ``data``, ao lado de
+    ``statusCode`` e ``msg`` (``registros = ("data",)``). É JSON nativo, sem o XML
+    convertido da API legislativa.
+    """
+
+    api_raiz = API_SENADO_ADM

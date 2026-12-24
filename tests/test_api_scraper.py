@@ -9,7 +9,17 @@ import responses
 from pydantic import Field
 from responses import matchers
 
-from raspe.api_scraper import API_CAMARA, APIScraper, Rota, SenadoAPIScraper, _meses, achatar, nome_de_coluna
+from raspe.api_scraper import (
+    API_CAMARA,
+    API_SENADO_ADM,
+    APIScraper,
+    Rota,
+    SenadoAdmAPIScraper,
+    SenadoAPIScraper,
+    _meses,
+    achatar,
+    nome_de_coluna,
+)
 from raspe.exceptions import APIError, ScraperError, ValidationError
 from raspe.schemas.base import IntervaloDatasMixin, OutputBase, OutputRaiz, PesquisaOpcionalMixin
 from raspe.scrapers.camara_votacoes import ScraperCamaraOrientacoes, ScraperCamaraVotos
@@ -179,6 +189,27 @@ def _corpo(*votacoes: dict[str, Any]) -> dict[str, Any]:
 
 
 SENADO = "https://legis.senado.leg.br/dadosabertos"
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_api_administrativa_le_os_registros_de_data():
+    """A API administrativa tem outra raiz e embrulha a lista em ``data``, ao lado de ``statusCode`` e ``msg``."""
+
+    class _Adm(SenadoAdmAPIScraper):
+        nome = "SENADO_ADM_SINTETICO"
+        schema_entrada = _InputSintetico
+        schema_saida = _OutputSintetico
+        registros = ("data",)
+        rotas = {"id_senador": Rota("/senadores/{id}")}
+
+    responses.add(responses.GET, API_SENADO_ADM + "/senadores/5012",
+                  json={"statusCode": 200, "msg": "OK", "data": [{"codigo": 1, "data": "2024-12-10", "votos": []}]})
+
+    df = _Adm(debug=False).raspar(id_senador=5012)
+
+    assert df[["id_senador", "codigo", "data"]].values.tolist() == [[5012, 1, "2024-12-10"]]
+
+
 _META_XML = {"noNamespaceSchemaLocation": "x.xsd", "Metadados": {"Versao": "1"}}
 
 
