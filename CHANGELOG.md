@@ -8,6 +8,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as emendas ao orçamento pela API oficial de Dados Abertos do Senado: `raspe.senado_orcamento_lotes()`
+  (os lotes de emendas por autor e projeto de lei orçamentária) e `raspe.senado_orcamento_oficios()` (os ofícios de
+  apoio às emendas, todos, pelo protocolo de apresentação ou pelo código, com as emendas apoiadas) (#29).
 - Adicionadas as normas federais pela API oficial de Dados Abertos do Senado: `raspe.senado_normas()` (a pesquisa
   por tipo, número, ano ou dia da assinatura), `raspe.senado_normas_detalhes()` (o detalhe de uma norma, pelo
   código, pela URN ou por tipo/número/ano) e `raspe.senado_termos()` (o catálogo de termos que indexa as normas)

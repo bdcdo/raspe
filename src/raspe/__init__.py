@@ -104,6 +104,7 @@ from .scrapers.senado_discursos import (
     ScraperSenadoSenadoresDiscursos,
 )
 from .scrapers.senado_normas import ScraperSenadoNormas, ScraperSenadoNormasDetalhes, ScraperSenadoTermos
+from .scrapers.senado_orcamento import ScraperSenadoOrcamentoLotes, ScraperSenadoOrcamentoOficios
 from .scrapers.senado_processos import ScraperSenadoProcessos
 from .scrapers.senado_processos_detalhes import (
     ScraperSenadoDocumentos,
@@ -1665,6 +1666,47 @@ def senado_termos(**kwargs: Any) -> ScraperSenadoTermos:
     return ScraperSenadoTermos(**kwargs)
 
 
+def senado_orcamento_lotes(**kwargs: Any) -> ScraperSenadoOrcamentoLotes:
+    """
+    Cria um raspador para os lotes de emendas ao orçamento (API de Dados Abertos do Senado).
+
+    Um lote por linha: o autor (parlamentar, bancada, comissão), o projeto de lei orçamentária (LOA, LDO, PPA), o ano
+    de execução e quantas emendas o lote tem. ``raspar()`` não tem parâmetros: a API devolve a lista completa.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoOrcamentoLotes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_orcamento_lotes().raspar()
+    """
+    return ScraperSenadoOrcamentoLotes(**kwargs)
+
+
+def senado_orcamento_oficios(**kwargs: Any) -> ScraperSenadoOrcamentoOficios:
+    """
+    Cria um raspador para os ofícios de apoio às emendas ao orçamento (API de Dados Abertos do Senado).
+
+    Um ofício por linha, com quem assina e as emendas apoiadas em lista (favorecido, órgão, ação, empenho).
+    ``raspar()`` sem parâmetros traz todos; com ``protocolo`` (o ``numero_protocolo_apresentacao``) ou, no ofício
+    sem protocolo, ``codigo`` (o ``id``), valor ou lista, só esses.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoOrcamentoOficios: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_orcamento_oficios().raspar(protocolo="CD261249149000")
+    """
+    return ScraperSenadoOrcamentoOficios(**kwargs)
+
+
 def senado_sessoes(**kwargs: Any) -> ScraperSenadoSessoes:
     """
     Cria um raspador para a agenda do plenário do Senado e do Congresso (API de Dados Abertos).
@@ -2224,6 +2266,8 @@ __all__ = [
     "senado_normas",
     "senado_normas_detalhes",
     "senado_termos",
+    "senado_orcamento_lotes",
+    "senado_orcamento_oficios",
     "senado_autores",
     "senado_processos_em_tramitacao",
     "senado_distribuicao_autoria",
