@@ -331,6 +331,20 @@ class TestSenado:
         assert vazio.empty and list(vazio.columns) == _OutputSintetico.colunas()
 
     @responses.activate(assert_all_requests_are_fired=True)
+    def test_grupo_de_padrao_id_mantem_a_barra_no_caminho(self):
+        """A barra casada por um grupo separa trechos do caminho; o resto do grupo segue codificado."""
+
+        class _Listas(_Senado):
+            rotas = {"materia": Rota("/{lista}", padrao_id=r"(?P<lista>[a-z]+(?:/[a-z ]+)+)")}
+
+        responses.add(responses.GET, SENADO + "/plenario/lista/tipos", json=_corpo({"Codigo": "7"}))
+        responses.add(responses.GET, SENADO + "/processo/tipos%20autor", json=_corpo({"Codigo": "8"}))
+        scraper = _Listas(debug=False)
+
+        assert scraper.raspar(materia="plenario/lista/tipos")["codigo"].tolist() == [7]
+        assert scraper.raspar(materia="processo/tipos autor")["codigo"].tolist() == [8]
+
+    @responses.activate(assert_all_requests_are_fired=True)
     def test_sem_prefixo_sobe_os_campos_antes_das_listas(self):
         """Os campos do objeto sobem sem prefixo, e a lista embrulhada dentro dele é desembrulhada."""
 

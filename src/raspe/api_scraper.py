@@ -113,7 +113,9 @@ class Rota:
             a consulta sai sem linhas. Nas demais rotas, o corpo vazio é erro.
         padrao_id: Expressão regular que o id da rota tem de casar inteiro, com
             grupos nomeados que preenchem o caminho (``PEC 45/2019`` em
-            ``/materia/{sigla}/{numero}/{ano}``).
+            ``/materia/{sigla}/{numero}/{ano}``). A barra que um grupo casa fica
+            no caminho: ``(?P<lista>[a-z]+/[A-Za-z]+)`` atende ``/{lista}``. Esse
+            grupo não deve casar o ponto, que formaria ``..`` e mudaria a rota.
 
     Além de ``{id}`` e dos grupos de ``padrao_id``, o caminho pode ter
     ``{<parâmetro de raspar()>}``, como ``{data_inicio}``: o parâmetro vai no
@@ -579,15 +581,18 @@ class APIScraper(BaseScraper):
             if valores.get(nome):
                 valores[nome] = date.fromisoformat(valores[nome]).strftime(rota.formato_data)
         no_caminho = {nome: valores[nome] for nome in rota.no_caminho}
+        grupos: dict[str, Any] = {}
         if chave is not None and rota.padrao_id is not None:
             # _validar_parametros já conferiu que o id casa com padrao_id.
             casou = re.fullmatch(rota.padrao_id, str(valores[chave]))
-            no_caminho.update(casou.groupdict() if casou else {})
+            grupos = casou.groupdict() if casou else {}
+            no_caminho.update(grupos)
         elif chave is not None:
             no_caminho['id'] = valores[chave]
-        self._url = self.api_raiz + rota.caminho.format(
-            **{nome: quote(str(valor), safe="") for nome, valor in no_caminho.items()}
-        )
+        # A barra que padrao_id deixa num grupo separa trechos do caminho.
+        self._url = self.api_raiz + rota.caminho.format(**{
+            nome: quote(str(valor), safe="/" if nome in grupos else "") for nome, valor in no_caminho.items()
+        })
         query: dict[str, Any] = dict(rota.fixos)
         # Vai todo filtro com valor, também o 0: periodo_livre conta o filtro presente, e tirá-lo da query
         # devolveria a janela padrão da API sem o filtro.

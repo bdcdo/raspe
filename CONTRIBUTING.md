@@ -130,7 +130,8 @@ registro: a base manda a de hoje), `coluna_data` (em YYYY-MM-DD, com ou sem hora
 `formato_data` (`%Y%m%d` em boa parte do Senado),
 `dispensam_periodo` (filtros com que a API deixa de limitar o período), `corpo_vazio_sem_registros`
 (a API responde 200 sem corpo quando não há registro) e `padrao_id` (regex com
-grupos nomeados que dividem o id no caminho: `PEC 45/2019` em `/materia/{sigla}/{numero}/{ano}`).
+grupos nomeados que dividem o id no caminho: `PEC 45/2019` em `/materia/{sigla}/{numero}/{ano}`;
+a barra que um grupo casa fica no caminho, para listas de dois ou três trechos num `/{lista}`).
 O caminho também aceita `{<parâmetro>}`, como `/agenda/{data_inicio}/{data_fim}`: o parâmetro
 vai no caminho e fica obrigatório na rota. Declare `coluna_id` quando o período for dividido, para
 tirar as linhas repetidas entre janelas; uma tupla de colunas faz a chave composta, quando o código
