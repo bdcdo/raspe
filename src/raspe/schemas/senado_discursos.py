@@ -18,18 +18,34 @@ from pydantic import Field
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, campo_de_ids
 from .senado_senadores import InputSenadoPorSenador, _PorSenador
 
-_TIPO_SESSAO = Field(
-    default=None,
-    description="Sigla do tipo de sessão (DOR é a deliberativa ordinária; a lista está em /plenario/tiposSessao).",
-    examples=["DOR"],
-)
-_NUMERO_SESSAO = Field(default=None, description="Número da sessão.", examples=[169])
+_RESUMO = "Resumo do pronunciamento."
+_INDEXACAO = "Termos de indexação, separados por vírgula (às vezes em mais de uma linha)."
+_URL_TEXTO = "Página do texto integral no site do Senado."
+_URL_BINARIO = "Texto integral em arquivo."
+_PUBLICACOES = "Publicações no diário: veículo, data, páginas, republicação e endereço."
+_CODIGO = "Código do pronunciamento, o de `raspe.senado_discursos_texto()`."
+
+
+def _url_diario(dia: str, pagina: str) -> str:
+    """Endereço do diário no dia (DD/MM/AAAA) e na página, como a API o manda."""
+    return f"http://legis.senado.leg.br/diarios/BuscaDiario?tipDiario=1&datDiario={dia}&paginaDireta={pagina}"
 
 
 # ---------------------------------------------------------------- entradas
 
 
-class InputSenadoDiscursos(IntervaloDatasMixin):
+class _FiltrosSessao(InputBase):
+    """Filtros de sessão, comuns às listas por período e por senador."""
+
+    tipo_sessao: TextoAparado | None = Field(
+        default=None,
+        description="Sigla do tipo de sessão (DOR é a deliberativa ordinária; a lista está em /plenario/tiposSessao).",
+        examples=["DOR"],
+    )
+    numero_sessao: int | None = Field(default=None, description="Número da sessão.", examples=[169])
+
+
+class InputSenadoDiscursos(_FiltrosSessao, IntervaloDatasMixin):
     """Parâmetros de ``ScraperSenadoDiscursos.raspar()``.
 
     ``data_inicio`` é obrigatória (sem ``data_fim``, vai até hoje) e filtra pelo dia
@@ -39,11 +55,9 @@ class InputSenadoDiscursos(IntervaloDatasMixin):
     sigla_casa: Literal["SF", "CN"] | None = Field(
         default=None, description="SF para só as sessões do Senado, CN para só as do Congresso.", examples=["SF"]
     )
-    tipo_sessao: TextoAparado | None = _TIPO_SESSAO
-    numero_sessao: int | None = _NUMERO_SESSAO
 
 
-class InputSenadoSenadoresDiscursos(IntervaloDatasMixin, InputSenadoPorSenador):
+class InputSenadoSenadoresDiscursos(_FiltrosSessao, IntervaloDatasMixin, InputSenadoPorSenador):
     """Parâmetros de ``raspar()`` nos discursos e nos apartes de um senador.
 
     ``data_inicio`` e ``data_fim`` filtram pelo dia do pronunciamento. Nos discursos,
@@ -59,8 +73,6 @@ class InputSenadoSenadoresDiscursos(IntervaloDatasMixin, InputSenadoPorSenador):
         ),
         examples=["SF"],
     )
-    tipo_sessao: TextoAparado | None = _TIPO_SESSAO
-    numero_sessao: int | None = _NUMERO_SESSAO
 
 
 class InputSenadoDiscursosTexto(InputBase):
@@ -78,9 +90,7 @@ class InputSenadoDiscursosTexto(InputBase):
 class _Pronunciamento(OutputRaiz):
     """Tipo do pronunciamento, comum às três listas (o código de cada uma vem na classe dela)."""
 
-    codigo_pronunciamento: int = Field(
-        description="Código do pronunciamento, o de `raspe.senado_discursos_texto()`.", examples=[452027]
-    )
+    codigo_pronunciamento: int = Field(description=_CODIGO, examples=[452027])
     tipo_uso_palavra_codigo: int = Field(description="Código do tipo de uso da palavra.", examples=[4819])
     tipo_uso_palavra_sigla: str = Field(description="Sigla do tipo de uso da palavra.", examples=["DIS"])
     tipo_uso_palavra_descricao: str = Field(
@@ -128,16 +138,16 @@ class OutputSenadoDiscursos(_Pronunciamento):
     uf: str | None = Field(default=None, description="UF do parlamentar autor na data.", examples=["RS"])
     resumo: str | None = Field(
         default=None,
-        description="Resumo do pronunciamento.",
+        description=_RESUMO,
         examples=["Registro sobre a proposta de reforma da previdência social"],
     )
     indexacao: str | None = Field(
         default=None,
-        description="Termos de indexação, separados por vírgula.",
+        description=_INDEXACAO,
         examples=["REGISTRO, PROPOSTA, REFORMA, PREVIDENCIA SOCIAL"],
     )
     texto_integral: str = Field(
-        description="Página do texto integral no site do Senado.",
+        description=_URL_TEXTO,
         examples=["https://www25.senado.leg.br/web/atividade/pronunciamentos/-/p/texto/452027"],
     )
     texto_integral_txt: str = Field(
@@ -153,10 +163,7 @@ class OutputSenadoDiscursos(_Pronunciamento):
         examples=[[{
             "TipoPublicacao": "PUB", "DataPublicacao": "2019-03-30", "SiglaFonte": "DSF",
             "FontePublicacao": "Diário do Senado Federal", "PaginaInicial": "58", "PaginaFinal": "60",
-            "UrlDiario": (
-                "http://legis.senado.leg.br/diarios/BuscaDiario?"
-                "tipDiario=1&datDiario=30/03/2019&paginaDireta=58"
-            ),
+            "UrlDiario": _url_diario("30/03/2019", "58"),
         }]],
     )
     apartes: list[str] = Field(description="Nomes de quem aparteou o pronunciamento.", examples=[["Paulo Paim"]])
@@ -176,6 +183,7 @@ class _DoSenador(_Pronunciamento, _PorSenador):
     Os exemplos dos campos do pronunciamento são de um discurso; os apartes trocam os seus.
     """
 
+    codigo_pronunciamento: int = Field(description=_CODIGO, examples=[502944])
     data_pronunciamento: str = Field(description="Dia do pronunciamento (YYYY-MM-DD).", examples=["2024-02-27"])
     sigla_partido_parlamentar_na_data: str | None = Field(
         default=None, description="Partido na data: do senador nos discursos, do orador nos apartes.", examples=["PT"]
@@ -189,31 +197,28 @@ class _DoSenador(_Pronunciamento, _PorSenador):
     )
     texto_resumo: str | None = Field(
         default=None,
-        description="Resumo do pronunciamento.",
+        description=_RESUMO,
         examples=["Solidariedade ao povo de Maceió (AL) pela crise ambiental que enfrentam"],
     )
     indexacao: str | None = Field(
         default=None,
-        description="Termos de indexação, separados por vírgula (às vezes em mais de uma linha).",
+        description=_INDEXACAO,
         examples=["SOLIDARIEDADE, POPULAÇÃO, MACEIO (AL), DESASTRE, CALAMIDADE PUBLICA, EMPRESA DE MINERAÇÃO."],
     )
     url_texto: str = Field(
-        description="Página do texto integral no site do Senado.",
+        description=_URL_TEXTO,
         examples=["https://www25.senado.leg.br/web/atividade/pronunciamentos/-/p/texto/502944"],
     )
     url_texto_binario: str = Field(
-        description="Texto integral em arquivo.",
+        description=_URL_BINARIO,
         examples=["https://legis.senado.gov.br/disse/dadosabertos/arquivoTextoPronunciamento/502944"],
     )
     publicacoes: list[dict[str, Any]] = Field(
-        description="Publicações no diário: veículo, data, páginas, republicação e endereço.",
+        description=_PUBLICACOES,
         examples=[[{
             "DescricaoVeiculoPublicacao": "DSF", "DataPublicacao": "2023-12-05", "NumeroPagInicioPublicacao": "25",
             "NumeroPagFimPublicacao": "28", "IndicadorRepublicacao": "Não",
-            "UrlDiario": (
-                "http://legis.senado.leg.br/diarios/BuscaDiario?"
-                "tipDiario=1&datDiario=05/12/2023&paginaDireta=25"
-            ),
+            "UrlDiario": _url_diario("05/12/2023", "25"),
         }]],
     )
     codigo_sessao: int | None = Field(
@@ -237,9 +242,6 @@ class _DoSenador(_Pronunciamento, _PorSenador):
 class OutputSenadoSenadoresDiscursos(_DoSenador):
     """Saída de ``ScraperSenadoSenadoresDiscursos.raspar()``: um pronunciamento do senador por linha."""
 
-    codigo_pronunciamento: int = Field(
-        description="Código do pronunciamento, o de `raspe.senado_discursos_texto()`.", examples=[502944]
-    )
     aparteantes: list[dict[str, Any]] = Field(
         description="Quem aparteou o discurso: código e nome do parlamentar.",
         examples=[[{"CodigoParlamentar": "5976", "NomeAparteante": "Eduardo Girão"}]],
@@ -263,26 +265,23 @@ class OutputSenadoSenadoresApartes(_DoSenador):
     )
     indexacao: str | None = Field(
         default=None,
-        description="Termos de indexação, separados por vírgula (às vezes em mais de uma linha).",
+        description=_INDEXACAO,
         examples=["HOMENAGEM POSTUMA, EDUARDO CAMPOS, EX-DEPUTADO, EX-GOVERNADOR, ESTADO DE PERNAMBUCO (PE)."],
     )
     url_texto: str = Field(
-        description="Página do texto integral no site do Senado.",
+        description=_URL_TEXTO,
         examples=["https://www25.senado.leg.br/web/atividade/pronunciamentos/-/p/texto/508337"],
     )
     url_texto_binario: str = Field(
-        description="Texto integral em arquivo.",
+        description=_URL_BINARIO,
         examples=["https://legis.senado.gov.br/disse/dadosabertos/arquivoTextoPronunciamento/508337"],
     )
     publicacoes: list[dict[str, Any]] = Field(
-        description="Publicações no diário: veículo, data, páginas, republicação e endereço.",
+        description=_PUBLICACOES,
         examples=[[{
             "DescricaoVeiculoPublicacao": "DSF", "DataPublicacao": "2024-08-15", "NumeroPagInicioPublicacao": "14",
             "NumeroPagFimPublicacao": "17", "IndicadorRepublicacao": "Não",
-            "UrlDiario": (
-                "http://legis.senado.leg.br/diarios/BuscaDiario?"
-                "tipDiario=1&datDiario=15/08/2024&paginaDireta=14"
-            ),
+            "UrlDiario": _url_diario("15/08/2024", "14"),
         }]],
     )
     orador_codigo_parlamentar: int | None = Field(

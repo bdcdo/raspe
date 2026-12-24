@@ -77,8 +77,8 @@ def main() -> None:
         capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower())
     # O 404 não passa por capturar_cenarios, que só grava resposta 2xx.
     raspador = ScraperSenadoDiscursosTexto(debug=False)
-    raspador._set_query_base(**raspador._validar_parametros(codigo_pronunciamento=SEM_TEXTO))
-    resposta = raspador.session.get(raspador.api_base, timeout=60)
+    query_base = raspador._set_query_base(**raspador._validar_parametros(codigo_pronunciamento=SEM_TEXTO))
+    resposta = raspador._set_r(raspador._set_query_atual(query_base, 1))
     print(f"sem_texto.json: HTTP {resposta.status_code}, _find_n_pags={raspador._find_n_pags(resposta)}")
     dump_response(resposta, saida / raspador.nome.lower() / "sem_texto.json")
 

@@ -1102,7 +1102,7 @@ Schema: `OutputSenadoDiscursos`.
 | `partido` | texto ou nulo | Partido do parlamentar autor na data. | PT |
 | `uf` | texto ou nulo | UF do parlamentar autor na data. | RS |
 | `resumo` | texto ou nulo | Resumo do pronunciamento. | Registro sobre a proposta de reforma da previdência social |
-| `indexacao` | texto ou nulo | Termos de indexação, separados por vírgula. | REGISTRO, PROPOSTA, REFORMA, PREVIDENCIA SOCIAL |
+| `indexacao` | texto ou nulo | Termos de indexação, separados por vírgula (às vezes em mais de uma linha). | REGISTRO, PROPOSTA, REFORMA, PREVIDENCIA SOCIAL |
 | `texto_integral` | texto | Página do texto integral no site do Senado. | https://www25.senado.leg.br/web/atividade/pronunciamentos/-/p/texto/452027 |
 | `texto_integral_txt` | texto | Texto integral em texto puro, na API (o de `raspe.senado_discursos_texto()`). | https://legis.senado.leg.br/dadosabertos/discurso/texto-integral/452027 |
 | `url_texto_binario` | texto | Texto integral em arquivo, na API. | https://legis.senado.leg.br/dadosabertos/discurso/texto-binario/452027 |

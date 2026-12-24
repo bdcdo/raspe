@@ -57,6 +57,7 @@ from ..schemas.senado_discursos import (
     OutputSenadoSenadoresDiscursos,
 )
 
+_AAAAMMDD = "%Y%m%d"
 _PUBLICACOES = {"Publicacoes": "Publicacao"}
 _FILTROS_SESSAO = {'tipo_sessao': 'tipoSessao', 'numero_sessao': 'numeroSessao'}
 _FILTROS_SENADOR = {**FILTROS_DE_DATA, **_FILTROS_SESSAO, 'casa': 'casa'}
@@ -80,7 +81,7 @@ class ScraperSenadoDiscursos(SenadoAPIScraper):
         None: Rota(
             "/plenario/lista/discursos/{data_inicio}/{data_fim}",
             filtros={**_FILTROS_SESSAO, 'sigla_casa': 'siglaCasa'}, meses_por_consulta=1, exige_periodo=True,
-            formato_data="%Y%m%d",
+            formato_data=_AAAAMMDD,
         ),
     }
 
@@ -97,7 +98,7 @@ class ScraperSenadoSenadoresDiscursos(SenadoAPIScraper):
     rotas = {
         'id_senador': Rota(
             "/senador/{id}/discursos", filtros=_FILTROS_SENADOR, meses_por_consulta=12, exige_periodo=True,
-            formato_data="%Y%m%d",
+            formato_data=_AAAAMMDD,
         ),
     }
 
@@ -111,7 +112,7 @@ class ScraperSenadoSenadoresApartes(SenadoAPIScraper):
     registros = ("*", "Parlamentar", "Apartes", "Aparte")
     sem_prefixo = ("SessaoPlenaria",)
     listas = _PUBLICACOES
-    rotas = {'id_senador': Rota("/senador/{id}/apartes", filtros=_FILTROS_SENADOR, formato_data="%Y%m%d")}
+    rotas = {'id_senador': Rota("/senador/{id}/apartes", filtros=_FILTROS_SENADOR, formato_data=_AAAAMMDD)}
 
 
 class ScraperSenadoDiscursosTexto(SenadoAPIScraper):
@@ -183,6 +184,6 @@ class ScraperSenadoDiscursosTexto(SenadoAPIScraper):
             pd.DataFrame: Uma linha.
         """
         df = super()._coletar(**kwargs)
-        if df.empty:
-            df = pd.DataFrame({'texto': [None], 'codigo_pronunciamento': [kwargs['codigo_pronunciamento']]})
-        return self._tipar(df)
+        if not df.empty:
+            return df
+        return self._tipar(pd.DataFrame({'codigo_pronunciamento': [kwargs['codigo_pronunciamento']], 'texto': [None]}))
