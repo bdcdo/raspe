@@ -1,7 +1,8 @@
 """Contratos offline das contagens do que tramita hoje no Senado (autores, processos em
 tramitação, distribuição de autoria e de relatoria).
 
-Samples reais, de ``tests/fixtures/capture/senado_tramitacao.py``.
+Samples reais, de ``tests/fixtures/capture/senado_tramitacao.py``. ``senado_autores()`` não tem
+parâmetro nem resposta vazia: um contrato só, com a lista de hoje.
 """
 
 import pytest
@@ -101,7 +102,8 @@ class TestDistribuicaoAutoria:
     def test_typical_por_comissao(self, scraper):
         _registrar("materia/distribuicao/autoria/CCJ", "senado_distribuicao_autoria", "typical")
 
-        df = scraper.raspar(sigla_comissao="CCJ")
+        # A sigla vai em maiúsculas: as variações de caixa são uma consulta só.
+        df = scraper.raspar(sigla_comissao=["CCJ", " ccj"])
 
         assert list(df.columns) == OutputSenadoDistribuicaoAutoria.colunas()
         assert len(df) == 70 and (df["sigla"] == "CCJ").all() and (df["sigla_comissao"] == "CCJ").all()
@@ -142,7 +144,7 @@ class TestDistribuicaoRelatoria:
     def test_typical_uma_linha_por_senador_e_unidade(self, scraper):
         _registrar("materia/distribuicao/relatoria/CDH", "senado_distribuicao_relatoria", "typical")
 
-        df = scraper.raspar(sigla_comissao="CDH")
+        df = scraper.raspar(sigla_comissao="cdh")
 
         assert list(df.columns) == OutputSenadoDistribuicaoRelatoria.colunas()
         assert len(df) == 49 and (df["sigla_comissao"] == "CDH").all()

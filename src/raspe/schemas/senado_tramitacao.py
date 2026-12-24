@@ -12,11 +12,15 @@ raspador converte nas colunas declaradas ``int``. Os demais valores vêm como a 
 escreve.
 """
 
-from pydantic import Field
+from typing import Annotated
+
+from pydantic import Field, StringConstraints
 
 from .base import AnoMixin, InputBase, OutputRaiz, TextoAparado, campo_de_ids
 
 _SIGLA_COMISSAO = "Sigla da comissão (CCJ, CAE, CAS...); não diferencia maiúsculas."
+#: Sigla de comissão em maiúsculas: a API não as diferencia, e a coluna da sigla pedida fica igual à da API.
+_Sigla = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)]
 _URL_PAGINA = "Página do parlamentar no portal do Senado."
 _URL_FOTO = "Foto oficial do parlamentar."
 
@@ -40,16 +44,19 @@ class InputSenadoProcessosEmTramitacao(AnoMixin):
 
 
 class InputSenadoDistribuicaoAutoria(InputBase):
-    """Parâmetros de ``ScraperSenadoDistribuicaoAutoria.raspar()``: um id por vez, obrigatório."""
+    """Parâmetros de ``ScraperSenadoDistribuicaoAutoria.raspar()``: um id por vez, obrigatório.
 
-    sigla_comissao: str | list[str] | None = campo_de_ids(_SIGLA_COMISSAO, "CCJ")
+    Para um senador numa comissão, peça a comissão e filtre o resultado por ``codigo``.
+    """
+
+    sigla_comissao: _Sigla | list[_Sigla] | None = campo_de_ids(_SIGLA_COMISSAO, "CCJ")
     id_senador: int | list[int] | None = campo_de_ids("Código do senador autor.", 5012)
 
 
 class InputSenadoDistribuicaoRelatoria(InputBase):
     """Parâmetros de ``ScraperSenadoDistribuicaoRelatoria.raspar()``."""
 
-    sigla_comissao: str | list[str] = campo_de_ids(_SIGLA_COMISSAO, "CCJ", obrigatorio=True)
+    sigla_comissao: _Sigla | list[_Sigla] = campo_de_ids(_SIGLA_COMISSAO, "CCJ", obrigatorio=True)
 
 
 # ---------------------------------------------------------------- saídas
@@ -88,12 +95,12 @@ class OutputSenadoProcessosEmTramitacao(OutputRaiz):
     sigla: str | None = Field(
         default=None,
         description="Sigla do colegiado (`PLEN` no Plenário do Senado e no do Congresso).",
-        examples=["PLEN"],
+        examples=["CCJ"],
     )
     comissao: str | None = Field(
         default=None, description="Nome do colegiado.", examples=["Comissão de Constituição, Justiça e Cidadania"]
     )
-    sigla_tipo_proposicao: str = Field(description="Sigla do tipo de processo.", examples=["PL"])
+    sigla_tipo_proposicao: str = Field(description="Sigla do tipo de processo.", examples=["PEC"])
     descricao_tipo_proposicao: str = Field(
         description="Tipo de processo.", examples=["Proposta de Emenda à Constituição"]
     )
@@ -104,13 +111,15 @@ class OutputSenadoProcessosEmTramitacao(OutputRaiz):
 class OutputSenadoDistribuicaoAutoria(OutputRaiz):
     """Processos de cada senador em cada comissão (``/materia/distribuicao/autoria``), um par por linha."""
 
-    sigla_comissao: str | None = Field(description="Comissão pedida em `sigla_comissao`, ou nulo.", examples=["CCJ"])
+    sigla_comissao: str | None = Field(
+        description="Comissão pedida em `sigla_comissao`, em maiúsculas, ou nulo.", examples=["CCJ"]
+    )
     id_senador: int | None = Field(description="Senador pedido em `id_senador`, ou nulo.", examples=[5012])
-    sigla: str = Field(description="Sigla da comissão.", examples=["CEDP"])
-    comissao: str = Field(description="Nome da comissão.", examples=["Comissão de Assuntos Econômicos"])
+    sigla: str = Field(description="Sigla da comissão.", examples=["CCJ"])
+    comissao: str = Field(description="Nome da comissão.", examples=["Comissão de Constituição, Justiça e Cidadania"])
     codigo: int = Field(description="Código do senador.", examples=[5012])
     nome: str = Field(description="Nome parlamentar do senador.", examples=["Randolfe Rodrigues"])
-    sigla_partido: str | None = Field(default=None, description="Partido do senador.", examples=["REPUBLICANOS"])
+    sigla_partido: str | None = Field(default=None, description="Partido do senador.", examples=["PT"])
     uf: str | None = Field(default=None, description="UF do senador.", examples=["AP"])
     url: str | None = Field(
         default=None,
@@ -122,17 +131,17 @@ class OutputSenadoDistribuicaoAutoria(OutputRaiz):
         description=_URL_FOTO,
         examples=["http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5012.jpg"],
     )
-    quantidade: int = Field(description="Processos de autoria do senador em tramitação na comissão.", examples=[6])
+    quantidade: int = Field(description="Processos de autoria do senador em tramitação na comissão.", examples=[4])
 
 
 class OutputSenadoDistribuicaoRelatoria(OutputRaiz):
     """Relatorias de uma comissão (``/materia/distribuicao/relatoria``), uma linha por senador e unidade atual."""
 
-    sigla_comissao: str = Field(description="Comissão pedida em `sigla_comissao`.", examples=["CDH"])
+    sigla_comissao: str = Field(description="Comissão pedida em `sigla_comissao`, em maiúsculas.", examples=["CCDD"])
     comissao: str = Field(description="Nome da comissão.", examples=["Comissão de Comunicação e Direito Digital"])
     codigo_parlamentar: int = Field(description="Código do senador relator.", examples=[5953])
     parlamentar: str = Field(description="Senador relator, com o tratamento.", examples=["Senador Fabiano Contarato"])
-    partido: str | None = Field(default=None, description="Partido do senador.", examples=["UNIÃO"])
+    partido: str | None = Field(default=None, description="Partido do senador.", examples=["PT"])
     uf: list[str] | None = Field(
         default=None, description="UF do senador, que a API repete numa lista de duas.", examples=[["ES", "ES"]]
     )
