@@ -134,6 +134,7 @@ from .scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
+from .scrapers.senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos
 from .scrapers.senado_tramitacao import (
     ScraperSenadoAutores,
     ScraperSenadoDistribuicaoAutoria,
@@ -1707,6 +1708,48 @@ def senado_orcamento_oficios(**kwargs: Any) -> ScraperSenadoOrcamentoOficios:
     return ScraperSenadoOrcamentoOficios(**kwargs)
 
 
+def senado_notas_taquigraficas(**kwargs: Any) -> ScraperSenadoNotasTaquigraficas:
+    """
+    Cria um raspador para as notas taquigráficas de sessões e reuniões (API de Dados Abertos do Senado).
+
+    Um quarto (o trecho de cerca de 4 minutos em que os taquígrafos dividem o encontro) por linha, com o texto, o
+    áudio e as falas do quarto em lista. ``raspar()`` pede ``id_sessao`` (o ``codigo_sessao`` de
+    :func:`senado_sessoes`) ou ``id_reuniao`` (o ``codigo`` de :func:`senado_reunioes`), valor ou lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoNotasTaquigraficas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_notas_taquigraficas().raspar(id_sessao=597365)
+    """
+    return ScraperSenadoNotasTaquigraficas(**kwargs)
+
+
+def senado_videos(**kwargs: Any) -> ScraperSenadoVideos:
+    """
+    Cria um raspador para os trechos de vídeo de sessões e reuniões (API de Dados Abertos do Senado).
+
+    Um trecho por fala, com quem fala, a duração e os endereços do vídeo, do áudio e da miniatura. ``raspar()`` pede
+    ``id_sessao`` (o ``codigo_sessao`` de :func:`senado_sessoes`) ou ``id_reuniao`` (o ``codigo`` de
+    :func:`senado_reunioes`), valor ou lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoVideos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_videos().raspar(id_reuniao=15014)
+    """
+    return ScraperSenadoVideos(**kwargs)
+
+
 def senado_sessoes(**kwargs: Any) -> ScraperSenadoSessoes:
     """
     Cria um raspador para a agenda do plenário do Senado e do Congresso (API de Dados Abertos).
@@ -2268,6 +2311,8 @@ __all__ = [
     "senado_termos",
     "senado_orcamento_lotes",
     "senado_orcamento_oficios",
+    "senado_notas_taquigraficas",
+    "senado_videos",
     "senado_autores",
     "senado_processos_em_tramitacao",
     "senado_distribuicao_autoria",

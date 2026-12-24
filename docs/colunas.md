@@ -1426,6 +1426,45 @@ Schema: `OutputSenadoNormasDetalhes`.
 | `classes` | lista de textos | Classes temáticas, níveis separados por ` / `. | ['Jurídico / Direito de Trânsito'] |
 | `data_atualizacao` | texto ou nulo | Última atualização (ISO 8601). | 2025-11-24T18:54:24Z |
 
+## `raspe.senado_notas_taquigraficas()`
+
+Schema: `OutputSenadoNotasTaquigraficas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_sessao` | inteiro ou nulo | Sessão pedida em `id_sessao`, ou nula. | 597365 |
+| `id_reuniao` | inteiro ou nulo | Reunião pedida em `id_reuniao`, ou nula. | 15066 |
+| `data` | texto | Data e hora do encontro (ISO 8601). | 2026-11-04T14:30:00-03:00 |
+| `encontro_historico` | texto ou nulo | Se é encontro histórico (true ou false). | false |
+| `numero` | inteiro ou nulo | Número do encontro. | 1 |
+| `dados_sessao_casa` | texto ou nulo | Na sessão plenária (nula na reunião): nome da casa. | SENADO FEDERAL |
+| `dados_sessao_codigo` | inteiro ou nulo | Na sessão plenária (nula na reunião): código, o `id_sessao`. | 597365 |
+| `dados_sessao_codigo_encontro_anterior` | inteiro ou nulo | Na sessão plenária (nula na reunião): código da sessão que esta continua (0 se nenhuma). | 594175 |
+| `dados_sessao_codigo_encontro_continuacao` | inteiro ou nulo | Na sessão plenária (nula na reunião): código da sessão que continua esta (0 se nenhuma). | 0 |
+| `dados_sessao_data_encontro_anterior` | texto ou nulo | Na sessão plenária (nula na reunião): data da sessão que esta continua. | 2026-11-11T14:00:00-03:00 |
+| `dados_sessao_codigo_situacao` | inteiro ou nulo | Na sessão plenária (nula na reunião): código da situação. | 40 |
+| `dados_sessao_data_extenso` | texto ou nulo | Na sessão plenária (nula na reunião): data por extenso. | 12 de novembro de 2026 |
+| `dados_sessao_descricao` | texto ou nulo | Na sessão plenária (nula na reunião): tipo da sessão. | Sessão Deliberativa Ordinária |
+| `dados_sessao_dia_semana` | texto ou nulo | Na sessão plenária (nula na reunião): dia da semana. | quinta-feira |
+| `dados_sessao_hora_extenso` | texto ou nulo | Na sessão plenária (nula na reunião): hora por extenso. | 16 horas |
+| `dados_sessao_legislatura` | texto ou nulo | Na sessão plenária (nula na reunião): legislatura. | 57ª LEGISLATURA |
+| `dados_sessao_numero_plenario` | inteiro ou nulo | Na sessão plenária (nula na reunião): número da sessão no plenário. | 162 |
+| `dados_sessao_sessao_legislativa` | texto ou nulo | Na sessão plenária (nula na reunião): sessão legislativa. | 4ª SESSÃO LEGISLATIVA ORDINÁRIA |
+| `dados_sessao_sigla_casa` | texto ou nulo | Na sessão plenária (nula na reunião): SF ou CN. | SF |
+| `dados_sessao_sigla_tipo` | texto ou nulo | Na sessão plenária (nula na reunião): sigla do tipo da sessão. | DOR |
+| `dados_reuniao_nomes_comissoes` | texto ou nulo | Na reunião de comissão (nula na sessão): nome das comissões. | Comissão Mista da Medida Provisória n° 1379, de 2026 |
+| `dados_reuniao_numero_com` | inteiro ou nulo | Na reunião de comissão (nula na sessão): número da reunião no sistema dos taquígrafos. | 503 |
+| `dados_reuniao_siglas_comissoes` | texto ou nulo | Na reunião de comissão (nula na sessão): sigla das comissões. | CMMPV 1379/2026 |
+| `codigo` | inteiro | Código do quarto. | 3813373 |
+| `data_inicio` | texto ou nulo | Início do quarto (ISO 8601). | 2026-11-04T14:54:00-03:00 |
+| `data_fim` | texto ou nulo | Fim do quarto (ISO 8601). | 2026-11-04T14:58:00-03:00 |
+| `sequencia` | inteiro ou nulo | Ordem do quarto no encontro. | 7 |
+| `etapa` | inteiro ou nulo | Código da etapa da revisão do quarto. | 3 |
+| `cod_status_grupo_item` | inteiro ou nulo | Código da situação do quarto. | 3 |
+| `texto` | texto ou nulo | Texto do quarto, com a identificação de quem fala; falta em poucos. | O SR. PRESIDENTE (Randolfe Rodrigues. Bloco/PT - AP. Fala da Presidência.) – Havendo número regimental, declaro aberta a 1ª Reunião da Comissão Mista da Medida Provisória 1.379, de 2026. |
+| `link_audio` | texto ou nulo | Endereço do áudio do quarto. | https://legis.senado.leg.br/escriba-servicosweb/sessao/audio?d=12&np=162&sc=SF&dt=20261112&hiq=174000 |
+| `itens` | lista de objetos | Falas e marcações do quarto, em ordem: tipo, orador (código, nome, papel e, na sessão, partido e UF), como a API as escreve. | [{'codigo': '15386790', 'sequencia': '1', 'tipo': 'Palavra', 'codigoOrador': '1146810', 'nomeOrador': 'Randolfe Rodrigues', 'papelPalavra': 'Presidente', 'inicioEncontro': 'false', 'removerParagrafoInicial': 'false', 'isParagrafoAdicionadoFim': 'true', 'codigoReuniaoComiss': '15014', 'orador': None}] |
+
 ## `raspe.senado_orcamento_lotes()`
 
 Schema: `OutputSenadoOrcamentoLotes`.
@@ -2428,6 +2467,26 @@ Schema: `OutputSenadoVetosVotacoes`.
 | `sessao` | texto ou nulo | Sessão conjunta da votação. | 03/03/2020 - 3ª Sessão Conjunta da 2ª Sessão Legislativa Ordinária da 56ª Legislatura |
 | `camara` | lista de objetos | Votos dos deputados, com nome, partido, UF e voto; lista vazia sem votação na Câmara. | [{'NomeParlamentar': 'Abílio Santana', 'PartidoParlamentar': 'PL', 'UfParlamentar': 'BA', 'TipoVoto': 'Sim'}] |
 | `senado` | lista de objetos | Votos dos senadores, com nome, partido, UF e voto; lista vazia sem votação no Senado. | [{'NomeParlamentar': 'Alessandro Vieira', 'PartidoParlamentar': 'CIDADANIA', 'UfParlamentar': 'SE', 'TipoVoto': 'Sim'}] |
+
+## `raspe.senado_videos()`
+
+Schema: `OutputSenadoVideos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_sessao` | inteiro ou nulo | Sessão pedida em `id_sessao`, ou nula. | 594169 |
+| `id_reuniao` | inteiro ou nulo | Reunião pedida em `id_reuniao`, ou nula. | 15014 |
+| `codigo` | inteiro | Código do trecho. | 3916415 |
+| `data_unidade` | texto ou nulo | Início do trecho (ISO 8601). | 2026-11-04T14:54:14-03:00 |
+| `hora_exibicao` | texto ou nulo | Hora do início do trecho (HH:MM:SS). | 14:54:14 |
+| `descricao` | texto ou nulo | Assunto do trecho (Abertura, Discurso...). | Abertura |
+| `nome_orador` | texto ou nulo | Quem fala, com cargo e partido. | Randolfe Rodrigues (Presidente Senador PT-AP) |
+| `descricao_orador` | texto ou nulo | Quem fala, como a API o descreve. | Randolfe Rodrigues (Presidente Senador PT-AP) |
+| `duracao_audio` | inteiro ou nulo | Duração do áudio, em segundos. | 81 |
+| `duracao_video` | inteiro ou nulo | Duração do vídeo, em segundos. | 81 |
+| `endereco_audio` | texto ou nulo | Endereço do áudio (MP3). | https://www12.senado.leg.br/portalcedoc/pcedoc/2026/20261104/20261104150601_2090232.MP3 |
+| `endereco_video` | texto ou nulo | Endereço do vídeo (MP4). | https://www12.senado.leg.br/portalcedoc/pcedoc/2026/20261104/20261104150601_2090234.MP4 |
+| `endereco_thumbnail` | texto ou nulo | Endereço da miniatura. | https://www12.senado.leg.br/portalcedoc/pcedoc/ThumbDb/000003/916/3916415u.jpg |
 
 ## `raspe.senado_votacoes()`
 

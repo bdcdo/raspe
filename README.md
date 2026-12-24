@@ -218,6 +218,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (vetos) | `raspe.senado_vetos()`, `senado_vetos_dispositivos()`, `senado_vetos_votacoes()` | Vetos presidenciais por ano ou situação, os dispositivos de cada veto com o resultado e a votação nominal de cada dispositivo no Congresso, pela API oficial de Dados Abertos |
 | Senado (normas) | `raspe.senado_normas()`, `senado_normas_detalhes()`, `senado_termos()` | Pesquisa de normas federais, o detalhe de cada norma (publicações, alterações feitas e sofridas, indexação) e o catálogo de termos que as indexa, pela API oficial de Dados Abertos |
 | Senado (orçamento) | `raspe.senado_orcamento_lotes()`, `senado_orcamento_oficios()` | Lotes de emendas ao orçamento por autor e projeto de lei orçamentária, e os ofícios de apoio às emendas, com as emendas apoiadas, pela API oficial de Dados Abertos |
+| Senado (notas taquigráficas e vídeos) | `raspe.senado_notas_taquigraficas()`, `senado_videos()` | O texto das notas taquigráficas e os trechos de vídeo das sessões plenárias e das reuniões de comissão, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -734,6 +735,29 @@ Regras da API (vistas em 24/12/2026):
 - As duas listas vêm inteiras, sem filtro nem paginação: 7.513 lotes (2,5 MB) e 1.558 ofícios (8,6 MB).
 - O detalhe do ofício vai pelo protocolo de apresentação. Cerca de um em cada cinco ofícios não tem protocolo e vai pelo `id`, em `codigo`; o ofício com protocolo não sai pelo `id`. O protocolo ou código inexistente responde 404, e o raspe levanta `APIError`; numa lista, o que falta fica de fora, com um aviso.
 - As emendas de cada ofício ficam numa lista de objetos, como a API as escreve. Parte delas vem só com tipo, favorecido e órgão, sem número nem autor. O favorecido quase sempre é pessoa jurídica, mas algumas emendas trazem um CPF no campo `cnpjFavorecido`.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: notas taquigráficas e vídeos
+
+Duas tabelas da API de Dados Abertos do Senado, pela sessão plenária (`id_sessao`, o `codigo_sessao` de `senado_sessoes()`) ou pela reunião de comissão (`id_reuniao`, o `codigo` de `senado_reunioes()`):
+
+```python
+import raspe
+
+# O texto das notas, um quarto (trecho de cerca de 4 minutos) por linha, com as falas em lista
+raspe.senado_notas_taquigraficas().raspar(id_sessao=597365)
+raspe.senado_notas_taquigraficas().raspar(id_reuniao=[15066, 15014])
+
+# Os trechos de vídeo, um por fala, com os endereços do vídeo e do áudio
+raspe.senado_videos().raspar(id_reuniao=15014)
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- O encontro sem notas ou sem vídeo responde 404, como o código inexistente. Parte das sessões e reuniões recentes não tem um ou outro, e as sessões antigas vistas não têm nenhum dos dois. Com um código só, o raspe levanta `APIError`; numa lista, o que falta fica de fora, com um aviso.
+- As notas repetem em cada quarto a data e o número do encontro e os dados da sessão (`dados_sessao_`) ou da reunião (`dados_reuniao_`). As falas do quarto (orador, papel e, na sessão, partido e UF) ficam numa lista de objetos, como a API as escreve.
+- `/comissao/reuniao/notas/{codigo}` fica de fora: só diz se a reunião tem notas e dá o endereço da página delas.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
