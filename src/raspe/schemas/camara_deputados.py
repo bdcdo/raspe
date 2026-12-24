@@ -43,11 +43,7 @@ class InputCamaraDeputados(IntervaloDatasMixin):
     nome: str | None = Field(
         default=None, description="Parte do nome parlamentar.", examples=["Couto"]
     )
-    id_legislatura: int | list[int] | None = Field(
-        default=None,
-        description="Legislatura (57 é a de 2023 a 2027). Uma lista faz uma consulta por item.",
-        examples=[57, [56, 57]],
-    )
+    id_legislatura: int | list[int] | None = campo_de_ids("Legislatura (57 é a de 2023 a 2027).", 57)
     sigla_uf: str | None = Field(default=None, description="Unidade da federação do mandato.", examples=["PB"])
     sigla_partido: str | None = Field(default=None, description="Sigla do partido.", examples=["PT"])
     sigla_sexo: Literal["M", "F"] | None = Field(

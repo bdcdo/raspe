@@ -11,10 +11,12 @@ linhas das amostras passam no schema de saída.
 
 import math
 import re
+from typing import Literal, get_args, get_origin
 
 import pandas as pd
 import pytest
 from pydantic import TypeAdapter
+from pydantic_core import PydanticUndefined
 
 from raspe.schemas import (
     AnoMixin,
@@ -25,6 +27,7 @@ from raspe.schemas import (
     PesquisaObrigatoriaMixin,
     PesquisaOpcionalMixin,
 )
+from raspe.schemas.base import campo_de_ids
 from tests.schemas.test_output_parity import acrescentadas, extrair
 from tests.schemas.test_schema_coverage import ENTRADAS, ESPERADOS
 
@@ -80,6 +83,29 @@ def test_pesquisa_na_entrada_se_e_so_se_termo_busca_na_saida(classe):
     """
     com_termo = classe.schema_saida is None or "termo_busca" in classe.schema_saida.model_fields
     assert ("pesquisa" in ENTRADAS[classe].model_fields) == com_termo
+
+
+def _lista_de_ids(anotacao) -> bool:
+    """Diz se o campo aceita lista de ids: ``X | list[X]``, com ``X`` que não é ``Literal`` (opção, e não id)."""
+    listas = [parte for parte in get_args(anotacao) if get_origin(parte) is list]
+    return any(get_origin(get_args(lista)[0]) is not Literal for lista in listas)
+
+
+@pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)
+def test_id_que_aceita_lista_sai_de_campo_de_ids(schema):
+    """O id montado à mão diverge na frase sobre a lista, nos exemplos e no default; ``campo_de_ids`` os fixa."""
+    for nome, campo in schema.model_fields.items():
+        if nome == "pesquisa" or not _lista_de_ids(campo.annotation):
+            continue
+        exemplo = campo.examples[0]
+        sufixo = " Uma lista faz uma consulta por item."
+        assert campo.description.endswith(sufixo), f"{schema.__name__}.{nome} montado sem campo_de_ids"
+        esperado = campo_de_ids(
+            campo.description.removesuffix(sufixo), exemplo, obrigatorio=campo.default is PydanticUndefined
+        )
+        assert (campo.examples, campo.default) == (esperado.examples, esperado.default), (
+            f"{schema.__name__}.{nome} montado sem campo_de_ids"
+        )
 
 
 @pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)
