@@ -38,12 +38,12 @@ class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaM
         ),
         examples=[2020],
     )
-    sigla_tipo: TextoAparado = Field(
+    sigla_tipo: TextoMaiusculo = Field(
         default="",
-        description="Sigla da identificação do processo, como o Senado a escreve; vazio não filtra.",
+        description="Sigla da identificação do processo, sem diferenciar maiúsculas; vazio não filtra.",
         examples=["PL", "PEC"],
     )
-    sigla_situacao: TextoAparado = Field(
+    sigla_situacao: TextoMaiusculo = Field(
         default="",
         description=(
             "Sigla da situação atual do processo, da lista em "

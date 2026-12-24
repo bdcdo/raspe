@@ -11,7 +11,7 @@ linhas das amostras passam no schema de saída.
 
 import math
 import re
-from typing import Literal, get_args, get_origin
+from typing import Annotated, Literal, get_args, get_origin
 
 import pandas as pd
 import pytest
@@ -102,6 +102,34 @@ def test_id_que_aceita_lista_sai_de_campo_de_ids(schema):
             and campo.examples == [exemplo, [exemplo]]
             and (campo.is_required() or (campo.default is None and campo.default_factory is None))
         ), f"{schema.__name__}.{nome} montado sem campo_de_ids"
+
+
+# Siglas cujo domínio na API tem minúsculas: vão à API como o usuário as escreve.
+SIGLAS_COM_MINUSCULAS = {
+    "sigla_partido": "PCdoB, na Câmara e no Senado",
+    "sigla_partido_autor": "PCdoB",
+    "sigla_colegiado": "Mesa e CEsp; a rota de documentos do Senado diferencia a caixa",
+    "InputCamaraOrgaos.sigla": "CN-Covid19 e Corpi-CeDI",
+    "InputCamaraPartidos.sigla": "PCdoB",
+    "InputCFM.uf": "portal do CFM, fora das APIs de Dados Abertos; a caixa não foi sondada",
+}
+
+
+@pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)
+def test_sigla_em_maiusculas_vai_maiuscula_a_api(schema):
+    """Parte das rotas do Senado diferencia a caixa (``sigla=pec`` volta vazia), e a coluna do id pedido segue a API.
+
+    Sigla (``sigla*``, ``uf``) que a API escreve em maiúsculas usa ``TextoMaiusculo``; ``Literal`` já fixa a caixa.
+    """
+    for nome, campo in schema.model_fields.items():
+        if not (nome.startswith("sigla") or nome == "uf") or {nome, f"{schema.__name__}.{nome}"} & set(
+            SIGLAS_COM_MINUSCULAS
+        ):
+            continue
+        if any(get_origin(parte) is Literal for parte in get_args(campo.annotation)):
+            continue
+        adaptador = TypeAdapter(Annotated[campo.annotation, *campo.metadata] if campo.metadata else campo.annotation)
+        assert adaptador.validate_python(" pec ") == "PEC", f"{schema.__name__}.{nome} sem TextoMaiusculo"
 
 
 @pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)

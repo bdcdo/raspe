@@ -2602,8 +2602,8 @@ Schema: `OutputSenadoVotacoesComissao`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_senador` | inteiro ou nulo | Senador pedido em `id_senador`, ou nulo. | 5672 |
-| `sigla_comissao` | texto ou nulo | Comissão pedida em `sigla_comissao`, ou nulo. | CCJ |
-| `materia` | texto ou nulo | Matéria pedida em `materia`, ou nulo. | PEC 45/2019 |
+| `sigla_comissao` | texto ou nulo | Comissão pedida em `sigla_comissao`, em maiúsculas, ou nulo. | CCJ |
+| `materia` | texto ou nulo | Matéria pedida em `materia`, em maiúsculas, ou nulo. | PEC 45/2019 |
 | `codigo_votacao` | inteiro | Código da votação. | 42401 |
 | `sigla_casa_colegiado` | texto | Casa da comissão: `SF` ou `CN`. | SF |
 | `codigo_reuniao` | inteiro | Código da reunião da comissão. | 15077 |

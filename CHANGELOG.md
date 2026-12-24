@@ -243,6 +243,13 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ### Corrigido
 - Corrigida a falta de nova tentativa quando a conexão cai no meio da resposta (`ChunkedEncodingError`): os
   raspadores HTTP repetem o pedido, como nas demais falhas de rede (#29).
+- Corrigidas as siglas em minúsculas que voltavam vazias, sem aviso, nas tabelas das APIs de Dados Abertos: a API
+  do Senado diferencia a caixa em `sigla_tipo` de `raspe.senado_votacoes()`, de `raspe.senado_prazos()` e de
+  `raspe.senado_documentos()`, em `sigla` de `raspe.senado_documentos()`, em `sigla_tipo_lideranca` de
+  `raspe.senado_liderancas()` e em `materia` de `raspe.senado_votacoes_comissao()`. As siglas que a API escreve em
+  maiúsculas (tipos, UFs, comissões, situações) agora vão a ela em maiúsculas, e as colunas `sigla_comissao` e
+  `materia` de `raspe.senado_votacoes_comissao()` saem em maiúsculas. `sigla_colegiado` de `raspe.senado_documentos()`
+  segue como escrita, porque a API tem `Mesa` (#29).
 - Corrigidas as colunas de valor em reais das APIs de Dados Abertos (`valor_documento`, `valor_liquido` e
   `valor_glosa` de `raspe.camara_deputados_despesas()`, `valor_reembolsado` de `raspe.senado_ceaps()`, os totais de
   `raspe.senado_recursos_utilizados()`): saem sempre como `float64`, mesmo quando a página só traz valores redondos, e

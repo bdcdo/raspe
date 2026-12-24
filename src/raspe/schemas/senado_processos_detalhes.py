@@ -11,7 +11,7 @@ from typing import Any
 
 from pydantic import Field, ValidationInfo, field_validator
 
-from .base import Dia, InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, campo_de_ids
+from .base import Dia, InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, TextoMaiusculo, campo_de_ids
 
 _PROCESSO = "Processo (o `id` de `raspe.senado_processos()`)."
 _AUTOR = "Código do senador autor (`codigo_parlamentar` nas listas de senadores)."
@@ -56,12 +56,14 @@ class InputSenadoDocumentos(_DoProcesso, IntervaloDatasMixin):
         examples=[3947535],
     )
     sigla_colegiado: TextoAparado | None = Field(
-        default=None, description="Sigla do colegiado (CCJ, CAE, PLEN...).", examples=["CCJ"],
+        default=None,
+        description="Sigla do colegiado (CCJ, CAE, PLEN, Mesa...), com as maiúsculas e minúsculas da API.",
+        examples=["CCJ"],
     )
-    sigla: TextoAparado | None = Field(
+    sigla: TextoMaiusculo | None = Field(
         default=None, description="Sigla do tipo do processo em que o documento foi apresentado.", examples=["PEC"],
     )
-    sigla_tipo: TextoAparado | None = Field(
+    sigla_tipo: TextoMaiusculo | None = Field(
         default=None,
         description="Sigla do tipo do documento (PARECER, EMENDA, REQUERIMENTO...).",
         examples=["PARECER"],
@@ -101,7 +103,7 @@ class InputSenadoRelatorias(_DataReferencia, _DoProcesso):
     id_senador: int | list[int] | None = campo_de_ids(
         "Código do senador relator (`codigo_parlamentar` nas listas de senadores).", 5672
     )
-    sigla_tipo: TextoAparado | None = Field(
+    sigla_tipo: TextoMaiusculo | None = Field(
         default=None, description="Sigla do tipo do processo relatado (PL, PEC...).", examples=["PEC"],
     )
 
@@ -117,7 +119,7 @@ class InputSenadoPrazos(_DataReferencia, _DoProcesso, IntervaloDatasMixin):
     """
 
     id_tipo_prazo: int | None = Field(default=None, description="Tipo do prazo (`id_tipo_prazo`).", examples=[41969861])
-    sigla_tipo: TextoAparado | None = Field(
+    sigla_tipo: TextoMaiusculo | None = Field(
         default=None, description="Sigla do tipo do processo (PL, PEC, MPV...).", examples=["MPV"],
     )
 

@@ -16,7 +16,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, campo_de_ids
+from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoMaiusculo, campo_de_ids
 
 _FOTO = "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg"
 _PAGINA = "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672"
@@ -37,7 +37,7 @@ _TELEFONE = {"NumeroTelefone": "33036333", "OrdemPublicacao": "1", "IndicadorFax
 class InputSenadoSenadores(InputBase):
     """Parâmetros de ``ScraperSenadoSenadores.raspar()``: os senadores em exercício hoje."""
 
-    uf: TextoAparado | None = Field(default=None, description="Sigla da UF do mandato.", examples=["SP"])
+    uf: TextoMaiusculo | None = Field(default=None, description="Sigla da UF do mandato.", examples=["SP"])
     participacao: Literal["T", "S"] | None = Field(
         default=None, description="Participação no mandato: T para titular, S para suplente.", examples=["S"]
     )
@@ -85,7 +85,7 @@ class InputSenadoSenadoresComissoes(InputSenadoPorSenador):
     ativo: Literal["S", "N"] | None = Field(
         default=None, description="S para só os atuais, N para só os já encerrados.", examples=["S"]
     )
-    sigla_comissao: TextoAparado | None = Field(
+    sigla_comissao: TextoMaiusculo | None = Field(
         default=None,
         description="Sigla da comissão, para só as linhas dela (a API não diferencia maiúsculas).",
         examples=["CCJ"],

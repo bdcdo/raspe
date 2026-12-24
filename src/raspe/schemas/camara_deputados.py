@@ -13,7 +13,7 @@ from pydantic import Field, field_validator
 
 from raspe.utils import API_CAMARA
 
-from .base import AnoMixin, InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
+from .base import AnoMixin, InputBase, IntervaloDatasMixin, OutputRaiz, TextoMaiusculo, campo_de_ids
 
 _URI_DEPUTADO = f"{API_CAMARA}/deputados/74041"
 _URI_PT = f"{API_CAMARA}/partidos/36844"
@@ -44,7 +44,9 @@ class InputCamaraDeputados(IntervaloDatasMixin):
         default=None, description="Parte do nome parlamentar.", examples=["Couto"]
     )
     id_legislatura: int | list[int] | None = campo_de_ids("Legislatura (57 é a de 2023 a 2027).", 57)
-    sigla_uf: str | None = Field(default=None, description="Unidade da federação do mandato.", examples=["PB"])
+    sigla_uf: TextoMaiusculo | None = Field(
+        default=None, description="Unidade da federação do mandato.", examples=["PB"]
+    )
     sigla_partido: str | None = Field(default=None, description="Sigla do partido.", examples=["PT"])
     sigla_sexo: Literal["M", "F"] | None = Field(
         default=None, description="Sexo: M para masculino, F para feminino.", examples=["F"]
