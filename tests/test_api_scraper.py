@@ -283,12 +283,16 @@ class TestSenado:
         responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json={"blocos": {}})
         responses.add(responses.GET, SENADO + "/materia/PL/1/2020", json={"blocos": {"outro": {}}})
         responses.add(responses.GET, SENADO + "/materia/PL/2/2020", json={})
+        # Sob a raiz de nome variável (``"*"``), o objeto vazio é erro, não coleção vazia.
+        responses.add(responses.GET, SENADO + "/materia/PL/3/2020", json={"Erro": {}})
         scraper = _Novo(debug=False)
 
         assert scraper.raspar(materia="PEC 45/2019").empty
         for materia in ("PL 1/2020", "PL 2/2020"):
             with pytest.raises(APIError, match=r"não traz os registros em blocos > bloco"):
                 scraper.raspar(materia=materia)
+        with pytest.raises(APIError, match=r"não traz os registros em \* > Votacoes > Votacao"):
+            _Senado(debug=False).raspar(materia="PL 3/2020")
 
     @responses.activate
     def test_lista_embrulhada_com_outra_chave_levanta(self):

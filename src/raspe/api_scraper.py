@@ -76,8 +76,9 @@ class Rota:
             paginação estável (:data:`ORDEM_POR_ID`).
         meses_por_consulta: Maior distância entre ``data_inicio`` e ``data_fim`` que
             uma consulta aceita; o período maior sai em janelas desse tamanho. Na
-            rota que divide o período, ``data_fim`` sem ``data_inicio`` é recusada:
-            sem o começo não há janelas, e a API escolheria o seu.
+            rota que divide o período sem ``exige_periodo``, ``data_fim`` sem
+            ``data_inicio`` é recusada: sem o começo não há janelas, e a API
+            escolheria o seu.
         mesmo_ano: As duas datas de uma consulta precisam cair no mesmo ano; o
             período que atravessa anos sai numa consulta por ano.
         exige_periodo: Sem data inicial, a API devolve só uma janela padrão (os
@@ -721,8 +722,8 @@ class SenadoAPIScraper(APIScraper):
     (``{"votacoes": [...]}``). As antigas são XML convertido: os registros ficam
     no fim de uma cadeia de objetos (``{"VotacoesComissao": {"Votacoes": {"Votacao":
     [...]}}}``), a coleção de um item só vem como objeto e a coleção vazia some.
-    Nas duas, o objeto vazio no lugar da coleção (``{"blocos": {}}``, no bloco
-    inexistente) é coleção vazia.
+    Nas duas, o objeto vazio sob uma chave nomeada de ``registros``, no caminho até
+    os registros (``{"blocos": {}}``, no bloco inexistente), é coleção vazia.
 
     Atributos de classe (a subclasse declara):
         registros: Chaves do caminho até a lista de registros; vazio quando a
@@ -755,8 +756,9 @@ class SenadoAPIScraper(APIScraper):
         Na resposta de XML convertido (a raiz traz ``Metadados``), a chave que falta
         depois da raiz é coleção vazia: o XML omite o elemento sem itens. Sem
         ``Metadados``, a chave que falta é resposta fora do formato (um erro com
-        status 200, por exemplo), salvo quando falta num objeto vazio depois da raiz
-        (``{"blocos": {}}``): ali não há registro nenhum.
+        status 200, por exemplo), salvo quando falta num objeto vazio que veio de
+        uma chave nomeada (``{"blocos": {}}``): ali não há registro nenhum. O objeto
+        vazio sob ``"*"`` (``{"Erro": {}}``) continua fora do formato.
 
         Args:
             corpo: Resposta decodificada.
@@ -775,7 +777,9 @@ class SenadoAPIScraper(APIScraper):
                 self._fora_do_formato(corpo)
             if chave == "*":
                 no = next(iter(no.values()))
-            elif (xml_convertido and no.get(chave) in (None, "")) or (nivel > 0 and not no):
+            elif xml_convertido and no.get(chave) in (None, ""):
+                return []
+            elif not no and nivel > 0 and self.registros[nivel - 1] != "*":
                 return []
             elif chave not in no:
                 self._fora_do_formato(corpo)
