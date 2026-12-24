@@ -1079,6 +1079,20 @@ Schema: `OutputSenado`.
 | `trecho` | texto ou nulo | Trecho do texto da norma que a busca mostra, em geral em volta do termo pesquisado. | Institui o Comitê Interministerial de Doenças Raras. |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.senado_autores()`
+
+Schema: `OutputSenadoAutores`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_parlamentar` | inteiro | Código do parlamentar no Senado. | 4981 |
+| `forma_tratamento` | texto ou nulo | Senador, Senadora, Deputado ou Deputada, com um espaço no fim, como a API manda. | Senador  |
+| `nome_parlamentar` | texto | Nome parlamentar. | Acir Gurgacz |
+| `uf_parlamentar` | texto ou nulo | UF do senador. | RO |
+| `url_pagina_parlamentar` | texto ou nulo | Página do parlamentar no portal do Senado. | http://www25.senado.leg.br/web/senadores/senador/-/perfil/4981 |
+| `url_foto_parlamentar` | texto ou nulo | Foto oficial do parlamentar. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador4981.jpg |
+| `quantidade_materias` | inteiro | Processos em tramitação de autoria do parlamentar. | 30 |
+
 ## `raspe.senado_blocos()`
 
 Schema: `OutputSenadoBlocos`.
@@ -1242,6 +1256,42 @@ Schema: `OutputSenadoDiscursosTexto`.
 | --- | --- | --- | --- |
 | `codigo_pronunciamento` | inteiro | Pronunciamento pedido em `codigo_pronunciamento`. | 510287 |
 | `texto` | texto ou nulo | Texto integral, como a API o manda; nulo quando a API responde 404 (sem texto puro). | Primeiro homenageado, Rafael Cervone. |
+
+## `raspe.senado_distribuicao_autoria()`
+
+Schema: `OutputSenadoDistribuicaoAutoria`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `sigla_comissao` | texto ou nulo | Comissão pedida em `sigla_comissao`, ou nulo. | CCJ |
+| `id_senador` | inteiro ou nulo | Senador pedido em `id_senador`, ou nulo. | 5012 |
+| `sigla` | texto | Sigla da comissão. | CEDP |
+| `comissao` | texto | Nome da comissão. | Comissão de Assuntos Econômicos |
+| `codigo` | inteiro | Código do senador. | 5012 |
+| `nome` | texto | Nome parlamentar do senador. | Randolfe Rodrigues |
+| `sigla_partido` | texto ou nulo | Partido do senador. | REPUBLICANOS |
+| `uf` | texto ou nulo | UF do senador. | AP |
+| `url` | texto ou nulo | Página do parlamentar no portal do Senado. | http://www25.senado.leg.br/web/senadores/senador/-/perfil/5012 |
+| `foto` | texto ou nulo | Foto oficial do parlamentar. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5012.jpg |
+| `quantidade` | inteiro | Processos de autoria do senador em tramitação na comissão. | 6 |
+
+## `raspe.senado_distribuicao_relatoria()`
+
+Schema: `OutputSenadoDistribuicaoRelatoria`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `sigla_comissao` | texto | Comissão pedida em `sigla_comissao`. | CDH |
+| `comissao` | texto | Nome da comissão. | Comissão de Comunicação e Direito Digital |
+| `codigo_parlamentar` | inteiro | Código do senador relator. | 5953 |
+| `parlamentar` | texto | Senador relator, com o tratamento. | Senador Fabiano Contarato |
+| `partido` | texto ou nulo | Partido do senador. | UNIÃO |
+| `uf` | lista de textos ou nulo | UF do senador, que a API repete numa lista de duas. | ['ES', 'ES'] |
+| `quantidade` | inteiro | Processos da comissão relatados pelo senador que estão hoje na unidade da linha. | 2 |
+| `sigla_unidade_tramitacao_atual` | texto ou nulo | Unidade em que os processos estão hoje; às vezes vazia. | PLEN |
+| `unidade_tramitacao_atual` | texto ou nulo | Nome da unidade. | Plenário do Senado Federal |
+| `url` | texto ou nulo | Página do parlamentar no portal do Senado. | http://www25.senado.leg.br/web/senadores/senador/-/perfil/5953 |
+| `foto` | texto ou nulo | Foto oficial do parlamentar. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5953.jpg |
 
 ## `raspe.senado_documentos()`
 
@@ -1501,6 +1551,20 @@ Schema: `OutputSenadoProcessosDetalhes`.
 | `processos_relacionados` | lista de objetos ou nulo | Processos relacionados. | [{'idOutroProcesso': 8646298, 'tipoRelacao': 'VETO', 'sigla': 'VET', 'numero': '8', 'ano': 2024, 'tramitando': 'Não', 'casaIdentificadora': 'CN', 'siglaEnteIdentificador': 'PLEN', 'enteIdentificador': 'Plenário do Congresso Nacional'}] |
 | `apensado_a` | lista de objetos ou nulo | Processos a que este foi apensado. | [{'id': 1354215, 'identificacao': 'PRS 81/1999', 'tramitando': 'Não', 'tipoApensamento': 'Tramitação conjunta', 'dataApensamento': '2001-11-20', 'dataDesapensamento': '2003-01-20'}] |
 | `processos_apensados` | lista de objetos ou nulo | Processos apensados a este. | [{'id': 1433218, 'identificacao': 'PEC 17/1999', 'tramitando': 'Não', 'tipoApensamento': 'Tramitação conjunta', 'dataApensamento': '1999-06-22', 'dataDesapensamento': '2019-01-07'}] |
+
+## `raspe.senado_processos_em_tramitacao()`
+
+Schema: `OutputSenadoProcessosEmTramitacao`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo` | inteiro ou nulo | Código do colegiado; nulo nos processos fora de colegiado. | 34 |
+| `sigla` | texto ou nulo | Sigla do colegiado (`PLEN` no Plenário do Senado e no do Congresso). | PLEN |
+| `comissao` | texto ou nulo | Nome do colegiado. | Comissão de Constituição, Justiça e Cidadania |
+| `sigla_tipo_proposicao` | texto | Sigla do tipo de processo. | PL |
+| `descricao_tipo_proposicao` | texto | Tipo de processo. | Proposta de Emenda à Constituição |
+| `ano` | inteiro | Ano dos processos. | 2023 |
+| `quantidade` | inteiro | Processos do tipo e do ano no colegiado. | 23 |
 
 ## `raspe.senado_referencias()`
 

@@ -214,6 +214,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (reuniões de comissão) | `raspe.senado_reunioes()` | Reuniões das comissões do Senado e do Congresso num período ou por código, com a situação, o presidente e a pauta, pela API oficial de Dados Abertos |
 | Senado (sessões plenárias) | `raspe.senado_sessoes()`, `senado_sessoes_pauta()`, `senado_sessoes_detalhes()`, `senado_sessoes_resultados()` | Agenda do plenário do Senado e do Congresso num período, a pauta e o registro de cada sessão e o resultado dos itens apreciados, pela API oficial de Dados Abertos |
 | Senado (referências) | `raspe.senado_referencias()` | Tipos, siglas, classes e códigos que as demais tabelas do Senado usam (tipos de colegiado, de cargo e de sessão, partidos, legislaturas, tipos de norma, assuntos e entes dos processos), pela API oficial de Dados Abertos |
+| Senado (o que tramita hoje) | `raspe.senado_autores()`, `senado_processos_em_tramitacao()`, `senado_distribuicao_autoria()`, `senado_distribuicao_relatoria()` | Autores de processos em tramitação, processos em cada colegiado por tipo e ano, e a distribuição da autoria e da relatoria pelas comissões, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -618,6 +619,37 @@ Regras da API (vistas em 24/12/2026):
 - As sessões legislativas de cada legislatura (`sessoes_legislativas`) e a árvore de `processo/classes` (`filhos`) ficam em listas, com as chaves da API.
 - `processo/entes` é a maior lista (12 mil entes, 2,5 MB).
 - `senador/partidos` repete `composicao/lista/partidos`, e `plenario/legislatura/{data}` traz uma linha de `plenario/lista/legislaturas`: ficam fora.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: o que tramita hoje
+
+Quatro contagens da API de Dados Abertos do Senado, retratos do dia da consulta (sem período):
+
+```python
+import raspe
+
+# Os autores de processos em tramitação, com quantos processos de cada um tramitam
+autores = raspe.senado_autores().raspar()
+
+# Quantos processos estão em cada colegiado, por tipo e ano (filtros opcionais)
+pecs = raspe.senado_processos_em_tramitacao().raspar(sigla_tipo="PEC")
+
+# Quantos processos de cada senador estão em cada comissão: por comissão ou por senador
+raspe.senado_distribuicao_autoria().raspar(sigla_comissao="CCJ")
+raspe.senado_distribuicao_autoria().raspar(id_senador=5012)
+
+# Quantos processos de uma comissão cada senador relata, pela unidade em que estão hoje
+raspe.senado_distribuicao_relatoria().raspar(sigla_comissao=["CCJ", "CAE"])
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- O parlamentar autor por mais de um mandato (deputado e depois senador) vem uma vez por forma de tratamento em `senado_autores()`.
+- Em `senado_processos_em_tramitacao()`, os processos fora de colegiado vêm sem código nem sigla, e há dois `PLEN`, o do Senado (1998) e o do Congresso (1999).
+- `senado_distribuicao_autoria()` exige `sigla_comissao` ou `id_senador`: sem nenhum dos dois, a API devolve a lista vazia.
+- Na relatoria, o mesmo senador vem uma vez por unidade em que estão os processos que relata, e a unidade às vezes falta.
+- Comissão, sigla ou ano sem processo devolvem a tabela vazia, sem erro.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

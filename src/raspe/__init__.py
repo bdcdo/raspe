@@ -132,6 +132,12 @@ from .scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
+from .scrapers.senado_tramitacao import (
+    ScraperSenadoAutores,
+    ScraperSenadoDistribuicaoAutoria,
+    ScraperSenadoDistribuicaoRelatoria,
+    ScraperSenadoProcessosEmTramitacao,
+)
 from .scrapers.senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 from .utils import check, expand, extract, remove_duplicates, validar_data, validar_intervalo_datas
 
@@ -1451,6 +1457,87 @@ def senado_referencias(**kwargs: Any) -> ScraperSenadoReferencias:
     return ScraperSenadoReferencias(**kwargs)
 
 
+def senado_autores(**kwargs: Any) -> ScraperSenadoAutores:
+    """
+    Cria um raspador para os autores de processos em tramitação no Senado e no Congresso (API de Dados Abertos).
+
+    Um parlamentar por linha, com quantos processos de autoria dele tramitam hoje. ``raspar()`` não tem
+    parâmetros. O parlamentar autor por mais de um mandato (deputado e depois senador) vem uma vez por forma de
+    tratamento.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoAutores: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_autores().raspar()
+    """
+    return ScraperSenadoAutores(**kwargs)
+
+
+def senado_processos_em_tramitacao(**kwargs: Any) -> ScraperSenadoProcessosEmTramitacao:
+    """
+    Cria um raspador para os processos em tramitação no Senado e no Congresso, por colegiado (API de Dados Abertos).
+
+    Uma linha por colegiado, tipo e ano, com quantos processos estão ali hoje. ``raspar()`` aceita os filtros
+    ``sigla_tipo``, ``ano`` e ``sigla_comissao`` (``PLEN`` é o Plenário); sem eles, vêm todos os colegiados.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoProcessosEmTramitacao: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_processos_em_tramitacao().raspar(sigla_comissao="CCJ")
+    """
+    return ScraperSenadoProcessosEmTramitacao(**kwargs)
+
+
+def senado_distribuicao_autoria(**kwargs: Any) -> ScraperSenadoDistribuicaoAutoria:
+    """
+    Cria um raspador para a distribuição dos processos de cada senador pelas comissões (API de Dados Abertos).
+
+    Uma linha por comissão e senador, com quantos processos de autoria dele tramitam ali hoje. ``raspar()`` pede
+    ``sigla_comissao`` ou ``id_senador`` (um dos dois, valor ou lista).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoDistribuicaoAutoria: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_distribuicao_autoria().raspar(sigla_comissao="CCJ")
+    """
+    return ScraperSenadoDistribuicaoAutoria(**kwargs)
+
+
+def senado_distribuicao_relatoria(**kwargs: Any) -> ScraperSenadoDistribuicaoRelatoria:
+    """
+    Cria um raspador para a distribuição das relatorias de uma comissão do Senado (API de Dados Abertos).
+
+    Uma linha por senador relator e unidade em que estão hoje os processos da comissão que ele relata.
+    ``raspar()`` pede ``sigla_comissao`` (valor ou lista).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoDistribuicaoRelatoria: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_distribuicao_relatoria().raspar(sigla_comissao="CCJ")
+    """
+    return ScraperSenadoDistribuicaoRelatoria(**kwargs)
+
+
 def senado_sessoes(**kwargs: Any) -> ScraperSenadoSessoes:
     """
     Cria um raspador para a agenda do plenário do Senado e do Congresso (API de Dados Abertos).
@@ -2004,6 +2091,10 @@ __all__ = [
     "senado_reunioes",
     "senado_referencias",
     "senado_sessoes",
+    "senado_autores",
+    "senado_processos_em_tramitacao",
+    "senado_distribuicao_autoria",
+    "senado_distribuicao_relatoria",
     "senado_sessoes_detalhes",
     "senado_sessoes_pauta",
     "senado_sessoes_resultados",
