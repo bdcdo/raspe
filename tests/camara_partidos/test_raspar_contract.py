@@ -6,6 +6,7 @@ Samples reais de ``tests/fixtures/capture/camara_partidos.py``.
 import pytest
 import responses
 
+from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import APIError, ValidationError
 from raspe.scrapers.camara_partidos import (
     ScraperCamaraBlocos,
@@ -15,10 +16,9 @@ from raspe.scrapers.camara_partidos import (
     ScraperCamaraPartidosLideres,
     ScraperCamaraPartidosMembros,
 )
-from tests._helpers import registrar_pagina_api, registrar_resposta_api
+from tests._helpers import registrar_404_api, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2"
-POR_ID = {"ordenarPor": "id", "ordem": "ASC"}
 PASTA = "camara_partidos"
 
 
@@ -29,7 +29,7 @@ def _pagina(caminho: str, amostra: str, total: int, pagina: int = 1, **params: s
 class TestPartidos:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        _pagina("/partidos", "camara_partidos/single_page", 67, dataInicio="1990-01-01", **POR_ID)
+        _pagina("/partidos", "camara_partidos/single_page", 67, dataInicio="1990-01-01", **ORDEM_POR_ID)
 
         df = ScraperCamaraPartidos(debug=False).raspar(data_inicio="1990-01-01")
 
@@ -39,7 +39,7 @@ class TestPartidos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_sem_filtro_os_partidos_de_hoje(self):
-        _pagina("/partidos", "camara_partidos/atual", 21, **POR_ID)
+        _pagina("/partidos", "camara_partidos/atual", 21, **ORDEM_POR_ID)
 
         df = ScraperCamaraPartidos(debug=False).raspar()
 
@@ -47,7 +47,7 @@ class TestPartidos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
-        _pagina("/partidos", "camara_partidos/no_results", 0, sigla="XYZ", **POR_ID)
+        _pagina("/partidos", "camara_partidos/no_results", 0, sigla="XYZ", **ORDEM_POR_ID)
 
         df = ScraperCamaraPartidos(debug=False).raspar(sigla="XYZ")
 
@@ -56,7 +56,7 @@ class TestPartidos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_legislatura_vai_como_id_legislatura(self):
-        _pagina("/partidos", "camara_partidos/atual", 21, idLegislatura="57", **POR_ID)
+        _pagina("/partidos", "camara_partidos/atual", 21, idLegislatura="57", **ORDEM_POR_ID)
 
         assert len(ScraperCamaraPartidos(debug=False).raspar(id_legislatura=57)) == 21
 
@@ -65,8 +65,8 @@ class TestPartidosDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_partidos(self, mocker):
         mocker.patch("time.sleep")
-        registrar_resposta_api(f"{API}/partidos/36898", PASTA, "camara_partidos_detalhes/partido_01")
-        registrar_resposta_api(f"{API}/partidos/36783", PASTA, "camara_partidos_detalhes/partido_02")
+        registrar_api(f"{API}/partidos/36898", PASTA, "camara_partidos_detalhes/partido_01")
+        registrar_api(f"{API}/partidos/36783", PASTA, "camara_partidos_detalhes/partido_02")
 
         df = ScraperCamaraPartidosDetalhes(debug=False).raspar(id_partido=[36898, 36783])
 
@@ -78,16 +78,13 @@ class TestPartidosDetalhes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_resposta_api(f"{API}/partidos/36898", PASTA, "camara_partidos_detalhes/partido_01")
+        registrar_api(f"{API}/partidos/36898", PASTA, "camara_partidos_detalhes/partido_01")
 
         assert ScraperCamaraPartidosDetalhes(debug=False).raspar(id_partido=36898)["sigla"].tolist() == ["AVANTE"]
 
     @responses.activate
     def test_partido_inexistente_levanta_com_a_explicacao_da_api(self):
-        responses.add(
-            responses.GET, f"{API}/partidos/1", status=404,
-            json={"status": 404, "detail": "A URL passada se refere a um recurso que não existe no sistema."},
-        )
+        registrar_404_api(f"{API}/partidos/1")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             ScraperCamaraPartidosDetalhes(debug=False).raspar(id_partido=1)
 
@@ -96,8 +93,8 @@ class TestPartidosMembros:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_paginacao(self, mocker):
         dormir = mocker.patch("time.sleep")
-        _pagina("/partidos/37906/membros", "camara_partidos_membros/page_01", 146, 1, **POR_ID)
-        _pagina("/partidos/37906/membros", "camara_partidos_membros/page_02", 146, 2, **POR_ID)
+        _pagina("/partidos/37906/membros", "camara_partidos_membros/page_01", 146, 1, **ORDEM_POR_ID)
+        _pagina("/partidos/37906/membros", "camara_partidos_membros/page_02", 146, 2, **ORDEM_POR_ID)
 
         df = ScraperCamaraPartidosMembros(debug=False).raspar(id_partido=37906)
 
@@ -107,7 +104,7 @@ class TestPartidosMembros:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        _pagina("/partidos/36844/membros", "camara_partidos_membros/single_page", 81, **POR_ID)
+        _pagina("/partidos/36844/membros", "camara_partidos_membros/single_page", 81, **ORDEM_POR_ID)
 
         df = ScraperCamaraPartidosMembros(debug=False).raspar(id_partido=36844)
 
@@ -115,7 +112,7 @@ class TestPartidosMembros:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
-        _pagina("/partidos/36783/membros", "camara_partidos_membros/no_results", 0, **POR_ID)
+        _pagina("/partidos/36783/membros", "camara_partidos_membros/no_results", 0, **ORDEM_POR_ID)
 
         df = ScraperCamaraPartidosMembros(debug=False).raspar(id_partido=36783)
 
@@ -153,7 +150,7 @@ class TestPartidosLideres:
 class TestBlocos:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_por_legislatura(self):
-        _pagina("/blocos", "camara_blocos/legislatura", 7, idLegislatura="57", **POR_ID)
+        _pagina("/blocos", "camara_blocos/legislatura", 7, idLegislatura="57", **ORDEM_POR_ID)
 
         df = ScraperCamaraBlocos(debug=False).raspar(id_legislatura=57)
 
@@ -164,13 +161,13 @@ class TestBlocos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_sem_filtro_os_blocos_em_vigor(self):
-        _pagina("/blocos", "camara_blocos/atual", 4, **POR_ID)
+        _pagina("/blocos", "camara_blocos/atual", 4, **ORDEM_POR_ID)
 
         assert len(ScraperCamaraBlocos(debug=False).raspar()) == 4
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_por_id(self):
-        registrar_resposta_api(f"{API}/blocos/584", PASTA, "camara_blocos/bloco")
+        registrar_api(f"{API}/blocos/584", PASTA, "camara_blocos/bloco")
 
         df = ScraperCamaraBlocos(debug=False).raspar(id_bloco=584)
 
@@ -179,7 +176,7 @@ class TestBlocos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
-        _pagina("/blocos", "camara_blocos/no_results", 0, idLegislatura="50", **POR_ID)
+        _pagina("/blocos", "camara_blocos/no_results", 0, idLegislatura="50", **ORDEM_POR_ID)
 
         df = ScraperCamaraBlocos(debug=False).raspar(id_legislatura=50)
 
@@ -195,7 +192,7 @@ class TestBlocos:
 class TestBlocosPartidos:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical(self):
-        registrar_resposta_api(f"{API}/blocos/589/partidos", PASTA, "camara_blocos_partidos/bloco")
+        registrar_api(f"{API}/blocos/589/partidos", PASTA, "camara_blocos_partidos/bloco")
 
         df = ScraperCamaraBlocosPartidos(debug=False).raspar(id_bloco=589)
 
@@ -206,7 +203,7 @@ class TestBlocosPartidos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
-        registrar_resposta_api(f"{API}/blocos/590/partidos", PASTA, "camara_blocos_partidos/no_results")
+        registrar_api(f"{API}/blocos/590/partidos", PASTA, "camara_blocos_partidos/no_results")
 
         df = ScraperCamaraBlocosPartidos(debug=False).raspar(id_bloco=590)
 

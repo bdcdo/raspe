@@ -9,6 +9,7 @@ import pytest
 import responses
 from responses.matchers import query_param_matcher
 
+from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import APIError, ValidationError
 from raspe.scrapers.camara_grupos import (
     ScraperCamaraGrupos,
@@ -16,7 +17,7 @@ from raspe.scrapers.camara_grupos import (
     ScraperCamaraGruposHistorico,
     ScraperCamaraGruposMembros,
 )
-from tests._helpers import load_sample, registrar_pagina_api, registrar_resposta_api
+from tests._helpers import load_sample, registrar_404_api, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/grupos"
 PASTA = "camara_grupos"
@@ -39,8 +40,7 @@ class TestGrupos:
     def test_typical_paginacao(self, mocker):
         dormir = mocker.patch("time.sleep")
         for pagina in (1, 2):
-            registrar_pagina_api(API, PASTA, f"camara_grupos/page_{pagina:02d}", 118, pagina,
-                                 ordenarPor="id", ordem="ASC")
+            registrar_pagina_api(API, PASTA, f"camara_grupos/page_{pagina:02d}", 118, pagina, **ORDEM_POR_ID)
 
         df = ScraperCamaraGrupos(debug=False).raspar()
 
@@ -54,8 +54,8 @@ class TestGruposDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_grupos(self, mocker):
         mocker.patch("time.sleep")
-        registrar_resposta_api(f"{API}/4", PASTA, "camara_grupos_detalhes/grupo_01")
-        registrar_resposta_api(f"{API}/12", PASTA, "camara_grupos_detalhes/grupo_02")
+        registrar_api(f"{API}/4", PASTA, "camara_grupos_detalhes/grupo_01")
+        registrar_api(f"{API}/12", PASTA, "camara_grupos_detalhes/grupo_02")
 
         df = ScraperCamaraGruposDetalhes(debug=False).raspar(id_grupo=[4, 12])
 
@@ -68,16 +68,13 @@ class TestGruposDetalhes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_resposta_api(f"{API}/4", PASTA, "camara_grupos_detalhes/grupo_01")
+        registrar_api(f"{API}/4", PASTA, "camara_grupos_detalhes/grupo_01")
 
         assert ScraperCamaraGruposDetalhes(debug=False).raspar(id_grupo=4)["id"].tolist() == [4]
 
     @responses.activate
     def test_grupo_inexistente_levanta_com_a_explicacao_da_api(self):
-        responses.add(
-            responses.GET, f"{API}/9999", status=404,
-            json={"status": 404, "detail": "A URL passada se refere a um recurso que não existe no sistema."},
-        )
+        registrar_404_api(f"{API}/9999")
         with pytest.raises(APIError, match="HTTP 404"):
             ScraperCamaraGruposDetalhes(debug=False).raspar(id_grupo=9999)
 
@@ -85,7 +82,7 @@ class TestGruposDetalhes:
 class TestGruposHistorico:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_resposta_api(f"{API}/4/historico", PASTA, "camara_grupos_historico/grupo")
+        registrar_api(f"{API}/4/historico", PASTA, "camara_grupos_historico/grupo")
 
         df = ScraperCamaraGruposHistorico(debug=False).raspar(id_grupo=4)
 
@@ -95,7 +92,7 @@ class TestGruposHistorico:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
-        registrar_resposta_api(f"{API}/9999/historico", PASTA, "camara_grupos_historico/no_results")
+        registrar_api(f"{API}/9999/historico", PASTA, "camara_grupos_historico/no_results")
 
         df = ScraperCamaraGruposHistorico(debug=False).raspar(id_grupo=9999)
 

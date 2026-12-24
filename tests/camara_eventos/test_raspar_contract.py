@@ -8,6 +8,7 @@ import json
 import pytest
 import responses
 
+from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import APIError, ValidationError
 from raspe.scrapers.camara_eventos import (
     ScraperCamaraEventos,
@@ -16,10 +17,9 @@ from raspe.scrapers.camara_eventos import (
     ScraperCamaraEventosOrgaos,
     ScraperCamaraEventosPauta,
 )
-from tests._helpers import load_sample, registrar_pagina_api, registrar_resposta_api
+from tests._helpers import load_sample, registrar_404_api, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2"
-POR_ID = {"ordenarPor": "id", "ordem": "ASC"}
 JUNHO = {"dataInicio": "2024-06-01", "dataFim": "2024-06-30"}
 COMISSOES = {"codTipoOrgao": "2", "dataInicio": "2024-06-01", "dataFim": "2024-06-15"}
 CMULHER = 537870
@@ -27,13 +27,13 @@ CMULHER = 537870
 
 def _eventos(caminho: str, amostra: str, total: int, pagina: int = 1, **params: str) -> None:
     registrar_pagina_api(
-        f"{API}{caminho}", "camara_eventos", f"camara_eventos/{amostra}", total, pagina, **POR_ID, **params
+        f"{API}{caminho}", "camara_eventos", f"camara_eventos/{amostra}", total, pagina, **ORDEM_POR_ID, **params
     )
 
 
 def _por_evento(evento: int, tabela: str, amostra: str) -> None:
     sufixo = f"/{tabela}" if tabela != "detalhes" else ""
-    registrar_resposta_api(f"{API}/eventos/{evento}{sufixo}", "camara_eventos", f"camara_eventos_{tabela}/{amostra}")
+    registrar_api(f"{API}/eventos/{evento}{sufixo}", "camara_eventos", f"camara_eventos_{tabela}/{amostra}")
 
 
 class TestEventos:
@@ -168,10 +168,7 @@ class TestDetalhes:
 
     @responses.activate
     def test_evento_inexistente_levanta_com_a_explicacao_da_api(self):
-        responses.add(
-            responses.GET, f"{API}/eventos/1", status=404,
-            json={"status": 404, "detail": "A URL passada se refere a um recurso que não existe no sistema."},
-        )
+        registrar_404_api(f"{API}/eventos/1")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             ScraperCamaraEventosDetalhes(debug=False).raspar(id_evento=1)
 

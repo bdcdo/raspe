@@ -15,6 +15,7 @@ import pytest
 import responses
 from responses import matchers
 
+from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import APIError, ScraperError, ValidationError
 from raspe.schemas.camara_proposicoes import OutputCamaraProposicoes
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
@@ -23,7 +24,7 @@ from tests._helpers import load_sample, load_sample_bytes
 API_URL = "https://dadosabertos.camara.leg.br/api/v2/proposicoes"
 COLUNAS = OutputCamaraProposicoes.colunas()
 # O que toda requisição leva, seja qual for a busca.
-QUERY_FIXA = {"itens": "100", "ordenarPor": "id", "ordem": "ASC"}
+QUERY_FIXA = {"itens": "100", **ORDEM_POR_ID}
 
 
 def _registrar(filtros: dict[str, str], total: int, *amostras: str | bytes) -> None:

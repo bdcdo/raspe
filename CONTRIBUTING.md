@@ -63,6 +63,8 @@ atualize a branch com a `main` antes de cada merge.
    resultado não sai cortado: as janelas cobrem o período sem buraco e respeitam o limite da API.
 4. **Chamada real.** Cada PR registra na descrição uma chamada real das fábricas novas (o que
    foi pedido, quantas linhas vieram, o total que a API informou) e atualiza README e CHANGELOG.
+5. **Sem repetir a base.** A tabela e os contratos usam o que a base e os helpers já declaram
+   (passos 3 e 5); o `tests/apis/test_guardas_base.py` reprova a cópia local.
 
 ## Como acrescentar uma tabela
 
@@ -105,20 +107,21 @@ Escreva o que achou, com data e números, na docstring da classe.
 ### 3. A classe, em `src/raspe/scrapers/<area>.py`
 
 ```python
-class ScraperCamaraVotos(APIScraper):
+class ScraperCamaraVotos(CamaraAPIScraper):
     """Votos de cada deputado numa votação (``/votacoes/{id}/votos``)."""
 
     nome = "CAMARA_VOTOS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorVotacao
     schema_saida = OutputCamaraVotos
     rotas = {'id_votacao': Rota("/votacoes/{id}/votos")}
 ```
 
-`rotas` liga o parâmetro de id à rota; a chave `None` é a rota sem id. Os atributos da
-[`Rota`](src/raspe/api_scraper.py): `paginada`, `filtros` (parâmetro de `raspar()` -> da API),
-`fixos` (ordenação estável, como `ordenarPor=id`), `meses_por_consulta`, `mesmo_ano`,
-`exige_periodo`, `coluna_data`, `formato_data` (`%Y%m%d` em boa parte do Senado),
+A tabela da Câmara herda de `CamaraAPIScraper`, que já traz a raiz (`API_CAMARA`); não declare
+`api_raiz`. `rotas` liga o parâmetro de id à rota; a chave `None` é a rota sem id. Os atributos da
+[`Rota`](src/raspe/api_scraper.py): `paginada`, `filtros` (parâmetro de `raspar()` -> da API;
+`FILTROS_DE_DATA` para `data_inicio` e `data_fim`), `fixos` (ordenação estável: `ORDEM_POR_ID` nas
+listas paginadas da Câmara que a aceitam; os sub-recursos costumam responder 400),
+`meses_por_consulta`, `mesmo_ano`, `exige_periodo`, `coluna_data`, `formato_data` (`%Y%m%d` em boa parte do Senado),
 `dispensam_periodo` (filtros com que a API deixa de limitar o período) e `padrao_id` (regex com
 grupos nomeados que dividem o id no caminho: `PEC 45/2019` em `/materia/{sigla}/{numero}/{ano}`).
 O caminho também aceita `{<parâmetro>}`, como `/agenda/{data_inicio}/{data_fim}`: o parâmetro
@@ -150,9 +153,11 @@ inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagi
 - Nenhum CPF real nos samples: troque o CPF de deputado e o de fornecedor pessoa física por
   `CPF_FICTICIO` (`tests/test_samples_guardas.py`).
 - Contratos em `tests/<area>/test_raspar_contract.py` (e `test_raspar_<grupo>_contract.py`, quando a
-  área tem várias tabelas), com `responses` e `query_param_matcher`
-  na query exata, `mocker.patch("time.sleep")` onde houver mais de uma requisição e colunas por
-  igualdade com o schema. Um teste por regra de período (janelas, mesmo ano, até hoje, recusa) e
+  área tem várias tabelas), com `responses` e `query_param_matcher` na query exata: use
+  `registrar_api` (rota sem paginação), `registrar_pagina_api` (página com `X-Total-Count`) e
+  `registrar_404_api` (id inexistente na Câmara), de `tests/_helpers.py`;
+  `mocker.patch("time.sleep")` onde houver mais de uma requisição; e colunas por igualdade com o
+  schema. Um teste por regra de período (janelas, mesmo ano, até hoje, recusa) e
   um teste parametrizado que prova que as janelas cobrem o período sem buraco.
 - Os testes offline não tocam a rede: o `tests/conftest.py` reprova qualquer conexão externa.
 

@@ -2,6 +2,8 @@
 
 from pydantic import Field
 
+from raspe.utils import API_CAMARA
+
 from .base import (
     AnoMixin,
     AutoriaMixin,
@@ -67,7 +69,7 @@ class OutputCamaraProposicoes(OutputBase):
     id: int = Field(description="Identificador da proposição na Câmara.", examples=[2239462])
     uri: str = Field(
         description="Endereço da proposição na API, que devolve os detalhes dela.",
-        examples=["https://dadosabertos.camara.leg.br/api/v2/proposicoes/2239462"],
+        examples=[f"{API_CAMARA}/proposicoes/2239462"],
     )
     sigla_tipo: str = Field(description="Sigla do tipo de proposição.", examples=["PL"])
     cod_tipo: int = Field(description="Código numérico do tipo de proposição.", examples=[139])

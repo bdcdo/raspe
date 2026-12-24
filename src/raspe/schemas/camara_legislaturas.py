@@ -10,11 +10,9 @@ from datetime import date
 from pydantic import Field, field_validator
 
 from raspe.exceptions import ValidationError as ScraperValidationError
-from raspe.utils import validar_data
+from raspe.utils import API_CAMARA, validar_data
 
 from .base import InputBase, OutputRaiz, campo_de_ids
-
-_API = "https://dadosabertos.camara.leg.br/api/v2"
 
 
 class InputCamaraLegislaturas(InputBase):
@@ -50,7 +48,7 @@ class OutputCamaraLegislaturas(OutputRaiz):
 
     id_legislatura: int | None = Field(description="Legislatura pedida em `id_legislatura`, ou nulo.", examples=[57])
     id: int = Field(description="Número da legislatura.", examples=[57])
-    uri: str = Field(description="Endereço da legislatura na API.", examples=[f"{_API}/legislaturas/57"])
+    uri: str = Field(description="Endereço da legislatura na API.", examples=[f"{API_CAMARA}/legislaturas/57"])
     data_inicio: str = Field(description="Início, AAAA-MM-DD.", examples=["2023-02-01"])
     data_fim: str = Field(description="Fim, AAAA-MM-DD.", examples=["2027-01-31"])
 
@@ -67,10 +65,12 @@ class OutputCamaraLideres(_PorLegislatura):
     parlamentar_id: int = Field(
         description="Deputado, o `id` de `raspe.camara_deputados()`.", examples=[73801]
     )
-    parlamentar_uri: str = Field(description="Endereço do deputado na API.", examples=[f"{_API}/deputados/73801"])
+    parlamentar_uri: str = Field(description="Endereço do deputado na API.", examples=[f"{API_CAMARA}/deputados/73801"])
     parlamentar_nome: str = Field(description="Nome parlamentar.", examples=["RENILDO CALHEIROS"])
     parlamentar_sigla_partido: str | None = Field(description="Partido do deputado.", examples=["PT"])
-    parlamentar_uri_partido: str | None = Field(description="Partido na API.", examples=[f"{_API}/partidos/36844"])
+    parlamentar_uri_partido: str | None = Field(
+        description="Partido na API.", examples=[f"{API_CAMARA}/partidos/36844"]
+    )
     parlamentar_sigla_uf: str | None = Field(description="Unidade da federação.", examples=["SP"])
     parlamentar_id_legislatura: int | None = Field(description="Legislatura do deputado.", examples=[53])
     parlamentar_email: str | None = Field(
@@ -83,7 +83,7 @@ class OutputCamaraLideres(_PorLegislatura):
     titulo: str = Field(description="Cargo na liderança.", examples=["Líder", "Vice-Líder"])
     bancada_tipo: str = Field(description="Tipo de bancada.", examples=["Partido Político", "Bloco Parlamentar"])
     bancada_nome: str = Field(description="Bancada.", examples=["PT"])
-    bancada_uri: str | None = Field(description="Bancada na API, ou nulo.", examples=[f"{_API}/partidos/36844"])
+    bancada_uri: str | None = Field(description="Bancada na API, ou nulo.", examples=[f"{API_CAMARA}/partidos/36844"])
     data_inicio: str = Field(description="Início no cargo, AAAA-MM-DD.", examples=["2007-02-01"])
     data_fim: str | None = Field(description="Fim no cargo, ou nulo.", examples=["2007-03-07"])
 
@@ -92,10 +92,10 @@ class OutputCamaraMesa(_PorLegislatura):
     """Membros da Mesa Diretora numa legislatura (``/legislaturas/{id}/mesa``), um por cargo e período."""
 
     id: int = Field(description="Deputado, o `id` de `raspe.camara_deputados()`.", examples=[178947])
-    uri: str = Field(description="Endereço do deputado na API.", examples=[f"{_API}/deputados/178947"])
+    uri: str = Field(description="Endereço do deputado na API.", examples=[f"{API_CAMARA}/deputados/178947"])
     nome: str = Field(description="Nome parlamentar.", examples=["Sóstenes Cavalcante"])
     sigla_partido: str | None = Field(description="Sigla do partido.", examples=["PL"])
-    uri_partido: str | None = Field(description="Partido na API.", examples=[f"{_API}/partidos/37906"])
+    uri_partido: str | None = Field(description="Partido na API.", examples=[f"{API_CAMARA}/partidos/37906"])
     sigla_uf: str | None = Field(description="Unidade da federação.", examples=["RJ"])
     url_foto: str | None = Field(
         description="Endereço da foto.", examples=["https://www.camara.leg.br/internet/deputado/bandep/178947.jpg"]

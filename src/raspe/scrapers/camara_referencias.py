@@ -19,15 +19,14 @@ Exemplo:
     >>> tipos = raspe.camara_referencias().raspar(tabela="eventos/codTipoEvento")
 """
 
-from ..api_scraper import API_CAMARA, APIScraper, Rota
+from ..api_scraper import CamaraAPIScraper, Rota
 from ..schemas.camara_referencias import InputCamaraReferencias, OutputCamaraReferencias
 
 
-class ScraperCamaraReferencias(APIScraper):
+class ScraperCamaraReferencias(CamaraAPIScraper):
     """Tabelas de referência da Câmara (``/referencias/<area>/<tabela>``)."""
 
     nome = "CAMARA_REFERENCIAS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraReferencias
     schema_saida = OutputCamaraReferencias
     rotas = {'tabela': Rota("/referencias/{area}/{tabela}", padrao_id=r"(?P<area>[a-z]+)/(?P<tabela>[A-Za-z]+)")}

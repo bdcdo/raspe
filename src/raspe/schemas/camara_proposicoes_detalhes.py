@@ -12,11 +12,12 @@ from typing import Any
 
 from pydantic import Field
 
+from raspe.utils import API_CAMARA
+
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
-_API = "https://dadosabertos.camara.leg.br/api/v2"
-_URI_PL_696 = f"{_API}/proposicoes/2239462"
-_URI_PLEN = f"{_API}/orgaos/180"
+_URI_PL_696 = f"{API_CAMARA}/proposicoes/2239462"
+_URI_PLEN = f"{API_CAMARA}/orgaos/180"
 _INTEIRO_TEOR = "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127"
 
 
@@ -78,10 +79,10 @@ class OutputCamaraProposicoesDetalhes(OutputRaiz):
         description="Órgão da última tramitação, ou nulo.", examples=["MESA"]
     )
     status_proposicao_uri_orgao: str | None = Field(
-        description="Endereço desse órgão na API, ou nulo.", examples=[f"{_API}/orgaos/4"]
+        description="Endereço desse órgão na API, ou nulo.", examples=[f"{API_CAMARA}/orgaos/4"]
     )
     status_proposicao_uri_ultimo_relator: str | None = Field(
-        description="Endereço do último relator na API, ou nulo.", examples=[f"{_API}/deputados/204518"]
+        description="Endereço do último relator na API, ou nulo.", examples=[f"{API_CAMARA}/deputados/204518"]
     )
     status_proposicao_regime: str | None = Field(
         description="Regime de tramitação, ou nulo.", examples=["Urgência (Art. 155, RICD)"]
@@ -133,7 +134,7 @@ class OutputCamaraProposicoesAutores(OutputRaiz):
     id_proposicao: int = _coluna_id_proposicao()
     uri: str | None = Field(
         description="Endereço do autor na API (o deputado, o órgão...), ou nulo.",
-        examples=[f"{_API}/deputados/204528"],
+        examples=[f"{API_CAMARA}/deputados/204528"],
     )
     nome: str = Field(description="Nome do autor.", examples=["Adriana Ventura"])
     cod_tipo: int = Field(description="Código do tipo de autor.", examples=[10000])
@@ -150,7 +151,9 @@ class OutputCamaraProposicoesRelacionadas(OutputRaiz):
 
     id_proposicao: int = _coluna_id_proposicao()
     id: int = Field(description="Identificador da proposição relacionada.", examples=[2241901])
-    uri: str = Field(description="Endereço da proposição relacionada na API.", examples=[f"{_API}/proposicoes/2241901"])
+    uri: str = Field(
+        description="Endereço da proposição relacionada na API.", examples=[f"{API_CAMARA}/proposicoes/2241901"]
+    )
     sigla_tipo: str = Field(description="Sigla do tipo.", examples=["PPP"])
     cod_tipo: str = Field(description="Código do tipo, como texto.", examples=["192"])
     numero: str = Field(description="Número, como texto.", examples=["1"])
@@ -185,7 +188,7 @@ class OutputCamaraProposicoesTramitacoes(OutputRaiz):
     sigla_orgao: str | None = Field(description="Órgão em que ocorreu, ou nulo.", examples=["PLEN"])
     uri_orgao: str | None = Field(description="Endereço do órgão na API, ou nulo.", examples=[_URI_PLEN])
     uri_ultimo_relator: str | None = Field(
-        description="Endereço do relator na API, ou nulo.", examples=[f"{_API}/deputados/204518"]
+        description="Endereço do relator na API, ou nulo.", examples=[f"{API_CAMARA}/deputados/204518"]
     )
     regime: str | None = Field(description="Regime de tramitação, ou nulo.", examples=["Urgência (Art. 155, RICD)"])
     descricao_tramitacao: str | None = Field(

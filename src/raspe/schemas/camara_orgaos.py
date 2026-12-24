@@ -9,11 +9,12 @@ from typing import Any
 
 from pydantic import Field
 
+from raspe.utils import API_CAMARA
+
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
-_API = "https://dadosabertos.camara.leg.br/api/v2"
 _CCJC = "Comissão de Constituição e Justiça e de Cidadania"
-_URI_CCJC = f"{_API}/orgaos/2003"
+_URI_CCJC = f"{API_CAMARA}/orgaos/2003"
 _APELIDO_CCJC = "Constituição e Justiça e de Cidadania"
 _RESUMIDO_CCJC = "Constituição e Justiça"
 
@@ -45,7 +46,7 @@ class InputCamaraOrgaos(IntervaloDatasMixin):
         ge=1,
         description=(
             "Código do tipo de órgão (2 é comissão permanente, 4 é CPI), da lista em "
-            "https://dadosabertos.camara.leg.br/api/v2/referencias/orgaos/codTipoOrgao."
+            f"{API_CAMARA}/referencias/orgaos/codTipoOrgao."
         ),
         examples=[2],
     )
@@ -123,13 +124,13 @@ class OutputCamaraOrgaosMembros(OutputRaiz):
 
     id_orgao: int = _coluna_id_orgao()
     id: int = Field(description="Identificador do deputado, o `id` de `raspe.camara_deputados()`.", examples=[73604])
-    uri: str = Field(description="Endereço do deputado na API.", examples=[f"{_API}/deputados/73604"])
+    uri: str = Field(description="Endereço do deputado na API.", examples=[f"{API_CAMARA}/deputados/73604"])
     nome: str = Field(description="Nome parlamentar.", examples=["Rui Falcão"])
     sigla_partido: str | None = Field(description="Sigla do partido, ou nulo.", examples=["PT"])
     uri_partido: str | None = Field(
         description="Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas "
         "diferentes do mesmo deputado.",
-        examples=[f"{_API}/partidos/134"],
+        examples=[f"{API_CAMARA}/partidos/134"],
     )
     sigla_uf: str | None = Field(description="Unidade da federação do mandato, ou nulo.", examples=["SP"])
     id_legislatura: int = Field(description="Legislatura.", examples=[57])

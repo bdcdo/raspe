@@ -39,7 +39,7 @@ Exemplo:
 
 from typing import Any
 
-from ..api_scraper import API_CAMARA, FILTROS_DE_DATA, APIScraper, Rota
+from ..api_scraper import FILTROS_DE_DATA, ORDEM_POR_ID, CamaraAPIScraper, Rota
 from ..exceptions import ValidationError
 from ..schemas.camara_orgaos import (
     InputCamaraOrgaos,
@@ -51,11 +51,10 @@ from ..schemas.camara_orgaos import (
 )
 
 
-class ScraperCamaraOrgaos(APIScraper):
+class ScraperCamaraOrgaos(CamaraAPIScraper):
     """Lista de órgãos da Câmara (``/orgaos``), por sigla, tipo ou data de criação."""
 
     nome = "CAMARA_ORGAOS"
-    api_raiz = API_CAMARA
     coluna_id = 'id'
     schema_entrada = InputCamaraOrgaos
     schema_saida = OutputCamaraOrgaos
@@ -64,7 +63,7 @@ class ScraperCamaraOrgaos(APIScraper):
             "/orgaos",
             paginada=True,
             filtros={**FILTROS_DE_DATA, 'sigla': 'sigla', 'cod_tipo_orgao': 'codTipoOrgao'},
-            fixos={'ordenarPor': 'id', 'ordem': 'ASC'},
+            fixos=ORDEM_POR_ID,
         ),
     }
 
@@ -90,21 +89,19 @@ class ScraperCamaraOrgaos(APIScraper):
         return kwargs
 
 
-class ScraperCamaraOrgaosDetalhes(APIScraper):
+class ScraperCamaraOrgaosDetalhes(CamaraAPIScraper):
     """Detalhes de órgãos da Câmara (``/orgaos/{id}``), uma linha por órgão."""
 
     nome = "CAMARA_ORGAOS_DETALHES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorOrgao
     schema_saida = OutputCamaraOrgaosDetalhes
     rotas = {'id_orgao': Rota("/orgaos/{id}")}
 
 
-class ScraperCamaraOrgaosMembros(APIScraper):
+class ScraperCamaraOrgaosMembros(CamaraAPIScraper):
     """Membros de órgãos da Câmara (``/orgaos/{id}/membros``) num período."""
 
     nome = "CAMARA_ORGAOS_MEMBROS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraOrgaosMembros
     schema_saida = OutputCamaraOrgaosMembros
     rotas = {'id_orgao': Rota("/orgaos/{id}/membros", paginada=True, filtros=FILTROS_DE_DATA, exige_periodo=True)}

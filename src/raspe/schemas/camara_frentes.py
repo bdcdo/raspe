@@ -7,10 +7,10 @@ o de ``raspe.camara_deputados_frentes()``.
 
 from pydantic import Field
 
+from raspe.utils import API_CAMARA
+
 from .base import InputBase, OutputRaiz, campo_de_ids
 from .camara_deputados import OutputCamaraDeputados
-
-_API = "https://dadosabertos.camara.leg.br/api/v2"
 
 
 class InputCamaraFrentes(InputBase):
@@ -33,7 +33,7 @@ class OutputCamaraFrentes(OutputRaiz):
     """Frentes parlamentares da Câmara (``/frentes``), uma por linha."""
 
     id: int = Field(description="Identificador da frente.", examples=[52171])
-    uri: str = Field(description="Endereço da frente na API.", examples=[f"{_API}/frentes/52171"])
+    uri: str = Field(description="Endereço da frente na API.", examples=[f"{API_CAMARA}/frentes/52171"])
     titulo: str = Field(description="Nome da frente.", examples=["FRENTE PLURISSETORIAL EM DEFESA DAS FORÇAS ARMADAS"])
     id_legislatura: int = Field(description="Legislatura da frente.", examples=[52])
 
@@ -65,10 +65,12 @@ class OutputCamaraFrentesDetalhes(OutputCamaraFrentes, _PorFrente):
     coordenador_id: int | None = Field(
         description="Coordenador, o `id` de `raspe.camara_deputados()`, ou nulo.", examples=[220686]
     )
-    coordenador_uri: str | None = Field(description="Coordenador na API.", examples=[f"{_API}/deputados/220686"])
+    coordenador_uri: str | None = Field(description="Coordenador na API.", examples=[f"{API_CAMARA}/deputados/220686"])
     coordenador_nome: str | None = Field(description="Nome do coordenador.", examples=["Duarte Jr."])
     coordenador_sigla_partido: str | None = Field(description="Partido do coordenador.", examples=["AVANTE"])
-    coordenador_uri_partido: str | None = Field(description="Partido na API.", examples=[f"{_API}/partidos/36898"])
+    coordenador_uri_partido: str | None = Field(
+        description="Partido na API.", examples=[f"{API_CAMARA}/partidos/36898"]
+    )
     coordenador_sigla_uf: str | None = Field(description="Unidade da federação do coordenador.", examples=["MA"])
     coordenador_id_legislatura: int | None = Field(description="Legislatura do coordenador.", examples=[57])
     coordenador_url_foto: str | None = Field(

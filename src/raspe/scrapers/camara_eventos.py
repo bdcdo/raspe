@@ -56,7 +56,7 @@ from typing import Any
 
 import pandas as pd
 
-from ..api_scraper import API_CAMARA, FILTROS_DE_DATA, APIScraper, Rota
+from ..api_scraper import FILTROS_DE_DATA, ORDEM_POR_ID, CamaraAPIScraper, Rota
 from ..schemas.camara_eventos import (
     InputCamaraEventos,
     InputCamaraPorEvento,
@@ -67,19 +67,16 @@ from ..schemas.camara_eventos import (
     OutputCamaraEventosPauta,
 )
 
-_POR_ID = {'ordenarPor': 'id', 'ordem': 'ASC'}
-
 
 def _lista(caminho: str, **filtros: str) -> Rota:
     """Rota de lista de eventos: paginada, ordenada por id e com ``data_inicio`` obrigatória."""
-    return Rota(caminho, paginada=True, filtros={**FILTROS_DE_DATA, **filtros}, fixos=_POR_ID, exige_periodo=True)
+    return Rota(caminho, paginada=True, filtros={**FILTROS_DE_DATA, **filtros}, fixos=ORDEM_POR_ID, exige_periodo=True)
 
 
-class ScraperCamaraEventos(APIScraper):
+class ScraperCamaraEventos(CamaraAPIScraper):
     """Eventos da Câmara num período, de um deputado ou de um órgão, uma linha por evento e órgão."""
 
     nome = "CAMARA_EVENTOS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraEventos
     schema_saida = OutputCamaraEventos
     rotas = {
@@ -131,41 +128,37 @@ class ScraperCamaraEventos(APIScraper):
         return super()._coletar(**kwargs).drop_duplicates(subset=['id', 'orgao_id'], ignore_index=True)
 
 
-class ScraperCamaraEventosDetalhes(APIScraper):
+class ScraperCamaraEventosDetalhes(CamaraAPIScraper):
     """Detalhes de eventos da Câmara (``/eventos/{id}``), uma linha por evento."""
 
     nome = "CAMARA_EVENTOS_DETALHES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorEvento
     schema_saida = OutputCamaraEventosDetalhes
     rotas = {'id_evento': Rota("/eventos/{id}")}
 
 
-class ScraperCamaraEventosDeputados(APIScraper):
+class ScraperCamaraEventosDeputados(CamaraAPIScraper):
     """Deputados presentes em eventos da Câmara (``/eventos/{id}/deputados``)."""
 
     nome = "CAMARA_EVENTOS_DEPUTADOS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorEvento
     schema_saida = OutputCamaraEventosDeputados
     rotas = {'id_evento': Rota("/eventos/{id}/deputados")}
 
 
-class ScraperCamaraEventosOrgaos(APIScraper):
+class ScraperCamaraEventosOrgaos(CamaraAPIScraper):
     """Órgãos de eventos da Câmara (``/eventos/{id}/orgaos``), sem repetição."""
 
     nome = "CAMARA_EVENTOS_ORGAOS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorEvento
     schema_saida = OutputCamaraEventosOrgaos
     rotas = {'id_evento': Rota("/eventos/{id}/orgaos")}
 
 
-class ScraperCamaraEventosPauta(APIScraper):
+class ScraperCamaraEventosPauta(CamaraAPIScraper):
     """Pauta de eventos da Câmara (``/eventos/{id}/pauta``), um item por linha."""
 
     nome = "CAMARA_EVENTOS_PAUTA"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorEvento
     schema_saida = OutputCamaraEventosPauta
     rotas = {'id_evento': Rota("/eventos/{id}/pauta")}

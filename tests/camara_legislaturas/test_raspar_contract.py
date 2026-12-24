@@ -9,19 +9,19 @@ import pytest
 import responses
 from responses.matchers import query_param_matcher
 
+from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import APIError, ValidationError
 from raspe.scrapers.camara_legislaturas import ScraperCamaraLegislaturas, ScraperCamaraLideres, ScraperCamaraMesa
-from tests._helpers import load_sample, registrar_pagina_api, registrar_resposta_api
+from tests._helpers import load_sample, registrar_404_api, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/legislaturas"
-POR_ID = {"ordenarPor": "id", "ordem": "ASC"}
 PASTA = "camara_legislaturas"
 
 
 class TestLegislaturas:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_pagina_api(API, PASTA, "camara_legislaturas/single_page", 57, **POR_ID)
+        registrar_pagina_api(API, PASTA, "camara_legislaturas/single_page", 57, **ORDEM_POR_ID)
 
         df = ScraperCamaraLegislaturas(debug=False).raspar()
 
@@ -31,13 +31,13 @@ class TestLegislaturas:
     @responses.activate(assert_all_requests_are_fired=True)
     @pytest.mark.parametrize("data", ["2010-05-05", "05/05/2010"])
     def test_data_vai_na_query_normalizada(self, data):
-        registrar_pagina_api(API, PASTA, "camara_legislaturas/data", 1, data="2010-05-05", **POR_ID)
+        registrar_pagina_api(API, PASTA, "camara_legislaturas/data", 1, data="2010-05-05", **ORDEM_POR_ID)
 
         assert ScraperCamaraLegislaturas(debug=False).raspar(data=data)["id"].tolist() == [53]
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_por_id(self):
-        registrar_resposta_api(f"{API}/57", PASTA, "camara_legislaturas/legislatura")
+        registrar_api(f"{API}/57", PASTA, "camara_legislaturas/legislatura")
 
         df = ScraperCamaraLegislaturas(debug=False).raspar(id_legislatura=57)
 
@@ -47,7 +47,7 @@ class TestLegislaturas:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
-        registrar_pagina_api(API, PASTA, "camara_legislaturas/no_results", 0, data="1500-01-01", **POR_ID)
+        registrar_pagina_api(API, PASTA, "camara_legislaturas/no_results", 0, data="1500-01-01", **ORDEM_POR_ID)
 
         df = ScraperCamaraLegislaturas(debug=False).raspar(data="1500-01-01")
 
@@ -101,8 +101,8 @@ class TestMesa:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_legislaturas(self, mocker):
         mocker.patch("time.sleep")
-        registrar_resposta_api(f"{API}/57/mesa", PASTA, "camara_mesa/legislatura_01")
-        registrar_resposta_api(f"{API}/53/mesa", PASTA, "camara_mesa/legislatura_02")
+        registrar_api(f"{API}/57/mesa", PASTA, "camara_mesa/legislatura_01")
+        registrar_api(f"{API}/53/mesa", PASTA, "camara_mesa/legislatura_02")
 
         df = ScraperCamaraMesa(debug=False).raspar(id_legislatura=[57, 53])
 
@@ -113,7 +113,7 @@ class TestMesa:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_resposta_api(f"{API}/57/mesa", PASTA, "camara_mesa/legislatura_01")
+        registrar_api(f"{API}/57/mesa", PASTA, "camara_mesa/legislatura_01")
 
         df = ScraperCamaraMesa(debug=False).raspar(id_legislatura=57)
 
@@ -121,7 +121,7 @@ class TestMesa:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
-        registrar_resposta_api(f"{API}/51/mesa", PASTA, "camara_mesa/no_results")
+        registrar_api(f"{API}/51/mesa", PASTA, "camara_mesa/no_results")
 
         df = ScraperCamaraMesa(debug=False).raspar(id_legislatura=51)
 
@@ -130,9 +130,6 @@ class TestMesa:
 
     @responses.activate
     def test_legislatura_inexistente_levanta_com_a_explicacao_da_api(self):
-        responses.add(
-            responses.GET, f"{API}/99/mesa", status=404,
-            json={"status": 404, "detail": "A URL passada se refere a um recurso que não existe no sistema."},
-        )
+        registrar_404_api(f"{API}/99/mesa")
         with pytest.raises(APIError, match="HTTP 404"):
             ScraperCamaraMesa(debug=False).raspar(id_legislatura=99)

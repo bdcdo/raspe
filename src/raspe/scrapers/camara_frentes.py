@@ -22,7 +22,7 @@ Exemplo:
     >>> membros = raspe.camara_frentes_membros().raspar(id_frente=55703)
 """
 
-from ..api_scraper import API_CAMARA, APIScraper, Rota
+from ..api_scraper import CamaraAPIScraper, Rota
 from ..schemas.camara_frentes import (
     InputCamaraFrentes,
     InputCamaraPorFrente,
@@ -32,32 +32,29 @@ from ..schemas.camara_frentes import (
 )
 
 
-class ScraperCamaraFrentes(APIScraper):
+class ScraperCamaraFrentes(CamaraAPIScraper):
     """Frentes parlamentares da Câmara (``/frentes``), de uma legislatura ou de todas."""
 
     nome = "CAMARA_FRENTES"
-    api_raiz = API_CAMARA
     coluna_id = 'id'
     schema_entrada = InputCamaraFrentes
     schema_saida = OutputCamaraFrentes
     rotas = {None: Rota("/frentes", paginada=True, filtros={'id_legislatura': 'idLegislatura'})}
 
 
-class ScraperCamaraFrentesDetalhes(APIScraper):
+class ScraperCamaraFrentesDetalhes(CamaraAPIScraper):
     """Detalhes de frentes parlamentares (``/frentes/{id}``), uma por linha."""
 
     nome = "CAMARA_FRENTES_DETALHES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorFrente
     schema_saida = OutputCamaraFrentesDetalhes
     rotas = {'id_frente': Rota("/frentes/{id}")}
 
 
-class ScraperCamaraFrentesMembros(APIScraper):
+class ScraperCamaraFrentesMembros(CamaraAPIScraper):
     """Deputados de frentes parlamentares (``/frentes/{id}/membros``)."""
 
     nome = "CAMARA_FRENTES_MEMBROS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorFrente
     schema_saida = OutputCamaraFrentesMembros
     rotas = {'id_frente': Rota("/frentes/{id}/membros")}
