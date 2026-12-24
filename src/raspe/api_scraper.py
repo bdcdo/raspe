@@ -867,8 +867,7 @@ class SenadoAPIScraper(APIScraper):
     """
 
     api_raiz = API_SENADO
-    # Sem ClassVar: a tabela cujas listas têm formas diferentes o escolhe por resposta (senado_referencias).
-    registros: tuple[str, ...] = ()
+    registros: ClassVar[tuple[str, ...]] = ()
     listas: ClassVar[Mapping[str, str | None]] = {}
     sem_prefixo: ClassVar[tuple[str, ...]] = ()
     explodir: ClassVar[tuple[str, str] | None] = None
@@ -887,8 +886,22 @@ class SenadoAPIScraper(APIScraper):
         if malformados:
             raise TypeError(f"{cls.__name__}: caminho de 'listas' com trecho vazio: {malformados}.")
 
+    def _registros_de(self, corpo: Any) -> tuple[str, ...]:  # pylint: disable=unused-argument
+        """O caminho até os registros de uma resposta: ``registros``.
+
+        A tabela cujas respostas mudam de forma (listas em JSON e em XML convertido na
+        mesma rota) o escolhe pela resposta.
+
+        Args:
+            corpo: Resposta decodificada.
+
+        Returns:
+            tuple[str, ...]: As chaves até os registros, como em ``registros``.
+        """
+        return self.registros
+
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
-        """Os registros de uma resposta do Senado, seguindo ``registros``.
+        """Os registros de uma resposta do Senado, seguindo ``registros`` (ou ``_registros_de``).
 
         Na resposta de XML convertido (a raiz traz ``Metadados``), a chave que falta
         depois da raiz é coleção vazia: o XML omite o elemento sem itens. Sem
@@ -912,7 +925,8 @@ class SenadoAPIScraper(APIScraper):
         """
         no = corpo
         xml_convertido = False
-        for nivel, (anterior, chave) in enumerate(zip((None, *self.registros), self.registros)):
+        registros = self._registros_de(corpo)
+        for nivel, (anterior, chave) in enumerate(zip((None, *registros), registros)):
             if not isinstance(no, dict):
                 self._fora_do_formato(corpo)
             if chave == "*":
@@ -965,7 +979,7 @@ class SenadoAPIScraper(APIScraper):
 
     def _fora_do_formato(self, corpo: Any) -> NoReturn:
         """Levanta ``APIError``: a resposta não tem os registros onde ``registros`` diz."""
-        caminho = " > ".join(self.registros) or "uma lista"
+        caminho = " > ".join(self._registros_de(corpo)) or "uma lista"
         raise APIError(
             f"{self.nome_buscador}: a resposta de {self._url} não traz os registros em {caminho}, e a coleta "
             f"parou. Começo do corpo: {str(corpo)[:TRECHO]}"

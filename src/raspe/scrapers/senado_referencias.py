@@ -33,14 +33,13 @@ class ScraperSenadoReferencias(SenadoAPIScraper):
     listas = {"SessoesLegislativas": "SessaoLegislativa"}
     rotas = {'tabela': Rota("/{tabela}", padrao_id=r"(?P<tabela>[a-z]+(?:/[A-Za-z-]+)+)")}
 
-    def _itens(self, corpo: Any) -> list[dict[str, Any]]:
-        """Os itens da lista, que vem em JSON (já é a lista) ou em XML convertido.
+    def _registros_de(self, corpo: Any) -> tuple[str, ...]:
+        """A lista em JSON já é a resposta; a em XML convertido vem em ``Lista* > coleção > item``.
 
         Args:
             corpo: Resposta decodificada.
 
         Returns:
-            list[dict]: Um dicionário por item.
+            tuple[str, ...]: As chaves até os itens.
         """
-        self.registros = () if isinstance(corpo, list) else ("*", "*", "*")
-        return super()._itens(corpo)
+        return () if isinstance(corpo, list) else ("*", "*", "*")
