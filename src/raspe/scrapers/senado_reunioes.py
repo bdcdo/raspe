@@ -32,8 +32,6 @@ Exemplo:
 
 from typing import Any
 
-import requests
-
 from ..api_scraper import Rota, SenadoAPIScraper
 from ..schemas.senado_reunioes import InputSenadoReunioes, OutputSenadoReunioes
 
@@ -64,7 +62,7 @@ class ScraperSenadoReunioes(SenadoAPIScraper):
             "/comissao/agenda/{data_inicio}/{data_fim}", meses_por_consulta=1, exige_periodo=True,
             formato_data="%Y%m%d",
         ),
-        'id_reuniao': Rota("/comissao/reuniao/{id}"),
+        'id_reuniao': Rota("/comissao/reuniao/{id}", corpo_vazio_sem_registros=True),
     }
 
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
@@ -80,19 +78,3 @@ class ScraperSenadoReunioes(SenadoAPIScraper):
         if isinstance(detalhe, dict) and "reuniao" in detalhe:
             corpo = {"DetalheReuniao": {**detalhe, "reunioes": {"reuniao": detalhe["reuniao"]}}}
         return super()._itens(corpo)
-
-    def _find_n_pags(self, r0: requests.Response) -> int:
-        """Conta as páginas; na rota por código, a resposta 200 sem corpo (código inexistente) não tem nenhuma.
-
-        Na agenda, o corpo vazio continua erro: a agenda sem reuniões vem em JSON, e
-        uma janela vazia por falha sumiria com um mês da busca sem aviso.
-
-        Args:
-            r0: Resposta da página 1.
-
-        Returns:
-            int: 0 sem registros, 1 com.
-        """
-        if self._rota_atual is self.rotas['id_reuniao'] and r0.status_code == 200 and not r0.content.strip():
-            return 0
-        return super()._find_n_pags(r0)

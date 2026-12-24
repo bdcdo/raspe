@@ -107,6 +107,9 @@ class Rota:
             e no caminho. O Senado usa ``%Y%m%d`` em boa parte das rotas.
         dispensam_periodo: Filtros com que a API deixa de limitar o período: com
             um deles, a rota não exige ``data_inicio`` nem divide o período.
+        corpo_vazio_sem_registros: A API responde 200 sem corpo quando não há
+            registro (reunião de comissão inexistente, sessão plenária sem pauta):
+            a consulta sai sem linhas. Nas demais rotas, o corpo vazio é erro.
         padrao_id: Expressão regular que o id da rota tem de casar inteiro, com
             grupos nomeados que preenchem o caminho (``PEC 45/2019`` em
             ``/materia/{sigla}/{numero}/{ano}``).
@@ -128,14 +131,16 @@ class Rota:
     coluna_data: str | None = None
     formato_data: str = "%Y-%m-%d"
     dispensam_periodo: tuple[str, ...] = ()
+    corpo_vazio_sem_registros: bool = False
     padrao_id: str | None = None
 
     def __post_init__(self) -> None:
-        """Confere a combinação que ``mesmo_mes`` supõe.
+        """Confere as combinações que ``mesmo_mes`` e ``corpo_vazio_sem_registros`` supõem.
 
         Raises:
             TypeError: Se a rota ``mesmo_mes`` não declarar ``coluna_data``, mandar
-                ``data_fim`` à API ou dividir o período também de outro jeito.
+                ``data_fim`` à API ou dividir o período também de outro jeito; ou se a
+                rota ``corpo_vazio_sem_registros`` for paginada.
         """
         manda_data_fim = 'data_fim' in self.filtros or 'data_fim' in self.no_caminho
         outra_divisao = self.mesmo_ano or self.meses_por_consulta is not None
@@ -144,6 +149,9 @@ class Rota:
                 f"Rota {self.caminho}: 'mesmo_mes' é para a rota que só recebe o início, com 'coluna_data' para o "
                 "corte em data_fim, sem 'mesmo_ano' nem 'meses_por_consulta'."
             )
+        if self.corpo_vazio_sem_registros and self.paginada:
+            # Na paginada, o corpo vazio sem X-Total-Count é falha, e não busca vazia.
+            raise TypeError(f"Rota {self.caminho}: 'corpo_vazio_sem_registros' não vale na rota paginada.")
 
     @property
     def divide_periodo(self) -> bool:
@@ -604,13 +612,17 @@ class APIScraper(BaseScraper):
 
         Returns:
             int: Número de páginas (0 sem registros). A rota não paginada tem uma
-            página, ou nenhuma se ``dados`` vier vazio.
+            página, ou nenhuma se ``dados`` vier vazio (ou o corpo, na rota
+            ``corpo_vazio_sem_registros``).
 
         Raises:
             APIError: Se a API recusar a consulta (4xx), com a explicação que ela
                 dá, ou se a rota paginada vier sem o header ``X-Total-Count``.
         """
         self._levantar_se_recusada(r0)
+        self._total_esperado = None
+        if self._rota_atual is not None and self._rota_atual.corpo_vazio_sem_registros and not r0.content.strip():
+            return 0
         total = r0.headers.get('X-Total-Count', '')
         self._total_esperado = int(total) if total.isdigit() else None
         if self._paginada:
