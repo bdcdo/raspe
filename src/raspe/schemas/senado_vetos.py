@@ -33,7 +33,7 @@ class InputSenadoVetos(AnoMixin):
     ano: int | None = Field(
         default=None,
         description=(
-            "Ano do veto. A série começa em 1994; o ano fora dela levanta `APIError`, e o ano sem vetos "
+            "Ano do veto, um por vez. A série começa em 1994; o ano fora dela levanta `APIError`, e o ano sem vetos "
             "(1996, 1997) sai vazio."
         ),
         examples=[2024],

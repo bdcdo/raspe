@@ -1545,7 +1545,8 @@ def senado_vetos(**kwargs: Any) -> ScraperSenadoVetos:
 
     Um veto por linha, com o projeto vetado, a norma gerada e a mensagem. ``raspar()`` pede ``ano`` (desde
     1994) ou ``situacao`` (``encerrados``, ``aposrcn`` ou ``antesrcn``, as em tramitação depois e antes da
-    Resolução 1/2013-CN), um dos dois. O ano sem vetos levanta ``APIError``.
+    Resolução 1/2013-CN), um dos dois; um ano por vez. O ano da série sem vetos (1996, 1997) sai vazio, e o ano
+    fora dela levanta ``APIError``.
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).

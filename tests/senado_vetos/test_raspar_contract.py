@@ -131,6 +131,13 @@ class TestDispositivos:
         with pytest.raises(APIError):
             scraper.raspar(id_veto=1)
 
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_materia_inexistente_levanta_erro(self, scraper):
+        registrar_404_api(f"{API}/plenario/resultado/veto/materia/1")
+
+        with pytest.raises(APIError):
+            scraper.raspar(codigo_materia=1)
+
 
 class TestVotacoes:
     @pytest.fixture
@@ -165,6 +172,7 @@ class TestVotacoes:
 
         df = scraper.raspar(id_dispositivo=45256)
 
+        assert list(df.columns) == OutputSenadoVetosVotacoes.colunas()
         assert df.loc[0, "camara"] == [] and df.loc[0, "senado"] == [] and df["tipo_votacao"].isna().all()
 
     @responses.activate(assert_all_requests_are_fired=True)

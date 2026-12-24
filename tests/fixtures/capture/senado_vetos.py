@@ -7,9 +7,10 @@ Sem ``--saida``, os samples vão para ``tests/senado_vetos/samples/<tabela>/`` e
 sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
 
 - Vetos (``senado_vetos``), cortados nos primeiros vetos de cada resposta: ``typical``, os
-  de 2024; ``single_page``, 1994 (um veto só, que a API manda como objeto); ``encerrados``,
-  ``aposrcn`` e ``antesrcn``, as três situações. O ano sem vetos responde 404, que o
-  teste de contrato simula.
+  de 2024; ``single_page``, 1994 (um veto só, que a API manda como objeto); ``milhar``,
+  2000 (número da mensagem com e sem ponto de milhar); ``no_results``, 1996 (``Vetos``
+  nulo); ``encerrados``, ``aposrcn`` e ``antesrcn``, as três situações. O ano fora da
+  série responde 404, que o teste de contrato simula.
 - Dispositivos (``senado_vetos_dispositivos``): ``typical``, o veto parcial 17011 (três
   dispositivos); ``veto_total``, o 12987 (um dispositivo sem código, rejeitado);
   ``materia``, a matéria 166968 do veto 17011, pela outra rota. Não há veto sem
