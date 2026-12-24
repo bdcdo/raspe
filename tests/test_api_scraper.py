@@ -274,6 +274,23 @@ class TestSenado:
         assert _Senado(debug=False).raspar(materia="PEC 45/2019").empty
 
     @responses.activate
+    def test_objeto_vazio_no_lugar_da_colecao_e_colecao_vazia(self):
+        """Sem ``Metadados`` também: ``{"blocos": {}}`` é o bloco inexistente, não resposta fora do formato."""
+
+        class _Novo(_Senado):
+            registros = ("blocos", "bloco")
+
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json={"blocos": {}})
+        responses.add(responses.GET, SENADO + "/materia/PL/1/2020", json={"blocos": {"outro": {}}})
+        responses.add(responses.GET, SENADO + "/materia/PL/2/2020", json={})
+        scraper = _Novo(debug=False)
+
+        assert scraper.raspar(materia="PEC 45/2019").empty
+        for materia in ("PL 1/2020", "PL 2/2020"):
+            with pytest.raises(APIError, match=r"não traz os registros em blocos > bloco"):
+                scraper.raspar(materia=materia)
+
+    @responses.activate
     def test_lista_embrulhada_com_outra_chave_levanta(self):
         """A API que renomeia o item (``Voto`` -> ``VotoParlamentar``) não pode zerar a lista sem aviso."""
         responses.add(responses.GET, SENADO + "/materia/PEC/45/2019",
@@ -288,6 +305,21 @@ class TestSenado:
             scraper.raspar(data_fim="2024-12-10")
         assert scraper._validar_parametros(data_inicio="2024-12-01")["data_fim"] == "2024-12-20"
         assert _Senado.parametros_lidos() == {"id_senador", "materia", "sigla", "data_inicio", "data_fim"}
+
+    def test_data_fim_sem_data_inicio_na_rota_que_divide_e_recusada(self):
+        """Sem ``data_inicio`` não há janelas, e a API escolheria o começo; o filtro que dispensa o período libera."""
+
+        class _SemExigir(_Senado):
+            rotas = {None: Rota(
+                "/lideranca", filtros={"sigla": "sigla", "data_inicio": "dataInicio", "data_fim": "dataFim"},
+                meses_por_consulta=12, dispensam_periodo=("sigla",),
+            )}
+
+        scraper = _SemExigir(debug=False)
+        with pytest.raises(ValidationError, match=r"precisa de 'data_inicio' com 'data_fim' sem id"):
+            scraper.raspar(data_fim="2024-12-31")
+        assert scraper._validar_parametros(sigla="X", data_fim="2024-12-31")["data_inicio"] is None
+        assert scraper._validar_parametros()["data_fim"] is None
 
     def test_filtro_que_dispensa_o_periodo(self, mocker):
         """Com ``id_senador``, a rota não exige período nem divide em janelas de 12 meses."""
