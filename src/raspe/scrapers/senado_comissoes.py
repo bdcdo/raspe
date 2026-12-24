@@ -15,8 +15,8 @@ Regras da API, vistas ao vivo em 2026-12-24:
 
 - ``/comissao/lista/colegiados`` traz os 219 colegiados em atividade (77 do Senado, 142
   do Congresso), de todos os tipos: comissões, subcomissões, conselhos, frentes e
-  grupos parlamentares, comissões de medida provisória. ``/comissao/lista/{tipo}``
-  traz um subconjunto deles e fica de fora (ver ``EXCLUIDOS`` no teste de cobertura).
+  grupos parlamentares, comissões de medida provisória. As rotas que repetem estas
+  tabelas ficam de fora, com o motivo, em ``EXCLUIDOS`` no teste de cobertura.
 - ``/comissao/{codigo}`` não tem os detalhes de 23 desses colegiados (subcomissões
   da CMO, Plenários e outros): devolve 200 só com os metadados, como o código
   inexistente, e a tabela sai vazia. ``Requerimentos`` veio vazio em todos e fica de fora.
@@ -32,8 +32,7 @@ Regras da API, vistas ao vivo em 2026-12-24:
   afins; 786 vagas de 2023 a 2026, todas com código) e só da legislatura atual: na CCAI,
   o período de 2019-02-01 a 2023-01-31 sai vazio, e o de 2022 a 2023 traz os mesmos 14
   membros que o de 2023-02-01 em diante. Não há limite de tamanho de período. A
-  composição de hoje é a do período de hoje (12 membros na CCAI, os mesmos de
-  ``/composicao/comissao/atual/mista/{codigo}``, que fica de fora).
+  composição de hoje é a do período de hoje.
 
 Exemplo:
     >>> import raspe

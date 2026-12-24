@@ -69,10 +69,15 @@ class OutputSenadoComissoes(OutputRaiz):
     sigla_casa: str = Field(description="Casa do colegiado: SF (Senado) ou CN (Congresso).", examples=["SF"])
 
 
-class OutputSenadoComissoesDetalhes(OutputRaiz):
-    """Saída de ``ScraperSenadoComissoesDetalhes.raspar()``: um colegiado por linha."""
+class _PorColegiado(OutputRaiz):
+    """Coluna do colegiado pedido, primeira das tabelas por colegiado."""
 
     id_colegiado: int = Field(description="Colegiado pedido em `id_colegiado`.", examples=[34])
+
+
+class OutputSenadoComissoesDetalhes(_PorColegiado):
+    """Saída de ``ScraperSenadoComissoesDetalhes.raspar()``: um colegiado por linha."""
+
     codigo_colegiado: int = Field(description="Código do colegiado.", examples=[1664])
     sigla_colegiado: str = Field(description="Sigla do colegiado.", examples=["CMO"])
     nome_colegiado: str = Field(
@@ -229,14 +234,13 @@ class OutputSenadoComissoesDetalhes(OutputRaiz):
     )
 
 
-class _PorColegiado(OutputRaiz):
-    """Coluna do colegiado pedido, primeira das tabelas de composição."""
+class _Vaga(_PorColegiado):
+    """Colunas comuns às tabelas de composição: o colegiado pedido e o nome do membro."""
 
-    id_colegiado: int = Field(description="Colegiado pedido em `id_colegiado`.", examples=[34])
     nome_membro: str = Field(description="Nome do membro (VAGO na vaga sem ninguém).", examples=["Alan Rick"])
 
 
-class OutputSenadoComissoesMembros(_PorColegiado):
+class OutputSenadoComissoesMembros(_Vaga):
     """Saída de ``ScraperSenadoComissoesMembros.raspar()``: uma vaga da composição atual por linha."""
 
     codigo_membro: int | None = Field(default=None, description=_MEMBRO + " Nulo na vaga sem ninguém.",
@@ -251,9 +255,10 @@ class OutputSenadoComissoesMembros(_PorColegiado):
     )
 
 
-class OutputSenadoComissoesMistasMembros(_PorColegiado):
+class OutputSenadoComissoesMistasMembros(_Vaga):
     """Saída de ``ScraperSenadoComissoesMistasMembros.raspar()``: uma vaga ocupada no período por linha."""
 
+    # Os exemplos têm de estar nas amostras da tabela, e a CCJ (34) não é comissão mista.
     id_colegiado: int = Field(description="Comissão pedida em `id_colegiado`.", examples=[449])
     codigo_membro: int = Field(description=_MEMBRO, examples=[6250])
     codigo_deputado_na_camara: int | None = Field(
