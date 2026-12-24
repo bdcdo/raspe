@@ -33,7 +33,7 @@ _CPF_COM_MASCARA = re.compile(r"(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)")
 # Campo JSON cujo nome tem "cpf" ou "cnpj" (cpf, cnpjCpfFornecedor, cnpjFavorecido...) com 11 dígitos, com ou sem
 # máscara nem espaços em volta: há API que põe o CPF do favorecido pessoa física no campo do CNPJ, completado com
 # espaços até os 14 caracteres do CNPJ.
-_CAMPO_CPF = re.compile(r'"[A-Za-z_]*(?:[Cc][Pp][Ff]|[Cc][Nn][Pp][Jj])[A-Za-z_]*"\s*:\s*"\s*([\d.\-]+)\s*"')
+_CAMPO_CPF = re.compile(r'"[a-z_]*(?:cpf|cnpj)[a-z_]*"\s*:\s*"\s*([\d.\-]+)\s*"', re.IGNORECASE)
 
 
 def pastas_sem_script(raiz: Path = TESTS) -> list[str]:
@@ -77,10 +77,26 @@ def test_script_de_captura_usa_o_codigo_do_raspador(script):
     )
 
 
+def _e_cpf(valor: str) -> bool:
+    return len(re.sub(r"\D", "", valor)) == 11
+
+
 def cpfs_reais(texto: str) -> list[str]:
-    """CPFs de ``texto`` que não são o fictício: os com máscara e os de campo JSON com "cpf" no nome."""
+    """CPFs de ``texto`` que não são o fictício: os com máscara e os de campo JSON com "cpf" ou "cnpj" no nome."""
     candidatos = _CPF_COM_MASCARA.findall(texto) + _CAMPO_CPF.findall(texto)
-    return [cpf for cpf in candidatos if len(re.sub(r"\D", "", cpf)) == 11 and re.sub(r"\D", "", cpf) != CPF_FICTICIO]
+    return [cpf for cpf in candidatos if _e_cpf(cpf) and re.sub(r"\D", "", cpf) != CPF_FICTICIO]
+
+
+def trocar_cpfs(texto: str) -> str:
+    """Troca por ``CPF_FICTICIO`` o CPF dos campos JSON que :func:`cpfs_reais` acusa, para os scripts de captura."""
+
+    def trocar(casamento: re.Match) -> str:
+        if not _e_cpf(casamento[1]):
+            return casamento[0]
+        inicio, fim = casamento.start(1) - casamento.start(), casamento.end(1) - casamento.start()
+        return casamento[0][:inicio] + CPF_FICTICIO + casamento[0][fim:]
+
+    return _CAMPO_CPF.sub(trocar, texto)
 
 
 SAMPLES = sorted(caminho for caminho in TESTS.glob("*/samples/**/*") if caminho.is_file())
@@ -101,4 +117,10 @@ def test_guarda_de_cpf_acha_as_duas_formas_e_deixa_o_ficticio():
     assert not cpfs_reais('{"cnpjCpfFornecedor": "12345678000199"}')  # CNPJ, 14 dígitos
     assert cpfs_reais('{"cnpjFavorecido": "12345678909"}') == ["12345678909"]
     assert cpfs_reais('{"cnpjFavorecido":"12345678909   "}') == ["12345678909"]
+
+
+def test_trocar_cpfs_troca_so_o_cpf_de_campo_json():
+    assert not cpfs_reais(trocar_cpfs('{"cnpjFavorecido":"12345678909   ","cpf":"123.456.789-09"}'))
+    cnpj = '{"cnpjFavorecido":"12345678000199"}'
+    assert trocar_cpfs(cnpj) == cnpj
     assert not cpfs_reais('{"cnpjFavorecido": "12345678000199"}')

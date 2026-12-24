@@ -16,18 +16,17 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   responde 404, que o teste de contrato simula.
 
 O CPF de favorecido pessoa física, que a API põe no campo ``cnpjFavorecido``, entra
-trocado por ``CPF_FICTICIO``.
+trocado por ``CPF_FICTICIO`` (``trocar_cpfs``, da guarda de samples).
 """
 
 import json
-import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from raspe.scrapers.senado_orcamento import ScraperSenadoOrcamentoLotes, ScraperSenadoOrcamentoOficios
 from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
-from tests.test_samples_guardas import CPF_FICTICIO
+from tests.test_samples_guardas import trocar_cpfs
 
 SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_orcamento" / "samples"
 PRIMEIROS = 4
@@ -61,21 +60,13 @@ def _primeiros_e(itens: list[dict], *casos: Callable[[dict], bool], primeiros: i
     return [item for item in itens if id(item) in escolhidos]
 
 
-def _sem_cpf(casamento: re.Match) -> str:
-    """Troca por ``CPF_FICTICIO`` o documento de 11 dígitos, que é CPF e não CNPJ."""
-    if len(re.sub(r"\D", "", casamento[2])) != 11:
-        return casamento[0]
-    return f'{casamento[1]}"{CPF_FICTICIO}"'
-
-
 def _gravar(resposta: Any) -> bytes:
-    texto = json.dumps(resposta, ensure_ascii=False, separators=(",", ":"))
-    return re.sub(r'("cnpjFavorecido":)"([^"]*)"', _sem_cpf, texto).encode()
+    return trocar_cpfs(json.dumps(resposta, ensure_ascii=False, separators=(",", ":"))).encode()
 
 
 def _lotes_enxutos(corpo: bytes) -> bytes:
     resposta = json.loads(corpo)
-    lotes = next(v for v in resposta.values() if isinstance(v, dict))["LotesEmendasOrcamento"]
+    lotes = resposta["ListaLoteEmendas"]["LotesEmendasOrcamento"]
     lotes["LoteEmendasOrcamento"] = _primeiros_e(lotes["LoteEmendasOrcamento"], _sem_email)
     return _gravar(resposta)
 
@@ -106,16 +97,17 @@ def _com_emenda_sem_numero(oficio: dict) -> bool:
 
 def _oficios_enxutos(corpo: bytes) -> bytes:
     resposta = json.loads(corpo)
-    if isinstance(resposta, list):
-        resposta = _primeiros_e(
-            resposta, _sem_protocolo, _retirado, _sem_nome, _sem_emendas, _com_emenda_sem_numero
-        )
-    for oficio in resposta if isinstance(resposta, list) else [resposta]:
-        if oficio.get("emendas") and _com_emenda_sem_numero(oficio):
-            oficio["emendas"] = _primeiros_e(oficio["emendas"], _sem_numero, primeiros=EMENDAS_POR_OFICIO)
-        elif oficio.get("emendas"):
-            oficio["emendas"] = oficio["emendas"][:EMENDAS_POR_OFICIO]
-    return _gravar(resposta)
+    lista = isinstance(resposta, list)
+    oficios = (
+        _primeiros_e(resposta, _sem_protocolo, _retirado, _sem_nome, _sem_emendas, _com_emenda_sem_numero)
+        if lista
+        else [resposta]
+    )
+    for oficio in oficios:
+        if emendas := oficio.get("emendas"):
+            casos = [_sem_numero] if _com_emenda_sem_numero(oficio) else []
+            oficio["emendas"] = _primeiros_e(emendas, *casos, primeiros=EMENDAS_POR_OFICIO)
+    return _gravar(oficios if lista else resposta)
 
 
 def main() -> None:

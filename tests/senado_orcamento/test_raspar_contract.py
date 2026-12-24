@@ -80,14 +80,14 @@ class TestOficios:
         assert df[["codigo", "id"]].values.tolist() == [[1322, 1322]]
         assert df["protocolo"].isna().all() and df["numero_protocolo_apresentacao"].isna().all()
 
-    @pytest.mark.parametrize("kwargs", [{"protocolo": INEXISTENTE}, {"codigo": 9085}], ids=["protocolo", "codigo"])
+    @pytest.mark.parametrize("parametro, valor", [("protocolo", INEXISTENTE), ("codigo", 9085)])
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_inexistente_levanta_erro(self, scraper, kwargs):
+    def test_inexistente_levanta_erro(self, scraper, parametro, valor):
         """O protocolo inexistente e o código de ofício com protocolo (9085) respondem 404."""
-        registrar_404_api(f"{API}/orcamento/oficios/{next(iter(kwargs.values()))}")
+        registrar_404_api(f"{API}/orcamento/oficios/{valor}")
 
         with pytest.raises(APIError):
-            scraper.raspar(**kwargs)
+            scraper.raspar(**{parametro: valor})
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_lista_de_protocolos_pula_o_inexistente(self, scraper, mocker):
