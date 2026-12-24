@@ -28,10 +28,14 @@ def extrair(registro: Registro, amostra: str) -> pd.DataFrame:
     return _extrair(registro, amostra).copy()
 
 
+def _caminho(registro: Registro, amostra: str) -> str:
+    """Caminho de uma amostra versionada do raspador."""
+    return str(_TESTES / registro.pasta / "samples" / amostra)
+
+
 @functools.cache
 def _extrair(registro: Registro, amostra: str) -> pd.DataFrame:
-    caminho = _TESTES / registro.pasta / "samples" / amostra
-    return registro.construir()._parse_page(str(caminho))  # pylint: disable=protected-access
+    return registro.construir()._parse_page(_caminho(registro, amostra))  # pylint: disable=protected-access
 
 
 def acrescentadas(registro: Registro) -> list[str]:
@@ -98,11 +102,8 @@ def test_coluna_de_id_que_a_api_tambem_manda_so_em_tabela_de_uma_rota(classe):
     """
     registro = ESPERADOS[classe]
     raspador = registro.construir()
-    corpos = [
-        ler_json(str(_TESTES / registro.pasta / "samples" / amostra))
-        for amostra in registro.amostras
-        if amostra.endswith(".json")
-    ]
-    itens = [achatar(item) for corpo in corpos for item in raspador._itens(corpo)]  # pylint: disable=protected-access
-    ecoadas = {nome for nome in classe.parametros_de_id() if any(nome in item for item in itens)}
-    assert not ecoadas or set(classe.rotas) == ecoadas, f"{sorted(ecoadas)} vem da API e de outra rota"
+    corpos = [ler_json(_caminho(registro, amostra)) for amostra in registro.amostras if amostra.endswith(".json")]
+    itens = [item for corpo in corpos for item in raspador._itens(corpo)]  # pylint: disable=protected-access
+    chaves = {chave for item in itens for chave in achatar(item)}
+    ecoadas = set(classe.parametros_de_id()) & chaves
+    assert not ecoadas or classe.rotas.keys() == ecoadas, f"{sorted(ecoadas)} vem da API e de outra rota"

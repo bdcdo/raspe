@@ -103,7 +103,8 @@ Escreva o que achou, com data e números, na docstring da classe.
 
 - Entrada: herda de `InputBase` (ou de `IntervaloDatasMixin`, se tiver `data_inicio` e
   `data_fim`), com cada `id_*` como `int | list[int] | None` (ou `str`, se o id for texto), montado
-  com `campo_de_ids(...)` (`obrigatorio=True` sem a rota sem id), e os filtros que as rotas aceitam.
+  com `campo_de_ids(...)` (`obrigatorio=True` quando `rotas` não tem a chave `None`, a rota sem
+  id), e os filtros que as rotas aceitam.
 - Saída: herda de `OutputRaiz` (sem `termo_busca`: quem diz de onde veio a linha é a coluna de
   id). Primeiro as colunas de id, com o nome do parâmetro, e depois os campos do item na ordem da
   API, já achatados e em snake_case (`deputado_sigla_partido`). Campo que pode faltar ou vir
