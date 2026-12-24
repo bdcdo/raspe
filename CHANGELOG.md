@@ -8,6 +8,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionados os gastos e benefícios dos senadores pela API de Dados Abertos Administrativos do Senado:
+  `raspe.senado_ceaps()` (as despesas da cota parlamentar de um ano), `raspe.senado_recursos_utilizados()` (o resumo
+  anual dos recursos de um senador em exercício), `raspe.senado_auxilio_moradia()` (auxílio-moradia e imóveis
+  funcionais) e `raspe.senado_escritorios_apoio()` (os escritórios de apoio nos estados) (#29).
 - Adicionadas as notas taquigráficas e os vídeos das sessões plenárias e das reuniões de comissão pela API oficial
   de Dados Abertos do Senado: `raspe.senado_notas_taquigraficas()` (o texto das notas, um quarto por linha, com as
   falas) e `raspe.senado_videos()` (os trechos de vídeo, um por fala), por `id_sessao` ou `id_reuniao` (#29).

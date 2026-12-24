@@ -57,9 +57,11 @@ from raspe.schemas import (
     InputReceita,
     InputSaudeLegis,
     InputSenado,
+    InputSenadoAdmSemFiltro,
     InputSenadoAutores,
     InputSenadoBlocos,
     InputSenadoBlocosDetalhes,
+    InputSenadoCeaps,
     InputSenadoComissoes,
     InputSenadoComissoesMistasMembros,
     InputSenadoDiscursos,
@@ -81,6 +83,7 @@ from raspe.schemas import (
     InputSenadoProcessos,
     InputSenadoProcessosDetalhes,
     InputSenadoProcessosEmTramitacao,
+    InputSenadoRecursosUtilizados,
     InputSenadoReferencias,
     InputSenadoRelatorias,
     InputSenadoReunioes,
@@ -158,8 +161,10 @@ from raspe.schemas import (
     OutputSaudeLegis,
     OutputSenado,
     OutputSenadoAutores,
+    OutputSenadoAuxilioMoradia,
     OutputSenadoBlocos,
     OutputSenadoBlocosDetalhes,
+    OutputSenadoCeaps,
     OutputSenadoComissoes,
     OutputSenadoComissoesDetalhes,
     OutputSenadoComissoesMembros,
@@ -170,6 +175,7 @@ from raspe.schemas import (
     OutputSenadoDistribuicaoRelatoria,
     OutputSenadoDocumentos,
     OutputSenadoEmendas,
+    OutputSenadoEscritoriosApoio,
     OutputSenadoLiderancas,
     OutputSenadoNormas,
     OutputSenadoNormasDetalhes,
@@ -181,6 +187,7 @@ from raspe.schemas import (
     OutputSenadoProcessos,
     OutputSenadoProcessosDetalhes,
     OutputSenadoProcessosEmTramitacao,
+    OutputSenadoRecursosUtilizados,
     OutputSenadoReferencias,
     OutputSenadoRelatorias,
     OutputSenadoReunioes,
@@ -277,6 +284,12 @@ from raspe.scrapers.presidencia import ScraperPresidencia
 from raspe.scrapers.receita import ScraperReceita
 from raspe.scrapers.saudelegis import ScraperSaudeLegis
 from raspe.scrapers.senado import ScraperSenadoFederal
+from raspe.scrapers.senado_adm import (
+    ScraperSenadoAuxilioMoradia,
+    ScraperSenadoCeaps,
+    ScraperSenadoEscritoriosApoio,
+    ScraperSenadoRecursosUtilizados,
+)
 from raspe.scrapers.senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
 from raspe.scrapers.senado_comissoes import (
     ScraperSenadoComissoes,
@@ -538,6 +551,22 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoVideos: Registro(
         InputSenadoTaquigrafia, OutputSenadoVideos, ScraperSenadoVideos, "senado_taquigrafia",
         _amostras("senado_videos", "sessao", "reuniao"),
+    ),
+    ScraperSenadoCeaps: Registro(
+        InputSenadoCeaps, OutputSenadoCeaps, ScraperSenadoCeaps, "senado_adm",
+        _amostras("senado_ceaps", "typical", "antigo"),
+    ),
+    ScraperSenadoRecursosUtilizados: Registro(
+        InputSenadoRecursosUtilizados, OutputSenadoRecursosUtilizados, ScraperSenadoRecursosUtilizados, "senado_adm",
+        _amostras("senado_recursos_utilizados", "typical", "ano_corrente"),
+    ),
+    ScraperSenadoAuxilioMoradia: Registro(
+        InputSenadoAdmSemFiltro, OutputSenadoAuxilioMoradia, ScraperSenadoAuxilioMoradia, "senado_adm",
+        _amostras("senado_auxilio_moradia", "typical"),
+    ),
+    ScraperSenadoEscritoriosApoio: Registro(
+        InputSenadoAdmSemFiltro, OutputSenadoEscritoriosApoio, ScraperSenadoEscritoriosApoio, "senado_adm",
+        _amostras("senado_escritorios_apoio", "typical"),
     ),
     ScraperSenadoDiscursos: Registro(
         InputSenadoDiscursos, OutputSenadoDiscursos, ScraperSenadoDiscursos, "senado_discursos",

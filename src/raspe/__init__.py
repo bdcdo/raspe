@@ -90,6 +90,12 @@ from .scrapers.presidencia import ScraperPresidencia
 from .scrapers.receita import ScraperReceita
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
+from .scrapers.senado_adm import (
+    ScraperSenadoAuxilioMoradia,
+    ScraperSenadoCeaps,
+    ScraperSenadoEscritoriosApoio,
+    ScraperSenadoRecursosUtilizados,
+)
 from .scrapers.senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
 from .scrapers.senado_comissoes import (
     ScraperSenadoComissoes,
@@ -1750,6 +1756,91 @@ def senado_videos(**kwargs: Any) -> ScraperSenadoVideos:
     return ScraperSenadoVideos(**kwargs)
 
 
+def senado_ceaps(**kwargs: Any) -> ScraperSenadoCeaps:
+    """
+    Cria um raspador para as despesas da cota parlamentar dos senadores (CEAPS)
+    (API de Dados Abertos Administrativos do Senado).
+
+    Uma despesa reembolsada por linha: o senador, o tipo de despesa, o fornecedor, o comprovante e o valor.
+    ``raspar()`` pede ``ano``, um por vez (a série começa em 2008).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoCeaps: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_ceaps().raspar(ano=2025)
+    """
+    return ScraperSenadoCeaps(**kwargs)
+
+
+def senado_recursos_utilizados(**kwargs: Any) -> ScraperSenadoRecursosUtilizados:
+    """
+    Cria um raspador para o resumo anual dos recursos usados por um senador
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um senador por linha: a cota parlamentar e os gastos fora dela por tipo, os benefícios e o pessoal do
+    gabinete e dos escritórios. ``raspar()`` pede ``id_senador`` (de senador em exercício), valor ou lista, e
+    aceita ``ano`` (sem ele, o ano corrente).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoRecursosUtilizados: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_recursos_utilizados().raspar(id_senador=5012, ano=2024)
+    """
+    return ScraperSenadoRecursosUtilizados(**kwargs)
+
+
+def senado_auxilio_moradia(**kwargs: Any) -> ScraperSenadoAuxilioMoradia:
+    """
+    Cria um raspador para o auxílio-moradia e os imóveis funcionais dos senadores
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um senador por linha, com o partido e a UF pelos quais foi eleito e se recebe auxílio-moradia ou ocupa imóvel
+    funcional. ``raspar()`` não tem parâmetros: a API devolve a lista completa.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoAuxilioMoradia: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_auxilio_moradia().raspar()
+    """
+    return ScraperSenadoAuxilioMoradia(**kwargs)
+
+
+def senado_escritorios_apoio(**kwargs: Any) -> ScraperSenadoEscritoriosApoio:
+    """
+    Cria um raspador para os escritórios de apoio dos senadores nos estados
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um escritório por linha, com o senador, o endereço e o telefone. ``raspar()`` não tem parâmetros: a API
+    devolve a lista completa.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoEscritoriosApoio: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_escritorios_apoio().raspar()
+    """
+    return ScraperSenadoEscritoriosApoio(**kwargs)
+
+
 def senado_sessoes(**kwargs: Any) -> ScraperSenadoSessoes:
     """
     Cria um raspador para a agenda do plenário do Senado e do Congresso (API de Dados Abertos).
@@ -2313,6 +2404,10 @@ __all__ = [
     "senado_orcamento_oficios",
     "senado_notas_taquigraficas",
     "senado_videos",
+    "senado_ceaps",
+    "senado_recursos_utilizados",
+    "senado_auxilio_moradia",
+    "senado_escritorios_apoio",
     "senado_autores",
     "senado_processos_em_tramitacao",
     "senado_distribuicao_autoria",
