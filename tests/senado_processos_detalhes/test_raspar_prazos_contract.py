@@ -76,3 +76,8 @@ class TestFiltros:
     def test_sem_data_nem_filtro_que_dispense_e_recusado(self, scraper):
         with pytest.raises(ValidationError, match="data_inicio"):
             scraper.raspar(sigla_tipo="MPV")
+
+    @pytest.mark.parametrize("datas", [{"data_inicio": "2010-03-12"}, {"data_fim": "2010-03-12"}])
+    def test_data_referencia_com_periodo_e_recusada(self, scraper, datas):
+        with pytest.raises(ValidationError, match="data_referencia"):
+            scraper.raspar(data_referencia="2010-03-15", **datas)

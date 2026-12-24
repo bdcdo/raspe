@@ -160,6 +160,11 @@ class ScraperSenadoPrazos(SenadoAPIScraper):
       prazos vigentes hoje (97). Com as datas, os iniciados no período (pelo dia de
       ``inicio_prazo``, com as duas pontas), que não passa de 12 meses por consulta.
       Sem um daqueles três, a busca exige ``data_inicio`` e sai em janelas de 12 meses.
+    - Com ``idProcesso`` ou ``codigoMateria``, o período não tem limite (7765027 de 2015
+      a 2024: os 3 prazos).
+    - ``dataReferencia`` com datas não tem regra clara: de 2000 a 2024, a API ignora as
+      datas (os mesmos 22 prazos de 15/03/2010); em 12/03/2010, as cruza (10). O
+      raspador recusa a combinação.
     """
 
     nome = "SENADO_PRAZOS"

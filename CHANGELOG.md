@@ -67,9 +67,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionadas as tabelas dos processos do Senado pela API oficial de Dados Abertos, que se cruzam com
   `raspe.senado_processos()` pelo id do processo: `raspe.senado_processos_detalhes()` (recebe `id_processo`, valor ou
   lista), `raspe.senado_documentos()`, `raspe.senado_emendas()`, `raspe.senado_relatorias()` e
-  `raspe.senado_prazos()`. Documentos, emendas e prazos exigem `data_inicio` quando nenhum filtro identifica o
-  processo ou o autor, porque a API devolveria só uma janela recente, e dividem o período nas janelas que a API aceita
-  (6 meses nos documentos, 12 nas demais). As relatorias não têm filtro por período, porque o da API traz só as
+  `raspe.senado_prazos()`. Documentos, emendas e prazos exigem `data_inicio` sem um filtro que tire o limite de
+  período da API (o processo, o autor, a matéria, a data de referência...; a lista de cada tabela está no README),
+  porque a API devolveria só uma janela recente, e dividem o período nas janelas que ela aceita (6 meses nos
+  documentos, 12 nas demais). As relatorias não têm filtro por período, porque o da API traz só as
   designadas e encerradas nele; sem processo, matéria, senador ou `data_referencia`, vêm as em curso hoje (#29).
 - Adicionado o raspador `raspe.senado_processos()`, que lista os processos legislativos do Senado Federal e do
   Congresso Nacional (projetos de lei, PECs, requerimentos) pela API oficial de Dados Abertos

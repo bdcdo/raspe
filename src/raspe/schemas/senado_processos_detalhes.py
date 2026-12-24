@@ -10,7 +10,7 @@ tipos: os valores vêm como a API os escreve, inclusive ``"Sim"``/``"Não"``.
 from datetime import date
 from typing import Any
 
-from pydantic import Field, field_validator
+from pydantic import Field, ValidationInfo, field_validator
 
 from ..utils import validar_data
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, campo_de_ids
@@ -43,11 +43,13 @@ class InputSenadoDocumentos(IntervaloDatasMixin):
     """
 
     id_processo: int | list[int] | None = campo_de_ids(_PROCESSO, 8503515)
-    id_documento: int | list[int] | None = campo_de_ids("Documento (o `id` desta tabela).", 0)
+    id_documento: int | list[int] | None = campo_de_ids("Documento (o `id` desta tabela).", 9478464)
     codigo_materia: int | None = Field(default=None, description=_MATERIA, examples=[136886])
     id_autor: int | list[int] | None = campo_de_ids(_AUTOR, 5672)
     id_ente_autor: int | None = Field(
-        default=None, description="Ente autor (comissão, órgão, a Câmara...), pelo código do Senado.", examples=[0],
+        default=None,
+        description="Ente autor (comissão, órgão, a Câmara...), pelo código do Senado.",
+        examples=[3947535],
     )
     codigo_colegiado: int | None = Field(default=None, description=_COLEGIADO, examples=[34])
     sigla_colegiado: TextoAparado | None = Field(
@@ -72,9 +74,9 @@ class InputSenadoEmendas(IntervaloDatasMixin):
     """
 
     id_processo: int | list[int] | None = campo_de_ids(_PROCESSO, 8503515)
-    id_emenda: int | list[int] | None = campo_de_ids("Emenda (o `id` desta tabela).", 0)
+    id_emenda: int | list[int] | None = campo_de_ids("Emenda (o `id` desta tabela).", 9478466)
     id_documento: int | list[int] | None = campo_de_ids(
-        "Documento da emenda (`id_documento_emenda`, o `id` de `raspe.senado_documentos()`).", 0
+        "Documento da emenda (`id_documento_emenda`, o `id` de `raspe.senado_documentos()`).", 9478464
     )
     codigo_materia: int | None = Field(default=None, description=_MATERIA, examples=[136886])
     id_autor: int | list[int] | None = campo_de_ids(_AUTOR, 5672)
@@ -118,16 +120,29 @@ class InputSenadoPrazos(_DataReferencia, IntervaloDatasMixin):
 
     ``data_inicio`` e ``data_fim`` filtram pelo início do prazo. Sem ``id_processo``,
     ``codigo_materia`` ou ``data_referencia``, a busca precisa de ``data_inicio`` (sem
-    ``data_fim``, vai até hoje) e sai em janelas de 12 meses.
+    ``data_fim``, vai até hoje) e sai em janelas de 12 meses; com ``id_processo`` ou
+    ``codigo_materia``, o período não tem limite. ``data_referencia`` não se combina com o
+    período: a API ora ignora as datas, ora as cruza com o dia.
     """
 
     id_processo: int | list[int] | None = campo_de_ids(_PROCESSO, 8503515)
     codigo_materia: int | None = Field(default=None, description=_MATERIA, examples=[136886])
-    id_tipo_prazo: int | None = Field(default=None, description="Tipo do prazo (`id_tipo_prazo`).", examples=[0])
+    id_tipo_prazo: int | None = Field(default=None, description="Tipo do prazo (`id_tipo_prazo`).", examples=[41969861])
     codigo_colegiado: int | None = Field(default=None, description=_COLEGIADO, examples=[34])
     sigla_tipo: TextoAparado | None = Field(
         default=None, description="Sigla do tipo do processo (PL, PEC, MPV...).", examples=["MPV"],
     )
+
+    @field_validator("data_referencia")
+    @classmethod
+    def _referencia_sem_periodo(cls, data: str | None, info: ValidationInfo) -> str | None:
+        """Recusa ``data_referencia`` com ``data_inicio`` ou ``data_fim``, que a API trata de modo incoerente.
+
+        As datas vêm antes no schema (de ``IntervaloDatasMixin``) e já estão em ``info.data``.
+        """
+        if data is not None and (info.data.get("data_inicio") is not None or info.data.get("data_fim") is not None):
+            raise ValueError("não se combina com 'data_inicio' nem com 'data_fim'.")
+        return data
 
 
 # ---------------------------------------------------------------- saídas
