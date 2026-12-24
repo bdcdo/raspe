@@ -753,6 +753,17 @@ class SenadoAPIScraper(APIScraper):
     sem_prefixo: ClassVar[tuple[str, ...]] = ()
     explodir: ClassVar[tuple[str, str] | None] = None
 
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        """Confere os caminhos de ``listas`` na declaração da tabela.
+
+        Raises:
+            TypeError: Se um caminho de ``listas`` tiver trecho vazio (``"Sessao."``, ``"a..b"``).
+        """
+        super().__init_subclass__(**kwargs)
+        malformados = [caminho for caminho in cls.listas if "" in caminho.split(".")]
+        if malformados:
+            raise TypeError(f"{cls.__name__}: caminho de 'listas' com trecho vazio: {malformados}.")
+
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
         """Os registros de uma resposta do Senado, seguindo ``registros``.
 
@@ -865,8 +876,13 @@ class SenadoAPIScraper(APIScraper):
             alvo = item
             for nome in fora:
                 dentro = alvo.get(nome)
-                if not isinstance(dentro, dict):
+                if dentro in (None, "", {}):
                     break
+                if not isinstance(dentro, dict):
+                    raise APIError(
+                        f"{self.nome_buscador}: {nome!r} de um registro de {self._url} não é um objeto, e a lista "
+                        f"{caminho!r} não pôde ser lida. Valor: {str(dentro)[:TRECHO]}"
+                    )
                 # Cópia: o objeto de fora é da resposta, que não muda.
                 copia = dict(dentro)
                 alvo[nome] = copia
@@ -883,9 +899,11 @@ class SenadoAPIScraper(APIScraper):
                 do item, e a lista sairia vazia sem aviso).
         """
         dentro = item.get(campo)
-        # Embrulho vazio ({}) é lista vazia; embrulho com outra chave, fora do formato.
-        if chave is not None and isinstance(dentro, dict):
-            dentro = dentro.get(chave, _FORA if dentro else None)
+        # Objeto vazio ({}) é lista vazia; embrulho com outra chave, fora do formato.
+        if dentro == {}:
+            dentro = None
+        elif chave is not None and isinstance(dentro, dict):
+            dentro = dentro.get(chave, _FORA)
         lista = _como_lista(dentro)
         if lista is None:
             falta = f"não traz a lista {chave!r}" if chave is not None else "não é lista nem objeto"
