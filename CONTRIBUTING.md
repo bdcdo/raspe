@@ -137,7 +137,8 @@ No Senado, a tabela herda de `SenadoAPIScraper` (a raiz já é `API_SENADO`) e d
 os registros: `registros` é o caminho de chaves até a lista (vazio se a resposta já é a lista;
 `"*"` casa a raiz, cujo nome muda de rota para rota) e `listas` desembrulha as listas do XML
 convertido (`{"Votos": {"Voto": [...]}}` vira a coluna `votos`; chave `None` para o item repetido
-sem embrulho, que chega objeto quando é um só; o campo pode ser um caminho, como `"presidente.liderancas"`). `sem_prefixo` sobe os campos de
+sem embrulho, que chega objeto quando é um só; o campo pode ser um caminho, como
+`"presidente.liderancas"`). `sem_prefixo` sobe os campos de
 um objeto para o registro (`IdentificacaoParlamentar` > `CodigoParlamentar` vira `codigo_parlamentar`).
 `explodir` faz de cada item de uma lista do registro um registro, com os campos de fora
 (`("Pronunciamentos", "Pronunciamento")` numa lista de sessões dá um pronunciamento por linha,
