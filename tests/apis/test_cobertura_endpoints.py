@@ -173,17 +173,12 @@ FORA_DA_BASE = {
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
 PENDENTES = {
-    ("senado", "/autor/lista/atual"): "senado_autores (PR 10)",
     ("senado", "/comissao/reuniao/notas/{codigoReuniao}"): "senado_notas_taquigraficas (PR 10)",
     ("senado", "/legislacao/lista"): "senado_normas (PR 10)",
     ("senado", "/legislacao/termos"): "senado_termos (PR 10)",
     ("senado", "/legislacao/urn"): "senado_normas_detalhes (PR 10)",
     ("senado", "/legislacao/{codigo}"): "senado_normas_detalhes (PR 10)",
     ("senado", "/legislacao/{tipo}/{numdata}/{anoseq}"): "senado_normas_detalhes (PR 10)",
-    ("senado", "/materia/distribuicao/autoria"): "senado_distribuicao_autoria (PR 10)",
-    ("senado", "/materia/distribuicao/autoria/{siglaComissao}"): "senado_distribuicao_autoria (PR 10)",
-    ("senado", "/materia/distribuicao/relatoria/{sigla}"): "senado_distribuicao_relatoria (PR 10)",
-    ("senado", "/materia/lista/tramitacao"): "senado_processos_em_tramitacao (PR 10)",
     ("senado", "/materia/vetos/antesrcn"): "senado_vetos (PR 10)",
     ("senado", "/materia/vetos/aposrcn"): "senado_vetos (PR 10)",
     ("senado", "/materia/vetos/encerrados"): "senado_vetos (PR 10)",

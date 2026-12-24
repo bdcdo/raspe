@@ -113,6 +113,12 @@ from .scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
+from .scrapers.senado_tramitacao import (
+    ScraperSenadoAutores,
+    ScraperSenadoDistribuicaoAutoria,
+    ScraperSenadoDistribuicaoRelatoria,
+    ScraperSenadoProcessosEmTramitacao,
+)
 from .scrapers.senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 
 # Mapeia o nome da fonte (em maiúsculas) para a classe do raspador.
@@ -138,6 +144,10 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "SENADO_REUNIOES": ScraperSenadoReunioes,
     "SENADO_REFERENCIAS": ScraperSenadoReferencias,
     "SENADO_SESSOES": ScraperSenadoSessoes,
+    "SENADO_AUTORES": ScraperSenadoAutores,
+    "SENADO_PROCESSOS_EM_TRAMITACAO": ScraperSenadoProcessosEmTramitacao,
+    "SENADO_DISTRIBUICAO_AUTORIA": ScraperSenadoDistribuicaoAutoria,
+    "SENADO_DISTRIBUICAO_RELATORIA": ScraperSenadoDistribuicaoRelatoria,
     "SENADO_SESSOES_PAUTA": ScraperSenadoSessoesPauta,
     "SENADO_SESSOES_DETALHES": ScraperSenadoSessoesDetalhes,
     "SENADO_SESSOES_RESULTADOS": ScraperSenadoSessoesResultados,

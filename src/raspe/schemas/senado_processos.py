@@ -1,8 +1,6 @@
 """Schemas de ``raspe.senado_processos().raspar()``: processos legislativos na API de Dados Abertos do Senado."""
 
-from typing import Annotated
-
-from pydantic import Field, StringConstraints
+from pydantic import Field
 
 from .base import (
     AnoMixin,
@@ -12,6 +10,7 @@ from .base import (
     PaginasMixin,
     PesquisaOpcionalMixin,
     TextoAparado,
+    TextoMaiusculo,
 )
 
 
@@ -58,7 +57,7 @@ class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaM
         examples=[True],
     )
     # A API só reconhece esta sigla em maiúsculas; em minúsculas, devolve a lista vazia.
-    sigla_tipo_deliberacao: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)] = Field(
+    sigla_tipo_deliberacao: TextoMaiusculo = Field(
         default="",
         description=(
             "Sigla do tipo de deliberação, da lista em "

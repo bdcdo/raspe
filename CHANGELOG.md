@@ -8,6 +8,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as contagens do que tramita hoje no Senado e no Congresso pela API oficial de Dados Abertos:
+  `raspe.senado_autores()`, `raspe.senado_processos_em_tramitacao()` (por colegiado, tipo e ano, com filtros),
+  `raspe.senado_distribuicao_autoria()` (por comissão ou por senador) e `raspe.senado_distribuicao_relatoria()`
+  (por comissão) (#29).
 - Adicionadas as listas de referência do Senado pela API oficial de Dados Abertos: `raspe.senado_referencias()`,
   com 26 listas (tipos de colegiado, de cargo e de sessão, partidos, legislaturas, tipos de norma, assuntos, siglas
   e entes dos processos), escolhidas em `tabela` (#29).

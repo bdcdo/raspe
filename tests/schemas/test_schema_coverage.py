@@ -57,12 +57,15 @@ from raspe.schemas import (
     InputReceita,
     InputSaudeLegis,
     InputSenado,
+    InputSenadoAutores,
     InputSenadoBlocos,
     InputSenadoBlocosDetalhes,
     InputSenadoComissoes,
     InputSenadoComissoesMistasMembros,
     InputSenadoDiscursos,
     InputSenadoDiscursosTexto,
+    InputSenadoDistribuicaoAutoria,
+    InputSenadoDistribuicaoRelatoria,
     InputSenadoDocumentos,
     InputSenadoEmendas,
     InputSenadoLiderancas,
@@ -73,6 +76,7 @@ from raspe.schemas import (
     InputSenadoPrazos,
     InputSenadoProcessos,
     InputSenadoProcessosDetalhes,
+    InputSenadoProcessosEmTramitacao,
     InputSenadoReferencias,
     InputSenadoRelatorias,
     InputSenadoReunioes,
@@ -144,6 +148,7 @@ from raspe.schemas import (
     OutputReceita,
     OutputSaudeLegis,
     OutputSenado,
+    OutputSenadoAutores,
     OutputSenadoBlocos,
     OutputSenadoBlocosDetalhes,
     OutputSenadoComissoes,
@@ -152,6 +157,8 @@ from raspe.schemas import (
     OutputSenadoComissoesMistasMembros,
     OutputSenadoDiscursos,
     OutputSenadoDiscursosTexto,
+    OutputSenadoDistribuicaoAutoria,
+    OutputSenadoDistribuicaoRelatoria,
     OutputSenadoDocumentos,
     OutputSenadoEmendas,
     OutputSenadoLiderancas,
@@ -159,6 +166,7 @@ from raspe.schemas import (
     OutputSenadoPrazos,
     OutputSenadoProcessos,
     OutputSenadoProcessosDetalhes,
+    OutputSenadoProcessosEmTramitacao,
     OutputSenadoReferencias,
     OutputSenadoRelatorias,
     OutputSenadoReunioes,
@@ -291,6 +299,12 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesDetalhes,
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
+)
+from raspe.scrapers.senado_tramitacao import (
+    ScraperSenadoAutores,
+    ScraperSenadoDistribuicaoAutoria,
+    ScraperSenadoDistribuicaoRelatoria,
+    ScraperSenadoProcessosEmTramitacao,
 )
 from raspe.scrapers.senado_votacoes import (
     ScraperSenadoOrientacoes,
@@ -440,6 +454,22 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoSessoesResultados: Registro(
         InputSenadoSessoesResultados, OutputSenadoSessoesResultados, ScraperSenadoSessoesResultados, "senado_sessoes",
         _amostras("senado_sessoes_resultados", "janela_01", "single_page", "datas_iso"),
+    ),
+    ScraperSenadoAutores: Registro(
+        InputSenadoAutores, OutputSenadoAutores, ScraperSenadoAutores, "senado_tramitacao",
+        _amostras("senado_autores", "typical"),
+    ),
+    ScraperSenadoProcessosEmTramitacao: Registro(
+        InputSenadoProcessosEmTramitacao, OutputSenadoProcessosEmTramitacao, ScraperSenadoProcessosEmTramitacao,
+        "senado_tramitacao", _amostras("senado_processos_em_tramitacao", "typical", "single_page", "filtros"),
+    ),
+    ScraperSenadoDistribuicaoAutoria: Registro(
+        InputSenadoDistribuicaoAutoria, OutputSenadoDistribuicaoAutoria, ScraperSenadoDistribuicaoAutoria,
+        "senado_tramitacao", _amostras("senado_distribuicao_autoria", "typical", "senador"),
+    ),
+    ScraperSenadoDistribuicaoRelatoria: Registro(
+        InputSenadoDistribuicaoRelatoria, OutputSenadoDistribuicaoRelatoria, ScraperSenadoDistribuicaoRelatoria,
+        "senado_tramitacao", _amostras("senado_distribuicao_relatoria", "typical", "single_page"),
     ),
     ScraperSenadoDiscursos: Registro(
         InputSenadoDiscursos, OutputSenadoDiscursos, ScraperSenadoDiscursos, "senado_discursos",
