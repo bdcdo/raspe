@@ -308,12 +308,7 @@ FORA_DA_BASE = {
 }
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
-PENDENTES: dict[tuple[str, str], str] = {
-    ("senado_adm", "/senadores/despesas_ceaps/{ano}"): "senado_ceaps (PR 10)",
-    ("senado_adm", "/senadores/auxilio-moradia-imoveis-funcionais"): "senado_auxilio_moradia (PR 10)",
-    ("senado_adm", "/senadores/escritorios-apoio"): "senado_escritorios_apoio (PR 10)",
-    ("senado_adm", "/senadores/{codigoParlamentar}/recursos-utilizados"): "senado_recursos_utilizados (PR 10)",
-}
+PENDENTES: dict[tuple[str, str], str] = {}
 
 
 def normalizar(caminho: str) -> str:

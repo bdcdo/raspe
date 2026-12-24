@@ -1093,6 +1093,18 @@ Schema: `OutputSenadoAutores`.
 | `url_foto_parlamentar` | texto ou nulo | Foto oficial do parlamentar. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador4981.jpg |
 | `quantidade_materias` | inteiro | Processos em tramitação de autoria do parlamentar. | 30 |
 
+## `raspe.senado_auxilio_moradia()`
+
+Schema: `OutputSenadoAuxilioMoradia`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `nome_parlamentar` | texto | Nome do senador. | ALAN RICK |
+| `estado_eleito` | texto ou nulo | UF pela qual foi eleito. | AC |
+| `partido_eleito` | texto ou nulo | Partido pelo qual foi eleito. | REPUBLICANOS |
+| `auxilio_moradia` | texto | Se recebe auxílio-moradia (S ou N). | N |
+| `imovel_funcional` | texto | Se ocupa imóvel funcional (S ou N). | S |
+
 ## `raspe.senado_blocos()`
 
 Schema: `OutputSenadoBlocos`.
@@ -1121,6 +1133,26 @@ Schema: `OutputSenadoBlocosDetalhes`.
 | `data_criacao` | texto | Criação do bloco, como a API a escreve (DD/MM/AAAA). | 01/02/2017 |
 | `composicao_bloco` | lista de objetos | Partidos do bloco, com os dados do partido, a adesão e o desligamento; vazia sem partidos. | [{'id': '812', 'idBloco': '346', 'idPartido': '418', 'partido': {'idPartido': '418', 'siglaPartido': 'PP', 'nomePartido': 'Progressistas', 'dataCriacao': '26/02/2003', 'indicadorPartidoMate': 'S'}, 'dataAdesao': '20/03/2023', 'idComposicaoBloco': '812', 'sequenciaOrdemDia': '1'}] |
 | `unidades_lideranca_bloco` | lista de objetos | Unidades de liderança do bloco, cada uma com as lideranças, as encerradas também, como a API as aninha (`liderancas` > `lideranca`, objeto quando há uma só; ausente sem nenhuma). Em linhas, use `raspe.senado_liderancas(codigo_bloco=...)`. | [{'id': '673', 'idUnidadeLideranca': '673', 'idBloco': '239', 'sequenciaOrdem': '99'}] |
+
+## `raspe.senado_ceaps()`
+
+Schema: `OutputSenadoCeaps`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `ano` | inteiro | Ano pedido em `ano`, o das despesas. | 2025 |
+| `id` | inteiro | Código da despesa. | 2008060348802 |
+| `mes` | inteiro | Mês da despesa. | 6 |
+| `cod_senador` | inteiro | Código do senador, o `codigo_parlamentar` da API legislativa. | 3433 |
+| `nome_senador` | texto | Nome parlamentar do senador. | ALMEIDA LIMA |
+| `tipo_despesa` | texto | Tipo de despesa da cota. | Locomoção, hospedagem, alimentação, combustíveis e lubrificantes |
+| `tipo_documento` | texto ou nulo | Tipo do comprovante (nulo antes de 2009). | Fatura |
+| `cpf_cnpj` | texto ou nulo | CNPJ do fornecedor, ou o CPF com os dígitos do meio ocultos pela API (`123.***.***-45`). | 05.120.923/0001-09 |
+| `fornecedor` | texto ou nulo | Nome do fornecedor. | Aerotur Serviços |
+| `documento` | texto ou nulo | Número do comprovante. | 8800006688 |
+| `data` | texto ou nulo | Dia da despesa (AAAA-MM-DD). | 2025-06-24 |
+| `detalhamento` | texto ou nulo | Detalhe da despesa, como o trecho e os passageiros da passagem. | Companhia Aérea: Aerotur Serviços, Localizador: SVEBEI. Passageiros: ANTONIO HAMILTON MARTINS MOURÃO (Matrícula 396397, PARLAMENTAR), Voo: 3432 - BSB/POA - 09/03/25 |
+| `valor_reembolsado` | <class 'float'> | Valor reembolsado, em reais. | 686.66 |
 
 ## `raspe.senado_comissoes()`
 
@@ -1345,6 +1377,18 @@ Schema: `OutputSenadoEmendas`.
 | `id_ci_emendado` | inteiro | Identificador interno do texto emendado. | 7558203 |
 | `decisoes` | lista de objetos ou nulo | Decisões sobre a emenda. | [{'casa': 'SF', 'codigoColegiado': 40, 'data': '2025-10-29', 'descricaoTipo': 'Aprovada', 'idTipo': 1, 'nomeColegiado': 'Comissão de Assuntos Sociais', 'siglaColegiado': 'CAS'}] |
 | `subemendas` | lista de objetos ou nulo | Subemendas. | [{'autoria': 'Comissão de Assuntos Sociais, Senadora Leila Barros (PDT/DF)', 'casa': 'SF', 'codigoColegiado': 40, 'dataApresentacao': '2025-10-29', 'decisoes': [{'casa': 'SF', 'codigoColegiado': 40, 'data': '2025-10-29', 'descricaoTipo': 'Aprovada', 'idTipo': 1, 'nomeColegiado': 'Comissão de Assuntos Sociais', 'siglaColegiado': 'CAS'}], 'descricaoDocumentoEmenda': None, 'id': 10088672, 'idCiEmenda': 7633398, 'idCiEmendado': 7587791, 'idDocumentoEmenda': 10088507, 'idProcesso': 8565454, 'identificacao': 'SUBEMENDA 1 / CAS - EMENDA 2 / CDH - PL 4974/2023', 'nomeColegiado': 'Comissão de Assuntos Sociais', 'numero': '1', 'siglaColegiado': 'CAS', 'subemendas': None, 'tipo': 'SUBEMENDA', 'turnoApresentacao': 'NORMAL', 'urlDocumentoEmenda': None}] |
+
+## `raspe.senado_escritorios_apoio()`
+
+Schema: `OutputSenadoEscritoriosApoio`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `parlamentar_nome` | texto | Nome do senador. | ALAN RICK |
+| `parlamentar_estado` | texto ou nulo | UF do senador. | AC |
+| `setor_nome` | texto | Nome do escritório. | Escritório de Apoio nº 1 do Senador Alan Rick |
+| `setor_endereco` | texto ou nulo | Endereço do escritório. | RIO BRANCO. |
+| `setor_telefone` | texto ou nulo | Telefone do escritório. | (79) 3303-4349 |
 
 ## `raspe.senado_liderancas()`
 
@@ -1686,6 +1730,24 @@ Schema: `OutputSenadoProcessosEmTramitacao`.
 | `descricao_tipo_proposicao` | texto | Tipo de processo. | Proposta de Emenda à Constituição |
 | `ano` | inteiro | Ano dos processos. | 2023 |
 | `quantidade` | inteiro | Processos do tipo e do ano no colegiado. | 23 |
+
+## `raspe.senado_recursos_utilizados()`
+
+Schema: `OutputSenadoRecursosUtilizados`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5012 |
+| `ano` | inteiro | Ano dos recursos. | 2026 |
+| `parlamentar_nome` | texto | Nome do senador. | Randolfe Rodrigues |
+| `parlamentar_partido` | texto ou nulo | Partido. | PT |
+| `parlamentar_estado` | texto ou nulo | UF. | AP |
+| `cotas_despesas` | lista de objetos | Gasto da cota parlamentar por tipo de despesa (`recurso`, `valor` em reais). | [{'recurso': 'Aluguel de imóveis para escritório político', 'valor': 67874.99}] |
+| `cotas_total_valor` | <class 'float'> | Total da cota parlamentar, em reais. | 572548.1 |
+| `gastos_nao_inclusos_despesas` | lista de objetos | Gastos fora da cota (diárias, correios, material, impulsionamento em mídias sociais), por recurso (`recurso`, `valor` em reais). | [{'recurso': 'Viagens Oficiais - Diárias', 'valor': 0}] |
+| `gastos_nao_inclusos_total_valor` | <class 'float'> | Total dos gastos fora da cota. | 41908.8 |
+| `beneficios` | lista de objetos | Uso do auxílio-moradia e do imóvel funcional (`beneficio`, `utilizacao`). | [{'beneficio': 'Auxílio-Moradia', 'utilizacao': 'Não utilizou'}] |
+| `pessoal` | lista de objetos | Pessoal do gabinete e dos escritórios de apoio, com a quantidade por vínculo. | [{'local': 'Gabinete', 'quantidade': 24, 'vinculos': [{'vinculo': 'Comissionado', 'quantidade': 21}, {'vinculo': 'Efetivo', 'quantidade': 3}], 'quantidadeTotalEscritorio': 24}] |
 
 ## `raspe.senado_referencias()`
 

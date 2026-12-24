@@ -119,6 +119,15 @@ from .presidencia import InputPresidencia, OutputPresidencia
 from .receita import InputReceita, OutputReceita
 from .saudelegis import InputSaudeLegis, OutputSaudeLegis
 from .senado import InputSenado, OutputSenado
+from .senado_adm import (
+    InputSenadoAdmSemFiltro,
+    InputSenadoCeaps,
+    InputSenadoRecursosUtilizados,
+    OutputSenadoAuxilioMoradia,
+    OutputSenadoCeaps,
+    OutputSenadoEscritoriosApoio,
+    OutputSenadoRecursosUtilizados,
+)
 from .senado_blocos import (
     InputSenadoBlocos,
     InputSenadoBlocosDetalhes,
@@ -294,6 +303,9 @@ __all__ = [
     "InputSenadoOrcamentoLotes",
     "InputSenadoOrcamentoOficios",
     "InputSenadoTaquigrafia",
+    "InputSenadoCeaps",
+    "InputSenadoRecursosUtilizados",
+    "InputSenadoAdmSemFiltro",
     "InputSenadoAutores",
     "InputSenadoDistribuicaoAutoria",
     "InputSenadoDistribuicaoRelatoria",
@@ -397,6 +409,10 @@ __all__ = [
     "OutputSenadoOrcamentoOficios",
     "OutputSenadoNotasTaquigraficas",
     "OutputSenadoVideos",
+    "OutputSenadoCeaps",
+    "OutputSenadoRecursosUtilizados",
+    "OutputSenadoAuxilioMoradia",
+    "OutputSenadoEscritoriosApoio",
     "OutputSenadoAutores",
     "OutputSenadoDistribuicaoAutoria",
     "OutputSenadoDistribuicaoRelatoria",
