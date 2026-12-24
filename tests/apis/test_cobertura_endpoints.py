@@ -57,6 +57,26 @@ _APELIDOS_DE_REFERENCIA = {
 # Endpoints GET não descontinuados que ficam fora do raspe, com o motivo.
 EXCLUIDOS = {
     ("senado", "/plenario/agenda/atual/iCal"): "calendário iCal, não é tabela",
+    ("senado", "/comissao/lista/{tipo}"): (
+        "subconjunto de senado_comissoes, com menos campos (visto em 2026-12-24: os 16, 2 e 3 colegiados de "
+        "permanente, cpi e temporaria estão todos entre os 219 de /comissao/lista/colegiados; orgaos vem vazio)"
+    ),
+    ("senado", "/comissao/lista/mistas"): (
+        "as 5 comissões mistas permanentes, que estão em senado_comissoes, com os detalhes de "
+        "senado_comissoes_detalhes aninhados (visto em 2026-12-24)"
+    ),
+    ("senado", "/composicao/comissao/atual/mista/{codigo}"): (
+        "a composição de hoje, que senado_comissoes_mistas_membros dá com o período de hoje (visto em "
+        "2026-12-24: os mesmos 12 membros da CCAI)"
+    ),
+    ("senado", "/composicao/lista/{tipo}"): (
+        "a composição atual de todas as comissões do tipo, aninhada por bloco: a de senado_comissoes_membros, "
+        "mais as vagas vazias (visto em 2026-12-24: na CAE, os mesmos 52 membros e duas vagas VAGO)"
+    ),
+    ("senado", "/composicao/lista/cn/{tipo}"): (
+        "os detalhes das comissões do Congresso do tipo, no formato de senado_comissoes_detalhes (visto em "
+        "2026-12-24: na permanente, a CMO e a CCAI com os mesmos campos e membros por bloco; cpmi e veto vazios)"
+    ),
     ("senado", "/discurso/texto-binario/{codigoPronunciamento}"): (
         "arquivo binário; o texto puro está em senado_discursos_texto"
     ),
@@ -98,20 +118,9 @@ FORA_DA_BASE = {
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
 PENDENTES = {
-    ("senado", "/comissao/lista/colegiados"): "senado_comissoes (PR 7)",
-    ("senado", "/comissao/lista/mistas"): "senado_comissoes (PR 7)",
-    ("senado", "/comissao/lista/{tipo}"): "senado_comissoes (PR 7)",
-    ("senado", "/comissao/{codigo}"): "senado_comissoes (PR 7)",
     ("senado", "/composicao/bloco/{codigo}"): "senado_blocos (PR 7)",
-    ("senado", "/composicao/comissao/atual/mista/{codigo}"): "senado_comissoes_membros (PR 7)",
-    ("senado", "/composicao/comissao/resumida/mista/{codigo}/{dataInicio}/{dataFim}"): (
-        "senado_comissoes_membros (PR 7)"
-    ),
-    ("senado", "/composicao/comissao/{codigo}"): "senado_comissoes_membros (PR 7)",
     ("senado", "/composicao/lideranca"): "senado_liderancas (PR 7)",
     ("senado", "/composicao/lista/blocos"): "senado_blocos (PR 7)",
-    ("senado", "/composicao/lista/cn/{tipo}"): "senado_comissoes_membros (PR 7)",
-    ("senado", "/composicao/lista/{tipo}"): "senado_comissoes_membros (PR 7)",
     ("senado", "/composicao/mesaCN"): "senado_mesa (PR 7)",
     ("senado", "/composicao/mesaSF"): "senado_mesa (PR 7)",
     ("senado", "/comissao/agenda/mes/{mesReferencia}"): "senado_reunioes (PR 8)",

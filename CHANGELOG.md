@@ -8,6 +8,11 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as comissões do Senado e do Congresso pela API oficial de Dados Abertos:
+  `raspe.senado_comissoes()` (os colegiados em atividade), `raspe.senado_comissoes_detalhes()`,
+  `raspe.senado_comissoes_membros()` (a composição atual de cada colegiado) e
+  `raspe.senado_comissoes_mistas_membros()` (quem teve vaga numa comissão mista no período, na legislatura atual,
+  que exige `data_inicio`) (#29).
 - Adicionados os discursos e apartes do Senado pela API oficial de Dados Abertos: `raspe.senado_discursos()` (os
   pronunciamentos das sessões de um período, com a sessão, em janelas de um mês), `raspe.senado_senadores_discursos()`
   (em janelas de 12 meses, porque a API corta o período maior que um ano), `raspe.senado_senadores_apartes()` e
