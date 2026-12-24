@@ -33,6 +33,9 @@ from raspe.utils import nivel_de_pilha_fora_do_pacote
 # Filtro de texto sem os espaços das pontas: em branco, vale como ausente. Um autor em branco
 # dá erro 500 na API da Câmara.
 TextoAparado = Annotated[str, StringConstraints(strip_whitespace=True)]
+# Sigla que a API não diferencia por caixa: em maiúsculas, as variações viram um valor só (uma consulta,
+# e a coluna do id pedido igual à da API).
+TextoMaiusculo = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)]
 
 _DESCRICAO_PESQUISA = (
     "Termo de busca. Uma lista dispara uma busca por item, e a coluna "

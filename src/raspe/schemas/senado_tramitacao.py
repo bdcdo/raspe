@@ -12,15 +12,11 @@ raspador converte nas colunas declaradas ``int``. Os demais valores vêm como a 
 escreve.
 """
 
-from typing import Annotated
+from pydantic import Field
 
-from pydantic import Field, StringConstraints
-
-from .base import AnoMixin, InputBase, OutputRaiz, TextoAparado, campo_de_ids
+from .base import AnoMixin, InputBase, OutputRaiz, TextoAparado, TextoMaiusculo, campo_de_ids
 
 _SIGLA_COMISSAO = "Sigla da comissão (CCJ, CAE, CAS...); não diferencia maiúsculas."
-#: Sigla de comissão em maiúsculas: a API não as diferencia, e a coluna da sigla pedida fica igual à da API.
-_Sigla = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)]
 _URL_PAGINA = "Página do parlamentar no portal do Senado."
 _URL_FOTO = "Foto oficial do parlamentar."
 
@@ -38,7 +34,7 @@ class InputSenadoProcessosEmTramitacao(AnoMixin):
         default=None, description="Sigla do tipo de processo (PL, PEC, REQ...).", examples=["PEC"]
     )
     ano: int | None = Field(default=None, description="Ano do processo.", examples=[2023])
-    sigla_comissao: TextoAparado | None = Field(
+    sigla_comissao: TextoMaiusculo | None = Field(
         default=None, description=f"{_SIGLA_COMISSAO} `PLEN` é o Plenário.", examples=["CCJ"]
     )
 
@@ -49,14 +45,14 @@ class InputSenadoDistribuicaoAutoria(InputBase):
     Para um senador numa comissão, peça a comissão e filtre o resultado por ``codigo``.
     """
 
-    sigla_comissao: _Sigla | list[_Sigla] | None = campo_de_ids(_SIGLA_COMISSAO, "CCJ")
+    sigla_comissao: TextoMaiusculo | list[TextoMaiusculo] | None = campo_de_ids(_SIGLA_COMISSAO, "CCJ")
     id_senador: int | list[int] | None = campo_de_ids("Código do senador autor.", 5012)
 
 
 class InputSenadoDistribuicaoRelatoria(InputBase):
     """Parâmetros de ``ScraperSenadoDistribuicaoRelatoria.raspar()``."""
 
-    sigla_comissao: _Sigla | list[_Sigla] = campo_de_ids(_SIGLA_COMISSAO, "CCJ", obrigatorio=True)
+    sigla_comissao: TextoMaiusculo | list[TextoMaiusculo] = campo_de_ids(_SIGLA_COMISSAO, "CCJ", obrigatorio=True)
 
 
 # ---------------------------------------------------------------- saídas
