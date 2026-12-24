@@ -8,6 +8,11 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionados os discursos e apartes do Senado pela API oficial de Dados Abertos: `raspe.senado_discursos()` (os
+  pronunciamentos das sessões de um período, com a sessão, em janelas de um mês), `raspe.senado_senadores_discursos()`
+  (em janelas de 12 meses, porque a API corta o período maior que um ano), `raspe.senado_senadores_apartes()` e
+  `raspe.senado_discursos_texto()`, com o texto integral (nulo quando a API não tem o texto puro). As listas por
+  período exigem `data_inicio` (#29).
 - Adicionados os partidos, blocos, legislaturas, frentes, grupos e tabelas de referência da Câmara pela API oficial de
   Dados Abertos: `raspe.camara_partidos()`, `raspe.camara_partidos_detalhes()`, `raspe.camara_partidos_membros()`,
   `raspe.camara_partidos_lideres()`, `raspe.camara_blocos()`, `raspe.camara_blocos_partidos()`,

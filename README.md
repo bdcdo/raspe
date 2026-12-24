@@ -208,6 +208,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (votações) | `raspe.senado_votacoes()`, `senado_votacoes_comissao()`, `senado_orientacoes()` | Votações do Plenário e das comissões, com o voto de cada senador e a orientação das lideranças, pela API oficial de Dados Abertos |
 | Senado (senadores) | `raspe.senado_senadores()`, `senado_senadores_legislatura()` e outras nove tabelas por senador | Senadores em exercício, afastados ou por legislatura, dados pessoais, mandatos, licenças, filiações, comissões e cargos, pela API oficial de Dados Abertos |
 | Senado (tabelas dos processos) | `raspe.senado_processos_detalhes()`, `senado_documentos()`, `senado_emendas()`, `senado_relatorias()`, `senado_prazos()` | Detalhes, documentos, emendas, relatores e prazos dos processos do Senado, pela API oficial de Dados Abertos |
+| Senado (discursos) | `raspe.senado_discursos()`, `senado_senadores_discursos()`, `senado_senadores_apartes()`, `senado_discursos_texto()` | Pronunciamentos nas sessões do Senado e do Congresso, discursos e apartes de cada senador e o texto integral, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -458,6 +459,34 @@ Regras da API (vistas em 23/12/2026):
 - Relatorias: com `id_processo`, `codigo_materia` ou `id_senador`, vem o histórico inteiro; com `data_referencia`, as em curso naquele dia; sem nenhum deles, as em curso hoje. O raspe não oferece o período da API, que traz só as relatorias designadas **e encerradas** nele; para as designadas num período, busque por senador ou processo e filtre `data_designacao`. O filtro `numero` da API devolve sempre vazio e também fica de fora.
 - O mesmo prazo pode valer para vários processos (o de sanção, por exemplo): sai numa linha por processo, com o mesmo `id`.
 - Processo inexistente em `senado_processos_detalhes()` dá erro (a API responde 404); numa lista, o raspe avisa e segue com os outros.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: discursos e apartes
+
+Quatro tabelas da API de Dados Abertos do Senado, que se cruzam pelo código do pronunciamento (`codigo_pronunciamento`) e, com as tabelas de senadores, pelo código do senador:
+
+```python
+import raspe
+
+# Pronunciamentos das sessões do período, de senadores e de autores externos, com a sessão
+discursos = raspe.senado_discursos().raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
+raspe.senado_discursos().raspar(sigla_casa="CN", data_inicio="2024-12-01")   # só as sessões do Congresso
+
+# Discursos e apartes de senadores
+raspe.senado_senadores_discursos().raspar(id_senador=825, data_inicio="2019-02-01")
+raspe.senado_senadores_apartes().raspar(id_senador=[825, 5672])               # sem datas, a carreira inteira
+
+# Texto integral
+raspe.senado_discursos_texto().raspar(codigo_pronunciamento=list(discursos["codigo_pronunciamento"]))
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- `senado_discursos()` exige `data_inicio` (sem `data_fim`, vai até hoje) e divide o período em janelas de um mês, o máximo que a API aceita. Vêm só as sessões com pronunciamento, uma linha por pronunciamento.
+- `senado_senadores_discursos()` exige `data_inicio` e divide o período em janelas de 12 meses: sem datas a API não devolve nada, e com período maior que um ano devolve só o último ano, sem avisar. `senado_senadores_apartes()` não tem limite: sem datas vêm todos.
+- Nos apartes, cada linha é o pronunciamento aparteado, e o partido e a UF na data são os do orador (`orador_*`), não os do senador pedido.
+- `senado_discursos_texto()` traz o texto puro como a API o manda. O pronunciamento sem texto puro (16 de 707 no fim de dezembro de 2024, todos de duas sessões do Congresso) responde 404, como o código inexistente, e a linha sai com `texto` nulo.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

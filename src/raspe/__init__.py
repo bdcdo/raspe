@@ -90,6 +90,12 @@ from .scrapers.presidencia import ScraperPresidencia
 from .scrapers.receita import ScraperReceita
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
+from .scrapers.senado_discursos import (
+    ScraperSenadoDiscursos,
+    ScraperSenadoDiscursosTexto,
+    ScraperSenadoSenadoresApartes,
+    ScraperSenadoSenadoresDiscursos,
+)
 from .scrapers.senado_processos import ScraperSenadoProcessos
 from .scrapers.senado_processos_detalhes import (
     ScraperSenadoDocumentos,
@@ -1171,6 +1177,86 @@ def senado_prazos(**kwargs: Any) -> ScraperSenadoPrazos:
     return ScraperSenadoPrazos(**kwargs)
 
 
+def senado_discursos(**kwargs: Any) -> ScraperSenadoDiscursos:
+    """
+    Cria um raspador para os pronunciamentos nas sessões do Senado e do Congresso (API de Dados Abertos).
+
+    Uma linha por pronunciamento, de senadores e de autores externos, com a sessão. ``raspar()``
+    pede ``data_inicio`` e divide o período em janelas de um mês, o máximo que a API aceita.
+    Filtros: ``sigla_casa`` (SF ou CN), ``tipo_sessao`` e ``numero_sessao``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoDiscursos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_discursos().raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
+    """
+    return ScraperSenadoDiscursos(**kwargs)
+
+
+def senado_senadores_discursos(**kwargs: Any) -> ScraperSenadoSenadoresDiscursos:
+    """
+    Cria um raspador para os pronunciamentos de senadores (API de Dados Abertos do Senado).
+
+    Uma linha por pronunciamento, com a sessão e os aparteantes. ``raspar()`` pede ``data_inicio``
+    e divide o período em janelas de 12 meses: com período maior, a API devolve só o último ano.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresDiscursos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_discursos().raspar(id_senador=825, data_inicio="2023-01-01")
+    """
+    return ScraperSenadoSenadoresDiscursos(**kwargs)
+
+
+def senado_senadores_apartes(**kwargs: Any) -> ScraperSenadoSenadoresApartes:
+    """
+    Cria um raspador para os apartes feitos por senadores (API de Dados Abertos do Senado).
+
+    Uma linha por aparte, com o pronunciamento e o orador aparteados. Sem datas, vêm todos.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresApartes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_apartes().raspar(id_senador=825, data_inicio="2024-01-01")
+    """
+    return ScraperSenadoSenadoresApartes(**kwargs)
+
+
+def senado_discursos_texto(**kwargs: Any) -> ScraperSenadoDiscursosTexto:
+    """
+    Cria um raspador para o texto integral de pronunciamentos no Senado (API de Dados Abertos).
+
+    Uma linha por pronunciamento, com o texto puro em ``texto``; nulo quando a API não tem o texto
+    (responde 404, como em parte das sessões do Congresso).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoDiscursosTexto: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_discursos_texto().raspar(codigo_pronunciamento=[510287, 452027])
+    """
+    return ScraperSenadoDiscursosTexto(**kwargs)
+
+
 def senado_senadores(**kwargs: Any) -> ScraperSenadoSenadores:
     """
     Cria um raspador para os senadores em exercício hoje (API de Dados Abertos do Senado).
@@ -1624,6 +1710,10 @@ __all__ = [
     "senado_emendas",
     "senado_relatorias",
     "senado_prazos",
+    "senado_discursos",
+    "senado_senadores_discursos",
+    "senado_senadores_apartes",
+    "senado_discursos_texto",
     "senado_senadores",
     "senado_senadores_afastados",
     "senado_senadores_legislatura",

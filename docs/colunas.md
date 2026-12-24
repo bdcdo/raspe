@@ -1079,6 +1079,53 @@ Schema: `OutputSenado`.
 | `trecho` | texto ou nulo | Trecho do texto da norma que a busca mostra, em geral em volta do termo pesquisado. | Institui o Comitê Interministerial de Doenças Raras. |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.senado_discursos()`
+
+Schema: `OutputSenadoDiscursos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_pronunciamento` | inteiro | Código do pronunciamento, o de `raspe.senado_discursos_texto()`. | 452027 |
+| `tipo_uso_palavra_codigo` | inteiro | Código do tipo de uso da palavra. | 4819 |
+| `tipo_uso_palavra_sigla` | texto | Sigla do tipo de uso da palavra. | DIS |
+| `tipo_uso_palavra_descricao` | texto | Tipo de uso da palavra (discurso, pela ordem, como relator...). | Discurso |
+| `tipo_uso_palavra_indicador_ativo` | texto | Se o tipo de uso da palavra ainda é usado (Sim ou Não). | Sim |
+| `data` | texto | Dia do pronunciamento (YYYY-MM-DD). | 2019-03-29 |
+| `casa` | texto | Casa do pronunciamento, por extenso. | Senado Federal |
+| `nome_autor` | texto | Nome do autor. | Paulo Paim |
+| `tipo_autor` | texto | Tipo do autor: Senador(a), Deputado(a) ou Autor Externo. | Senador(a) |
+| `funcao_autor` | texto | Função do autor na sessão. | SENADOR |
+| `cargo_autor` | texto ou nulo | Cargo do autor externo; às vezes vem o texto "null", como a API o manda. | Escoteira |
+| `orgao_autor` | texto ou nulo | Órgão do autor externo; às vezes vem o texto "null", como a API o manda. | União dos Escoteiros do Brasil |
+| `pais_autor` | texto ou nulo | País do autor externo, raro (o único da amostra, de 25/11/2024, veio com o texto "null"). | null |
+| `codigo_parlamentar` | inteiro ou nulo | Código do parlamentar autor; nulo no autor externo. No senador, é o `id_senador` das tabelas por senador; no deputado, o código dele no Senado, que não cruza com elas. | 825 |
+| `partido` | texto ou nulo | Partido do parlamentar autor na data. | PT |
+| `uf` | texto ou nulo | UF do parlamentar autor na data. | RS |
+| `resumo` | texto ou nulo | Resumo do pronunciamento. | Registro sobre a proposta de reforma da previdência social |
+| `indexacao` | texto ou nulo | Termos de indexação, separados por vírgula (às vezes em mais de uma linha). | REGISTRO, PROPOSTA, REFORMA, PREVIDENCIA SOCIAL |
+| `texto_integral` | texto | Página do texto integral no site do Senado. | https://www25.senado.leg.br/web/atividade/pronunciamentos/-/p/texto/452027 |
+| `texto_integral_txt` | texto | Texto integral em texto puro, na API (o de `raspe.senado_discursos_texto()`). | https://legis.senado.leg.br/dadosabertos/discurso/texto-integral/452027 |
+| `url_texto_binario` | texto | Texto integral em arquivo, na API. | https://legis.senado.leg.br/dadosabertos/discurso/texto-binario/452027 |
+| `publicacoes` | lista de objetos | Publicações no diário: tipo, data, fonte, páginas e endereço. | [{'TipoPublicacao': 'PUB', 'DataPublicacao': '2019-03-30', 'SiglaFonte': 'DSF', 'FontePublicacao': 'Diário do Senado Federal', 'PaginaInicial': '58', 'PaginaFinal': '60', 'UrlDiario': 'http://legis.senado.leg.br/diarios/BuscaDiario?tipDiario=1&datDiario=30/03/2019&paginaDireta=58'}] |
+| `apartes` | lista de textos | Nomes de quem aparteou o pronunciamento. | ['Paulo Paim'] |
+| `codigo_sessao` | inteiro | Código da sessão. | 90849 |
+| `codigo_sessao_legislativa` | inteiro | Código da sessão legislativa. | 858 |
+| `sigla_casa` | texto | Casa da sessão: SF (Senado) ou CN (Congresso). | SF |
+| `tipo_sessao` | texto | Sigla do tipo de sessão. | NDL |
+| `descricao_sessao` | texto | Tipo de sessão, por extenso. | Sessão Não Deliberativa |
+| `numero_sessao` | inteiro | Número da sessão. | 38 |
+| `data_sessao` | texto | Dia da sessão (YYYY-MM-DD). | 2019-03-29 |
+| `hora_inicio` | texto | Hora de início da sessão. | 09:00:00 |
+
+## `raspe.senado_discursos_texto()`
+
+Schema: `OutputSenadoDiscursosTexto`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_pronunciamento` | inteiro | Pronunciamento pedido em `codigo_pronunciamento`. | 510287 |
+| `texto` | texto ou nulo | Texto integral, como a API o manda; nulo quando a API responde 404 (sem texto puro). | Primeiro homenageado, Rafael Cervone. |
+
 ## `raspe.senado_documentos()`
 
 Schema: `OutputSenadoDocumentos`.
@@ -1382,6 +1429,41 @@ Schema: `OutputSenadoSenadores`.
 | `mandato_titular_nome_parlamentar` | texto ou nulo | Nome do titular, quando o senador é suplente. | Flávio Dino |
 | `mandato_titular_descricao_participacao` | texto ou nulo | Participação do titular. | Titular |
 
+## `raspe.senado_senadores_apartes()`
+
+Schema: `OutputSenadoSenadoresApartes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo_pronunciamento` | inteiro | Código do pronunciamento aparteado, o de `raspe.senado_discursos_texto()`. | 508337 |
+| `tipo_uso_palavra_codigo` | inteiro | Código do tipo de uso da palavra. | 4819 |
+| `tipo_uso_palavra_sigla` | texto | Sigla do tipo de uso da palavra. | DIS |
+| `tipo_uso_palavra_descricao` | texto | Tipo de uso da palavra (discurso, pela ordem, como relator...). | Discurso |
+| `tipo_uso_palavra_indicador_ativo` | texto | Se o tipo de uso da palavra ainda é usado (Sim ou Não). | Sim |
+| `data_pronunciamento` | texto | Dia do pronunciamento (YYYY-MM-DD). | 2024-02-27 |
+| `sigla_partido_parlamentar_na_data` | texto ou nulo | Partido na data: do senador nos discursos, do orador nos apartes. | PT |
+| `uf_parlamentar_na_data` | texto ou nulo | UF na data: do senador nos discursos, do orador nos apartes. | RS |
+| `sigla_casa_pronunciamento` | texto | Sigla da casa do pronunciamento. | SF |
+| `nome_casa_pronunciamento` | texto | Casa do pronunciamento, por extenso. | Senado Federal |
+| `texto_resumo` | texto ou nulo | Resumo do pronunciamento aparteado. | Tributo à trajetória do ex-Ministro de Estado e ex-Governador de Pernambuco, Eduardo Campos |
+| `indexacao` | texto ou nulo | Termos de indexação, separados por vírgula (às vezes em mais de uma linha). | HOMENAGEM POSTUMA, EDUARDO CAMPOS, EX-DEPUTADO, EX-GOVERNADOR, ESTADO DE PERNAMBUCO (PE). |
+| `url_texto` | texto | Página do texto integral no site do Senado. | https://www25.senado.leg.br/web/atividade/pronunciamentos/-/p/texto/508337 |
+| `url_texto_binario` | texto | Texto integral em arquivo. | https://legis.senado.gov.br/disse/dadosabertos/arquivoTextoPronunciamento/508337 |
+| `publicacoes` | lista de objetos | Publicações no diário: veículo, data, páginas, republicação e endereço. | [{'DescricaoVeiculoPublicacao': 'DSF', 'DataPublicacao': '2024-08-15', 'NumeroPagInicioPublicacao': '14', 'NumeroPagFimPublicacao': '17', 'IndicadorRepublicacao': 'Não', 'UrlDiario': 'http://legis.senado.leg.br/diarios/BuscaDiario?tipDiario=1&datDiario=15/08/2024&paginaDireta=14'}] |
+| `codigo_sessao` | inteiro ou nulo | Código da sessão (nulo no pronunciamento sem sessão plenária). | 385968 |
+| `sigla_casa_sessao` | texto ou nulo | Sigla da casa da sessão. | SF |
+| `nome_casa_sessao` | texto ou nulo | Casa da sessão, por extenso. | Senado Federal |
+| `codigo_sessao_legislativa` | inteiro ou nulo | Código da sessão legislativa. | 868 |
+| `sigla_tipo_sessao` | texto ou nulo | Sigla do tipo de sessão. | DOR |
+| `numero_sessao` | inteiro ou nulo | Número da sessão. | 8 |
+| `data_sessao` | texto ou nulo | Dia da sessão (YYYY-MM-DD). | 2024-02-27 |
+| `hora_inicio_sessao` | texto ou nulo | Hora de início da sessão. | 14:00:00 |
+| `orador_codigo_parlamentar` | inteiro ou nulo | Código do orador aparteado (nulo se a API não o traz). | 5895 |
+| `orador_nome_parlamentar` | texto ou nulo | Nome do orador aparteado. | Jorge Kajuru |
+| `orador_sigla_partido_parlamentar_na_data` | texto ou nulo | Partido do orador na data. | PSB |
+| `orador_uf_parlamentar_na_data` | texto ou nulo | UF do orador na data. | GO |
+
 ## `raspe.senado_senadores_cargos()`
 
 Schema: `OutputSenadoSenadoresCargos`.
@@ -1437,6 +1519,38 @@ Schema: `OutputSenadoSenadoresDetalhes`.
 | `uf_naturalidade` | texto ou nulo | UF de nascimento. | AC |
 | `endereco_parlamentar` | texto ou nulo | Endereço do gabinete. | Ala Teotônio Vilela Gabinete 05 |
 | `telefones` | lista de objetos | Telefones do gabinete. | [{'NumeroTelefone': '33036333', 'OrdemPublicacao': '1', 'IndicadorFax': 'Não'}] |
+
+## `raspe.senado_senadores_discursos()`
+
+Schema: `OutputSenadoSenadoresDiscursos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo_pronunciamento` | inteiro | Código do pronunciamento, o de `raspe.senado_discursos_texto()`. | 502944 |
+| `tipo_uso_palavra_codigo` | inteiro | Código do tipo de uso da palavra. | 4819 |
+| `tipo_uso_palavra_sigla` | texto | Sigla do tipo de uso da palavra. | DIS |
+| `tipo_uso_palavra_descricao` | texto | Tipo de uso da palavra (discurso, pela ordem, como relator...). | Discurso |
+| `tipo_uso_palavra_indicador_ativo` | texto | Se o tipo de uso da palavra ainda é usado (Sim ou Não). | Sim |
+| `data_pronunciamento` | texto | Dia do pronunciamento (YYYY-MM-DD). | 2024-02-27 |
+| `sigla_partido_parlamentar_na_data` | texto ou nulo | Partido na data: do senador nos discursos, do orador nos apartes. | PT |
+| `uf_parlamentar_na_data` | texto ou nulo | UF na data: do senador nos discursos, do orador nos apartes. | RS |
+| `sigla_casa_pronunciamento` | texto | Sigla da casa do pronunciamento. | SF |
+| `nome_casa_pronunciamento` | texto | Casa do pronunciamento, por extenso. | Senado Federal |
+| `texto_resumo` | texto ou nulo | Resumo do pronunciamento. | Solidariedade ao povo de Maceió (AL) pela crise ambiental que enfrentam |
+| `indexacao` | texto ou nulo | Termos de indexação, separados por vírgula (às vezes em mais de uma linha). | SOLIDARIEDADE, POPULAÇÃO, MACEIO (AL), DESASTRE, CALAMIDADE PUBLICA, EMPRESA DE MINERAÇÃO. |
+| `url_texto` | texto | Página do texto integral no site do Senado. | https://www25.senado.leg.br/web/atividade/pronunciamentos/-/p/texto/502944 |
+| `url_texto_binario` | texto | Texto integral em arquivo. | https://legis.senado.gov.br/disse/dadosabertos/arquivoTextoPronunciamento/502944 |
+| `publicacoes` | lista de objetos | Publicações no diário: veículo, data, páginas, republicação e endereço. | [{'DescricaoVeiculoPublicacao': 'DSF', 'DataPublicacao': '2023-12-05', 'NumeroPagInicioPublicacao': '25', 'NumeroPagFimPublicacao': '28', 'IndicadorRepublicacao': 'Não', 'UrlDiario': 'http://legis.senado.leg.br/diarios/BuscaDiario?tipDiario=1&datDiario=05/12/2023&paginaDireta=25'}] |
+| `codigo_sessao` | inteiro ou nulo | Código da sessão (nulo no pronunciamento sem sessão plenária). | 385968 |
+| `sigla_casa_sessao` | texto ou nulo | Sigla da casa da sessão. | SF |
+| `nome_casa_sessao` | texto ou nulo | Casa da sessão, por extenso. | Senado Federal |
+| `codigo_sessao_legislativa` | inteiro ou nulo | Código da sessão legislativa. | 868 |
+| `sigla_tipo_sessao` | texto ou nulo | Sigla do tipo de sessão. | DOR |
+| `numero_sessao` | inteiro ou nulo | Número da sessão. | 8 |
+| `data_sessao` | texto ou nulo | Dia da sessão (YYYY-MM-DD). | 2024-02-27 |
+| `hora_inicio_sessao` | texto ou nulo | Hora de início da sessão. | 14:00:00 |
+| `aparteantes` | lista de objetos | Quem aparteou o discurso: código e nome do parlamentar. | [{'CodigoParlamentar': '5976', 'NomeAparteante': 'Eduardo Girão'}] |
 
 ## `raspe.senado_senadores_filiacoes()`
 
