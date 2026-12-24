@@ -6,16 +6,16 @@ Samples reais de ``tests/fixtures/capture/camara_orgaos.py``.
 import pytest
 import responses
 
+from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import APIError, ValidationError
 from raspe.scrapers.camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
-from tests._helpers import registrar_pagina_api, registrar_resposta_api
+from tests._helpers import registrar_404_api, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/orgaos"
-POR_ID = {"ordenarPor": "id", "ordem": "ASC"}
 
 
 def _orgaos(amostra: str, total: int, pagina: int = 1, **params: str) -> None:
-    registrar_pagina_api(API, "camara_orgaos", f"camara_orgaos/{amostra}", total, pagina, **POR_ID, **params)
+    registrar_pagina_api(API, "camara_orgaos", f"camara_orgaos/{amostra}", total, pagina, **ORDEM_POR_ID, **params)
 
 
 def _membros(orgao: int, amostra: str, total: int, pagina: int = 1, **datas: str) -> None:
@@ -76,8 +76,8 @@ class TestDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_orgaos(self, mocker):
         mocker.patch("time.sleep")
-        registrar_resposta_api(f"{API}/2003", "camara_orgaos", "camara_orgaos_detalhes/orgao_01")
-        registrar_resposta_api(f"{API}/535409", "camara_orgaos", "camara_orgaos_detalhes/orgao_02")
+        registrar_api(f"{API}/2003", "camara_orgaos", "camara_orgaos_detalhes/orgao_01")
+        registrar_api(f"{API}/535409", "camara_orgaos", "camara_orgaos_detalhes/orgao_02")
 
         df = ScraperCamaraOrgaosDetalhes(debug=False).raspar(id_orgao=[2003, 535409])
 
@@ -87,16 +87,13 @@ class TestDetalhes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_resposta_api(f"{API}/2003", "camara_orgaos", "camara_orgaos_detalhes/orgao_01")
+        registrar_api(f"{API}/2003", "camara_orgaos", "camara_orgaos_detalhes/orgao_01")
 
         assert ScraperCamaraOrgaosDetalhes(debug=False).raspar(id_orgao=2003)["sigla"].tolist() == ["CCJC"]
 
     @responses.activate
     def test_orgao_inexistente_levanta_com_a_explicacao_da_api(self):
-        responses.add(
-            responses.GET, f"{API}/1", status=404,
-            json={"status": 404, "detail": "A URL passada se refere a um recurso que não existe no sistema."},
-        )
+        registrar_404_api(f"{API}/1")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             ScraperCamaraOrgaosDetalhes(debug=False).raspar(id_orgao=1)
 

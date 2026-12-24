@@ -22,7 +22,7 @@ Exemplo:
 
 from typing import Any
 
-from ..api_scraper import API_CAMARA, APIScraper, Rota
+from ..api_scraper import FILTROS_DE_DATA, CamaraAPIScraper, Rota
 from ..exceptions import ValidationError
 from ..schemas.camara_deputados import (
     InputCamaraDeputados,
@@ -39,8 +39,6 @@ from ..schemas.camara_deputados import (
     OutputCamaraDeputadosProfissoes,
     OutputCamaraDespesas,
 )
-
-_DATAS = {'data_inicio': 'dataInicio', 'data_fim': 'dataFim'}
 
 
 def legislaturas_do_ano(ano: int) -> str:
@@ -66,7 +64,7 @@ def legislaturas_do_ano(ano: int) -> str:
     return ",".join(str(legislatura) for legislatura in sorted({janeiro, depois}))
 
 
-class ScraperCamaraListaDeputados(APIScraper):
+class ScraperCamaraListaDeputados(CamaraAPIScraper):
     """Lista de deputados da Câmara (``/deputados``).
 
     Regras da API, vistas ao vivo em 2026-12-23:
@@ -86,7 +84,6 @@ class ScraperCamaraListaDeputados(APIScraper):
     """
 
     nome = "CAMARA_DEPUTADOS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraDeputados
     schema_saida = OutputCamaraDeputados
     rotas = {
@@ -95,26 +92,25 @@ class ScraperCamaraListaDeputados(APIScraper):
             paginada=True,
             filtros={
                 'nome': 'nome', 'id_legislatura': 'idLegislatura', 'sigla_uf': 'siglaUf',
-                'sigla_partido': 'siglaPartido', 'sigla_sexo': 'siglaSexo', **_DATAS,
+                'sigla_partido': 'siglaPartido', 'sigla_sexo': 'siglaSexo', **FILTROS_DE_DATA,
             },
         ),
     }
 
 
-class ScraperCamaraDeputadosDetalhes(APIScraper):
+class ScraperCamaraDeputadosDetalhes(CamaraAPIScraper):
     """Detalhes de deputados da Câmara (``/deputados/{id}``), uma linha por deputado.
 
     O id inexistente responde 404. O CPF vem na resposta e fica na coluna ``cpf``.
     """
 
     nome = "CAMARA_DEPUTADOS_DETALHES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorDeputado
     schema_saida = OutputCamaraDeputadosDetalhes
     rotas = {'id_deputado': Rota("/deputados/{id}")}
 
 
-class ScraperCamaraDespesas(APIScraper):
+class ScraperCamaraDespesas(CamaraAPIScraper):
     """Despesas da cota parlamentar de deputados da Câmara (``/deputados/{id}/despesas``).
 
     Regras da API, vistas ao vivo em 2026-12-23:
@@ -135,7 +131,6 @@ class ScraperCamaraDespesas(APIScraper):
     """
 
     nome = "CAMARA_DESPESAS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraDespesas
     schema_saida = OutputCamaraDespesas
     rotas = {
@@ -191,50 +186,46 @@ class ScraperCamaraDespesas(APIScraper):
         return query
 
 
-class ScraperCamaraDeputadosFrentes(APIScraper):
+class ScraperCamaraDeputadosFrentes(CamaraAPIScraper):
     """Frentes parlamentares de deputados da Câmara (``/deputados/{id}/frentes``), de todas as legislaturas."""
 
     nome = "CAMARA_DEPUTADOS_FRENTES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorDeputado
     schema_saida = OutputCamaraDeputadosFrentes
     rotas = {'id_deputado': Rota("/deputados/{id}/frentes")}
 
 
-class ScraperCamaraDeputadosHistorico(APIScraper):
+class ScraperCamaraDeputadosHistorico(CamaraAPIScraper):
     """Mudanças no exercício do mandato de deputados da Câmara (``/deputados/{id}/historico``)."""
 
     nome = "CAMARA_DEPUTADOS_HISTORICO"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorDeputado
     schema_saida = OutputCamaraDeputadosHistorico
     rotas = {'id_deputado': Rota("/deputados/{id}/historico")}
 
 
-class ScraperCamaraDeputadosMandatosExternos(APIScraper):
+class ScraperCamaraDeputadosMandatosExternos(CamaraAPIScraper):
     """Outros cargos eletivos de deputados da Câmara (``/deputados/{id}/mandatosExternos``).
 
     A API manda os anos como texto (``"1995"``); o raspador os mantém assim.
     """
 
     nome = "CAMARA_DEPUTADOS_MANDATOS_EXTERNOS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorDeputado
     schema_saida = OutputCamaraDeputadosMandatosExternos
     rotas = {'id_deputado': Rota("/deputados/{id}/mandatosExternos")}
 
 
-class ScraperCamaraDeputadosOcupacoes(APIScraper):
+class ScraperCamaraDeputadosOcupacoes(CamaraAPIScraper):
     """Empregos e atividades de deputados da Câmara (``/deputados/{id}/ocupacoes``)."""
 
     nome = "CAMARA_DEPUTADOS_OCUPACOES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorDeputado
     schema_saida = OutputCamaraDeputadosOcupacoes
     rotas = {'id_deputado': Rota("/deputados/{id}/ocupacoes")}
 
 
-class ScraperCamaraDeputadosOrgaos(APIScraper):
+class ScraperCamaraDeputadosOrgaos(CamaraAPIScraper):
     """Órgãos de que deputados da Câmara foram ou são membros (``/deputados/{id}/orgaos``).
 
     Regras da API, vistas ao vivo em 2026-12-23:
@@ -248,17 +239,15 @@ class ScraperCamaraDeputadosOrgaos(APIScraper):
     """
 
     nome = "CAMARA_DEPUTADOS_ORGAOS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraDeputadosOrgaos
     schema_saida = OutputCamaraDeputadosOrgaos
-    rotas = {'id_deputado': Rota("/deputados/{id}/orgaos", paginada=True, filtros=_DATAS, exige_periodo=True)}
+    rotas = {'id_deputado': Rota("/deputados/{id}/orgaos", paginada=True, filtros=FILTROS_DE_DATA, exige_periodo=True)}
 
 
-class ScraperCamaraDeputadosProfissoes(APIScraper):
+class ScraperCamaraDeputadosProfissoes(CamaraAPIScraper):
     """Profissões declaradas por deputados da Câmara (``/deputados/{id}/profissoes``)."""
 
     nome = "CAMARA_DEPUTADOS_PROFISSOES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorDeputado
     schema_saida = OutputCamaraDeputadosProfissoes
     rotas = {'id_deputado': Rota("/deputados/{id}/profissoes")}

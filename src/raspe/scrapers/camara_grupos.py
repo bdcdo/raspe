@@ -28,7 +28,7 @@ Exemplo:
 
 from typing import Any
 
-from ..api_scraper import API_CAMARA, FILTROS_DE_DATA, APIScraper, Rota
+from ..api_scraper import FILTROS_DE_DATA, ORDEM_POR_ID, CamaraAPIScraper, Rota
 from ..schemas.camara_grupos import (
     InputCamaraGrupos,
     InputCamaraGruposMembros,
@@ -40,22 +40,20 @@ from ..schemas.camara_grupos import (
 )
 
 
-class ScraperCamaraGrupos(APIScraper):
+class ScraperCamaraGrupos(CamaraAPIScraper):
     """Grupos interparlamentares da Câmara (``/grupos``), todos."""
 
     nome = "CAMARA_GRUPOS"
-    api_raiz = API_CAMARA
     coluna_id = 'id'
     schema_entrada = InputCamaraGrupos
     schema_saida = OutputCamaraGrupos
-    rotas = {None: Rota("/grupos", paginada=True, fixos={'ordenarPor': 'id', 'ordem': 'ASC'})}
+    rotas = {None: Rota("/grupos", paginada=True, fixos=ORDEM_POR_ID)}
 
 
-class ScraperCamaraGruposDetalhes(APIScraper):
+class ScraperCamaraGruposDetalhes(CamaraAPIScraper):
     """Detalhes de grupos interparlamentares (``/grupos/{id}``), um por linha."""
 
     nome = "CAMARA_GRUPOS_DETALHES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorGrupo
     schema_saida = OutputCamaraGruposDetalhes
     rotas = {'id_grupo': Rota("/grupos/{id}")}
@@ -76,21 +74,19 @@ class ScraperCamaraGruposDetalhes(APIScraper):
         return grupos
 
 
-class ScraperCamaraGruposHistorico(APIScraper):
+class ScraperCamaraGruposHistorico(CamaraAPIScraper):
     """Mudanças de estado de grupos interparlamentares (``/grupos/{id}/historico``)."""
 
     nome = "CAMARA_GRUPOS_HISTORICO"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorGrupo
     schema_saida = OutputCamaraGruposHistorico
     rotas = {'id_grupo': Rota("/grupos/{id}/historico")}
 
 
-class ScraperCamaraGruposMembros(APIScraper):
+class ScraperCamaraGruposMembros(CamaraAPIScraper):
     """Membros de grupos interparlamentares num período (``/grupos/{id}/membros``)."""
 
     nome = "CAMARA_GRUPOS_MEMBROS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraGruposMembros
     schema_saida = OutputCamaraGruposMembros
     rotas = {'id_grupo': Rota("/grupos/{id}/membros", filtros=FILTROS_DE_DATA, exige_periodo=True)}

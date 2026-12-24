@@ -83,9 +83,12 @@ def load_sample_bytes(scraper: str, relative_path: str) -> bytes:
 def registrar_api(url: str, scraper: str, amostra: str, **params: str) -> None:
     """Registra no ``responses`` a resposta de uma rota sem paginação das APIs de Dados Abertos.
 
+    A query tem de ser exatamente ``params``: nessas rotas o :class:`raspe.api_scraper.APIScraper`
+    não manda ``itens`` nem ``pagina`` (a Câmara responde 400 a ``itens`` nos sub-recursos).
+
     Args:
         url: Endereço da rota, sem a query.
-        scraper: Pasta de testes da área (``senado_senadores``).
+        scraper: Pasta de testes da área (``camara_deputados``, ``senado_senadores``).
         amostra: Caminho do sample dentro de ``samples/``, sem ``.json``.
         **params: A query, que tem de ser exatamente esta.
     """
@@ -94,6 +97,18 @@ def registrar_api(url: str, scraper: str, amostra: str, **params: str) -> None:
         body=load_sample_bytes(scraper, f"{amostra}.json"),
         content_type="application/json",
         match=[matchers.query_param_matcher(params)],
+    )
+
+
+def registrar_404_api(url: str) -> None:
+    """Registra no ``responses`` o 404 que a Câmara dá a id inexistente, com a explicação no corpo.
+
+    Args:
+        url: Endereço da rota, sem a query.
+    """
+    responses.add(
+        responses.GET, url, status=404,
+        json={"status": 404, "detail": "A URL passada se refere a um recurso que não existe no sistema."},
     )
 
 
@@ -121,26 +136,6 @@ def registrar_pagina_api(
         match=[matchers.query_param_matcher(
             {**params, "itens": str(APIScraper.ITENS_POR_PAGINA), "pagina": str(pagina)}
         )],
-    )
-
-
-def registrar_resposta_api(url: str, scraper: str, amostra: str, **params: str) -> None:
-    """Registra no ``responses`` a resposta de rota sem paginação das APIs de Dados Abertos.
-
-    A query tem de ser exatamente ``params``: nessas rotas o :class:`raspe.api_scraper.APIScraper`
-    não manda ``itens`` nem ``pagina`` (a Câmara responde 400 a ``itens`` nos sub-recursos).
-
-    Args:
-        url: Endereço da rota, sem a query.
-        scraper: Pasta de testes da área (``camara_deputados``).
-        amostra: Caminho do sample dentro de ``samples/``, sem ``.json``.
-        **params: Os parâmetros da query.
-    """
-    responses.add(
-        responses.GET, url,
-        body=load_sample_bytes(scraper, f"{amostra}.json"),
-        content_type="application/json",
-        match=[matchers.query_param_matcher(params)],
     )
 
 

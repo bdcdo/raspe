@@ -38,7 +38,7 @@ Exemplo:
     >>> blocos = raspe.camara_blocos().raspar(id_legislatura=57)
 """
 
-from ..api_scraper import API_CAMARA, FILTROS_DE_DATA, APIScraper, Rota
+from ..api_scraper import FILTROS_DE_DATA, ORDEM_POR_ID, CamaraAPIScraper, Rota
 from ..schemas.camara_partidos import (
     InputCamaraBlocos,
     InputCamaraPartidos,
@@ -52,74 +52,66 @@ from ..schemas.camara_partidos import (
     OutputCamaraPartidosMembros,
 )
 
-_POR_ID = {'ordenarPor': 'id', 'ordem': 'ASC'}
 
-
-class ScraperCamaraPartidos(APIScraper):
+class ScraperCamaraPartidos(CamaraAPIScraper):
     """Partidos da Câmara (``/partidos``), por sigla, legislatura ou período."""
 
     nome = "CAMARA_PARTIDOS"
-    api_raiz = API_CAMARA
     coluna_id = 'id'
     schema_entrada = InputCamaraPartidos
     schema_saida = OutputCamaraPartidos
     rotas = {
         None: Rota(
-            "/partidos", paginada=True, fixos=_POR_ID,
+            "/partidos", paginada=True, fixos=ORDEM_POR_ID,
             filtros={**FILTROS_DE_DATA, 'sigla': 'sigla', 'id_legislatura': 'idLegislatura'},
         ),
     }
 
 
-class ScraperCamaraPartidosDetalhes(APIScraper):
+class ScraperCamaraPartidosDetalhes(CamaraAPIScraper):
     """Detalhes de partidos da Câmara (``/partidos/{id}``), um por linha."""
 
     nome = "CAMARA_PARTIDOS_DETALHES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorPartido
     schema_saida = OutputCamaraPartidosDetalhes
     rotas = {'id_partido': Rota("/partidos/{id}")}
 
 
-class ScraperCamaraPartidosMembros(APIScraper):
+class ScraperCamaraPartidosMembros(CamaraAPIScraper):
     """Deputados de partidos da Câmara (``/partidos/{id}/membros``)."""
 
     nome = "CAMARA_PARTIDOS_MEMBROS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorPartido
     schema_saida = OutputCamaraPartidosMembros
-    rotas = {'id_partido': Rota("/partidos/{id}/membros", paginada=True, fixos=_POR_ID)}
+    rotas = {'id_partido': Rota("/partidos/{id}/membros", paginada=True, fixos=ORDEM_POR_ID)}
 
 
-class ScraperCamaraPartidosLideres(APIScraper):
+class ScraperCamaraPartidosLideres(CamaraAPIScraper):
     """Líderes e vice-líderes de partidos da Câmara na legislatura atual (``/partidos/{id}/lideres``)."""
 
     nome = "CAMARA_PARTIDOS_LIDERES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorPartido
     schema_saida = OutputCamaraPartidosLideres
     rotas = {'id_partido': Rota("/partidos/{id}/lideres", paginada=True)}
 
 
-class ScraperCamaraBlocos(APIScraper):
+class ScraperCamaraBlocos(CamaraAPIScraper):
     """Blocos partidários e federações da Câmara (``/blocos``, ``/blocos/{id}``)."""
 
     nome = "CAMARA_BLOCOS"
-    api_raiz = API_CAMARA
     coluna_id = 'id'
     schema_entrada = InputCamaraBlocos
     schema_saida = OutputCamaraBlocos
     rotas = {
-        None: Rota("/blocos", paginada=True, fixos=_POR_ID, filtros={'id_legislatura': 'idLegislatura'}),
+        None: Rota("/blocos", paginada=True, fixos=ORDEM_POR_ID, filtros={'id_legislatura': 'idLegislatura'}),
         'id_bloco': Rota("/blocos/{id}"),
     }
 
 
-class ScraperCamaraBlocosPartidos(APIScraper):
+class ScraperCamaraBlocosPartidos(CamaraAPIScraper):
     """Partidos de blocos da Câmara em vigor (``/blocos/{id}/partidos``)."""
 
     nome = "CAMARA_BLOCOS_PARTIDOS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorBloco
     schema_saida = OutputCamaraBlocosPartidos
     rotas = {'id_bloco': Rota("/blocos/{id}/partidos")}

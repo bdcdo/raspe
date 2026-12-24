@@ -10,14 +10,15 @@ from typing import Any
 
 from pydantic import Field
 
+from raspe.utils import API_CAMARA
+
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 from .camara_deputados import OutputCamaraDeputados
 from .camara_orgaos import OutputCamaraOrgaos
 
-_API = "https://dadosabertos.camara.leg.br/api/v2"
 _CCJC = "Comissão de Constituição e Justiça e de Cidadania"
 _CMULHER = "Comissão de Defesa dos Direitos da Mulher"
-_URI_EVENTO = f"{_API}/eventos/73166"
+_URI_EVENTO = f"{API_CAMARA}/eventos/73166"
 
 
 def _codigo(descricao: str, exemplo: int) -> Any:
@@ -40,17 +41,17 @@ class InputCamaraEventos(IntervaloDatasMixin):
     )
     cod_tipo_evento: int | None = _codigo(
         "Código do tipo de evento (110 é sessão deliberativa, 120 é audiência pública), da lista em "
-        "https://dadosabertos.camara.leg.br/api/v2/referencias/eventos/codTipoEvento. Sem id ou com `id_orgao`.",
+        f"{API_CAMARA}/referencias/eventos/codTipoEvento. Sem id ou com `id_orgao`.",
         120,
     )
     cod_situacao: int | None = _codigo(
         "Código da situação do evento (5 é cancelada, 8 é encerrada), da lista em "
-        "https://dadosabertos.camara.leg.br/api/v2/referencias/eventos/codSituacaoEvento. Só sem id.",
+        f"{API_CAMARA}/referencias/eventos/codSituacaoEvento. Só sem id.",
         8,
     )
     cod_tipo_orgao: int | None = _codigo(
         "Código do tipo de órgão que promove o evento (2 é comissão permanente), da lista em "
-        "https://dadosabertos.camara.leg.br/api/v2/referencias/orgaos/codTipoOrgao. Só sem id.",
+        f"{API_CAMARA}/referencias/orgaos/codTipoOrgao. Só sem id.",
         2,
     )
 
@@ -123,7 +124,7 @@ class OutputCamaraEventos(_Evento, _BuscaDeEventos):
         description="Órgão que promove o evento, o `id` de `raspe.camara_orgaos()`; nulo se o evento vier sem órgão.",
         examples=[2003],
     )
-    orgao_uri: str | None = Field(description="Endereço do órgão na API.", examples=[f"{_API}/orgaos/2003"])
+    orgao_uri: str | None = Field(description="Endereço do órgão na API.", examples=[f"{API_CAMARA}/orgaos/2003"])
     orgao_sigla: str | None = Field(description="Sigla do órgão.", examples=["CCJC"])
     orgao_nome: str | None = Field(description="Nome do órgão.", examples=[_CCJC])
     orgao_apelido: str | None = Field(
@@ -147,17 +148,17 @@ class OutputCamaraEventosDetalhes(_Evento, _PorEvento):
             "está em `raspe.camara_eventos_orgaos()`."
         ),
         examples=[[{
-            "id": 537870, "uri": f"{_API}/orgaos/537870", "sigla": "CMULHER", "nome": _CMULHER,
+            "id": 537870, "uri": f"{API_CAMARA}/orgaos/537870", "sigla": "CMULHER", "nome": _CMULHER,
             "apelido": "Defesa dos Direitos da Mulher", "codTipoOrgao": 2, "tipoOrgao": "Comissão Permanente",
             "nomePublicacao": _CMULHER, "nomeResumido": "Mulher",
         }]],
     )
     requerimentos: list[dict[str, Any]] = Field(
         description="Requerimentos que pediram o evento, cada um com `titulo` e `uri` (da proposição).",
-        examples=[[{"titulo": "REQ 123/2024 CE", "uri": f"{_API}/proposicoes/2433033"}]],
+        examples=[[{"titulo": "REQ 123/2024 CE", "uri": f"{API_CAMARA}/proposicoes/2433033"}]],
     )
     url_documento_pauta: str | None = Field(
-        description="Endereço da pauta na API, ou nulo.", examples=[f"{_API}/eventos/73020/pauta"]
+        description="Endereço da pauta na API, ou nulo.", examples=[f"{API_CAMARA}/eventos/73020/pauta"]
     )
     uri_deputados: str | None = Field(description="A API manda nulo.", examples=[None])
     uri_convidados: str | None = Field(description="A API manda nulo.", examples=[None])
@@ -188,7 +189,7 @@ class OutputCamaraEventosPauta(_PorEvento):
         examples=[2357149],
     )
     proposicao_uri: str | None = Field(
-        description="Endereço da proposição na API.", examples=[f"{_API}/proposicoes/2357149"]
+        description="Endereço da proposição na API.", examples=[f"{API_CAMARA}/proposicoes/2357149"]
     )
     proposicao_sigla_tipo: str | None = Field(description="Sigla do tipo da proposição.", examples=["PRL"])
     proposicao_cod_tipo: int | None = Field(description="Código do tipo da proposição.", examples=[190])
@@ -201,11 +202,13 @@ class OutputCamaraEventosPauta(_PorEvento):
     relator_id: int | None = Field(
         description="Relator, o `id` de `raspe.camara_deputados()`; nulo sem relator.", examples=[178963]
     )
-    relator_uri: str | None = Field(description="Endereço do relator na API.", examples=[f"{_API}/deputados/178963"])
+    relator_uri: str | None = Field(
+        description="Endereço do relator na API.", examples=[f"{API_CAMARA}/deputados/178963"]
+    )
     relator_nome: str | None = Field(description="Nome parlamentar do relator.", examples=["Covatti Filho"])
     relator_sigla_partido: str | None = Field(description="Partido do relator.", examples=["PP"])
     relator_uri_partido: str | None = Field(
-        description="Endereço do partido na API.", examples=[f"{_API}/partidos/37903"]
+        description="Endereço do partido na API.", examples=[f"{API_CAMARA}/partidos/37903"]
     )
     relator_sigla_uf: str | None = Field(description="Unidade da federação do relator.", examples=["RS"])
     relator_id_legislatura: int | None = Field(description="Legislatura do relator.", examples=[57])
@@ -220,7 +223,7 @@ class OutputCamaraEventosPauta(_PorEvento):
         description="Projeto a que a proposição em pauta se refere (o PL do parecer), ou nulo.", examples=[2324721]
     )
     proposicao_relacionada_uri: str | None = Field(
-        description="Endereço do projeto na API.", examples=[f"{_API}/proposicoes/2324721"]
+        description="Endereço do projeto na API.", examples=[f"{API_CAMARA}/proposicoes/2324721"]
     )
     proposicao_relacionada_sigla_tipo: str | None = Field(description="Sigla do tipo do projeto.", examples=["PL"])
     proposicao_relacionada_cod_tipo: int | None = Field(description="Código do tipo do projeto.", examples=[139])
@@ -231,7 +234,7 @@ class OutputCamaraEventosPauta(_PorEvento):
         description="A API manda nulo.", examples=[None]
     )
     uri_votacao: str | None = Field(
-        description="Votação do item na API, ou nulo.", examples=[f"{_API}/votacoes/2175977-108/"]
+        description="Votação do item na API, ou nulo.", examples=[f"{API_CAMARA}/votacoes/2175977-108/"]
     )
     situacao_item: str | None = Field(
         description="O que aconteceu com o item.", examples=["Não deliberado em razão do cumprimento do prazo de vista"]

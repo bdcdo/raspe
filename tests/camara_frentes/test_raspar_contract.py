@@ -12,7 +12,7 @@ from raspe.scrapers.camara_frentes import (
     ScraperCamaraFrentesDetalhes,
     ScraperCamaraFrentesMembros,
 )
-from tests._helpers import registrar_pagina_api, registrar_resposta_api
+from tests._helpers import registrar_404_api, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/frentes"
 PASTA = "camara_frentes"
@@ -51,8 +51,8 @@ class TestFrentesDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_frentes(self, mocker):
         mocker.patch("time.sleep")
-        registrar_resposta_api(f"{API}/55703", PASTA, "camara_frentes_detalhes/frente_01")
-        registrar_resposta_api(f"{API}/52171", PASTA, "camara_frentes_detalhes/frente_02")
+        registrar_api(f"{API}/55703", PASTA, "camara_frentes_detalhes/frente_01")
+        registrar_api(f"{API}/52171", PASTA, "camara_frentes_detalhes/frente_02")
 
         df = ScraperCamaraFrentesDetalhes(debug=False).raspar(id_frente=[55703, 52171])
 
@@ -66,16 +66,13 @@ class TestFrentesDetalhes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_resposta_api(f"{API}/55703", PASTA, "camara_frentes_detalhes/frente_01")
+        registrar_api(f"{API}/55703", PASTA, "camara_frentes_detalhes/frente_01")
 
         assert ScraperCamaraFrentesDetalhes(debug=False).raspar(id_frente=55703)["id_legislatura"].tolist() == [57]
 
     @responses.activate
     def test_frente_inexistente_levanta_com_a_explicacao_da_api(self):
-        responses.add(
-            responses.GET, f"{API}/1", status=404,
-            json={"status": 404, "detail": "A URL passada se refere a um recurso que não existe no sistema."},
-        )
+        registrar_404_api(f"{API}/1")
         with pytest.raises(APIError, match="HTTP 404"):
             ScraperCamaraFrentesDetalhes(debug=False).raspar(id_frente=1)
 
@@ -86,8 +83,8 @@ class TestFrentesMembros:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_frentes(self, mocker):
         mocker.patch("time.sleep")
-        registrar_resposta_api(f"{API}/55703/membros", PASTA, "camara_frentes_membros/frente_01")
-        registrar_resposta_api(f"{API}/52171/membros", PASTA, "camara_frentes_membros/frente_02")
+        registrar_api(f"{API}/55703/membros", PASTA, "camara_frentes_membros/frente_01")
+        registrar_api(f"{API}/52171/membros", PASTA, "camara_frentes_membros/frente_02")
 
         df = ScraperCamaraFrentesMembros(debug=False).raspar(id_frente=[55703, 52171])
 
@@ -97,6 +94,6 @@ class TestFrentesMembros:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_resposta_api(f"{API}/55703/membros", PASTA, "camara_frentes_membros/frente_01")
+        registrar_api(f"{API}/55703/membros", PASTA, "camara_frentes_membros/frente_01")
 
         assert len(ScraperCamaraFrentesMembros(debug=False).raspar(id_frente=55703)) == 197

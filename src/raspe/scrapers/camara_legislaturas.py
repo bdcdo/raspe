@@ -30,7 +30,7 @@ Exemplo:
 
 import pandas as pd
 
-from ..api_scraper import API_CAMARA, APIScraper, Rota
+from ..api_scraper import ORDEM_POR_ID, CamaraAPIScraper, Rota
 from ..schemas.camara_legislaturas import (
     InputCamaraLegislaturas,
     InputCamaraPorLegislatura,
@@ -40,27 +40,23 @@ from ..schemas.camara_legislaturas import (
 )
 
 
-class ScraperCamaraLegislaturas(APIScraper):
+class ScraperCamaraLegislaturas(CamaraAPIScraper):
     """Legislaturas da Câmara (``/legislaturas``, ``/legislaturas/{id}``)."""
 
     nome = "CAMARA_LEGISLATURAS"
-    api_raiz = API_CAMARA
     coluna_id = 'id'
     schema_entrada = InputCamaraLegislaturas
     schema_saida = OutputCamaraLegislaturas
     rotas = {
-        None: Rota(
-            "/legislaturas", paginada=True, fixos={'ordenarPor': 'id', 'ordem': 'ASC'}, filtros={'data': 'data'}
-        ),
+        None: Rota("/legislaturas", paginada=True, fixos=ORDEM_POR_ID, filtros={'data': 'data'}),
         'id_legislatura': Rota("/legislaturas/{id}"),
     }
 
 
-class ScraperCamaraLideres(APIScraper):
+class ScraperCamaraLideres(CamaraAPIScraper):
     """Líderes, vice-líderes e representantes de uma legislatura (``/legislaturas/{id}/lideres``)."""
 
     nome = "CAMARA_LIDERES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorLegislatura
     schema_saida = OutputCamaraLideres
     rotas = {'id_legislatura': Rota("/legislaturas/{id}/lideres", paginada=True)}
@@ -77,11 +73,10 @@ class ScraperCamaraLideres(APIScraper):
         return super()._coletar(**kwargs).drop_duplicates(ignore_index=True)
 
 
-class ScraperCamaraMesa(APIScraper):
+class ScraperCamaraMesa(CamaraAPIScraper):
     """Mesa Diretora de uma legislatura (``/legislaturas/{id}/mesa``)."""
 
     nome = "CAMARA_MESA"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorLegislatura
     schema_saida = OutputCamaraMesa
     rotas = {'id_legislatura': Rota("/legislaturas/{id}/mesa")}

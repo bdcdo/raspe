@@ -21,15 +21,15 @@ atende. A base cuida do resto:
 
 Exemplo de tabela (``raspe.camara_votos()``)::
 
-    class ScraperCamaraVotos(APIScraper):
+    class ScraperCamaraVotos(CamaraAPIScraper):
         nome = "CAMARA_VOTOS"
-        api_raiz = API_CAMARA
         schema_entrada = InputCamaraVotos
         schema_saida = OutputCamaraVotos
         rotas = {"id_votacao": Rota("/votacoes/{id}/votos")}
 
-As tabelas do Senado herdam de :class:`SenadoAPIScraper`, que acha os registros
-na resposta (``registros``) e desembrulha as listas do XML convertido (``listas``).
+As tabelas da Câmara herdam de :class:`CamaraAPIScraper`, que fixa a raiz; as do Senado,
+de :class:`SenadoAPIScraper`, que acha os registros na resposta (``registros``) e
+desembrulha as listas do XML convertido (``listas``).
 O passo a passo para acrescentar uma tabela está no ``CONTRIBUTING.md``.
 """
 
@@ -50,13 +50,14 @@ import requests
 from .base_scraper import BaseScraper
 from .corpo_json import TRECHO, exigir_json, ler_json
 from .exceptions import APIError, ValidationError
-from .utils import nivel_de_pilha_fora_do_pacote
-
-API_CAMARA = "https://dadosabertos.camara.leg.br/api/v2"
-API_SENADO = "https://legis.senado.leg.br/dadosabertos"
+from .utils import API_CAMARA, API_SENADO, nivel_de_pilha_fora_do_pacote
 
 #: Filtro de período mais comum das duas APIs: ``data_inicio`` -> ``dataInicio``, ``data_fim`` -> ``dataFim``.
 FILTROS_DE_DATA = {'data_inicio': 'dataInicio', 'data_fim': 'dataFim'}
+
+#: Ordenação por ``id`` crescente, que mantém estável a paginação das listas da Câmara (em ``Rota.fixos``).
+#: Só nas listas que a aceitam: boa parte dos sub-recursos responde 400 a ``ordenarPor``.
+ORDEM_POR_ID = {'ordenarPor': 'id', 'ordem': 'ASC'}
 
 
 @dataclass(frozen=True)
@@ -72,7 +73,7 @@ class Rota:
         filtros: Parâmetro de ``raspar()`` -> parâmetro da API, para os filtros que a
             rota aceita. Parâmetro do schema fora daqui, com valor, é recusado.
         fixos: Parâmetros enviados em toda consulta, como a ordenação que mantém a
-            paginação estável.
+            paginação estável (:data:`ORDEM_POR_ID`).
         meses_por_consulta: Maior distância entre ``data_inicio`` e ``data_fim`` que
             uma consulta aceita; o período maior sai em janelas desse tamanho.
         mesmo_ano: As duas datas de uma consulta precisam cair no mesmo ano; o
@@ -242,7 +243,8 @@ class APIScraper(BaseScraper):
 
     Atributos de classe (a subclasse declara):
         nome: Nome da fonte no logger e na pasta de download (``CAMARA_VOTOS``).
-        api_raiz: :data:`API_CAMARA` ou :data:`API_SENADO`.
+        api_raiz: :data:`API_CAMARA` ou :data:`API_SENADO` (já declarada em
+            :class:`CamaraAPIScraper` e :class:`SenadoAPIScraper`).
         rotas: Parâmetro de id que escolhe a rota -> :class:`Rota`. A chave
             ``None`` é a rota sem id; sem ela, um dos ids é obrigatório. Os ids
             são campos do schema de entrada e colunas do de saída.
@@ -643,6 +645,15 @@ class APIScraper(BaseScraper):
                 df[coluna] = pd.to_numeric(df[coluna])
             df[coluna] = df[coluna].astype(dtype)
         return df
+
+
+class CamaraAPIScraper(APIScraper):
+    """Base das tabelas da API de Dados Abertos da Câmara: a raiz é :data:`API_CAMARA`.
+
+    A resposta traz os registros em ``dados`` (ver :meth:`APIScraper._itens`).
+    """
+
+    api_raiz = API_CAMARA
 
 
 # Marca do embrulho de lista sem a chave esperada (``None`` é lista vazia).

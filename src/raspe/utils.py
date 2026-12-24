@@ -12,6 +12,12 @@ from bs4 import Tag
 
 from raspe.exceptions import ValidationError
 
+# Raízes das APIs de Dados Abertos (re-exportadas por ``api_scraper``). Ficam aqui porque
+# os schemas usam a da Câmara nos exemplos, e ``api_scraper`` importa os schemas (via
+# ``base_scraper``): importá-la de lá nos schemas criaria um ciclo. A do Senado acompanha.
+API_CAMARA = "https://dadosabertos.camara.leg.br/api/v2"
+API_SENADO = "https://legis.senado.leg.br/dadosabertos"
+
 # Diretório do pacote ``raspe``, com separador no fim para que um pacote vizinho
 # de nome parecido (``raspe_extra``) não seja confundido com ele.
 _DIRETORIO_PACOTE = os.path.dirname(os.path.abspath(__file__)) + os.sep

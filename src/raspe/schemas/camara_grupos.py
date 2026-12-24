@@ -9,9 +9,9 @@ from typing import Any
 
 from pydantic import Field
 
-from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
+from raspe.utils import API_CAMARA
 
-_API = "https://dadosabertos.camara.leg.br/api/v2"
+from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
 
 def _id_grupo() -> Any:
@@ -48,7 +48,7 @@ class OutputCamaraGrupos(OutputRaiz):
     """Grupos interparlamentares da Câmara (``/grupos``), um por linha, com a última mudança de estado."""
 
     id: int = Field(description="Identificador do grupo.", examples=[4])
-    uri: str = Field(description="Endereço do grupo na API.", examples=[f"{_API}/grupos/4"])
+    uri: str = Field(description="Endereço do grupo na API.", examples=[f"{API_CAMARA}/grupos/4"])
     nome: str = Field(description="Países do grupo.", examples=["Brasil/Alemanha"])
     ano_criacao: int | None = Field(description="Ano de criação, ou nulo.", examples=[2013])
     resolucao_titulo: str | None = Field(description="Resolução que criou o grupo, ou nulo.", examples=["34/2013"])
@@ -68,7 +68,7 @@ class OutputCamaraGrupos(OutputRaiz):
         description="Presidente do grupo depois da última mudança.", examples=["JULIO CESAR RIBEIRO"]
     )
     ultimo_status_presidente_uri: str | None = Field(
-        description="Presidente na API, ou nulo.", examples=[f"{_API}/deputados/204372"]
+        description="Presidente na API, ou nulo.", examples=[f"{API_CAMARA}/deputados/204372"]
     )
     ultimo_status_oficio_titulo: str | None = Field(description="Ofício da mudança, ou nulo.", examples=["2/2023"])
     ultimo_status_oficio_uri: str | None = Field(description="Ofício na API (em geral nulo).", examples=[None])
@@ -87,7 +87,7 @@ class OutputCamaraGruposDetalhes(OutputCamaraGrupos, _PorGrupo):
         description="Autor do ofício.", examples=["Julio Cesar Ribeiro"]
     )
     ultimo_status_oficio_autor_uri: str | None = Field(
-        description="Autor do ofício na API, ou nulo.", examples=[f"{_API}/deputados/204372"]
+        description="Autor do ofício na API, ou nulo.", examples=[f"{API_CAMARA}/deputados/204372"]
     )
     ultimo_status_oficio_data_apresentacao: str | None = Field(
         description="Apresentação do ofício.", examples=["2023-02-02T00:00:00"]
@@ -108,14 +108,16 @@ class OutputCamaraGruposHistorico(_PorGrupo):
     oficio_titulo: str | None = Field(description="Ofício, ou nulo.", examples=["52/2003"])
     oficio_autor_tipo: str | None = Field(description="Tipo de autor do ofício.", examples=["Deputado(a)"])
     oficio_autor: str | None = Field(description="Autor do ofício.", examples=["WERNER WANDERER"])
-    oficio_autor_uri: str | None = Field(description="Autor na API, ou nulo.", examples=[f"{_API}/deputados/73792"])
+    oficio_autor_uri: str | None = Field(
+        description="Autor na API, ou nulo.", examples=[f"{API_CAMARA}/deputados/73792"]
+    )
     oficio_data_apresentacao: str | None = Field(
         description="Apresentação do ofício.", examples=["1995-03-08T00:00:00"]
     )
     oficio_data_publicacao: str | None = Field(description="Publicação do ofício.", examples=["1995-03-11T00:00:00"])
     presidente: str | None = Field(description="Presidente do grupo depois da mudança.", examples=["WERNER WANDERER"])
     presidente_uri: str | None = Field(
-        description="Presidente na API, ou nulo (senador, por exemplo).", examples=[f"{_API}/deputados/73792"]
+        description="Presidente na API, ou nulo (senador, por exemplo).", examples=[f"{API_CAMARA}/deputados/73792"]
     )
     observacao: str | None = Field(description="Observação, ou vazio.", examples=[""])
 
@@ -129,5 +131,5 @@ class OutputCamaraGruposMembros(_PorGrupo):
     data_fim: str | None = Field(description="Fim, ou nulo se segue no grupo.", examples=[None])
     nome: str = Field(description="Nome do parlamentar.", examples=["JULIO CESAR RIBEIRO"])
     tipo: str = Field(description="Tipo de parlamentar.", examples=["Deputado(a)"])
-    uri: str | None = Field(description="Parlamentar na API, ou nulo.", examples=[f"{_API}/deputados/204372"])
+    uri: str | None = Field(description="Parlamentar na API, ou nulo.", examples=[f"{API_CAMARA}/deputados/204372"])
     cargo: str | None = Field(description="Cargo no grupo, ou nulo.", examples=["Presidente"])

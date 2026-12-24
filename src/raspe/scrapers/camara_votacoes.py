@@ -15,7 +15,7 @@ Exemplo:
     >>> votos = raspe.camara_votos().raspar(id_votacao=list(votacoes["id"]))
 """
 
-from ..api_scraper import API_CAMARA, FILTROS_DE_DATA, APIScraper, Rota
+from ..api_scraper import FILTROS_DE_DATA, ORDEM_POR_ID, CamaraAPIScraper, Rota
 from ..schemas.camara_votacoes import (
     InputCamaraPorVotacao,
     InputCamaraVotacoes,
@@ -25,13 +25,8 @@ from ..schemas.camara_votacoes import (
     OutputCamaraVotos,
 )
 
-# Ordem crescente de id, que é única: a mesma consulta pagina sempre igual. Votação registrada durante a
-# coleta pode cair no meio (o id começa pelo da proposição) e deslocar as páginas; a base tira a repetida e
-# avisa quando os ids distintos não batem com o total (ver APIScraper._download_data).
-_ORDEM = {'ordenarPor': 'id', 'ordem': 'ASC'}
 
-
-class ScraperCamaraVotacoes(APIScraper):
+class ScraperCamaraVotacoes(CamaraAPIScraper):
     """Lista de votações da Câmara, por período, proposição, órgão ou evento.
 
     Regras da API, vistas ao vivo em 2026-12-23:
@@ -58,52 +53,51 @@ class ScraperCamaraVotacoes(APIScraper):
     """
 
     nome = "CAMARA_VOTACOES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraVotacoes
     schema_saida = OutputCamaraVotacoes
     coluna_id = 'id'
+    # ORDEM_POR_ID: o id é único, e a mesma consulta pagina sempre igual. Votação registrada durante a
+    # coleta pode cair no meio (o id começa pelo da proposição) e deslocar as páginas; a base tira a repetida
+    # e avisa quando os ids distintos não batem com o total (ver APIScraper._download_data).
     rotas = {
         None: Rota(
-            "/votacoes", paginada=True, filtros=FILTROS_DE_DATA, fixos=_ORDEM, meses_por_consulta=3, exige_periodo=True,
-            coluna_data='data',
+            "/votacoes", paginada=True, filtros=FILTROS_DE_DATA, fixos=ORDEM_POR_ID, meses_por_consulta=3,
+            exige_periodo=True, coluna_data='data',
         ),
         'id_proposicao': Rota("/proposicoes/{id}/votacoes"),
         'id_orgao': Rota(
-            "/orgaos/{id}/votacoes", paginada=True, filtros=FILTROS_DE_DATA, fixos=_ORDEM, mesmo_ano=True,
+            "/orgaos/{id}/votacoes", paginada=True, filtros=FILTROS_DE_DATA, fixos=ORDEM_POR_ID, mesmo_ano=True,
             exige_periodo=True, coluna_data='data',
         ),
         'id_evento': Rota("/eventos/{id}/votacoes"),
     }
 
 
-class ScraperCamaraVotacoesDetalhes(APIScraper):
+class ScraperCamaraVotacoesDetalhes(CamaraAPIScraper):
     """Detalhes de votações da Câmara (``/votacoes/{id}``), uma linha por votação."""
 
     nome = "CAMARA_VOTACOES_DETALHES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorVotacao
     schema_saida = OutputCamaraVotacoesDetalhes
     rotas = {'id_votacao': Rota("/votacoes/{id}")}
 
 
-class ScraperCamaraVotos(APIScraper):
+class ScraperCamaraVotos(CamaraAPIScraper):
     """Votos de cada deputado nas votações nominais da Câmara (``/votacoes/{id}/votos``).
 
     Votação simbólica não tem votos registrados: a API devolve lista vazia.
     """
 
     nome = "CAMARA_VOTOS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorVotacao
     schema_saida = OutputCamaraVotos
     rotas = {'id_votacao': Rota("/votacoes/{id}/votos")}
 
 
-class ScraperCamaraOrientacoes(APIScraper):
+class ScraperCamaraOrientacoes(CamaraAPIScraper):
     """Orientação de voto das lideranças nas votações da Câmara (``/votacoes/{id}/orientacoes``)."""
 
     nome = "CAMARA_ORIENTACOES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorVotacao
     schema_saida = OutputCamaraOrientacoes
     rotas = {'id_votacao': Rota("/votacoes/{id}/orientacoes")}

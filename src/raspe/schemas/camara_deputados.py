@@ -11,11 +11,12 @@ from typing import Any, Literal
 
 from pydantic import Field, field_validator
 
+from raspe.utils import API_CAMARA
+
 from .base import AnoMixin, InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
-_API = "https://dadosabertos.camara.leg.br/api/v2"
-_URI_DEPUTADO = f"{_API}/deputados/74041"
-_URI_PT = f"{_API}/partidos/36844"
+_URI_DEPUTADO = f"{API_CAMARA}/deputados/74041"
+_URI_PT = f"{API_CAMARA}/partidos/36844"
 _FOTO = "https://www.camara.leg.br/internet/deputado/bandep/74041.jpg"
 
 
@@ -243,7 +244,7 @@ class OutputCamaraDeputadosFrentes(OutputRaiz):
 
     id_deputado: int = _coluna_id_deputado()
     id: int = Field(description="Identificador da frente.", examples=[55703])
-    uri: str = Field(description="Endereço da frente na API.", examples=[f"{_API}/frentes/55703"])
+    uri: str = Field(description="Endereço da frente na API.", examples=[f"{API_CAMARA}/frentes/55703"])
     titulo: str = Field(
         description="Nome da frente.", examples=["Frente Parlamentar Mista do Serviço Exterior Brasileiro"]
     )
@@ -304,7 +305,7 @@ class OutputCamaraDeputadosOrgaos(OutputRaiz):
 
     id_deputado: int = _coluna_id_deputado()
     id_orgao: int = Field(description="Identificador do órgão.", examples=[2003])
-    uri_orgao: str = Field(description="Endereço do órgão na API.", examples=[f"{_API}/orgaos/2003"])
+    uri_orgao: str = Field(description="Endereço do órgão na API.", examples=[f"{API_CAMARA}/orgaos/2003"])
     sigla_orgao: str = Field(description="Sigla do órgão.", examples=["CCJC"])
     nome_orgao: str = Field(
         description="Nome do órgão.", examples=["Comissão de Constituição e Justiça e de Cidadania"]
