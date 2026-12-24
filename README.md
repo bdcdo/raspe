@@ -723,15 +723,16 @@ import raspe
 # Os lotes de emendas, um por autor e projeto
 lotes = raspe.senado_orcamento_lotes().raspar()
 
-# Os ofícios de apoio às emendas: todos, ou pelo protocolo de apresentação
+# Os ofícios de apoio às emendas: todos, pelo protocolo de apresentação ou, sem protocolo, pelo código
 oficios = raspe.senado_orcamento_oficios().raspar()
 raspe.senado_orcamento_oficios().raspar(protocolo="CD261249149000")
+raspe.senado_orcamento_oficios().raspar(codigo=1322)
 ```
 
 Regras da API (vistas em 24/12/2026):
 
 - As duas listas vêm inteiras, sem filtro nem paginação: 7.513 lotes (2,5 MB) e 1.558 ofícios (8,6 MB).
-- O detalhe do ofício vai pelo protocolo de apresentação, e não pelo `id`. O protocolo inexistente responde 404, e o raspe levanta `APIError`; numa lista de protocolos, o que falta fica de fora, com um aviso. Cerca de um em cada cinco ofícios não tem protocolo e só sai na lista completa.
+- O detalhe do ofício vai pelo protocolo de apresentação. Cerca de um em cada cinco ofícios não tem protocolo e vai pelo `id`, em `codigo`; o ofício com protocolo não sai pelo `id`. O protocolo ou código inexistente responde 404, e o raspe levanta `APIError`; numa lista, o que falta fica de fora, com um aviso.
 - As emendas de cada ofício ficam numa lista de objetos, como a API as escreve. Parte delas vem só com tipo, favorecido e órgão, sem número nem autor. O favorecido quase sempre é pessoa jurídica, mas algumas emendas trazem um CPF no campo `cnpjFavorecido`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).

@@ -10,8 +10,9 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   nos primeiros lotes e no primeiro sem e-mail do autor.
 - Ofícios (``senado_orcamento_oficios``): ``typical``, a lista, cortada nos primeiros
   ofícios e nos primeiros sem protocolo de apresentação, com protocolo de retirada, sem
-  nome, sem emendas e com emenda sem número, cada um com as primeiras emendas;
-  ``single_page``, o ofício ``CD261249149000`` pelo protocolo. O protocolo inexistente
+  nome, sem emendas e com emenda sem número, cada um com as primeiras emendas e a
+  primeira sem número; ``single_page``, o ofício ``CD261249149000`` pelo protocolo;
+  ``codigo``, o ofício sem protocolo ``1322`` pelo ``id``. O protocolo inexistente
   responde 404, que o teste de contrato simula.
 
 O CPF de favorecido pessoa física, que a API põe no campo ``cnpjFavorecido``, entra
@@ -37,14 +38,26 @@ LOTES = (("typical.json", {}, 1),)
 OFICIOS = (
     ("typical.json", {}, 1),
     ("single_page.json", {"protocolo": "CD261249149000"}, 1),
+    ("codigo.json", {"codigo": 1322}, 1),
 )
 
 
-def _primeiros_e(itens: list[dict], *casos: Callable[[dict], bool]) -> list[dict]:
-    """Os primeiros itens e, de cada caso, o primeiro item que o satisfaz, na ordem da resposta."""
-    escolhidos = {id(item) for item in itens[:PRIMEIROS]}
+def _sem_numero(emenda: dict) -> bool:
+    return "numero" not in emenda
+
+
+def _primeiros_e(itens: list[dict], *casos: Callable[[dict], bool], primeiros: int = PRIMEIROS) -> list[dict]:
+    """Os primeiros itens e, de cada caso, o primeiro item que o satisfaz, na ordem da resposta.
+
+    Raises:
+        RuntimeError: Se nenhum item satisfaz um caso, que o sample perderia sem avisar.
+    """
+    escolhidos = {id(item) for item in itens[:primeiros]}
     for caso in casos:
-        escolhidos |= {id(next(item for item in itens if caso(item)))}
+        achado = next((item for item in itens if caso(item)), None)
+        if achado is None:
+            raise RuntimeError(f"Nenhum item da resposta satisfaz o caso {caso.__name__}; revise os cenários.")
+        escolhidos.add(id(achado))
     return [item for item in itens if id(item) in escolhidos]
 
 
@@ -63,25 +76,44 @@ def _gravar(resposta: Any) -> bytes:
 def _lotes_enxutos(corpo: bytes) -> bytes:
     resposta = json.loads(corpo)
     lotes = next(v for v in resposta.values() if isinstance(v, dict))["LotesEmendasOrcamento"]
-    lotes["LoteEmendasOrcamento"] = _primeiros_e(
-        lotes["LoteEmendasOrcamento"], lambda lote: "EmailAutorOrcamento" not in lote
-    )
+    lotes["LoteEmendasOrcamento"] = _primeiros_e(lotes["LoteEmendasOrcamento"], _sem_email)
     return _gravar(resposta)
+
+
+def _sem_email(lote: dict) -> bool:
+    return "EmailAutorOrcamento" not in lote
+
+
+def _sem_protocolo(oficio: dict) -> bool:
+    return "numeroProtocoloApresentacao" not in oficio
+
+
+def _retirado(oficio: dict) -> bool:
+    return "numeroProtocoloRetirada" in oficio
+
+
+def _sem_nome(oficio: dict) -> bool:
+    return "nome" not in oficio
+
+
+def _sem_emendas(oficio: dict) -> bool:
+    return not oficio.get("emendas")
+
+
+def _com_emenda_sem_numero(oficio: dict) -> bool:
+    return any(map(_sem_numero, oficio.get("emendas") or []))
 
 
 def _oficios_enxutos(corpo: bytes) -> bytes:
     resposta = json.loads(corpo)
     if isinstance(resposta, list):
         resposta = _primeiros_e(
-            resposta,
-            lambda oficio: "numeroProtocoloApresentacao" not in oficio,
-            lambda oficio: "numeroProtocoloRetirada" in oficio,
-            lambda oficio: "nome" not in oficio,
-            lambda oficio: not oficio.get("emendas"),
-            lambda oficio: any("numero" not in emenda for emenda in oficio.get("emendas") or []),
+            resposta, _sem_protocolo, _retirado, _sem_nome, _sem_emendas, _com_emenda_sem_numero
         )
     for oficio in resposta if isinstance(resposta, list) else [resposta]:
-        if oficio.get("emendas"):
+        if oficio.get("emendas") and _com_emenda_sem_numero(oficio):
+            oficio["emendas"] = _primeiros_e(oficio["emendas"], _sem_numero, primeiros=EMENDAS_POR_OFICIO)
+        elif oficio.get("emendas"):
             oficio["emendas"] = oficio["emendas"][:EMENDAS_POR_OFICIO]
     return _gravar(resposta)
 

@@ -1691,8 +1691,8 @@ def senado_orcamento_oficios(**kwargs: Any) -> ScraperSenadoOrcamentoOficios:
     Cria um raspador para os ofícios de apoio às emendas ao orçamento (API de Dados Abertos do Senado).
 
     Um ofício por linha, com quem assina e as emendas apoiadas em lista (favorecido, órgão, ação, empenho).
-    ``raspar()`` sem parâmetros traz todos; com ``protocolo`` (o ``numero_protocolo_apresentacao``), valor ou lista,
-    só esses.
+    ``raspar()`` sem parâmetros traz todos; com ``protocolo`` (o ``numero_protocolo_apresentacao``) ou, no ofício
+    sem protocolo, ``codigo`` (o ``id``), valor ou lista, só esses.
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).

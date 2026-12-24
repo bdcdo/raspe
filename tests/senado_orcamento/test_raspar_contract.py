@@ -1,8 +1,8 @@
 """Contratos offline das emendas ao orçamento (lotes e ofícios de apoio).
 
 Samples reais, de ``tests/fixtures/capture/senado_orcamento.py``. As duas listas vêm
-inteiras, sem filtro, e por isso não há cenário sem resultados; o protocolo de ofício
-inexistente responde 404.
+inteiras, sem filtro, e por isso não há cenário sem resultados; o protocolo ou código de
+ofício inexistente responde 404, e o ofício com protocolo também, pelo código.
 """
 
 import pytest
@@ -48,7 +48,7 @@ class TestOficios:
         df = scraper.raspar()
 
         assert list(df.columns) == OutputSenadoOrcamentoOficios.colunas()
-        assert df["protocolo"].isna().all() and df["id"].is_unique
+        assert df[["protocolo", "codigo"]].isna().all().all() and df["id"].is_unique
         assert df["numero_protocolo_apresentacao"].isna().sum() == 1
         assert df["numero_protocolo_retirada"].notna().sum() == 1
         # O ofício sem emendas fica com a lista vazia; a emenda incompleta vem como a API a escreve.
@@ -70,11 +70,24 @@ class TestOficios:
         assert [emenda["cnpjFavorecido"] for emenda in df.loc[0, "emendas"]] == ["17963083000117"]
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_protocolo_inexistente_levanta_erro(self, scraper):
-        registrar_404_api(f"{API}/orcamento/oficios/{INEXISTENTE}")
+    def test_codigo_do_oficio_sem_protocolo(self, scraper):
+        """O ofício sem protocolo vai pelo ``id``, no mesmo caminho do protocolo."""
+        _registrar("orcamento/oficios/1322", "senado_orcamento_oficios", "codigo")
+
+        df = scraper.raspar(codigo=1322)
+
+        assert list(df.columns) == OutputSenadoOrcamentoOficios.colunas()
+        assert df[["codigo", "id"]].values.tolist() == [[1322, 1322]]
+        assert df["protocolo"].isna().all() and df["numero_protocolo_apresentacao"].isna().all()
+
+    @pytest.mark.parametrize("kwargs", [{"protocolo": INEXISTENTE}, {"codigo": 9085}], ids=["protocolo", "codigo"])
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_inexistente_levanta_erro(self, scraper, kwargs):
+        """O protocolo inexistente e o código de ofício com protocolo (9085) respondem 404."""
+        registrar_404_api(f"{API}/orcamento/oficios/{next(iter(kwargs.values()))}")
 
         with pytest.raises(APIError):
-            scraper.raspar(protocolo=INEXISTENTE)
+            scraper.raspar(**kwargs)
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_lista_de_protocolos_pula_o_inexistente(self, scraper, mocker):

@@ -23,12 +23,14 @@ class InputSenadoOrcamentoLotes(InputBase):
 
 
 class InputSenadoOrcamentoOficios(InputBase):
-    """Parâmetros de ``ScraperSenadoOrcamentoOficios.raspar()``: sem protocolo, todos os ofícios."""
+    """Parâmetros de ``ScraperSenadoOrcamentoOficios.raspar()``: sem protocolo nem código, todos os ofícios."""
 
     protocolo: str | list[str] | None = campo_de_ids(
-        "Protocolo de apresentação do ofício, como `numero_protocolo_apresentacao`; o ofício sem protocolo só sai "
-        "na lista completa.",
-        "CD261249149000",
+        "Protocolo de apresentação do ofício, como `numero_protocolo_apresentacao`.", "CD261249149000"
+    )
+    codigo: int | list[int] | None = campo_de_ids(
+        "Código do ofício sem protocolo de apresentação, como `id`; o ofício com protocolo só vai por `protocolo`.",
+        1322,
     )
 
 
@@ -60,9 +62,10 @@ class OutputSenadoOrcamentoLotes(OutputRaiz):
 
 
 class OutputSenadoOrcamentoOficios(OutputRaiz):
-    """Ofícios de apoio às emendas (``/orcamento/oficios`` e ``/oficios/{protocolo}``), um por linha."""
+    """Ofícios de apoio às emendas (``/orcamento/oficios`` e ``/oficios/{protocolo ou codigo}``), um por linha."""
 
     protocolo: str | None = Field(description="Protocolo pedido em `protocolo`, ou nulo.", examples=["CD261249149000"])
+    codigo: int | None = Field(description="Código pedido em `codigo`, ou nulo.", examples=[1322])
     id: int = Field(description="Código do ofício.", examples=[9085])
     tratamento: str = Field(
         description="Cargo de quem assina, como escrito no ofício (Deputado(a), Senador(a), Prefeito...).",

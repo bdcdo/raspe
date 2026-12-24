@@ -525,7 +525,7 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ),
     ScraperSenadoOrcamentoOficios: Registro(
         InputSenadoOrcamentoOficios, OutputSenadoOrcamentoOficios, ScraperSenadoOrcamentoOficios, "senado_orcamento",
-        _amostras("senado_orcamento_oficios", "typical", "single_page"),
+        _amostras("senado_orcamento_oficios", "typical", "single_page", "codigo"),
     ),
     ScraperSenadoDiscursos: Registro(
         InputSenadoDiscursos, OutputSenadoDiscursos, ScraperSenadoDiscursos, "senado_discursos",
