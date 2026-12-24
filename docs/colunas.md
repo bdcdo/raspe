@@ -1893,6 +1893,214 @@ Schema: `OutputSenadoSenadoresProfissoes`.
 | `nome_profissao` | texto | Profissão. | Empresário |
 | `indicador_atividade_principal` | texto | Se é a atividade principal (Sim ou Não). | Não |
 
+## `raspe.senado_sessoes()`
+
+Schema: `OutputSenadoSessoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `dia_util` | inteiro ou nulo | Dia do mês da sessão. | 30 |
+| `data` | texto | Dia da sessão (AAAA-MM-DD). | 2016-09-30 |
+| `dia_semana` | texto ou nulo | Dia da semana. | sexta-feira |
+| `mes` | texto ou nulo | Mês, por extenso. | Setembro |
+| `horario` | texto ou nulo | Horário, como a agenda o escreve. | 9 horas  |
+| `hora` | texto ou nulo | Horário (H:MM). | 9:00 |
+| `tipo_sessao` | texto ou nulo | Tipo da sessão (deliberativa, não deliberativa, especial, solene...). | SESSÃO NÃO DELIBERATIVA  |
+| `comunicado` | texto ou nulo | Aviso da agenda sobre a sessão. | TODAS AS DELIBERAÇÕES LEGISLATIVAS ESTÃO SOBRESTADAS |
+| `codigo_sessao` | inteiro | Código da sessão, o `id_sessao` da pauta e do detalhe; repete na sessão de mais de um dia. | 3919 |
+| `casa` | texto ou nulo | SF (Senado) ou CN (Congresso). | SF |
+| `sessao_legislativa` | inteiro ou nulo | Sessão legislativa (o ano da legislatura). | 2 |
+| `legislatura` | inteiro ou nulo | Número da legislatura. | 55 |
+| `codigo_situacao_sessao` | inteiro ou nulo | Código da situação. | 40 |
+| `situacao_sessao` | texto ou nulo | Situação da sessão (Encerrada, Cancelada, Agendada...). | Encerrada |
+| `realizada_status` | texto ou nulo | Sim ou Não. | Sim |
+| `pauta_confirmada` | texto ou nulo | Sim ou Não. | Sim |
+| `tipo_presenca` | texto ou nulo | P (presencial), R (remota) ou S (semipresencial). | P |
+| `descricao_tipo_presenca` | texto ou nulo | Tipo de presença. | Presencial |
+| `oradores` | lista de objetos | Oradores, por tipo (inscritos, comunicações...); vazia sem. | [{'DescricaoTipoOrador': 'Oradores Inscritos', 'CodigoTipoOrador': '13', 'OradorSessao': {'Orador': [{'Ordem': '4', 'Parlamentar': 'Deputado Lindbergh Farias', 'IndicadorCancelado': 'N'}]}}] |
+| `materias` | lista de objetos | Matérias da pauta; vazia sem. | [{'CodigoMateria': '165205', 'Identificacao': 'PROJETO DE LEI DO CONGRESSO NACIONAL Nº 26, DE 2024\n\n', 'SiglaMateria': 'PLN', 'NumeroMateria': '00026', 'AnoMateria': '2024', 'DescricaoIdentificacaoMateria': 'PLN 26/2024', 'SiglaCasaIniciadora': 'CN', 'Origem': 'nº 982 de 2024, na Casa de origem', 'Ementa': 'Estima a receita e fixa a despesa da União para o exercício financeiro de 2025.', 'Apreciacao': 'Discussão, em turno único', 'ApreciacaoPapeleta': 'Discussão, em turno único, do Projeto de Lei do Congresso Nacional nº 26, de 2024, do(a) , que ', 'EmentaPapeleta': 'estima a receita e fixa a despesa da União para o exercício financeiro de 2025.', 'Cabecalho': 'PLOA 2025', 'TipoPauta': 'O', 'DescricaoTipoPauta': 'Pauta', 'SequenciaOrdem': '1'}] |
+| `numero_sessao` | texto ou nulo | Número da sessão, por extenso. | 36ª SESSÃO  |
+| `local_sessao` | texto ou nulo | Local da sessão. | Plenário do Senado Federal |
+| `evento_descricao_tipo_evento` | texto ou nulo | Tipo do evento (sessão especial, sessão do Congresso). | Sessão do Congresso Nacional |
+| `evento_data` | texto ou nulo | Dia do evento, por extenso. | 19 de dezembro de 2024 |
+| `evento_dia_semana` | texto ou nulo | Dia da semana do evento. | quinta-feira |
+| `evento_horario` | texto ou nulo | Horário do evento. | às 10 horas |
+| `evento_tipo_sessao` | texto ou nulo | Tipo de sessão do evento. | (SESSÃO CONJUNTA )  |
+| `evento_descricao_evento` | texto ou nulo | Finalidade do evento. | Destinada à deliberação do Projeto de Lei do Congresso Nacional n° 26 de 2024 (PLOA 2025). |
+| `evento_origem_autor_requerimento` | lista de objetos ou nulo | Requerimentos que pediram a sessão, com o autor; nula sem evento ou sem requerimento. | [{'Origem': 'REQUERIMENTO nº 566, de 2016', 'DataAprovacao': '2016-09-08', 'IndicadorTextoNegrito': '0'}] |
+| `evento_fim_inscricao` | texto ou nulo | Prazo de inscrição dos oradores. | (Até as 13h50min de 19.12.2024) |
+| `evento_indicador_publica_orador` | texto ou nulo | Se a agenda publica os oradores: 0 ou 1. | 0 |
+
+## `raspe.senado_sessoes_detalhes()`
+
+Schema: `OutputSenadoSessoesDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo` | inteiro | Código da sessão, o `codigo_sessao` da agenda. | 273718 |
+| `data_prevista` | texto | Início previsto (AAAA-MM-DD HH:MM:SS). | 2021-12-20 14:00:00 |
+| `tipo_publicidade` | texto ou nulo | P (pública) ou outra. | P |
+| `sessao_legislativa_codigo` | inteiro ou nulo | Código da sessão legislativa. | 865 |
+| `sessao_legislativa_numeroegislatura` | inteiro ou nulo | Número da legislatura (o nome do campo é o da API). | 56 |
+| `sessao_legislativa_numero_sessao` | inteiro ou nulo | Número da sessão legislativa na legislatura. | 3 |
+| `sessao_legislativa_tipo_sessao` | texto ou nulo | O (ordinária) ou E (extraordinária). | O |
+| `sessao_legislativa_descricao` | texto ou nulo | Tipo da sessão legislativa. | Ordinária |
+| `sessao_legislativa_data_inicio` | texto ou nulo | Início da sessão legislativa. | 2021-02-02 00:00:00 |
+| `sessao_legislativa_data_fim` | texto ou nulo | Fim da sessão legislativa. | 2021-12-22 00:00:00 |
+| `sessao_legislativa_data_inicio_intervalo` | texto ou nulo | Início do recesso de meio de ano. | 2021-07-20 00:00:00 |
+| `sessao_legislativa_data_fim_intervalo` | texto ou nulo | Fim do recesso de meio de ano. | 2021-08-01 00:00:00 |
+| `cod_sessao_ordia` | inteiro ou nulo | Código da sessão na Ordem do Dia. | 24906 |
+| `tipo_sessao_codigo` | inteiro ou nulo | Código do tipo de sessão. | 71 |
+| `tipo_sessao_sigla_casa` | texto ou nulo | Casa do tipo de sessão. | CN |
+| `tipo_sessao_sigla` | texto ou nulo | Sigla do tipo de sessão. | SDR |
+| `tipo_sessao_nome` | texto ou nulo | Tipo de sessão. | Sessão Deliberativa Remota (CN) |
+| `tipo_sessao_ativo` | texto ou nulo | S ou N. | S |
+| `tipo_sessao_tipo_deliberativa` | texto ou nulo | S ou N. | S |
+| `tipo_sessao_iri` | texto ou nulo | IRI do tipo de sessão. | http://www.senado.leg.br/eplenario#tipo-sessao-cn-sessao-deliberativa-remota |
+| `tipo_sessao_codigo_legis` | inteiro ou nulo | Código do tipo no sistema legislativo. | 205 |
+| `tipo_sessao_iri_tipo_sessao_geral` | texto ou nulo | IRI do tipo geral de sessão. | http://www.senado.leg.br/eplenario#tipo-sessao-sf-sessao-especial |
+| `tipo_situacao_codigo` | inteiro ou nulo | Código da situação. | 32 |
+| `tipo_situacao_nome` | texto ou nulo | Situação (Encerrada, Cancelada...). | Cancelada |
+| `tipo_situacao_realizada` | texto ou nulo | S ou N. | N |
+| `tipo_situacao_ativo` | texto ou nulo | S ou N. | S |
+| `tipo_situacao_definitiva` | texto ou nulo | S ou N. | S |
+| `tipo_situacao_iri` | texto ou nulo | IRI da situação. | http://www.senado.leg.br/eplenario#tipo-situacao-sessao-cancelada |
+| `tipo_situacao_codigo_legis` | inteiro ou nulo | Código da situação no sistema legislativo. | 9 |
+| `horario_determinado` | texto ou nulo | S ou N. | S |
+| `finalidade` | texto ou nulo | Finalidade da sessão. | Destinada à deliberação do Projeto de Lei do Congresso Nacional nº 19 de 2021 (PLOA). |
+| `informacao` | texto ou nulo | Notas da sessão, em geral a finalidade; às vezes o histórico das mudanças de situação, com o usuário que as fez. | Conselho do Prêmio Trânsito Seguro - Gesto Redobrado para o Futuro. |
+| `local` | texto ou nulo | Local da sessão. | Plenário da Câmara dos Deputados |
+| `sigla_casa` | texto ou nulo | SF ou CN. | CN |
+| `deliberativo` | texto ou nulo | S ou N. | S |
+| `revisado` | texto ou nulo | S ou N. | S |
+| `origem` | texto ou nulo | Origem do registro. | O |
+| `dth_inclusao` | texto ou nulo | Inclusão do registro. | 2021-12-20 18:29:03 |
+| `tipo_presenca` | texto ou nulo | P (presencial), R (remota) ou S (semipresencial). | R |
+| `link_remoto` | texto ou nulo | Link da sessão remota. | https://senado-leg-br.zoom.us/j/97209390699 |
+| `link_video` | texto ou nulo | Vídeo da sessão. | https://www.youtube.com/watch?v=2GWL1KWIVWc |
+| `info_acesso_remoto` | texto ou nulo | Acesso à sessão remota. | ID da reunião: 972 0939 0699 |
+| `publica_link_remoto` | texto ou nulo | S ou N. | N |
+| `permite_presenca` | texto ou nulo | S ou N. | S |
+| `permite_voto` | texto ou nulo | S ou N. | N |
+| `contem_votacao_secreta` | texto ou nulo | S ou N. | N |
+| `publica_pauta` | texto ou nulo | S ou N. | S |
+| `comunicado` | texto ou nulo | Aviso sobre a sessão. | TODAS AS DELIBERAÇÕES LEGISLATIVAS ESTÃO SOBRESTADAS. |
+| `leituras_materia` | lista de objetos | Matérias lidas na sessão; vazia sem. | [{'codLeituraMateria': '70994', 'sglTipoMateria': 'RQS', 'numMateria': '394', 'anoMateria': '2018', 'txtAutor': 'Senadora Vanessa Grazziotin', 'txtEmenta': 'Voto de pesar pelo falecimento do Sr. Waldir Pires ', 'txtDespacho': 'À publicação. Encaminhe-se', 'txtObservacao': None, 'codProtocolo': 'SF189455541639', 'indLeitura': 'E', 'codParteSessao': '70981', 'codLeituraLegis': '7751031', 'codItemPauta': None, 'idProcessoReferencia': None, 'txtIdentificacao': None, 'codEvento': '70993', 'evento': {'codEvento': '70993', 'dthEvento': '2018-06-28 11:28:44', 'dthRegistro': '2018-06-28 12:52:08', 'codOperador': '33352', 'indRevisado': None, 'indVerificado': None}}] |
+| `oradores` | lista de objetos | Oradores inscritos; vazia sem. | [{'codigo': '70966', 'codigoEncontroLegislativo': '70961', 'sequencial': '3', 'status': '0', 'oradorOrdia': 'S', 'sequencialInscricao': '3', 'codTipoOrador': '13', 'codUsoPalavra': None, 'dthInclusao': '2019-06-18 10:42:58', 'codItemPauta': None, 'itemPauta': None, 'codParlamentarInscricao': None, 'parlamentarInscricao': None, 'cancelado': 'N', 'permuta': None, 'txtTokenAutenticacao': None, 'agente': {'codigo': '13063', 'codigoParlamentar': '558', 'parlamentar': None, 'codigoConvidado': None, 'convidado': None}, 'codEvento': None, 'evento': None, 'codTipoUsoPalavra': '4819', 'tipoUsoPalavra': {'codigo': '4819', 'ativo': 'S', 'sequencial': '2', 'iri': 'http://www.senado.leg.br/eplenario#tipo-uso-palavra-discurso', 'codigoEscriba': '2', 'descricao': 'Discurso', 'apreciacao': 'N', 'mnemonico': 'DIS', 'palavraAta': 'S', 'fundamentacao': 'Discurso, como orador inscrito, durante o período do expediente (art. 14, I)\nDiscurso como orador inscrito, após Ordem do Dia (art. 14, XI e art. 176)', 'descricaoTipoUsoPalavra': 'Para discursar'}}] |
+| `segmentos` | lista de objetos | Partes da sessão de mais de um dia, uma por dia; vazia sem. | [{'codigo': '102', 'codigoEncontroLegislativo': '70643', 'dthInicioPrevista': '2018-06-26 11:00:00', 'dthTerminoPrevista': '2018-06-26 11:59:59', 'indHorarioDeterminado': 'S', 'txtInformacao': None, 'obsHorario': None, 'txtLocal': 'Plenário da Câmara dos Deputados', 'codSessaoOrdia': '70643', 'codigoEventoInicio': '70677', 'eventoInicio': {'codEvento': '70677', 'dthEvento': '2018-06-26 11:52:59', 'dthRegistro': '2018-06-26 11:54:20', 'codOperador': '16433', 'indRevisado': None, 'indVerificado': 'N'}, 'codEventoCriacao': '70791', 'eventoCriacao': {'codEvento': '70791', 'dthEvento': '2018-06-26 15:07:59', 'dthRegistro': '2018-06-26 15:28:26', 'codOperador': '33352', 'indRevisado': None, 'indVerificado': 'S'}, 'codigoEventoTermino': '70791', 'eventoTermino': {'codEvento': '70791', 'dthEvento': '2018-06-26 15:07:59', 'dthRegistro': '2018-06-26 15:28:26', 'codOperador': '33352', 'indRevisado': None, 'indVerificado': 'S'}, 'tipoSegmento': {'codigo': '1', 'nome': 'Primeira Parte'}, 'motivoTermino': {'codigo': '38', 'nome': 'Suspensa', 'realizada': 'S', 'ativo': 'S', 'definitiva': 'N', 'iri': 'http://www.senado.leg.br/eplenario#tipo-situacao-sessao-suspensa', 'codigoLegis': '4'}}] |
+| `itens_pauta` | lista de objetos | Itens da pauta, os de `raspe.senado_sessoes_pauta()`; vazia sem. | [{'codigo': '39188', 'codigoEncontroLegislativo': '39183', 'codMateria': '128877', 'codigoOrdia': '56805', 'idIdentificacao': '5237763', 'sequencial': '2', 'codigoTipoApreciacao': '1', 'identificacao': 'Projeto de Resolução nº 12, de 2017\r\n\r\n', 'cabecalho': None, 'apreciacao': 'Discussão, em turno único, do Projeto de Resolução nº 12, de 2017, da Comissão Diretora, que', 'ementa': 'consolida as alterações promovidas na estrutura administrativa do Senado Federal em 2016.', 'rodape': None, 'historico': None, 'pauta': 'S', 'temporario': 'N', 'retirado': 'N', 'codigoTipoItemAnterior': None, 'adiado': 'N', 'itensRelacionado': None, 'tipoItemPauta': {'codigo': '12077', 'descricao': 'Pauta', 'iri': 'http://www.senado.leg.br/eplenario#tipo-item_pauta-pauta', 'ativo': 'S', 'iriTipoParte': 'http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia', 'tipoPautaOrdia': 'O', 'seqTipoItemPauta': '2', 'temporario': 'N'}, 'materiaLegislativa': {'codigo': '5237763', 'codMateria': '128877', 'idDocumentoManifestacao': '5237748', 'idCI': '5237755', 'idTipoCI': '361', 'codigoNatureza': '361', 'siglaTipoCI': 'FUNCIONAMENTO_SF', 'identificacao': 'PRS 12/2017', 'siglaIdentificacao': 'PRS', 'descricaoSiglaIdentificacao': 'Projeto de Resolução do Senado', 'numeroIdentificacao': '00012', 'anoIdentificacao': '2017', 'numRepublicacao': None, 'apelidoDocumento': None, 'apelido': None, 'idTipoDocumentoManifestacao': '78', 'siglaTipoDocumentoManifestacao': 'PROJETO_RESOLUCAO', 'descricaoTipoDocumentoManifestacao': 'Projeto de Resolução', 'descricaoDocumentoManifestacao': 'Consolida as alterações promovidas na estrutura administrativa do Senado Federal em 2016.', 'ementa': 'Consolida as alterações promovidas na estrutura administrativa do Senado Federal em 2016.', 'explicacaoEmenta': None, 'qualidadeAutografo': 'N', 'descricaoTipoPapelProcesso': None, 'identificacaoEnteJuridico': '13594', 'nomeEnteJuridico': 'Secretaria de Atas e Diários', 'codigoColegiado': '1998', 'identificacaoProcesso': '5237763', 'descricaoIdentificacaoProcesso': 'PRS 12/2017', 'descricaoObjetivoProcesso': None, 'idProcesso': '5237773', 'siglaIdentificacaoProcesso': 'PRS', 'numeroIdentificacaoProcesso': '00012', 'anoIdentificacaoProcesso': '2017', 'siglaMateBasica': 'PRS', 'numeroIdentBasica': '00012', 'anoIdentBasica': '2017', 'numeroRepublicacaoProcesso': None, 'numeroRepublicacaoMPV': None, 'codigoTramitacao': None, 'numeroSedol': 'SF173588147846', 'tipoEnteJuridico': '13588', 'siglaCasaLeitrura': 'SF', 'siglaCasaIdentificacao': 'SF', 'siglCasaIniciadora': 'SF', 'siglaCasaIdentBasica': 'SF', 'identificacaoExterna': None, 'descricaoIdentificacaoExterna': None, 'siglaIdentificacaoExterna': None, 'siglaMateOrigem': None, 'numeroIdentificacaoExterna': None, 'numeroOrigemExterna': None, 'anoIdentificacaoExterna': None, 'anoOrigemExterna': None, 'consolidacao': 'N', 'ehCodigo': 'N', 'orcamentaria': 'N', 'complementar': 'N', 'codigoProcessado': '0'}, 'itensResultado': None}] |
+| `numeracoes_iniciais` | lista de objetos | Matérias numeradas na sessão; vazia sem. | [{'codNumeracao': '70995', 'codProtocolo': 'SF189455541639', 'sglTipoMateria': 'RQS', 'numMateria': '394', 'anoMateria': '2018', 'idDoma': '7750987', 'txtAutor': 'Senadora Vanessa Grazziotin', 'idLegis': None, 'indNaoUsado': None, 'codigoEncontroLegislativo': '70961', 'codEvento': '70993', 'evento': {'codEvento': '70993', 'dthEvento': '2018-06-28 11:28:44', 'dthRegistro': '2018-06-28 12:52:08', 'codOperador': '33352', 'indRevisado': None, 'indVerificado': None}}] |
+| `encontro_realizado_codigo_encontro_legislativo` | inteiro ou nulo | Sessão realizada, igual a `codigo`; nula na não realizada. | 39183 |
+| `encontro_realizado_num_encontro` | inteiro ou nulo | Número da sessão realizada. | 52 |
+| `encontro_realizado_dth_termino_prevista` | texto ou nulo | Término previsto. | 2017-04-27 16:11:00 |
+| `encontro_realizado_codigo_evento_inicio` | inteiro ou nulo | Evento de abertura. | 39229 |
+| `encontro_realizado_evento_inicio_cod_evento` | inteiro ou nulo | Evento de abertura. | 39229 |
+| `encontro_realizado_evento_inicio_dth_evento` | texto ou nulo | Abertura da sessão. | 2017-04-27 11:45:00 |
+| `encontro_realizado_evento_inicio_dth_registro` | texto ou nulo | Registro da abertura. | 2017-04-27 11:45:20 |
+| `encontro_realizado_evento_inicio_cod_operador` | inteiro ou nulo | Código interno de quem registrou a abertura. | 33355 |
+| `encontro_realizado_evento_inicio_ind_verificado` | texto ou nulo | S ou N. | N |
+| `encontro_realizado_codigo_evento_termino` | inteiro ou nulo | Evento de encerramento. | 39266 |
+| `encontro_realizado_evento_termino_cod_evento` | inteiro ou nulo | Evento de encerramento. | 39266 |
+| `encontro_realizado_evento_termino_dth_evento` | texto ou nulo | Encerramento da sessão. | 2017-04-27 14:38:00 |
+| `encontro_realizado_evento_termino_dth_registro` | texto ou nulo | Registro do encerramento. | 2017-04-27 14:38:30 |
+| `encontro_realizado_evento_termino_cod_operador` | inteiro ou nulo | Código interno de quem registrou o encerramento. | 33354 |
+| `encontro_realizado_evento_termino_ind_verificado` | texto ou nulo | S ou N. | S |
+| `encontro_realizado_usos_palavra` | lista de objetos ou nulo | Usos da palavra na sessão; nula na não realizada. | [{'codigo': '70748', 'resumo': None, 'idIdentificacao': None, 'txtMateria': None, 'codMateria': None, 'indApareceAta': None, 'codAgente': None, 'agente': None, 'codigoEncontroLegislativo': '70643', 'codEvento': '70747', 'evento': {'codEvento': '70747', 'dthEvento': '2018-06-26 13:16:52', 'dthRegistro': '2018-06-26 13:17:01', 'codOperador': '26298', 'indRevisado': None, 'indVerificado': 'N'}, 'codItemPauta': None, 'codParteSessao': '70704', 'parte': {'codigo': '70704', 'codigoEncontroLegislativo': '70643', 'codEventoInicio': {'codEvento': '70703', 'dthEvento': '2018-06-26 12:22:53', 'dthRegistro': '2018-06-26 12:22:56', 'codOperador': '16433', 'indRevisado': None, 'indVerificado': 'S'}, 'codEventoTermino': {'codEvento': '70790', 'dthEvento': '2018-06-26 15:07:59', 'dthRegistro': '2018-06-26 15:28:26', 'codOperador': '33352', 'indRevisado': None, 'indVerificado': None}, 'codTipoParte': '7', 'tipoParte': {'codigo': '7', 'descricao': 'Ordem do Dia', 'ativo': 'S', 'sequencial': '2', 'iri': 'http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia'}}, 'codTipoUsoPalavra': '11336', 'tipoUsoPalavra': {'codigo': '11336', 'ativo': 'S', 'sequencial': '10', 'iri': 'http://www.senado.leg.br/eplenario#tipo-uso-palavra-para-discutir', 'codigoEscriba': '4', 'descricao': 'Discussão', 'apreciacao': 'S', 'mnemonico': 'PDI', 'palavraAta': 'S', 'fundamentacao': 'Discussão de qualquer proposição (art. 14,III); de proposição em regime de urgência (art. 14, IV) e de redação final (art. 14,V)', 'descricaoTipoUsoPalavra': 'Para discutir'}}] |
+| `encontro_realizado_itens_pauta` | lista de objetos ou nulo | Itens apreciados na sessão; nula na não realizada. | [{'codigo': '39188', 'codigoEncontroLegislativo': '39183', 'codigoOrdia': '56805', 'idIdentificacao': '5237763', 'seqOrdem': '2', 'codTipoApreciacao': '1', 'txtIdentificacao': 'Projeto de Resolução nº 12, de 2017\r\n\r\n', 'txtCabecalho': None, 'txtApreciacao': 'Discussão, em turno único, do Projeto de Resolução nº 12, de 2017, da Comissão Diretora, que', 'txtEmenta': 'consolida as alterações promovidas na estrutura administrativa do Senado Federal em 2016.', 'txtRodape': None, 'txtHistorico': None, 'codMateria': '128877', 'indPauta': 'S', 'indTemporario': 'N', 'indRetirado': 'N', 'codTipoItemAnterior': None, 'indAdiado': 'N', 'itensRelacionado': None, 'itensDiscussao': None, 'tipoItemPauta': {'codigo': '12077', 'descricao': 'Pauta', 'iri': 'http://www.senado.leg.br/eplenario#tipo-item_pauta-pauta', 'ativo': 'S', 'iriTipoParte': 'http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia', 'tipoPautaOrdia': 'O', 'seqTipoItemPauta': '2', 'temporario': 'N'}, 'usosPalavra': None, 'itensResultado': None}] |
+| `sessao_nao_realizada_codigo_encontro_legislativo` | inteiro ou nulo | Sessão não realizada, igual a `codigo`. | 550528 |
+| `sessao_nao_realizada_ind_termo_reuniao` | texto ou nulo | S ou N. | N |
+| `sessao_nao_realizada_cod_responsavel_sgm` | inteiro ou nulo | Código interno do responsável na Secretaria-Geral da Mesa. | 3519 |
+| `id_sessao` | inteiro ou nulo | Sessão pedida em `id_sessao`, igual a `codigo`. | 273718 |
+
+## `raspe.senado_sessoes_pauta()`
+
+Schema: `OutputSenadoSessoesPauta`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo` | inteiro | Código do item da pauta; negativo em parte das sessões antigas. | 151306 |
+| `codigo_encontro_legislativo` | inteiro | Sessão do item, o `id_sessao`. | 151303 |
+| `cod_materia` | inteiro ou nulo | Código da matéria (o legado, de `raspe.senado_processos()`). | 138177 |
+| `codigo_ordia` | inteiro ou nulo | Código do item na Ordem do Dia. | 63000 |
+| `id_identificacao` | inteiro ou nulo | Identificação da matéria no processo. | 7790211 |
+| `sequencial` | inteiro ou nulo | Ordem do item na pauta. | 1 |
+| `codigo_tipo_apreciacao` | inteiro ou nulo | Código do tipo de apreciação. | 1 |
+| `identificacao` | texto ou nulo | Matéria, por extenso. | Projeto de Lei de Conversão nº 27, de 2019 |
+| `cabecalho` | texto ou nulo | Nota antes do item (a origem da matéria, o recurso). | (Proveniente da Medida Provisória nº 893, de 2019) |
+| `apreciacao` | texto ou nulo | O que o plenário aprecia. | Discussão, em turno único, do Projeto de Lei de Conversão nº 27, de 2019, que |
+| `ementa` | texto ou nulo | Ementa da matéria. | estima a receita e fixa a despesa da União para o exercício financeiro de 2022. |
+| `rodape` | texto ou nulo | Pareceres e notas do item. | Pendente de parecer da CCJ. |
+| `pauta` | texto ou nulo | S ou N. | S |
+| `temporario` | texto ou nulo | S ou N. | N |
+| `retirado` | texto ou nulo | S ou N. | N |
+| `codigo_tipo_item_anterior` | inteiro ou nulo | Tipo do item antes de mudar de parte da sessão. | 12077 |
+| `adiado` | texto ou nulo | S ou N. | N |
+| `tipo_item_pauta_codigo` | inteiro ou nulo | Código do tipo de item. | 12077 |
+| `tipo_item_pauta_descricao` | texto ou nulo | Tipo de item (Expediente, Pauta...). | Retirado de Pauta |
+| `tipo_item_pauta_iri` | texto ou nulo | IRI do tipo de item. | http://www.senado.leg.br/eplenario#tipo-item_pauta-pauta |
+| `tipo_item_pauta_ativo` | texto ou nulo | S ou N. | S |
+| `tipo_item_pauta_iri_tipo_parte` | texto ou nulo | IRI da parte da sessão. | http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia |
+| `tipo_item_pauta_tipo_pauta_ordia` | texto ou nulo | P (pauta) ou O (Ordem do Dia). | O |
+| `tipo_item_pauta_seq_tipo_item_pauta` | inteiro ou nulo | Ordem do tipo de item. | 2 |
+| `tipo_item_pauta_temporario` | texto ou nulo | S ou N. | N |
+| `materia_legislativa_codigo` | inteiro ou nulo | Código da matéria no processo. | 7790211 |
+| `materia_legislativa_cod_materia` | inteiro ou nulo | Código legado da matéria. | 138177 |
+| `materia_legislativa_id_documento_manifestacao` | inteiro ou nulo | Documento da matéria. | 7992902 |
+| `materia_legislativa_id_ci` | inteiro ou nulo | Classe da matéria. | 7387984 |
+| `materia_legislativa_id_tipo_ci` | inteiro ou nulo | Tipo da classe. | 11 |
+| `materia_legislativa_codigo_natureza` | inteiro ou nulo | Código da natureza. | 11 |
+| `materia_legislativa_sigla_tipo_ci` | texto ou nulo | Natureza da matéria. | NORMA_GERAL |
+| `materia_legislativa_identificacao` | texto ou nulo | Matéria (sigla número/ano). | MPV 893/2019 |
+| `materia_legislativa_sigla_identificacao` | texto ou nulo | Sigla da matéria. | PL |
+| `materia_legislativa_descricao_sigla_identificacao` | texto ou nulo | Sigla, por extenso. | Medida Provisória |
+| `materia_legislativa_numero_identificacao` | texto ou nulo | Número, com zeros à esquerda. | 00893 |
+| `materia_legislativa_ano_identificacao` | inteiro ou nulo | Ano. | 2019 |
+| `materia_legislativa_apelido_documento` | texto ou nulo | Apelido do documento. | Transforma o COAF na Unidade de Inteligência Financeira |
+| `materia_legislativa_apelido` | texto ou nulo | Apelido da matéria. | Transforma o COAF na Unidade de Inteligência Financeira |
+| `materia_legislativa_id_tipo_documento_manifestacao` | inteiro ou nulo | Código do tipo de documento. | 65 |
+| `materia_legislativa_sigla_tipo_documento_manifestacao` | texto ou nulo | Tipo de documento. | MEDIDA_PROVISORIA |
+| `materia_legislativa_descricao_tipo_documento_manifestacao` | texto ou nulo | Tipo de documento, por extenso. | Medida Provisória |
+| `materia_legislativa_descricao_documento_manifestacao` | texto ou nulo | Descrição do documento. | Estima a receita e fixa a despesa da União para o exercício financeiro de 2022. |
+| `materia_legislativa_ementa` | texto ou nulo | Ementa. | Estima a receita e fixa a despesa da União para o exercício financeiro de 2022. |
+| `materia_legislativa_explicacao_ementa` | texto ou nulo | Explicação da ementa. | Suspende o recolhimento de tributos pelos empregadores, durante a pandemia de Covid-19. |
+| `materia_legislativa_qualidade_autografo` | texto ou nulo | S ou N. | N |
+| `materia_legislativa_descricao_tipo_papel_processo` | texto ou nulo | Papel do documento no processo. | Texto oficial remetido ao Senado Federal |
+| `materia_legislativa_identificacao_ente_juridico` | inteiro ou nulo | Código do órgão onde está a matéria. | 55296 |
+| `materia_legislativa_nome_ente_juridico` | texto ou nulo | Órgão onde está a matéria. | Secretaria Legislativa do Congresso Nacional |
+| `materia_legislativa_codigo_colegiado` | inteiro ou nulo | Colegiado, o `codigo` de `raspe.senado_comissoes()`. | 1616 |
+| `materia_legislativa_identificacao_processo` | inteiro ou nulo | Identificação do processo. | 7790211 |
+| `materia_legislativa_descricao_identificacao_processo` | texto ou nulo | Processo (sigla número/ano). | MPV 893/2019 |
+| `materia_legislativa_descricao_objetivo_processo` | texto ou nulo | Papel da Casa (Iniciadora, Revisora). | Revisora |
+| `materia_legislativa_id_processo` | inteiro ou nulo | Processo, o `id_processo` de `raspe.senado_processos()`. | 7790208 |
+| `materia_legislativa_sigla_identificacao_processo` | texto ou nulo | Sigla do processo. | PL |
+| `materia_legislativa_numero_identificacao_processo` | texto ou nulo | Número do processo, com zeros à esquerda. | 00893 |
+| `materia_legislativa_ano_identificacao_processo` | inteiro ou nulo | Ano do processo. | 2019 |
+| `materia_legislativa_sigla_mate_basica` | texto ou nulo | Sigla da matéria básica. | PL |
+| `materia_legislativa_numero_ident_basica` | texto ou nulo | Número da matéria básica. | 00893 |
+| `materia_legislativa_ano_ident_basica` | inteiro ou nulo | Ano da matéria básica. | 2019 |
+| `materia_legislativa_codigo_tramitacao` | inteiro ou nulo | Código da tramitação. | 2504070 |
+| `materia_legislativa_numero_sedol` | texto ou nulo | Número do documento no sistema do Senado. | SF196176280201 |
+| `materia_legislativa_tipo_ente_juridico` | inteiro ou nulo | Tipo do órgão. | 13594 |
+| `materia_legislativa_sigla_casa_leitrura` | texto ou nulo | Casa da leitura (o nome do campo é o da API). | SF |
+| `materia_legislativa_sigla_casa_identificacao` | texto ou nulo | Casa da matéria. | CN |
+| `materia_legislativa_sigl_casa_iniciadora` | texto ou nulo | Casa iniciadora (o nome do campo é o da API). | CN |
+| `materia_legislativa_sigla_casa_ident_basica` | texto ou nulo | Casa da matéria básica. | CN |
+| `materia_legislativa_identificacao_externa` | inteiro ou nulo | Matéria de origem, na outra Casa ou no Executivo. | 7790212 |
+| `materia_legislativa_descricao_identificacao_externa` | texto ou nulo | Matéria de origem (sigla número/ano). | MSG 359/2019 |
+| `materia_legislativa_sigla_identificacao_externa` | texto ou nulo | Sigla da matéria de origem. | MSG |
+| `materia_legislativa_sigla_mate_origem` | texto ou nulo | Repete `materia_legislativa_sigla_identificacao_externa`. | MSG |
+| `materia_legislativa_numero_identificacao_externa` | texto ou nulo | Número da matéria de origem. | 00359 |
+| `materia_legislativa_numero_origem_externa` | texto ou nulo | Repete `materia_legislativa_numero_identificacao_externa`. | 00359 |
+| `materia_legislativa_ano_identificacao_externa` | inteiro ou nulo | Ano da matéria de origem. | 2019 |
+| `materia_legislativa_ano_origem_externa` | inteiro ou nulo | Repete `materia_legislativa_ano_identificacao_externa`. | 2019 |
+| `materia_legislativa_consolidacao` | texto ou nulo | S ou N. | N |
+| `materia_legislativa_eh_codigo` | texto ou nulo | S ou N. | N |
+| `materia_legislativa_orcamentaria` | texto ou nulo | S ou N. | N |
+| `materia_legislativa_complementar` | texto ou nulo | S ou N. | N |
+| `materia_legislativa_codigo_processado` | inteiro ou nulo | Código de processamento. | 0 |
+| `itens_resultado` | lista de objetos | Resultados do item (a votação, o encaminhamento); vazia sem. | [{'codItemResultado': '162293', 'codItemPauta': '162026', 'seqItemDeliberado': '2', 'txtTituloResultado': '-', 'desItemResultado': 'Projeto de Decreto Legislativo nº 88, de 2020, da Câmara dos Deputados, que', 'indNominal': 'S', 'qtdSim': '75', 'qtdNao': '0', 'qtdAbstencao': '0', 'qtdQuorum': '75', 'txtResultado': None, 'txtEncaminhamento': None, 'txtDecisao': 'Aprovado. A Presidência assina e promulga e encaminha à publicação. Será feita a comunicação à Câmara dos Deputados.', 'txtDestino': None, 'indItemPrincipal': 'S'}] |
+| `id_sessao` | inteiro ou nulo | Sessão pedida em `id_sessao`, igual a `codigo_encontro_legislativo`. | 273718 |
+
 ## `raspe.senado_votacoes()`
 
 Schema: `OutputSenadoVotacoes`.

@@ -212,6 +212,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (comissões) | `raspe.senado_comissoes()`, `senado_comissoes_detalhes()`, `senado_comissoes_membros()`, `senado_comissoes_mistas_membros()` | Colegiados do Senado e do Congresso em atividade, os detalhes de cada um, a composição atual de cada um e os membros das comissões mistas num período, pela API oficial de Dados Abertos |
 | Senado (blocos e lideranças) | `raspe.senado_blocos()`, `senado_blocos_detalhes()`, `senado_liderancas()` | Blocos parlamentares do Senado e os detalhes de cada bloco (também os da Câmara), e as lideranças do Senado, da Câmara e do Congresso, pela API oficial de Dados Abertos |
 | Senado (reuniões de comissão) | `raspe.senado_reunioes()` | Reuniões das comissões do Senado e do Congresso num período ou por código, com a situação, o presidente e a pauta, pela API oficial de Dados Abertos |
+| Senado (sessões plenárias) | `raspe.senado_sessoes()`, `senado_sessoes_pauta()`, `senado_sessoes_detalhes()` | Agenda do plenário do Senado e do Congresso num período, e a pauta e o registro de cada sessão, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -568,6 +569,30 @@ Regras da API (vistas em 24/12/2026):
 - A agenda por período corta a consulta em 31 dias depois do início, sem avisar: o raspador divide o período em janelas de um mês. A agenda começa em 2011.
 - Os objetos da reunião (colegiado, tipo, sessão legislativa, presidente, local) viram colunas com prefixo; os colegiados, as datas, as partes da pauta e os vídeos ficam em listas. As coleções de dentro delas (os itens de pauta de cada parte) vêm como a API as manda, objeto quando há um só. Sem presidente, `presidente_liderancas` fica nula.
 - O código inexistente sai sem linhas (a API responde 200 com corpo vazio).
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: sessões plenárias
+
+Três tabelas da API de Dados Abertos do Senado, que cruzam pelo código da sessão (`codigo_sessao` na agenda, `id_sessao` nas outras duas):
+
+```python
+import raspe
+
+# A agenda do plenário num período, do Senado (SF) e do Congresso (CN); exige data_inicio
+sessoes = raspe.senado_sessoes().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+
+# Os itens da pauta e o registro das sessões (a pauta, os oradores, os usos da palavra)
+pauta = raspe.senado_sessoes_pauta().raspar(id_sessao=sessoes["codigo_sessao"].unique().tolist())
+raspe.senado_sessoes_detalhes().raspar(id_sessao=448189)
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- A agenda vem por mês: uma consulta por mês do calendário, cortada em `data_fim`. A agenda começa em dezembro de 2014.
+- A sessão que passa da meia-noite aparece uma vez em cada dia, com o mesmo código: a linha da agenda é a sessão num dia (`codigo_sessao` e `data`).
+- A sessão sem pauta (as solenes, as não deliberativas) sai sem linhas em `senado_sessoes_pauta()`, e a sessão inexistente levanta `APIError` (a API responde 404); numa lista de sessões, ela fica de fora do resultado, com um aviso.
+- No detalhe, as coleções (a pauta, os oradores, as leituras, os segmentos dos dias, os usos da palavra) ficam em listas. Sem sessão realizada, as colunas `encontro_realizado_*` ficam nulas. A coluna `informacao` às vezes traz o histórico das mudanças de situação com o usuário do servidor que as fez, como a API o publica.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

@@ -1,0 +1,11 @@
+{
+    "AgendaPlenario": {
+        "Metadados": {
+    "Versao": "24/12/2026 06:17:03",
+    "VersaoServico": "2",
+    "DataVersaoServico": "2019-10-15",
+ "DescricaoDataSet": "Retorna a Agenda do mês nos Plenários do Senado Federal e Congresso Nacional (a partir da data informada até o fim do mês."
+}
+
+    }
+}

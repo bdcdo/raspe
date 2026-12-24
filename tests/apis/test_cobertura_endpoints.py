@@ -98,6 +98,22 @@ EXCLUIDOS = {
         "recorte de um mês da agenda por período de senado_reunioes (as 83 reuniões de novembro de 2024 nas duas, "
         "visto em 2026-12-24)"
     ),
+    ("senado", "/plenario/agenda/dia/{data}"): (
+        "recorte de um dia da agenda do mês de senado_sessoes (as 2 sessões de 19/12/2024, iguais campo a campo, "
+        "visto em 2026-12-24)"
+    ),
+    ("senado", "/plenario/agenda/cn/{data}"): (
+        "recorte das sessões do Congresso (casa CN) da agenda do mês de senado_sessoes; a mais, só o código e a "
+        "sigla do tipo de sessão, que senado_sessoes_detalhes traz (visto em 2026-12-24)"
+    ),
+    ("senado", "/plenario/agenda/cn/{inicio}/{fim}"): (
+        "recorte das sessões do Congresso (casa CN) da agenda do mês de senado_sessoes (as 4 de dezembro de 2024 "
+        "nas duas); a mais, só o código e a sigla do tipo de sessão (visto em 2026-12-24)"
+    ),
+    ("senado", "/plenario/encontro/{codigo}/resumo"): (
+        "repete o registro de senado_sessoes_detalhes e traz o login dos operadores do painel (loginOperador, "
+        "em parte com 11 dígitos, como CPF; visto em 2026-12-24)"
+    ),
     ("senado", "/comissao/cpi/{comissao}/requerimentos"): (
         "sem dados: 200 com corpo vazio nas duas CPIs em atividade (CPIPED, CPIVD) e 400 \"colegiado não "
         "encontrado\" nas encerradas (visto em 2026-12-24)"
@@ -138,14 +154,7 @@ FORA_DA_BASE = {
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
 PENDENTES = {
-    ("senado", "/plenario/agenda/cn/{data}"): "senado_sessoes (PR 8)",
-    ("senado", "/plenario/agenda/cn/{inicio}/{fim}"): "senado_sessoes (PR 8)",
-    ("senado", "/plenario/agenda/dia/{data}"): "senado_sessoes (PR 8)",
-    ("senado", "/plenario/agenda/mes/{data}"): "senado_sessoes (PR 8)",
-    ("senado", "/plenario/encontro/{codigo}"): "senado_sessoes (PR 8)",
-    ("senado", "/plenario/encontro/{codigo}/pauta"): "senado_sessoes (PR 8)",
     ("senado", "/plenario/encontro/{codigo}/resultado"): "senado_resultados_plenario (PR 8)",
-    ("senado", "/plenario/encontro/{codigo}/resumo"): "senado_sessoes (PR 8)",
     ("senado", "/plenario/resultado/cn/{data}"): "senado_resultados_plenario (PR 8)",
     ("senado", "/plenario/resultado/mes/{data}"): "senado_resultados_plenario (PR 8)",
     ("senado", "/plenario/resultado/{data}"): "senado_resultados_plenario (PR 8)",
