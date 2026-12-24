@@ -41,16 +41,12 @@ VIDEOS = (
 )
 
 
-def _primeiros(valor: Any, n: int) -> Any:
-    """Os ``n`` primeiros itens da lista; o objeto único fica como veio."""
-    return valor[:n] if isinstance(valor, list) else valor
-
-
 def _quarto_enxuto(quarto: dict) -> dict:
     if quarto.get("texto"):
         quarto["texto"] = quarto["texto"][:LETRAS_DO_TEXTO]
-    if "itens" in quarto:
-        quarto["itens"] = _primeiros(quarto["itens"], FALAS_POR_QUARTO)
+    # A fala única vem como objeto, que fica como veio.
+    if isinstance(quarto.get("itens"), list):
+        quarto["itens"] = quarto["itens"][:FALAS_POR_QUARTO]
     return quarto
 
 
@@ -61,8 +57,11 @@ def _compacto(resposta: Any) -> bytes:
 def _notas_enxutas(corpo: bytes) -> bytes:
     resposta = json.loads(corpo)
     notas = resposta["notasTaquigraficas"]
-    quartos = _primeiros(notas["quartos"], QUARTOS)
-    notas["quartos"] = [_quarto_enxuto(q) for q in quartos] if isinstance(quartos, list) else _quarto_enxuto(quartos)
+    quartos = notas["quartos"]
+    # O quarto único vem como objeto, que fica como veio.
+    notas["quartos"] = (
+        [_quarto_enxuto(q) for q in quartos[:QUARTOS]] if isinstance(quartos, list) else _quarto_enxuto(quartos)
+    )
     return _compacto(resposta)
 
 

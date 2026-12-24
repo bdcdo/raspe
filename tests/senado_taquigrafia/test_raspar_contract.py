@@ -101,18 +101,17 @@ class TestVideos:
         assert df.loc[0, "nome_orador"] == "Randolfe Rodrigues (Presidente Senador PT-AP)"
 
 
-@pytest.mark.parametrize("classe", [ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos])
 @pytest.mark.parametrize(
-    "parametro, caminho", [("id_sessao", "sessao"), ("id_reuniao", "reuniao")], ids=["sessao", "reuniao"]
+    "classe, tabela", [(ScraperSenadoNotasTaquigraficas, "notas"), (ScraperSenadoVideos, "videos")]
 )
+@pytest.mark.parametrize("encontro", ["sessao", "reuniao"])
 @responses.activate(assert_all_requests_are_fired=True)
-def test_encontro_sem_dados_levanta_erro(classe, parametro, caminho):
+def test_encontro_sem_dados_levanta_erro(classe, tabela, encontro):
     """O encontro inexistente, sem notas ou sem vídeo responde 404."""
-    tabela = "notas" if classe is ScraperSenadoNotasTaquigraficas else "videos"
-    registrar_404_api(f"{API}/{tabela}/{caminho}/99999999")
+    registrar_404_api(f"{API}/{tabela}/{encontro}/99999999")
 
     with pytest.raises(APIError):
-        classe(debug=False).raspar(**{parametro: 99999999})
+        classe(debug=False).raspar(**{f"id_{encontro}": 99999999})
 
 
 @pytest.mark.parametrize("classe", [ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos])
