@@ -111,6 +111,9 @@ class Rota:
         corpo_vazio_sem_registros: A API responde 200 sem corpo quando não há
             registro (reunião de comissão inexistente, sessão plenária sem pauta):
             a consulta sai sem linhas. Nas demais rotas, o corpo vazio é erro.
+        nao_encontrado_sem_registros: A API responde 404 sem corpo quando não há
+            registro (ano sem despesas na API administrativa do Senado): a consulta
+            sai sem linhas. O 404 com corpo (rota inexistente) continua erro.
         padrao_id: Expressão regular que o id da rota tem de casar inteiro, com
             grupos nomeados que preenchem o caminho (``PEC 45/2019`` em
             ``/materia/{sigla}/{numero}/{ano}``). A barra que um grupo casa fica
@@ -135,15 +138,17 @@ class Rota:
     formato_data: str = "%Y-%m-%d"
     dispensam_periodo: tuple[str, ...] = ()
     corpo_vazio_sem_registros: bool = False
+    nao_encontrado_sem_registros: bool = False
     padrao_id: str | None = None
 
     def __post_init__(self) -> None:
-        """Confere as combinações que ``mesmo_mes`` e ``corpo_vazio_sem_registros`` supõem.
+        """Confere as combinações que ``mesmo_mes`` e as respostas vazias sem registros supõem.
 
         Raises:
             TypeError: Se a rota ``mesmo_mes`` não declarar ``coluna_data``, mandar
                 ``data_fim`` à API ou dividir o período também de outro jeito; ou se a
-                rota ``corpo_vazio_sem_registros`` for paginada.
+                rota ``corpo_vazio_sem_registros`` ou ``nao_encontrado_sem_registros``
+                for paginada.
         """
         manda_data_fim = 'data_fim' in self.filtros or 'data_fim' in self.no_caminho
         outra_divisao = self.mesmo_ano or self.meses_por_consulta is not None
@@ -152,9 +157,10 @@ class Rota:
                 f"Rota {self.caminho}: 'mesmo_mes' é para a rota que só recebe o início, com 'coluna_data' para o "
                 "corte em data_fim, sem 'mesmo_ano' nem 'meses_por_consulta'."
             )
-        if self.corpo_vazio_sem_registros and self.paginada:
-            # Na paginada, o corpo vazio sem X-Total-Count é falha, e não busca vazia.
-            raise TypeError(f"Rota {self.caminho}: 'corpo_vazio_sem_registros' não vale na rota paginada.")
+        for opcao in ("corpo_vazio_sem_registros", "nao_encontrado_sem_registros"):
+            if getattr(self, opcao) and self.paginada:
+                # Na paginada, o corpo vazio sem X-Total-Count é falha, e não busca vazia.
+                raise TypeError(f"Rota {self.caminho}: {opcao!r} não vale na rota paginada.")
 
     @property
     def divide_periodo(self) -> bool:
@@ -667,15 +673,21 @@ class APIScraper(BaseScraper):
         Returns:
             int: Número de páginas (0 sem registros). A rota não paginada tem uma
             página, ou nenhuma se ``dados`` vier vazio (ou o corpo, na rota
-            ``corpo_vazio_sem_registros``).
+            ``corpo_vazio_sem_registros``, ou se vier 404 sem corpo, na rota
+            ``nao_encontrado_sem_registros``).
 
         Raises:
             APIError: Se a API recusar a consulta (4xx), com a explicação que ela
                 dá, ou se a rota paginada vier sem o header ``X-Total-Count``.
         """
+        rota = self._rota_atual
+        sem_corpo = not r0.content.strip()
+        if rota is not None and rota.nao_encontrado_sem_registros and r0.status_code == 404 and sem_corpo:
+            self._total_esperado = None
+            return 0
         self._levantar_se_recusada(r0)
         self._total_esperado = None
-        if self._rota_atual is not None and self._rota_atual.corpo_vazio_sem_registros and not r0.content.strip():
+        if rota is not None and rota.corpo_vazio_sem_registros and sem_corpo:
             return 0
         total = r0.headers.get('X-Total-Count', '')
         self._total_esperado = int(total) if total.isdigit() else None
@@ -1115,7 +1127,23 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
     A API é outra, mas a resposta tem as formas que :class:`SenadoAPIScraper` já lê: a
     lista de registros direto (``registros`` vazio) ou dentro de ``data``, ao lado de
     ``statusCode`` e ``msg`` (``registros = ("data",)``). É JSON nativo, sem o XML
-    convertido da API legislativa.
+    convertido da API legislativa. O ``statusCode`` de erro dentro da resposta levanta
+    ``APIError``, mesmo com HTTP 200. Onde a API responde 404 sem corpo à consulta sem
+    registros (o ano sem despesas), a rota declara ``nao_encontrado_sem_registros``.
     """
 
     api_raiz = API_SENADO_ADM
+
+    def _itens(self, corpo: Any) -> list[dict[str, Any]]:
+        """Os registros da resposta, depois de conferir o ``statusCode`` que ela traz.
+
+        Raises:
+            APIError: Se a resposta trouxer ``statusCode`` fora de 2xx, com a ``msg`` dela.
+        """
+        status = corpo.get("statusCode") if isinstance(corpo, dict) else None
+        if isinstance(status, int) and not 200 <= status < 300:
+            raise APIError(
+                f"{self.nome_buscador}: a resposta de {self._url} traz statusCode {status}: {corpo.get('msg')}",
+                status_code=status,
+            )
+        return super()._itens(corpo)

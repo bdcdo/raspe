@@ -191,23 +191,55 @@ def _corpo(*votacoes: dict[str, Any]) -> dict[str, Any]:
 SENADO = "https://legis.senado.leg.br/dadosabertos"
 
 
-@responses.activate(assert_all_requests_are_fired=True)
-def test_api_administrativa_le_os_registros_de_data():
+class _Adm(SenadoAdmAPIScraper):
+    nome = "SENADO_ADM_SINTETICO"
+    schema_entrada = _InputSintetico
+    schema_saida = _OutputSintetico
+    registros = ("data",)
+    rotas = {"id_senador": Rota("/senadores/{id}", nao_encontrado_sem_registros=True)}
+
+
+class TestAPIAdministrativa:
     """A API administrativa tem outra raiz e embrulha a lista em ``data``, ao lado de ``statusCode`` e ``msg``."""
 
-    class _Adm(SenadoAdmAPIScraper):
-        nome = "SENADO_ADM_SINTETICO"
-        schema_entrada = _InputSintetico
-        schema_saida = _OutputSintetico
-        registros = ("data",)
-        rotas = {"id_senador": Rota("/senadores/{id}")}
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_le_os_registros_de_data(self):
+        responses.add(responses.GET, API_SENADO_ADM + "/senadores/5012",
+                      json={"statusCode": 200, "msg": "OK", "data": [{"codigo": 1, "data": "2024-12-10", "votos": []}]})
 
-    responses.add(responses.GET, API_SENADO_ADM + "/senadores/5012",
-                  json={"statusCode": 200, "msg": "OK", "data": [{"codigo": 1, "data": "2024-12-10", "votos": []}]})
+        df = _Adm(debug=False).raspar(id_senador=5012)
 
-    df = _Adm(debug=False).raspar(id_senador=5012)
+        assert df[["id_senador", "codigo", "data"]].values.tolist() == [[5012, 1, "2024-12-10"]]
 
-    assert df[["id_senador", "codigo", "data"]].values.tolist() == [[5012, 1, "2024-12-10"]]
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_status_de_erro_na_resposta_levanta(self):
+        responses.add(responses.GET, API_SENADO_ADM + "/senadores/5012",
+                      json={"statusCode": 500, "msg": "Erro ao gerar dados", "data": None})
+
+        with pytest.raises(APIError, match="statusCode 500: Erro ao gerar dados"):
+            _Adm(debug=False).raspar(id_senador=5012)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_404_sem_corpo_e_consulta_sem_registros(self):
+        responses.add(responses.GET, API_SENADO_ADM + "/senadores/1", status=404, body=b"")
+
+        df = _Adm(debug=False).raspar(id_senador=1)
+
+        assert df.empty and list(df.columns) == _OutputSintetico.colunas()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_404_com_corpo_continua_erro(self):
+        responses.add(responses.GET, API_SENADO_ADM + "/senadores/1", status=404,
+                      json={"title": "Not Found", "status": 404, "detail": "No static resource."})
+
+        with pytest.raises(APIError, match="HTTP 404"):
+            _Adm(debug=False).raspar(id_senador=1)
+
+
+def test_resposta_vazia_sem_registros_nao_vale_na_rota_paginada():
+    for opcao in ("corpo_vazio_sem_registros", "nao_encontrado_sem_registros"):
+        with pytest.raises(TypeError, match=opcao):
+            Rota("/x", paginada=True, **{opcao: True})
 
 
 _META_XML = {"noNamespaceSchemaLocation": "x.xsd", "Metadados": {"Versao": "1"}}

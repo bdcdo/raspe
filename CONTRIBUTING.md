@@ -47,7 +47,9 @@ fábrica prevista e a posição na série: `"camara_despesas (PR 3)"`. A lista s
 
 Da API de Dados Abertos Administrativos do Senado (`SenadoAdmAPIScraper`), o recorte da #29 são
 os gastos e benefícios dos senadores: CEAPS, auxílio-moradia e imóveis funcionais, escritórios de
-apoio. As demais rotas dela (servidores, contratos, licitações, as gêmeas em CSV) ficam em `EXCLUIDOS`.
+apoio e os recursos que cada senador usou no ano. As demais rotas dela ficam em `EXCLUIDOS`, cada uma
+com o motivo: servidores, contratos, licitações, as gêmeas em CSV e as rotas de senadores que repetem
+a API legislativa ou tratam de ex-senadores aposentados e pensionistas.
 
 A Câmara e o Senado podem andar em paralelo. Os dois lados mexem nos mesmos arquivos
 compartilhados (`src/raspe/__init__.py`, README, CHANGELOG, `docs/colunas.md`, `PENDENTES`):

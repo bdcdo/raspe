@@ -58,7 +58,8 @@ _APELIDOS_DE_REFERENCIA = {
 
 # Endpoints GET não descontinuados que ficam fora do raspe, com o motivo.
 # API administrativa: o recorte de #29 são os gastos e benefícios dos senadores (CEAPS, auxílio-moradia e
-# imóveis funcionais, escritórios de apoio). Cada rota JSON tem uma gêmea em CSV, com o mesmo dado.
+# imóveis funcionais, escritórios de apoio, recursos utilizados por ano). Cada rota JSON tem uma gêmea em CSV,
+# com o mesmo dado.
 _ADM_CSV = (
     "/contratacoes/atas_registro_preco/csv",
     "/contratacoes/atas_registro_preco/{id}/acionamentos/csv",
@@ -178,9 +179,6 @@ EXCLUIDOS = {
     ("senado_adm", "/api/v2/senadores"): "a mesma lista de /senadores, com links HATEOAS",
     ("senado_adm", "/senadores/{codigoParlamentar}"): "um senador da lista de /senadores",
     ("senado_adm", "/senadores/quantitativos/senadores"): "contagem dos senadores, não é dado por senador",
-    ("senado_adm", "/senadores/{codigoParlamentar}/recursos-utilizados"): (
-        "resumo anual de um senador (totais por tipo de cota, benefícios e pessoal), fora do recorte de #29"
-    ),
     **{
         ("senado_adm", caminho): (
             "ex-senadores aposentados e pensionistas: benefício de quem não exerce mandato, com dados pessoais, fora "
@@ -314,6 +312,7 @@ PENDENTES: dict[tuple[str, str], str] = {
     ("senado_adm", "/senadores/despesas_ceaps/{ano}"): "senado_ceaps (PR 10)",
     ("senado_adm", "/senadores/auxilio-moradia-imoveis-funcionais"): "senado_auxilio_moradia (PR 10)",
     ("senado_adm", "/senadores/escritorios-apoio"): "senado_escritorios_apoio (PR 10)",
+    ("senado_adm", "/senadores/{codigoParlamentar}/recursos-utilizados"): "senado_recursos_utilizados (PR 10)",
 }
 
 
