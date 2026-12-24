@@ -24,6 +24,7 @@ from raspe.api_scraper import (
 from raspe.exceptions import APIError, ScraperError, ValidationError
 from raspe.schemas.base import (
     Dia,
+    InputBase,
     IntervaloDatasMixin,
     OutputBase,
     OutputRaiz,
@@ -387,17 +388,22 @@ class TestSenado:
         with pytest.raises(TypeError, match="declare só um"):
             Rota("/x", filtros={"data_inicio": "di", "data_fim": "df"}, calendario="ano", meses_por_consulta=1)
 
-    def test_janela_de_31_12_com_data_fim_no_caminho_nao_vai_como_none(self):
-        """A janela anual que acaba em 31/12 só vai sem data_fim quando ela vai na query; no caminho, vai o dia."""
+    @pytest.mark.parametrize("rota", [
+        {"caminho": "/x/{data_inicio}/{data_fim}", "calendario": "ano"},
+        {"caminho": "/x", "filtros": {"data_inicio": "di", "data_fim": "df"}, "calendario": "mes"},
+    ], ids=["ano_no_caminho", "mes_na_query"])
+    def test_calendario_com_coluna_data_que_manda_data_fim_fora_da_query_anual_e_recusado(self, rota):
+        """O dia seguinte ao fim da janela (01/01 do ano seguinte, 01 do mês seguinte) sairia da janela do calendário.
 
-        class _AnoNoCaminho(_Senado):
-            rotas = {None: Rota("/x/{data_inicio}/{data_fim}", calendario="ano", coluna_data="data")}
+        Só a query anual pode ir sem data_fim na janela de 31/12; no caminho, ia ``None``.
+        """
+        with pytest.raises(TypeError, match="'data_fim' só vai à API na query da rota 'ano'"):
+            Rota(coluna_data="data", **rota)
 
-        scraper = _AnoNoCaminho(debug=False)
-        parametros = scraper._validar_parametros(data_inicio="2023-06-01", data_fim="2024-02-01")
-        consultas = scraper._dividir_busca(**parametros)
-        scraper._set_query_base(**consultas[0])
-        assert scraper._url == SENADO + "/x/2023-06-01/2024-01-01"
+    @pytest.mark.parametrize("valor", [True, "mês", "dia"])
+    def test_calendario_com_outro_valor_e_recusado(self, valor):
+        with pytest.raises(TypeError, match="'calendario' é 'ano', 'mes' ou None"):
+            Rota("/x", calendario=valor)
 
     def test_meses_do_calendario_sem_limite_do_pandas(self):
         assert _meses("2024-11-15", "2025-02-03") == [
@@ -815,21 +821,28 @@ class _InputComDia(_InputSintetico):
 @pytest.mark.parametrize("dia", ["2024-11-12", "12/11/2024", "20241112", date(2024, 11, 12)])
 def test_filtro_dia_vai_no_formato_de_data_da_rota(dia):
     """O campo ``Dia`` aceita os três formatos e ``date``, e vai à API como a rota pede, igual às datas do período."""
-    classe = type("ComDia", (APIScraper,), {
-        "nome": "X", "api_raiz": API_CAMARA, "schema_entrada": _InputComDia,
-        "rotas": {None: Rota("/x", filtros={"dia": "dataReferencia", "data_inicio": "di"}, formato_data="%Y%m%d")},
-    })
-    scraper = classe(debug=False)
+    class _ComDia(_Senado):
+        schema_entrada = _InputComDia
+        rotas = {None: Rota("/x", filtros={"dia": "dataReferencia", "data_inicio": "di"}, formato_data="%Y%m%d")}
+
+    scraper = _ComDia(debug=False)
 
     query = scraper._set_query_base(**scraper._validar_parametros(dia=dia, data_inicio="2024-01-31"))
 
     assert query == {"dataReferencia": "20241112", "di": "20240131"}
+
+
+def test_campos_de_dia_acha_o_dia_com_e_sem_none():
+    class _DiaObrigatorio(InputBase):
+        dia: Dia = Field(description="Dia.", examples=["2024-11-12"])
+
     assert campos_de_dia(_InputComDia) == {"data_inicio", "data_fim", "dia"}
+    assert campos_de_dia(_DiaObrigatorio) == {"dia"}
 
 
 @pytest.mark.parametrize(("dia", "erro"), [("2024-02-30", "data impossível"), ("12-11-2024", "formato inválido")])
 def test_filtro_dia_invalido_e_recusado_pelo_schema(dia, erro):
-    with pytest.raises(ValidationError, match=rf"'dia': '\w+' (contém uma|está em) {erro}"):
+    with pytest.raises(ValidationError, match=rf"- 'dia': (contém uma|está em) {erro}"):
         validar_entrada(_InputComDia, {"dia": dia}, "X.raspar()")
 
 

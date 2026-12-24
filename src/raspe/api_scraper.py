@@ -145,21 +145,37 @@ class Rota:
         """Confere as combinações que ``calendario`` e ``corpo_vazio_sem_registros`` supõem.
 
         Raises:
-            TypeError: Se a rota ``calendario`` também declarar ``meses_por_consulta``, ou
-                não mandar ``data_fim`` à API sem declarar ``coluna_data`` para o corte; ou
-                se a rota ``corpo_vazio_sem_registros`` for paginada.
+            TypeError: Se ``calendario`` não for ``'ano'``, ``'mes'`` nem ``None``; se a rota
+                ``calendario`` também declarar ``meses_por_consulta``; se não mandar ``data_fim`` à
+                API sem declarar ``coluna_data`` para o corte; se mandar ``data_fim`` com
+                ``coluna_data`` fora da query da rota ``'ano'`` (o dia seguinte ao fim da janela
+                cairia noutro ano ou mês, e só a query anual sabe ir sem ``data_fim``); ou se a
+                rota ``corpo_vazio_sem_registros`` for paginada.
         """
-        if self.calendario is not None and self.meses_por_consulta is not None:
-            raise TypeError(f"Rota {self.caminho}: 'calendario' e 'meses_por_consulta' dividem o período cada um a "
-                            "seu jeito; declare só um.")
-        if self.corta_data_fim and self.coluna_data is None:
-            raise TypeError(
-                f"Rota {self.caminho}: a rota 'calendario' que não manda 'data_fim' à API precisa de 'coluna_data' "
-                "para cortar o último período em data_fim."
-            )
+        if self.calendario is not None:
+            self._conferir_calendario()
         if self.corpo_vazio_sem_registros and self.paginada:
             # Na paginada, o corpo vazio sem X-Total-Count é falha, e não busca vazia.
             raise TypeError(f"Rota {self.caminho}: 'corpo_vazio_sem_registros' não vale na rota paginada.")
+
+    def _conferir_calendario(self) -> None:
+        """Levanta ``TypeError`` se a rota ``calendario`` sair das combinações de :meth:`__post_init__`."""
+        if self.calendario not in ('ano', 'mes'):
+            raise TypeError(f"Rota {self.caminho}: 'calendario' é 'ano', 'mes' ou None; veio {self.calendario!r}.")
+        if self.meses_por_consulta is not None:
+            raise TypeError(f"Rota {self.caminho}: 'calendario' e 'meses_por_consulta' dividem o período cada um a "
+                            "seu jeito; declare só um.")
+        if self.corta_data_fim:
+            if self.coluna_data is None:
+                raise TypeError(
+                    f"Rota {self.caminho}: a rota 'calendario' que não manda 'data_fim' à API precisa de "
+                    "'coluna_data' para cortar o último período em data_fim."
+                )
+        elif self.coluna_data is not None and not (self.calendario == 'ano' and 'data_fim' in self.filtros):
+            raise TypeError(
+                f"Rota {self.caminho}: com 'calendario' e 'coluna_data', 'data_fim' só vai à API na query da rota "
+                "'ano'; noutra rota, o dia seguinte ao fim da janela sairia do ano ou do mês."
+            )
 
     @property
     def divide_periodo(self) -> bool:
@@ -357,7 +373,7 @@ class APIScraper(BaseScraper):
         if cls.schema_saida is not None and not declarou:
             cls.colunas = [coluna for coluna in cls.colunas if coluna not in cls.rotas]
         if cls.schema_entrada is not None:
-            cls._campos_de_dia = frozenset(FILTROS_DE_DATA) | campos_de_dia(cls.schema_entrada)
+            cls._campos_de_dia = campos_de_dia(cls.schema_entrada)
         cls._conferir_coluna_id()
 
     @classmethod
@@ -613,10 +629,9 @@ class APIScraper(BaseScraper):
         self._rota_atual = rota
         valores = dict(kwargs)
         if rota.coluna_data is not None and valores.get('data_fim'):
-            # Sem data_fim, a API vai até o fim do ano de data_inicio: só vale na janela de um ano (a dividida), e
-            # só na query (no caminho, a data é obrigatória).
-            if (rota.calendario == 'ano' and rota.divide(valores) and 'data_fim' in rota.filtros
-                    and valores['data_fim'].endswith('-12-31')):
+            # Sem data_fim, a API vai até o fim do ano de data_inicio: só vale na janela de um ano (a dividida). A
+            # rota calendario com coluna_data que manda data_fim é a anual com data_fim na query (__post_init__).
+            if rota.calendario == 'ano' and rota.divide(valores) and valores['data_fim'].endswith('-12-31'):
                 valores['data_fim'] = None
             else:
                 valores['data_fim'] = _dia_seguinte(valores['data_fim'])

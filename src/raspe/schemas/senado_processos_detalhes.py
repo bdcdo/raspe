@@ -126,9 +126,11 @@ class InputSenadoPrazos(_DataReferencia, _DoProcesso, IntervaloDatasMixin):
     def _referencia_sem_periodo(cls, data: str | None, info: ValidationInfo) -> str | None:
         """Recusa ``data_referencia`` com ``data_inicio`` ou ``data_fim``, que a API trata de modo incoerente.
 
-        As datas vêm antes no schema (de ``IntervaloDatasMixin``) e já estão em ``info.data``.
+        As datas vêm antes no schema (de ``IntervaloDatasMixin``) e já estão em ``info.data``. O dia em branco
+        passa: a base o recusa como filtro vazio.
         """
-        if data is not None and (info.data.get("data_inicio") is not None or info.data.get("data_fim") is not None):
+        periodo = info.data.get("data_inicio") is not None or info.data.get("data_fim") is not None
+        if data is not None and data.strip() and periodo:
             raise ValueError("não se combina com 'data_inicio' nem com 'data_fim'.")
         return data
 

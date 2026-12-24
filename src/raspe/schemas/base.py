@@ -24,11 +24,11 @@ from typing import Annotated, Any, ClassVar, Literal, Union, get_args, get_origi
 import pandas as pd
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 from pydantic import ValidationError as PydanticValidationError
-from pydantic import ValidationInfo, field_validator
+from pydantic import field_validator
 from pydantic_core import PydanticUndefined
 
 from raspe.exceptions import ValidationError
-from raspe.utils import nivel_de_pilha_fora_do_pacote, validar_data
+from raspe.utils import ler_dia, nivel_de_pilha_fora_do_pacote
 
 # Filtro de texto sem os espaços das pontas: em branco, vale como ausente. Um autor em branco
 # dá erro 500 na API da Câmara.
@@ -38,22 +38,22 @@ TextoAparado = Annotated[str, StringConstraints(strip_whitespace=True)]
 TextoMaiusculo = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)]
 
 
-def _normalizar_dia(dia: str | date, info: ValidationInfo) -> str | date:
+def _normalizar_dia(dia: str | date) -> str | date:
     """Passa o dia para YYYY-MM-DD (aceita também DD/MM/YYYY e YYYYMMDD) e recusa dia impossível.
 
     O texto em branco passa como veio: quem chama decide se ele vale como ausente
     (os raspadores HTML) ou se é recusado (a base das APIs).
 
+    Args:
+        dia: O dia recebido, em texto ou ``date``.
+
+    Returns:
+        str | date: O dia em YYYY-MM-DD, ou o texto em branco como veio.
+
     Raises:
-        ValueError: Se o dia estiver noutro formato ou não existir.
+        ValueError: Se o dia estiver noutro formato ou não existir (ver :func:`raspe.utils.ler_dia`).
     """
-    texto = str(dia)
-    if not texto.strip():
-        return dia
-    try:
-        return validar_data(texto, info.field_name or "data") or dia
-    except ValidationError as erro:
-        raise ValueError(str(erro)) from erro
+    return ler_dia(str(dia)) or dia
 
 
 # Dia de um filtro de entrada: aceita ``date`` ou texto em YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD e sai em
@@ -61,10 +61,22 @@ def _normalizar_dia(dia: str | date, info: ValidationInfo) -> str | date:
 Dia = Annotated[str | date, AfterValidator(_normalizar_dia)]
 
 
+def _traz_dia(metadados: Any) -> bool:
+    """Diz se os metadados de um ``Annotated`` (ou de um campo) trazem o validador de :data:`Dia`."""
+    return any(getattr(meta, "func", None) is _normalizar_dia for meta in metadados)
+
+
 def _e_dia(anotacao: Any) -> bool:
-    """Diz se a anotação é :data:`Dia` ou o traz numa união (``Dia | None``)."""
+    """Diz se a anotação é :data:`Dia` ou o traz numa união (``Dia | None``).
+
+    Args:
+        anotacao: Anotação de tipo do campo.
+
+    Returns:
+        bool: ``True`` se a anotação traz :data:`Dia`.
+    """
     if get_origin(anotacao) is Annotated:
-        return any(getattr(meta, "func", None) is _normalizar_dia for meta in anotacao.__metadata__)
+        return _traz_dia(anotacao.__metadata__)
     return any(_e_dia(parte) for parte in get_args(anotacao))
 
 
@@ -77,9 +89,9 @@ def campos_de_dia(schema: type[BaseModel]) -> frozenset[str]:
     Returns:
         frozenset[str]: Os nomes dos campos.
     """
+    # Sem None, o pydantic tira o Annotated de Dia da anotação e põe o validador em campo.metadata.
     return frozenset(
-        nome for nome, campo in schema.model_fields.items()
-        if _e_dia(campo.annotation) or any(getattr(meta, "func", None) is _normalizar_dia for meta in campo.metadata)
+        nome for nome, campo in schema.model_fields.items() if _e_dia(campo.annotation) or _traz_dia(campo.metadata)
     )
 
 

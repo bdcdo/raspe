@@ -260,35 +260,49 @@ def validar_data(data: str | None, nome_param: str = "data") -> str | None:
         >>> validar_data(None)
         None
     """
+    try:
+        return ler_dia(data)
+    except ValueError as erro:
+        raise ValidationError(f"'{nome_param}' {erro}") from erro
+
+
+# Formatos de dia aceitos na entrada, cada um com a expressão que o reconhece.
+_FORMATOS_DE_DIA = (
+    ("%Y-%m-%d", r"^\d{4}-\d{2}-\d{2}$"),      # ISO 8601
+    ("%d/%m/%Y", r"^\d{2}/\d{2}/\d{4}$"),      # Brasileiro
+    ("%Y%m%d", r"^\d{8}$"),                     # Compacto
+)
+
+
+def ler_dia(data: str | None) -> str | None:
+    """Normaliza um dia para YYYY-MM-DD, sem o nome do parâmetro na mensagem de erro.
+
+    É a leitura de :func:`validar_data`, para quem põe o nome do parâmetro na mensagem
+    por conta própria (o tipo ``Dia`` dos schemas de entrada).
+
+    Args:
+        data: Dia em YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD, ou None.
+
+    Returns:
+        O dia em YYYY-MM-DD, ou None se vier None ou texto em branco.
+
+    Raises:
+        ValueError: Se o dia estiver noutro formato ou não existir.
+    """
     if data is None:
         return None
-
     data = str(data).strip()
-
     if not data:
         return None
-
-    formatos = [
-        ("%Y-%m-%d", r"^\d{4}-\d{2}-\d{2}$"),      # ISO 8601
-        ("%d/%m/%Y", r"^\d{2}/\d{2}/\d{4}$"),      # Brasileiro
-        ("%Y%m%d", r"^\d{8}$"),                     # Compacto
-    ]
-
-    for formato, regex in formatos:
+    for formato, regex in _FORMATOS_DE_DIA:
         if re.match(regex, data):
             try:
-                parsed = datetime.strptime(data, formato)
-                return parsed.strftime("%Y-%m-%d")
+                return datetime.strptime(data, formato).strftime("%Y-%m-%d")
             except ValueError as exc:
-                raise ValidationError(
-                    f"'{nome_param}' contém uma data impossível: '{data}'. "
-                    f"Verifique se dia/mês/ano estão corretos."
+                raise ValueError(
+                    f"contém uma data impossível: '{data}'. Verifique se dia/mês/ano estão corretos."
                 ) from exc
-
-    raise ValidationError(
-        f"'{nome_param}' está em formato inválido: '{data}'. "
-        f"Use um dos formatos: YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD."
-    )
+    raise ValueError(f"está em formato inválido: '{data}'. Use um dos formatos: YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD.")
 
 
 def validar_intervalo_datas(
