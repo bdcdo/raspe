@@ -33,6 +33,8 @@ def _registrar_membros(id_grupo: int, amostra: str, data_inicio: str) -> None:
 
 
 class TestGrupos:
+    """``/grupos`` não tem filtro: não há página única nem busca vazia."""
+
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_paginacao(self, mocker):
         dormir = mocker.patch("time.sleep")

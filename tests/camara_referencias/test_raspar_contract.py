@@ -1,6 +1,7 @@
 """Contratos offline das tabelas de referência da Câmara.
 
-Samples reais de ``tests/fixtures/capture/camara_referencias.py``.
+Samples reais de ``tests/fixtures/capture/camara_referencias.py``. Não há busca
+vazia: a ``tabela`` é uma das 13 que existem, e o schema recusa as demais.
 """
 
 import pytest

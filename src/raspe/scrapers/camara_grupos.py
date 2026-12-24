@@ -61,7 +61,7 @@ class ScraperCamaraGruposDetalhes(APIScraper):
     rotas = {'id_grupo': Rota("/grupos/{id}")}
 
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
-        """O grupo, com a última mudança de ``ultimoStatusID`` em ``ultimoStatus``, onde a lista a põe.
+        """O grupo, com a última mudança de ``ultimoStatusID`` junta a ``ultimoStatus``, onde a lista a põe.
 
         Args:
             corpo: Resposta decodificada.
@@ -71,7 +71,7 @@ class ScraperCamaraGruposDetalhes(APIScraper):
         """
         return [
             {**{k: v for k, v in grupo.items() if k != 'ultimoStatusID'},
-             'ultimoStatus': grupo.get('ultimoStatus') or grupo.get('ultimoStatusID')}
+             'ultimoStatus': {**(grupo.get('ultimoStatusID') or {}), **(grupo.get('ultimoStatus') or {})} or None}
             for grupo in super()._itens(corpo)
         ]
 

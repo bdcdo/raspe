@@ -3,12 +3,16 @@
 Samples reais de ``tests/fixtures/capture/camara_legislaturas.py``.
 """
 
+import json
+import warnings
+
 import pytest
 import responses
+from responses.matchers import query_param_matcher
 
 from raspe.exceptions import APIError, ValidationError
 from raspe.scrapers.camara_legislaturas import ScraperCamaraLegislaturas, ScraperCamaraLideres, ScraperCamaraMesa
-from tests._helpers import registrar_pagina_api, registrar_resposta_api
+from tests._helpers import load_sample, registrar_pagina_api, registrar_resposta_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/legislaturas"
 POR_ID = {"ordenarPor": "id", "ordem": "ASC"}
@@ -52,10 +56,16 @@ class TestLegislaturas:
         assert df.empty
         assert list(df.columns) == ScraperCamaraLegislaturas.schema_saida.colunas()
 
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_data_em_outro_formato_e_normalizada(self):
+        registrar_pagina_api(API, PASTA, "camara_legislaturas/data", 1, data="2010-05-05", **POR_ID)
+
+        assert ScraperCamaraLegislaturas(debug=False).raspar(data="05/05/2010")["id"].tolist() == [53]
+
     @responses.activate
-    def test_data_fora_do_formato_recusa(self):
+    def test_dia_impossivel_recusa(self):
         with pytest.raises(ValidationError, match="data"):
-            ScraperCamaraLegislaturas(debug=False).raspar(data="05/05/2010")
+            ScraperCamaraLegislaturas(debug=False).raspar(data="2010-02-30")
 
 
 class TestLideres:
@@ -71,6 +81,21 @@ class TestLideres:
         assert len(df) == 536 and (df["id_legislatura"] == 53).all()
         assert {"Partido Político", "Governo na CD"} <= set(df["bancada_tipo"])
         assert dormir.call_count == 5
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_linha_repetida_pelo_cadastro_sai_uma_vez(self):
+        corpo = json.loads(load_sample(PASTA, "camara_lideres/page_06.json"))
+        corpo["dados"].append(corpo["dados"][0])
+        responses.add(
+            responses.GET, f"{API}/53/lideres", json=corpo, headers={"X-Total-Count": "37"},
+            match=[query_param_matcher({"itens": "100", "pagina": "1"})],
+        )
+
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            df = ScraperCamaraLideres(debug=False).raspar(id_legislatura=53)
+
+        assert len(df) == 36 and not df.duplicated().any()
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):

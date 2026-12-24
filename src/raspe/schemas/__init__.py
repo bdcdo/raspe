@@ -81,7 +81,6 @@ from .camara_orgaos import (
 from .camara_partidos import (
     InputCamaraBlocos,
     InputCamaraPartidos,
-    InputCamaraPartidosMembros,
     InputCamaraPorBloco,
     InputCamaraPorPartido,
     OutputCamaraBlocos,
@@ -163,7 +162,6 @@ __all__ = [
     "InputCamaraPorLegislatura",
     "InputCamaraBlocos",
     "InputCamaraPartidos",
-    "InputCamaraPartidosMembros",
     "InputCamaraPorBloco",
     "InputCamaraPorPartido",
     "InputCamaraEventos",

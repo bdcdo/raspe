@@ -81,6 +81,8 @@ class TestFrentesDetalhes:
 
 
 class TestFrentesMembros:
+    """Não há busca vazia: frente inexistente responde 404, como nos detalhes."""
+
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_frentes(self, mocker):
         mocker.patch("time.sleep")

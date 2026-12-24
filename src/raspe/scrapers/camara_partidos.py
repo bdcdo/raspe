@@ -15,9 +15,9 @@ Regras da API, vistas ao vivo em 2026-12-23:
   com ``idLegislatura``, os da legislatura (26 na 57ª); com ``dataInicio``, os
   que tiveram deputados no período (67 desde 1990).
 - ``/partidos/{id}/membros`` sem filtro traz os deputados de hoje. As datas e a
-  legislatura não dão o histórico: no Avante, de 01/02/2023 a 23/12/2026 vêm os
-  11 de hoje, a 57ª legislatura dá os mesmos 11 e o dia 01/01/2024 sozinho dá 7.
-  Para quem passou pelo partido numa legislatura, use
+  legislatura da documentação não dão o histórico e ficam de fora: no Avante, de
+  01/02/2023 a 23/12/2026 vêm os 11 de hoje, a 57ª legislatura dá os mesmos 11 e o
+  dia 01/01/2024 sozinho dá 7. Para quem passou pelo partido numa legislatura, use
   ``raspe.camara_deputados(id_legislatura=..., sigla_partido=...)``.
 - ``/partidos/{id}/lideres`` só tem a legislatura atual e não aceita filtro; os
   partidos extintos dão lista vazia. Os líderes de outras legislaturas estão em
@@ -28,8 +28,9 @@ Regras da API, vistas ao vivo em 2026-12-23:
   e a ``uri`` do bloco ou da federação pela qual o partido entra, e não os do
   partido (a federação PSDB-Cidadania, 585, dentro do bloco 589). O filtro ``data``
   da documentação não muda o resultado e fica de fora.
-- Os detalhes e os sub-recursos respondem 400 a ``itens``. Partido inexistente
-  responde 404, mas bloco inexistente dá lista vazia.
+- Os detalhes e ``/blocos/{id}/partidos`` respondem 400 a ``itens``; os membros e
+  os líderes do partido paginam. Partido inexistente responde 404, mas bloco
+  inexistente dá lista vazia.
 
 Exemplo:
     >>> import raspe
@@ -41,7 +42,6 @@ from ..api_scraper import API_CAMARA, FILTROS_DE_DATA, APIScraper, Rota
 from ..schemas.camara_partidos import (
     InputCamaraBlocos,
     InputCamaraPartidos,
-    InputCamaraPartidosMembros,
     InputCamaraPorBloco,
     InputCamaraPorPartido,
     OutputCamaraBlocos,
@@ -86,14 +86,9 @@ class ScraperCamaraPartidosMembros(APIScraper):
 
     nome = "CAMARA_PARTIDOS_MEMBROS"
     api_raiz = API_CAMARA
-    schema_entrada = InputCamaraPartidosMembros
+    schema_entrada = InputCamaraPorPartido
     schema_saida = OutputCamaraPartidosMembros
-    rotas = {
-        'id_partido': Rota(
-            "/partidos/{id}/membros", paginada=True, fixos=_POR_ID,
-            filtros={**FILTROS_DE_DATA, 'id_legislatura': 'idLegislatura'},
-        ),
-    }
+    rotas = {'id_partido': Rota("/partidos/{id}/membros", paginada=True, fixos=_POR_ID)}
 
 
 class ScraperCamaraPartidosLideres(APIScraper):

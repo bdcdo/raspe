@@ -46,17 +46,6 @@ class InputCamaraPorPartido(InputBase):
     id_partido: int | list[int] = _id_partido()
 
 
-class InputCamaraPartidosMembros(IntervaloDatasMixin):
-    """Parâmetros de ``ScraperCamaraPartidosMembros.raspar()``.
-
-    Sem filtro, os membros de hoje; as datas e a legislatura não dão o histórico
-    (regras em :mod:`raspe.scrapers.camara_partidos`).
-    """
-
-    id_partido: int | list[int] = _id_partido()
-    id_legislatura: int | None = _id_legislatura("Legislatura.")
-
-
 class InputCamaraBlocos(InputBase):
     """Parâmetros de ``ScraperCamaraBlocos.raspar()``: sem filtro, os blocos em vigor."""
 

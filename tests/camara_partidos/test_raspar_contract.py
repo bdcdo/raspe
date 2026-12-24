@@ -122,18 +122,12 @@ class TestPartidosMembros:
         assert df.empty
         assert list(df.columns) == ScraperCamaraPartidosMembros.schema_saida.colunas()
 
-    @responses.activate(assert_all_requests_are_fired=True)
-    def test_filtros_vao_na_query(self):
-        _pagina(
-            "/partidos/36844/membros", "camara_partidos_membros/single_page", 81,
-            idLegislatura="56", dataInicio="2019-02-01", dataFim="2019-12-31", **POR_ID,
-        )
-
-        df = ScraperCamaraPartidosMembros(debug=False).raspar(
-            id_partido=36844, id_legislatura=56, data_inicio="2019-02-01", data_fim="2019-12-31"
-        )
-
-        assert len(df) == 81
+    @responses.activate
+    @pytest.mark.parametrize("filtro", [{"id_legislatura": 56}, {"data_inicio": "2019-02-01"}])
+    def test_filtros_sem_historico_recusa(self, filtro):
+        # A API aceita a legislatura e as datas, mas devolve os membros de hoje.
+        with pytest.raises(ValidationError, match="parâmetro desconhecido"):
+            ScraperCamaraPartidosMembros(debug=False).raspar(id_partido=36844, **filtro)
 
 
 class TestPartidosLideres:

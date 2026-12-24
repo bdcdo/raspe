@@ -750,7 +750,7 @@ Partidos, blocos partidários e federações da [API de Dados Abertos da Câmara
 | --- | --- | --- |
 | `raspe.camara_partidos()` | partido | `sigla`, `id_legislatura`, `data_inicio` e `data_fim` |
 | `raspe.camara_partidos_detalhes()` | partido, com a situação, o líder e as páginas | `id_partido` |
-| `raspe.camara_partidos_membros()` | deputado do partido | `id_partido`; `id_legislatura`, `data_inicio` e `data_fim` |
+| `raspe.camara_partidos_membros()` | deputado do partido hoje | `id_partido` |
 | `raspe.camara_partidos_lideres()` | líder ou vice-líder do partido na legislatura atual | `id_partido` |
 | `raspe.camara_blocos()` | bloco ou federação | `id_legislatura`; ou `id_bloco` |
 | `raspe.camara_blocos_partidos()` | partido de um bloco em vigor | `id_bloco` |
@@ -766,7 +766,7 @@ blocos = raspe.camara_blocos().raspar(id_legislatura=57)
 Regras da API (vistas em 23/12/2026):
 
 - Sem filtro, `camara_partidos()` traz só os partidos com deputados em exercício hoje; com `id_legislatura`, os da legislatura; com datas, os que tiveram deputados no período (67 desde 1990).
-- `camara_partidos_membros()` não dá o histórico do partido: as datas e a legislatura não trazem quem saiu. Para quem passou pelo partido numa legislatura, use `raspe.camara_deputados().raspar(id_legislatura=..., sigla_partido=...)`.
+- `camara_partidos_membros()` traz só os deputados de hoje: as datas e a legislatura da API não trazem quem saiu e ficam de fora. Para quem passou pelo partido numa legislatura, use `raspe.camara_deputados().raspar(id_legislatura=..., sigla_partido=...)`.
 - `camara_partidos_lideres()` só tem a legislatura atual; os líderes de outras estão em `raspe.camara_lideres()`.
 - Sem filtro, `camara_blocos()` traz os blocos em vigor; com `id_legislatura`, todos os da legislatura, da 52ª em diante.
 - `camara_blocos_partidos()` só tem os blocos em vigor. Nas colunas `id` e `uri` vem o bloco ou a federação pela qual o partido entra, e não o partido (a federação PSDB-Cidadania, 585, dentro do bloco 589).
@@ -791,7 +791,7 @@ lideres = raspe.camara_lideres().raspar(id_legislatura=57)
 mesa = raspe.camara_mesa().raspar(id_legislatura=[56, 57])
 ```
 
-Os líderes e a Mesa só existem da 52ª legislatura (2003) em diante. As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+Os líderes e a Mesa só existem da 52ª legislatura (2003) em diante. O cadastro de líderes repete algumas linhas inteiras (35 na 56ª legislatura, vistas em 23/12/2026); `camara_lideres()` as devolve uma vez só. As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### Câmara: frentes e grupos pela API oficial
 

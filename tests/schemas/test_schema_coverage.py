@@ -33,7 +33,6 @@ from raspe.schemas import (
     InputCamaraOrgaos,
     InputCamaraOrgaosMembros,
     InputCamaraPartidos,
-    InputCamaraPartidosMembros,
     InputCamaraPorBloco,
     InputCamaraPorDeputado,
     InputCamaraPorEvento,
@@ -398,7 +397,7 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
         _amostras("camara_partidos_detalhes", "partido_01", "partido_02"),
     ),
     ScraperCamaraPartidosMembros: Registro(
-        InputCamaraPartidosMembros, OutputCamaraPartidosMembros, ScraperCamaraPartidosMembros, "camara_partidos",
+        InputCamaraPorPartido, OutputCamaraPartidosMembros, ScraperCamaraPartidosMembros, "camara_partidos",
         _amostras("camara_partidos_membros", "page_01", "page_02", "single_page", "no_results"),
     ),
     ScraperCamaraPartidosLideres: Registro(

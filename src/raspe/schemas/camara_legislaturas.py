@@ -5,9 +5,13 @@ O ``id`` de ``camara_legislaturas()`` é o ``id_legislatura`` das demais (57 é 
 2023 a 2027).
 """
 
+from datetime import date
 from typing import Any
 
-from pydantic import Field
+from pydantic import Field, field_validator
+
+from raspe.exceptions import ValidationError as ScraperValidationError
+from raspe.utils import validar_data
 
 from .base import InputBase, OutputRaiz, campo_de_ids
 
@@ -26,10 +30,20 @@ class InputCamaraLegislaturas(InputBase):
     """Parâmetros de ``ScraperCamaraLegislaturas.raspar()``: sem filtro, todas."""
 
     id_legislatura: int | list[int] | None = campo_de_ids("Legislatura (57 é a de 2023 a 2027).", 57)
-    data: str | None = Field(
-        default=None, pattern=r"^\d{4}-\d{2}-\d{2}$",
-        description="Dia, em YYYY-MM-DD: a legislatura em curso nele. Sem id.", examples=["2010-05-05"],
+    data: str | date | None = Field(
+        default=None,
+        description="Dia, em YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD: a legislatura em curso nele. Sem id.",
+        examples=["2010-05-05"],
     )
+
+    @field_validator("data")
+    @classmethod
+    def _normalizar_data(cls, data: str | date | None) -> str | None:
+        """Normaliza o dia para ``YYYY-MM-DD``, como as datas das demais tabelas, e recusa dia impossível."""
+        try:
+            return validar_data(str(data) if isinstance(data, date) else data, "data")
+        except ScraperValidationError as erro:
+            raise ValueError(str(erro)) from erro
 
 
 class InputCamaraPorLegislatura(InputBase):
