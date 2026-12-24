@@ -125,13 +125,21 @@ def _orgaos(deputado: int, amostra: str, total: int, pagina: int = 1, **datas: s
 
 
 class TestOrgaos:
-    """Sem data, a API lista só os órgãos de hoje: o raspador exige ``data_inicio``."""
+    """Sem data, a API lista só os órgãos de hoje: o raspador exige ``data_inicio``.
+
+    Só com ``dataInicio``, a API filtra pelo início da participação e corta a que começou antes:
+    sem ``data_fim``, o raspador manda a de hoje (``Rota.ate_hoje``).
+    """
+
+    @pytest.fixture(autouse=True)
+    def _hoje(self, mocker):
+        mocker.patch("raspe.api_scraper._hoje", return_value="2026-12-23")
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_paginacao(self, mocker):
         dormir = mocker.patch("time.sleep")
-        _orgaos(74041, "page_01", 125, 1, dataInicio="2000-01-01")
-        _orgaos(74041, "page_02", 125, 2, dataInicio="2000-01-01")
+        _orgaos(74041, "page_01", 125, 1, dataInicio="2000-01-01", dataFim="2026-12-23")
+        _orgaos(74041, "page_02", 125, 2, dataInicio="2000-01-01", dataFim="2026-12-23")
 
         df = ScraperCamaraDeputadosOrgaos(debug=False).raspar(id_deputado=74041, data_inicio="2000-01-01")
 
@@ -153,7 +161,7 @@ class TestOrgaos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
-        _orgaos(1, "no_results", 0, dataInicio="2000-01-01")
+        _orgaos(1, "no_results", 0, dataInicio="2000-01-01", dataFim="2026-12-23")
 
         df = ScraperCamaraDeputadosOrgaos(debug=False).raspar(id_deputado=1, data_inicio="2000-01-01")
 
@@ -165,3 +173,9 @@ class TestOrgaos:
     def test_sem_data_inicio_recusa(self, parametros):
         with pytest.raises(ValidationError, match="precisa de 'data_inicio' com id"):
             ScraperCamaraDeputadosOrgaos(debug=False).raspar(**parametros)
+
+    @responses.activate
+    def test_data_inicio_futura_sem_data_fim_recusa(self):
+        """Sem ``data_fim``, a busca vai até hoje: o período que começa depois dele é vazio."""
+        with pytest.raises(ValidationError, match="não pode ser posterior a hoje"):
+            ScraperCamaraDeputadosOrgaos(debug=False).raspar(id_deputado=74041, data_inicio="2027-03-01")

@@ -80,7 +80,11 @@ class Rota:
             período que atravessa anos sai numa consulta por ano.
         exige_periodo: Sem data inicial, a API devolve só uma janela padrão (os
             últimos meses, o ano corrente), sem avisar. ``raspar()`` exige
-            ``data_inicio`` e, sem ``data_fim``, vai até hoje.
+            ``data_inicio``. Sem ``data_fim``, vale o padrão da API, salvo onde
+            :meth:`preenche_fim` manda a data de hoje.
+        ate_hoje: Sem ``data_fim``, a API não vai até hoje: filtra pelo início do
+            registro e corta o que começou antes de ``data_inicio`` e ainda toca o
+            período (órgãos de um deputado). A base manda ``data_fim`` com hoje.
         coluna_data: Coluna com o dia do registro (YYYY-MM-DD), para a rota cujo
             filtro deixa de fora parte do último dia do período (as votações da
             Câmara tratam ``dataFim`` quase como exclusiva). Com ela, cada consulta
@@ -110,6 +114,7 @@ class Rota:
     meses_por_consulta: int | None = None
     mesmo_ano: bool = False
     exige_periodo: bool = False
+    ate_hoje: bool = False
     coluna_data: str | None = None
     formato_data: str = "%Y-%m-%d"
     dispensam_periodo: tuple[str, ...] = ()
@@ -154,7 +159,7 @@ class Rota:
         return self.divide_periodo and not self.periodo_livre(kwargs)
 
     def preenche_fim(self, kwargs: dict[str, Any]) -> bool:
-        """Diz se ``data_fim`` que falta vai até hoje: a consulta sai em janelas ou a data vai no caminho.
+        """Diz se ``data_fim`` que falta vai até hoje: consulta em janelas, data no caminho ou rota ``ate_hoje``.
 
         Args:
             kwargs: Parâmetros da consulta.
@@ -162,7 +167,7 @@ class Rota:
         Returns:
             bool: ``True`` se ``data_fim`` ausente vira a data de hoje.
         """
-        return self.divide(kwargs) or 'data_fim' in self.no_caminho
+        return self.divide(kwargs) or 'data_fim' in self.no_caminho or self.ate_hoje
 
 
 _CAMPO_DO_CAMINHO = re.compile(r"\{(\w+)\}")
@@ -356,27 +361,33 @@ class APIScraper(BaseScraper):
             **kwargs: Parâmetros de ``raspar()``.
 
         Returns:
-            dict: Parâmetros validados, com as datas em YYYY-MM-DD e, na rota que
-            divide o período, ``data_fim`` preenchida com hoje quando faltou.
+            dict: Parâmetros validados, com as datas em YYYY-MM-DD; ``data_fim``
+            preenchida com hoje quando faltou e :meth:`Rota.preenche_fim` manda; e as
+            listas sem repetição, na ordem em que vieram. Lista vazia passa: a busca
+            devolve um DataFrame vazio, com as colunas do schema, sem requisição.
 
         Raises:
-            ValidationError: Se algum parâmetro for inválido; se um id vier vazio;
+            ValidationError: Se algum parâmetro for inválido; se um parâmetro vier como
+                texto vazio, ou como lista com texto vazio;
                 se vier mais de um id, ou nenhum quando a tabela exige; se vier um
                 filtro que a rota não aceita; ou se a rota exige período e falta
                 ``data_inicio`` (ver :class:`Rota`).
         """
         kwargs = super()._validar_parametros(**kwargs)
         metodo = f"{type(self).__name__}.raspar()"
-        # Lista vazia faria zero consultas e devolveria um DataFrame vazio sem aviso; texto vazio
-        # iria à API como filtro vazio, que ela ignora ou recusa.
+        # Texto vazio iria à API como filtro vazio, que ela ignora ou recusa. A lista faz uma consulta por item
+        # (BaseScraper._raspar): a vazia não faz nenhuma, e o item repetido repetiria a consulta e as linhas.
         for nome, valor in kwargs.items():
-            if (isinstance(valor, list) and (not valor or "" in valor)) or valor == "":
+            if ("" in valor if isinstance(valor, list) else valor == ""):
                 raise ValidationError(f"{metodo}: '{nome}' não pode ser vazio.")
+            if isinstance(valor, list):
+                kwargs[nome] = list(dict.fromkeys(valor))
+        ids = self.parametros_de_id()
         chave, rota = self._escolher_rota(kwargs)
         onde = f"com '{chave}'" if chave else "sem id"
         recusados = [
             nome for nome, valor in kwargs.items()
-            if valor is not None and nome not in self.parametros_de_id() and nome not in rota.filtros
+            if valor is not None and nome not in ids and nome not in rota.filtros
             and nome not in rota.no_caminho
         ]
         if recusados:
@@ -399,7 +410,10 @@ class APIScraper(BaseScraper):
             )
         if kwargs.get('data_inicio') and not kwargs.get('data_fim') and rota.preenche_fim(kwargs):
             if kwargs['data_inicio'] > _hoje():
-                raise ValidationError(f"'data_inicio' ({kwargs['data_inicio']}) não pode ser posterior a hoje.")
+                raise ValidationError(
+                    f"'data_inicio' ({kwargs['data_inicio']}) não pode ser posterior a hoje: sem 'data_fim', a busca "
+                    "vai até hoje."
+                )
             kwargs['data_fim'] = _hoje()
         faltando = [nome for nome in rota.no_caminho if kwargs.get(nome) is None]
         if faltando:
@@ -633,6 +647,11 @@ class APIScraper(BaseScraper):
 
         Returns:
             pd.DataFrame: O mesmo DataFrame, com os dtypes ajustados.
+
+        Raises:
+            APIError: Se uma coluna que o schema declara ``int`` trouxer valor que não é
+                inteiro (texto, fração, objeto): a API mudou o formato do campo, e
+                convertê-lo em nulo perderia o dado.
         """
         if self.schema_saida is None:
             return df
@@ -641,8 +660,16 @@ class APIScraper(BaseScraper):
             if dtype is None or coluna not in df.columns:
                 continue
             if dtype == "Int64":
-                # Parte das rotas do Senado manda número como texto ("5672"); valor que não é número é erro.
-                df[coluna] = pd.to_numeric(df[coluna])
+                numeros = pd.to_numeric(df[coluna], errors="coerce")
+                # Texto vazio é nulo, como no pd.to_numeric sem coerce.
+                fora = df[coluna][(numeros.isna() & df[coluna].notna() & df[coluna].ne("")) | (numeros % 1 > 0)]
+                if not fora.empty:
+                    raise APIError(
+                        f"{self.nome_buscador}: a coluna {coluna!r}, que o schema declara inteira, veio de {self._url} "
+                        f"com valores que não são inteiros: {list(dict.fromkeys(map(str, fora)))[:5]}. A API pode "
+                        "ter mudado o formato do campo."
+                    )
+                df[coluna] = numeros
             df[coluna] = df[coluna].astype(dtype)
         return df
 

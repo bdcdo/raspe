@@ -122,6 +122,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
+- Modificada a lista vazia num id ou filtro das APIs de Dados Abertos (`raspar(id_votacao=[])`): devolve um DataFrame
+  vazio, sem requisição, em vez de `ValidationError` (#29).
+- Modificada a lista com item repetido nas APIs de Dados Abertos: cada item é consultado uma vez só (#29).
 - **Quebra de compatibilidade** em `raspe.camara()`: `ementa` passou a trazer a ementa (antes trazia a situação da
   norma), a situação foi para a coluna nova `situacao`, as duas sem os rótulos `Ementa:` e `Situação:`, e `descricao`
   deixou de existir.
@@ -184,6 +187,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigido `raspe.camara_deputados_orgaos()` sem `data_fim`, que perdia as participações iniciadas antes de
+  `data_inicio`: a data final vai com o dia de hoje (#29).
+- Corrigida a mensagem de coluna inteira com valor que não é inteiro nas APIs de Dados Abertos: diz a tabela, a
+  coluna e os valores (#29).
 - Corrigido o filtro com valor 0 nas tabelas das APIs de Dados Abertos (`codigo_materia=0`, por exemplo): ele
   dispensava a data inicial, mas não ia à API, que devolvia a janela padrão sem o filtro. Agora vai, e texto vazio em
   qualquer filtro é recusado (#29).

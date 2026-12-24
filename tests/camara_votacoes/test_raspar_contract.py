@@ -224,7 +224,6 @@ class TestRecusas:
             ),
             ({"id_evento": 85781, "data_fim": "2024-01-01"}, r"não aceita \['data_fim'\]"),
             ({"id_proposicao": 1, "id_evento": 2}, "um filtro de id por vez"),
-            ({"id_proposicao": []}, "'id_proposicao' não pode ser vazio"),
             ({"data_inicio": "2999-01-01"}, "não pode ser posterior a hoje"),
             ({"pesquisa": "x", "data_inicio": "2024-01-01"}, "parâmetro desconhecido"),
         ],
