@@ -480,7 +480,9 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ),
     ScraperSenadoVetos: Registro(
         InputSenadoVetos, OutputSenadoVetos, ScraperSenadoVetos, "senado_vetos",
-        _amostras("senado_vetos", "typical", "single_page", "encerrados", "aposrcn", "antesrcn"),
+        _amostras(
+            "senado_vetos", "typical", "single_page", "milhar", "no_results", "encerrados", "aposrcn", "antesrcn"
+        ),
     ),
     ScraperSenadoVetosDispositivos: Registro(
         InputSenadoVetosDispositivos, OutputSenadoVetosDispositivos, ScraperSenadoVetosDispositivos, "senado_vetos",

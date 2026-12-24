@@ -1,7 +1,7 @@
 """Contratos offline das tabelas de vetos presidenciais (vetos, dispositivos e votações).
 
-Samples reais, de ``tests/fixtures/capture/senado_vetos.py``. Nenhuma das três tem
-resposta vazia: o ano sem vetos, o veto e o dispositivo inexistentes respondem 404.
+Samples reais, de ``tests/fixtures/capture/senado_vetos.py``. Só o ano da série sem vetos
+tem resposta vazia; o ano fora da série, o veto e o dispositivo inexistentes respondem 404.
 """
 
 import pytest
@@ -49,6 +49,25 @@ class TestVetos:
         assert df["codigo"].tolist() == [3153]
 
     @responses.activate(assert_all_requests_are_fired=True)
+    def test_numero_da_mensagem_sem_ponto_de_milhar(self, scraper):
+        """Os vetos de 2000 misturam ``"2.114"`` e ``"2088"`` no número da mensagem."""
+        _registrar("materia/vetos/2000", "senado_vetos", "milhar")
+
+        df = scraper.raspar(ano=2000)
+
+        assert df["mensagem_numero"].tolist() == [2114, 2113, 2112, 2099, 2088, 2007]
+        assert str(df["mensagem_numero"].dtype) == "Int64"
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_no_results_ano_sem_vetos(self, scraper):
+        """O ano da série sem vetos (1996) responde 200 com ``Vetos`` nulo."""
+        _registrar("materia/vetos/1996", "senado_vetos", "no_results")
+
+        df = scraper.raspar(ano=1996)
+
+        assert df.empty and list(df.columns) == OutputSenadoVetos.colunas()
+
+    @responses.activate(assert_all_requests_are_fired=True)
     def test_situacoes(self, scraper, mocker):
         mocker.patch("time.sleep")
         for situacao in ("encerrados", "aposrcn", "antesrcn"):
@@ -61,7 +80,7 @@ class TestVetos:
         assert df["ano"].isna().all() and df["codigo"].is_unique
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_no_results_ano_sem_vetos_levanta_erro(self, scraper):
+    def test_ano_fora_da_serie_levanta_erro(self, scraper):
         registrar_404_api(f"{API}/materia/vetos/1990")
 
         with pytest.raises(APIError):

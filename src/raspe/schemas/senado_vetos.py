@@ -32,7 +32,10 @@ class InputSenadoVetos(AnoMixin):
 
     ano: int | None = Field(
         default=None,
-        description="Ano do veto (a série começa em 1994); o ano sem vetos levanta `APIError`.",
+        description=(
+            "Ano do veto. A série começa em 1994; o ano fora dela levanta `APIError`, e o ano sem vetos "
+            "(1996, 1997) sai vazio."
+        ),
         examples=[2024],
     )
     situacao: SituacaoDoVeto | list[SituacaoDoVeto] | None = campo_de_ids(
@@ -160,7 +163,9 @@ class OutputSenadoVetos(OutputRaiz):
         examples=["AUTOR: PRESIDENTE DA REPÚBLICA - MPV 600 DE 2012 PLV 10 DE 2013."],
     )
     mensagem_sigla: str | None = Field(default=None, description="Sigla da mensagem do veto (MSG).", examples=["MSG"])
-    mensagem_numero: int | None = Field(default=None, description="Número da mensagem.", examples=[255])
+    mensagem_numero: int | None = Field(
+        default=None, description="Número da mensagem (sem o ponto de milhar que a API às vezes põe).", examples=[255]
+    )
     mensagem_ano: int | None = Field(default=None, description="Ano da mensagem.", examples=[2013])
     mensagem_url_planalto: str | None = Field(
         default=None,

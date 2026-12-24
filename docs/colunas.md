@@ -2288,7 +2288,7 @@ Schema: `OutputSenadoVetos`.
 | `materia_vetada_norma_gerada_descricao_veiculo_publicacao` | texto ou nulo | Publicação, com página e coluna. | [Diário Oficial da União  de 21/06/2013] (p. 2, col. 3) |
 | `materia_vetada_norma_gerada_observacao` | texto ou nulo | Observação sobre a norma. | AUTOR: PRESIDENTE DA REPÚBLICA - MPV 600 DE 2012 PLV 10 DE 2013. |
 | `mensagem_sigla` | texto ou nulo | Sigla da mensagem do veto (MSG). | MSG |
-| `mensagem_numero` | inteiro ou nulo | Número da mensagem. | 255 |
+| `mensagem_numero` | inteiro ou nulo | Número da mensagem (sem o ponto de milhar que a API às vezes põe). | 255 |
 | `mensagem_ano` | inteiro ou nulo | Ano da mensagem. | 2013 |
 | `mensagem_url_planalto` | texto ou nulo | Mensagem no portal do Planalto. | https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/Msg/VEP-255.htm |
 | `total` | texto ou nulo | Sim no veto total, Não no parcial. | Não |

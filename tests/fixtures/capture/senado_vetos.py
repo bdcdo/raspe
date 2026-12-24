@@ -32,6 +32,8 @@ VETOS_POR_SAMPLE = 6
 VETOS = (
     ("typical.json", {"ano": 2024}, 1),
     ("single_page.json", {"ano": 1994}, 1),
+    ("milhar.json", {"ano": 2000}, 1),
+    ("no_results.json", {"ano": 1996}, 1),
     *((f"{situacao}.json", {"situacao": situacao}, 1) for situacao in ("encerrados", "aposrcn", "antesrcn")),
 )
 DISPOSITIVOS = (
@@ -47,11 +49,11 @@ VOTACOES = (
 
 
 def _primeiros_vetos(corpo: bytes) -> bytes:
-    """Os primeiros vetos da resposta (o veto único, que vem como objeto, fica como está)."""
+    """Os primeiros vetos da resposta (o veto único, que vem como objeto, e a resposta sem vetos ficam como estão)."""
     resposta = json.loads(corpo)
     (lista,) = resposta.values()
-    vetos = lista["Vetos"]
-    if isinstance(vetos["Veto"], list):
+    vetos = lista.get("Vetos")
+    if vetos and isinstance(vetos["Veto"], list):
         vetos["Veto"] = vetos["Veto"][:VETOS_POR_SAMPLE]
     return json.dumps(resposta, ensure_ascii=False, separators=(",", ":")).encode()
 

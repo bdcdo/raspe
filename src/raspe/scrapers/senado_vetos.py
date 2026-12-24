@@ -14,15 +14,19 @@ Três tabelas:
 Regras da API, vistas em 2026-12-24:
 
 - As três situações repartem os vetos sem repetição; o ano é a outra divisão.
-- O ano sem vetos (antes de 1994, ou depois do ano corrente), o veto, a matéria ou o
+- O ano fora da série (antes de 1994, ou depois do ano corrente), o veto, a matéria ou o
   dispositivo inexistentes respondem 404, e a tabela levanta ``APIError``; numa lista, o
-  que falta fica de fora, com um aviso.
+  que falta fica de fora, com um aviso. O ano da série sem vetos (1996, 1997) sai vazio.
+- O número da mensagem vem às vezes com ponto de milhar (``"2.114"`` ao lado de
+  ``"2088"`` nos vetos de 2000), que o raspador tira antes de convertê-lo em inteiro.
 - ``/plenario/resultado/veto/{codigo}`` e ``/plenario/resultado/veto/materia/{codigo}``
   trazem o mesmo veto. Os dispositivos não repetem os campos do veto, que estão em
   ``senado_vetos()``; os PDFs do resultado (``PdfsResultadoVotacao``) ficam fora. O veto
   total tem um dispositivo só, sem código.
 - Os votos trazem nome, partido, UF e voto, sem o código do parlamentar.
 """
+
+import pandas as pd
 
 from ..api_scraper import Rota, SenadoAPIScraper
 from ..schemas.senado_vetos import (
@@ -46,6 +50,21 @@ class ScraperSenadoVetos(SenadoAPIScraper):
         'ano': Rota("/materia/vetos/{id}"),
         'situacao': Rota("/materia/vetos/{situacao}", padrao_id=r"(?P<situacao>encerrados|aposrcn|antesrcn)"),
     }
+
+    def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Tira o ponto de milhar do número da mensagem (``"2.114"``) antes de tipar.
+
+        Só o ponto entre um a três dígitos e três dígitos sai: outro formato continua
+        levantando ``APIError`` na conversão.
+
+        Args:
+            df: Linhas lidas.
+
+        Returns:
+            pd.DataFrame: O mesmo DataFrame, com os dtypes ajustados.
+        """
+        df["mensagem_numero"] = df["mensagem_numero"].replace(r"^(\d{1,3})\.(\d{3})$", r"\1\2", regex=True)
+        return super()._tipar(df)
 
 
 class ScraperSenadoVetosDispositivos(SenadoAPIScraper):

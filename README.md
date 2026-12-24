@@ -674,7 +674,8 @@ raspe.senado_vetos_votacoes().raspar(id_dispositivo=32549)
 
 Regras da API (vistas em 24/12/2026):
 
-- Os vetos começam em 1994. O ano sem vetos, o veto, a matéria ou o dispositivo inexistentes levantam `APIError` (a API responde 404); numa lista, o que falta fica de fora, com um aviso.
+- Os vetos começam em 1994. O ano fora da série, o veto, a matéria ou o dispositivo inexistentes levantam `APIError` (a API responde 404); numa lista, o que falta fica de fora, com um aviso. O ano da série sem vetos (1996, 1997) sai vazio.
+- O número da mensagem vem às vezes com ponto de milhar (`2.114` ao lado de `2088` nos vetos de 2000); o raspe o tira e devolve o inteiro.
 - As três situações repartem os vetos: `encerrados` (tramitação encerrada), `aposrcn` e `antesrcn` (em tramitação, posteriores e anteriores à Resolução 1/2013-CN).
 - O veto total tem um dispositivo só, sem código. Os dispositivos não repetem os campos do veto, e os PDFs do resultado ficam fora.
 - Os votos trazem nome, partido, UF e voto, sem o código do parlamentar. A votação por cédula traz só os votos do Senado, e o dispositivo ainda não votado vem com as duas listas vazias.
