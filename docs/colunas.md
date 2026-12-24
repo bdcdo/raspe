@@ -1378,6 +1378,54 @@ Schema: `OutputSenadoLiderancas`.
 | `data_termino` | texto ou nulo | Fim da liderança (YYYY-MM-DD); nulo na vigente. | 2015-01-31 |
 | `observacoes` | lista de objetos ou nulo | Observações da designação; nula sem observação. | [{'codigo': 5442, 'observacao': 'Conforme Of 5/2023 LidGovCN'}] |
 
+## `raspe.senado_normas()`
+
+Schema: `OutputSenadoNormas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Código da norma, o `codigo` de `raspe.senado_normas_detalhes()`. | 40035558 |
+| `tipo` | texto | Tipo da norma, com o sufixo da numeração quando há (`LEI-n`, `MPV-ss`; `AILEI` sem). | DEC-n |
+| `descricao` | texto | Nome do tipo. | Decreto Numerado |
+| `numero` | inteiro ou nulo | Número; nulo na norma sem número. | 12344 |
+| `sequencia` | inteiro ou nulo | Sequencial da assinatura no dia, na norma sem número. | 0 |
+| `norma` | texto | Identificação: tipo, número e dia da assinatura. | DEC-12344-2024-12-30 |
+| `norma_nome` | texto | Nome da norma. | Decreto nº 12.344 de 30/12/2024 |
+| `ementa` | texto ou nulo | Ementa. | Atualiza os valores estabelecidos na Lei nº 14.133, de 1º de abril de 2021. |
+| `dataassinatura` | texto | Dia da assinatura (DD/MM/AAAA). | 30/12/2024 |
+| `anoassinatura` | inteiro | Ano da assinatura. | 2024 |
+| `apelido` | texto ou nulo | Identificação seguida dos apelidos da norma, separados por vírgula. | DEC-12344-2024-12-30 |
+
+## `raspe.senado_normas_detalhes()`
+
+Schema: `OutputSenadoNormasDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo` | inteiro ou nulo | Código pedido em `codigo`, ou nulo. | 35577651 |
+| `urn` | texto ou nulo | URN pedida em `urn`, ou nula. | urn:lex:br:federal:lei:2024-12-30;15082 |
+| `identificacao` | texto ou nulo | Identificação pedida em `identificacao`, ou nula. | LEI/14133/2021 |
+| `id` | inteiro | Código da norma. | 33382036 |
+| `tipo` | texto | Tipo da norma, com o sufixo da numeração quando há (`LEI-n`; `AILEI` sem). | LEI-n |
+| `descricao` | texto | Nome do tipo. | Lei Numerada |
+| `numero` | inteiro ou nulo | Número; nulo na norma sem número. | 14133 |
+| `sequencia` | inteiro ou nulo | Sequencial da assinatura no dia, na norma sem número. | 0 |
+| `norma` | texto | Identificação: tipo, número e dia da assinatura. | LEI-14133-2021-04-01 |
+| `norma_nome` | texto | Nome da norma. | Lei nº 14.133 de 01/04/2021 |
+| `dataassinatura` | texto | Dia da assinatura (DD/MM/AAAA). | 01/04/2021 |
+| `apelido` | texto ou nulo | Identificação seguida dos apelidos da norma, separados por vírgula. | LEI-14133-2021-04-01 , Lei de Licitações e Contratos (2021) |
+| `url_documento` | texto ou nulo | Página da norma no normas.leg.br; na norma sem URN (os atos internacionais), termina em `urn=`. | https://normas.leg.br/?urn=urn:lex:br:federal:lei:2021-04-01;14133 |
+| `ementa` | texto ou nulo | Ementa. | Lei de Licitações e Contratos Administrativos. |
+| `observacao` | texto ou nulo | Observação sobre a norma. | 1 - A LEI 7209, DOU DE 13/07/84, ALTERA, RENUMERA E DÁ NOVA |
+| `publicacoes` | lista de objetos | Publicações da norma (original, retificação, veto), com fonte, página e link. | [{'id': '39869806', 'tipo': 'ATMVACD', 'dispositivo': 'Compilação Monovigente na CD  ', 'idBinario': '39870011', 'mime': 'application/msword', 'temTexto': 'S', 'dataAtualizacao': '2026-09-25T11:32:08Z'}] |
+| `vides` | lista de objetos | Normas posteriores que alteram, regulamentam ou vetam esta, com os dispositivos. Os itens trazem os campos como a API os escreve, e as listas de dentro (`itens`, `refs`) ficam embrulhadas (`{"item": [...]}`). | [{'codnormaposterior': '528327', 'datAssinatura': '08/05/1941', 'nomeNormaPosterior': 'Decreto-Lei nº 3.240 de 08/05/1941', 'pagina': '9160', 'coluna': '1', 'edicao': '36414254', 'tipoEdicao': '750', 'datapub': '10/05/1941', 'nomePub': 'Publicação Original   [Diário Oficial da União  de 10/05/1941] (p. 9160, col. 1)', 'comentario': 'Declaração de Legislação Correlata', 'itens': {'item': [{'dispositivo': 'Art. 312 ', 'comentario': 'Dispositivo Correlato'}]}}] |
+| `edivs` | lista de objetos | Normas anteriores que esta altera, com os dispositivos. Os itens trazem os campos como a API os escreve, e as listas de dentro (`itens`, `refs`) ficam embrulhadas (`{"item": [...]}`). | [{'codnormaAnterior': '548259', 'datAssinatura': '07/12/1976', 'nomeNormaAnterior': 'Lei nº 6.383 de 07/12/1976', 'comentario': 'Declaração de Legislação Correlata', 'itens': {'item': [{'dispositivo': 'Art. 29 ', 'comentario': 'Dispositivo Correlato'}]}}] |
+| `disps` | lista de objetos | Dispositivos desta norma que outras normas citam ou alteram. Os itens trazem os campos como a API os escreve, e as listas de dentro (`itens`, `refs`) ficam embrulhadas (`{"item": [...]}`). | [{'nomeDispositivo': 'Art. 7 [Lei nº 14.133 de 01/04/2021]', 'codItemDocumento': '41718355', 'refs': None}] |
+| `catalogo` | lista de textos | Frases de catalogação, termos separados por vírgula. | [' CODIGO PENAL .'] |
+| `indexacao` | lista de textos | Frases de indexação, termos separados por vírgula. | [' CODIGO PENAL .'] |
+| `classes` | lista de textos | Classes temáticas, níveis separados por ` / `. | ['Jurídico / Direito de Trânsito'] |
+| `data_atualizacao` | texto ou nulo | Última atualização (ISO 8601). | 2025-11-24T18:54:24Z |
+
 ## `raspe.senado_orientacoes()`
 
 Schema: `OutputSenadoOrientacoes`.
@@ -2245,6 +2293,18 @@ Schema: `OutputSenadoSessoesResultados`.
 | `descricao_tipo_apreciacao` | texto ou nulo | Tipo de apreciação (discussão em turno único...). | Discussão, em turno único |
 | `autor_materia` | texto ou nulo | Autor da matéria. | Deputado Sandro Mabel |
 | `indicador_revisado` | texto ou nulo | S ou N. | S |
+
+## `raspe.senado_termos()`
+
+Schema: `OutputSenadoTermos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_tipo` | inteiro | Código do tipo de termo. | 9 |
+| `nome_tipo` | texto | Tipo de termo (Conceito, Órgão Público, Partido Político...). | Conceito |
+| `codigo` | inteiro | Código do termo. | 256553 |
+| `descricao` | texto | Termo. | ABORTO |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
 ## `raspe.senado_vetos()`
 

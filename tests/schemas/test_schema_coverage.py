@@ -69,6 +69,8 @@ from raspe.schemas import (
     InputSenadoDocumentos,
     InputSenadoEmendas,
     InputSenadoLiderancas,
+    InputSenadoNormas,
+    InputSenadoNormasDetalhes,
     InputSenadoOrientacoes,
     InputSenadoPorColegiado,
     InputSenadoPorSenador,
@@ -88,6 +90,7 @@ from raspe.schemas import (
     InputSenadoSenadoresLicencas,
     InputSenadoSessoes,
     InputSenadoSessoesResultados,
+    InputSenadoTermos,
     InputSenadoVetos,
     InputSenadoVetosDispositivos,
     InputSenadoVetosVotacoes,
@@ -165,6 +168,8 @@ from raspe.schemas import (
     OutputSenadoDocumentos,
     OutputSenadoEmendas,
     OutputSenadoLiderancas,
+    OutputSenadoNormas,
+    OutputSenadoNormasDetalhes,
     OutputSenadoOrientacoes,
     OutputSenadoPrazos,
     OutputSenadoProcessos,
@@ -189,6 +194,7 @@ from raspe.schemas import (
     OutputSenadoSessoesDetalhes,
     OutputSenadoSessoesPauta,
     OutputSenadoSessoesResultados,
+    OutputSenadoTermos,
     OutputSenadoVetos,
     OutputSenadoVetosDispositivos,
     OutputSenadoVetosVotacoes,
@@ -277,6 +283,7 @@ from raspe.scrapers.senado_discursos import (
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
 )
+from raspe.scrapers.senado_normas import ScraperSenadoNormas, ScraperSenadoNormasDetalhes, ScraperSenadoTermos
 from raspe.scrapers.senado_processos import ScraperSenadoProcessos
 from raspe.scrapers.senado_processos_detalhes import (
     ScraperSenadoDocumentos,
@@ -491,6 +498,21 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoVetosVotacoes: Registro(
         InputSenadoVetosVotacoes, OutputSenadoVetosVotacoes, ScraperSenadoVetosVotacoes, "senado_vetos",
         _amostras("senado_vetos_votacoes", "typical", "cedula", "sem_votos"),
+    ),
+    ScraperSenadoNormas: Registro(
+        InputSenadoNormas, OutputSenadoNormas, ScraperSenadoNormas, "senado_normas",
+        _amostras("senado_normas", "typical", "single_page", "data", "sem_numero", "no_results"),
+    ),
+    ScraperSenadoNormasDetalhes: Registro(
+        InputSenadoNormasDetalhes, OutputSenadoNormasDetalhes, ScraperSenadoNormasDetalhes, "senado_normas",
+        _amostras(
+            "senado_normas_detalhes", "identificacao", "typical", "urn", "sem_numero", "observacao", "no_results",
+            "urn_inexistente", "identificacao_inexistente",
+        ),
+    ),
+    ScraperSenadoTermos: Registro(
+        InputSenadoTermos, OutputSenadoTermos, ScraperSenadoTermos, "senado_normas",
+        _amostras("senado_termos", "typical", "tipo", "single_page", "no_results"),
     ),
     ScraperSenadoDiscursos: Registro(
         InputSenadoDiscursos, OutputSenadoDiscursos, ScraperSenadoDiscursos, "senado_discursos",

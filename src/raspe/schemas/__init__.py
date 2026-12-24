@@ -145,6 +145,14 @@ from .senado_discursos import (
     OutputSenadoSenadoresApartes,
     OutputSenadoSenadoresDiscursos,
 )
+from .senado_normas import (
+    InputSenadoNormas,
+    InputSenadoNormasDetalhes,
+    InputSenadoTermos,
+    OutputSenadoNormas,
+    OutputSenadoNormasDetalhes,
+    OutputSenadoTermos,
+)
 from .senado_processos import InputSenadoProcessos, OutputSenadoProcessos
 from .senado_processos_detalhes import (
     InputSenadoDocumentos,
@@ -273,6 +281,9 @@ __all__ = [
     "InputSenadoVetos",
     "InputSenadoVetosDispositivos",
     "InputSenadoVetosVotacoes",
+    "InputSenadoNormas",
+    "InputSenadoNormasDetalhes",
+    "InputSenadoTermos",
     "InputSenadoAutores",
     "InputSenadoDistribuicaoAutoria",
     "InputSenadoDistribuicaoRelatoria",
@@ -369,6 +380,9 @@ __all__ = [
     "OutputSenadoVetos",
     "OutputSenadoVetosDispositivos",
     "OutputSenadoVetosVotacoes",
+    "OutputSenadoNormas",
+    "OutputSenadoNormasDetalhes",
+    "OutputSenadoTermos",
     "OutputSenadoAutores",
     "OutputSenadoDistribuicaoAutoria",
     "OutputSenadoDistribuicaoRelatoria",

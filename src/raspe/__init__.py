@@ -103,6 +103,7 @@ from .scrapers.senado_discursos import (
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
 )
+from .scrapers.senado_normas import ScraperSenadoNormas, ScraperSenadoNormasDetalhes, ScraperSenadoTermos
 from .scrapers.senado_processos import ScraperSenadoProcessos
 from .scrapers.senado_processos_detalhes import (
     ScraperSenadoDocumentos,
@@ -1601,6 +1602,69 @@ def senado_vetos_votacoes(**kwargs: Any) -> ScraperSenadoVetosVotacoes:
     return ScraperSenadoVetosVotacoes(**kwargs)
 
 
+def senado_normas(**kwargs: Any) -> ScraperSenadoNormas:
+    """
+    Cria um raspador para a pesquisa de normas federais (API de Dados Abertos do Senado).
+
+    Uma norma por linha, com tipo, número, ementa e dia da assinatura. ``raspar()`` pede ``numero``, ``ano`` ou
+    ``data`` (dia da assinatura), ao menos um, e filtra também por ``tipo``. A pesquisa não pagina, e a busca sem
+    norma sai vazia.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoNormas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_normas().raspar(tipo="LEI", ano=2024)
+    """
+    return ScraperSenadoNormas(**kwargs)
+
+
+def senado_normas_detalhes(**kwargs: Any) -> ScraperSenadoNormasDetalhes:
+    """
+    Cria um raspador para o detalhe de normas federais (API de Dados Abertos do Senado).
+
+    Uma norma por linha, com as publicações, as normas que ela altera e que a alteram, os dispositivos citados, a
+    catalogação e as classes, em listas. ``raspar()`` pede ``codigo`` (o ``id`` de ``senado_normas()``), ``urn`` ou
+    ``identificacao`` (``LEI/14133/2021``), um dos três, valor ou lista. A norma inexistente não dá linha.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoNormasDetalhes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_normas_detalhes().raspar(identificacao="LEI/14133/2021")
+    """
+    return ScraperSenadoNormasDetalhes(**kwargs)
+
+
+def senado_termos(**kwargs: Any) -> ScraperSenadoTermos:
+    """
+    Cria um raspador para o catálogo de termos que indexa as normas (API de Dados Abertos do Senado).
+
+    Um termo por linha, com o tipo (Conceito, Órgão Público, Partido Político...). ``raspar()`` filtra por
+    ``pesquisa`` (palavra inteira, sem diferenciar maiúsculas nem acentos) e ``tipo`` (código do tipo); sem filtro,
+    vem o catálogo inteiro.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoTermos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_termos().raspar(pesquisa="saude")
+    """
+    return ScraperSenadoTermos(**kwargs)
+
+
 def senado_sessoes(**kwargs: Any) -> ScraperSenadoSessoes:
     """
     Cria um raspador para a agenda do plenário do Senado e do Congresso (API de Dados Abertos).
@@ -2157,6 +2221,9 @@ __all__ = [
     "senado_vetos",
     "senado_vetos_dispositivos",
     "senado_vetos_votacoes",
+    "senado_normas",
+    "senado_normas_detalhes",
+    "senado_termos",
     "senado_autores",
     "senado_processos_em_tramitacao",
     "senado_distribuicao_autoria",
