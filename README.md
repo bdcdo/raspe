@@ -614,7 +614,7 @@ varias = raspe.senado_referencias().raspar(tabela=["composicao/lista/partidos", 
 
 Regras da API (vistas em 24/12/2026):
 
-- Cada lista tem colunas próprias, e a tabela junta todas: a coluna que a lista não traz fica vazia. As listas de `processo/` e de `composicao/lideranca/` têm o código em `id`, e as demais, em `codigo`.
+- Cada lista tem colunas próprias, e a tabela junta todas: a coluna que a lista não traz fica vazia. As listas de `processo/` e de `composicao/lideranca/` têm o código em `id`, e as demais (e `processo/classes`), em `codigo`; as de siglas, como `processo/destinos`, não têm código.
 - As sessões legislativas de cada legislatura (`sessoes_legislativas`) e a árvore de `processo/classes` (`filhos`) ficam em listas, com as chaves da API.
 - `processo/entes` é a maior lista (12 mil entes, 2,5 MB).
 - `senador/partidos` repete `composicao/lista/partidos`, e `plenario/legislatura/{data}` traz uma linha de `plenario/lista/legislaturas`: ficam fora.

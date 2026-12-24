@@ -15,7 +15,7 @@ from tests._helpers import registrar_api
 API = "https://legis.senado.leg.br/dadosabertos"
 PASTA = "senado_referencias"
 
-# Sample -> (lista, itens): oito em XML convertido e cinco em JSON.
+# Sample -> (lista, itens): sete em XML convertido e seis em JSON.
 AMOSTRAS = {
     "destinos": ("processo/destinos", 4),
     "tipos_colegiado": ("comissao/lista/tiposColegiado", 36),
@@ -96,6 +96,20 @@ def test_listas_aninhadas_vem_como_a_api_as_escreve():
     # A árvore de processo/classes fica inteira em ``filhos``.
     assert classes.loc[0, ["codigo", "nome"]].tolist() == [33685789, "Administração Pública"]
     assert classes.loc[0, "filhos"][0]["nome"] == "Agentes Públicos"
+
+
+@pytest.mark.parametrize("tabela, corpo", [
+    ("processo/siglas", []),
+    ("plenario/tiposSessao", {"ListaTiposSessao": {"noNamespaceSchemaLocation": "x", "Metadados": {"Versao": "4"}}}),
+], ids=["json", "xml_convertido"])
+@responses.activate(assert_all_requests_are_fired=True)
+def test_no_results_lista_sem_itens(tabela, corpo):
+    """Nenhuma lista veio vazia na captura; o corpo sem itens, nas duas formas, sai sem linhas."""
+    responses.add(responses.GET, f"{API}/{tabela}", json=corpo)
+
+    df = ScraperSenadoReferencias(debug=False).raspar(tabela=tabela)
+
+    assert df.empty and list(df.columns) == OutputSenadoReferencias.colunas()
 
 
 @pytest.mark.parametrize("tabela", ["senador/partidos", "plenario/legislatura/20241219", "processo"])

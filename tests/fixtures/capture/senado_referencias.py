@@ -6,11 +6,11 @@ Roda como módulo, da raiz do repositório:
 Sem ``--saida``, os samples vão para ``tests/senado_referencias/samples/senado_referencias/``
 e sobrescrevem os commitados. O sample guarda o corpo inteiro, de 24/12/2026, salvo o de
 ``processo/entes`` (2,5 MB), cortado nos primeiros entes e nos primeiros com casa. Uma lista
-por sample, as que cobrem as colunas: ``destinos`` (``processo/destinos``, 4 itens, o
-single_page), ``tipos_colegiado``, ``partidos``, ``classes_legislacao``, ``tipos_norma``,
-``legislaturas``, ``tipos_sessao`` e ``tipos_uso_palavra``, em XML convertido;
-``assuntos``, ``classes_processo``, ``tipos_documento``, ``entes`` e ``tipos_atualizacao``,
-em JSON.
+por sample, as que cobrem as colunas: ``tipos_colegiado``, ``partidos``,
+``classes_legislacao``, ``tipos_norma``, ``legislaturas``, ``tipos_sessao`` e
+``tipos_uso_palavra``, em XML convertido; ``destinos`` (``processo/destinos``, 4 itens, o
+single_page), ``assuntos``, ``classes_processo``, ``tipos_documento``, ``entes`` e
+``tipos_atualizacao``, em JSON.
 
 Não há vazio: toda lista tem itens, e lista fora das 26 é recusada antes de pedir.
 """
