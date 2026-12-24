@@ -502,6 +502,21 @@ class TestSenado:
         with pytest.raises(APIError, match="'Sessao' de um registro de /x não é um objeto"):
             scraper._itens(_corpo({"Codigo": "5", "Sessao": [sessao]}))
 
+    def test_lista_de_textos_com_um_item_vira_lista(self):
+        """O XML convertido manda o texto único sem a lista, como o objeto único; o texto solto continua erro."""
+
+        class _Textos(_Senado):
+            listas = {"Classes": "Classe", "Partes": None}
+
+        scraper = _Textos(debug=False)
+        scraper._url = "/x"
+        um, varios = scraper._itens(_corpo(
+            {"Codigo": "1", "Classes": {"Classe": "Saúde"}}, {"Codigo": "2", "Classes": {"Classe": ["a", "b"]}},
+        ))
+        assert um["Classes"] == ["Saúde"] and varios["Classes"] == ["a", "b"]
+        with pytest.raises(APIError, match="o campo 'Partes' de um registro de /x não é lista nem objeto"):
+            scraper._itens(_corpo({"Codigo": "3", "Partes": "texto"}))
+
     def test_caminho_de_listas_com_trecho_vazio_e_recusado(self):
         with pytest.raises(TypeError, match="caminho de 'listas' com trecho vazio"):
             type("_Mal", (_Senado,), {"listas": {"Sessao.": None}})

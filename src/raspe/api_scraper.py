@@ -851,9 +851,11 @@ class SenadoAPIScraper(APIScraper):
             que o XML embrulha (``{"Votos": {"Voto": [...]}}``). O campo vira a
             lista (``votos``), sempre lista, vazia se faltar. Chave ``None`` é o item
             repetido sem embrulho (``{"partes": {...}}`` com um, ``{"partes": [...]}``
-            com vários). O campo pode ser um caminho de objetos (``"presidente.liderancas"``):
-            a lista fica no objeto de fora, que o achatamento depois vira colunas com
-            prefixo; sem o objeto de fora, nada muda.
+            com vários). O item embrulhado pode ser texto, e o único também vira
+            lista (``{"Classes": {"Classe": "Saúde"}}`` dá ``["Saúde"]``). O campo
+            pode ser um caminho de objetos (``"presidente.liderancas"``): a lista fica
+            no objeto de fora, que o achatamento depois vira colunas com prefixo; sem o
+            objeto de fora, nada muda.
         sem_prefixo: Objetos do registro cujos campos sobem para o registro, sem
             prefixo: ``{"IdentificacaoParlamentar": {"CodigoParlamentar": ...}}`` dá a
             coluna ``codigo_parlamentar``, e não ``identificacao_parlamentar_codigo_parlamentar``.
@@ -1064,6 +1066,9 @@ class SenadoAPIScraper(APIScraper):
             return []
         if chave is not None and isinstance(dentro, dict):
             dentro = dentro.get(chave, _FORA)
+            # O item único que é texto (``{"classe": "Saúde"}``) chega sem a lista, como o objeto único.
+            if isinstance(dentro, str):
+                dentro = [dentro]
         lista = _como_lista(dentro)
         if lista is None:
             falta = f"não traz a lista {chave!r}" if chave is not None else "não é lista nem objeto"
