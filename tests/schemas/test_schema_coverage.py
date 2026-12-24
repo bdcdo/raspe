@@ -57,12 +57,15 @@ from raspe.schemas import (
     InputReceita,
     InputSaudeLegis,
     InputSenado,
+    InputSenadoBlocos,
+    InputSenadoBlocosDetalhes,
     InputSenadoComissoes,
     InputSenadoComissoesMistasMembros,
     InputSenadoDiscursos,
     InputSenadoDiscursosTexto,
     InputSenadoDocumentos,
     InputSenadoEmendas,
+    InputSenadoLiderancas,
     InputSenadoOrientacoes,
     InputSenadoPorColegiado,
     InputSenadoPorSenador,
@@ -136,6 +139,8 @@ from raspe.schemas import (
     OutputReceita,
     OutputSaudeLegis,
     OutputSenado,
+    OutputSenadoBlocos,
+    OutputSenadoBlocosDetalhes,
     OutputSenadoComissoes,
     OutputSenadoComissoesDetalhes,
     OutputSenadoComissoesMembros,
@@ -144,6 +149,7 @@ from raspe.schemas import (
     OutputSenadoDiscursosTexto,
     OutputSenadoDocumentos,
     OutputSenadoEmendas,
+    OutputSenadoLiderancas,
     OutputSenadoOrientacoes,
     OutputSenadoPrazos,
     OutputSenadoProcessos,
@@ -233,6 +239,7 @@ from raspe.scrapers.presidencia import ScraperPresidencia
 from raspe.scrapers.receita import ScraperReceita
 from raspe.scrapers.saudelegis import ScraperSaudeLegis
 from raspe.scrapers.senado import ScraperSenadoFederal
+from raspe.scrapers.senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
 from raspe.scrapers.senado_comissoes import (
     ScraperSenadoComissoes,
     ScraperSenadoComissoesDetalhes,
@@ -352,6 +359,18 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoPrazos: Registro(
         InputSenadoPrazos, OutputSenadoPrazos, ScraperSenadoPrazos,
         "senado_processos_detalhes", _amostras("senado_prazos", "processo", "referencia", "single_page"),
+    ),
+    ScraperSenadoBlocos: Registro(
+        InputSenadoBlocos, OutputSenadoBlocos, ScraperSenadoBlocos, "senado_blocos",
+        _amostras("senado_blocos", "typical"),
+    ),
+    ScraperSenadoBlocosDetalhes: Registro(
+        InputSenadoBlocosDetalhes, OutputSenadoBlocosDetalhes, ScraperSenadoBlocosDetalhes, "senado_blocos",
+        _amostras("senado_blocos_detalhes", "346", "335", "337", "239"),
+    ),
+    ScraperSenadoLiderancas: Registro(
+        InputSenadoLiderancas, OutputSenadoLiderancas, ScraperSenadoLiderancas, "senado_blocos",
+        _amostras("senado_liderancas", "vigentes_sf", "cn_s", "cn_n", "5012", "5350", "bloco_346"),
     ),
     ScraperSenadoComissoes: Registro(
         InputSenadoComissoes, OutputSenadoComissoes, ScraperSenadoComissoes, "senado_comissoes",

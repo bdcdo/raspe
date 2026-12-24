@@ -90,6 +90,7 @@ from .scrapers.presidencia import ScraperPresidencia
 from .scrapers.receita import ScraperReceita
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
+from .scrapers.senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
 from .scrapers.senado_comissoes import (
     ScraperSenadoComissoes,
     ScraperSenadoComissoesDetalhes,
@@ -1263,6 +1264,65 @@ def senado_discursos_texto(**kwargs: Any) -> ScraperSenadoDiscursosTexto:
     return ScraperSenadoDiscursosTexto(**kwargs)
 
 
+def senado_blocos(**kwargs: Any) -> ScraperSenadoBlocos:
+    """
+    Cria um raspador para os blocos parlamentares do Senado em atividade (API de Dados Abertos).
+
+    Uma linha por bloco, com os partidos que aderiram e os que saíram em ``membros``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoBlocos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_blocos().raspar()
+    """
+    return ScraperSenadoBlocos(**kwargs)
+
+
+def senado_blocos_detalhes(**kwargs: Any) -> ScraperSenadoBlocosDetalhes:
+    """
+    Cria um raspador para os detalhes de blocos parlamentares, do Senado e da Câmara (API de Dados Abertos do Senado).
+
+    Uma linha por bloco, também os da Câmara, com a composição e as lideranças em listas.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoBlocosDetalhes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_blocos_detalhes().raspar(codigo_bloco=[346, 335])
+    """
+    return ScraperSenadoBlocosDetalhes(**kwargs)
+
+
+def senado_liderancas(**kwargs: Any) -> ScraperSenadoLiderancas:
+    """
+    Cria um raspador para as lideranças do Senado, da Câmara e do Congresso (API de Dados Abertos do Senado).
+
+    Uma designação por linha. Sem filtro de código, só as vigentes. ``raspar()`` filtra por ``casa``, ``vigente``
+    (``["S", "N"]`` traz toda a história), ``codigo_parlamentar``, ``codigo_partido``, ``codigo_bloco`` e tipo. Não
+    há filtro de período: a API só devolveria as lideranças contidas inteiras nele (filtre ``data_designacao``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoLiderancas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_liderancas().raspar(casa="SF", vigente=["S", "N"])
+    """
+    return ScraperSenadoLiderancas(**kwargs)
+
+
 def senado_comissoes(**kwargs: Any) -> ScraperSenadoComissoes:
     """
     Cria um raspador para os colegiados em atividade no Senado e no Congresso (API de Dados Abertos).
@@ -1797,6 +1857,9 @@ __all__ = [
     "senado_senadores_discursos",
     "senado_senadores_apartes",
     "senado_discursos_texto",
+    "senado_blocos",
+    "senado_blocos_detalhes",
+    "senado_liderancas",
     "senado_comissoes",
     "senado_comissoes_detalhes",
     "senado_comissoes_membros",
