@@ -31,7 +31,23 @@ from .camara_eventos import (
     ScraperCamaraEventosOrgaos,
     ScraperCamaraEventosPauta,
 )
+from .camara_frentes import ScraperCamaraFrentes, ScraperCamaraFrentesDetalhes, ScraperCamaraFrentesMembros
+from .camara_grupos import (
+    ScraperCamaraGrupos,
+    ScraperCamaraGruposDetalhes,
+    ScraperCamaraGruposHistorico,
+    ScraperCamaraGruposMembros,
+)
+from .camara_legislaturas import ScraperCamaraLegislaturas, ScraperCamaraLideres, ScraperCamaraMesa
 from .camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
+from .camara_partidos import (
+    ScraperCamaraBlocos,
+    ScraperCamaraBlocosPartidos,
+    ScraperCamaraPartidos,
+    ScraperCamaraPartidosDetalhes,
+    ScraperCamaraPartidosLideres,
+    ScraperCamaraPartidosMembros,
+)
 from .camara_proposicoes import ScraperCamaraProposicoes
 from .camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesAutores,
@@ -40,6 +56,7 @@ from .camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesTemas,
     ScraperCamaraProposicoesTramitacoes,
 )
+from .camara_referencias import ScraperCamaraReferencias
 from .camara_votacoes import (
     ScraperCamaraOrientacoes,
     ScraperCamaraVotacoes,
@@ -75,6 +92,23 @@ from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, Sc
 __all__ = [
     # Raspadores HTTP
     "ScraperCamaraDeputados",
+    "ScraperCamaraReferencias",
+    "ScraperCamaraGrupos",
+    "ScraperCamaraGruposDetalhes",
+    "ScraperCamaraGruposHistorico",
+    "ScraperCamaraGruposMembros",
+    "ScraperCamaraFrentes",
+    "ScraperCamaraFrentesDetalhes",
+    "ScraperCamaraFrentesMembros",
+    "ScraperCamaraLegislaturas",
+    "ScraperCamaraLideres",
+    "ScraperCamaraMesa",
+    "ScraperCamaraBlocos",
+    "ScraperCamaraBlocosPartidos",
+    "ScraperCamaraPartidos",
+    "ScraperCamaraPartidosDetalhes",
+    "ScraperCamaraPartidosLideres",
+    "ScraperCamaraPartidosMembros",
     "ScraperCamaraEventos",
     "ScraperCamaraEventosDeputados",
     "ScraperCamaraEventosDetalhes",

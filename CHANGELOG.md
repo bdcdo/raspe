@@ -8,6 +8,14 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionados os partidos, blocos, legislaturas, frentes, grupos e tabelas de referência da Câmara pela API oficial de
+  Dados Abertos: `raspe.camara_partidos()`, `raspe.camara_partidos_detalhes()`, `raspe.camara_partidos_membros()`,
+  `raspe.camara_partidos_lideres()`, `raspe.camara_blocos()`, `raspe.camara_blocos_partidos()`,
+  `raspe.camara_legislaturas()`, `raspe.camara_lideres()`, `raspe.camara_mesa()`, `raspe.camara_frentes()`,
+  `raspe.camara_frentes_detalhes()`, `raspe.camara_frentes_membros()`, `raspe.camara_grupos()`,
+  `raspe.camara_grupos_detalhes()`, `raspe.camara_grupos_historico()`, `raspe.camara_grupos_membros()` e
+  `raspe.camara_referencias()`. As tabelas por item recebem o id (valor ou lista) e o devolvem como coluna;
+  `camara_grupos_membros()` exige `data_inicio`, porque sem ela a API devolveria só os membros de hoje (#29).
 - Adicionado o raspador `raspe.receita()`, que lista os atos do portal de normas da Receita Federal
   (`normas.receita.fazenda.gov.br`), com os filtros `pesquisa`, `ano`, `numero`, `tipo`, `orgao`, `data_inicio`,
   `data_fim` e `apenas_vigentes` e onze colunas por ato.

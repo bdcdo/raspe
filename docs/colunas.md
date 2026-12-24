@@ -28,6 +28,31 @@ Schema: `OutputCamara`.
 | `situacao` | texto ou nulo | Situação da norma, ou nulo quando o portal não a preenche. | Revogada |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.camara_blocos()`
+
+Schema: `OutputCamaraBlocos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_bloco` | inteiro ou nulo | Bloco pedido em `id_bloco`, ou nulo. | 584 |
+| `id` | inteiro | Identificador do bloco. | 584 |
+| `uri` | texto | Endereço do bloco na API. | https://dadosabertos.camara.leg.br/api/v2/blocos/584 |
+| `nome` | texto | Nome do bloco. | Federação Brasil da Esperança - Fe Brasil |
+| `id_legislatura` | inteiro | Legislatura do bloco. | 57 |
+| `federacao` | booleano | Se é uma federação de partidos. | True |
+
+## `raspe.camara_blocos_partidos()`
+
+Schema: `OutputCamaraBlocosPartidos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_bloco` | inteiro | Bloco pedido em `id_bloco`. | 589 |
+| `id` | inteiro | Bloco ou federação pela qual o partido entra no bloco pedido: a API põe aqui esse id, e não o do partido. | 585 |
+| `sigla` | texto | Sigla do partido. | PSDB |
+| `nome` | texto | Nome do partido. | Partido da Social Democracia Brasileira |
+| `uri` | texto | Endereço montado pela API com o `id` acima; não é o do partido. | https://dadosabertos.camara.leg.br/api/v2/partidos/585 |
+
 ## `raspe.camara_deputados()`
 
 Schema: `OutputCamaraDeputados`.
@@ -355,6 +380,212 @@ Schema: `OutputCamaraEventosPauta`.
 | `uri_votacao` | texto ou nulo | Votação do item na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/votacoes/2175977-108/ |
 | `situacao_item` | texto ou nulo | O que aconteceu com o item. | Não deliberado em razão do cumprimento do prazo de vista |
 
+## `raspe.camara_frentes()`
+
+Schema: `OutputCamaraFrentes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador da frente. | 52171 |
+| `uri` | texto | Endereço da frente na API. | https://dadosabertos.camara.leg.br/api/v2/frentes/52171 |
+| `titulo` | texto | Nome da frente. | FRENTE PLURISSETORIAL EM DEFESA DAS FORÇAS ARMADAS |
+| `id_legislatura` | inteiro | Legislatura da frente. | 52 |
+
+## `raspe.camara_frentes_detalhes()`
+
+Schema: `OutputCamaraFrentesDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_frente` | inteiro | Frente pedida em `id_frente`. | 55703 |
+| `id` | inteiro | Identificador da frente. | 52171 |
+| `uri` | texto | Endereço da frente na API. | https://dadosabertos.camara.leg.br/api/v2/frentes/52171 |
+| `titulo` | texto | Nome da frente. | FRENTE PLURISSETORIAL EM DEFESA DAS FORÇAS ARMADAS |
+| `id_legislatura` | inteiro | Legislatura da frente. | 52 |
+| `telefone` | texto ou nulo | Telefone, ou nulo. | 3215-5344 |
+| `email` | texto ou nulo | E-mail, ou nulo. | dep.duartejr@camara.leg.br |
+| `keywords` | texto ou nulo | Palavras-chave (a API manda nulo). | None |
+| `id_situacao` | inteiro ou texto ou nulo | Código da situação (a API manda nulo; o tipo não é documentado). | None |
+| `situacao` | texto ou nulo | Andamento do registro da frente, em texto livre, ou nulo. | 27/10/2025 - Recebidos REQ 4415/2025, ata, estatuto e adesões. |
+| `url_website` | texto ou nulo | Página da frente, ou nulo. | None |
+| `url_documento` | texto ou nulo | Documento de criação, ou nulo. | https://www.camara.leg.br/internet/deputado/Frente_Parlamentar/55703-integra.pdf |
+| `coordenador_id` | inteiro ou nulo | Coordenador, o `id` de `raspe.camara_deputados()`, ou nulo. | 220686 |
+| `coordenador_uri` | texto ou nulo | Coordenador na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/220686 |
+| `coordenador_nome` | texto ou nulo | Nome do coordenador. | Duarte Jr. |
+| `coordenador_sigla_partido` | texto ou nulo | Partido do coordenador. | AVANTE |
+| `coordenador_uri_partido` | texto ou nulo | Partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/36898 |
+| `coordenador_sigla_uf` | texto ou nulo | Unidade da federação do coordenador. | MA |
+| `coordenador_id_legislatura` | inteiro ou nulo | Legislatura do coordenador. | 57 |
+| `coordenador_url_foto` | texto ou nulo | Foto do coordenador. | https://www.camara.leg.br/internet/deputado/bandep/220686.jpg |
+| `coordenador_email` | texto ou nulo | E-mail do coordenador. | dep.duartejr@camara.leg.br |
+
+## `raspe.camara_frentes_membros()`
+
+Schema: `OutputCamaraFrentesMembros`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_frente` | inteiro | Frente pedida em `id_frente`. | 55703 |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome` | texto | Nome parlamentar. | Luiz Couto |
+| `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
+| `titulo` | texto | Papel na frente. | Coordenador |
+| `cod_titulo` | inteiro | Código do papel. | 14 |
+| `data_inicio` | texto ou nulo | Início (a API manda nulo). | None |
+| `data_fim` | texto ou nulo | Fim (a API manda nulo). | None |
+
+## `raspe.camara_grupos()`
+
+Schema: `OutputCamaraGrupos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador do grupo. | 4 |
+| `uri` | texto | Endereço do grupo na API. | https://dadosabertos.camara.leg.br/api/v2/grupos/4 |
+| `nome` | texto | Países do grupo. | Brasil/Alemanha |
+| `ano_criacao` | inteiro ou nulo | Ano de criação, ou nulo. | 2013 |
+| `resolucao_titulo` | texto ou nulo | Resolução que criou o grupo, ou nulo. | 34/2013 |
+| `resolucao_uri` | texto ou nulo | Resolução na API (a API manda nulo). | None |
+| `subvencionado` | inteiro | 1 se o grupo recebe subvenção, 0 se não. | 0 |
+| `grupo_misto` | inteiro | 1 se é grupo misto (Câmara e Senado), 0 se não. | 1 |
+| `ativo` | inteiro | 1 se o grupo está ativo, 0 se não. | 1 |
+| `observacoes` | texto ou nulo | Observações, ou vazio. | Grupo criado por Publicação no Diário do Congresso Nacional. Não há Resolução. |
+| `ultimo_status_id_legislatura` | inteiro ou nulo | Legislatura da última mudança. | 57 |
+| `ultimo_status_data_status` | texto ou nulo | Data da última mudança, em ISO 8601 sem fuso. | 2023-02-02T00:00:00 |
+| `ultimo_status_presidente_nome` | texto ou nulo | Presidente do grupo depois da última mudança. | JULIO CESAR RIBEIRO |
+| `ultimo_status_presidente_uri` | texto ou nulo | Presidente na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204372 |
+| `ultimo_status_oficio_titulo` | texto ou nulo | Ofício da mudança, ou nulo. | 2/2023 |
+| `ultimo_status_oficio_uri` | texto ou nulo | Ofício na API (em geral nulo). | None |
+
+## `raspe.camara_grupos_detalhes()`
+
+Schema: `OutputCamaraGruposDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_grupo` | inteiro | Grupo pedido em `id_grupo`. | 4 |
+| `id` | inteiro | Identificador do grupo. | 4 |
+| `uri` | texto | Endereço do grupo na API. | https://dadosabertos.camara.leg.br/api/v2/grupos/4 |
+| `nome` | texto | Países do grupo. | Brasil/Alemanha |
+| `ano_criacao` | inteiro ou nulo | Ano de criação, ou nulo. | 2013 |
+| `resolucao_titulo` | texto ou nulo | Resolução que criou o grupo, ou nulo. | 34/2013 |
+| `resolucao_uri` | texto ou nulo | Resolução na API (a API manda nulo). | None |
+| `subvencionado` | inteiro | 1 se o grupo recebe subvenção, 0 se não. | 0 |
+| `grupo_misto` | inteiro | 1 se é grupo misto (Câmara e Senado), 0 se não. | 1 |
+| `ativo` | inteiro | 1 se o grupo está ativo, 0 se não. | 1 |
+| `observacoes` | texto ou nulo | Observações, ou vazio. | Grupo criado por Publicação no Diário do Congresso Nacional. Não há Resolução. |
+| `ultimo_status_id_legislatura` | inteiro ou nulo | Legislatura da última mudança. | 57 |
+| `ultimo_status_data_status` | texto ou nulo | Data da última mudança, em ISO 8601 sem fuso. | 2023-02-02T00:00:00 |
+| `ultimo_status_presidente_nome` | texto ou nulo | Presidente do grupo depois da última mudança. | JULIO CESAR RIBEIRO |
+| `ultimo_status_presidente_uri` | texto ou nulo | Presidente na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204372 |
+| `ultimo_status_oficio_titulo` | texto ou nulo | Ofício da mudança, ou nulo. | 2/2023 |
+| `ultimo_status_oficio_uri` | texto ou nulo | Ofício na API (em geral nulo). | None |
+| `projeto_titulo` | texto ou nulo | Projeto de resolução do grupo, ou nulo. | None |
+| `projeto_uri` | texto ou nulo | Projeto na API, ou nulo. | None |
+| `ultimo_status_documento` | texto ou nulo | Documento da última mudança. | 236/2023 |
+| `ultimo_status_oficio_autor_tipo` | texto ou nulo | Tipo de autor do ofício. | Deputado(a) |
+| `ultimo_status_oficio_autor_nome` | texto ou nulo | Autor do ofício. | Julio Cesar Ribeiro |
+| `ultimo_status_oficio_autor_uri` | texto ou nulo | Autor do ofício na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204372 |
+| `ultimo_status_oficio_data_apresentacao` | texto ou nulo | Apresentação do ofício. | 2023-02-02T00:00:00 |
+| `ultimo_status_oficio_data_publicacao` | texto ou nulo | Publicação do ofício. | 2023-02-02T00:00:00 |
+
+## `raspe.camara_grupos_historico()`
+
+Schema: `OutputCamaraGruposHistorico`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_grupo` | inteiro | Grupo pedido em `id_grupo`. | 4 |
+| `id_legislatura` | inteiro | Legislatura da mudança. | 50 |
+| `data_status` | texto | Data da mudança, em ISO 8601 sem fuso. | 1995-03-08T00:00:00 |
+| `documento_sgm` | texto ou nulo | Documento da Secretaria-Geral da Mesa, ou nulo. | 236/2023 |
+| `oficio_titulo` | texto ou nulo | Ofício, ou nulo. | 52/2003 |
+| `oficio_autor_tipo` | texto ou nulo | Tipo de autor do ofício. | Deputado(a) |
+| `oficio_autor` | texto ou nulo | Autor do ofício. | WERNER WANDERER |
+| `oficio_autor_uri` | texto ou nulo | Autor na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/73792 |
+| `oficio_data_apresentacao` | texto ou nulo | Apresentação do ofício. | 1995-03-08T00:00:00 |
+| `oficio_data_publicacao` | texto ou nulo | Publicação do ofício. | 1995-03-11T00:00:00 |
+| `presidente` | texto ou nulo | Presidente do grupo depois da mudança. | WERNER WANDERER |
+| `presidente_uri` | texto ou nulo | Presidente na API, ou nulo (senador, por exemplo). | https://dadosabertos.camara.leg.br/api/v2/deputados/73792 |
+| `observacao` | texto ou nulo | Observação, ou vazio. |  |
+
+## `raspe.camara_grupos_membros()`
+
+Schema: `OutputCamaraGruposMembros`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_grupo` | inteiro | Grupo pedido em `id_grupo`. | 4 |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `ordem_entrada` | inteiro ou nulo | Ordem de entrada no grupo, ou nulo. | 4 |
+| `data_inicio` | texto | Início, em ISO 8601 sem fuso. | 2023-02-02T00:00:00 |
+| `data_fim` | texto ou nulo | Fim, ou nulo se segue no grupo. | None |
+| `nome` | texto | Nome do parlamentar. | JULIO CESAR RIBEIRO |
+| `tipo` | texto | Tipo de parlamentar. | Deputado(a) |
+| `uri` | texto ou nulo | Parlamentar na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204372 |
+| `cargo` | texto ou nulo | Cargo no grupo, ou nulo. | Presidente |
+
+## `raspe.camara_legislaturas()`
+
+Schema: `OutputCamaraLegislaturas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_legislatura` | inteiro ou nulo | Legislatura pedida em `id_legislatura`, ou nulo. | 57 |
+| `id` | inteiro | Número da legislatura. | 57 |
+| `uri` | texto | Endereço da legislatura na API. | https://dadosabertos.camara.leg.br/api/v2/legislaturas/57 |
+| `data_inicio` | texto | Início, AAAA-MM-DD. | 2023-02-01 |
+| `data_fim` | texto | Fim, AAAA-MM-DD. | 2027-01-31 |
+
+## `raspe.camara_lideres()`
+
+Schema: `OutputCamaraLideres`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_legislatura` | inteiro | Legislatura pedida em `id_legislatura`. | 53 |
+| `parlamentar_id` | inteiro | Deputado, o `id` de `raspe.camara_deputados()`. | 73801 |
+| `parlamentar_uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/73801 |
+| `parlamentar_nome` | texto | Nome parlamentar. | RENILDO CALHEIROS |
+| `parlamentar_sigla_partido` | texto ou nulo | Partido do deputado. | PT |
+| `parlamentar_uri_partido` | texto ou nulo | Partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `parlamentar_sigla_uf` | texto ou nulo | Unidade da federação. | SP |
+| `parlamentar_id_legislatura` | inteiro ou nulo | Legislatura do deputado. | 53 |
+| `parlamentar_email` | texto ou nulo | E-mail do gabinete, ou nulo. | dep.renildocalheiros@camara.leg.br |
+| `parlamentar_url_foto` | texto ou nulo | Endereço da foto. | https://www.camara.leg.br/internet/deputado/bandep/73801.jpgmaior.jpg |
+| `titulo` | texto | Cargo na liderança. | Líder |
+| `bancada_tipo` | texto | Tipo de bancada. | Partido Político |
+| `bancada_nome` | texto | Bancada. | PT |
+| `bancada_uri` | texto ou nulo | Bancada na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2007-02-01 |
+| `data_fim` | texto ou nulo | Fim no cargo, ou nulo. | 2007-03-07 |
+
+## `raspe.camara_mesa()`
+
+Schema: `OutputCamaraMesa`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_legislatura` | inteiro | Legislatura pedida em `id_legislatura`. | 53 |
+| `id` | inteiro | Deputado, o `id` de `raspe.camara_deputados()`. | 178947 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/178947 |
+| `nome` | texto | Nome parlamentar. | Sóstenes Cavalcante |
+| `sigla_partido` | texto ou nulo | Sigla do partido. | PL |
+| `uri_partido` | texto ou nulo | Partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
+| `sigla_uf` | texto ou nulo | Unidade da federação. | RJ |
+| `url_foto` | texto ou nulo | Endereço da foto. | https://www.camara.leg.br/internet/deputado/bandep/178947.jpg |
+| `email` | texto ou nulo | E-mail do gabinete (a API manda nulo). | None |
+| `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2023-02-01 |
+| `data_fim` | texto ou nulo | Fim no cargo, ou nulo se segue nele. | 2025-02-01 |
+| `titulo` | texto | Cargo na Mesa. | 2º Vice-Presidente |
+| `cod_titulo` | inteiro | Código do cargo. | 3 |
+
 ## `raspe.camara_orgaos()`
 
 Schema: `OutputCamaraOrgaos`.
@@ -428,6 +659,84 @@ Schema: `OutputCamaraOrientacoes`.
 | `sigla_partido_bloco` | texto | Sigla do partido, bloco ou liderança que orientou. | PL |
 | `cod_partido_bloco` | inteiro ou nulo | Identificador do partido ou bloco, ou nulo (blocos e lideranças de governo e minoria). | 37906 |
 | `uri_partido_bloco` | texto ou nulo | Endereço do partido ou bloco na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
+
+## `raspe.camara_partidos()`
+
+Schema: `OutputCamaraPartidos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador do partido. | 36898 |
+| `sigla` | texto | Sigla do partido. | AVANTE |
+| `nome` | texto | Nome do partido. | Avante |
+| `uri` | texto | Endereço do partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/36898 |
+
+## `raspe.camara_partidos_detalhes()`
+
+Schema: `OutputCamaraPartidosDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_partido` | inteiro | Partido pedido em `id_partido`. | 36898 |
+| `id` | inteiro | Identificador do partido. | 36898 |
+| `sigla` | texto | Sigla do partido. | AVANTE |
+| `nome` | texto | Nome do partido. | Avante |
+| `uri` | texto | Endereço do partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/36898 |
+| `status_data` | texto ou nulo | Data da situação, ou nulo. | 2026-04-15T21:26 |
+| `status_id_legislatura` | inteiro | Legislatura da situação. | 57 |
+| `status_situacao` | texto | Situação do partido na Câmara. | Ativo |
+| `status_total_posse` | inteiro | Deputados que tomaram posse pelo partido na legislatura. | 7 |
+| `status_total_membros` | inteiro | Deputados do partido em exercício. | 3 |
+| `status_uri_membros` | texto ou nulo | Busca dos deputados do partido na API; vazio no partido inativo. | https://dadosabertos.camara.leg.br/api/v2/deputados?idLegislatura=57&siglaPartido=AVANTE |
+| `status_lider_uri` | texto ou nulo | Líder do partido na API; vazio sem líder. | https://dadosabertos.camara.leg.br/api/v2/deputados/91228 |
+| `status_lider_nome` | texto ou nulo | Nome do líder, ou nulo. | Waldemar Oliveira |
+| `status_lider_sigla_partido` | texto ou nulo | Partido do líder, ou nulo. | AVANTE |
+| `status_lider_uri_partido` | texto ou nulo | Partido do líder na API; vazio sem líder. | https://dadosabertos.camara.leg.br/api/v2/partidos/36898 |
+| `status_lider_uf` | texto ou nulo | Unidade da federação do líder, ou nulo. | PE |
+| `status_lider_id_legislatura` | inteiro ou nulo | Legislatura do líder. | 57 |
+| `status_lider_url_foto` | texto ou nulo | Foto do líder; vazio sem líder. | https://www.camara.leg.br/internet/deputado/bandep/91228.jpg |
+| `numero_eleitoral` | inteiro ou texto ou nulo | Número eleitoral (a API manda nulo; o tipo não é documentado). | None |
+| `url_logo` | texto ou nulo | Logotipo, ou nulo. | https://www.camara.leg.br/internet/Deputado/img/partidos/AVANTE.gif |
+| `url_web_site` | texto ou nulo | Página do partido, ou nulo. | None |
+| `url_facebook` | texto ou nulo | Página no Facebook, ou nulo. | None |
+
+## `raspe.camara_partidos_lideres()`
+
+Schema: `OutputCamaraPartidosLideres`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_partido` | inteiro | Partido pedido em `id_partido`. | 36898 |
+| `id` | inteiro | Identificador do deputado, o `id` de `raspe.camara_deputados()`. | 178947 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/178947 |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `nome` | texto | Nome parlamentar. | Sóstenes Cavalcante |
+| `sigla_partido` | texto ou nulo | Sigla do partido do deputado. | PL |
+| `uri_partido` | texto ou nulo | Endereço do partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
+| `sigla_uf` | texto ou nulo | Unidade da federação. | RJ |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo. | dep.sostenescavalcante@camara.leg.br |
+| `url_foto` | texto ou nulo | Endereço da foto. | https://www.camara.leg.br/internet/deputado/bandep/178947.jpgmaior.jpg |
+| `titulo` | texto | Cargo na liderança. | Líder |
+| `cod_titulo` | inteiro | Código do cargo. | 1001 |
+| `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2025-02-01 |
+| `data_fim` | texto ou nulo | Fim no cargo, ou nulo se segue nele. | None |
+
+## `raspe.camara_partidos_membros()`
+
+Schema: `OutputCamaraPartidosMembros`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_partido` | inteiro | Partido pedido em `id_partido`. | 36898 |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome` | texto | Nome parlamentar. | Luiz Couto |
+| `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
 
 ## `raspe.camara_proposicoes()`
 
@@ -549,6 +858,18 @@ Schema: `OutputCamaraProposicoesTramitacoes`.
 | `url` | texto ou nulo | Endereço do documento da tramitação, ou nulo. | https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127 |
 | `ambito` | texto ou nulo | Âmbito, ou nulo. | Regimental |
 | `apreciacao` | texto ou nulo | Forma de apreciação, ou nulo. | Proposição Sujeita à Apreciação do Plenário |
+
+## `raspe.camara_referencias()`
+
+Schema: `OutputCamaraReferencias`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `tabela` | texto | Tabela pedida em `tabela`. | eventos/codTipoEvento |
+| `cod` | texto | Código, ou vazio onde a tabela usa a sigla. | 110 |
+| `sigla` | texto | Sigla, ou vazio. | A |
+| `nome` | texto | Nome. | Sessão Deliberativa |
+| `descricao` | texto | Descrição, quase sempre vazia. |  |
 
 ## `raspe.camara_votacoes()`
 

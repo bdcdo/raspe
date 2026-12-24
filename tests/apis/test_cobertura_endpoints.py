@@ -21,11 +21,12 @@ import json
 import re
 from functools import cache
 from pathlib import Path
+from typing import Any, Literal, get_args, get_origin
 
 import pytest
 import requests
 
-from raspe.api_scraper import API_CAMARA, API_SENADO, APIScraper
+from raspe.api_scraper import API_CAMARA, API_SENADO, APIScraper, Rota
 from raspe.schemas.documentacao import descobrir_raspadores
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
 
@@ -36,6 +37,20 @@ SWAGGERS = {
     "camara": (API_CAMARA, "swagger-camara.json", "https://dadosabertos.camara.leg.br/api/v2/api-docs", ""),
     "senado": (API_SENADO, "swagger-senado.json", "https://legis.senado.leg.br/dadosabertos/v3/api-docs",
                "/dadosabertos"),
+}
+
+#: Endereços curtos de /referencias que repetem uma tabela de /referencias/<area>/<tabela>.
+_APELIDOS_DE_REFERENCIA = {
+    "situacoesDeputado": "deputados/codSituacao",
+    "uf": "deputados/siglaUF",
+    "situacoesEvento": "eventos/codSituacaoEvento",
+    "tiposEvento": "eventos/codTipoEvento",
+    "situacoesOrgao": "orgaos/codSituacao",
+    "tiposOrgao": "orgaos/codTipoOrgao",
+    "situacoesProposicao": "proposicoes/codSituacao",
+    "tiposAutor": "proposicoes/codTipoAutor",
+    "tiposTramitacao": "proposicoes/codTipoTramitacao",
+    "tiposProposicao": "proposicoes/siglaTipo",
 }
 
 # Endpoints GET não descontinuados que ficam fora do raspe, com o motivo.
@@ -54,6 +69,18 @@ EXCLUIDOS = {
         "o mesmo que o período de um dia de senado_orientacoes (visto em 2026-12-23: 10 votações em 10/12/2024 "
         "nas duas rotas)"
     ),
+    **{
+        ("camara", f"/referencias/{area}"): (
+            f"junta num objeto as tabelas de /referencias/{area}/<tabela>, que camara_referencias traz uma a uma"
+        )
+        for area in ("deputados", "eventos", "orgaos", "proposicoes")
+    },
+    **{
+        ("camara", f"/referencias/{apelido}"): (
+            f'as mesmas linhas de camara_referencias(tabela="{tabela}") (visto em 2026-12-23)'
+        )
+        for apelido, tabela in _APELIDOS_DE_REFERENCIA.items()
+    },
 }
 
 # Endpoints atendidos por raspador fora da base declarativa -> (classe, motivo de ficar fora dela).
@@ -108,51 +135,6 @@ PENDENTES = {
     ("senado", "/plenario/resultado/cn/{data}"): "senado_resultados_plenario (PR 8)",
     ("senado", "/plenario/resultado/mes/{data}"): "senado_resultados_plenario (PR 8)",
     ("senado", "/plenario/resultado/{data}"): "senado_resultados_plenario (PR 8)",
-    ("camara", "/blocos"): "camara_blocos (PR 9)",
-    ("camara", "/blocos/{id}"): "camara_blocos (PR 9)",
-    ("camara", "/blocos/{id}/partidos"): "camara_blocos_partidos (PR 9)",
-    ("camara", "/frentes"): "camara_frentes (PR 9)",
-    ("camara", "/frentes/{id}"): "camara_frentes_detalhes (PR 9)",
-    ("camara", "/frentes/{id}/membros"): "camara_frentes_membros (PR 9)",
-    ("camara", "/grupos"): "camara_grupos (PR 9)",
-    ("camara", "/grupos/{id}"): "camara_grupos (PR 9)",
-    ("camara", "/grupos/{id}/historico"): "camara_grupos_historico (PR 9)",
-    ("camara", "/grupos/{id}/membros"): "camara_grupos_membros (PR 9)",
-    ("camara", "/legislaturas"): "camara_legislaturas (PR 9)",
-    ("camara", "/legislaturas/{id}"): "camara_legislaturas (PR 9)",
-    ("camara", "/legislaturas/{id}/lideres"): "camara_lideres (PR 9)",
-    ("camara", "/legislaturas/{id}/mesa"): "camara_mesa (PR 9)",
-    ("camara", "/partidos"): "camara_partidos (PR 9)",
-    ("camara", "/partidos/{id}"): "camara_partidos_detalhes (PR 9)",
-    ("camara", "/partidos/{id}/lideres"): "camara_lideres (PR 9)",
-    ("camara", "/partidos/{id}/membros"): "camara_partidos_membros (PR 9)",
-    ("camara", "/referencias/deputados"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/deputados/codSituacao"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/deputados/codTipoProfissao"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/deputados/siglaUF"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/deputados/tipoDespesa"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/eventos"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/eventos/codSituacaoEvento"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/eventos/codTipoEvento"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/orgaos"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/orgaos/codSituacao"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/orgaos/codTipoOrgao"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/proposicoes"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/proposicoes/codSituacao"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/proposicoes/codTema"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/proposicoes/codTipoAutor"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/proposicoes/codTipoTramitacao"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/proposicoes/siglaTipo"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/situacoesDeputado"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/situacoesEvento"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/situacoesOrgao"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/situacoesProposicao"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/tiposAutor"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/tiposEvento"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/tiposOrgao"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/tiposProposicao"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/tiposTramitacao"): "camara_referencias (PR 9)",
-    ("camara", "/referencias/uf"): "camara_referencias (PR 9)",
     ("senado", "/comissao/lista/tiposColegiado"): "senado_referencias (PR 9)",
     ("senado", "/composicao/lideranca/tipos"): "senado_referencias (PR 9)",
     ("senado", "/composicao/lideranca/tipos-unidade"): "senado_referencias (PR 9)",
@@ -233,14 +215,32 @@ def ativos() -> set[tuple[str, str]]:
     return {(api, caminho) for api in SWAGGERS for caminho, descontinuado in _copia(api).items() if not descontinuado}
 
 
+def _literais(anotacao: Any) -> list[str]:
+    """Os valores dos ``Literal`` de uma anotação (``Tabela | list[Tabela]``), sem repetição e em ordem."""
+    if get_origin(anotacao) is Literal:
+        return list(get_args(anotacao))
+    return list(dict.fromkeys(valor for argumento in get_args(anotacao) for valor in _literais(argumento)))
+
+
+def _caminhos(classe: type[APIScraper], chave: str | None, rota: Rota) -> list[str]:
+    """Os caminhos que uma rota atende: o dela, ou um por valor do id, quando o id é um ``Literal`` que
+    preenche o caminho por ``padrao_id`` (as tabelas de ``camara_referencias``)."""
+    if not rota.padrao_id:
+        return [rota.caminho]
+    valores = _literais(classe.schema_entrada.model_fields[chave].annotation)
+    caminhos = [rota.caminho.format(**re.fullmatch(rota.padrao_id, valor).groupdict()) for valor in valores]
+    return caminhos or [rota.caminho]
+
+
 def das_rotas() -> dict[tuple[str, str], str]:
     """Endpoint -> tabela que o cobre, lido das rotas dos raspadores de :mod:`raspe.scrapers`."""
     apis = {raiz: api for api, (raiz, *_) in SWAGGERS.items()}
     return {
-        (apis[classe.api_raiz], normalizar(rota.caminho)): classe.__name__
+        (apis[classe.api_raiz], normalizar(caminho)): classe.__name__
         for classe in descobrir_raspadores()
         if issubclass(classe, APIScraper)
-        for rota in classe.rotas.values()
+        for chave, rota in classe.rotas.items()
+        for caminho in _caminhos(classe, chave, rota)
     }
 
 
