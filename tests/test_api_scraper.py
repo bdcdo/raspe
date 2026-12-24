@@ -503,19 +503,26 @@ class TestSenado:
             scraper._itens(_corpo({"Codigo": "5", "Sessao": [sessao]}))
 
     def test_lista_de_textos_com_um_item_vira_lista(self):
-        """O XML convertido manda o texto único sem a lista, como o objeto único; o texto solto continua erro."""
+        """O XML convertido manda o texto único sem a lista; só ``listas_de_texto`` o aceita."""
 
         class _Textos(_Senado):
-            listas = {"Classes": "Classe", "Partes": None}
+            listas = {"Classes": "Classe", "Frases": None, "Votos": "Voto"}
+            listas_de_texto = frozenset({"Classes", "Frases"})
 
         scraper = _Textos(debug=False)
         scraper._url = "/x"
-        um, varios = scraper._itens(_corpo(
-            {"Codigo": "1", "Classes": {"Classe": "Saúde"}}, {"Codigo": "2", "Classes": {"Classe": ["a", "b"]}},
+        um, varios, vazio = scraper._itens(_corpo(
+            {"Codigo": "1", "Classes": {"Classe": "Saúde"}, "Frases": "a"},
+            {"Codigo": "2", "Classes": {"Classe": ["a", "b"]}, "Frases": ["a", "b"]},
+            {"Codigo": "3", "Classes": {"Classe": ""}, "Frases": ""},
         ))
-        assert um["Classes"] == ["Saúde"] and varios["Classes"] == ["a", "b"]
-        with pytest.raises(APIError, match="o campo 'Partes' de um registro de /x não é lista nem objeto"):
-            scraper._itens(_corpo({"Codigo": "3", "Partes": "texto"}))
+        assert um["Classes"] == ["Saúde"] and um["Frases"] == ["a"]
+        assert varios["Classes"] == ["a", "b"] and varios["Frases"] == ["a", "b"]
+        assert vazio["Classes"] == [] and vazio["Frases"] == []
+        with pytest.raises(APIError, match="o campo 'Votos' de um registro de /x não traz a lista 'Voto'"):
+            scraper._itens(_corpo({"Codigo": "4", "Votos": {"Voto": "texto"}}))
+        with pytest.raises(TypeError, match=r"'listas_de_texto' com campos fora de 'listas': \['Outro'\]"):
+            type("_Mal", (_Senado,), {"listas_de_texto": frozenset({"Outro"})})
 
     def test_caminho_de_listas_com_trecho_vazio_e_recusado(self):
         with pytest.raises(TypeError, match="caminho de 'listas' com trecho vazio"):
