@@ -216,12 +216,12 @@ Schema: `OutputCamaraDespesas`.
 | `cod_tipo_documento` | inteiro | Código do tipo de documento. | 0 |
 | `data_documento` | texto ou nulo | Data de emissão do documento, em ISO 8601 sem fuso, ou nulo. | 2025-01-10T12:00:00 |
 | `num_documento` | texto | Número do documento. | 9572214853237 |
-| `valor_documento` | <class 'float'> | Valor do documento, em reais. | 1490.67 |
+| `valor_documento` | número | Valor do documento, em reais. | 1490.67 |
 | `url_documento` | texto ou nulo | Endereço da imagem do documento, ou nulo. | https://www.camara.leg.br/cota-parlamentar/documentos/publ/3308/2023/7506338.pdf |
 | `nome_fornecedor` | texto | Nome do fornecedor. | RAMAL |
 | `cnpj_cpf_fornecedor` | texto | CNPJ ou CPF do fornecedor, só os números. Nos samples do raspe, o CPF de pessoa física é trocado por um fictício. | 00000000000006 |
-| `valor_liquido` | <class 'float'> | Valor líquido reembolsado, em reais. | -353.7 |
-| `valor_glosa` | <class 'float'> | Valor glosado (não reembolsado), em reais. | 0.0 |
+| `valor_liquido` | número | Valor líquido reembolsado, em reais. | -353.7 |
+| `valor_glosa` | número | Valor glosado (não reembolsado), em reais. | 0.0 |
 | `num_ressarcimento` | texto ou nulo | Número do ressarcimento, ou nulo. | 0 |
 | `cod_lote` | inteiro | Código do lote. | 0 |
 | `parcela` | inteiro | Parcela do documento (0 quando não é parcelado). | 0 |
@@ -1152,7 +1152,7 @@ Schema: `OutputSenadoCeaps`.
 | `documento` | texto ou nulo | Número do comprovante. | 8800006688 |
 | `data` | texto ou nulo | Dia da despesa (AAAA-MM-DD). | 2025-06-24 |
 | `detalhamento` | texto ou nulo | Detalhe da despesa, como o trecho e os passageiros da passagem. | Companhia Aérea: Aerotur Serviços, Localizador: SVEBEI. Passageiros: ANTONIO HAMILTON MARTINS MOURÃO (Matrícula 396397, PARLAMENTAR), Voo: 3432 - BSB/POA - 09/03/25 |
-| `valor_reembolsado` | <class 'float'> | Valor reembolsado, em reais. | 686.66 |
+| `valor_reembolsado` | número | Valor reembolsado, em reais. | 686.66 |
 
 ## `raspe.senado_comissoes()`
 
@@ -1743,9 +1743,9 @@ Schema: `OutputSenadoRecursosUtilizados`.
 | `parlamentar_partido` | texto ou nulo | Partido. | PT |
 | `parlamentar_estado` | texto ou nulo | UF. | AP |
 | `cotas_despesas` | lista de objetos | Gasto da cota parlamentar por tipo de despesa (`recurso`, `valor` em reais). | [{'recurso': 'Aluguel de imóveis para escritório político', 'valor': 67874.99}] |
-| `cotas_total_valor` | <class 'float'> | Total da cota parlamentar, em reais. | 572548.1 |
+| `cotas_total_valor` | número | Total da cota parlamentar, em reais. | 572548.1 |
 | `gastos_nao_inclusos_despesas` | lista de objetos | Gastos fora da cota (diárias, correios, material, impulsionamento em mídias sociais), por recurso (`recurso`, `valor` em reais). | [{'recurso': 'Viagens Oficiais - Diárias', 'valor': 0}] |
-| `gastos_nao_inclusos_total_valor` | <class 'float'> | Total dos gastos fora da cota. | 41908.8 |
+| `gastos_nao_inclusos_total_valor` | número | Total dos gastos fora da cota. | 41908.8 |
 | `beneficios` | lista de objetos | Uso do auxílio-moradia e do imóvel funcional (`beneficio`, `utilizacao`). | [{'beneficio': 'Auxílio-Moradia', 'utilizacao': 'Não utilizou'}] |
 | `pessoal` | lista de objetos | Pessoal do gabinete e dos escritórios de apoio, com a quantidade por vínculo. | [{'local': 'Gabinete', 'quantidade': 24, 'vinculos': [{'vinculo': 'Comissionado', 'quantidade': 21}, {'vinculo': 'Efetivo', 'quantidade': 3}], 'quantidadeTotalEscritorio': 24}] |
 

@@ -286,11 +286,21 @@ def _aceita_nulo(anotacao: Any) -> bool:
     return get_origin(anotacao) in (Union, types.UnionType) and type(None) in get_args(anotacao)
 
 
+# Dtype numérico -> como a mensagem de erro chama a coluna e os valores que ela aceita.
+_ROTULO_NUMERICO = {"Int64": ("inteira", "inteiros"), "float64": ("numérica", "números")}
+
+
 def _dtype(anotacao: Any) -> str | None:
-    """Dtype do pandas que guarda a coluna sem perder o tipo: inteiro com nulo vira ``Int64``."""
+    """Dtype do pandas que guarda a coluna sem perder o tipo: inteiro com nulo vira ``Int64``.
+
+    O ``float`` vira ``float64`` mesmo quando a página só traz números redondos, que o JSON
+    manda sem a parte decimal e o pandas leria como inteiros.
+    """
     tipos = set(get_args(anotacao)) - {type(None)} if _aceita_nulo(anotacao) else {anotacao}
     if tipos == {int}:
         return "Int64"
+    if tipos == {float}:
+        return "float64"
     if tipos == {bool}:
         return "boolean"
     return None
@@ -759,7 +769,8 @@ class APIScraper(BaseScraper):
     def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
         """Põe o dtype que guarda o tipo do schema: inteiro com nulo vira ``Int64``, e não float.
 
-        Inteiro que chega como texto (``"5672"``, no XML convertido do Senado) vira número.
+        Inteiro que chega como texto (``"5672"``, no XML convertido do Senado) vira número. O
+        ``float`` vira ``float64``, mesmo quando todos os valores da página são redondos.
 
         Args:
             df: Linhas lidas.
@@ -768,9 +779,9 @@ class APIScraper(BaseScraper):
             pd.DataFrame: O mesmo DataFrame, com os dtypes ajustados.
 
         Raises:
-            APIError: Se uma coluna que o schema declara ``int`` trouxer valor que não é
-                inteiro (texto, fração, objeto): a API mudou o formato do campo, e
-                convertê-lo em nulo perderia o dado.
+            APIError: Se uma coluna que o schema declara ``int`` ou ``float`` trouxer valor
+                que não é desse tipo (texto, objeto, booleano, infinito e, no inteiro, fração): a API mudou o
+                formato do campo, e convertê-lo em nulo perderia o dado.
         """
         if self.schema_saida is None:
             return df
@@ -778,15 +789,23 @@ class APIScraper(BaseScraper):
             dtype = _dtype(campo.annotation)
             if dtype is None or coluna not in df.columns:
                 continue
-            if dtype == "Int64":
+            if rotulo := _ROTULO_NUMERICO.get(dtype):
                 numeros = pd.to_numeric(df[coluna], errors="coerce")
-                # Texto vazio é nulo, como no pd.to_numeric sem coerce.
-                fora = df[coluna][(numeros.isna() & df[coluna].notna() & df[coluna].ne("")) | (numeros % 1 > 0)]
+                # Texto vazio é nulo, como no pd.to_numeric sem coerce; booleano e infinito, que o
+                # pd.to_numeric aceita como número, não são valor da API.
+                invalidos = (
+                    (numeros.isna() & df[coluna].notna() & df[coluna].ne(""))
+                    | df[coluna].map(lambda valor: isinstance(valor, bool))
+                    | numeros.abs().eq(float("inf"))
+                )
+                if dtype == "Int64":
+                    invalidos |= numeros % 1 > 0
+                fora = df[coluna][invalidos]
                 if not fora.empty:
                     raise APIError(
-                        f"{self.nome_buscador}: a coluna {coluna!r}, que o schema declara inteira, veio de {self._url} "
-                        f"com valores que não são inteiros: {list(dict.fromkeys(map(str, fora)))[:5]}. A API pode "
-                        "ter mudado o formato do campo."
+                        f"{self.nome_buscador}: a coluna {coluna!r}, que o schema declara {rotulo[0]}, veio de "
+                        f"{self._url} com valores que não são {rotulo[1]}: {list(dict.fromkeys(map(str, fora)))[:5]}. "
+                        "A API pode ter mudado o formato do campo."
                     )
                 df[coluna] = numeros
             df[coluna] = df[coluna].astype(dtype)

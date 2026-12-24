@@ -130,6 +130,7 @@ class TestDescreverTipo:
         [
             (str, "texto"),
             (int | None, "inteiro ou nulo"),
+            (float, "número"),
             (bool, "booleano"),
             (str | date | None, "texto ou data ou nulo"),
             (list[str], "lista de textos"),
@@ -140,7 +141,7 @@ class TestDescreverTipo:
         assert descrever_tipo(anotacao) == descricao
 
     def test_tipo_desconhecido_cai_na_representacao_do_python(self):
-        assert descrever_tipo(float) == str(float)
+        assert descrever_tipo(bytes) == str(bytes)
 
 
 class TestAliasDeprecado:
