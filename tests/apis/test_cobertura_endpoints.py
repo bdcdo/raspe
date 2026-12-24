@@ -174,9 +174,6 @@ FORA_DA_BASE = {
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
 PENDENTES = {
     ("senado", "/comissao/reuniao/notas/{codigoReuniao}"): "senado_notas_taquigraficas (PR 10)",
-    ("senado", "/orcamento/lista"): "senado_orcamento_lotes (PR 10)",
-    ("senado", "/orcamento/oficios"): "senado_orcamento_oficios (PR 10)",
-    ("senado", "/orcamento/oficios/{numeroSedol}"): "senado_orcamento_oficios (PR 10)",
     ("senado", "/taquigrafia/notas/reuniao/{idReuniao}"): "senado_notas_taquigraficas (PR 10)",
     ("senado", "/taquigrafia/notas/sessao/{idSessao}"): "senado_notas_taquigraficas (PR 10)",
     ("senado", "/taquigrafia/videos/reuniao/{idReuniao}"): "senado_videos (PR 10)",

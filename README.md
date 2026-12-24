@@ -217,6 +217,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (o que tramita hoje) | `raspe.senado_autores()`, `senado_processos_em_tramitacao()`, `senado_distribuicao_autoria()`, `senado_distribuicao_relatoria()` | Autores de processos em tramitação, processos em cada colegiado por tipo e ano, e a distribuição da autoria e da relatoria pelas comissões, pela API oficial de Dados Abertos |
 | Senado (vetos) | `raspe.senado_vetos()`, `senado_vetos_dispositivos()`, `senado_vetos_votacoes()` | Vetos presidenciais por ano ou situação, os dispositivos de cada veto com o resultado e a votação nominal de cada dispositivo no Congresso, pela API oficial de Dados Abertos |
 | Senado (normas) | `raspe.senado_normas()`, `senado_normas_detalhes()`, `senado_termos()` | Pesquisa de normas federais, o detalhe de cada norma (publicações, alterações feitas e sofridas, indexação) e o catálogo de termos que as indexa, pela API oficial de Dados Abertos |
+| Senado (orçamento) | `raspe.senado_orcamento_lotes()`, `senado_orcamento_oficios()` | Lotes de emendas ao orçamento por autor e projeto de lei orçamentária, e os ofícios de apoio às emendas, com as emendas apoiadas, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -709,6 +710,29 @@ Regras da API (vistas em 24/12/2026):
 - O detalhe pelo caminho aceita o tipo com ou sem o sufixo (`LEI` ou `LEI-n`). A norma sem número vai por tipo, dia da assinatura e sequencial (`AILEI/20240715/0`).
 - No detalhe, as publicações, as normas posteriores (`vides`) e anteriores (`edivs`) e os dispositivos citados (`disps`) vêm em listas de objetos. As listas de dentro desses itens ficam como a API as manda. A catalogação, a indexação e as classes vêm em listas de textos.
 - O termo é procurado como palavra inteira, sem diferenciar maiúsculas nem acentos (`saude` acha SAUDE PUBLICA, `sau` não acha nada). Sem termo nem tipo, vem o catálogo inteiro (cerca de 2 MB).
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: emendas ao orçamento
+
+Duas tabelas da API de Dados Abertos do Senado, sobre as emendas aos projetos de lei orçamentária (LOA, LDO e PPA):
+
+```python
+import raspe
+
+# Os lotes de emendas, um por autor e projeto
+lotes = raspe.senado_orcamento_lotes().raspar()
+
+# Os ofícios de apoio às emendas: todos, ou pelo protocolo de apresentação
+oficios = raspe.senado_orcamento_oficios().raspar()
+raspe.senado_orcamento_oficios().raspar(protocolo="CD261249149000")
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- As duas listas vêm inteiras, sem filtro nem paginação: 7.513 lotes (2,5 MB) e 1.558 ofícios (8,6 MB).
+- O detalhe do ofício vai pelo protocolo de apresentação, e não pelo `id`. O protocolo inexistente responde 404, e o raspe levanta `APIError`; numa lista de protocolos, o que falta fica de fora, com um aviso. Cerca de um em cada cinco ofícios não tem protocolo e só sai na lista completa.
+- As emendas de cada ofício ficam numa lista de objetos, como a API as escreve. Parte delas vem só com tipo, favorecido e órgão, sem número nem autor. O favorecido quase sempre é pessoa jurídica, mas algumas emendas trazem um CPF no campo `cnpjFavorecido`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

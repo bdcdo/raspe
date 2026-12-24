@@ -9,8 +9,9 @@ Adaptadas de ``juscraper/tests/`` (``test_samples_proveniencia.py``,
 - **drift da captura**: todo script de captura importa o raspador de
   ``raspe.scrapers``, para montar o pedido com o código dele, e não com URL e
   parâmetros copiados, que divergiriam do raspador em silêncio;
-- **CPF**: nenhum sample traz CPF real. O de deputado (``/deputados/{id}``) e o
-  de fornecedor pessoa física (despesas) entram trocados por ``CPF_FICTICIO``.
+- **CPF**: nenhum sample traz CPF real. O de deputado (``/deputados/{id}``), o
+  de fornecedor pessoa física (despesas) e o de favorecido pessoa física (ofícios do
+  orçamento do Senado) entram trocados por ``CPF_FICTICIO``.
 """
 
 import ast
@@ -29,8 +30,9 @@ SEM_SCRIPT: dict[str, str] = {}
 #: O único CPF que pode aparecer num sample, com e sem máscara.
 CPF_FICTICIO = "00000000000"
 _CPF_COM_MASCARA = re.compile(r"(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)")
-# Campo JSON cujo nome tem "cpf" (cpf, cnpjCpfFornecedor...) com 11 dígitos, com ou sem máscara.
-_CAMPO_CPF = re.compile(r'"[A-Za-z_]*[Cc][Pp][Ff][A-Za-z_]*"\s*:\s*"([\d.\-]+)"')
+# Campo JSON cujo nome tem "cpf" ou "cnpj" (cpf, cnpjCpfFornecedor, cnpjFavorecido...) com 11 dígitos, com ou sem
+# máscara: há API que põe o CPF do favorecido pessoa física no campo do CNPJ.
+_CAMPO_CPF = re.compile(r'"[A-Za-z_]*(?:[Cc][Pp][Ff]|[Cc][Nn][Pp][Jj])[A-Za-z_]*"\s*:\s*"([\d.\-]+)"')
 
 
 def pastas_sem_script(raiz: Path = TESTS) -> list[str]:
@@ -96,3 +98,5 @@ def test_guarda_de_cpf_acha_as_duas_formas_e_deixa_o_ficticio():
     assert cpfs_reais('<td>CPF 123.456.789-09</td>') == ["123.456.789-09"]
     assert not cpfs_reais(f'{{"cpf": "{CPF_FICTICIO}"}}')
     assert not cpfs_reais('{"cnpjCpfFornecedor": "12345678000199"}')  # CNPJ, 14 dígitos
+    assert cpfs_reais('{"cnpjFavorecido": "12345678909"}') == ["12345678909"]
+    assert not cpfs_reais('{"cnpjFavorecido": "12345678000199"}')

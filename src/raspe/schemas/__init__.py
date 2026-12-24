@@ -153,6 +153,12 @@ from .senado_normas import (
     OutputSenadoNormasDetalhes,
     OutputSenadoTermos,
 )
+from .senado_orcamento import (
+    InputSenadoOrcamentoLotes,
+    InputSenadoOrcamentoOficios,
+    OutputSenadoOrcamentoLotes,
+    OutputSenadoOrcamentoOficios,
+)
 from .senado_processos import InputSenadoProcessos, OutputSenadoProcessos
 from .senado_processos_detalhes import (
     InputSenadoDocumentos,
@@ -284,6 +290,8 @@ __all__ = [
     "InputSenadoNormas",
     "InputSenadoNormasDetalhes",
     "InputSenadoTermos",
+    "InputSenadoOrcamentoLotes",
+    "InputSenadoOrcamentoOficios",
     "InputSenadoAutores",
     "InputSenadoDistribuicaoAutoria",
     "InputSenadoDistribuicaoRelatoria",
@@ -383,6 +391,8 @@ __all__ = [
     "OutputSenadoNormas",
     "OutputSenadoNormasDetalhes",
     "OutputSenadoTermos",
+    "OutputSenadoOrcamentoLotes",
+    "OutputSenadoOrcamentoOficios",
     "OutputSenadoAutores",
     "OutputSenadoDistribuicaoAutoria",
     "OutputSenadoDistribuicaoRelatoria",

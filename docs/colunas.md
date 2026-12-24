@@ -1426,6 +1426,39 @@ Schema: `OutputSenadoNormasDetalhes`.
 | `classes` | lista de textos | Classes temáticas, níveis separados por ` / `. | ['Jurídico / Direito de Trânsito'] |
 | `data_atualizacao` | texto ou nulo | Última atualização (ISO 8601). | 2025-11-24T18:54:24Z |
 
+## `raspe.senado_orcamento_lotes()`
+
+Schema: `OutputSenadoOrcamentoLotes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `sigla_tipo_pl_orcamento` | texto | Tipo do projeto: LOA, LDO ou PPA. | LOA |
+| `descricao_tipo_pl_orcamento` | texto | Nome do tipo do projeto. | Lei Orçamentária Anual |
+| `numero_materia` | inteiro | Número do projeto de lei orçamentária. | 29 |
+| `ano_materia` | inteiro | Ano do projeto. | 2023 |
+| `ano_execucao` | inteiro | Ano em que o orçamento é executado. | 2024 |
+| `codigo_autor_orcamento` | inteiro | Código do autor das emendas. | 4290 |
+| `nome_autor_orcamento` | texto | Autor: parlamentar, bancada estadual ou comissão. | Abilio Brunini |
+| `email_autor_orcamento` | texto ou nulo | E-mail institucional do autor; falta em parte dos lotes. | dep.abiliobrunini@camara.leg.br |
+| `indicador_ativo` | texto | Se o autor está ativo (Sim ou Não). | Não |
+| `quantidade_emendas` | inteiro | Emendas do lote. | 10 |
+| `data_operacao` | texto | Dia da apresentação do lote (AAAA-MM-DD). | 2023-11-29 |
+
+## `raspe.senado_orcamento_oficios()`
+
+Schema: `OutputSenadoOrcamentoOficios`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `protocolo` | texto ou nulo | Protocolo pedido em `protocolo`, ou nulo. | CD261249149000 |
+| `id` | inteiro | Código do ofício. | 9085 |
+| `tratamento` | texto | Cargo de quem assina, como escrito no ofício (Deputado(a), Senador(a), Prefeito...). | Deputado(a) |
+| `nome` | texto ou nulo | Nome de quem assina. | Igor Timo |
+| `numero_protocolo_apresentacao` | texto ou nulo | Protocolo de apresentação; falta em parte dos ofícios. | CD261249149000 |
+| `numero_protocolo_retirada` | texto ou nulo | Protocolo de retirada, no ofício retirado. | CD262625147800 |
+| `data_inclusao` | texto | Data e hora da inclusão (ISO 8601). | 2026-12-21T18:48:12.000+00:00 |
+| `emendas` | lista de objetos | Emendas apoiadas, com número, ano, autor, tipo (como RP8 ou RP9), favorecido (nome e CNPJ), órgão, unidade orçamentária, ação e nota de empenho, como a API as escreve; parte delas só com tipo, favorecido e órgão. | [{'id': 2835, 'numero': '202360110003', 'ano': '2023', 'autor': 'COM. DESENV REGIONAL E TURISMO', 'tipo': 'RP8', 'cnpjFavorecido': '17963083000117', 'nomeFavorecido': 'MUNICIPIO DE ARACUAI', 'codOrgaoUge': 56000, 'nomeOrgaoUge': 'MINISTERIO DAS CIDADES', 'codUnidadeOrcamentaria': 56101, 'nomeUnidadeOrcamentaria': 'MINISTERIO DAS CIDADES', 'acaoOrcamentaria': '00T1', 'notaEmpenho': '175004000012023NE001262'}] |
+
 ## `raspe.senado_orientacoes()`
 
 Schema: `OutputSenadoOrientacoes`.

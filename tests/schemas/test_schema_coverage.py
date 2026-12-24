@@ -71,6 +71,8 @@ from raspe.schemas import (
     InputSenadoLiderancas,
     InputSenadoNormas,
     InputSenadoNormasDetalhes,
+    InputSenadoOrcamentoLotes,
+    InputSenadoOrcamentoOficios,
     InputSenadoOrientacoes,
     InputSenadoPorColegiado,
     InputSenadoPorSenador,
@@ -170,6 +172,8 @@ from raspe.schemas import (
     OutputSenadoLiderancas,
     OutputSenadoNormas,
     OutputSenadoNormasDetalhes,
+    OutputSenadoOrcamentoLotes,
+    OutputSenadoOrcamentoOficios,
     OutputSenadoOrientacoes,
     OutputSenadoPrazos,
     OutputSenadoProcessos,
@@ -284,6 +288,7 @@ from raspe.scrapers.senado_discursos import (
     ScraperSenadoSenadoresDiscursos,
 )
 from raspe.scrapers.senado_normas import ScraperSenadoNormas, ScraperSenadoNormasDetalhes, ScraperSenadoTermos
+from raspe.scrapers.senado_orcamento import ScraperSenadoOrcamentoLotes, ScraperSenadoOrcamentoOficios
 from raspe.scrapers.senado_processos import ScraperSenadoProcessos
 from raspe.scrapers.senado_processos_detalhes import (
     ScraperSenadoDocumentos,
@@ -513,6 +518,14 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoTermos: Registro(
         InputSenadoTermos, OutputSenadoTermos, ScraperSenadoTermos, "senado_normas",
         _amostras("senado_termos", "typical", "tipo", "single_page", "no_results"),
+    ),
+    ScraperSenadoOrcamentoLotes: Registro(
+        InputSenadoOrcamentoLotes, OutputSenadoOrcamentoLotes, ScraperSenadoOrcamentoLotes, "senado_orcamento",
+        _amostras("senado_orcamento_lotes", "typical"),
+    ),
+    ScraperSenadoOrcamentoOficios: Registro(
+        InputSenadoOrcamentoOficios, OutputSenadoOrcamentoOficios, ScraperSenadoOrcamentoOficios, "senado_orcamento",
+        _amostras("senado_orcamento_oficios", "typical", "single_page"),
     ),
     ScraperSenadoDiscursos: Registro(
         InputSenadoDiscursos, OutputSenadoDiscursos, ScraperSenadoDiscursos, "senado_discursos",
