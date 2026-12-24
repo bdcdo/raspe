@@ -20,19 +20,32 @@ from raspe.abstract_scraper import AbstractScraper
 from raspe.schemas import (
     InputBase,
     InputCamara,
+    InputCamaraBlocos,
     InputCamaraDeputados,
     InputCamaraDeputadosOrgaos,
     InputCamaraDespesas,
     InputCamaraDiscursos,
     InputCamaraEventos,
+    InputCamaraFrentes,
+    InputCamaraGrupos,
+    InputCamaraGruposMembros,
+    InputCamaraLegislaturas,
     InputCamaraOrgaos,
     InputCamaraOrgaosMembros,
+    InputCamaraPartidos,
+    InputCamaraPartidosMembros,
+    InputCamaraPorBloco,
     InputCamaraPorDeputado,
     InputCamaraPorEvento,
+    InputCamaraPorFrente,
+    InputCamaraPorGrupo,
+    InputCamaraPorLegislatura,
     InputCamaraPorOrgao,
+    InputCamaraPorPartido,
     InputCamaraPorProposicao,
     InputCamaraPorVotacao,
     InputCamaraProposicoes,
+    InputCamaraReferencias,
     InputCamaraTramitacoes,
     InputCamaraVotacoes,
     InputCapes,
@@ -57,6 +70,8 @@ from raspe.schemas import (
     InputSenadoVotacoesComissao,
     OutputBase,
     OutputCamara,
+    OutputCamaraBlocos,
+    OutputCamaraBlocosPartidos,
     OutputCamaraDeputados,
     OutputCamaraDeputadosDetalhes,
     OutputCamaraDeputadosFrentes,
@@ -72,16 +87,31 @@ from raspe.schemas import (
     OutputCamaraEventosDetalhes,
     OutputCamaraEventosOrgaos,
     OutputCamaraEventosPauta,
+    OutputCamaraFrentes,
+    OutputCamaraFrentesDetalhes,
+    OutputCamaraFrentesMembros,
+    OutputCamaraGrupos,
+    OutputCamaraGruposDetalhes,
+    OutputCamaraGruposHistorico,
+    OutputCamaraGruposMembros,
+    OutputCamaraLegislaturas,
+    OutputCamaraLideres,
+    OutputCamaraMesa,
     OutputCamaraOrgaos,
     OutputCamaraOrgaosDetalhes,
     OutputCamaraOrgaosMembros,
     OutputCamaraOrientacoes,
+    OutputCamaraPartidos,
+    OutputCamaraPartidosDetalhes,
+    OutputCamaraPartidosLideres,
+    OutputCamaraPartidosMembros,
     OutputCamaraProposicoes,
     OutputCamaraProposicoesAutores,
     OutputCamaraProposicoesDetalhes,
     OutputCamaraProposicoesRelacionadas,
     OutputCamaraProposicoesTemas,
     OutputCamaraProposicoesTramitacoes,
+    OutputCamaraReferencias,
     OutputCamaraVotacoes,
     OutputCamaraVotacoesDetalhes,
     OutputCamaraVotos,
@@ -134,7 +164,27 @@ from raspe.scrapers.camara_eventos import (
     ScraperCamaraEventosOrgaos,
     ScraperCamaraEventosPauta,
 )
+from raspe.scrapers.camara_frentes import (
+    ScraperCamaraFrentes,
+    ScraperCamaraFrentesDetalhes,
+    ScraperCamaraFrentesMembros,
+)
+from raspe.scrapers.camara_grupos import (
+    ScraperCamaraGrupos,
+    ScraperCamaraGruposDetalhes,
+    ScraperCamaraGruposHistorico,
+    ScraperCamaraGruposMembros,
+)
+from raspe.scrapers.camara_legislaturas import ScraperCamaraLegislaturas, ScraperCamaraLideres, ScraperCamaraMesa
 from raspe.scrapers.camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
+from raspe.scrapers.camara_partidos import (
+    ScraperCamaraBlocos,
+    ScraperCamaraBlocosPartidos,
+    ScraperCamaraPartidos,
+    ScraperCamaraPartidosDetalhes,
+    ScraperCamaraPartidosLideres,
+    ScraperCamaraPartidosMembros,
+)
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
 from raspe.scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesAutores,
@@ -143,6 +193,7 @@ from raspe.scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesTemas,
     ScraperCamaraProposicoesTramitacoes,
 )
+from raspe.scrapers.camara_referencias import ScraperCamaraReferencias
 from raspe.scrapers.camara_votacoes import (
     ScraperCamaraOrientacoes,
     ScraperCamaraVotacoes,
@@ -337,6 +388,74 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperCamaraDiscursos: Registro(
         InputCamaraDiscursos, OutputCamaraDiscursos, ScraperCamaraDiscursos, "camara_discursos",
         _amostras("camara_discursos", "page_01", "page_02", "single_page", "no_results"),
+    ),
+    ScraperCamaraPartidos: Registro(
+        InputCamaraPartidos, OutputCamaraPartidos, ScraperCamaraPartidos, "camara_partidos",
+        _amostras("camara_partidos", "single_page", "atual", "no_results"),
+    ),
+    ScraperCamaraPartidosDetalhes: Registro(
+        InputCamaraPorPartido, OutputCamaraPartidosDetalhes, ScraperCamaraPartidosDetalhes, "camara_partidos",
+        _amostras("camara_partidos_detalhes", "partido_01", "partido_02"),
+    ),
+    ScraperCamaraPartidosMembros: Registro(
+        InputCamaraPartidosMembros, OutputCamaraPartidosMembros, ScraperCamaraPartidosMembros, "camara_partidos",
+        _amostras("camara_partidos_membros", "page_01", "page_02", "single_page", "no_results"),
+    ),
+    ScraperCamaraPartidosLideres: Registro(
+        InputCamaraPorPartido, OutputCamaraPartidosLideres, ScraperCamaraPartidosLideres, "camara_partidos",
+        _amostras("camara_partidos_lideres", "single_page", "no_results"),
+    ),
+    ScraperCamaraBlocos: Registro(
+        InputCamaraBlocos, OutputCamaraBlocos, ScraperCamaraBlocos, "camara_partidos",
+        _amostras("camara_blocos", "legislatura", "atual", "bloco", "no_results"),
+    ),
+    ScraperCamaraBlocosPartidos: Registro(
+        InputCamaraPorBloco, OutputCamaraBlocosPartidos, ScraperCamaraBlocosPartidos, "camara_partidos",
+        _amostras("camara_blocos_partidos", "bloco", "no_results"),
+    ),
+    ScraperCamaraLegislaturas: Registro(
+        InputCamaraLegislaturas, OutputCamaraLegislaturas, ScraperCamaraLegislaturas, "camara_legislaturas",
+        _amostras("camara_legislaturas", "single_page", "data", "legislatura", "no_results"),
+    ),
+    ScraperCamaraLideres: Registro(
+        InputCamaraPorLegislatura, OutputCamaraLideres, ScraperCamaraLideres, "camara_legislaturas",
+        _amostras("camara_lideres", "page_01", "page_02", "page_03", "page_04", "page_05", "page_06", "no_results"),
+    ),
+    ScraperCamaraMesa: Registro(
+        InputCamaraPorLegislatura, OutputCamaraMesa, ScraperCamaraMesa, "camara_legislaturas",
+        _amostras("camara_mesa", "legislatura_01", "legislatura_02", "no_results"),
+    ),
+    ScraperCamaraFrentes: Registro(
+        InputCamaraFrentes, OutputCamaraFrentes, ScraperCamaraFrentes, "camara_frentes",
+        _amostras("camara_frentes", "page_01", "page_02", "single_page", "no_results"),
+    ),
+    ScraperCamaraFrentesDetalhes: Registro(
+        InputCamaraPorFrente, OutputCamaraFrentesDetalhes, ScraperCamaraFrentesDetalhes, "camara_frentes",
+        _amostras("camara_frentes_detalhes", "frente_01", "frente_02"),
+    ),
+    ScraperCamaraFrentesMembros: Registro(
+        InputCamaraPorFrente, OutputCamaraFrentesMembros, ScraperCamaraFrentesMembros, "camara_frentes",
+        _amostras("camara_frentes_membros", "frente_01", "frente_02"),
+    ),
+    ScraperCamaraGrupos: Registro(
+        InputCamaraGrupos, OutputCamaraGrupos, ScraperCamaraGrupos, "camara_grupos",
+        _amostras("camara_grupos", "page_01", "page_02"),
+    ),
+    ScraperCamaraGruposDetalhes: Registro(
+        InputCamaraPorGrupo, OutputCamaraGruposDetalhes, ScraperCamaraGruposDetalhes, "camara_grupos",
+        _amostras("camara_grupos_detalhes", "grupo_01", "grupo_02"),
+    ),
+    ScraperCamaraGruposHistorico: Registro(
+        InputCamaraPorGrupo, OutputCamaraGruposHistorico, ScraperCamaraGruposHistorico, "camara_grupos",
+        _amostras("camara_grupos_historico", "grupo", "no_results"),
+    ),
+    ScraperCamaraGruposMembros: Registro(
+        InputCamaraGruposMembros, OutputCamaraGruposMembros, ScraperCamaraGruposMembros, "camara_grupos",
+        _amostras("camara_grupos_membros", "single_page", "periodo", "no_results"),
+    ),
+    ScraperCamaraReferencias: Registro(
+        InputCamaraReferencias, OutputCamaraReferencias, ScraperCamaraReferencias, "camara_referencias",
+        _amostras("camara_referencias", "tipos_evento", "situacoes_deputado"),
     ),
     ScraperCamaraEventos: Registro(
         InputCamaraEventos, OutputCamaraEventos, ScraperCamaraEventos, "camara_eventos",

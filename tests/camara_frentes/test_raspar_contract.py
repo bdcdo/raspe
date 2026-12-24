@@ -1,0 +1,100 @@
+"""Contratos offline das frentes parlamentares da Câmara.
+
+Samples reais de ``tests/fixtures/capture/camara_frentes.py``.
+"""
+
+import pytest
+import responses
+
+from raspe.exceptions import APIError
+from raspe.scrapers.camara_frentes import (
+    ScraperCamaraFrentes,
+    ScraperCamaraFrentesDetalhes,
+    ScraperCamaraFrentesMembros,
+)
+from tests._helpers import registrar_pagina_api, registrar_resposta_api
+
+API = "https://dadosabertos.camara.leg.br/api/v2/frentes"
+PASTA = "camara_frentes"
+
+
+class TestFrentes:
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_paginacao(self, mocker):
+        dormir = mocker.patch("time.sleep")
+        registrar_pagina_api(API, PASTA, "camara_frentes/page_01", 113, 1, idLegislatura="52")
+        registrar_pagina_api(API, PASTA, "camara_frentes/page_02", 113, 2, idLegislatura="52")
+
+        df = ScraperCamaraFrentes(debug=False).raspar(id_legislatura=52)
+
+        assert list(df.columns) == ScraperCamaraFrentes.schema_saida.colunas()
+        assert len(df) == 113 and df["id"].is_unique and (df["id_legislatura"] == 52).all()
+        dormir.assert_called_once_with(0.5)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_single_page(self):
+        registrar_pagina_api(API, PASTA, "camara_frentes/single_page", 99, idLegislatura="53")
+
+        assert len(ScraperCamaraFrentes(debug=False).raspar(id_legislatura=53)) == 99
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_no_results(self):
+        registrar_pagina_api(API, PASTA, "camara_frentes/no_results", 0, idLegislatura="51")
+
+        df = ScraperCamaraFrentes(debug=False).raspar(id_legislatura=51)
+
+        assert df.empty
+        assert list(df.columns) == ScraperCamaraFrentes.schema_saida.colunas()
+
+
+class TestFrentesDetalhes:
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_lista_de_frentes(self, mocker):
+        mocker.patch("time.sleep")
+        registrar_resposta_api(f"{API}/55703", PASTA, "camara_frentes_detalhes/frente_01")
+        registrar_resposta_api(f"{API}/52171", PASTA, "camara_frentes_detalhes/frente_02")
+
+        df = ScraperCamaraFrentesDetalhes(debug=False).raspar(id_frente=[55703, 52171])
+
+        assert list(df.columns) == ScraperCamaraFrentesDetalhes.schema_saida.colunas()
+        assert df["id_frente"].tolist() == df["id"].tolist() == [55703, 52171]
+        assert df.loc[0, "coordenador_nome"] == "Duarte Jr."
+        # Na frente antiga, o coordenador vem só com o nome.
+        assert df.loc[1, "coordenador_nome"] == "Alexandre Cardoso" and df["coordenador_id"].isna().tolist() == [
+            False, True
+        ]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_single_page(self):
+        registrar_resposta_api(f"{API}/55703", PASTA, "camara_frentes_detalhes/frente_01")
+
+        assert ScraperCamaraFrentesDetalhes(debug=False).raspar(id_frente=55703)["id_legislatura"].tolist() == [57]
+
+    @responses.activate
+    def test_frente_inexistente_levanta_com_a_explicacao_da_api(self):
+        responses.add(
+            responses.GET, f"{API}/1", status=404,
+            json={"status": 404, "detail": "A URL passada se refere a um recurso que não existe no sistema."},
+        )
+        with pytest.raises(APIError, match="HTTP 404"):
+            ScraperCamaraFrentesDetalhes(debug=False).raspar(id_frente=1)
+
+
+class TestFrentesMembros:
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_lista_de_frentes(self, mocker):
+        mocker.patch("time.sleep")
+        registrar_resposta_api(f"{API}/55703/membros", PASTA, "camara_frentes_membros/frente_01")
+        registrar_resposta_api(f"{API}/52171/membros", PASTA, "camara_frentes_membros/frente_02")
+
+        df = ScraperCamaraFrentesMembros(debug=False).raspar(id_frente=[55703, 52171])
+
+        assert list(df.columns) == ScraperCamaraFrentesMembros.schema_saida.colunas()
+        assert df["id_frente"].value_counts().to_dict() == {55703: 197, 52171: 1}
+        assert df.loc[0, "titulo"] == "Coordenador"
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_single_page(self):
+        registrar_resposta_api(f"{API}/55703/membros", PASTA, "camara_frentes_membros/frente_01")
+
+        assert len(ScraperCamaraFrentesMembros(debug=False).raspar(id_frente=55703)) == 197
