@@ -114,7 +114,8 @@ class Rota:
         padrao_id: Expressão regular que o id da rota tem de casar inteiro, com
             grupos nomeados que preenchem o caminho (``PEC 45/2019`` em
             ``/materia/{sigla}/{numero}/{ano}``). A barra que um grupo casa fica
-            no caminho: ``(?P<lista>[a-z]+/[A-Za-z]+)`` atende ``/{lista}``.
+            no caminho: ``(?P<lista>[a-z]+/[A-Za-z]+)`` atende ``/{lista}``. Esse
+            grupo não deve casar o ponto, que formaria ``..`` e mudaria a rota.
 
     Além de ``{id}`` e dos grupos de ``padrao_id``, o caminho pode ter
     ``{<parâmetro de raspar()>}``, como ``{data_inicio}``: o parâmetro vai no
