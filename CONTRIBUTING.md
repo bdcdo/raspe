@@ -131,8 +131,9 @@ registro: a base manda a de hoje), `coluna_data`, `formato_data` (`%Y%m%d` em bo
 grupos nomeados que dividem o id no caminho: `PEC 45/2019` em `/materia/{sigla}/{numero}/{ano}`).
 O caminho também aceita `{<parâmetro>}`, como `/agenda/{data_inicio}/{data_fim}`: o parâmetro
 vai no caminho e fica obrigatório na rota. Declare `coluna_id` quando o período for dividido, para
-tirar as linhas repetidas entre janelas. Filtro que a rota não aceita é recusado com
-`ValidationError` antes da coleta. Lista vazia num id ou filtro, depois das demais validações da rota,
+tirar as linhas repetidas entre janelas; uma tupla de colunas faz a chave composta, quando o código
+se repete em linhas legítimas (a sessão que atravessa dias vem uma vez por dia). Filtro que a rota
+não aceita é recusado com `ValidationError` antes da coleta. Lista vazia num id ou filtro, depois das demais validações da rota,
 devolve o DataFrame vazio sem requisição, e item repetido sai uma vez só: a tabela não trata nenhum dos dois.
 
 No Senado, a tabela herda de `SenadoAPIScraper` (a raiz já é `API_SENADO`) e declara onde estão
