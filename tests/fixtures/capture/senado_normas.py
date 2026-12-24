@@ -22,6 +22,7 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
 """
 
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -57,6 +58,11 @@ TERMOS = (
 )
 
 
+def _como_lista(no: Any) -> list:
+    """O nó como lista: o XML convertido manda o item único como objeto, e a lista vazia some."""
+    return no if isinstance(no, list) else [no] if no else []
+
+
 def _cortar(objeto: Any, *chaves: str) -> None:
     """Corta nos primeiros itens a lista em ``objeto[chave_1][chave_2]...``, se houver."""
     for chave in chaves[:-1]:
@@ -65,7 +71,7 @@ def _cortar(objeto: Any, *chaves: str) -> None:
         objeto[chaves[-1]] = objeto[chaves[-1]][:ITENS_POR_LISTA]
 
 
-def _enxugar(corpo: bytes, cortar) -> bytes:
+def _enxugar(corpo: bytes, cortar: Callable[[dict], None]) -> bytes:
     resposta = json.loads(corpo)
     (raiz,) = resposta.values()
     cortar(raiz)
@@ -78,28 +84,26 @@ def _primeiras_normas(corpo: bytes) -> bytes:
 
 def _detalhe_enxuto(corpo: bytes) -> bytes:
     def cortar(raiz: dict) -> None:
-        documentos = raiz.get("documentos") or {}
-        for documento in documentos.get("documento", []):
-            for lista, item, dentro in (
-                ("publicacoes", "publicacao", None),
-                ("vides", "vide", ("itens", "item")),
-                ("edivs", "ediv", ("itens", "item")),
-                ("disps", "disp", ("refs", "ref")),
+        for documento in _como_lista((raiz.get("documentos") or {}).get("documento")):
+            for lista, item in (
+                ("publicacoes", "publicacao"), ("vides", "vide"), ("edivs", "ediv"), ("disps", "disp"),
+                ("indexacao", "frase"),
             ):
                 _cortar(documento, lista, item)
-                itens = (documento.get(lista) or {}).get(item, [])
-                for registro in itens if isinstance(itens, list) else [itens]:
-                    if dentro:
-                        _cortar(registro, *dentro)
-            _cortar(documento, "indexacao", "frase")
+            for lista, item, *dentro in (
+                ("vides", "vide", "itens", "item"),
+                ("edivs", "ediv", "itens", "item"),
+                ("disps", "disp", "refs", "ref"),
+            ):
+                for registro in _como_lista((documento.get(lista) or {}).get(item)):
+                    _cortar(registro, *dentro)
 
     return _enxugar(corpo, cortar)
 
 
 def _primeiros_termos(corpo: bytes) -> bytes:
     def cortar(raiz: dict) -> None:
-        tipos = (raiz.get("TiposTermo") or {}).get("TipoTermo", [])
-        for tipo in tipos if isinstance(tipos, list) else [tipos]:
+        for tipo in _como_lista((raiz.get("TiposTermo") or {}).get("TipoTermo")):
             _cortar(tipo, "Termos", "Termo")
 
     return _enxugar(corpo, cortar)
