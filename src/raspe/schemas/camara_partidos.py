@@ -16,11 +16,6 @@ from .camara_deputados import OutputCamaraDeputados
 _API = "https://dadosabertos.camara.leg.br/api/v2"
 
 
-def _id_partido() -> Any:
-    """Campo obrigatório ``id_partido``, que aceita valor ou lista."""
-    return campo_de_ids("Identificador do partido, como o `id` de `raspe.camara_partidos()`.", 36898, obrigatorio=True)
-
-
 def _id_legislatura(descricao: str) -> Any:
     """Filtro opcional por uma legislatura."""
     return Field(default=None, ge=1, description=descricao, examples=[57])
@@ -43,7 +38,9 @@ class InputCamaraPartidos(IntervaloDatasMixin):
 class InputCamaraPorPartido(InputBase):
     """Parâmetros de ``raspar()`` nas tabelas de um partido sem filtro (detalhes, líderes)."""
 
-    id_partido: int | list[int] = _id_partido()
+    id_partido: int | list[int] = campo_de_ids(
+        "Identificador do partido, como o `id` de `raspe.camara_partidos()`.", 36898, obrigatorio=True
+    )
 
 
 class InputCamaraBlocos(InputBase):

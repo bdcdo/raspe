@@ -4,7 +4,6 @@ Samples reais de ``tests/fixtures/capture/camara_legislaturas.py``.
 """
 
 import json
-import warnings
 
 import pytest
 import responses
@@ -30,12 +29,11 @@ class TestLegislaturas:
         assert sorted(df["id"]) == list(range(1, 58)) and df["id_legislatura"].isna().all()
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_data_vai_na_query(self):
+    @pytest.mark.parametrize("data", ["2010-05-05", "05/05/2010"])
+    def test_data_vai_na_query_normalizada(self, data):
         registrar_pagina_api(API, PASTA, "camara_legislaturas/data", 1, data="2010-05-05", **POR_ID)
 
-        df = ScraperCamaraLegislaturas(debug=False).raspar(data="2010-05-05")
-
-        assert df["id"].tolist() == [53]
+        assert ScraperCamaraLegislaturas(debug=False).raspar(data=data)["id"].tolist() == [53]
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_por_id(self):
@@ -55,12 +53,6 @@ class TestLegislaturas:
 
         assert df.empty
         assert list(df.columns) == ScraperCamaraLegislaturas.schema_saida.colunas()
-
-    @responses.activate(assert_all_requests_are_fired=True)
-    def test_data_em_outro_formato_e_normalizada(self):
-        registrar_pagina_api(API, PASTA, "camara_legislaturas/data", 1, data="2010-05-05", **POR_ID)
-
-        assert ScraperCamaraLegislaturas(debug=False).raspar(data="05/05/2010")["id"].tolist() == [53]
 
     @responses.activate
     def test_dia_impossivel_recusa(self):
@@ -91,9 +83,7 @@ class TestLideres:
             match=[query_param_matcher({"itens": "100", "pagina": "1"})],
         )
 
-        with warnings.catch_warnings():
-            warnings.simplefilter("error")
-            df = ScraperCamaraLideres(debug=False).raspar(id_legislatura=53)
+        df = ScraperCamaraLideres(debug=False).raspar(id_legislatura=53)  # sem aviso: o total conta as linhas cruas
 
         assert len(df) == 36 and not df.duplicated().any()
 

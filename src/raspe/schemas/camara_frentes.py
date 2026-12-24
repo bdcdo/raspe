@@ -8,9 +8,9 @@ o de ``raspe.camara_deputados_frentes()``.
 from pydantic import Field
 
 from .base import InputBase, OutputRaiz, campo_de_ids
+from .camara_deputados import OutputCamaraDeputados
 
 _API = "https://dadosabertos.camara.leg.br/api/v2"
-_FRENTE = "FRENTE PLURISSETORIAL EM DEFESA DAS FORÇAS ARMADAS"
 
 
 class InputCamaraFrentes(InputBase):
@@ -34,7 +34,7 @@ class OutputCamaraFrentes(OutputRaiz):
 
     id: int = Field(description="Identificador da frente.", examples=[52171])
     uri: str = Field(description="Endereço da frente na API.", examples=[f"{_API}/frentes/52171"])
-    titulo: str = Field(description="Nome da frente.", examples=[_FRENTE])
+    titulo: str = Field(description="Nome da frente.", examples=["FRENTE PLURISSETORIAL EM DEFESA DAS FORÇAS ARMADAS"])
     id_legislatura: int = Field(description="Legislatura da frente.", examples=[52])
 
 
@@ -77,20 +77,9 @@ class OutputCamaraFrentesDetalhes(OutputCamaraFrentes, _PorFrente):
     coordenador_email: str | None = Field(description="E-mail do coordenador.", examples=["dep.duartejr@camara.leg.br"])
 
 
-class OutputCamaraFrentesMembros(_PorFrente):
-    """Deputados de uma frente parlamentar (``/frentes/{id}/membros``)."""
+class OutputCamaraFrentesMembros(OutputCamaraDeputados, _PorFrente):
+    """Deputados de uma frente (``/frentes/{id}/membros``): as colunas de ``raspe.camara_deputados()`` e o papel."""
 
-    id: int = Field(description="Deputado, o `id` de `raspe.camara_deputados()`.", examples=[220686])
-    uri: str = Field(description="Endereço do deputado na API.", examples=[f"{_API}/deputados/220686"])
-    nome: str = Field(description="Nome parlamentar.", examples=["Duarte Jr."])
-    sigla_partido: str | None = Field(description="Sigla do partido.", examples=["AVANTE"])
-    uri_partido: str | None = Field(description="Partido na API.", examples=[f"{_API}/partidos/36898"])
-    sigla_uf: str | None = Field(description="Unidade da federação.", examples=["MA"])
-    id_legislatura: int = Field(description="Legislatura.", examples=[57])
-    url_foto: str | None = Field(
-        description="Endereço da foto.", examples=["https://www.camara.leg.br/internet/deputado/bandep/220686.jpg"]
-    )
-    email: str | None = Field(description="E-mail do gabinete, ou nulo.", examples=["dep.duartejr@camara.leg.br"])
     titulo: str = Field(description="Papel na frente.", examples=["Coordenador", "Membro"])
     cod_titulo: int = Field(description="Código do papel.", examples=[14])
     data_inicio: str | None = Field(description="Início (a API manda nulo).", examples=[None])

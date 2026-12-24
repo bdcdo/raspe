@@ -216,20 +216,20 @@ def ativos() -> set[tuple[str, str]]:
 
 
 def _literais(anotacao: Any) -> list[str]:
-    """Os valores dos ``Literal`` de uma anotação (``Tabela | list[Tabela]``), na ordem em que aparecem."""
+    """Os valores dos ``Literal`` de uma anotação (``Tabela | list[Tabela]``), sem repetição e em ordem."""
     if get_origin(anotacao) is Literal:
         return list(get_args(anotacao))
-    return [valor for argumento in get_args(anotacao) for valor in _literais(argumento)]
+    return list(dict.fromkeys(valor for argumento in get_args(anotacao) for valor in _literais(argumento)))
 
 
 def _caminhos(classe: type[APIScraper], chave: str | None, rota: Rota) -> list[str]:
     """Os caminhos que uma rota atende: o dela, ou um por valor do id, quando o id é um ``Literal`` que
     preenche o caminho por ``padrao_id`` (as tabelas de ``camara_referencias``)."""
-    campo = classe.schema_entrada.model_fields.get(chave) if chave and classe.schema_entrada else None
-    valores = _literais(campo.annotation) if campo is not None and rota.padrao_id else []
-    if not valores:
+    if not rota.padrao_id:
         return [rota.caminho]
-    return [rota.caminho.format(**re.fullmatch(rota.padrao_id, valor).groupdict()) for valor in valores]
+    valores = _literais(classe.schema_entrada.model_fields[chave].annotation)
+    caminhos = [rota.caminho.format(**re.fullmatch(rota.padrao_id, valor).groupdict()) for valor in valores]
+    return caminhos or [rota.caminho]
 
 
 def das_rotas() -> dict[tuple[str, str], str]:

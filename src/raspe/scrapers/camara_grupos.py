@@ -69,11 +69,11 @@ class ScraperCamaraGruposDetalhes(APIScraper):
         Returns:
             list[dict]: O grupo.
         """
-        return [
-            {**{k: v for k, v in grupo.items() if k != 'ultimoStatusID'},
-             'ultimoStatus': {**(grupo.get('ultimoStatusID') or {}), **(grupo.get('ultimoStatus') or {})} or None}
-            for grupo in super()._itens(corpo)
-        ]
+        grupos = super()._itens(corpo)
+        for grupo in grupos:
+            status = {**(grupo.pop('ultimoStatusID', None) or {}), **(grupo.get('ultimoStatus') or {})}
+            grupo['ultimoStatus'] = status or None
+        return grupos
 
 
 class ScraperCamaraGruposHistorico(APIScraper):

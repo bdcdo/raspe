@@ -6,7 +6,6 @@ O ``id`` de ``camara_legislaturas()`` é o ``id_legislatura`` das demais (57 é 
 """
 
 from datetime import date
-from typing import Any
 
 from pydantic import Field, field_validator
 
@@ -16,14 +15,6 @@ from raspe.utils import validar_data
 from .base import InputBase, OutputRaiz, campo_de_ids
 
 _API = "https://dadosabertos.camara.leg.br/api/v2"
-
-
-def _id_legislatura(exemplo: int) -> Any:
-    """Campo obrigatório ``id_legislatura``, que aceita valor ou lista."""
-    return campo_de_ids(
-        "Legislatura, como o `id` de `raspe.camara_legislaturas()` (57 é a de 2023 a 2027).", exemplo,
-        obrigatorio=True,
-    )
 
 
 class InputCamaraLegislaturas(InputBase):
@@ -49,7 +40,9 @@ class InputCamaraLegislaturas(InputBase):
 class InputCamaraPorLegislatura(InputBase):
     """Parâmetros de ``raspar()`` nas tabelas de uma legislatura (líderes, Mesa)."""
 
-    id_legislatura: int | list[int] = _id_legislatura(57)
+    id_legislatura: int | list[int] = campo_de_ids(
+        "Legislatura, como o `id` de `raspe.camara_legislaturas()` (57 é a de 2023 a 2027).", 57, obrigatorio=True
+    )
 
 
 class OutputCamaraLegislaturas(OutputRaiz):
@@ -63,7 +56,7 @@ class OutputCamaraLegislaturas(OutputRaiz):
 
 
 class _PorLegislatura(OutputRaiz):
-    """Coluna ``id_legislatura``; vem antes das demais nas tabelas que a põem à direita na lista de bases."""
+    """Coluna ``id_legislatura``."""
 
     id_legislatura: int = Field(description="Legislatura pedida em `id_legislatura`.", examples=[53])
 

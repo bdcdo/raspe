@@ -426,15 +426,15 @@ Schema: `OutputCamaraFrentesMembros`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_frente` | inteiro | Frente pedida em `id_frente`. | 55703 |
-| `id` | inteiro | Deputado, o `id` de `raspe.camara_deputados()`. | 220686 |
-| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/220686 |
-| `nome` | texto | Nome parlamentar. | Duarte Jr. |
-| `sigla_partido` | texto ou nulo | Sigla do partido. | AVANTE |
-| `uri_partido` | texto ou nulo | Partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/36898 |
-| `sigla_uf` | texto ou nulo | Unidade da federação. | MA |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome` | texto | Nome parlamentar. | Luiz Couto |
+| `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
 | `id_legislatura` | inteiro | Legislatura. | 57 |
-| `url_foto` | texto ou nulo | Endereço da foto. | https://www.camara.leg.br/internet/deputado/bandep/220686.jpg |
-| `email` | texto ou nulo | E-mail do gabinete, ou nulo. | dep.duartejr@camara.leg.br |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
 | `titulo` | texto | Papel na frente. | Coordenador |
 | `cod_titulo` | inteiro | Código do papel. | 14 |
 | `data_inicio` | texto ou nulo | Início (a API manda nulo). | None |
