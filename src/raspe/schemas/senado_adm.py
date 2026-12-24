@@ -12,7 +12,7 @@ from typing import Any
 
 from pydantic import Field
 
-from .base import AnoMixin, InputBase, OutputRaiz
+from .base import AnoMixin, InputBase, OutputRaiz, campo_de_ids
 
 # ---------------------------------------------------------------- entradas
 
@@ -33,12 +33,11 @@ class InputSenadoCeaps(AnoMixin):
 class InputSenadoRecursosUtilizados(AnoMixin):
     """Parâmetros de ``ScraperSenadoRecursosUtilizados.raspar()``: o senador e, se quiser, o ano."""
 
-    id_senador: int | list[int] = Field(
-        description=(
-            "Código do senador em exercício, como o `codigo_parlamentar` das listas de senadores (o que não está em "
-            "exercício levanta `APIError`). Uma lista faz uma consulta por item."
-        ),
-        examples=[5012, [5012, 5672]],
+    id_senador: int | list[int] = campo_de_ids(
+        "Código do senador em exercício, como o `codigo_parlamentar` das listas de senadores. O que não está em "
+        "exercício levanta `APIError`; numa lista, fica de fora, com um aviso.",
+        5012,
+        obrigatorio=True,
     )
     ano: int | None = Field(default=None, description="Ano dos recursos; sem ele, o ano corrente.", examples=[2024])
 

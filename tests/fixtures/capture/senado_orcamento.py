@@ -20,16 +20,14 @@ trocado por ``CPF_FICTICIO`` (``trocar_cpfs``, da guarda de samples).
 """
 
 import json
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from raspe.scrapers.senado_orcamento import ScraperSenadoOrcamentoLotes, ScraperSenadoOrcamentoOficios
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_cenarios, pasta_saida, primeiros_e
 from tests.test_samples_guardas import trocar_cpfs
 
 SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_orcamento" / "samples"
-PRIMEIROS = 4
 EMENDAS_POR_OFICIO = 3
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -45,21 +43,6 @@ def _sem_numero(emenda: dict) -> bool:
     return "numero" not in emenda
 
 
-def _primeiros_e(itens: list[dict], *casos: Callable[[dict], bool], primeiros: int = PRIMEIROS) -> list[dict]:
-    """Os primeiros itens e, de cada caso, o primeiro item que o satisfaz, na ordem da resposta.
-
-    Raises:
-        RuntimeError: Se nenhum item satisfaz um caso, que o sample perderia sem avisar.
-    """
-    escolhidos = {id(item) for item in itens[:primeiros]}
-    for caso in casos:
-        achado = next((item for item in itens if caso(item)), None)
-        if achado is None:
-            raise RuntimeError(f"Nenhum item da resposta satisfaz o caso {caso.__name__}; revise os cenários.")
-        escolhidos.add(id(achado))
-    return [item for item in itens if id(item) in escolhidos]
-
-
 def _gravar(resposta: Any) -> bytes:
     return trocar_cpfs(json.dumps(resposta, ensure_ascii=False, separators=(",", ":"))).encode()
 
@@ -67,7 +50,7 @@ def _gravar(resposta: Any) -> bytes:
 def _lotes_enxutos(corpo: bytes) -> bytes:
     resposta = json.loads(corpo)
     lotes = resposta["ListaLoteEmendas"]["LotesEmendasOrcamento"]
-    lotes["LoteEmendasOrcamento"] = _primeiros_e(lotes["LoteEmendasOrcamento"], _sem_email)
+    lotes["LoteEmendasOrcamento"] = primeiros_e(lotes["LoteEmendasOrcamento"], _sem_email)
     return _gravar(resposta)
 
 
@@ -99,14 +82,14 @@ def _oficios_enxutos(corpo: bytes) -> bytes:
     resposta = json.loads(corpo)
     lista = isinstance(resposta, list)
     oficios = (
-        _primeiros_e(resposta, _sem_protocolo, _retirado, _sem_nome, _sem_emendas, _com_emenda_sem_numero)
+        primeiros_e(resposta, _sem_protocolo, _retirado, _sem_nome, _sem_emendas, _com_emenda_sem_numero)
         if lista
         else [resposta]
     )
     for oficio in oficios:
         if emendas := oficio.get("emendas"):
             casos = [_sem_numero] if _com_emenda_sem_numero(oficio) else []
-            oficio["emendas"] = _primeiros_e(emendas, *casos, primeiros=EMENDAS_POR_OFICIO)
+            oficio["emendas"] = primeiros_e(emendas, *casos, primeiros=EMENDAS_POR_OFICIO)
     return _gravar(oficios if lista else resposta)
 
 

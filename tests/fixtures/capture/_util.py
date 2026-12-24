@@ -25,6 +25,7 @@ Uso típico em um script de captura:
 """
 
 import argparse
+import json
 import time
 from collections.abc import Iterable
 from pathlib import Path
@@ -141,6 +142,26 @@ def capturar_cenarios(
             f"{scraper.query_page_name or 'sem página'}={query.get(scraper.query_page_name)}, "
             f"_find_n_pags={n_pags}"
         )
+
+
+def primeiros_e(itens: list[dict], *casos: Callable[[dict], bool], primeiros: int = 4) -> list[dict]:
+    """Os primeiros itens e, de cada caso, o primeiro item que o satisfaz, na ordem da resposta.
+
+    Raises:
+        RuntimeError: Se nenhum item satisfaz um caso, que o sample perderia sem avisar.
+    """
+    escolhidos = {id(item) for item in itens[:primeiros]}
+    for caso in casos:
+        achado = next((item for item in itens if caso(item)), None)
+        if achado is None:
+            raise RuntimeError(f"Nenhum item da resposta satisfaz o caso {caso.__name__}; revise os cenários.")
+        escolhidos.add(id(achado))
+    return [item for item in itens if id(item) in escolhidos]
+
+
+def json_compacto(resposta: Any) -> bytes:
+    """O JSON em UTF-8, sem espaços, como o sample guarda a resposta enxugada."""
+    return json.dumps(resposta, ensure_ascii=False, separators=(",", ":")).encode()
 
 
 def enxugar_html(html: bytes, max_opcoes: int = 5) -> bytes:

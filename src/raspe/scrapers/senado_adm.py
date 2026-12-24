@@ -39,7 +39,6 @@ class ScraperSenadoCeaps(SenadoAdmAPIScraper):
     schema_entrada = InputSenadoCeaps
     schema_saida = OutputSenadoCeaps
     registros = ()
-    coluna_id = "id"
     rotas = {"ano": Rota("/senadores/despesas_ceaps/{id}")}
 
 

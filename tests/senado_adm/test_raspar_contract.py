@@ -133,3 +133,20 @@ def test_escritorios_apoio_typical():
     # O senador e o escritório vêm em objetos, que viram colunas com prefixo.
     assert df.loc[0, ["parlamentar_nome", "parlamentar_estado"]].tolist() == ["ALAN RICK", "AC"]
     assert df["setor_telefone"].notna().any() and df["setor_nome"].str.startswith("Escritório de Apoio").all()
+
+
+@pytest.mark.parametrize(
+    ("scraper_cls", "caminho", "saida"),
+    [
+        (ScraperSenadoAuxilioMoradia, "auxilio-moradia-imoveis-funcionais", OutputSenadoAuxilioMoradia),
+        (ScraperSenadoEscritoriosApoio, "escritorios-apoio", OutputSenadoEscritoriosApoio),
+    ],
+)
+@responses.activate(assert_all_requests_are_fired=True)
+def test_lista_sem_filtro_vazia(scraper_cls, caminho, saida):
+    """A lista sem nenhum senador sai vazia, com as colunas do schema."""
+    responses.add(responses.GET, f"{API_SENADO_ADM}/senadores/{caminho}", json={"statusCode": 200, "data": []})
+
+    df = scraper_cls(debug=False).raspar()
+
+    assert df.empty and list(df.columns) == saida.colunas()

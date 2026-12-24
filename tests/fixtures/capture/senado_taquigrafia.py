@@ -18,10 +18,9 @@ O encontro sem notas ou sem vídeo responde 404, que o teste de contrato simula.
 
 import json
 from pathlib import Path
-from typing import Any
 
 from raspe.scrapers.senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_cenarios, json_compacto, pasta_saida
 
 SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_taquigrafia" / "samples"
 QUARTOS = 3
@@ -50,10 +49,6 @@ def _quarto_enxuto(quarto: dict) -> dict:
     return quarto
 
 
-def _compacto(resposta: Any) -> bytes:
-    return json.dumps(resposta, ensure_ascii=False, separators=(",", ":")).encode()
-
-
 def _notas_enxutas(corpo: bytes) -> bytes:
     resposta = json.loads(corpo)
     notas = resposta["notasTaquigraficas"]
@@ -62,11 +57,11 @@ def _notas_enxutas(corpo: bytes) -> bytes:
     notas["quartos"] = (
         [_quarto_enxuto(q) for q in quartos[:QUARTOS]] if isinstance(quartos, list) else _quarto_enxuto(quartos)
     )
-    return _compacto(resposta)
+    return json_compacto(resposta)
 
 
 def _videos_enxutos(corpo: bytes) -> bytes:
-    return _compacto(json.loads(corpo)[:TRECHOS])
+    return json_compacto(json.loads(corpo)[:TRECHOS])
 
 
 def main() -> None:

@@ -23,7 +23,6 @@ import json
 import re
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
 
 from raspe.scrapers.senado_adm import (
     ScraperSenadoAuxilioMoradia,
@@ -31,10 +30,9 @@ from raspe.scrapers.senado_adm import (
     ScraperSenadoEscritoriosApoio,
     ScraperSenadoRecursosUtilizados,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_cenarios, json_compacto, pasta_saida, primeiros_e
 
 SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_adm" / "samples"
-PRIMEIROS = 4
 _CNPJ = re.compile(r"\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}")
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -46,37 +44,24 @@ RECURSOS = (
 SEM_FILTRO = (("typical.json", {}, 1),)
 
 
-def _primeiros_e(itens: list[dict], caso: Callable[[dict], bool] | None = None) -> list[dict]:
-    """Os primeiros itens e, com ``caso``, o primeiro item que o satisfaz, na ordem da resposta.
-
-    Raises:
-        RuntimeError: Se nenhum item satisfaz o caso, que o sample perderia sem avisar.
-    """
-    escolhidos = {id(item) for item in itens[:PRIMEIROS]}
-    if caso is not None:
-        achado = next((item for item in itens if caso(item)), None)
-        if achado is None:
-            raise RuntimeError(f"Nenhum item da resposta satisfaz o caso {caso.__name__}; revise os cenários.")
-        escolhidos.add(id(achado))
-    return [item for item in itens if id(item) in escolhidos]
-
-
-def _compacto(resposta: Any) -> bytes:
-    return json.dumps(resposta, ensure_ascii=False, separators=(",", ":")).encode()
-
-
 def _pessoa_juridica_ou_sem_fornecedor(despesa: dict) -> bool:
     return despesa["cpfCnpj"] is None or bool(_CNPJ.fullmatch(despesa["cpfCnpj"]))
 
 
 def _passagem_do_senador(despesa: dict) -> bool:
-    return "PARLAMENTAR)" in (despesa["detalhamento"] or "") and _pessoa_juridica_ou_sem_fornecedor(despesa)
+    """Passagem só do senador: um passageiro, o PARLAMENTAR, sem nome de servidor ou terceiro."""
+    detalhamento = despesa["detalhamento"] or ""
+    return (
+        detalhamento.count("Matrícula") == 1
+        and "PARLAMENTAR)" in detalhamento
+    )
 
 
 def _ceaps_enxuta(corpo: bytes) -> bytes:
     despesas = [d for d in json.loads(corpo) if _pessoa_juridica_ou_sem_fornecedor(d)]
-    caso = _passagem_do_senador if any(map(_passagem_do_senador, despesas)) else None
-    return _compacto(_primeiros_e(despesas, caso))
+    # O ano antigo não traz detalhamento: a passagem do senador entra no sample quando existe.
+    casos = [_passagem_do_senador] if any(map(_passagem_do_senador, despesas)) else []
+    return json_compacto(primeiros_e(despesas, *casos))
 
 
 def _com_auxilio(senador: dict) -> bool:
@@ -90,8 +75,8 @@ def _com_telefone(escritorio: dict) -> bool:
 def _lista_enxuta(caso: Callable[[dict], bool]) -> Callable[[bytes], bytes]:
     def enxugar(corpo: bytes) -> bytes:
         resposta = json.loads(corpo)
-        resposta["data"] = _primeiros_e(resposta["data"], caso)
-        return _compacto(resposta)
+        resposta["data"] = primeiros_e(resposta["data"], caso)
+        return json_compacto(resposta)
 
     return enxugar
 
