@@ -918,6 +918,7 @@ class SenadoAPIScraper(APIScraper):
                 dados = [nome for nome in no if nome not in _METADADOS_XML]
                 if xml_convertido and not dados:
                     return []
+                # Depois da raiz, só coleção: o texto vazio de um campo não passa por coleção vazia.
                 if len(dados) != 1 or (nivel and not isinstance(no[dados[0]], (dict, list))):
                     self._fora_do_formato(corpo)
                 chave = dados[0]

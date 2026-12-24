@@ -179,6 +179,12 @@ def _corpo(*votacoes: dict[str, Any]) -> dict[str, Any]:
 
 
 SENADO = "https://legis.senado.leg.br/dadosabertos"
+_META_XML = {"noNamespaceSchemaLocation": "x.xsd", "Metadados": {"Versao": "1"}}
+
+
+class _ListaXML(_Senado):
+    registros = ("*", "*", "*")
+
 
 
 class TestSenado:
@@ -347,30 +353,26 @@ class TestSenado:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_estrela_nao_conta_os_metadados_do_xml_convertido(self):
         """``("*", "*", "*")`` lê ``Lista* > coleção > item``; sem a coleção, a lista está vazia."""
-
-        class _Lista(_Senado):
-            registros = ("*", "*", "*")
-
-        meta = {"noNamespaceSchemaLocation": "x.xsd", "Metadados": {"Versao": "1"}}
         responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json={
-            "ListaTipos": {**meta, "Tipos": {"Tipo": [{"Codigo": "7"}, {"Codigo": "8"}]}}
+            "ListaTipos": {**_META_XML, "Tipos": {"Tipo": [{"Codigo": "7"}, {"Codigo": "8"}]}}
         })
-        responses.add(responses.GET, SENADO + "/materia/PL/1/2020", json={"ListaTipos": meta})
-        fora = {
-            "PL 2/2020": {**meta, "Tipos": {"Tipo": {"Codigo": "7"}}, "Outros": {"Tipo": {"Codigo": "8"}}},
-            "PL 3/2020": {**meta, "Mensagem": ""},
-            "PL 4/2020": {"noNamespaceSchemaLocation": "x.xsd"},
-        }
-        for materia, lista in fora.items():
-            sigla, numero_ano = materia.split()
-            responses.add(responses.GET, f"{SENADO}/materia/{sigla}/{numero_ano}", json={"ListaTipos": lista})
-        scraper = _Lista(debug=False)
+        responses.add(responses.GET, SENADO + "/materia/PL/1/2020", json={"ListaTipos": _META_XML})
+        scraper = _ListaXML(debug=False)
 
         assert scraper.raspar(materia="PEC 45/2019")["codigo"].tolist() == [7, 8]
         assert scraper.raspar(materia="PL 1/2020").empty
-        for materia in fora:
-            with pytest.raises(APIError, match=r"não traz os registros em \* > \* > \*"):
-                scraper.raspar(materia=materia)
+
+    @pytest.mark.parametrize("lista", [
+        {**_META_XML, "Tipos": {"Tipo": {"Codigo": "7"}}, "Outros": {"Tipo": {"Codigo": "8"}}},
+        {**_META_XML, "Mensagem": ""},
+        {"noNamespaceSchemaLocation": "x.xsd"},
+    ], ids=["duas_colecoes", "texto_no_lugar_da_colecao", "sem_metadados"])
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_estrela_recusa_o_que_nao_e_uma_colecao_so(self, lista):
+        responses.add(responses.GET, SENADO + "/materia/PL/2/2020", json={"ListaTipos": lista})
+
+        with pytest.raises(APIError, match=r"não traz os registros em \* > \* > \*"):
+            _ListaXML(debug=False).raspar(materia="PL 2/2020")
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_sem_prefixo_sobe_os_campos_antes_das_listas(self):
