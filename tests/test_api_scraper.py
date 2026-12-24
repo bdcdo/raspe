@@ -280,3 +280,14 @@ def test_coluna_data_so_com_data_fim_corta_o_que_passa_dela():
     df = _SoFim(debug=False).raspar(id_senador=1, data_fim="2015-12-31")
 
     assert df["codigo"].tolist() == [1]
+
+
+def test_filtro_com_valor_zero_vai_na_query():
+    """O 0 conta como filtro presente (dispensa o período) e por isso tem de ir à API, e não sumir da query."""
+    scraper = _Senado(debug=False)
+    assert scraper._set_query_base(**scraper._validar_parametros(id_senador=0)) == {"codigoParlamentar": 0}
+
+
+def test_texto_vazio_em_filtro_e_recusado():
+    with pytest.raises(ValidationError, match="'sigla' não pode ser vazio"):
+        _Senado(debug=False).raspar(sigla="", data_inicio="2024-12-10", data_fim="2024-12-12")
