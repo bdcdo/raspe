@@ -9,7 +9,17 @@ import responses
 from pydantic import Field
 from responses import matchers
 
-from raspe.api_scraper import API_CAMARA, APIScraper, Rota, SenadoAPIScraper, _meses, achatar, nome_de_coluna
+from raspe.api_scraper import (
+    API_CAMARA,
+    API_SENADO_ADM,
+    APIScraper,
+    Rota,
+    SenadoAdmAPIScraper,
+    SenadoAPIScraper,
+    _meses,
+    achatar,
+    nome_de_coluna,
+)
 from raspe.exceptions import APIError, ScraperError, ValidationError
 from raspe.schemas.base import IntervaloDatasMixin, OutputBase, OutputRaiz, PesquisaOpcionalMixin
 from raspe.scrapers.camara_votacoes import ScraperCamaraOrientacoes, ScraperCamaraVotos
@@ -179,6 +189,52 @@ def _corpo(*votacoes: dict[str, Any]) -> dict[str, Any]:
 
 
 SENADO = "https://legis.senado.leg.br/dadosabertos"
+
+
+class _Adm(SenadoAdmAPIScraper):
+    nome = "SENADO_ADM_SINTETICO"
+    schema_entrada = _InputSintetico
+    schema_saida = _OutputSintetico
+    rotas = {"id_senador": Rota("/senadores/{id}")}
+
+
+class TestAPIAdministrativa:
+    """A API administrativa tem outra raiz e embrulha a lista em ``data``, ao lado de ``statusCode`` e ``msg``."""
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_le_os_registros_de_data(self):
+        responses.add(responses.GET, API_SENADO_ADM + "/senadores/5012",
+                      json={"statusCode": 200, "msg": "OK", "data": [{"codigo": 1, "data": "2024-12-10", "votos": []}]})
+
+        df = _Adm(debug=False).raspar(id_senador=5012)
+
+        assert df[["id_senador", "codigo", "data"]].values.tolist() == [[5012, 1, "2024-12-10"]]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_status_de_erro_na_resposta_levanta(self):
+        responses.add(responses.GET, API_SENADO_ADM + "/senadores/5012",
+                      json={"statusCode": 500, "msg": "Erro ao gerar dados", "data": None})
+
+        with pytest.raises(APIError, match="statusCode 500: Erro ao gerar dados"):
+            _Adm(debug=False).raspar(id_senador=5012)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_404_sem_corpo_e_consulta_sem_registros_e_com_corpo_e_erro(self):
+        """O ano sem despesas responde 404 sem corpo; a rota inexistente, 404 com a explicação."""
+        responses.add(responses.GET, API_SENADO_ADM + "/senadores/1", status=404, body=b"")
+        responses.add(responses.GET, API_SENADO_ADM + "/senadores/2", status=404,
+                      json={"title": "Not Found", "status": 404, "detail": "No static resource."})
+        scraper = _Adm(debug=False)
+        scraper._total_esperado = 50  # o total da consulta anterior não vaza para esta
+
+        df = scraper.raspar(id_senador=1)
+
+        assert df.empty and list(df.columns) == _OutputSintetico.colunas()
+        assert scraper._total_esperado is None
+        with pytest.raises(APIError, match="HTTP 404"):
+            scraper.raspar(id_senador=2)
+
+
 _META_XML = {"noNamespaceSchemaLocation": "x.xsd", "Metadados": {"Versao": "1"}}
 
 

@@ -45,6 +45,11 @@ fábrica prevista e a posição na série: `"camara_despesas (PR 3)"`. A lista s
 | 10 | | Vídeos, notas taquigráficas, autores e o resto |
 | último | `camara_arquivos(...)`, notebook de cruzamento das tabelas, fechamento da #29 | |
 
+Da API de Dados Abertos Administrativos do Senado (`SenadoAdmAPIScraper`), o recorte da #29 são
+os gastos e benefícios dos senadores: CEAPS, auxílio-moradia e imóveis funcionais, escritórios de
+apoio e os recursos que cada senador usou no ano. As demais rotas dela ficam em `EXCLUIDOS`, cada uma
+com o motivo.
+
 A Câmara e o Senado podem andar em paralelo. Os dois lados mexem nos mesmos arquivos
 compartilhados (`src/raspe/__init__.py`, README, CHANGELOG, `docs/colunas.md`, `PENDENTES`):
 atualize a branch com a `main` antes de cada merge.

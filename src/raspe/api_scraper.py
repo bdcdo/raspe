@@ -52,7 +52,7 @@ import requests
 from .base_scraper import BaseScraper
 from .corpo_json import TRECHO, exigir_json, ler_json
 from .exceptions import APIError, ValidationError
-from .utils import API_CAMARA, API_SENADO, nivel_de_pilha_fora_do_pacote
+from .utils import API_CAMARA, API_SENADO, API_SENADO_ADM, nivel_de_pilha_fora_do_pacote
 
 #: Filtro de período mais comum das duas APIs: ``data_inicio`` -> ``dataInicio``, ``data_fim`` -> ``dataFim``.
 FILTROS_DE_DATA = {'data_inicio': 'dataInicio', 'data_fim': 'dataFim'}
@@ -301,8 +301,9 @@ class APIScraper(BaseScraper):
 
     Atributos de classe (a subclasse declara):
         nome: Nome da fonte no logger e na pasta de download (``CAMARA_VOTOS``).
-        api_raiz: :data:`API_CAMARA` ou :data:`API_SENADO` (já declarada em
-            :class:`CamaraAPIScraper` e :class:`SenadoAPIScraper`).
+        api_raiz: :data:`API_CAMARA`, :data:`API_SENADO` ou :data:`API_SENADO_ADM` (já
+            declarada em :class:`CamaraAPIScraper`, :class:`SenadoAPIScraper` e
+            :class:`SenadoAdmAPIScraper`).
         rotas: Parâmetro de id que escolhe a rota -> :class:`Rota`. A chave
             ``None`` é a rota sem id; sem ela, um dos ids é obrigatório. Os ids
             são campos do schema de entrada e colunas do de saída.
@@ -1106,3 +1107,40 @@ class SenadoAPIScraper(APIScraper):
                 f"Campo: {str(item.get(campo))[:TRECHO]}"
             )
         return lista
+
+
+class SenadoAdmAPIScraper(SenadoAPIScraper):
+    """Base das tabelas da API de Dados Abertos Administrativos do Senado: a raiz é :data:`API_SENADO_ADM`.
+
+    A API é outra, mas a resposta tem as formas que :class:`SenadoAPIScraper` já lê: a
+    lista de registros dentro de ``data``, ao lado de ``statusCode`` e ``msg`` (o
+    ``registros`` padrão), ou direto (``registros = ()``). É JSON nativo, sem o XML
+    convertido da API legislativa. O ``statusCode`` de erro dentro da resposta levanta
+    ``APIError``, mesmo com HTTP 200. A consulta sem registros (o ano sem despesas, o
+    senador sem dados) responde 404 sem corpo e sai sem linhas; o 404 com corpo (rota
+    inexistente) continua erro.
+    """
+
+    api_raiz = API_SENADO_ADM
+    registros = ("data",)
+
+    def _find_n_pags(self, r0: requests.Response) -> int:
+        """Conta as páginas como :class:`APIScraper`, com o 404 sem corpo como consulta sem registros."""
+        if r0.status_code == 404 and not r0.content:
+            self._total_esperado = None
+            return 0
+        return super()._find_n_pags(r0)
+
+    def _itens(self, corpo: Any) -> list[dict[str, Any]]:
+        """Os registros da resposta, depois de conferir o ``statusCode`` que ela traz.
+
+        Raises:
+            APIError: Se a resposta trouxer ``statusCode`` fora de 2xx, com a ``msg`` dela.
+        """
+        status = corpo.get("statusCode") if isinstance(corpo, dict) else None
+        if isinstance(status, int) and not 200 <= status < 300:
+            raise APIError(
+                f"{self.nome_buscador}: a resposta de {self._url} traz statusCode {status}: {corpo.get('msg')}",
+                status_code=status,
+            )
+        return super()._itens(corpo)
