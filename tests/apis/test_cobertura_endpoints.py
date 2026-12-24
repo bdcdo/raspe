@@ -77,6 +77,14 @@ EXCLUIDOS = {
         "os detalhes das comissões do Congresso do tipo, no formato de senado_comissoes_detalhes (visto em "
         "2026-12-24: na permanente, a CMO e a CCAI com os mesmos campos e membros por bloco; cpmi e veto vazios)"
     ),
+    ("senado", "/composicao/mesaCN"): (
+        "o colegiado 1616 (Mesa do Congresso) de senado_comissoes_detalhes, com os mesmos cargos e a composição por "
+        "bloco (visto em 2026-12-24)"
+    ),
+    ("senado", "/composicao/mesaSF"): (
+        "o colegiado 2015 (Comissão Diretora) de senado_comissoes_detalhes, com os mesmos 11 cargos e códigos de "
+        "parlamentar (visto em 2026-12-24)"
+    ),
     ("senado", "/discurso/texto-binario/{codigoPronunciamento}"): (
         "arquivo binário; o texto puro está em senado_discursos_texto"
     ),
@@ -118,11 +126,6 @@ FORA_DA_BASE = {
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
 PENDENTES = {
-    ("senado", "/composicao/bloco/{codigo}"): "senado_blocos (PR 7)",
-    ("senado", "/composicao/lideranca"): "senado_liderancas (PR 7)",
-    ("senado", "/composicao/lista/blocos"): "senado_blocos (PR 7)",
-    ("senado", "/composicao/mesaCN"): "senado_mesa (PR 7)",
-    ("senado", "/composicao/mesaSF"): "senado_mesa (PR 7)",
     ("senado", "/comissao/agenda/mes/{mesReferencia}"): "senado_reunioes (PR 8)",
     ("senado", "/comissao/agenda/{dataInicio}/{dataFim}"): "senado_reunioes (PR 8)",
     ("senado", "/comissao/agenda/{dataReferencia}"): "senado_reunioes (PR 8)",

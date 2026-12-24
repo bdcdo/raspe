@@ -1079,6 +1079,35 @@ Schema: `OutputSenado`.
 | `trecho` | texto ou nulo | Trecho do texto da norma que a busca mostra, em geral em volta do termo pesquisado. | Institui o Comitê Interministerial de Doenças Raras. |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.senado_blocos()`
+
+Schema: `OutputSenadoBlocos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_bloco` | inteiro | Código do bloco. | 346 |
+| `nome_bloco` | texto | Nome do bloco. | Bloco Parlamentar Aliança |
+| `nome_apelido` | texto | Apelido do bloco. | BLALIANÇA |
+| `data_criacao` | texto | Criação do bloco (YYYY-MM-DD). | 2023-03-20 |
+| `membros` | lista de objetos | Partidos que aderiram ao bloco, com a data de adesão e, nos que saíram, a de desligamento; vazia no bloco sem partidos. | [{'Partido': {'CodigoPartido': '577', 'SiglaPartido': 'PODE', 'NomePartido': 'Podemos'}, 'DataAdesao': '2025-02-18'}] |
+
+## `raspe.senado_blocos_detalhes()`
+
+Schema: `OutputSenadoBlocosDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_bloco` | inteiro | Bloco pedido em `codigo_bloco`. | 346 |
+| `id` | inteiro | Código do bloco, como a API o manda. | 239 |
+| `id_bloco` | inteiro | Código do bloco, repetido pela API. | 239 |
+| `sigla_casa` | texto | Casa do bloco: SF ou CD. | CD |
+| `nome_bloco` | texto | Nome do bloco. | PMDB, PSDB, PP, PSD, PTN, PHS, PV, PTdoB |
+| `nome_apelido_bloco` | texto ou nulo | Apelido do bloco (nos do Senado e em alguns da Câmara). | BLALIANÇA |
+| `sigla_bloco` | texto ou nulo | Sigla do bloco (nos da Câmara). | PMDB, PSDB, PP, PSD, PTN, PHS, PV, PTdoB |
+| `data_criacao` | texto | Criação do bloco, como a API a escreve (DD/MM/AAAA). | 01/02/2017 |
+| `composicao_bloco` | lista de objetos | Partidos do bloco, com os dados do partido, a adesão e o desligamento; vazia sem partidos. | [{'id': '812', 'idBloco': '346', 'idPartido': '418', 'partido': {'idPartido': '418', 'siglaPartido': 'PP', 'nomePartido': 'Progressistas', 'dataCriacao': '26/02/2003', 'indicadorPartidoMate': 'S'}, 'dataAdesao': '20/03/2023', 'idComposicaoBloco': '812', 'sequenciaOrdemDia': '1'}] |
+| `unidades_lideranca_bloco` | lista de objetos | Unidades de liderança do bloco, com as lideranças de cada uma, as encerradas também. | [{'id': '673', 'idUnidadeLideranca': '673', 'idBloco': '239', 'sequenciaOrdem': '99'}] |
+
 ## `raspe.senado_comissoes()`
 
 Schema: `OutputSenadoComissoes`.
@@ -1266,6 +1295,38 @@ Schema: `OutputSenadoEmendas`.
 | `id_ci_emendado` | inteiro | Identificador interno do texto emendado. | 7558203 |
 | `decisoes` | lista de objetos ou nulo | Decisões sobre a emenda. | [{'casa': 'SF', 'codigoColegiado': 40, 'data': '2025-10-29', 'descricaoTipo': 'Aprovada', 'idTipo': 1, 'nomeColegiado': 'Comissão de Assuntos Sociais', 'siglaColegiado': 'CAS'}] |
 | `subemendas` | lista de objetos ou nulo | Subemendas. | [{'autoria': 'Comissão de Assuntos Sociais, Senadora Leila Barros (PDT/DF)', 'casa': 'SF', 'codigoColegiado': 40, 'dataApresentacao': '2025-10-29', 'decisoes': [{'casa': 'SF', 'codigoColegiado': 40, 'data': '2025-10-29', 'descricaoTipo': 'Aprovada', 'idTipo': 1, 'nomeColegiado': 'Comissão de Assuntos Sociais', 'siglaColegiado': 'CAS'}], 'descricaoDocumentoEmenda': None, 'id': 10088672, 'idCiEmenda': 7633398, 'idCiEmendado': 7587791, 'idDocumentoEmenda': 10088507, 'idProcesso': 8565454, 'identificacao': 'SUBEMENDA 1 / CAS - EMENDA 2 / CDH - PL 4974/2023', 'nomeColegiado': 'Comissão de Assuntos Sociais', 'numero': '1', 'siglaColegiado': 'CAS', 'subemendas': None, 'tipo': 'SUBEMENDA', 'turnoApresentacao': 'NORMAL', 'urlDocumentoEmenda': None}] |
+
+## `raspe.senado_liderancas()`
+
+Schema: `OutputSenadoLiderancas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo` | inteiro | Código da designação. | 2269 |
+| `casa` | texto | Casa da liderança: SF, CD ou CN. | SF |
+| `sigla_tipo_lideranca` | texto | Tipo de liderança (L, líder; V, vice-líder...). | L |
+| `descricao_tipo_lideranca` | texto | Descrição do tipo de liderança. | Líder do Senado Federal |
+| `id_tipo_unidade_lideranca` | inteiro | Código do tipo de unidade de liderança. | 1 |
+| `sigla_tipo_unidade_lideranca` | texto | Tipo de unidade (P, partido; B, bloco; G, governo...). | P |
+| `descricao_tipo_unidade_lideranca` | texto | Descrição da unidade de liderança. | Liderança de Partido no Senado Federal |
+| `codigo_parlamentar` | inteiro | Código do parlamentar na base do Senado, também para deputados (nos senadores, o `codigo_parlamentar`). | 5012 |
+| `codigo_deputado` | inteiro ou nulo | Código do parlamentar na Câmara (o `id` das tabelas de deputados), se tiver. | 160509 |
+| `nome_parlamentar` | texto | Nome parlamentar. | Randolfe Rodrigues |
+| `forma_tratamento_parlamentar` | texto | Senador, Senadora, Deputado ou Deputada. | Deputado |
+| `uf` | texto ou nulo | UF do parlamentar. | AP |
+| `codigo_partido_filiacao` | inteiro ou nulo | Partido de filiação do parlamentar (código na base do Senado). | 458 |
+| `sigla_partido_filiacao` | texto ou nulo | Sigla do partido de filiação. | REPUBLICANOS |
+| `nome_partido_filiacao` | texto ou nulo | Nome do partido de filiação. | Partido Socialismo e Liberdade |
+| `numero_ordem_vice_lider` | inteiro ou nulo | Ordem do vice-líder; nulo no líder. | 3 |
+| `codigo_partido` | inteiro ou nulo | Partido liderado, na liderança de partido. | 458 |
+| `sigla_partido` | texto ou nulo | Sigla do partido liderado. | REPUBLICANOS |
+| `nome_partido` | texto ou nulo | Nome do partido liderado. | Partido Socialismo e Liberdade |
+| `codigo_bloco` | inteiro ou nulo | Bloco liderado, na liderança de bloco (o `codigo_bloco` dos blocos). | 209 |
+| `sigla_bloco` | texto ou nulo | Sigla do bloco liderado. | PR, PTdoB, PRP, PHS, PTC, PSL, PRTB |
+| `nome_bloco` | texto ou nulo | Nome do bloco liderado. | Bloco Parlamentar Socialismo e Democracia |
+| `data_designacao` | texto | Designação (YYYY-MM-DD). | 2011-12-21 |
+| `data_termino` | texto ou nulo | Fim da liderança (YYYY-MM-DD); nulo na vigente. | 2015-01-31 |
+| `observacoes` | lista de objetos ou nulo | Observações da designação; nula sem observação. | [{'codigo': 5442, 'observacao': 'Conforme Of 5/2023 LidGovCN'}] |
 
 ## `raspe.senado_orientacoes()`
 

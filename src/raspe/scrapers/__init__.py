@@ -73,6 +73,7 @@ from .presidencia import ScraperPresidencia
 from .receita import ScraperReceita
 from .saudelegis import ScraperSaudeLegis
 from .senado import ScraperSenadoFederal
+from .senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
 from .senado_comissoes import (
     ScraperSenadoComissoes,
     ScraperSenadoComissoesDetalhes,
@@ -170,6 +171,9 @@ __all__ = [
     "ScraperSenadoPrazos",
     "ScraperSenadoProcessosDetalhes",
     "ScraperSenadoRelatorias",
+    "ScraperSenadoBlocos",
+    "ScraperSenadoBlocosDetalhes",
+    "ScraperSenadoLiderancas",
     "ScraperSenadoComissoes",
     "ScraperSenadoComissoesDetalhes",
     "ScraperSenadoComissoesMembros",

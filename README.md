@@ -210,6 +210,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (tabelas dos processos) | `raspe.senado_processos_detalhes()`, `senado_documentos()`, `senado_emendas()`, `senado_relatorias()`, `senado_prazos()` | Detalhes, documentos, emendas, relatores e prazos dos processos do Senado, pela API oficial de Dados Abertos |
 | Senado (discursos) | `raspe.senado_discursos()`, `senado_senadores_discursos()`, `senado_senadores_apartes()`, `senado_discursos_texto()` | Pronunciamentos nas sessões do Senado e do Congresso, discursos e apartes de cada senador e o texto integral, pela API oficial de Dados Abertos |
 | Senado (comissões) | `raspe.senado_comissoes()`, `senado_comissoes_detalhes()`, `senado_comissoes_membros()`, `senado_comissoes_mistas_membros()` | Colegiados do Senado e do Congresso em atividade, os detalhes de cada um, a composição atual de cada um e os membros das comissões mistas num período, pela API oficial de Dados Abertos |
+| Senado (blocos e lideranças) | `raspe.senado_blocos()`, `senado_blocos_detalhes()`, `senado_liderancas()` | Blocos parlamentares do Senado e os detalhes de cada bloco (também os da Câmara), e as lideranças do Senado, da Câmara e do Congresso, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -516,6 +517,34 @@ Regras da API (vistas em 24/12/2026):
 - `senado_comissoes()` traz os 219 colegiados em atividade (77 do Senado, 142 do Congresso). Em 23 deles a API não tem os detalhes, e `senado_comissoes_detalhes()` sai vazia, como no código inexistente.
 - `senado_comissoes_membros()` só traz a composição atual (na comissão encerrada, a última), de colegiados das duas Casas: 131 dos 219 têm membros, e os outros, como os Plenários, saem vazios. A vaga sem ninguém costuma vir como `VAGO`, sem código, mas nem sempre: na CAE faltam duas.
 - `senado_comissoes_mistas_membros()` exige `data_inicio` (sem `data_fim`, vai até hoje) e só traz as comissões mistas permanentes (CCAI, CMO e afins) na legislatura atual: o período antes de 01/02/2023 sai vazio. A composição de hoje é a do período de hoje.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: blocos e lideranças
+
+Três tabelas da API de Dados Abertos do Senado, que se cruzam pelo código do bloco (`codigo_bloco`) e, com as tabelas de senadores, pelo código do parlamentar:
+
+```python
+import raspe
+
+# Blocos do Senado em atividade, com os partidos que aderiram e os que saíram
+blocos = raspe.senado_blocos().raspar()
+
+# Cada bloco, com a composição e as lideranças em listas (o 239 é um bloco da Câmara)
+raspe.senado_blocos_detalhes().raspar(codigo_bloco=[346, 239])
+
+# Lideranças: as vigentes, a história do Senado e a de um senador
+raspe.senado_liderancas().raspar()
+raspe.senado_liderancas().raspar(casa="SF", vigente=["S", "N"])
+raspe.senado_liderancas().raspar(codigo_parlamentar=5012)
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- `senado_blocos()` traz só os blocos em atividade no Senado (6). `senado_blocos_detalhes()` responde também a 83 blocos da Câmara, de 2015 em diante; o bloco inexistente sai vazio.
+- `senado_liderancas()` sem filtro (ou só com `casa`) traz só as lideranças vigentes. `vigente=["S", "N"]` faz duas consultas e traz a história inteira, desde 1995; `codigo_parlamentar`, `codigo_partido` e `codigo_bloco` trazem vigentes e encerradas.
+- Não há filtro de período nas lideranças: com datas, a API só devolve a liderança contida inteira no período (da designação ao término, ou a hoje) e recusa mais de um ano. Para um período, pegue a história e filtre `data_designacao`.
+- As mesas do Senado e do Congresso estão em `senado_comissoes_detalhes(id_colegiado=[2015, 1616])`, com os cargos, e `senado_comissoes_membros()` traz a composição.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

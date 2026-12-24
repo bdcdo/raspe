@@ -8,6 +8,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionados os blocos parlamentares e as lideranças pela API oficial de Dados Abertos do Senado:
+  `raspe.senado_blocos()` (os blocos do Senado em atividade), `raspe.senado_blocos_detalhes()` (também os da
+  Câmara) e `raspe.senado_liderancas()` (as lideranças do Senado, da Câmara e do Congresso, as vigentes ou toda a
+  história, sem filtro de período) (#29).
 - Adicionadas as comissões do Senado e do Congresso pela API oficial de Dados Abertos:
   `raspe.senado_comissoes()` (os colegiados em atividade), `raspe.senado_comissoes_detalhes()`,
   `raspe.senado_comissoes_membros()` (a composição atual de cada colegiado) e
