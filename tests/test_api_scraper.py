@@ -254,6 +254,23 @@ class TestSenado:
         with pytest.raises(TypeError, match="'coluna_id' precisa de colunas do schema de saída"):
             type("ColunaIdRuim", (_Senado,), {"coluna_id": coluna_id})
 
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_corpo_vazio_so_e_busca_vazia_na_rota_que_o_declara(self):
+        class _CorpoVazio(_Senado):
+            rotas = {**_Senado.rotas, "id_senador": Rota("/senador/{id}", corpo_vazio_sem_registros=True)}
+
+        responses.add(responses.GET, SENADO + "/senador/1", body=b"")
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", body=b"")
+        scraper = _CorpoVazio(debug=False)
+        scraper._total_esperado = 50  # o total de uma consulta anterior não pode valer para esta
+
+        vazio = scraper.raspar(id_senador=1)
+        assert vazio.empty and list(vazio.columns) == _OutputSintetico.colunas()
+        with pytest.raises(APIError, match="não é JSON"):
+            scraper.raspar(materia="PEC 45/2019")
+        with pytest.raises(TypeError, match="não vale na rota paginada"):
+            Rota("/x", paginada=True, corpo_vazio_sem_registros=True)
+
     def test_data_fim_que_nao_vai_a_api_fora_de_mesmo_mes_e_recusada(self):
         with pytest.raises(ValidationError, match=r"não aceita \['data_fim'\]"):
             _Senado(debug=False).raspar(materia="PEC 45/2019", data_fim="2024-12-10")
