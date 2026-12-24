@@ -227,6 +227,31 @@ class TestSenado:
         assert _PorMes.parametros_lidos() == {"data_inicio", "data_fim"}
 
     @responses.activate(assert_all_requests_are_fired=True)
+    def test_corte_pela_coluna_aceita_dia_mes_ano_e_recusa_outro_formato(self):
+        """A mesma coluna do Senado traz YYYY-MM-DD e DD/MM/YYYY; vazia, a linha sai; outro formato para a coleta."""
+
+        class _PorDia(_Senado):
+            rotas = {None: Rota("/agenda/mes/{data_inicio}", formato_data="%Y%m%d", mesmo_mes=True, coluna_data="data")}
+
+        responses.add(responses.GET, SENADO + "/agenda/mes/20241110", json=_corpo(
+            {"Codigo": "1", "Data": "09/11/2024"}, {"Codigo": "2", "Data": "10/11/2024"},
+            {"Codigo": "3", "Data": "2024-11-12T10:00:00"}, {"Codigo": "4", "Data": "13/11/2024"},
+            {"Codigo": "6", "Data": ""},
+        ))
+        responses.add(
+            responses.GET, SENADO + "/agenda/mes/20241101", json=_corpo(
+                {"Codigo": "5", "Data": "12 nov 2024"}, {"Codigo": "7", "Data": "11/13/2024"},
+            )
+        )
+
+        df = _PorDia(debug=False).raspar(data_inicio="2024-11-10", data_fim="2024-11-12")
+
+        assert df["codigo"].tolist() == [2, 3]
+        assert df["data"].tolist() == ["10/11/2024", "2024-11-12T10:00:00"]  # a coluna sai como a API a manda
+        with pytest.raises(APIError, match=r"nem em DD/MM/YYYY: \['12 nov 2024', '11/13/2024'\]"):
+            _PorDia(debug=False).raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
+
+    @responses.activate(assert_all_requests_are_fired=True)
     def test_coluna_id_composta_tira_so_a_linha_repetida_inteira(self, mocker):
         """O registro de dois dias vem uma vez por dia, com o mesmo código: a chave composta guarda os dois dias.
 
