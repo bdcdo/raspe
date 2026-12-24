@@ -79,13 +79,6 @@ class TestVetos:
         assert df["situacao"].value_counts().to_dict() == {"encerrados": 6, "aposrcn": 6, "antesrcn": 6}
         assert df["ano"].isna().all() and df["codigo"].is_unique
 
-    @responses.activate(assert_all_requests_are_fired=True)
-    def test_ano_fora_da_serie_levanta_erro(self, scraper):
-        registrar_404_api(f"{API}/materia/vetos/1990")
-
-        with pytest.raises(APIError):
-            scraper.raspar(ano=1990)
-
 
 class TestDispositivos:
     @pytest.fixture
@@ -124,20 +117,6 @@ class TestDispositivos:
         assert df["codigo"].tolist() == [45256, 45257, 45258]
         assert (df["codigo_materia"] == 166968).all() and df["id_veto"].isna().all()
 
-    @responses.activate(assert_all_requests_are_fired=True)
-    def test_no_results_veto_inexistente_levanta_erro(self, scraper):
-        registrar_404_api(f"{API}/plenario/resultado/veto/1")
-
-        with pytest.raises(APIError):
-            scraper.raspar(id_veto=1)
-
-    @responses.activate(assert_all_requests_are_fired=True)
-    def test_materia_inexistente_levanta_erro(self, scraper):
-        registrar_404_api(f"{API}/plenario/resultado/veto/materia/1")
-
-        with pytest.raises(APIError):
-            scraper.raspar(codigo_materia=1)
-
 
 class TestVotacoes:
     @pytest.fixture
@@ -175,9 +154,20 @@ class TestVotacoes:
         assert list(df.columns) == OutputSenadoVetosVotacoes.colunas()
         assert df.loc[0, "camara"] == [] and df.loc[0, "senado"] == [] and df["tipo_votacao"].isna().all()
 
-    @responses.activate(assert_all_requests_are_fired=True)
-    def test_no_results_dispositivo_inexistente_levanta_erro(self, scraper):
-        registrar_404_api(f"{API}/plenario/resultado/veto/dispositivo/1")
 
-        with pytest.raises(APIError):
-            scraper.raspar(id_dispositivo=1)
+@responses.activate(assert_all_requests_are_fired=True)
+@pytest.mark.parametrize(
+    "classe, caminho, kwargs",
+    [
+        (ScraperSenadoVetos, "materia/vetos/1990", {"ano": 1990}),
+        (ScraperSenadoVetosDispositivos, "plenario/resultado/veto/1", {"id_veto": 1}),
+        (ScraperSenadoVetosDispositivos, "plenario/resultado/veto/materia/1", {"codigo_materia": 1}),
+        (ScraperSenadoVetosVotacoes, "plenario/resultado/veto/dispositivo/1", {"id_dispositivo": 1}),
+    ],
+)
+def test_inexistente_levanta_erro(classe, caminho, kwargs):
+    """O ano fora da série, o veto, a matéria e o dispositivo inexistentes respondem 404."""
+    registrar_404_api(f"{API}/{caminho}")
+
+    with pytest.raises(APIError):
+        classe(debug=False).raspar(**kwargs)

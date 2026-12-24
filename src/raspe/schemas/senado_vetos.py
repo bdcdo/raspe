@@ -19,8 +19,6 @@ from pydantic import Field
 from .base import AnoMixin, InputBase, OutputRaiz, campo_de_ids
 
 _SIM_NAO = "Sim ou Não."
-_VETO = "Código do veto, como `codigo` de `raspe.senado_vetos()`."
-
 #: Situações de ``/materia/vetos/<situação>``.
 SituacaoDoVeto = Literal["encerrados", "aposrcn", "antesrcn"]
 
@@ -48,7 +46,7 @@ class InputSenadoVetos(AnoMixin):
 class InputSenadoVetosDispositivos(InputBase):
     """Parâmetros de ``ScraperSenadoVetosDispositivos.raspar()``: um id por vez, obrigatório."""
 
-    id_veto: int | list[int] | None = campo_de_ids(_VETO, 17011)
+    id_veto: int | list[int] | None = campo_de_ids("Código do veto, como `codigo` de `raspe.senado_vetos()`.", 17011)
     codigo_materia: int | list[int] | None = campo_de_ids(
         "Código da matéria do veto (VET), como `materia_codigo` de `raspe.senado_vetos()`.", 166968
     )

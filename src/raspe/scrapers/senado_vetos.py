@@ -26,6 +26,8 @@ Regras da API, vistas em 2026-12-24:
 - Os votos trazem nome, partido, UF e voto, sem o código do parlamentar.
 """
 
+from typing import get_args
+
 import pandas as pd
 
 from ..api_scraper import Rota, SenadoAPIScraper
@@ -36,6 +38,7 @@ from ..schemas.senado_vetos import (
     OutputSenadoVetos,
     OutputSenadoVetosDispositivos,
     OutputSenadoVetosVotacoes,
+    SituacaoDoVeto,
 )
 
 
@@ -48,7 +51,7 @@ class ScraperSenadoVetos(SenadoAPIScraper):
     registros = ("*", "Vetos", "Veto")
     rotas = {
         'ano': Rota("/materia/vetos/{id}"),
-        'situacao': Rota("/materia/vetos/{situacao}", padrao_id=r"(?P<situacao>encerrados|aposrcn|antesrcn)"),
+        'situacao': Rota("/materia/vetos/{situacao}", padrao_id=rf"(?P<situacao>{'|'.join(get_args(SituacaoDoVeto))})"),
     }
 
     def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
