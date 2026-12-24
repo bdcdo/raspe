@@ -90,6 +90,18 @@ EXCLUIDOS = {
     ),
     ("senado", "/comissao/reuniao/{sigla}/documento/{tipoDocumento}"): "devolve um link para um documento",
     ("senado", "/comissao/agenda/atual/iCal"): "calendário iCal, não é tabela",
+    ("senado", "/comissao/agenda/{dataReferencia}"): (
+        "recorte de um dia da agenda por período de senado_reunioes (as 4 reuniões de 28/11/2024 nas duas, visto "
+        "em 2026-12-24)"
+    ),
+    ("senado", "/comissao/agenda/mes/{mesReferencia}"): (
+        "recorte de um mês da agenda por período de senado_reunioes (as 83 reuniões de novembro de 2024 nas duas, "
+        "visto em 2026-12-24)"
+    ),
+    ("senado", "/comissao/cpi/{comissao}/requerimentos"): (
+        "sem dados: 200 com corpo vazio nas duas CPIs em atividade (CPIPED, CPIVD) e 400 \"colegiado não "
+        "encontrado\" nas encerradas (visto em 2026-12-24)"
+    ),
     ("senado", "/senador/lista/legislatura/{legislaturaInicio}/{legislaturaFim}"): (
         "os mesmos senadores que senado_senadores_legislatura com a lista das legislaturas, um registro por "
         "senador (visto em 2026-12-23: de 55 a 57, 474, a união exata das três)"
@@ -126,11 +138,6 @@ FORA_DA_BASE = {
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
 PENDENTES = {
-    ("senado", "/comissao/agenda/mes/{mesReferencia}"): "senado_reunioes (PR 8)",
-    ("senado", "/comissao/agenda/{dataInicio}/{dataFim}"): "senado_reunioes (PR 8)",
-    ("senado", "/comissao/agenda/{dataReferencia}"): "senado_reunioes (PR 8)",
-    ("senado", "/comissao/cpi/{comissao}/requerimentos"): "senado_requerimentos_cpi (PR 8)",
-    ("senado", "/comissao/reuniao/{codigoReuniao}"): "senado_reunioes (PR 8)",
     ("senado", "/plenario/agenda/cn/{data}"): "senado_sessoes (PR 8)",
     ("senado", "/plenario/agenda/cn/{inicio}/{fim}"): "senado_sessoes (PR 8)",
     ("senado", "/plenario/agenda/dia/{data}"): "senado_sessoes (PR 8)",

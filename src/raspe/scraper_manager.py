@@ -92,6 +92,7 @@ from .scrapers.senado_processos_detalhes import (
     ScraperSenadoProcessosDetalhes,
     ScraperSenadoRelatorias,
 )
+from .scrapers.senado_reunioes import ScraperSenadoReunioes
 from .scrapers.senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -127,6 +128,7 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "SENADO_COMISSOES_DETALHES": ScraperSenadoComissoesDetalhes,
     "SENADO_COMISSOES_MEMBROS": ScraperSenadoComissoesMembros,
     "SENADO_COMISSOES_MISTAS_MEMBROS": ScraperSenadoComissoesMistasMembros,
+    "SENADO_REUNIOES": ScraperSenadoReunioes,
     "SENADO_DISCURSOS": ScraperSenadoDiscursos,
     "SENADO_SENADORES_DISCURSOS": ScraperSenadoSenadoresDiscursos,
     "SENADO_SENADORES_APARTES": ScraperSenadoSenadoresApartes,

@@ -73,6 +73,7 @@ from raspe.schemas import (
     InputSenadoProcessos,
     InputSenadoProcessosDetalhes,
     InputSenadoRelatorias,
+    InputSenadoReunioes,
     InputSenadoSenadores,
     InputSenadoSenadoresAfastados,
     InputSenadoSenadoresComissoes,
@@ -155,6 +156,7 @@ from raspe.schemas import (
     OutputSenadoProcessos,
     OutputSenadoProcessosDetalhes,
     OutputSenadoRelatorias,
+    OutputSenadoReunioes,
     OutputSenadoSenadores,
     OutputSenadoSenadoresApartes,
     OutputSenadoSenadoresCargos,
@@ -260,6 +262,7 @@ from raspe.scrapers.senado_processos_detalhes import (
     ScraperSenadoProcessosDetalhes,
     ScraperSenadoRelatorias,
 )
+from raspe.scrapers.senado_reunioes import ScraperSenadoReunioes
 from raspe.scrapers.senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -387,6 +390,13 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoComissoesMistasMembros: Registro(
         InputSenadoComissoesMistasMembros, OutputSenadoComissoesMistasMembros, ScraperSenadoComissoesMistasMembros,
         "senado_comissoes", _amostras("senado_comissoes_mistas_membros", "449", "1664"),
+    ),
+    ScraperSenadoReunioes: Registro(
+        InputSenadoReunioes, OutputSenadoReunioes, ScraperSenadoReunioes, "senado_reunioes",
+        _amostras(
+            "senado_reunioes", "janela_01", "janela_02", "single_page", "12437", "13159", "8508", "8524", "10815",
+            "14601", "4050", "4100",
+        ),
     ),
     ScraperSenadoDiscursos: Registro(
         InputSenadoDiscursos, OutputSenadoDiscursos, ScraperSenadoDiscursos, "senado_discursos",
