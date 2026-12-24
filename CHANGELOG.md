@@ -8,6 +8,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as normas federais pela API oficial de Dados Abertos do Senado: `raspe.senado_normas()` (a pesquisa
+  por tipo, número, ano ou dia da assinatura), `raspe.senado_normas_detalhes()` (o detalhe de uma norma, pelo
+  código, pela URN ou por tipo/número/ano) e `raspe.senado_termos()` (o catálogo de termos que indexa as normas)
+  (#29).
 - Adicionados os vetos presidenciais pela API oficial de Dados Abertos do Senado: `raspe.senado_vetos()` (por ano
   ou situação), `raspe.senado_vetos_dispositivos()` (os dispositivos de um veto, com o resultado) e
   `raspe.senado_vetos_votacoes()` (a votação nominal de um dispositivo, com os votos da Câmara e do Senado) (#29).

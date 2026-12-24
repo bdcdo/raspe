@@ -86,6 +86,7 @@ from .senado_discursos import (
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
 )
+from .senado_normas import ScraperSenadoNormas, ScraperSenadoNormasDetalhes, ScraperSenadoTermos
 from .senado_processos import ScraperSenadoProcessos
 from .senado_processos_detalhes import (
     ScraperSenadoDocumentos,
@@ -199,6 +200,9 @@ __all__ = [
     "ScraperSenadoVetos",
     "ScraperSenadoVetosDispositivos",
     "ScraperSenadoVetosVotacoes",
+    "ScraperSenadoNormas",
+    "ScraperSenadoNormasDetalhes",
+    "ScraperSenadoTermos",
     "ScraperSenadoAutores",
     "ScraperSenadoDistribuicaoAutoria",
     "ScraperSenadoDistribuicaoRelatoria",
