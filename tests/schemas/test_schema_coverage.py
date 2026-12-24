@@ -57,9 +57,14 @@ from raspe.schemas import (
     InputReceita,
     InputSaudeLegis,
     InputSenado,
+    InputSenadoDocumentos,
+    InputSenadoEmendas,
     InputSenadoOrientacoes,
     InputSenadoPorSenador,
+    InputSenadoPrazos,
     InputSenadoProcessos,
+    InputSenadoProcessosDetalhes,
+    InputSenadoRelatorias,
     InputSenadoSenadores,
     InputSenadoSenadoresAfastados,
     InputSenadoSenadoresComissoes,
@@ -125,8 +130,13 @@ from raspe.schemas import (
     OutputReceita,
     OutputSaudeLegis,
     OutputSenado,
+    OutputSenadoDocumentos,
+    OutputSenadoEmendas,
     OutputSenadoOrientacoes,
+    OutputSenadoPrazos,
     OutputSenadoProcessos,
+    OutputSenadoProcessosDetalhes,
+    OutputSenadoRelatorias,
     OutputSenadoSenadores,
     OutputSenadoSenadoresCargos,
     OutputSenadoSenadoresComissoes,
@@ -210,6 +220,13 @@ from raspe.scrapers.receita import ScraperReceita
 from raspe.scrapers.saudelegis import ScraperSaudeLegis
 from raspe.scrapers.senado import ScraperSenadoFederal
 from raspe.scrapers.senado_processos import ScraperSenadoProcessos
+from raspe.scrapers.senado_processos_detalhes import (
+    ScraperSenadoDocumentos,
+    ScraperSenadoEmendas,
+    ScraperSenadoPrazos,
+    ScraperSenadoProcessosDetalhes,
+    ScraperSenadoRelatorias,
+)
 from raspe.scrapers.senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -286,6 +303,29 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ),
     ScraperSenadoProcessos: Registro(
         InputSenadoProcessos, OutputSenadoProcessos, ScraperSenadoProcessos, "senado_processos", _JANELAS_JSON
+    ),
+    ScraperSenadoProcessosDetalhes: Registro(
+        InputSenadoProcessosDetalhes, OutputSenadoProcessosDetalhes, ScraperSenadoProcessosDetalhes,
+        "senado_processos_detalhes", _amostras(
+            "senado_processos_detalhes", "8294609", "8713398", "579583", "8779887", "1392559", "1433284",
+            "2518574", "3197143", "2627587", "2906866", "7919597", "4900674", "9160843",
+        ),
+    ),
+    ScraperSenadoDocumentos: Registro(
+        InputSenadoDocumentos, OutputSenadoDocumentos, ScraperSenadoDocumentos,
+        "senado_processos_detalhes", _amostras("senado_documentos", "processo", "autor", "colegiado"),
+    ),
+    ScraperSenadoEmendas: Registro(
+        InputSenadoEmendas, OutputSenadoEmendas, ScraperSenadoEmendas,
+        "senado_processos_detalhes", _amostras("senado_emendas", "processo", "subemendas", "autor", "single_page"),
+    ),
+    ScraperSenadoRelatorias: Registro(
+        InputSenadoRelatorias, OutputSenadoRelatorias, ScraperSenadoRelatorias, "senado_processos_detalhes",
+        _amostras("senado_relatorias", "processo", "colegiado_extinto", "senador", "referencia", "hoje"),
+    ),
+    ScraperSenadoPrazos: Registro(
+        InputSenadoPrazos, OutputSenadoPrazos, ScraperSenadoPrazos,
+        "senado_processos_detalhes", _amostras("senado_prazos", "processo", "referencia", "single_page"),
     ),
     ScraperReceita: Registro(InputReceita, OutputReceita, ScraperReceita, "receita", _PAGINAS_JSON),
     ScraperCamaraVotacoes: Registro(
