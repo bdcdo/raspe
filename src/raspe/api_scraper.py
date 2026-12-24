@@ -722,8 +722,6 @@ class SenadoAPIScraper(APIScraper):
     (``{"votacoes": [...]}``). As antigas são XML convertido: os registros ficam
     no fim de uma cadeia de objetos (``{"VotacoesComissao": {"Votacoes": {"Votacao":
     [...]}}}``), a coleção de um item só vem como objeto e a coleção vazia some.
-    Nas duas, o objeto vazio sob uma chave nomeada de ``registros``, no caminho até
-    os registros (``{"blocos": {}}``, no bloco inexistente), é coleção vazia.
 
     Atributos de classe (a subclasse declara):
         registros: Chaves do caminho até a lista de registros; vazio quando a
@@ -772,14 +770,14 @@ class SenadoAPIScraper(APIScraper):
         """
         no = corpo
         xml_convertido = False
-        for nivel, chave in enumerate(self.registros):
+        for nivel, (anterior, chave) in enumerate(zip((None, *self.registros), self.registros)):
             if not isinstance(no, dict) or (chave == "*" and len(no) != 1):
                 self._fora_do_formato(corpo)
             if chave == "*":
                 no = next(iter(no.values()))
             elif xml_convertido and no.get(chave) in (None, ""):
                 return []
-            elif not no and nivel > 0 and self.registros[nivel - 1] != "*":
+            elif not no and anterior not in (None, "*"):
                 return []
             elif chave not in no:
                 self._fora_do_formato(corpo)
