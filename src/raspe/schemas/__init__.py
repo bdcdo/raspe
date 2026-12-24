@@ -119,6 +119,15 @@ from .presidencia import InputPresidencia, OutputPresidencia
 from .receita import InputReceita, OutputReceita
 from .saudelegis import InputSaudeLegis, OutputSaudeLegis
 from .senado import InputSenado, OutputSenado
+from .senado_comissoes import (
+    InputSenadoComissoes,
+    InputSenadoComissoesMistasMembros,
+    InputSenadoPorColegiado,
+    OutputSenadoComissoes,
+    OutputSenadoComissoesDetalhes,
+    OutputSenadoComissoesMembros,
+    OutputSenadoComissoesMistasMembros,
+)
 from .senado_discursos import (
     InputSenadoDiscursos,
     InputSenadoDiscursosTexto,
@@ -215,6 +224,9 @@ __all__ = [
     "InputSenadoPrazos",
     "InputSenadoProcessosDetalhes",
     "InputSenadoRelatorias",
+    "InputSenadoComissoes",
+    "InputSenadoComissoesMistasMembros",
+    "InputSenadoPorColegiado",
     "InputSenadoDiscursos",
     "InputSenadoDiscursosTexto",
     "InputSenadoSenadoresDiscursos",
@@ -292,6 +304,10 @@ __all__ = [
     "OutputSenadoPrazos",
     "OutputSenadoProcessosDetalhes",
     "OutputSenadoRelatorias",
+    "OutputSenadoComissoes",
+    "OutputSenadoComissoesDetalhes",
+    "OutputSenadoComissoesMembros",
+    "OutputSenadoComissoesMistasMembros",
     "OutputSenadoDiscursos",
     "OutputSenadoDiscursosTexto",
     "OutputSenadoSenadoresApartes",

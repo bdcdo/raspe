@@ -1079,6 +1079,94 @@ Schema: `OutputSenado`.
 | `trecho` | texto ou nulo | Trecho do texto da norma que a busca mostra, em geral em volta do termo pesquisado. | Institui o Comitê Interministerial de Doenças Raras. |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.senado_comissoes()`
+
+Schema: `OutputSenadoComissoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo` | inteiro | Código do colegiado, o `id_colegiado` das demais tabelas. | 38 |
+| `sigla` | texto | Sigla do colegiado. | CASRARAS |
+| `nome` | texto | Nome do colegiado. | Comissão de Assuntos Econômicos |
+| `data_inicio` | texto | Início do colegiado (YYYY-MM-DD). | 1900-01-01 |
+| `finalidade` | texto ou nulo | Finalidade do colegiado. | Art. 25 da Resolução nº 1 de 2006-CN. |
+| `publica` | texto | Se o colegiado é público (S ou N). | S |
+| `codigo_tipo_colegiado` | inteiro | Código do tipo de colegiado. | 21 |
+| `sigla_tipo_colegiado` | texto | Sigla do tipo de colegiado. | PERMANENTE |
+| `descricao_tipo_colegiado` | texto | Tipo de colegiado, por extenso. | Comissão Permanente |
+| `sigla_casa` | texto | Casa do colegiado: SF (Senado) ou CN (Congresso). | SF |
+
+## `raspe.senado_comissoes_detalhes()`
+
+Schema: `OutputSenadoComissoesDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_colegiado` | inteiro | Colegiado pedido em `id_colegiado`. | 34 |
+| `codigo_colegiado` | inteiro | Código do colegiado. | 1664 |
+| `sigla_colegiado` | texto | Sigla do colegiado. | CMO |
+| `nome_colegiado` | texto | Nome do colegiado. | Comissão Mista de Planos, Orçamentos Públicos e Fiscalização |
+| `descricao_subtitulo` | texto ou nulo | Subtítulo (o ato de criação). | (Resolução nº 1, de 2006-CN) |
+| `finalidade` | texto ou nulo | Finalidade do colegiado. | Instituído pela Resolução do Senado Federal nº25, de 2017. |
+| `data_inicio` | texto | Início do colegiado, como a API o escreve. | 13/03/2024 |
+| `tipo_colegiado_codigo_tipo` | inteiro | Código do tipo de colegiado. | 41 |
+| `tipo_colegiado_sigla_casa` | texto | Casa do colegiado: SF ou CN. | CN |
+| `tipo_colegiado_tipo_colegiado` | texto | Tipo de colegiado, por extenso. | Comissão Permanente |
+| `quantidades_membros_titulares` | inteiro ou nulo | Número de titulares. | 42 |
+| `quantidades_membros_suplentes` | inteiro ou nulo | Número de suplentes. | 42 |
+| `quantidades_membros_distribuicao_senadores` | inteiro ou nulo | Número de vagas de senadores. | 22 |
+| `quantidades_membros_distribuicao_senadores_titulares` | inteiro ou nulo | Número de senadores titulares. | 11 |
+| `quantidades_membros_distribuicao_senadores_suplentes` | inteiro ou nulo | Número de senadores suplentes. | 11 |
+| `quantidades_membros_distribuicao_deputados` | inteiro ou nulo | Número de vagas de deputados. | 62 |
+| `quantidades_membros_distribuicao_deputados_titulares` | inteiro ou nulo | Número de deputados titulares. | 31 |
+| `quantidades_membros_distribuicao_deputados_suplentes` | inteiro ou nulo | Número de deputados suplentes. | 31 |
+| `informacoes_secretaria_secretaria` | texto ou nulo | Secretaria. | Secretaria-Geral da Mesa |
+| `informacoes_secretaria_sub_secretaria` | texto ou nulo | Subsecretaria. | NPFG |
+| `informacoes_secretaria_secretario` | texto ou nulo | Secretário. | Walbinson Tavares de Araújo |
+| `informacoes_secretaria_telefone_secretaria` | texto ou nulo | Telefone da secretaria. | 3216-6893 |
+| `informacoes_secretaria_e_mail` | texto ou nulo | E-mail da secretaria. | cmo.decom@camara.leg.br |
+| `informacoes_secretaria_numero_fax` | texto ou nulo | Fax da secretaria. | 3303-4315 |
+| `informacoes_secretaria_agenda_reuniao` | texto ou nulo | Dia e hora das reuniões. | Quartas-Feiras 10:00 horas |
+| `informacoes_secretaria_local_reuniao` | texto ou nulo | Local das reuniões. | Anexo II  (Anexo Luís Magalhães) - Ala C Sala 12 - Térreo - Câmara dos Deputados |
+| `cargos` | lista de objetos | Presidente, vice e demais cargos. | [{'TipoCargo': 'PRESIDENTE', 'CodigoCargo': '1', 'NomeParlamentar': 'Senador Nelsinho Trad', 'CodigoParlamentar': '5985', 'Bancada': '(PSD-MS)'}] |
+| `eventos` | lista de objetos | Eventos (instalação, encerramento...). | [{'TipoEvento': 'Designação', 'DataEvento': '01/07/2021', 'OrdemImpressao': '1'}] |
+| `eventos_prorrogacao` | lista de objetos | Prorrogações do prazo. | [{'Leitura': '11/12/2017'}] |
+| `observacoes_vaga` | lista de objetos | Observações sobre as vagas. | [{'Linha': '45', 'ObservacaoParlamentar': 'Vago em 1º.04.2026, em razão do retorno do titular.'}] |
+| `observacoes_comissao` | lista de objetos | Observações sobre o colegiado. | [{'Linha': '****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************', 'ObservacaoColegiado': '1 (uma) vaga compartilhada entre os Blocos Parlamentares Democracia, Pelo Brasil e Aliança, de acordo com o cálculo de proporcionalidade de 18/02/2025.'}] |
+| `sub_comissao` | lista de objetos | Subcomissões. | [{'CodigoColegiado': '1664', 'NomeColegiado': 'Relatores Setoriais do Projeto de Lei Orçamentária', 'SiglaColegiado': 'RELSETCMO', 'Requerimentos': {}, 'Cargos': {}, 'Eventos': {}, 'MembrosBlocoSF': {'PartidoBloco': [{'PartidosBloco': {}, 'MembrosSF': {}}, {'PartidosBloco': {}, 'MembrosSF': {}}, {'PartidosBloco': {}, 'MembrosSF': {}}, {'PartidosBloco': {}, 'MembrosSF': {}}, {'PartidosBloco': {}, 'MembrosSF': {}}]}, 'MembrosBlocoCD': {'Membro': [{'MembrosCD': {}}, {'MembrosCD': {}}, {'MembrosCD': {}}, {'MembrosCD': {}}, {'MembrosCD': {}}, {'MembrosCD': {}}, {'MembrosCD': {}}, {'MembrosCD': {}}, {'MembrosCD': {}}, {'MembrosCD': {}}, {'MembrosCD': {}}]}, 'EventosProrrogacao': {'Prorrogacao': [{'Leitura': '26/12/2006'}]}, 'ObservacoesVaga': {}, 'ObservacoesComissao': {}, 'TipoColegiado': {'TipoColegiado': 'Relatores Setoriais do PLOA', 'SiglaCasa': 'CN', 'CodigoTipo': '125'}}] |
+| `membros_bloco_sf` | lista de objetos | Senadores membros, agrupados por bloco ou partido, como a API os aninha. | [{'PartidosBloco': {}, 'MembrosSF': {}}] |
+| `membros_bloco_cd` | lista de objetos | Deputados membros (comissões do Congresso), agrupados por partido. | [{'MembrosCD': {}}] |
+
+## `raspe.senado_comissoes_membros()`
+
+Schema: `OutputSenadoComissoesMembros`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_colegiado` | inteiro | Colegiado pedido em `id_colegiado`. | 34 |
+| `nome_membro` | texto | Nome do membro (VAGO na vaga sem ninguém). | Alan Rick |
+| `codigo_membro` | inteiro ou nulo | Código do parlamentar (o `codigo_parlamentar` das tabelas de senadores). Nulo na vaga sem ninguém. | 5672 |
+| `tipo_vaga` | texto | Titular ou Suplente. | Suplente |
+| `indicador_vaga_ativa` | texto | Se a vaga está ativa (Sim ou Não). | Sim |
+| `data_inicio_membro_vaga` | texto ou nulo | Início do membro na vaga (YYYY-MM-DD). | 2026-04-07 |
+| `data_fim_membro_vaga` | texto ou nulo | Fim do membro na vaga (YYYY-MM-DD). | 2025-02-19 |
+
+## `raspe.senado_comissoes_mistas_membros()`
+
+Schema: `OutputSenadoComissoesMistasMembros`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_colegiado` | inteiro | Comissão pedida em `id_colegiado`. | 449 |
+| `nome_membro` | texto | Nome do membro (VAGO na vaga sem ninguém). | Alan Rick |
+| `codigo_membro` | inteiro | Código do parlamentar (o `codigo_parlamentar` das tabelas de senadores). | 6250 |
+| `codigo_deputado_na_camara` | inteiro ou nulo | Código do parlamentar na Câmara (o `id` das tabelas de deputados), se tiver. | 204549 |
+| `tipo_vaga` | texto | Titular ou Suplente. | Suplente |
+| `sigla_casa_membro` | texto | Casa do membro: SF ou CD. | CD |
+| `tipo_membro` | texto | Tipo de membro. | Parlamentar |
+| `data_inicio_membro_vaga` | texto | Início do membro na vaga (YYYY-MM-DD). | 2024-04-17 |
+| `data_fim_membro_vaga` | texto ou nulo | Fim do membro na vaga (YYYY-MM-DD); nulo se continua. | 2024-04-18 |
+
 ## `raspe.senado_discursos()`
 
 Schema: `OutputSenadoDiscursos`.

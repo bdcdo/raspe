@@ -209,6 +209,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (senadores) | `raspe.senado_senadores()`, `senado_senadores_legislatura()` e outras nove tabelas por senador | Senadores em exercício, afastados ou por legislatura, dados pessoais, mandatos, licenças, filiações, comissões e cargos, pela API oficial de Dados Abertos |
 | Senado (tabelas dos processos) | `raspe.senado_processos_detalhes()`, `senado_documentos()`, `senado_emendas()`, `senado_relatorias()`, `senado_prazos()` | Detalhes, documentos, emendas, relatores e prazos dos processos do Senado, pela API oficial de Dados Abertos |
 | Senado (discursos) | `raspe.senado_discursos()`, `senado_senadores_discursos()`, `senado_senadores_apartes()`, `senado_discursos_texto()` | Pronunciamentos nas sessões do Senado e do Congresso, discursos e apartes de cada senador e o texto integral, pela API oficial de Dados Abertos |
+| Senado (comissões) | `raspe.senado_comissoes()`, `senado_comissoes_detalhes()`, `senado_comissoes_membros()`, `senado_comissoes_mistas_membros()` | Colegiados do Senado e do Congresso em atividade, os detalhes de cada um, a composição atual das comissões do Senado e os membros das comissões mistas num período, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -487,6 +488,34 @@ Regras da API (vistas em 24/12/2026):
 - `senado_senadores_discursos()` exige `data_inicio` e divide o período em janelas de 12 meses: sem datas a API não devolve nada, e com período maior que um ano devolve só o último ano, sem avisar. `senado_senadores_apartes()` não tem limite: sem datas vêm todos.
 - Nos apartes, cada linha é o pronunciamento aparteado, e o partido e a UF na data são os do orador (`orador_*`), não os do senador pedido.
 - `senado_discursos_texto()` traz o texto puro como a API o manda. O pronunciamento sem texto puro (16 de 707 no fim de dezembro de 2024, todos de duas sessões do Congresso) responde 404, como o código inexistente, e a linha sai com `texto` nulo.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: comissões
+
+Quatro tabelas da API de Dados Abertos do Senado, que se cruzam pelo código do colegiado (`codigo` na lista, `id_colegiado` nas demais):
+
+```python
+import raspe
+
+# Colegiados em atividade (comissões, subcomissões, conselhos, frentes, comissões de MP), do Senado e do Congresso
+comissoes = raspe.senado_comissoes().raspar()
+
+# Cada colegiado, com cargos, eventos e a composição por bloco em listas
+raspe.senado_comissoes_detalhes().raspar(id_colegiado=[34, 449])
+
+# Composição atual das comissões do Senado (CCJ e CAE)
+raspe.senado_comissoes_membros().raspar(id_colegiado=[34, 38])
+
+# Quem teve vaga numa comissão do Congresso no período (a CCAI em 2025)
+raspe.senado_comissoes_mistas_membros().raspar(id_colegiado=449, data_inicio="2025-01-01", data_fim="2025-12-31")
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- `senado_comissoes()` traz os 219 colegiados em atividade (77 do Senado, 142 do Congresso). Em 23 deles a API não tem os detalhes, e `senado_comissoes_detalhes()` sai vazia, como no código inexistente.
+- `senado_comissoes_membros()` só traz a composição atual, e só das comissões do Senado; a comissão extinta sai vazia. A vaga sem ninguém vem como `VAGO`, sem código.
+- `senado_comissoes_mistas_membros()` exige `data_inicio` (sem `data_fim`, vai até hoje) e não tem limite de período; a composição de hoje é a do período de hoje. A comissão do Senado sai vazia.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
