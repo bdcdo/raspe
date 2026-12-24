@@ -8,6 +8,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as notas taquigráficas e os vídeos das sessões plenárias e das reuniões de comissão pela API oficial
+  de Dados Abertos do Senado: `raspe.senado_notas_taquigraficas()` (o texto das notas, um quarto por linha, com as
+  falas) e `raspe.senado_videos()` (os trechos de vídeo, um por fala), por `id_sessao` ou `id_reuniao` (#29).
 - Adicionadas as emendas ao orçamento pela API oficial de Dados Abertos do Senado: `raspe.senado_orcamento_lotes()`
   (os lotes de emendas por autor e projeto de lei orçamentária) e `raspe.senado_orcamento_oficios()` (os ofícios de
   apoio às emendas, todos, pelo protocolo de apresentação ou pelo código, com as emendas apoiadas) (#29).

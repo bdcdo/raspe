@@ -201,6 +201,7 @@ from .senado_sessoes import (
     OutputSenadoSessoesPauta,
     OutputSenadoSessoesResultados,
 )
+from .senado_taquigrafia import InputSenadoTaquigrafia, OutputSenadoNotasTaquigraficas, OutputSenadoVideos
 from .senado_tramitacao import (
     InputSenadoAutores,
     InputSenadoDistribuicaoAutoria,
@@ -292,6 +293,7 @@ __all__ = [
     "InputSenadoTermos",
     "InputSenadoOrcamentoLotes",
     "InputSenadoOrcamentoOficios",
+    "InputSenadoTaquigrafia",
     "InputSenadoAutores",
     "InputSenadoDistribuicaoAutoria",
     "InputSenadoDistribuicaoRelatoria",
@@ -393,6 +395,8 @@ __all__ = [
     "OutputSenadoTermos",
     "OutputSenadoOrcamentoLotes",
     "OutputSenadoOrcamentoOficios",
+    "OutputSenadoNotasTaquigraficas",
+    "OutputSenadoVideos",
     "OutputSenadoAutores",
     "OutputSenadoDistribuicaoAutoria",
     "OutputSenadoDistribuicaoRelatoria",

@@ -57,6 +57,10 @@ _APELIDOS_DE_REFERENCIA = {
 # Endpoints GET não descontinuados que ficam fora do raspe, com o motivo.
 EXCLUIDOS = {
     ("senado", "/plenario/agenda/atual/iCal"): "calendário iCal, não é tabela",
+    ("senado", "/comissao/reuniao/notas/{codigoReuniao}"): (
+        "só diz se a reunião tem notas taquigráficas (S/N) e dá o endereço da página; o texto das notas está em "
+        "senado_notas_taquigraficas (/taquigrafia/notas/reuniao)"
+    ),
     ("senado", "/comissao/lista/{tipo}"): (
         "subconjunto de senado_comissoes, com menos campos (visto em 2026-12-24: os 16, 2 e 3 colegiados de "
         "permanente, cpi e temporaria estão todos entre os 219 de /comissao/lista/colegiados; orgaos vem vazio)"
@@ -172,13 +176,7 @@ FORA_DA_BASE = {
 }
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
-PENDENTES = {
-    ("senado", "/comissao/reuniao/notas/{codigoReuniao}"): "senado_notas_taquigraficas (PR 10)",
-    ("senado", "/taquigrafia/notas/reuniao/{idReuniao}"): "senado_notas_taquigraficas (PR 10)",
-    ("senado", "/taquigrafia/notas/sessao/{idSessao}"): "senado_notas_taquigraficas (PR 10)",
-    ("senado", "/taquigrafia/videos/reuniao/{idReuniao}"): "senado_videos (PR 10)",
-    ("senado", "/taquigrafia/videos/sessao/{idSessao}"): "senado_videos (PR 10)",
-}
+PENDENTES: dict[tuple[str, str], str] = {}
 
 
 def normalizar(caminho: str) -> str:
