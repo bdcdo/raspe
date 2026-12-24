@@ -742,7 +742,7 @@ def test_lista_com_item_repetido_consulta_cada_um_uma_vez():
     assert len(responses.calls) == 2
 
 
-@pytest.mark.parametrize("valor", ["sete", "7.5", {"@nil": "true"}])
+@pytest.mark.parametrize("valor", ["sete", "7.5", {"@nil": "true"}, False, "Infinity"])
 def test_inteiro_invalido_levanta_com_a_tabela_e_a_coluna(valor):
     """A API que muda o formato de um campo inteiro não vira erro do pandas sem contexto."""
     with pytest.raises(APIError, match=r"SENADO_SINTETICO: a coluna 'id_senador'.*não são inteiros: \["):
@@ -766,12 +766,10 @@ def test_float_redondo_fica_float64():
     """A página só com valores redondos, que o JSON manda sem decimal, não vira coluna inteira."""
     df = _SenadoComValor(debug=False)._tipar(pd.DataFrame({"valor": [102, 0, None, "", "7.5"]}))
 
-    assert str(df["valor"].dtype) == "float64"
-    assert df["valor"].tolist()[:2] == [102.0, 0.0] and df["valor"].isna().tolist()[2:4] == [True, True]
-    assert df["valor"].tolist()[4] == 7.5
+    pd.testing.assert_series_equal(df["valor"], pd.Series([102.0, 0.0, None, None, 7.5], name="valor"))
 
 
-@pytest.mark.parametrize("valor", ["sete", {"@nil": "true"}])
+@pytest.mark.parametrize("valor", ["sete", {"@nil": "true"}, True, "inf"])
 def test_float_invalido_levanta_com_a_tabela_e_a_coluna(valor):
     with pytest.raises(APIError, match=r"SENADO_SINTETICO: a coluna 'valor'.*declara numérica.*não são números: \["):
         _SenadoComValor(debug=False)._tipar(pd.DataFrame({"valor": [valor, 1.5]}))

@@ -286,6 +286,10 @@ def _aceita_nulo(anotacao: Any) -> bool:
     return get_origin(anotacao) in (Union, types.UnionType) and type(None) in get_args(anotacao)
 
 
+# Dtype numérico -> como a mensagem de erro chama a coluna e os valores que ela aceita.
+_ROTULO_NUMERICO = {"Int64": ("inteira", "inteiros"), "float64": ("numérica", "números")}
+
+
 def _dtype(anotacao: Any) -> str | None:
     """Dtype do pandas que guarda a coluna sem perder o tipo: inteiro com nulo vira ``Int64``.
 
@@ -776,7 +780,7 @@ class APIScraper(BaseScraper):
 
         Raises:
             APIError: Se uma coluna que o schema declara ``int`` ou ``float`` trouxer valor
-                que não é desse tipo (texto, objeto e, no inteiro, fração): a API mudou o
+                que não é desse tipo (texto, objeto, booleano, infinito e, no inteiro, fração): a API mudou o
                 formato do campo, e convertê-lo em nulo perderia o dado.
         """
         if self.schema_saida is None:
@@ -785,17 +789,22 @@ class APIScraper(BaseScraper):
             dtype = _dtype(campo.annotation)
             if dtype is None or coluna not in df.columns:
                 continue
-            if dtype in ("Int64", "float64"):
+            if rotulo := _ROTULO_NUMERICO.get(dtype):
                 numeros = pd.to_numeric(df[coluna], errors="coerce")
-                # Texto vazio é nulo, como no pd.to_numeric sem coerce.
-                invalidos = numeros.isna() & df[coluna].notna() & df[coluna].ne("")
-                inteira = dtype == "Int64"
-                fora = df[coluna][invalidos | (numeros % 1 > 0) if inteira else invalidos]
+                # Texto vazio é nulo, como no pd.to_numeric sem coerce; booleano e infinito, que o
+                # pd.to_numeric aceita como número, não são valor da API.
+                invalidos = (
+                    (numeros.isna() & df[coluna].notna() & df[coluna].ne(""))
+                    | df[coluna].map(lambda valor: isinstance(valor, bool))
+                    | numeros.abs().eq(float("inf"))
+                )
+                if dtype == "Int64":
+                    invalidos |= numeros % 1 > 0
+                fora = df[coluna][invalidos]
                 if not fora.empty:
-                    tipo = ("inteira", "inteiros") if inteira else ("numérica", "números")
                     raise APIError(
-                        f"{self.nome_buscador}: a coluna {coluna!r}, que o schema declara {tipo[0]}, veio de "
-                        f"{self._url} com valores que não são {tipo[1]}: {list(dict.fromkeys(map(str, fora)))[:5]}. "
+                        f"{self.nome_buscador}: a coluna {coluna!r}, que o schema declara {rotulo[0]}, veio de "
+                        f"{self._url} com valores que não são {rotulo[1]}: {list(dict.fromkeys(map(str, fora)))[:5]}. "
                         "A API pode ter mudado o formato do campo."
                     )
                 df[coluna] = numeros
