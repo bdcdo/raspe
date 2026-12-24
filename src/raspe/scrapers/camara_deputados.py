@@ -231,17 +231,27 @@ class ScraperCamaraDeputadosOrgaos(CamaraAPIScraper):
     Regras da API, vistas ao vivo em 2026-12-23:
 
     - Sem data, só os órgãos de que o deputado é membro hoje (3 para o deputado
-      74041, que passou por 125). O raspador exige ``data_inicio``; sem
-      ``data_fim``, a API vai até hoje.
-    - Com datas, vêm as participações que tocam o período, sem limite de
-      distância (``dataInicio=1900-01-01`` traz as 125).
+      74041, que passou por 125). O raspador exige ``data_inicio``.
+    - Com as duas datas, vêm as participações que tocam o período, sem limite de
+      distância (``dataInicio=1900-01-01`` traz as 125). Só com ``dataInicio``, a
+      API filtra pelo início da participação: em 24/12/2026, o 74041 com
+      ``dataInicio=2025-06-01`` dava 5, e com ``dataFim`` de hoje, 7 (as 2 que
+      começaram antes e ainda tocavam o período). Por isso a rota é ``ate_hoje``:
+      sem ``data_fim``, o raspador manda a data de hoje, e ``data_inicio`` futura
+      sem ``data_fim`` é recusada (sem ``dataFim``, a API dava 0; com
+      ``dataInicio=2027-03-01&dataFim=2027-03-31``, os 3 órgãos de hoje, que não
+      têm fim).
     - Pagina com ``itens`` e manda ``X-Total-Count``.
     """
 
     nome = "CAMARA_DEPUTADOS_ORGAOS"
     schema_entrada = InputCamaraDeputadosOrgaos
     schema_saida = OutputCamaraDeputadosOrgaos
-    rotas = {'id_deputado': Rota("/deputados/{id}/orgaos", paginada=True, filtros=FILTROS_DE_DATA, exige_periodo=True)}
+    rotas = {
+        'id_deputado': Rota(
+            "/deputados/{id}/orgaos", paginada=True, filtros=FILTROS_DE_DATA, exige_periodo=True, ate_hoje=True
+        ),
+    }
 
 
 class ScraperCamaraDeputadosProfissoes(CamaraAPIScraper):

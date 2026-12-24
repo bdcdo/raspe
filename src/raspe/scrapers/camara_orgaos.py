@@ -23,7 +23,11 @@ Regras da API, vistas ao vivo em 2026-12-23:
   tipo 4, são 0 sem data e 142 desde 1900).
 - ``/orgaos/{id}/membros`` sem data traz só os membros de hoje (130 na CCJC,
   contra 4.723 desde 1900). Com datas, as participações que tocam o período. O
-  raspador exige ``data_inicio``; sem ``data_fim``, vai até hoje.
+  raspador exige ``data_inicio``; sem ``data_fim``, a API vai até hoje (em
+  24/12/2026, a CCJC desde 2025-06-01 dava 394 com e sem ``dataFim`` de hoje).
+  Com ``data_inicio`` futura, vêm os membros sem data de fim, que a API dá como
+  ainda no órgão (134 na CCJC em março de 2027, com ou sem ``dataFim``): o
+  raspador aceita, porque é a resposta do cadastro, e não uma janela cortada.
 - ``/orgaos/{id}`` responde 400 a ``itens``; órgão inexistente responde 404.
 - As duas listas paginam com ``itens`` e mandam ``X-Total-Count``. ``/orgaos``
   vai ordenada por ``id`` (os 2.397 desde 1900 vieram sem repetição). Os

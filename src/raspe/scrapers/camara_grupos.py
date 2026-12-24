@@ -15,7 +15,10 @@ Regras da API, vistas ao vivo em 2026-12-23:
   colunas ``ultimo_status_*``.
 - ``/grupos/{id}/membros`` sem data traz só os membros de hoje (0 no grupo
   Brasil/África, contra 23 desde 1990). O raspador exige ``data_inicio``; vêm as
-  participações que tocam o período. A resposta embrulha os membros num objeto
+  participações que tocam o período e, sem ``data_fim``, a API vai até hoje (em
+  24/12/2026, 19 no grupo 4 desde 2025-06-01, com e sem ``dataFim``). Com
+  ``data_inicio`` futura, a API deu 0 a partir de 2027-03-01, já na legislatura
+  seguinte; o raspador aceita e devolve o que ela manda. A resposta embrulha os membros num objeto
   do grupo (``{"id", "nome", "membros"}``), e o ``X-Total-Count`` conta os membros.
 - Os sub-recursos respondem 400 a ``itens``. Grupo inexistente responde 404 nos
   detalhes e lista vazia no histórico e nos membros.

@@ -3,6 +3,7 @@
 import json
 from typing import Any
 
+import pandas as pd
 import pytest
 import responses
 from pydantic import Field
@@ -291,3 +292,35 @@ def test_filtro_com_valor_zero_vai_na_query():
 def test_texto_vazio_em_filtro_e_recusado():
     with pytest.raises(ValidationError, match="'sigla' não pode ser vazio"):
         _Senado(debug=False).raspar(sigla="", data_inicio="2024-12-10", data_fim="2024-12-12")
+
+
+@responses.activate
+@pytest.mark.parametrize("parametros", [{"materia": []}, {"id_senador": []}])
+def test_lista_vazia_devolve_dataframe_vazio_sem_requisicao(parametros):
+    """A busca encadeada que não achou nada (``ids = df["id"].tolist()``) não quebra: zero consultas."""
+    df = _Senado(debug=False).raspar(**parametros)
+
+    assert df.empty and list(df.columns) == _OutputSintetico.colunas()
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_lista_com_item_repetido_consulta_cada_um_uma_vez():
+    responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json=_corpo({"Codigo": "7", "Data": None}))
+    responses.add(responses.GET, SENADO + "/materia/PL/1/2020", json=_corpo({"Codigo": "8", "Data": None}))
+
+    df = _Senado(debug=False).raspar(materia=["PEC 45/2019", "PL 1/2020", "PEC 45/2019"])
+
+    assert df["materia"].tolist() == ["PEC 45/2019", "PL 1/2020"]
+    assert len(responses.calls) == 2
+
+
+@pytest.mark.parametrize("valor", ["sete", "7.5", {"@nil": "true"}])
+def test_inteiro_invalido_levanta_com_a_tabela_e_a_coluna(valor):
+    """A API que muda o formato de um campo inteiro não vira erro do pandas sem contexto."""
+    with pytest.raises(APIError, match=r"SENADO_SINTETICO: a coluna 'id_senador'.*não são inteiros: \["):
+        _Senado(debug=False)._tipar(pd.DataFrame({"id_senador": [valor, "1"]}))
+
+
+def test_inteiro_em_texto_vazio_vira_nulo():
+    df = _Senado(debug=False)._tipar(pd.DataFrame({"id_senador": ["5672", "", None]}))
+    assert df["id_senador"].tolist() == [5672, pd.NA, pd.NA]

@@ -78,7 +78,8 @@ nova é quase só declaração. O exemplo completo é
 O Swagger não conta os cortes silenciosos. Para cada endpoint, confira com `curl`:
 
 - **Sem filtro de data**, quantos itens vêm e de que período. Se vier só uma janela recente,
-  a rota exige `data_inicio` (`exige_periodo=True`).
+  a rota exige `data_inicio` (`exige_periodo=True`). Compare também só `dataInicio` com `dataInicio`
+  mais `dataFim` de hoje: se der menos, a API filtra pelo início do registro (`ate_hoje=True`).
 - **Com as duas datas**, qual a maior distância aceita (a API responde 400 além dela) e se as
   datas precisam cair no mesmo ano. Isso vira `meses_por_consulta` ou `mesmo_ano`.
 - **Dia a dia**: a soma de `dataInicio=dataFim=D` e `dataInicio=dataFim=D+1` deve bater com
@@ -121,13 +122,15 @@ A tabela da Câmara herda de `CamaraAPIScraper`, que já traz a raiz (`API_CAMAR
 [`Rota`](src/raspe/api_scraper.py): `paginada`, `filtros` (parâmetro de `raspar()` -> da API;
 `FILTROS_DE_DATA` para `data_inicio` e `data_fim`), `fixos` (ordenação estável: `ORDEM_POR_ID` nas
 listas paginadas da Câmara que a aceitam; os sub-recursos costumam responder 400),
-`meses_por_consulta`, `mesmo_ano`, `exige_periodo`, `coluna_data`, `formato_data` (`%Y%m%d` em boa parte do Senado),
+`meses_por_consulta`, `mesmo_ano`, `exige_periodo`, `ate_hoje` (sem `data_fim`, a API filtra pelo início do
+registro: a base manda a de hoje), `coluna_data`, `formato_data` (`%Y%m%d` em boa parte do Senado),
 `dispensam_periodo` (filtros com que a API deixa de limitar o período) e `padrao_id` (regex com
 grupos nomeados que dividem o id no caminho: `PEC 45/2019` em `/materia/{sigla}/{numero}/{ano}`).
 O caminho também aceita `{<parâmetro>}`, como `/agenda/{data_inicio}/{data_fim}`: o parâmetro
 vai no caminho e fica obrigatório na rota. Declare `coluna_id` quando o período for dividido, para
 tirar as linhas repetidas entre janelas. Filtro que a rota não aceita é recusado com
-`ValidationError` antes da coleta.
+`ValidationError` antes da coleta. Lista vazia num id ou filtro, depois das demais validações da rota,
+devolve o DataFrame vazio sem requisição, e item repetido sai uma vez só: a tabela não trata nenhum dos dois.
 
 No Senado, a tabela herda de `SenadoAPIScraper` (a raiz já é `API_SENADO`) e declara onde estão
 os registros: `registros` é o caminho de chaves até a lista (vazio se a resposta já é a lista;
