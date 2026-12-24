@@ -430,7 +430,8 @@ class APIScraper(BaseScraper):
 
         Raises:
             ValidationError: Se algum parâmetro for inválido; se um parâmetro vier como
-                texto vazio, ou como lista com texto vazio;
+                texto vazio (salvo ``pesquisa``, cujo vazio é a busca sem termo), ou como
+                lista com texto vazio;
                 se vier mais de um id, ou nenhum quando a tabela exige; se vier um
                 filtro que a rota não aceita; ou se a rota exige período e falta
                 ``data_inicio``, ou divide o período e vem ``data_fim`` sem
@@ -441,6 +442,9 @@ class APIScraper(BaseScraper):
         # Texto vazio iria à API como filtro vazio, que ela ignora ou recusa. A lista faz uma consulta por item
         # (BaseScraper._raspar): a vazia não faz nenhuma, e o item repetido repetiria a consulta e as linhas.
         for nome, valor in kwargs.items():
+            # A pesquisa vazia é o default de PesquisaOpcionalMixin, a busca só pelos demais filtros: não vai à API.
+            if nome == 'pesquisa' and valor == "":
+                continue
             if ("" in valor if isinstance(valor, list) else valor == ""):
                 raise ValidationError(f"{metodo}: '{nome}' não pode ser vazio.")
             if isinstance(valor, list):
@@ -595,9 +599,9 @@ class APIScraper(BaseScraper):
         })
         query: dict[str, Any] = dict(rota.fixos)
         # Vai todo filtro com valor, também o 0: periodo_livre conta o filtro presente, e tirá-lo da query
-        # devolveria a janela padrão da API sem o filtro.
+        # devolveria a janela padrão da API sem o filtro. Só a pesquisa vazia (a busca sem termo) chega como "".
         query.update({
-            parametro: valores[nome] for nome, parametro in rota.filtros.items() if valores.get(nome) is not None
+            parametro: valores[nome] for nome, parametro in rota.filtros.items() if valores.get(nome) not in (None, "")
         })
         if rota.paginada:
             query['itens'] = self.ITENS_POR_PAGINA
