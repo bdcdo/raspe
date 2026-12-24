@@ -1242,7 +1242,7 @@ def senado_discursos_texto(**kwargs: Any) -> ScraperSenadoDiscursosTexto:
     Cria um raspador para o texto integral de pronunciamentos no Senado (API de Dados Abertos).
 
     Uma linha por pronunciamento, com o texto puro em ``texto``; nulo quando a API não tem o texto
-    (responde 404, como nas sessões do Congresso).
+    (responde 404, como em parte das sessões do Congresso).
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).

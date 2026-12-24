@@ -486,7 +486,7 @@ Regras da API (vistas em 24/12/2026):
 - `senado_discursos()` exige `data_inicio` (sem `data_fim`, vai até hoje) e divide o período em janelas de um mês, o máximo que a API aceita. Vêm só as sessões com pronunciamento, uma linha por pronunciamento.
 - `senado_senadores_discursos()` exige `data_inicio` e divide o período em janelas de 12 meses: sem datas a API não devolve nada, e com período maior que um ano devolve só o último ano, sem avisar. `senado_senadores_apartes()` não tem limite: sem datas vêm todos.
 - Nos apartes, cada linha é o pronunciamento aparteado, e o partido e a UF na data são os do orador (`orador_*`), não os do senador pedido.
-- `senado_discursos_texto()` traz o texto puro como a API o manda. O pronunciamento sem texto puro (os das sessões do Congresso, em dezembro de 2024) responde 404, como o código inexistente, e a linha sai com `texto` nulo.
+- `senado_discursos_texto()` traz o texto puro como a API o manda. O pronunciamento sem texto puro (16 de 707 no fim de dezembro de 2024, todos de duas sessões do Congresso) responde 404, como o código inexistente, e a linha sai com `texto` nulo.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

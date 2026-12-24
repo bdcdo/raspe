@@ -27,9 +27,10 @@ Regras da API, vistas ao vivo em 2026-12-24 (5672 é Alan Rick, 825 é Paulo Pai
   soltos (2, com ``XX``), por isso o schema só aceita as siglas documentadas.
   Senador inexistente devolve 200 sem registros.
 - ``/discurso/texto-integral/{codigo}`` só responde a ``Accept: text/plain`` (JSON é
-  406). Pronunciamento sem texto puro responde 404, como o código inexistente: em
-  dezembro de 2024 (dias 11 a 31), os das sessões do Congresso (16 de 707) não tinham texto, nem no
-  ``/discurso/texto-binario``. A tabela devolve essas linhas com ``texto`` nulo.
+  406). Pronunciamento sem texto puro responde 404, como o código inexistente: de 11 a
+  31/12/2024, 16 de 707 não tinham texto (nem no ``/discurso/texto-binario``), todos de
+  duas sessões do Congresso, em 18 e 20/12; outros pronunciamentos do Congresso têm. A
+  tabela devolve essas linhas com ``texto`` nulo.
 
 Exemplo:
     >>> import raspe

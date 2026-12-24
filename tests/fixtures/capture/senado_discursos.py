@@ -23,7 +23,7 @@ registros de cada resposta, em 24/12/2026 (825 é Paulo Paim, 5672 é Alan Rick)
 - ``senado_senadores_apartes/`` — ``typical`` (825 em 2024: 11), ``sem_orador`` (825 em
   novembro de 2019: 14, dois sem orador), ``carreira`` (5672 sem datas: 7);
   ``no_results``, 825 em 1990.
-- ``senado_discursos_texto/`` — ``510287.txt`` (de 26/11/2024) e ``452027.txt`` (de 2019,
+- ``senado_discursos_texto/`` — ``510287.txt`` (de 28/11/2024) e ``452027.txt`` (de 2019,
   com o cabeçalho da taquigrafia). O 404 do pronunciamento sem texto fica escrito no teste.
 """
 
