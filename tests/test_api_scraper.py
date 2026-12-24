@@ -217,6 +217,39 @@ class TestSenado:
         with pytest.raises(APIError, match=r"'Identificacao' de um registro de .* não é um objeto"):
             scraper.raspar(materia="PL 2/2020")
 
+    @responses.activate(assert_all_requests_are_fired=True)
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_explodir_da_um_registro_por_item_com_os_campos_de_fora(self):
+        """Cada parte da votação vira registro, com o código da votação; votação sem partes não dá linha."""
+
+        class _Explodido(_Senado):
+            explodir = ("Partes", "Parte")
+            coluna_id = None  # as partes repetem o código da votação
+
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json=_corpo(
+            {"Codigo": "7", "Partes": {"Parte": [{"Data": "a", "Votos": {"Voto": {"x": 1}}}, {"Data": "b"}]}},
+            {"Codigo": "8", "Partes": {"Parte": {"Data": "c"}}},
+            {"Codigo": "9"},
+        ))
+        responses.add(responses.GET, SENADO + "/materia/PL/1/2020", json=_corpo(
+            {"Codigo": "7", "Partes": {"Parte": [{"Codigo": "1"}]}},
+        ))
+        responses.add(responses.GET, SENADO + "/materia/PL/2/2020", json=_corpo(
+            {"Codigo": "7", "Partes": {"Parte": ["texto"]}},
+        ))
+        scraper = _Explodido(debug=False)
+
+        df = scraper.raspar(materia="PEC 45/2019")
+        assert df["codigo"].tolist() == [7, 7, 8]
+        assert df["data"].tolist() == ["a", "b", "c"]
+        # As listas do item saem desembrulhadas.
+        assert df["votos"].tolist() == [[{"x": 1}], [], []]
+
+        with pytest.raises(APIError, match=r"um item de 'Partes' de um registro de .* repete os campos \['Codigo'\]"):
+            scraper.raspar(materia="PL 1/2020")
+        with pytest.raises(APIError, match=r"um item de 'Partes' de um registro de .* não é um objeto"):
+            scraper.raspar(materia="PL 2/2020")
+
     def test_id_fora_do_padrao_levanta_antes_de_buscar(self):
         with pytest.raises(ValidationError, match=r"'materia' fora do formato esperado \(como 'PEC 45/2019'\)"):
             _Senado(debug=False).raspar(materia=["PEC 45/2019", "PEC45/2019"])
