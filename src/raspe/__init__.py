@@ -1606,9 +1606,9 @@ def senado_normas(**kwargs: Any) -> ScraperSenadoNormas:
     """
     Cria um raspador para a pesquisa de normas federais (API de Dados Abertos do Senado).
 
-    Uma norma por linha, com tipo, número, ementa e dia da assinatura. ``raspar()`` filtra por ``tipo``, ``numero``,
-    ``ano`` e ``data`` (dia da assinatura); sem número, ano nem dia, a API devolve o ano corrente. A pesquisa não
-    pagina, e a busca sem norma sai vazia.
+    Uma norma por linha, com tipo, número, ementa e dia da assinatura. ``raspar()`` pede ``numero``, ``ano`` ou
+    ``data`` (dia da assinatura), ao menos um, e filtra também por ``tipo``. A pesquisa não pagina, e a busca sem
+    norma sai vazia.
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).

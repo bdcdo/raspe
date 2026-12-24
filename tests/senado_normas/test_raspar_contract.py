@@ -56,6 +56,12 @@ class TestNormas:
         with pytest.raises(ValidationError):
             scraper.raspar(data="2024-02-30")
 
+    @pytest.mark.parametrize("parametros", [{}, {"tipo": "LEI"}, {"tipo": "LEI", "numero": 0}])
+    def test_sem_numero_ano_nem_dia_e_recusada(self, scraper, parametros):
+        """Sem número, ano nem dia, a API cortaria o resultado no ano corrente sem avisar."""
+        with pytest.raises(ValidationError):
+            scraper.raspar(**parametros)
+
     @responses.activate(assert_all_requests_are_fired=True)
     def test_norma_sem_numero_e_repetida_sai_uma_vez(self, scraper):
         """Os atos internacionais vêm sem número, com sequencial, e a API repete cada um."""
@@ -130,15 +136,34 @@ class TestDetalhes:
         assert codigo_penal.loc[0, "observacao"].startswith("1 - A LEI 7209")
         assert codigo_penal.loc[0, "catalogo"] == [" CODIGO PENAL ."]
 
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_identificacao_nao_diferencia_maiusculas(self, scraper):
+        """A identificação vai em maiúsculas: a mesma norma escrita de dois jeitos é uma consulta só."""
+        _registrar("legislacao/LEI/14133/2021", "senado_normas_detalhes", "identificacao")
+
+        df = scraper.raspar(identificacao=["lei/14133/2021", "LEI/14133/2021"])
+
+        assert df["identificacao"].tolist() == ["LEI/14133/2021"]
+
     def test_identificacao_fora_do_formato_e_recusada(self, scraper):
         with pytest.raises(ValidationError):
             scraper.raspar(identificacao="LEI 14133/2021")
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_no_results_norma_inexistente(self, scraper):
-        _registrar("legislacao/99999999", "senado_normas_detalhes", "no_results")
+    @pytest.mark.parametrize(
+        "caminho, amostra, parametros, query",
+        [
+            ("legislacao/99999999", "no_results", {"codigo": 99999999}, {}),
+            ("legislacao/urn", "urn_inexistente", {"urn": "urn:lex:br:federal:lei:1900-01-01;1"},
+             {"urn": "urn:lex:br:federal:lei:1900-01-01;1"}),
+            ("legislacao/LEI/99999/2021", "identificacao_inexistente", {"identificacao": "LEI/99999/2021"}, {}),
+        ],
+    )
+    def test_no_results_norma_inexistente(self, scraper, caminho, amostra, parametros, query):
+        """Nas três rotas, a norma inexistente responde 200 sem registro."""
+        _registrar(caminho, "senado_normas_detalhes", amostra, **query)
 
-        df = scraper.raspar(codigo=99999999)
+        df = scraper.raspar(**parametros)
 
         assert df.empty and list(df.columns) == OutputSenadoNormasDetalhes.colunas()
 

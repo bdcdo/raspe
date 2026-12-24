@@ -506,7 +506,8 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoNormasDetalhes: Registro(
         InputSenadoNormasDetalhes, OutputSenadoNormasDetalhes, ScraperSenadoNormasDetalhes, "senado_normas",
         _amostras(
-            "senado_normas_detalhes", "identificacao", "typical", "urn", "sem_numero", "observacao", "no_results"
+            "senado_normas_detalhes", "identificacao", "typical", "urn", "sem_numero", "observacao", "no_results",
+            "urn_inexistente", "identificacao_inexistente",
         ),
     ),
     ScraperSenadoTermos: Registro(

@@ -1385,7 +1385,7 @@ Schema: `OutputSenadoNormas`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id` | inteiro | Código da norma, o `codigo` de `raspe.senado_normas_detalhes()`. | 40035558 |
-| `tipo` | texto | Tipo da norma, com o sufixo da numeração (`LEI-n`, `MPV-ss`). | DEC-n |
+| `tipo` | texto | Tipo da norma, com o sufixo da numeração quando há (`LEI-n`, `MPV-ss`; `AILEI` sem). | DEC-n |
 | `descricao` | texto | Nome do tipo. | Decreto Numerado |
 | `numero` | inteiro ou nulo | Número; nulo na norma sem número. | 12344 |
 | `sequencia` | inteiro ou nulo | Sequencial da assinatura no dia, na norma sem número. | 0 |
@@ -1406,7 +1406,7 @@ Schema: `OutputSenadoNormasDetalhes`.
 | `urn` | texto ou nulo | URN pedida em `urn`, ou nula. | urn:lex:br:federal:lei:2024-12-30;15082 |
 | `identificacao` | texto ou nulo | Identificação pedida em `identificacao`, ou nula. | LEI/14133/2021 |
 | `id` | inteiro | Código da norma. | 33382036 |
-| `tipo` | texto | Tipo da norma, com o sufixo da numeração (`LEI-n`). | LEI-n |
+| `tipo` | texto | Tipo da norma, com o sufixo da numeração quando há (`LEI-n`; `AILEI` sem). | LEI-n |
 | `descricao` | texto | Nome do tipo. | Lei Numerada |
 | `numero` | inteiro ou nulo | Número; nulo na norma sem número. | 14133 |
 | `sequencia` | inteiro ou nulo | Sequencial da assinatura no dia, na norma sem número. | 0 |
@@ -1414,7 +1414,7 @@ Schema: `OutputSenadoNormasDetalhes`.
 | `norma_nome` | texto | Nome da norma. | Lei nº 14.133 de 01/04/2021 |
 | `dataassinatura` | texto | Dia da assinatura (DD/MM/AAAA). | 01/04/2021 |
 | `apelido` | texto ou nulo | Identificação seguida dos apelidos da norma, separados por vírgula. | LEI-14133-2021-04-01 , Lei de Licitações e Contratos (2021) |
-| `url_documento` | texto ou nulo | Página da norma no normas.leg.br. | https://normas.leg.br/?urn=urn:lex:br:federal:lei:2021-04-01;14133 |
+| `url_documento` | texto ou nulo | Página da norma no normas.leg.br; na norma sem URN (os atos internacionais), termina em `urn=`. | https://normas.leg.br/?urn=urn:lex:br:federal:lei:2021-04-01;14133 |
 | `ementa` | texto ou nulo | Ementa. | Lei de Licitações e Contratos Administrativos. |
 | `observacao` | texto ou nulo | Observação sobre a norma. | 1 - A LEI 7209, DOU DE 13/07/84, ALTERA, RENUMERA E DÁ NOVA |
 | `publicacoes` | lista de objetos | Publicações da norma (original, retificação, veto), com fonte, página e link. | [{'id': '39869806', 'tipo': 'ATMVACD', 'dispositivo': 'Compilação Monovigente na CD  ', 'idBinario': '39870011', 'mime': 'application/msword', 'temTexto': 'S', 'dataAtualizacao': '2026-09-25T11:32:08Z'}] |

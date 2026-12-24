@@ -704,7 +704,7 @@ raspe.senado_termos().raspar(pesquisa="saude")
 
 Regras da API (vistas em 24/12/2026):
 
-- A pesquisa não pagina: devolve todas as normas de uma vez (2.773 em 1967). Sem número, ano nem dia, a API devolve o ano corrente. A API repete os atos internacionais com força de lei, e o raspe tira a repetição pelo `id`.
+- A pesquisa não pagina: devolve todas as normas de uma vez (2.773 em 1967). Sem número, ano nem dia, a API devolveria só o ano corrente, sem avisar, e por isso o raspe exige um deles. A API repete os atos internacionais com força de lei, e o raspe tira a repetição pelo `id`.
 - A busca sem norma, o tipo inexistente e a norma inexistente no detalhe saem vazios, sem erro, também numa lista.
 - O detalhe pelo caminho aceita o tipo com ou sem o sufixo (`LEI` ou `LEI-n`). A norma sem número vai por tipo, dia da assinatura e sequencial (`AILEI/20240715/0`).
 - No detalhe, as publicações, as normas posteriores (`vides`) e anteriores (`edivs`) e os dispositivos citados (`disps`) vêm em listas de objetos. As listas de dentro desses itens ficam como a API as manda. A catalogação, a indexação e as classes vêm em listas de textos.

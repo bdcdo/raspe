@@ -15,7 +15,7 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   catalogação); ``identificacao``, a Lei 14.133 por tipo/número/ano; ``urn``, a Lei
   15.082 pela URN (duas classes); ``sem_numero``, o ato internacional
   ``AILEI/20240715/0``; ``observacao``, o Código Penal, com observação; ``no_results``,
-  o código 99999999.
+  ``urn_inexistente`` e ``identificacao_inexistente``, uma norma inexistente por rota.
 - Termos (``senado_termos``), cortados nos primeiros termos de cada tipo: ``typical``,
   o termo ``saude``; ``tipo``, os partidos políticos (tipo 31); ``single_page``, o termo
   ``aborto`` (um termo só); ``no_results``, um termo inexistente.
@@ -45,6 +45,8 @@ DETALHES = (
     ("urn.json", {"urn": "urn:lex:br:federal:lei:2024-12-30;15082"}, 1),
     ("sem_numero.json", {"identificacao": "AILEI/20240715/0"}, 1),
     ("observacao.json", {"codigo": 527942}, 1),
+    ("urn_inexistente.json", {"urn": "urn:lex:br:federal:lei:1900-01-01;1"}, 1),
+    ("identificacao_inexistente.json", {"identificacao": "LEI/99999/2021"}, 1),
     ("no_results.json", {"codigo": 99999999}, 1),
 )
 TERMOS = (

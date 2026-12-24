@@ -19,7 +19,16 @@ from pydantic import Field, field_validator
 from raspe.exceptions import ValidationError as ScraperValidationError
 from raspe.utils import validar_data
 
-from .base import AnoMixin, InputBase, OutputBase, OutputRaiz, PesquisaOpcionalMixin, TextoAparado, campo_de_ids
+from .base import (
+    AnoMixin,
+    InputBase,
+    OutputBase,
+    OutputRaiz,
+    PesquisaOpcionalMixin,
+    TextoAparado,
+    TextoMaiusculo,
+    campo_de_ids,
+)
 
 _ITENS_DAS_LISTAS = (
     "Os itens trazem os campos como a API os escreve, e as listas de dentro (`itens`, `refs`) "
@@ -30,7 +39,7 @@ _ITENS_DAS_LISTAS = (
 
 
 class InputSenadoNormas(AnoMixin):
-    """Parâmetros de ``ScraperSenadoNormas.raspar()``: filtros opcionais; sem número, ano nem dia, o ano corrente."""
+    """Parâmetros de ``ScraperSenadoNormas.raspar()``: ``numero``, ``ano`` ou ``data``, ao menos um, e ``tipo``."""
 
     tipo: TextoAparado | None = Field(
         default=None,
@@ -40,7 +49,7 @@ class InputSenadoNormas(AnoMixin):
         ),
         examples=["LEI"],
     )
-    numero: int | None = Field(default=None, description="Número da norma.", examples=[14133])
+    numero: int | None = Field(default=None, ge=1, description="Número da norma, de qualquer ano.", examples=[14133])
     ano: int | None = Field(default=None, description="Ano da assinatura.", examples=[2024])
     data: str | date | None = Field(
         default=None,
@@ -66,9 +75,9 @@ class InputSenadoNormasDetalhes(InputBase):
     urn: str | list[str] | None = campo_de_ids(
         "URN da norma no normas.leg.br, como o fim de `url_documento`.", "urn:lex:br:federal:lei:2021-04-01;14133"
     )
-    identificacao: str | list[str] | None = campo_de_ids(
+    identificacao: TextoMaiusculo | list[TextoMaiusculo] | None = campo_de_ids(
         "Tipo, número e ano da norma (`LEI/14133/2021`), ou tipo, dia da assinatura em YYYYMMDD e sequencial, "
-        "para a norma sem número (`AILEI/20240715/0`).",
+        "para a norma sem número (`AILEI/20240715/0`); não diferencia maiúsculas.",
         "LEI/14133/2021",
     )
 
@@ -97,7 +106,10 @@ class OutputSenadoNormas(OutputRaiz):
     """Normas da pesquisa (``/legislacao/lista``), uma por linha."""
 
     id: int = Field(description="Código da norma, o `codigo` de `raspe.senado_normas_detalhes()`.", examples=[40035558])
-    tipo: str = Field(description="Tipo da norma, com o sufixo da numeração (`LEI-n`, `MPV-ss`).", examples=["DEC-n"])
+    tipo: str = Field(
+        description="Tipo da norma, com o sufixo da numeração quando há (`LEI-n`, `MPV-ss`; `AILEI` sem).",
+        examples=["DEC-n"],
+    )
     descricao: str = Field(description="Nome do tipo.", examples=["Decreto Numerado"])
     numero: int | None = Field(default=None, description="Número; nulo na norma sem número.", examples=[12344])
     sequencia: int | None = Field(
@@ -132,7 +144,9 @@ class OutputSenadoNormasDetalhes(OutputRaiz):
         description="Identificação pedida em `identificacao`, ou nula.", examples=["LEI/14133/2021"]
     )
     id: int = Field(description="Código da norma.", examples=[33382036])
-    tipo: str = Field(description="Tipo da norma, com o sufixo da numeração (`LEI-n`).", examples=["LEI-n"])
+    tipo: str = Field(
+        description="Tipo da norma, com o sufixo da numeração quando há (`LEI-n`; `AILEI` sem).", examples=["LEI-n"]
+    )
     descricao: str = Field(description="Nome do tipo.", examples=["Lei Numerada"])
     numero: int | None = Field(default=None, description="Número; nulo na norma sem número.", examples=[14133])
     sequencia: int | None = Field(
@@ -150,7 +164,7 @@ class OutputSenadoNormasDetalhes(OutputRaiz):
     )
     url_documento: str | None = Field(
         default=None,
-        description="Página da norma no normas.leg.br.",
+        description="Página da norma no normas.leg.br; na norma sem URN (os atos internacionais), termina em `urn=`.",
         examples=["https://normas.leg.br/?urn=urn:lex:br:federal:lei:2021-04-01;14133"],
     )
     ementa: str | None = Field(
