@@ -2101,6 +2101,46 @@ Schema: `OutputSenadoSessoesPauta`.
 | `itens_resultado` | lista de objetos | Resultados do item (a votação, o encaminhamento); vazia sem. | [{'codItemResultado': '162293', 'codItemPauta': '162026', 'seqItemDeliberado': '2', 'txtTituloResultado': '-', 'desItemResultado': 'Projeto de Decreto Legislativo nº 88, de 2020, da Câmara dos Deputados, que', 'indNominal': 'S', 'qtdSim': '75', 'qtdNao': '0', 'qtdAbstencao': '0', 'qtdQuorum': '75', 'txtResultado': None, 'txtEncaminhamento': None, 'txtDecisao': 'Aprovado. A Presidência assina e promulga e encaminha à publicação. Será feita a comunicação à Câmara dos Deputados.', 'txtDestino': None, 'indItemPrincipal': 'S'}] |
 | `id_sessao` | inteiro ou nulo | Sessão pedida em `id_sessao`, igual a `codigo_encontro_legislativo`. | 273718 |
 
+## `raspe.senado_sessoes_resultados()`
+
+Schema: `OutputSenadoSessoesResultados`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_sessao` | inteiro | Código da sessão, como `codigo_sessao` de `raspe.senado_sessoes()`. | 2085 |
+| `numero_sessao` | inteiro ou nulo | Número da sessão. | 59 |
+| `data_sessao` | texto | Dia da sessão: AAAA-MM-DD até 2018, DD/MM/AAAA desde novembro de 2022, como a API o manda. | 2011-04-28 |
+| `hora_sessao` | texto ou nulo | Hora da sessão (HH:MM). | 14:00 |
+| `dia_sessao` | texto ou nulo | Dia da semana. | quinta-feira |
+| `tipo_sessao` | texto ou nulo | Sigla do tipo de sessão. | DOR |
+| `descricao_tipo_sessao` | texto ou nulo | Tipo de sessão. | Sessão Deliberativa Ordinária |
+| `sigla_casa` | texto ou nulo | SF (Senado) ou CN (Congresso). | SF |
+| `codigo_item` | inteiro | Código do item, o `codigo` de `raspe.senado_sessoes_pauta()` nas sessões novas. | 38163 |
+| `codigo_materia` | inteiro ou nulo | Código da matéria (o legado, de `raspe.senado_processos()`). | 84955 |
+| `id_identificacao` | inteiro ou nulo | Identificação da matéria no processo (nas sessões novas). | 8717820 |
+| `identificacao` | texto ou nulo | Matéria, por extenso. | PROPOSTA DE EMENDA À CONSTITUIÇÃO Nº 54, DE 2024 |
+| `parecer` | texto ou nulo | Pareceres e notas do item. | Parecer nº 264, de 2024, de Plenário, Relator: Senador Eduardo Braga, favorável ao projeto. |
+| `cabecalho` | texto ou nulo | Nota antes do item (a origem da matéria, o sobrestamento da pauta). | (Adiada para esta data em virtude da aprovação do RQS nº 236, de 2011) |
+| `apreciacao_papeleta` | texto ou nulo | O que o plenário aprecia. | Projeto de Lei nº 4.614, de 2024, do Deputado José Guimarães, que |
+| `ementa_papeleta` | texto ou nulo | Ementa da matéria. | estima a receita e fixa a despesa da União para o exercício financeiro de 2025. |
+| `sigla_casa_materia` | texto ou nulo | Casa da matéria. | CD |
+| `sigla_materia` | texto ou nulo | Sigla da matéria. | PL |
+| `numero_materia` | texto ou nulo | Número da matéria, com zeros à esquerda. | 00052 |
+| `ano_materia` | inteiro ou nulo | Ano da matéria. | 2008 |
+| `descricao_objetivo_processo` | texto ou nulo | Papel da Casa (Iniciadora, Revisora). | Revisora |
+| `descricao_identificacao_materia` | texto ou nulo | Matéria (sigla número/ano). | PLC 52/2008 |
+| `origem_materia` | texto ou nulo | Número da matéria na Casa de origem. | nº 2374 de 2003, na Casa de origem |
+| `texto_resultado` | texto ou nulo | Resultado, com o placar da votação nominal; nulo até 2018. | Resultado da matéria: Aprovado o Projeto.  A matéria vai à promulgação.    |
+| `indicador_deliberacao` | texto ou nulo | Código da deliberação: S (apreciado), N (não apreciado), R (retirado), A (adiado), C (apreciação não concluída) ou P (prejudicado); sempre 0 até 2018, quando a API não traz o resultado. | 0 |
+| `descricao_deliberacao` | texto ou nulo | Deliberação, por extenso; sempre "Não" até 2018. | Não apreciado |
+| `sequencial_item` | inteiro ou nulo | Ordem do item na pauta. | 2 |
+| `tipo_pauta` | texto ou nulo | O (Ordem do Dia) ou outra parte. | O |
+| `descricao_tipo_pauta` | texto ou nulo | Parte da sessão. | ORDEM DO DIA |
+| `codigo_tipo_apreciacao` | inteiro ou nulo | Código do tipo de apreciação. | 1 |
+| `descricao_tipo_apreciacao` | texto ou nulo | Tipo de apreciação (discussão em turno único...). | Discussão, em turno único |
+| `autor_materia` | texto ou nulo | Autor da matéria. | Deputado Sandro Mabel |
+| `indicador_revisado` | texto ou nulo | S ou N. | S |
+
 ## `raspe.senado_votacoes()`
 
 Schema: `OutputSenadoVotacoes`.

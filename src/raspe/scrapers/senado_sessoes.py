@@ -1,14 +1,16 @@
 """Sessões plenárias do Senado e do Congresso pela API oficial de Dados Abertos.
 
-Três tabelas, que cruzam pelo código da sessão (``codigo_sessao`` na agenda, ``id_sessao``
-nas outras duas):
+Quatro tabelas, que cruzam pelo código da sessão (``codigo_sessao`` na agenda e nos
+resultados, ``id_sessao`` na pauta e no detalhe):
 
 - ``raspe.senado_sessoes()``: a agenda do plenário num período (``data_inicio``,
   ``data_fim``), uma sessão por dia em que ela acontece, do Senado (SF) e do Congresso (CN);
 - ``raspe.senado_sessoes_pauta()``: os itens da pauta de sessões dadas (``id_sessao``),
   um por linha;
 - ``raspe.senado_sessoes_detalhes()``: o registro de sessões dadas (``id_sessao``), com
-  o tipo, a situação, a pauta, os oradores e, na realizada, os usos da palavra.
+  o tipo, a situação, a pauta, os oradores e, na realizada, os usos da palavra;
+- ``raspe.senado_sessoes_resultados()``: o resultado dos itens apreciados nas sessões de um
+  período, um item por linha, com os campos da sessão.
 
 Regras da API, vistas ao vivo em 2026-12-24:
 
@@ -17,6 +19,14 @@ Regras da API, vistas ao vivo em 2026-12-24:
   base corta o último dia em ``data_fim``. A agenda começa em dezembro de 2014. A sessão
   que passa da meia-noite vem uma vez em cada dia, com o mesmo código (a 448189, em 19 e
   20/12/2024): a linha é a sessão num dia, e a coluna ``data`` diz qual.
+- ``/plenario/resultado/mes/{data}`` (AAAAMMDD) segue a regra da agenda: do dia ao fim
+  do mês, a sessão de mais de um dia uma vez em cada dia. Começa em fevereiro de 2004 e
+  não traz nada de abril de 2017 a outubro de 2022, salvo uma sessão de julho de 2018 (ali,
+  o resultado está em ``itens_resultado`` da pauta). Até 2018, o item vem sem a
+  deliberação (``indicador_deliberacao`` sempre 0, sem ``texto_resultado``: 44.630 itens
+  vistos). A data da sessão vem em AAAA-MM-DD
+  até 2018 e em DD/MM/AAAA desde novembro de 2022 (a base corta o período nos dois). A
+  sessão sem item apreciado (711 de 2.754, todas depois de 2010) não dá linha.
 - ``/plenario/encontro/{codigo}/pauta`` responde 200 sem corpo na sessão sem pauta (as
   solenes, as não deliberativas: 17 de 30 sessões vistas), e a busca sai sem linhas.
 - Código de sessão inexistente responde 404 nas duas rotas por código: sozinho, levanta
@@ -24,7 +34,11 @@ Regras da API, vistas ao vivo em 2026-12-24:
 - A agenda de um dia (``/plenario/agenda/dia/{data}``) e as do Congresso
   (``/plenario/agenda/cn/...``) são recortes da do mês, e o resumo da sessão
   (``/plenario/encontro/{codigo}/resumo``) repete o detalhe com o login dos operadores
-  do painel; ficam de fora (ver ``EXCLUIDOS`` no teste de cobertura).
+  do painel; ficam de fora (ver ``EXCLUIDOS`` no teste de cobertura). Também o resultado
+  de um dia (``/plenario/resultado/{data}``), recorte do do mês, o do Congresso
+  (``/plenario/resultado/cn/{data}``), as mesmas sessões em outro formato, e o de uma
+  sessão (``/plenario/encontro/{codigo}/resultado``), igual ao ``encontroRealizado`` do
+  detalhe.
 - Os campos nulos em todas as sessões vistas ficam fora das colunas, como, no detalhe, a Mesa
   (``mesaSessao``), a sessão transformada, as quantidades de parlamentares, o período de
   eleição e preparo da sessão legislativa; na pauta, o histórico e os itens relacionados.
@@ -34,15 +48,18 @@ Exemplo:
     >>> sessoes = raspe.senado_sessoes().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
     >>> raspe.senado_sessoes_pauta().raspar(id_sessao=sessoes["codigo_sessao"].tolist())
     >>> raspe.senado_sessoes_detalhes().raspar(id_sessao=448189)
+    >>> raspe.senado_sessoes_resultados().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
 """
 
 from ..api_scraper import Rota, SenadoAPIScraper
 from ..schemas.senado_sessoes import (
     InputSenadoPorSessao,
     InputSenadoSessoes,
+    InputSenadoSessoesResultados,
     OutputSenadoSessoes,
     OutputSenadoSessoesDetalhes,
     OutputSenadoSessoesPauta,
+    OutputSenadoSessoesResultados,
 )
 
 
@@ -104,3 +121,28 @@ class ScraperSenadoSessoesDetalhes(SenadoAPIScraper):
         "encontroRealizado.usosPalavra": "usoPalavra", "encontroRealizado.itensPauta": "itemPauta",
     }
     rotas = {'id_sessao': Rota("/plenario/encontro/{id}")}
+
+
+class ScraperSenadoSessoesResultados(SenadoAPIScraper):
+    """Resultado dos itens das sessões de um período (``/plenario/resultado/mes``): um item por linha.
+
+    Cada linha traz os campos da sessão (``codigo_sessao``, ``data_sessao``...) e os do
+    item: a matéria, a apreciação e a deliberação. A sessão de mais de um dia repete os
+    itens em cada dia: para contar deliberações, tire as repetidas por ``codigo_sessao`` e
+    ``codigo_item``.
+    """
+
+    nome = "SENADO_SESSOES_RESULTADOS"
+    schema_entrada = InputSenadoSessoesResultados
+    schema_saida = OutputSenadoSessoesResultados
+    # A sessão de mais de um dia vem uma vez por dia, com os mesmos itens; o item não repete na sessão do dia
+    # (48.596 itens vistos).
+    coluna_id = ("codigo_sessao", "data_sessao", "codigo_item")
+    registros = ("*", "Sessoes", "Sessao")
+    explodir = ("Itens", "Item")
+    rotas = {
+        None: Rota(
+            "/plenario/resultado/mes/{data_inicio}", mesmo_mes=True, coluna_data="data_sessao", exige_periodo=True,
+            formato_data="%Y%m%d",
+        ),
+    }

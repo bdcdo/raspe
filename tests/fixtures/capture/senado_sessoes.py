@@ -22,11 +22,20 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   pauta), ``550743`` (com vídeo), ``39183`` (com a pauta da sessão realizada) e
   ``70643`` (sessão de três dias, com os segmentos). O detalhe não tem resposta vazia:
   o código inexistente responde 404, que o teste de contrato simula.
+- Resultados (``senado_sessoes_resultados``), cada sample do dia pedido ao fim do mês:
+  ``janela_01``, de 19/12/2024 (a 448189 em 19 e 20/12); ``single_page``, de 10/01/2023
+  (com o placar); ``datas_iso``, de 28/04/2011 (data em AAAA-MM-DD, com cabeçalho e
+  origem); ``no_results``, janeiro de 2025 (recesso).
 """
 
 from pathlib import Path
 
-from raspe.scrapers.senado_sessoes import ScraperSenadoSessoes, ScraperSenadoSessoesDetalhes, ScraperSenadoSessoesPauta
+from raspe.scrapers.senado_sessoes import (
+    ScraperSenadoSessoes,
+    ScraperSenadoSessoesDetalhes,
+    ScraperSenadoSessoesPauta,
+    ScraperSenadoSessoesResultados,
+)
 from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
 
 SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_sessoes" / "samples"
@@ -46,6 +55,12 @@ PAUTA = (
     *((f"{codigo}.json", {"id_sessao": codigo}, 1) for codigo in PAUTAS),
     ("no_results.json", {"id_sessao": 449578}, 1),
 )
+RESULTADOS = (
+    ("janela_01.json", {"data_inicio": "2024-12-19", "data_fim": "2024-12-31"}, 1),
+    ("single_page.json", {"data_inicio": "2023-01-10", "data_fim": "2023-01-31"}, 1),
+    ("datas_iso.json", {"data_inicio": "2011-04-28", "data_fim": "2011-04-30"}, 1),
+    ("no_results.json", {"data_inicio": "2025-01-01", "data_fim": "2025-01-31"}, 1),
+)
 DETALHE = tuple((f"{codigo}.json", {"id_sessao": codigo}, 1) for codigo in DETALHES)
 
 
@@ -53,6 +68,7 @@ def main() -> None:
     saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
     for classe, cenarios in (
         (ScraperSenadoSessoes, AGENDA), (ScraperSenadoSessoesPauta, PAUTA), (ScraperSenadoSessoesDetalhes, DETALHE),
+        (ScraperSenadoSessoesResultados, RESULTADOS),
     ):
         raspador = classe(debug=False)
         capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower())

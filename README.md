@@ -212,7 +212,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (comissões) | `raspe.senado_comissoes()`, `senado_comissoes_detalhes()`, `senado_comissoes_membros()`, `senado_comissoes_mistas_membros()` | Colegiados do Senado e do Congresso em atividade, os detalhes de cada um, a composição atual de cada um e os membros das comissões mistas num período, pela API oficial de Dados Abertos |
 | Senado (blocos e lideranças) | `raspe.senado_blocos()`, `senado_blocos_detalhes()`, `senado_liderancas()` | Blocos parlamentares do Senado e os detalhes de cada bloco (também os da Câmara), e as lideranças do Senado, da Câmara e do Congresso, pela API oficial de Dados Abertos |
 | Senado (reuniões de comissão) | `raspe.senado_reunioes()` | Reuniões das comissões do Senado e do Congresso num período ou por código, com a situação, o presidente e a pauta, pela API oficial de Dados Abertos |
-| Senado (sessões plenárias) | `raspe.senado_sessoes()`, `senado_sessoes_pauta()`, `senado_sessoes_detalhes()` | Agenda do plenário do Senado e do Congresso num período, e a pauta e o registro de cada sessão, pela API oficial de Dados Abertos |
+| Senado (sessões plenárias) | `raspe.senado_sessoes()`, `senado_sessoes_pauta()`, `senado_sessoes_detalhes()`, `senado_sessoes_resultados()` | Agenda do plenário do Senado e do Congresso num período, a pauta e o registro de cada sessão e o resultado dos itens apreciados, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -574,7 +574,7 @@ As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### Senado: sessões plenárias
 
-Três tabelas da API de Dados Abertos do Senado, que cruzam pelo código da sessão (`codigo_sessao` na agenda, `id_sessao` nas outras duas):
+Quatro tabelas da API de Dados Abertos do Senado, que cruzam pelo código da sessão (`codigo_sessao` na agenda e nos resultados, `id_sessao` na pauta e no detalhe):
 
 ```python
 import raspe
@@ -585,11 +585,15 @@ sessoes = raspe.senado_sessoes().raspar(data_inicio="2024-12-01", data_fim="2024
 # Os itens da pauta e o registro das sessões (a pauta, os oradores, os usos da palavra)
 pauta = raspe.senado_sessoes_pauta().raspar(id_sessao=sessoes["codigo_sessao"].unique().tolist())
 raspe.senado_sessoes_detalhes().raspar(id_sessao=448189)
+
+# O resultado dos itens apreciados num período, um item por linha
+resultados = raspe.senado_sessoes_resultados().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
 ```
 
 Regras da API (vistas em 24/12/2026):
 
-- A agenda vem por mês: uma consulta por mês do calendário, cortada em `data_fim`. A agenda começa em dezembro de 2014.
+- A agenda e os resultados vêm por mês: uma consulta por mês do calendário, cortada em `data_fim`. A agenda começa em dezembro de 2014.
+- Os resultados começam em fevereiro de 2004, mas só trazem a deliberação (`indicador_deliberacao`, `texto_resultado`) desde novembro de 2022: até 2018, o item vem sem ela, e de abril de 2017 a outubro de 2022 a API não traz nada (ali, o resultado está em `itens_resultado` de `senado_sessoes_pauta()`). A data da sessão vem em AAAA-MM-DD até 2018 e em DD/MM/AAAA depois, como a API a manda. A sessão de mais de um dia repete os itens em cada dia: para contar deliberações, tire as repetidas por `codigo_sessao` e `codigo_item`.
 - A sessão que passa da meia-noite aparece uma vez em cada dia, com o mesmo código: a linha da agenda é a sessão num dia (`codigo_sessao` e `data`).
 - A sessão sem pauta (as solenes, as não deliberativas) sai sem linhas em `senado_sessoes_pauta()`, e a sessão inexistente levanta `APIError` (a API responde 404); numa lista de sessões, ela fica de fora do resultado, com um aviso.
 - No detalhe, as coleções (a pauta, os oradores, as leituras, os segmentos dos dias, os usos da palavra) ficam em listas. Sem sessão realizada, as colunas `encontro_realizado_*` ficam nulas. A coluna `informacao` às vezes traz o histórico das mudanças de situação com o usuário do servidor que as fez, como a API o publica.

@@ -125,7 +125,12 @@ from .scrapers.senado_senadores import (
     ScraperSenadoSenadoresMandatos,
     ScraperSenadoSenadoresProfissoes,
 )
-from .scrapers.senado_sessoes import ScraperSenadoSessoes, ScraperSenadoSessoesDetalhes, ScraperSenadoSessoesPauta
+from .scrapers.senado_sessoes import (
+    ScraperSenadoSessoes,
+    ScraperSenadoSessoesDetalhes,
+    ScraperSenadoSessoesPauta,
+    ScraperSenadoSessoesResultados,
+)
 from .scrapers.senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 from .utils import check, expand, extract, remove_duplicates, validar_data, validar_intervalo_datas
 
@@ -1486,6 +1491,29 @@ def senado_sessoes_detalhes(**kwargs: Any) -> ScraperSenadoSessoesDetalhes:
     return ScraperSenadoSessoesDetalhes(**kwargs)
 
 
+def senado_sessoes_resultados(**kwargs: Any) -> ScraperSenadoSessoesResultados:
+    """
+    Cria um raspador para o resultado das sessões plenárias do Senado e do Congresso (API de Dados Abertos).
+
+    Um item apreciado por linha, com os campos da sessão, a matéria e a deliberação. ``raspar()`` pede
+    ``data_inicio`` (sem ``data_fim``, vai até hoje) e faz uma consulta por mês. Os itens começam em fevereiro de 2004,
+    mas a deliberação só vem desde novembro de 2022: até 2018, o item vem sem ela, e de abril de 2017 a outubro de
+    2022 a API não traz nada (ali, use ``senado_sessoes_pauta()``). A sessão de mais de um dia repete os itens em
+    cada dia.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSessoesResultados: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_sessoes_resultados().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+    """
+    return ScraperSenadoSessoesResultados(**kwargs)
+
+
 def senado_senadores(**kwargs: Any) -> ScraperSenadoSenadores:
     """
     Cria um raspador para os senadores em exercício hoje (API de Dados Abertos do Senado).
@@ -1954,6 +1982,7 @@ __all__ = [
     "senado_sessoes",
     "senado_sessoes_detalhes",
     "senado_sessoes_pauta",
+    "senado_sessoes_resultados",
     "senado_senadores",
     "senado_senadores_afastados",
     "senado_senadores_legislatura",
