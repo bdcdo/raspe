@@ -223,6 +223,8 @@ class TestSenado:
         df = _PorMes(debug=False).raspar(data_inicio="2024-11-15", data_fim="2024-12-10")
 
         assert df["codigo"].tolist() == [1, 2, 3]
+        # data_fim é lido pela base, e não pela API: conta entre os parâmetros lidos (paridade com o schema).
+        assert _PorMes.parametros_lidos() == {"data_inicio", "data_fim"}
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_coluna_id_composta_tira_so_a_linha_repetida_inteira(self, mocker):
