@@ -176,6 +176,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigido o filtro com valor 0 nas tabelas das APIs de Dados Abertos (`codigo_materia=0`, por exemplo): ele
+  dispensava a data inicial, mas não ia à API, que devolvia a janela padrão sem o filtro. Agora vai, e texto vazio em
+  qualquer filtro é recusado (#29).
 - Corrigida a leitura de respostas comprimidas em Brotli ou Zstandard: os raspadores pediam `br` e `zstd` sem ter como
   descomprimir, e `raspe.camara()` falhava em toda busca com o erro de página sem contagem de resultados.
 - Corrigida a ementa cortada com `...` em `raspe.senado()`; ela agora vem inteira.

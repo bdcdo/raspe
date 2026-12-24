@@ -365,10 +365,10 @@ class APIScraper(BaseScraper):
         """
         kwargs = super()._validar_parametros(**kwargs)
         metodo = f"{type(self).__name__}.raspar()"
-        # Lista vazia em qualquer filtro faria zero consultas e devolveria um DataFrame vazio sem aviso.
-        ids = self.parametros_de_id()
+        # Lista vazia faria zero consultas e devolveria um DataFrame vazio sem aviso; texto vazio
+        # iria à API como filtro vazio, que ela ignora ou recusa.
         for nome, valor in kwargs.items():
-            if (isinstance(valor, list) and (not valor or "" in valor)) or (valor == "" and nome in ids):
+            if (isinstance(valor, list) and (not valor or "" in valor)) or valor == "":
                 raise ValidationError(f"{metodo}: '{nome}' não pode ser vazio.")
         chave, rota = self._escolher_rota(kwargs)
         onde = f"com '{chave}'" if chave else "sem id"
@@ -482,7 +482,11 @@ class APIScraper(BaseScraper):
             **{nome: quote(str(valor), safe="") for nome, valor in no_caminho.items()}
         )
         query: dict[str, Any] = dict(rota.fixos)
-        query.update({parametro: valores[nome] for nome, parametro in rota.filtros.items() if valores.get(nome)})
+        # Vai todo filtro com valor, também o 0: periodo_livre conta o filtro presente, e tirá-lo da query
+        # devolveria a janela padrão da API sem o filtro.
+        query.update({
+            parametro: valores[nome] for nome, parametro in rota.filtros.items() if valores.get(nome) is not None
+        })
         if rota.paginada:
             query['itens'] = self.ITENS_POR_PAGINA
         return query
