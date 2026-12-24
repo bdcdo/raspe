@@ -881,8 +881,9 @@ class SenadoAPIScraper(APIScraper):
         explodir: Lista embrulhada do registro, como ``(campo, chave)``, cujos itens
             viram os registros, cada um com os campos do registro de fora:
             ``("Pronunciamentos", "Pronunciamento")`` numa lista de sessões dá um
-            registro por pronunciamento, com os campos da sessão. O registro sem
-            itens não dá linha. Vem antes de ``sem_prefixo`` e ``listas``, que então
+            registro por pronunciamento, com os campos da sessão. Chave ``None`` é a
+            lista sem embrulho, como em ``listas`` (``("quartos", None)``). O registro
+            sem itens não dá linha. Vem antes de ``sem_prefixo`` e ``listas``, que então
             veem os campos do item.
     """
 
@@ -891,7 +892,7 @@ class SenadoAPIScraper(APIScraper):
     listas: ClassVar[Mapping[str, str | None]] = {}
     listas_de_texto: ClassVar[frozenset[str]] = frozenset()
     sem_prefixo: ClassVar[tuple[str, ...]] = ()
-    explodir: ClassVar[tuple[str, str] | None] = None
+    explodir: ClassVar[tuple[str, str | None] | None] = None
     # ``listas`` com cada caminho já dividido em chaves e marcado se está em ``listas_de_texto``, feito uma vez
     # na declaração da tabela.
     _listas_divididas: ClassVar[tuple[tuple[tuple[str, ...], str | None, bool], ...]] = ()
@@ -981,8 +982,8 @@ class SenadoAPIScraper(APIScraper):
             itens = [linha for item in itens for linha in self._explodido(item, *self.explodir)]
         return [self._desembrulhar(item) for item in itens]
 
-    def _explodido(self, item: dict[str, Any], campo: str, chave: str) -> list[dict[str, Any]]:
-        """Um registro por item da lista ``campo`` > ``chave``, com os demais campos de ``item``.
+    def _explodido(self, item: dict[str, Any], campo: str, chave: str | None) -> list[dict[str, Any]]:
+        """Um registro por item da lista ``campo`` > ``chave`` (``campo``, sem chave), com os demais campos de ``item``.
 
         Raises:
             APIError: Se a lista não vier embrulhada em ``chave``, se um item não for

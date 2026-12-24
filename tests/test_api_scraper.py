@@ -434,6 +434,24 @@ class TestSenado:
         with pytest.raises(APIError, match=r"um item de 'Partes' de um registro de .* não é um objeto"):
             scraper.raspar(materia="PL 2/2020")
 
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_explodir_lista_sem_embrulho(self):
+        """Com chave ``None``, a lista é o próprio campo, e o item único chega como objeto."""
+
+        class _Explodido(_Senado):
+            explodir = ("Partes", None)
+            coluna_id = None
+
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json=_corpo(
+            {"Codigo": "7", "Partes": [{"Data": "a"}, {"Data": "b"}]},
+            {"Codigo": "8", "Partes": {"Data": "c"}},
+            {"Codigo": "9", "Partes": ""},
+        ))
+
+        df = _Explodido(debug=False).raspar(materia="PEC 45/2019")
+
+        assert df[["codigo", "data"]].values.tolist() == [[7, "a"], [7, "b"], [8, "c"]]
+
     def test_id_fora_do_padrao_levanta_antes_de_buscar(self):
         with pytest.raises(ValidationError, match=r"'materia' fora do formato esperado \(como 'PEC 45/2019'\)"):
             _Senado(debug=False).raspar(materia=["PEC 45/2019", "PEC45/2019"])
