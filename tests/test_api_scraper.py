@@ -402,7 +402,6 @@ class TestSenado:
             scraper.raspar(materia="PL 2/2020")
 
     @responses.activate(assert_all_requests_are_fired=True)
-    @responses.activate(assert_all_requests_are_fired=True)
     def test_explodir_da_um_registro_por_item_com_os_campos_de_fora(self):
         """Cada parte da votação vira registro, com o código da votação; votação sem partes não dá linha."""
 
@@ -433,6 +432,28 @@ class TestSenado:
             scraper.raspar(materia="PL 1/2020")
         with pytest.raises(APIError, match=r"um item de 'Partes' de um registro de .* não é um objeto"):
             scraper.raspar(materia="PL 2/2020")
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_explodir_lista_sem_embrulho(self):
+        """Com chave ``None``, a lista é o próprio campo, e o item único chega como objeto."""
+
+        class _Explodido(_Senado):
+            explodir = ("Partes", None)
+            coluna_id = None
+
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json=_corpo(
+            {"Codigo": "7", "Partes": [{"Data": "a"}, {"Data": "b"}]},
+            {"Codigo": "8", "Partes": {"Data": "c"}},
+            {"Codigo": "9", "Partes": ""},
+        ))
+        responses.add(responses.GET, SENADO + "/materia/PL/1/2020", json=_corpo({"Codigo": "7", "Partes": "texto"}))
+        scraper = _Explodido(debug=False)
+
+        df = scraper.raspar(materia="PEC 45/2019")
+
+        assert df[["codigo", "data"]].values.tolist() == [[7, "a"], [7, "b"], [8, "c"]]
+        with pytest.raises(APIError, match=r"'Partes' de um registro de .* não é lista nem objeto"):
+            scraper.raspar(materia="PL 1/2020")
 
     def test_id_fora_do_padrao_levanta_antes_de_buscar(self):
         with pytest.raises(ValidationError, match=r"'materia' fora do formato esperado \(como 'PEC 45/2019'\)"):

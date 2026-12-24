@@ -149,8 +149,9 @@ sem embrulho, que chega objeto quando é um só; o campo pode ser um caminho, co
 um objeto para o registro (`IdentificacaoParlamentar` > `CodigoParlamentar` vira `codigo_parlamentar`).
 `explodir` faz de cada item de uma lista do registro um registro, com os campos de fora
 (`("Pronunciamentos", "Pronunciamento")` numa lista de sessões dá um pronunciamento por linha,
-com os campos da sessão). O `"*"` não conta os metadados do XML convertido (`Metadados`,
-`noNamespaceSchemaLocation`): `("*", "*", "*")` lê `Lista* > coleção > item` de qualquer lista. Registro único que chega como
+com os campos da sessão; chave `None` para a lista que a API nunca embrulha, como em `listas`).
+O `"*"` não conta os metadados do XML convertido (`Metadados`, `noNamespaceSchemaLocation`):
+`("*", "*", "*")` lê `Lista* > coleção > item` de qualquer lista. Registro único que chega como
 objeto e coleção vazia que some da resposta já são tratados. Número que chega como texto vira
 inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagina.
 
