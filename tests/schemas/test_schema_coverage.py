@@ -88,6 +88,9 @@ from raspe.schemas import (
     InputSenadoSenadoresLicencas,
     InputSenadoSessoes,
     InputSenadoSessoesResultados,
+    InputSenadoVetos,
+    InputSenadoVetosDispositivos,
+    InputSenadoVetosVotacoes,
     InputSenadoVotacoes,
     InputSenadoVotacoesComissao,
     OutputBase,
@@ -186,6 +189,9 @@ from raspe.schemas import (
     OutputSenadoSessoesDetalhes,
     OutputSenadoSessoesPauta,
     OutputSenadoSessoesResultados,
+    OutputSenadoVetos,
+    OutputSenadoVetosDispositivos,
+    OutputSenadoVetosVotacoes,
     OutputSenadoVotacoes,
     OutputSenadoVotacoesComissao,
 )
@@ -306,6 +312,7 @@ from raspe.scrapers.senado_tramitacao import (
     ScraperSenadoDistribuicaoRelatoria,
     ScraperSenadoProcessosEmTramitacao,
 )
+from raspe.scrapers.senado_vetos import ScraperSenadoVetos, ScraperSenadoVetosDispositivos, ScraperSenadoVetosVotacoes
 from raspe.scrapers.senado_votacoes import (
     ScraperSenadoOrientacoes,
     ScraperSenadoVotacoes,
@@ -470,6 +477,20 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoDistribuicaoRelatoria: Registro(
         InputSenadoDistribuicaoRelatoria, OutputSenadoDistribuicaoRelatoria, ScraperSenadoDistribuicaoRelatoria,
         "senado_tramitacao", _amostras("senado_distribuicao_relatoria", "typical", "single_page"),
+    ),
+    ScraperSenadoVetos: Registro(
+        InputSenadoVetos, OutputSenadoVetos, ScraperSenadoVetos, "senado_vetos",
+        _amostras(
+            "senado_vetos", "typical", "single_page", "milhar", "no_results", "encerrados", "aposrcn", "antesrcn"
+        ),
+    ),
+    ScraperSenadoVetosDispositivos: Registro(
+        InputSenadoVetosDispositivos, OutputSenadoVetosDispositivos, ScraperSenadoVetosDispositivos, "senado_vetos",
+        _amostras("senado_vetos_dispositivos", "typical", "veto_total", "materia"),
+    ),
+    ScraperSenadoVetosVotacoes: Registro(
+        InputSenadoVetosVotacoes, OutputSenadoVetosVotacoes, ScraperSenadoVetosVotacoes, "senado_vetos",
+        _amostras("senado_vetos_votacoes", "typical", "cedula", "sem_votos"),
     ),
     ScraperSenadoDiscursos: Registro(
         InputSenadoDiscursos, OutputSenadoDiscursos, ScraperSenadoDiscursos, "senado_discursos",

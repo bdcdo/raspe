@@ -8,6 +8,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionados os vetos presidenciais pela API oficial de Dados Abertos do Senado: `raspe.senado_vetos()` (por ano
+  ou situação), `raspe.senado_vetos_dispositivos()` (os dispositivos de um veto, com o resultado) e
+  `raspe.senado_vetos_votacoes()` (a votação nominal de um dispositivo, com os votos da Câmara e do Senado) (#29).
 - Adicionadas as contagens do que tramita hoje no Senado e no Congresso pela API oficial de Dados Abertos:
   `raspe.senado_autores()`, `raspe.senado_processos_em_tramitacao()` (por colegiado, tipo e ano, com filtros),
   `raspe.senado_distribuicao_autoria()` (por comissão ou por senador) e `raspe.senado_distribuicao_relatoria()`

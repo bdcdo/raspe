@@ -2246,6 +2246,95 @@ Schema: `OutputSenadoSessoesResultados`.
 | `autor_materia` | texto ou nulo | Autor da matéria. | Deputado Sandro Mabel |
 | `indicador_revisado` | texto ou nulo | S ou N. | S |
 
+## `raspe.senado_vetos()`
+
+Schema: `OutputSenadoVetos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `ano` | inteiro ou nulo | Ano pedido em `ano`, ou nulo. | 2024 |
+| `situacao` | texto ou nulo | Situação pedida em `situacao`, ou nulo. | aposrcn |
+| `codigo` | inteiro | Código do veto. | 248 |
+| `materia_codigo` | inteiro | Código da matéria do veto (VET). | 113311 |
+| `materia_sigla_casa` | texto ou nulo | Casa da matéria do veto (CN). | CN |
+| `materia_nome_casa` | texto ou nulo | Nome da casa. | Congresso Nacional |
+| `materia_sigla` | texto ou nulo | Sigla da matéria (VET). | VET |
+| `materia_numero` | inteiro ou nulo | Número do veto. | 21 |
+| `materia_ano` | inteiro ou nulo | Ano do veto. | 2013 |
+| `materia_em_tramitacao` | texto ou nulo | Sim ou Não. | Sim |
+| `materia_ementa` | texto ou nulo | Ementa do veto. | Veto parcial aposto ao Projeto de Lei nº 7.686 de 2017 (PLS nº 487/2015, no Senado Federal), que "Regula o exercício da profissão de geofísico". |
+| `materia_url_movimentacoes` | texto ou nulo | Movimentações do veto na API. | https://legis.senado.leg.br/dadosabertos/materia/movimentacoes/113311 |
+| `materia_vetada_codigo` | inteiro ou nulo | Código do projeto vetado. | 112691 |
+| `materia_vetada_sigla_casa` | texto ou nulo | Casa do projeto vetado. | CN |
+| `materia_vetada_nome_casa` | texto ou nulo | Nome da casa. | Congresso Nacional |
+| `materia_vetada_sigla` | texto ou nulo | Sigla do projeto (PL, PLP...). | PL |
+| `materia_vetada_numero` | inteiro ou nulo | Número do projeto. | 10 |
+| `materia_vetada_ano` | inteiro ou nulo | Ano do projeto. | 2013 |
+| `materia_vetada_descricao_objetivo_processo` | texto ou nulo | Papel do Senado no projeto (Iniciadora, Revisora). | Iniciadora |
+| `materia_vetada_em_tramitacao` | texto ou nulo | Sim ou Não. | Sim |
+| `materia_vetada_ementa` | texto ou nulo | Ementa do projeto. | Dispõe sobre a investigação criminal conduzida pelo delegado de polícia. |
+| `materia_vetada_url_movimentacoes` | texto ou nulo | Movimentações do projeto na API. | https://legis.senado.leg.br/dadosabertos/materia/movimentacoes/112691 |
+| `materia_vetada_url_relatorias` | texto ou nulo | Relatorias do projeto na API. | https://legis.senado.leg.br/dadosabertos/materia/relatorias/112691 |
+| `materia_vetada_norma_gerada_nome_norma` | texto ou nulo | Norma que o projeto gerou; vazio se não gerou. | Lei nº 12.833 de 20/06/2013 |
+| `materia_vetada_norma_gerada_url_norma` | texto ou nulo | Página da norma. | https://legis.senado.leg.br/norma/591281 |
+| `materia_vetada_norma_gerada_codigo_norma` | inteiro ou nulo | Código da norma. | 591281 |
+| `materia_vetada_norma_gerada_sigla_tipo_norma` | texto ou nulo | Sigla do tipo de norma. | LEI-n |
+| `materia_vetada_norma_gerada_descricao_tipo_norma` | texto ou nulo | Tipo de norma. | Lei Numerada |
+| `materia_vetada_norma_gerada_numero_norma` | inteiro ou nulo | Número da norma. | 12833 |
+| `materia_vetada_norma_gerada_ano_norma` | inteiro ou nulo | Ano da norma. | 2013 |
+| `materia_vetada_norma_gerada_data_assinatura` | texto ou nulo | Assinatura da norma. | 2013-06-20 |
+| `materia_vetada_norma_gerada_data_publicacao` | texto ou nulo | Publicação da norma. | 2013-06-21 |
+| `materia_vetada_norma_gerada_sigla_veiculo_publicacao` | texto ou nulo | Veículo da publicação (DOU). | DOUE |
+| `materia_vetada_norma_gerada_descricao_veiculo_publicacao` | texto ou nulo | Publicação, com página e coluna. | [Diário Oficial da União  de 21/06/2013] (p. 2, col. 3) |
+| `materia_vetada_norma_gerada_observacao` | texto ou nulo | Observação sobre a norma. | AUTOR: PRESIDENTE DA REPÚBLICA - MPV 600 DE 2012 PLV 10 DE 2013. |
+| `mensagem_sigla` | texto ou nulo | Sigla da mensagem do veto (MSG). | MSG |
+| `mensagem_numero` | inteiro ou nulo | Número da mensagem (sem o ponto de milhar que a API às vezes põe). | 255 |
+| `mensagem_ano` | inteiro ou nulo | Ano da mensagem. | 2013 |
+| `mensagem_url_planalto` | texto ou nulo | Mensagem no portal do Planalto. | https://www.planalto.gov.br/ccivil_03/_ato2011-2014/2013/Msg/VEP-255.htm |
+| `total` | texto ou nulo | Sim no veto total, Não no parcial. | Não |
+| `assunto` | texto ou nulo | Assunto do veto. | Reabertura de prazo do Refis |
+| `comentario` | texto ou nulo | Resumo do que o veto atinge. | O projeto de lei, vetado em sua integralidade, dispõe sobre a criação da Universidade Federal da Fronteira Norte (Unifron) por meio da transformação do campus da Universidade Federal do Amapá (Unifap), sediado no Município de Oiapoque (AP). |
+| `data_recebimento_congresso` | texto ou nulo | Recebimento no Congresso. | 2026-12-17 |
+| `data_publicacao` | texto ou nulo | Publicação do veto. | 2026-12-15 |
+| `data_sobrestacao_pauta` | texto ou nulo | Dia em que o veto passa a trancar a pauta. | 2027-02-26 |
+| `sobrestando_pauta` | texto ou nulo | Sim ou Não. Se tranca a pauta. | Não |
+| `quantidade_dispositivos` | inteiro ou nulo | Dispositivos vetados. | 32 |
+| `url_dispositivos` | texto ou nulo | Resultado dos dispositivos no portal do Congresso. | https://www.congressonacional.leg.br/dados/plenario/resultado/veto/materia/277 |
+
+## `raspe.senado_vetos_dispositivos()`
+
+Schema: `OutputSenadoVetosDispositivos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_veto` | inteiro ou nulo | Veto pedido em `id_veto`, ou nulo. | 17011 |
+| `codigo_materia` | inteiro ou nulo | Matéria pedida em `codigo_materia`, ou nulo. | 166968 |
+| `codigo` | inteiro ou nulo | Código do dispositivo; vazio no veto total. | 45256 |
+| `identificador` | texto | Número do dispositivo (veto.ano.item). | 50.24.001 |
+| `descricao` | texto ou nulo | Dispositivo vetado. | Veto total |
+| `conteudo` | texto ou nulo | Texto do dispositivo. | Para fins de incidência tributária, ficam os Créditos de Descarbonização previstos no inciso V do "caput" do art. 5º desta Lei equiparados aos valores mobiliários previstos na Lei nº 6.385, de 7 de dezembro de 1976. |
+| `assunto` | texto ou nulo | Assunto do dispositivo. | Equiparação tributária dos Créditos de Descarbonização aos valores mobiliários |
+| `origem` | texto ou nulo | De onde veio o dispositivo no projeto. | Parecer de Plenário na Câmara dos Deputados (Deputado Benes Leocádio – UNIÃO/RN) |
+| `justificativa` | texto ou nulo | Justificativa do dispositivo. | O dispositivo em tela equipara os Créditos de Descarbonização aos valores mobiliários previstos na Lei nº 6.385, de 7 de dezembro de 1976, para fins de incidência tributária. |
+| `razao_veto` | texto ou nulo | Razão do veto. | A propositura legislativa, ao dispor sobre prorrogação de benefício fiscal, cria despesas obrigatórias ao Poder Executivo, sem que se tenha indicado a respectiva fonte de custeio, ausentes ainda os demonstrativos dos respectivos impactos orçamentários e financeiros, violando assim as regras do art. 113 do ADCT, bem como do art. 14 da Lei de Responsabilidade Fiscal e ainda do art. 114 e 116 da Lei de Diretrizes Orçamentárias para 2019 (Lei nº 13.707, de 2018). |
+| `situacao` | texto ou nulo | Resultado (Mantido, Rejeitado...). | Não Apreciado |
+| `possui_votos` | texto ou nulo | Sim ou Não. Se houve votação nominal. | Não |
+| `tipo_votacao` | texto ou nulo | Forma da votação (Painel...). | Painel |
+| `data_sessao` | texto ou nulo | Sessão da votação. | 2020-08-12 |
+
+## `raspe.senado_vetos_votacoes()`
+
+Schema: `OutputSenadoVetosVotacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_dispositivo` | inteiro | Dispositivo pedido em `id_dispositivo`. | 32549 |
+| `parte_vetada` | texto ou nulo | Dispositivo vetado. | § 1º do art. 2º |
+| `tipo_votacao` | texto ou nulo | Forma da votação (Painel...). | Cédula |
+| `sessao` | texto ou nulo | Sessão conjunta da votação. | 03/03/2020 - 3ª Sessão Conjunta da 2ª Sessão Legislativa Ordinária da 56ª Legislatura |
+| `camara` | lista de objetos | Votos dos deputados, com nome, partido, UF e voto; lista vazia sem votação na Câmara. | [{'NomeParlamentar': 'Abílio Santana', 'PartidoParlamentar': 'PL', 'UfParlamentar': 'BA', 'TipoVoto': 'Sim'}] |
+| `senado` | lista de objetos | Votos dos senadores, com nome, partido, UF e voto; lista vazia sem votação no Senado. | [{'NomeParlamentar': 'Alessandro Vieira', 'PartidoParlamentar': 'CIDADANIA', 'UfParlamentar': 'SE', 'TipoVoto': 'Sim'}] |
+
 ## `raspe.senado_votacoes()`
 
 Schema: `OutputSenadoVotacoes`.

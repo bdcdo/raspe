@@ -138,6 +138,7 @@ from .scrapers.senado_tramitacao import (
     ScraperSenadoDistribuicaoRelatoria,
     ScraperSenadoProcessosEmTramitacao,
 )
+from .scrapers.senado_vetos import ScraperSenadoVetos, ScraperSenadoVetosDispositivos, ScraperSenadoVetosVotacoes
 from .scrapers.senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 from .utils import check, expand, extract, remove_duplicates, validar_data, validar_intervalo_datas
 
@@ -1538,6 +1539,68 @@ def senado_distribuicao_relatoria(**kwargs: Any) -> ScraperSenadoDistribuicaoRel
     return ScraperSenadoDistribuicaoRelatoria(**kwargs)
 
 
+def senado_vetos(**kwargs: Any) -> ScraperSenadoVetos:
+    """
+    Cria um raspador para os vetos presidenciais (Congresso Nacional) (API de Dados Abertos do Senado).
+
+    Um veto por linha, com o projeto vetado, a norma gerada e a mensagem. ``raspar()`` pede ``ano`` (desde
+    1994) ou ``situacao`` (``encerrados``, ``aposrcn`` ou ``antesrcn``, as em tramitação depois e antes da
+    Resolução 1/2013-CN), um dos dois; um ano por vez. O ano da série sem vetos (1996, 1997) sai vazio, e o ano
+    fora dela levanta ``APIError``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoVetos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_vetos().raspar(ano=2024)
+    """
+    return ScraperSenadoVetos(**kwargs)
+
+
+def senado_vetos_dispositivos(**kwargs: Any) -> ScraperSenadoVetosDispositivos:
+    """
+    Cria um raspador para os dispositivos de um veto presidencial, com o resultado (API de Dados Abertos do Senado).
+
+    Um dispositivo por linha, com o texto, a razão do veto e o resultado (mantido, rejeitado). ``raspar()`` pede
+    ``id_veto`` (o ``codigo`` de ``senado_vetos()``) ou ``codigo_materia`` (o ``materia_codigo``), valor ou lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoVetosDispositivos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_vetos_dispositivos().raspar(id_veto=17011)
+    """
+    return ScraperSenadoVetosDispositivos(**kwargs)
+
+
+def senado_vetos_votacoes(**kwargs: Any) -> ScraperSenadoVetosVotacoes:
+    """
+    Cria um raspador para a votação nominal de um dispositivo de veto (API de Dados Abertos do Senado).
+
+    Uma linha por dispositivo, com os votos da Câmara e do Senado em listas (nome, partido, UF e voto).
+    ``raspar()`` pede ``id_dispositivo`` (o ``codigo`` de ``senado_vetos_dispositivos()``), valor ou lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoVetosVotacoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_vetos_votacoes().raspar(id_dispositivo=32549)
+    """
+    return ScraperSenadoVetosVotacoes(**kwargs)
+
+
 def senado_sessoes(**kwargs: Any) -> ScraperSenadoSessoes:
     """
     Cria um raspador para a agenda do plenário do Senado e do Congresso (API de Dados Abertos).
@@ -2091,6 +2154,9 @@ __all__ = [
     "senado_reunioes",
     "senado_referencias",
     "senado_sessoes",
+    "senado_vetos",
+    "senado_vetos_dispositivos",
+    "senado_vetos_votacoes",
     "senado_autores",
     "senado_processos_em_tramitacao",
     "senado_distribuicao_autoria",
