@@ -23,15 +23,15 @@ deputado vão trocados por ``CPF_FICTICIO``. Totais de 24/12/2026:
 
 import csv
 import io
-import re
 import shutil
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from raspe.scrapers.camara_arquivos import ScraperCamaraArquivos
-from tests.fixtures.capture._util import pasta_saida
-from tests.test_samples_guardas import CPF_FICTICIO
+from tests.fixtures.capture._util import dump_response, pasta_saida, primeiros_e
+from tests.test_samples_guardas import colunas_de_cpf, e_cpf, trocar_cpf
 
 SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_arquivos" / "samples" / "raspar"
 REGISTROS = 5
@@ -47,35 +47,24 @@ def _baixar(raspador: ScraperCamaraArquivos, **parametros: Any) -> str:
         shutil.rmtree(pasta)
 
 
-def _sem_cpf(valor: str) -> str:
-    """Troca o CPF (11 dígitos, com ou sem máscara) por ``CPF_FICTICIO``, com a mesma máscara."""
-    if len(re.sub(r"\D", "", valor)) != 11:
-        return valor
-    return "000.000.000-00" if "." in valor else CPF_FICTICIO
-
-
-def _primeiros(texto: str, n: int | None, extra=None) -> str:
-    """Cabeçalho e os ``n`` primeiros registros (``None``: todos), mais o primeiro que ``extra`` aceita."""
-    leitor = csv.reader(io.StringIO(texto, newline=""), delimiter=";")
-    cabecalho = next(leitor)
-    registros = []
-    for i, registro in enumerate(leitor):
-        if n is None or i < n:
-            registros.append(registro)
-        elif extra is None:
-            break
-        elif extra(dict(zip(cabecalho, registro))):
-            registros.append(registro)
-            break
-    colunas_cpf = [i for i, nome in enumerate(cabecalho) if re.search("cpf|cnpj", nome, re.IGNORECASE)]
+def _primeiros(texto: str, n: int | None, *casos: Callable[[dict], bool]) -> str:
+    """Cabeçalho e os ``n`` primeiros registros (``None``: todos), mais o primeiro de cada caso, sem CPF real."""
+    leitor = csv.DictReader(io.StringIO(texto, newline=""), delimiter=";")
+    cabecalho = list(leitor.fieldnames or [])
+    registros = list(leitor)
+    registros = primeiros_e(registros, *casos, primeiros=len(registros) if n is None else n)
     for registro in registros:
-        for i in colunas_cpf:
-            registro[i] = _sem_cpf(registro[i])
+        for coluna in colunas_de_cpf(cabecalho):
+            registro[coluna] = trocar_cpf(registro[coluna])
     saida = io.StringIO(newline="")
-    escritor = csv.writer(saida, delimiter=";", quoting=csv.QUOTE_ALL, lineterminator="\r\n")
-    escritor.writerow(cabecalho)
+    escritor = csv.DictWriter(saida, cabecalho, delimiter=";", quoting=csv.QUOTE_ALL, lineterminator="\r\n")
+    escritor.writeheader()
     escritor.writerows(registros)
     return "\ufeff" + saida.getvalue()
+
+
+def _pessoa_fisica(linha: dict) -> bool:
+    return e_cpf(linha["txtCNPJCPF"])
 
 
 def main() -> None:
@@ -93,13 +82,12 @@ def main() -> None:
         (saida / nome).write_text(_primeiros(_baixar(raspador, **parametros), n), encoding="utf-8", newline="")
 
     texto = _baixar(raspador, arquivo="cotas", ano=2024)
-    pessoa_fisica = lambda linha: len(re.sub(r"\D", "", linha["txtCNPJCPF"])) == 11  # noqa: E731
     with zipfile.ZipFile(saida / "Ano-2024.csv.zip", "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("Ano-2024.csv", _primeiros(texto, REGISTROS, pessoa_fisica))
+        z.writestr("Ano-2024.csv", _primeiros(texto, REGISTROS, _pessoa_fisica))
 
     r = raspador.session.get(raspador.url("votacoesVotos", ano=2000), timeout=raspador.timeout)
     assert r.status_code == 404, f"404.html: HTTP {r.status_code}, esperado 404"
-    (saida / "404.html").write_bytes(r.content)
+    dump_response(r, saida / "404.html")
 
 
 if __name__ == "__main__":

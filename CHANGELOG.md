@@ -241,6 +241,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigida a falta de nova tentativa quando a conexão cai no meio da resposta (`ChunkedEncodingError`): os
+  raspadores HTTP repetem o pedido, como nas demais falhas de rede (#29).
 - Corrigidas as colunas de valor em reais das APIs de Dados Abertos (`valor_documento`, `valor_liquido` e
   `valor_glosa` de `raspe.camara_deputados_despesas()`, `valor_reembolsado` de `raspe.senado_ceaps()`, os totais de
   `raspe.senado_recursos_utilizados()`): saem sempre como `float64`, mesmo quando a página só traz valores redondos, e

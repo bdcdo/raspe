@@ -574,14 +574,16 @@ class AbstractScraper(ABC):
     def _com_termo_busca(cls) -> bool:
         """Diz se o DataFrame do raspador leva a coluna ``termo_busca``.
 
-        Leva quando não há schema de saída ou quando ele a declara. As tabelas das
-        APIs sem busca por termo (:mod:`raspe.api_scraper`) não a declaram: nelas,
-        a coluna do id pedido diz de onde veio cada linha.
+        Leva quando há busca por termo: sem schema de entrada, ou com ``pesquisa`` nele. As
+        tabelas das APIs (:mod:`raspe.api_scraper`) e os arquivos da Câmara não buscam por
+        termo: nelas, a coluna do id, do ano ou da legislatura pedida diz de onde veio cada linha.
+        ``tests/schemas/test_canonical_types.py`` confere que o schema de saída declara a coluna
+        se e só se o de entrada declara ``pesquisa``.
 
         Returns:
             bool: True se ``termo_busca`` faz parte do resultado.
         """
-        return cls.schema_saida is None or 'termo_busca' in cls.schema_saida.model_fields
+        return cls.schema_entrada is None or 'pesquisa' in cls.schema_entrada.model_fields
 
     def _raspar(self, **kwargs) -> pd.DataFrame:
         """Coleta os dados com os parâmetros já validados por :meth:`raspar`.

@@ -25,13 +25,32 @@ COLUNAS_VOTOS = [
     "deputado_nome", "deputado_sigla_partido", "deputado_uri_partido", "deputado_sigla_uf",
     "deputado_id_legislatura", "deputado_url_foto",
 ]
+COLUNAS_VOTACOES = [
+    "ano_arquivo", "id", "uri", "data", "data_hora_registro", "id_orgao", "uri_orgao", "sigla_orgao", "id_evento",
+    "uri_evento", "aprovacao", "votos_sim", "votos_nao", "votos_outros", "descricao",
+    "ultima_abertura_votacao_data_hora_registro", "ultima_abertura_votacao_descricao",
+    "ultima_apresentacao_proposicao_data_hora_registro", "ultima_apresentacao_proposicao_descricao",
+    "ultima_apresentacao_proposicao_id_proposicao", "ultima_apresentacao_proposicao_uri_proposicao",
+]
+COLUNAS_ORGAOS_DEPUTADOS = [
+    "legislatura_arquivo", "uri_orgao", "sigla_orgao", "nome_orgao", "nome_publicacao_orgao", "uri_deputado",
+    "nome_deputado", "sigla_partido", "sigla_uf", "cargo", "data_inicio", "data_fim",
+]
+COLUNAS_COTAS = [
+    "ano_arquivo", "tx_nome_parlamentar", "cpf", "ide_cadastro", "nu_carteira_parlamentar", "nu_legislatura",
+    "sg_uf", "sg_partido", "cod_legislatura", "num_sub_cota", "txt_descricao", "num_especificacao_sub_cota",
+    "txt_descricao_especificacao", "txt_fornecedor", "txt_cnpjcpf", "txt_numero", "ind_tipo_documento",
+    "dat_emissao", "vlr_documento", "vlr_glosa", "vlr_liquido", "num_mes", "num_ano", "num_parcela",
+    "txt_passageiro", "txt_trecho", "num_lote", "num_ressarcimento", "dat_pagamento_restituicao",
+    "vlr_restituicao", "nu_deputado_id", "ide_documento", "url_documento",
+]
 
 
-def registrar(url: str, amostra: str, status: int = HTTPStatus.OK) -> None:
+def registrar(url: str, amostra: str, status: int = HTTPStatus.OK, **kwargs) -> None:
     """Registra o arquivo, com a query vazia: o endereço já diz tudo."""
     responses.add(
         responses.GET, url, body=load_sample_bytes(PASTA, f"raspar/{amostra}"), status=status,
-        match=[query_param_matcher({})],
+        match=[query_param_matcher({})], **kwargs,
     )
 
 
@@ -68,16 +87,23 @@ def test_no_results_so_com_cabecalho():
     df = raspar(arquivo="votacoes", ano=2024)
 
     assert df.empty
-    assert list(df.columns[:4]) == ["ano_arquivo", "id", "uri", "data"]
-    assert "ultima_apresentacao_proposicao_id_proposicao" in df.columns
+    assert list(df.columns) == COLUNAS_VOTACOES
 
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_ano_sem_arquivo_levanta_em_vez_de_devolver_vazio():
     registrar(f"{ARQUIVOS}/votacoesVotos/csv/votacoesVotos-2000.csv", "404.html", status=HTTPStatus.NOT_FOUND)
 
-    with pytest.raises(ScraperError, match=r"não publica .*votacoesVotos-2000\.csv \(HTTP 404\)"):
+    with pytest.raises(ScraperError, match=r"não publica .*votacoesVotos-2000\.csv \(HTTP 404\)\. Os arquivos anuais"):
         raspar(arquivo="votacoesVotos", ano=2000)
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_legislatura_sem_arquivo_fala_da_legislatura():
+    registrar(f"{ARQUIVOS}/orgaosDeputados/csv/orgaosDeputados-L99.csv", "404.html", status=HTTPStatus.NOT_FOUND)
+
+    with pytest.raises(ScraperError, match=r"\(HTTP 404\)\. Confira a legislatura"):
+        raspar(arquivo="orgaosDeputados", legislatura=99)
 
 
 @responses.activate(assert_all_requests_are_fired=True)
@@ -86,7 +112,7 @@ def test_arquivo_por_legislatura():
 
     df = raspar(arquivo="orgaosDeputados", legislatura=57)
 
-    assert df.columns[:3].tolist() == ["legislatura_arquivo", "uri_orgao", "sigla_orgao"]
+    assert list(df.columns) == COLUNAS_ORGAOS_DEPUTADOS
     assert len(df) == 5 and (df["legislatura_arquivo"] == 57).all()
 
 
@@ -96,7 +122,7 @@ def test_cota_parlamentar_vem_do_zip_de_outro_endereco():
 
     df = raspar(arquivo="cotas", ano=2024)
 
-    assert df.columns[:3].tolist() == ["ano_arquivo", "tx_nome_parlamentar", "cpf"]
+    assert list(df.columns) == COLUNAS_COTAS
     assert len(df) == 6
     # "NA" é a UF das lideranças, e não nulo; a célula vazia é que vira nulo.
     assert df.loc[0, "sg_uf"] == "NA" and pd.isna(df.loc[0, "cpf"])
@@ -124,6 +150,29 @@ def test_conexao_que_cai_no_meio_do_arquivo_recomeca(mocker):
 
 
 @responses.activate(assert_all_requests_are_fired=True)
+def test_corpo_menor_que_o_content_length_recomeca(mocker):
+    mocker.patch("time.sleep")
+    url = f"{ARQUIVOS}/legislaturas/csv/legislaturas.csv"
+    completo = load_sample_bytes(PASTA, "raspar/legislaturas.csv")
+    responses.add(
+        responses.GET, url, body=completo[:1000], headers={"Content-Length": str(len(completo))},
+        auto_calculate_content_length=False, match=[query_param_matcher({})],
+    )
+    registrar(url, "legislaturas.csv")
+
+    assert len(raspar(arquivo="legislaturas")) == 58
+    assert len(responses.calls) == 2
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_pagina_html_anunciada_como_html_levanta_antes_de_gravar():
+    registrar(f"{ARQUIVOS}/legislaturas/csv/legislaturas.csv", "404.html", content_type="text/html")
+
+    with pytest.raises(ScraperError, match="página HTML em vez de"):
+        raspar(arquivo="legislaturas")
+
+
+@responses.activate(assert_all_requests_are_fired=True)
 def test_pagina_html_com_200_nao_vira_dataframe():
     registrar(f"{ARQUIVOS}/legislaturas/csv/legislaturas.csv", "404.html")
 
@@ -147,3 +196,18 @@ def test_parametros_errados_sao_recusados_antes_da_coleta(kwargs, mensagem):
     with pytest.raises(ValidationError, match=mensagem):
         raspar(**kwargs)
     assert not responses.calls
+
+
+@pytest.mark.parametrize(
+    ("conteudo", "erro"),
+    [
+        ('"localCamara.nome";"localCamara_nome"\n"a";"b"\n', r"mesmo nome em snake_case: \['local_camara_nome'\]"),
+        ("\n  <html><body>Manutenção</body></html>\n", "devolveu HTML"),
+    ],
+)
+def test_parse_page_recusa_csv_que_nao_vira_tabela(tmp_path, conteudo, erro):
+    caminho = tmp_path / "a.csv"
+    caminho.write_text(conteudo, encoding="utf-8")
+
+    with pytest.raises(ValueError, match=erro):
+        ScraperCamaraArquivos(debug=False)._parse_page(str(caminho))

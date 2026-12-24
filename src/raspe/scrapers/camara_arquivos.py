@@ -14,6 +14,7 @@ Exemplo:
 import glob
 import os
 import re
+import shutil
 import zipfile
 from typing import Any, Literal
 
@@ -42,13 +43,26 @@ def _nome(coluna: str) -> str:
     return nome_de_coluna(re.sub(r"_?\.", "_", coluna))
 
 
+def _e_html(r: requests.Response) -> bool:
+    """Diz se a resposta é página HTML (o 404, manutenção), e não o arquivo."""
+    return r.headers.get("Content-Type", "").startswith("text/html")
+
+
+# O que pode explicar o 404, pelo parâmetro que separa o arquivo.
+_DICA_404 = {
+    'ano': "Os arquivos anuais só existem para os anos com registros, a partir do primeiro ano de cada arquivo.",
+    'legislatura': "Confira a legislatura (57 é a de 2023 a 2027).",
+    None: "O arquivo pode ter saído do catálogo da Câmara.",
+}
+
+
 class ScraperCamaraArquivos(BaseScraper):
     """Um arquivo de dados abertos da Câmara, lido como DataFrame.
 
     Exceção à regra das tabelas da #29: não declara ``schema_saida``. Cada arquivo tem
     colunas próprias, e a Câmara as muda sem aviso; as colunas saem como o cabeçalho do
     CSV, em snake_case, precedidas de ``ano_arquivo`` ou ``legislatura_arquivo`` (o
-    parâmetro pedido) nos arquivos separados por eles. Todas as colunas chegam como texto,
+    parâmetro pedido, inteiro) nos arquivos separados por eles. As demais chegam como texto,
     como estão no arquivo: o raspador não adivinha tipos, para não perder zeros à esquerda
     nem transformar ``NA`` (a UF das lideranças na cota) em nulo. Célula vazia vira nulo.
 
@@ -64,7 +78,8 @@ class ScraperCamaraArquivos(BaseScraper):
       fornecedor pessoa física, como a Câmara o publica.
     - Os arquivos grandes passam de 50 MB (``proposicoes`` de 2024, a cota descompactada).
       O download vai direto para o disco; com ``debug=True`` (o padrão), o arquivo fica na
-      pasta de downloads.
+      pasta de downloads. A conexão às vezes cai no meio (``votacoesVotos`` de 2024): o
+      download recomeça, em até ``max_retries`` (três) tentativas no total.
     """
 
     nome = "CAMARA_ARQUIVOS"
@@ -90,11 +105,6 @@ class ScraperCamaraArquivos(BaseScraper):
     def api_method(self) -> Literal['GET', 'POST']:
         return 'GET'
 
-    @classmethod
-    def _com_termo_busca(cls) -> bool:
-        """Sem ``termo_busca``: quem diz de onde veio a linha é ``ano_arquivo`` ou ``legislatura_arquivo``."""
-        return False
-
     def _validar_parametros(self, **kwargs) -> dict[str, Any]:
         """Valida os parâmetros e exige o que separa o arquivo (ano ou legislatura), recusando o outro.
 
@@ -111,15 +121,14 @@ class ScraperCamaraArquivos(BaseScraper):
         kwargs = super()._validar_parametros(**kwargs)
         arquivo = kwargs['arquivo']
         pede = ARQUIVOS[arquivo]
-        for parametro, valor in (('ano', kwargs.get('ano')), ('legislatura', kwargs.get('legislatura'))):
-            if parametro == pede and valor is None:
-                problema = f"é separado por {parametro}: informe {parametro}"
-            elif parametro != pede and valor is not None:
-                problema = "não é separado" if pede is None else f"é separado por {pede}, não"
-                problema += f" por {parametro}"
-            else:
-                continue
-            raise ValidationError(f"{type(self).__name__}.raspar(): o arquivo {arquivo!r} {problema}.")
+        if pede is not None and kwargs[pede] is None:
+            raise ValidationError(
+                f"{type(self).__name__}.raspar(): o arquivo {arquivo!r} é separado por {pede}: informe {pede}."
+            )
+        sobra = next((nome for nome in ('ano', 'legislatura') if nome != pede and kwargs[nome] is not None), None)
+        if sobra is not None:
+            separado = "não é separado" if pede is None else f"é separado por {pede}, não"
+            raise ValidationError(f"{type(self).__name__}.raspar(): o arquivo {arquivo!r} {separado} por {sobra}.")
         return kwargs
 
     def _set_query_base(self, **kwargs) -> dict[str, Any]:
@@ -166,7 +175,7 @@ class ScraperCamaraArquivos(BaseScraper):
         pasta = self._create_download_dir()
         destino = os.path.join(pasta, url.rsplit("/", 1)[1])
         try:
-            self._baixar(url, destino)
+            self._baixar(url, destino, _DICA_404[ARQUIVOS[kwargs['arquivo']]])
             if destino.endswith(".zip"):
                 self._extrair_csv(destino, pasta)
         except BaseException:
@@ -174,38 +183,53 @@ class ScraperCamaraArquivos(BaseScraper):
             raise
         return pasta
 
-    def _baixar(self, url: str, destino: str) -> None:
-        """Grava o corpo de ``url`` em ``destino``, aos pedaços, e recomeça se a conexão cair no meio.
+    def _baixar(self, url: str, destino: str, dica_404: str) -> None:
+        """Grava o corpo de ``url`` em ``destino``, aos pedaços.
 
-        O :meth:`_com_retry` cobre o pedido, mas não o corpo: num arquivo de dezenas de MB, a
-        Câmara às vezes fecha a conexão antes do fim (``ChunkedEncodingError``, visto ao vivo
-        em ``votacoesVotos`` de 2024). O download recomeça do zero, até ``max_retries`` vezes.
+        Num arquivo de dezenas de MB, a Câmara às vezes fecha a conexão antes do fim
+        (``ChunkedEncodingError``, visto ao vivo em ``votacoesVotos`` de 2024). O pedido e a
+        gravação vão juntos ao :meth:`_com_retry`, que recomeça o download do zero.
+
+        Args:
+            url: Endereço do arquivo.
+            destino: Onde gravar.
+            dica_404: O que dizer a quem pediu, se a Câmara não publica o arquivo.
 
         Raises:
-            ScraperError: Se a Câmara não publica o arquivo (404).
+            ScraperError: Se a Câmara não publica o arquivo (404) ou devolve uma página HTML.
             requests.RequestException: Se o pedido falhar com outro erro HTTP, ou se a conexão
                 cair em todas as tentativas.
         """
-        for tentativa in range(1, self.max_retries + 1):
-            r = self._com_retry(lambda: self.session.get(url, timeout=self.timeout, stream=True))
-            if r.status_code == 404:
-                raise ScraperError(
-                    f"{self.nome_buscador}: a Câmara não publica {url} (HTTP 404). Os arquivos anuais só existem "
-                    "para os anos com registros, a partir do primeiro ano de cada arquivo."
-                )
-            r.raise_for_status()
-            try:
-                with open(destino, "wb") as f:
-                    for bloco in r.iter_content(chunk_size=1 << 20):
-                        f.write(bloco)
-                return
-            except (requests.exceptions.ChunkedEncodingError, requests.ConnectionError) as erro:
-                if tentativa == self.max_retries:
-                    raise
-                self.logger.warning(
-                    f"A conexão caiu no meio do arquivo ({type(erro).__name__}); recomeçando "
-                    f"(tentativa {tentativa + 1}/{self.max_retries})"
-                )
+        r = self._com_retry(lambda: self._pedir_e_gravar(url, destino))
+        if r.status_code == 404:
+            raise ScraperError(f"{self.nome_buscador}: a Câmara não publica {url} (HTTP 404). {dica_404}")
+        r.raise_for_status()
+        if _e_html(r):
+            raise ScraperError(
+                f"{self.nome_buscador}: a Câmara devolveu uma página HTML em vez de {url} "
+                "(manutenção ou bloqueio). Tente mais tarde."
+            )
+
+    def _pedir_e_gravar(self, url: str, destino: str) -> requests.Response:
+        """Pede o arquivo e, se ele veio, grava o corpo em ``destino``; a resposta sai fechada.
+
+        Raises:
+            requests.exceptions.ChunkedEncodingError: Se o corpo veio de tamanho diferente do
+                ``Content-Length``, conferido aqui para o urllib3 1.x, que não o confere.
+        """
+        with self.session.get(url, timeout=self.timeout, stream=True) as r:
+            if r.status_code != 200 or _e_html(r):
+                return r
+            gravados = 0
+            with open(destino, "wb") as f:
+                for bloco in r.iter_content(chunk_size=1 << 20):
+                    f.write(bloco)
+                    gravados += len(bloco)
+            anunciado = r.headers.get("Content-Length")
+            # Com Content-Encoding, o Content-Length é o do corpo comprimido, e o iter_content entrega o descomprimido.
+            if anunciado and not r.headers.get("Content-Encoding") and gravados != int(anunciado):
+                raise requests.exceptions.ChunkedEncodingError(f"vieram {gravados} de {anunciado} bytes")
+            return r
 
     def _extrair_csv(self, zip_: str, pasta: str) -> None:
         """Extrai o CSV do zip para ``pasta`` e apaga o zip.
@@ -219,8 +243,7 @@ class ScraperCamaraArquivos(BaseScraper):
                 if len(csvs) != 1:
                     raise ScraperError(f"{self.nome_buscador}: o zip da Câmara traz {len(csvs)} CSVs, e não um.")
                 with z.open(csvs[0]) as origem, open(os.path.join(pasta, os.path.basename(csvs[0])), "wb") as f:
-                    while bloco := origem.read(1 << 20):
-                        f.write(bloco)
+                    shutil.copyfileobj(origem, f, 1 << 20)
         except zipfile.BadZipFile as erro:
             raise ScraperError(f"{self.nome_buscador}: a Câmara devolveu um arquivo que não é zip.") from erro
         os.remove(zip_)
@@ -241,8 +264,8 @@ class ScraperCamaraArquivos(BaseScraper):
             ScraperError: Os de :meth:`_download_data`, e se o arquivo baixado não for CSV.
         """
         pasta = self._download_data(**kwargs)
+        (caminho,) = glob.glob(os.path.join(pasta, "*.csv"))
         try:
-            (caminho,) = glob.glob(os.path.join(pasta, "*.csv"))
             df = self._parse_page(caminho)
         except ValueError as erro:
             # UnicodeDecodeError e o ParserError do pandas são ValueError.
@@ -252,10 +275,9 @@ class ScraperCamaraArquivos(BaseScraper):
             ) from erro
         finally:
             self._apagar_sem_debug(pasta)
-        valores = {'ano': kwargs.get('ano'), 'legislatura': kwargs.get('legislatura')}
         parametro = ARQUIVOS[kwargs['arquivo']]
         if parametro is not None:
-            df.insert(0, f"{parametro}_arquivo", valores[parametro])
+            df.insert(0, f"{parametro}_arquivo", kwargs[parametro])
         return df
 
     def _parse_page(self, path: str) -> pd.DataFrame:
@@ -271,8 +293,12 @@ class ScraperCamaraArquivos(BaseScraper):
             ValueError: Se o arquivo não é um CSV da Câmara (página HTML, bytes que não são UTF-8).
         """
         with open(path, encoding="utf-8-sig") as f:
-            inicio = f.read(1)
-        if inicio == "<":
+            inicio = f.read(512).lstrip()
+        if inicio.startswith("<"):
             raise ValueError("o servidor devolveu HTML, e não o CSV")
         df = pd.read_csv(path, sep=";", dtype=str, keep_default_na=False, na_values=[""], encoding="utf-8-sig")
-        return df.rename(columns=_nome)
+        df.columns = df.columns.map(_nome)
+        repetidas = sorted(set(df.columns[df.columns.duplicated()]))
+        if repetidas:
+            raise ValueError(f"colunas diferentes do cabeçalho viram o mesmo nome em snake_case: {repetidas}")
+        return df

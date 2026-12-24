@@ -1220,12 +1220,12 @@ deputados = arquivos.raspar(arquivo="deputados")
 
 São 33 arquivos. Por ano: `cotas`, `eventos`, `eventosOrgaos`, `eventosPresencaDeputados`, `eventosRequerimentos`, `licitacoes`, `licitacoesContratos`, `licitacoesItens`, `licitacoesPedidos`, `licitacoesPropostas`, `proposicoes`, `proposicoesAutores`, `proposicoesTemas`, `votacoes`, `votacoesObjetos`, `votacoesOrientacoes`, `votacoesProposicoes` e `votacoesVotos`. Por legislatura: `orgaosDeputados`. Únicos: `deputados`, `deputadosOcupacoes`, `deputadosProfissoes`, `frentes`, `frentesDeputados`, `funcionarios`, `grupos`, `gruposHistorico`, `gruposMembros`, `legislaturas`, `legislaturasMesas`, `orgaos`, `tecadCategorias` e `tecadTermos`.
 
-Diferente das demais tabelas, esta não tem schema de saída, e por isso não aparece em [`docs/colunas.md`](docs/colunas.md): as colunas são as do cabeçalho de cada arquivo, em snake_case (`deputado_.siglaUf` vira `deputado_sigla_uf`), e chegam todas como **texto**, como estão no arquivo. Converta as que precisar (`pd.to_numeric`, `pd.to_datetime`). Nos arquivos por ano ou legislatura, a primeira coluna é `ano_arquivo` ou `legislatura_arquivo`, o valor pedido.
+Diferente das demais tabelas, esta não tem schema de saída, e por isso não aparece em [`docs/colunas.md`](docs/colunas.md): as colunas são as do cabeçalho de cada arquivo, em snake_case (`deputado_.siglaUf` vira `deputado_sigla_uf`), e chegam como **texto**, como estão no arquivo. Converta as que precisar (`pd.to_numeric`, `pd.to_datetime`). Nos arquivos por ano ou legislatura, a primeira coluna é `ano_arquivo` ou `legislatura_arquivo`, o valor pedido, como inteiro.
 
 Regras dos arquivos (vistas em 24/12/2026):
 
 - Ano sem arquivo responde 404, e o raspador levanta `ScraperError`, em vez de devolver vazio. Cada arquivo começa num ano: `votacoes` e `proposicoes` têm 1990, `votacoesVotos` não.
-- Os arquivos grandes passam de 50 MB (`proposicoes` de 2024, a cota descompactada). Com `debug=True`, o padrão, o CSV fica na pasta de downloads; use `debug=False` para apagá-lo depois da leitura. Se a conexão cair no meio do arquivo, o download recomeça (até três vezes).
+- Os arquivos grandes passam de 50 MB (`proposicoes` de 2024, a cota descompactada). Com `debug=True`, o padrão, o CSV fica na pasta de downloads; use `debug=False` para apagá-lo depois da leitura. Se a conexão cair no meio do arquivo, o download recomeça, em até três tentativas no total.
 - A cota parlamentar vem compactada, de outro endereço (`camara.leg.br/cotas`). A coluna `cpf` dela veio vazia em 2024; `txt_cnpjcpf` traz o CNPJ ou o CPF do fornecedor, como a Câmara o publica, e `sg_uf` é `NA` nas despesas das lideranças.
 - A Câmara atualiza os arquivos todo dia.
 

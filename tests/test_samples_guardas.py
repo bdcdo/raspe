@@ -81,21 +81,21 @@ def test_script_de_captura_usa_o_codigo_do_raspador(script):
     )
 
 
-def _e_cpf(valor: str) -> bool:
+def e_cpf(valor: str) -> bool:
     return len(re.sub(r"\D", "", valor)) == 11
 
 
 def cpfs_reais(texto: str) -> list[str]:
     """CPFs de ``texto`` que não são o fictício: os com máscara e os de campo JSON com "cpf" ou "cnpj" no nome."""
     candidatos = _CPF_COM_MASCARA.findall(texto) + _CAMPO_CPF.findall(texto)
-    return [cpf for cpf in candidatos if _e_cpf(cpf) and re.sub(r"\D", "", cpf) != CPF_FICTICIO]
+    return [cpf for cpf in candidatos if e_cpf(cpf) and re.sub(r"\D", "", cpf) != CPF_FICTICIO]
 
 
 def trocar_cpfs(texto: str) -> str:
     """Troca por ``CPF_FICTICIO`` o CPF dos campos JSON que :func:`cpfs_reais` acusa, para os scripts de captura."""
 
     def trocar(casamento: re.Match) -> str:
-        if not _e_cpf(casamento[1]):
+        if not e_cpf(casamento[1]):
             return casamento[0]
         inicio, fim = casamento.start(1) - casamento.start(), casamento.end(1) - casamento.start()
         return casamento[0][:inicio] + CPF_FICTICIO + casamento[0][fim:]
@@ -103,12 +103,24 @@ def trocar_cpfs(texto: str) -> str:
     return _CAMPO_CPF.sub(trocar, texto)
 
 
+def colunas_de_cpf(cabecalho: list[str]) -> list[str]:
+    """As colunas de CSV que podem trazer CPF: as com "cpf" ou "cnpj" no nome."""
+    return [nome for nome in cabecalho if re.search("cpf|cnpj", nome, re.IGNORECASE)]
+
+
+def trocar_cpf(valor: str) -> str:
+    """Troca o CPF (11 dígitos, com ou sem máscara) por ``CPF_FICTICIO``, na mesma forma, para os scripts de captura."""
+    if not e_cpf(valor):
+        return valor
+    return "000.000.000-00" if "." in valor else CPF_FICTICIO
+
+
 def cpfs_em_csv(texto: str) -> list[str]:
-    """CPFs que não são o fictício nas colunas de CSV (``;``) com "cpf" ou "cnpj" no nome."""
+    """CPFs que não são o fictício nas colunas de CSV (``;``) de :func:`colunas_de_cpf`."""
     leitor = csv.DictReader(io.StringIO(texto.lstrip("\ufeff"), newline=""), delimiter=";")
-    colunas = [nome for nome in leitor.fieldnames or [] if re.search("cpf|cnpj", nome, re.IGNORECASE)]
+    colunas = colunas_de_cpf(list(leitor.fieldnames or []))
     valores = [linha[nome] or "" for linha in leitor for nome in colunas]
-    return [cpf for cpf in valores if _e_cpf(cpf) and re.sub(r"\D", "", cpf) != CPF_FICTICIO]
+    return [cpf for cpf in valores if e_cpf(cpf) and re.sub(r"\D", "", cpf) != CPF_FICTICIO]
 
 
 def _textos(sample: Path) -> dict[str, str]:
@@ -144,6 +156,12 @@ def test_guarda_de_cpf_acha_as_duas_formas_e_deixa_o_ficticio():
 def test_guarda_de_cpf_le_a_coluna_do_csv():
     assert cpfs_em_csv('\ufeff"nome";"txtCNPJCPF"\n"A";"12345678909"\n"B";"12345678000199"\n') == ["12345678909"]
     assert not cpfs_em_csv(f'"cpf";"outra"\n"{CPF_FICTICIO}";"12345678909"\n')
+
+
+def test_trocar_cpf_mantem_a_forma_e_deixa_o_cnpj():
+    assert trocar_cpf("123.456.789-09") == "000.000.000-00" and not cpfs_reais(trocar_cpf("123.456.789-09"))
+    assert trocar_cpf("12345678909") == CPF_FICTICIO
+    assert trocar_cpf("503.132.750/0015-3") == "503.132.750/0015-3"
 
 
 def test_guarda_de_cpf_le_o_zip_por_dentro(tmp_path):

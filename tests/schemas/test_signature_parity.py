@@ -103,6 +103,8 @@ SOBRESCRITAS: dict[type[AbstractScraper], tuple[str, set[str]]] = {
 def test_sobrescrita_ainda_vale(classe):
     metodo, _ = SOBRESCRITAS[classe]
     assert getattr(classe, metodo) is not getattr(BaseScraper, metodo)
+    # Com super(), a leitura da base voltaria a valer, e a exceção a esconderia.
+    assert f"super().{metodo}(" not in inspect.getsource(getattr(classe, metodo))
 
 
 @pytest.mark.parametrize("classe", list(ENTRADAS), ids=lambda classe: classe.__name__)
