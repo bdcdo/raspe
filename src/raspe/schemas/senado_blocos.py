@@ -36,7 +36,7 @@ class InputSenadoBlocosDetalhes(InputBase):
 class InputSenadoLiderancas(InputBase):
     """Parâmetros de ``ScraperSenadoLiderancas.raspar()``.
 
-    Sem filtro (ou só com ``casa``), vêm só as lideranças vigentes. Com ``codigo``,
+    Sem filtro de código (``casa`` e os de tipo não contam), vêm só as lideranças vigentes. Com ``codigo``,
     ``codigo_parlamentar``, ``codigo_partido`` ou ``codigo_bloco``, vêm vigentes e
     encerradas; ``vigente=["S", "N"]`` traz toda a história. Não há filtro de período:
     a API só devolveria as lideranças contidas inteiras nele (filtre ``data_designacao``).
@@ -137,7 +137,11 @@ class OutputSenadoBlocosDetalhes(OutputRaiz):
         ]],
     )
     unidades_lideranca_bloco: list[dict[str, Any]] = Field(
-        description="Unidades de liderança do bloco, com as lideranças de cada uma, as encerradas também.",
+        description=(
+            "Unidades de liderança do bloco, cada uma com as lideranças, as encerradas também, como a API as "
+            "aninha (`liderancas` > `lideranca`, objeto quando há uma só; ausente sem nenhuma). Em linhas, use "
+            "`raspe.senado_liderancas(codigo_bloco=...)`."
+        ),
         examples=[[{"id": "673", "idUnidadeLideranca": "673", "idBloco": "239", "sequenciaOrdem": "99"}]],
     )
 
@@ -176,34 +180,34 @@ class OutputSenadoLiderancas(OutputRaiz):
     )
     uf: str | None = Field(default=None, description="UF do parlamentar.", examples=["AP"])
     codigo_partido_filiacao: int | None = Field(
-        default=None, description="Partido de filiação do parlamentar (código na base do Senado).", examples=[458],
+        default=None, description="Partido de filiação do parlamentar (código na base do Senado).", examples=[557],
     )
     sigla_partido_filiacao: str | None = Field(
-        default=None, description="Sigla do partido de filiação.", examples=["REPUBLICANOS"],
+        default=None, description="Sigla do partido de filiação.", examples=["PSD"],
     )
     nome_partido_filiacao: str | None = Field(
-        default=None, description="Nome do partido de filiação.", examples=["Partido Socialismo e Liberdade"],
+        default=None, description="Nome do partido de filiação.", examples=["Partido Social Democrático"],
     )
     numero_ordem_vice_lider: int | None = Field(
         default=None, description="Ordem do vice-líder; nulo no líder.", examples=[3],
     )
     codigo_partido: int | None = Field(
-        default=None, description="Partido liderado, na liderança de partido.", examples=[458],
+        default=None, description="Partido liderado, na liderança de partido.", examples=[557],
     )
-    sigla_partido: str | None = Field(default=None, description="Sigla do partido liderado.", examples=["REPUBLICANOS"])
+    sigla_partido: str | None = Field(default=None, description="Sigla do partido liderado.", examples=["PSD"])
     nome_partido: str | None = Field(
-        default=None, description="Nome do partido liderado.", examples=["Partido Socialismo e Liberdade"],
+        default=None, description="Nome do partido liderado.", examples=["Partido Social Democrático"],
     )
     codigo_bloco: int | None = Field(
         default=None,
         description="Bloco liderado, na liderança de bloco (o `codigo_bloco` dos blocos).",
-        examples=[209],
+        examples=[274],
     )
     sigla_bloco: str | None = Field(
-        default=None, description="Sigla do bloco liderado.", examples=["PR, PTdoB, PRP, PHS, PTC, PSL, PRTB"],
+        default=None, description="Sigla do bloco liderado.", examples=["Bloco"],
     )
     nome_bloco: str | None = Field(
-        default=None, description="Nome do bloco liderado.", examples=["Bloco Parlamentar Socialismo e Democracia"],
+        default=None, description="Nome do bloco liderado.", examples=["Bloco Parlamentar Vanguarda"],
     )
     data_designacao: str = Field(description="Designação (YYYY-MM-DD).", examples=["2011-12-21"])
     data_termino: str | None = Field(

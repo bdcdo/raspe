@@ -20,9 +20,10 @@ Regras da API, vistas ao vivo em 2026-12-24:
   do Senado em atividade). O bloco inexistente vem como ``{"blocos": {}}``, e a tabela
   sai vazia.
 - ``/composicao/lideranca`` sem filtro traz só as lideranças vigentes (292, das três
-  Casas; ``casa`` sozinho também). ``vigente=N`` traz todas as encerradas, desde 1995
-  (13.356); ``codigo``, ``codigoParlamentar``, ``codigoPartido`` e ``codigoBloco`` trazem
-  vigentes e encerradas. As datas (``dataInicio``, ``dataFim``) ficam de fora: a API
+  Casas); com ``casa`` ou os filtros de tipo, sem um de código, também. ``vigente=N``
+  traz todas as encerradas, desde 1995 (13.356); ``codigo``, ``codigoParlamentar``,
+  ``codigoPartido`` e ``codigoBloco`` trazem vigentes e encerradas. As datas
+  (``dataInicio``, ``dataFim``) ficam de fora: a API
   só devolve a liderança contida inteira no período, da designação ao término (ou a
   hoje, na vigente), e recusa período maior que um ano. Uma busca por período
   perderia as lideranças que atravessam suas pontas, sem avisar (conferido em 12

@@ -542,7 +542,7 @@ raspe.senado_liderancas().raspar(codigo_parlamentar=5012)
 Regras da API (vistas em 24/12/2026):
 
 - `senado_blocos()` traz só os blocos em atividade no Senado (6). `senado_blocos_detalhes()` responde também a 83 blocos da Câmara, de 2015 em diante; o bloco inexistente sai vazio.
-- `senado_liderancas()` sem filtro (ou só com `casa`) traz só as lideranças vigentes. `vigente=["S", "N"]` faz duas consultas e traz a história inteira, desde 1995; `codigo_parlamentar`, `codigo_partido` e `codigo_bloco` trazem vigentes e encerradas.
+- `senado_liderancas()` sem filtro de código (`casa` e os de tipo não contam) traz só as lideranças vigentes. `vigente=["S", "N"]` faz duas consultas e traz a história inteira, desde 1995; `codigo_parlamentar`, `codigo_partido` e `codigo_bloco` trazem vigentes e encerradas.
 - Não há filtro de período nas lideranças: com datas, a API só devolve a liderança contida inteira no período (da designação ao término, ou a hoje) e recusa mais de um ano. Para um período, pegue a história e filtre `data_designacao`.
 - As mesas do Senado e do Congresso estão em `senado_comissoes_detalhes(id_colegiado=[2015, 1616])`, com os cargos, e `senado_comissoes_membros()` traz a composição.
 

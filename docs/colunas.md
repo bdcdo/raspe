@@ -1106,7 +1106,7 @@ Schema: `OutputSenadoBlocosDetalhes`.
 | `sigla_bloco` | texto ou nulo | Sigla do bloco (nos da Câmara). | PMDB, PSDB, PP, PSD, PTN, PHS, PV, PTdoB |
 | `data_criacao` | texto | Criação do bloco, como a API a escreve (DD/MM/AAAA). | 01/02/2017 |
 | `composicao_bloco` | lista de objetos | Partidos do bloco, com os dados do partido, a adesão e o desligamento; vazia sem partidos. | [{'id': '812', 'idBloco': '346', 'idPartido': '418', 'partido': {'idPartido': '418', 'siglaPartido': 'PP', 'nomePartido': 'Progressistas', 'dataCriacao': '26/02/2003', 'indicadorPartidoMate': 'S'}, 'dataAdesao': '20/03/2023', 'idComposicaoBloco': '812', 'sequenciaOrdemDia': '1'}] |
-| `unidades_lideranca_bloco` | lista de objetos | Unidades de liderança do bloco, com as lideranças de cada uma, as encerradas também. | [{'id': '673', 'idUnidadeLideranca': '673', 'idBloco': '239', 'sequenciaOrdem': '99'}] |
+| `unidades_lideranca_bloco` | lista de objetos | Unidades de liderança do bloco, cada uma com as lideranças, as encerradas também, como a API as aninha (`liderancas` > `lideranca`, objeto quando há uma só; ausente sem nenhuma). Em linhas, use `raspe.senado_liderancas(codigo_bloco=...)`. | [{'id': '673', 'idUnidadeLideranca': '673', 'idBloco': '239', 'sequenciaOrdem': '99'}] |
 
 ## `raspe.senado_comissoes()`
 
@@ -1314,16 +1314,16 @@ Schema: `OutputSenadoLiderancas`.
 | `nome_parlamentar` | texto | Nome parlamentar. | Randolfe Rodrigues |
 | `forma_tratamento_parlamentar` | texto | Senador, Senadora, Deputado ou Deputada. | Deputado |
 | `uf` | texto ou nulo | UF do parlamentar. | AP |
-| `codigo_partido_filiacao` | inteiro ou nulo | Partido de filiação do parlamentar (código na base do Senado). | 458 |
-| `sigla_partido_filiacao` | texto ou nulo | Sigla do partido de filiação. | REPUBLICANOS |
-| `nome_partido_filiacao` | texto ou nulo | Nome do partido de filiação. | Partido Socialismo e Liberdade |
+| `codigo_partido_filiacao` | inteiro ou nulo | Partido de filiação do parlamentar (código na base do Senado). | 557 |
+| `sigla_partido_filiacao` | texto ou nulo | Sigla do partido de filiação. | PSD |
+| `nome_partido_filiacao` | texto ou nulo | Nome do partido de filiação. | Partido Social Democrático |
 | `numero_ordem_vice_lider` | inteiro ou nulo | Ordem do vice-líder; nulo no líder. | 3 |
-| `codigo_partido` | inteiro ou nulo | Partido liderado, na liderança de partido. | 458 |
-| `sigla_partido` | texto ou nulo | Sigla do partido liderado. | REPUBLICANOS |
-| `nome_partido` | texto ou nulo | Nome do partido liderado. | Partido Socialismo e Liberdade |
-| `codigo_bloco` | inteiro ou nulo | Bloco liderado, na liderança de bloco (o `codigo_bloco` dos blocos). | 209 |
-| `sigla_bloco` | texto ou nulo | Sigla do bloco liderado. | PR, PTdoB, PRP, PHS, PTC, PSL, PRTB |
-| `nome_bloco` | texto ou nulo | Nome do bloco liderado. | Bloco Parlamentar Socialismo e Democracia |
+| `codigo_partido` | inteiro ou nulo | Partido liderado, na liderança de partido. | 557 |
+| `sigla_partido` | texto ou nulo | Sigla do partido liderado. | PSD |
+| `nome_partido` | texto ou nulo | Nome do partido liderado. | Partido Social Democrático |
+| `codigo_bloco` | inteiro ou nulo | Bloco liderado, na liderança de bloco (o `codigo_bloco` dos blocos). | 274 |
+| `sigla_bloco` | texto ou nulo | Sigla do bloco liderado. | Bloco |
+| `nome_bloco` | texto ou nulo | Nome do bloco liderado. | Bloco Parlamentar Vanguarda |
 | `data_designacao` | texto | Designação (YYYY-MM-DD). | 2011-12-21 |
 | `data_termino` | texto ou nulo | Fim da liderança (YYYY-MM-DD); nulo na vigente. | 2015-01-31 |
 | `observacoes` | lista de objetos ou nulo | Observações da designação; nula sem observação. | [{'codigo': 5442, 'observacao': 'Conforme Of 5/2023 LidGovCN'}] |

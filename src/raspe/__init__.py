@@ -1306,7 +1306,7 @@ def senado_liderancas(**kwargs: Any) -> ScraperSenadoLiderancas:
     """
     Cria um raspador para as lideranças do Senado, da Câmara e do Congresso (API de Dados Abertos do Senado).
 
-    Uma designação por linha. Sem filtro, só as vigentes. ``raspar()`` filtra por ``casa``, ``vigente``
+    Uma designação por linha. Sem filtro de código, só as vigentes. ``raspar()`` filtra por ``casa``, ``vigente``
     (``["S", "N"]`` traz toda a história), ``codigo_parlamentar``, ``codigo_partido``, ``codigo_bloco`` e tipo. Não
     há filtro de período: a API só devolveria as lideranças contidas inteiras nele (filtre ``data_designacao``).
 
