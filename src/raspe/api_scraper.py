@@ -169,6 +169,14 @@ class Rota:
         nomes: list[str] = _CAMPO_DO_CAMINHO.findall(self.caminho)
         return tuple(nome for nome in nomes if nome != 'id' and nome not in self.grupos_do_id)
 
+    @cached_property
+    def lidos(self) -> frozenset[str]:
+        """Os parâmetros de ``raspar()`` que a rota lê, fora o id: os filtros, os do caminho e o ``data_fim`` local.
+
+        A rota ``mesmo_mes`` não manda ``data_fim`` à API, mas o lê para cortar o último mês.
+        """
+        return frozenset((*self.filtros, *self.no_caminho, *(('data_fim',) if self.mesmo_mes else ())))
+
     def periodo_livre(self, kwargs: dict[str, Any]) -> bool:
         """Diz se a consulta tem um filtro de ``dispensam_periodo``, com que a API não limita o período.
 
@@ -381,9 +389,7 @@ class APIScraper(BaseScraper):
         Returns:
             set[str]: Os nomes.
         """
-        return set(cls.parametros_de_id()) | {
-            nome for rota in cls.rotas.values() for nome in (*rota.filtros, *rota.no_caminho)
-        }
+        return set(cls.parametros_de_id()).union(*(rota.lidos for rota in cls.rotas.values()))
 
     def _escolher_rota(self, kwargs: dict[str, Any]) -> tuple[str | None, Rota]:
         """Escolhe a rota pelo parâmetro de id que veio com valor.
@@ -439,11 +445,7 @@ class APIScraper(BaseScraper):
         ids = self.parametros_de_id()
         chave, rota = self._escolher_rota(kwargs)
         onde = f"com '{chave}'" if chave else "sem id"
-        recusados = [
-            nome for nome, valor in kwargs.items()
-            if valor is not None and nome not in ids and nome not in rota.filtros
-            and nome not in rota.no_caminho and not (nome == 'data_fim' and rota.mesmo_mes)
-        ]
+        recusados = [nome for nome, valor in kwargs.items() if valor is not None and nome not in (*ids, *rota.lidos)]
         if recusados:
             raise ValidationError(
                 f"{metodo} não aceita {recusados} {onde}: a API não filtra {rota.caminho} por eles. "
