@@ -580,16 +580,19 @@ class APIScraper(BaseScraper):
         for nome in ('data_inicio', 'data_fim'):
             if valores.get(nome):
                 valores[nome] = date.fromisoformat(valores[nome]).strftime(rota.formato_data)
-        no_caminho = {nome: quote(str(valores[nome]), safe="") for nome in rota.no_caminho}
+        no_caminho = {nome: valores[nome] for nome in rota.no_caminho}
+        grupos: dict[str, Any] = {}
         if chave is not None and rota.padrao_id is not None:
-            # _validar_parametros já conferiu que o id casa com padrao_id. A barra que o padrão deixa
-            # num grupo separa trechos do caminho.
+            # _validar_parametros já conferiu que o id casa com padrao_id.
             casou = re.fullmatch(rota.padrao_id, str(valores[chave]))
             grupos = casou.groupdict() if casou else {}
-            no_caminho.update({nome: quote(str(valor), safe="/") for nome, valor in grupos.items()})
+            no_caminho.update(grupos)
         elif chave is not None:
-            no_caminho['id'] = quote(str(valores[chave]), safe="")
-        self._url = self.api_raiz + rota.caminho.format(**no_caminho)
+            no_caminho['id'] = valores[chave]
+        # A barra que padrao_id deixa num grupo separa trechos do caminho.
+        self._url = self.api_raiz + rota.caminho.format(**{
+            nome: quote(str(valor), safe="/" if nome in grupos else "") for nome, valor in no_caminho.items()
+        })
         query: dict[str, Any] = dict(rota.fixos)
         # Vai todo filtro com valor, também o 0: periodo_livre conta o filtro presente, e tirá-lo da query
         # devolveria a janela padrão da API sem o filtro.
