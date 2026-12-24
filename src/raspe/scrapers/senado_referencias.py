@@ -6,7 +6,8 @@ tabelas do Senado usam. Uma consulta por lista, sem paginação nem filtro.
 Regras da API:
 
 - As listas de ``processo/`` e de ``composicao/lideranca/`` são JSON (a resposta é a
-  lista); as demais são XML convertido (``Lista* > coleção > item``).
+  lista); as demais são XML convertido (``Lista* > coleção > item``), cada uma com os
+  próprios nomes de coleção e de item.
 - ``senador/partidos`` repete ``composicao/lista/partidos``, e
   ``plenario/legislatura/{data}`` traz a legislatura de uma data, uma linha de
   ``plenario/lista/legislaturas``: ficam fora.
@@ -22,36 +23,6 @@ from typing import Any
 from ..api_scraper import Rota, SenadoAPIScraper
 from ..schemas.senado_referencias import InputSenadoReferencias, OutputSenadoReferencias
 
-#: Lista -> chaves até os itens: ``()`` na resposta que já é a lista (JSON).
-REGISTROS: dict[str, tuple[str, ...]] = {
-    "comissao/lista/tiposColegiado": ("*", "TiposColegiado", "TipoColegiado"),
-    "composicao/lideranca/tipos": (),
-    "composicao/lideranca/tipos-unidade": (),
-    "composicao/lista/partidos": ("*", "Partidos", "Partido"),
-    "composicao/lista/tiposCargo": ("*", "Cargos", "Cargo"),
-    "legislacao/classes": ("*", "classes", "classe"),
-    "legislacao/tiposNorma": ("*", "TiposDocumento", "TipoDocumento"),
-    "legislacao/tiposPublicacao": ("*", "TiposAtoPublicacao", "TipoDocumento"),
-    "legislacao/tiposVide": ("*", "TiposDeclaracao", "TipoDeclaracao"),
-    "legislacao/tiposdeclaracao/detalhe": ("*", "TiposDeclaracaoDetalhe", "TipoDeclaracaoDetalhe"),
-    "plenario/lista/legislaturas": ("*", "Legislaturas", "Legislatura"),
-    "plenario/lista/tiposComparecimento": ("*", "TiposComparecimento", "TipoComparecimento"),
-    "plenario/tiposSessao": ("*", "TiposSessao", "TipoSessao"),
-    "processo/assuntos": (),
-    "processo/classes": (),
-    "processo/destinos": (),
-    "processo/documento/tipos": (),
-    "processo/documento/tipos-conteudo": (),
-    "processo/entes": (),
-    "processo/prazo/tipos": (),
-    "processo/siglas": (),
-    "processo/tipos-atualizacao": (),
-    "processo/tipos-autor": (),
-    "processo/tipos-decisao": (),
-    "processo/tipos-situacao": (),
-    "senador/lista/tiposUsoPalavra": ("*", "TiposUsoPalavra", "TipoUsoPalavra"),
-}
-
 
 class ScraperSenadoReferencias(SenadoAPIScraper):
     """Listas de referência do Senado (tipos, siglas, classes e códigos)."""
@@ -62,14 +33,14 @@ class ScraperSenadoReferencias(SenadoAPIScraper):
     listas = {"SessoesLegislativas": "SessaoLegislativa"}
     rotas = {'tabela': Rota("/{tabela}", padrao_id=r"(?P<tabela>[a-z]+(?:/[A-Za-z-]+)+)")}
 
-    def _set_query_base(self, **kwargs) -> dict[str, Any]:
-        """Acha os itens onde a lista pedida os põe e monta a consulta.
+    def _itens(self, corpo: Any) -> list[dict[str, Any]]:
+        """Os itens da lista, que vem em JSON (já é a lista) ou em XML convertido.
 
         Args:
-            **kwargs: Parâmetros de uma consulta (uma lista só em ``tabela``).
+            corpo: Resposta decodificada.
 
         Returns:
-            dict: Parâmetros da consulta (nenhum).
+            list[dict]: Um dicionário por item.
         """
-        self.registros = REGISTROS[kwargs['tabela']]
-        return super()._set_query_base(**kwargs)
+        self.registros = () if isinstance(corpo, list) else ("*", "*", "*")
+        return super()._itens(corpo)

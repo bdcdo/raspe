@@ -8,6 +8,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as listas de referência do Senado pela API oficial de Dados Abertos: `raspe.senado_referencias()`,
+  com 26 listas (tipos de colegiado, de cargo e de sessão, partidos, legislaturas, tipos de norma, assuntos, siglas
+  e entes dos processos), escolhidas em `tabela` (#29).
 - Adicionadas as sessões plenárias do Senado e do Congresso pela API oficial de Dados Abertos:
   `raspe.senado_sessoes()`, a agenda por período (exige `data_inicio`, uma consulta por mês),
   `raspe.senado_sessoes_pauta()` e `raspe.senado_sessoes_detalhes()`, por código da sessão (`id_sessao`) (#29).

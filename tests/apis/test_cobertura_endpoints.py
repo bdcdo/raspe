@@ -98,6 +98,14 @@ EXCLUIDOS = {
         "recorte de um mês da agenda por período de senado_reunioes (as 83 reuniões de novembro de 2024 nas duas, "
         "visto em 2026-12-24)"
     ),
+    ("senado", "/senador/partidos"): (
+        "repete composicao/lista/partidos de senado_referencias (os 108 partidos, iguais campo a campo, visto em "
+        "2026-12-24)"
+    ),
+    ("senado", "/plenario/legislatura/{data}"): (
+        "a legislatura de uma data, uma linha de plenario/lista/legislaturas de senado_referencias (a 57ª em "
+        "19/12/2024, com as mesmas sessões legislativas, visto em 2026-12-24)"
+    ),
     ("senado", "/plenario/agenda/dia/{data}"): (
         "recorte de um dia da agenda do mês de senado_sessoes (as 2 sessões de 19/12/2024, iguais campo a campo, "
         "visto em 2026-12-24)"
@@ -165,34 +173,6 @@ FORA_DA_BASE = {
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
 PENDENTES = {
-    ("senado", "/comissao/lista/tiposColegiado"): "senado_referencias (PR 9)",
-    ("senado", "/composicao/lideranca/tipos"): "senado_referencias (PR 9)",
-    ("senado", "/composicao/lideranca/tipos-unidade"): "senado_referencias (PR 9)",
-    ("senado", "/composicao/lista/partidos"): "senado_referencias (PR 9)",
-    ("senado", "/composicao/lista/tiposCargo"): "senado_referencias (PR 9)",
-    ("senado", "/legislacao/classes"): "senado_referencias (PR 9)",
-    ("senado", "/legislacao/tiposNorma"): "senado_referencias (PR 9)",
-    ("senado", "/legislacao/tiposPublicacao"): "senado_referencias (PR 9)",
-    ("senado", "/legislacao/tiposVide"): "senado_referencias (PR 9)",
-    ("senado", "/legislacao/tiposdeclaracao/detalhe"): "senado_referencias (PR 9)",
-    ("senado", "/plenario/legislatura/{data}"): "senado_referencias (PR 9)",
-    ("senado", "/plenario/lista/legislaturas"): "senado_referencias (PR 9)",
-    ("senado", "/plenario/lista/tiposComparecimento"): "senado_referencias (PR 9)",
-    ("senado", "/plenario/tiposSessao"): "senado_referencias (PR 9)",
-    ("senado", "/processo/assuntos"): "senado_referencias (PR 9)",
-    ("senado", "/processo/classes"): "senado_referencias (PR 9)",
-    ("senado", "/processo/destinos"): "senado_referencias (PR 9)",
-    ("senado", "/processo/documento/tipos"): "senado_referencias (PR 9)",
-    ("senado", "/processo/documento/tipos-conteudo"): "senado_referencias (PR 9)",
-    ("senado", "/processo/entes"): "senado_referencias (PR 9)",
-    ("senado", "/processo/prazo/tipos"): "senado_referencias (PR 9)",
-    ("senado", "/processo/siglas"): "senado_referencias (PR 9)",
-    ("senado", "/processo/tipos-atualizacao"): "senado_referencias (PR 9)",
-    ("senado", "/processo/tipos-autor"): "senado_referencias (PR 9)",
-    ("senado", "/processo/tipos-decisao"): "senado_referencias (PR 9)",
-    ("senado", "/processo/tipos-situacao"): "senado_referencias (PR 9)",
-    ("senado", "/senador/lista/tiposUsoPalavra"): "senado_referencias (PR 9)",
-    ("senado", "/senador/partidos"): "senado_referencias (PR 9)",
     ("senado", "/autor/lista/atual"): "senado_autores (PR 10)",
     ("senado", "/comissao/reuniao/notas/{codigoReuniao}"): "senado_notas_taquigraficas (PR 10)",
     ("senado", "/legislacao/lista"): "senado_normas (PR 10)",

@@ -867,7 +867,7 @@ class SenadoAPIScraper(APIScraper):
     """
 
     api_raiz = API_SENADO
-    # Sem ClassVar: a tabela com uma forma por lista o troca a cada consulta (senado_referencias).
+    # Sem ClassVar: a tabela cujas listas têm formas diferentes o escolhe por resposta (senado_referencias).
     registros: tuple[str, ...] = ()
     listas: ClassVar[Mapping[str, str | None]] = {}
     sem_prefixo: ClassVar[tuple[str, ...]] = ()
