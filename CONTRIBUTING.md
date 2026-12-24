@@ -81,7 +81,8 @@ O Swagger não conta os cortes silenciosos. Para cada endpoint, confira com `cur
   a rota exige `data_inicio` (`exige_periodo=True`). Compare também só `dataInicio` com `dataInicio`
   mais `dataFim` de hoje: se der menos, a API filtra pelo início do registro (`ate_hoje=True`).
 - **Com as duas datas**, qual a maior distância aceita (a API responde 400 além dela) e se as
-  datas precisam cair no mesmo ano. Isso vira `meses_por_consulta` ou `mesmo_ano`.
+  datas precisam cair no mesmo ano. Isso vira `meses_por_consulta` ou `mesmo_ano`. A rota que só
+  recebe o início e vai até o fim do mês dele vira `mesmo_mes` com `coluna_data`.
 - **Dia a dia**: a soma de `dataInicio=dataFim=D` e `dataInicio=dataFim=D+1` deve bater com
   `dataInicio=D&dataFim=D+1`. Nas votações da Câmara não bate: o filtro deixa de fora quase todo
   o último dia. Onde isso acontecer, declare `coluna_data` na rota.
@@ -123,7 +124,8 @@ A tabela da Câmara herda de `CamaraAPIScraper`, que já traz a raiz (`API_CAMAR
 `FILTROS_DE_DATA` para `data_inicio` e `data_fim`), `fixos` (ordenação estável: `ORDEM_POR_ID` nas
 listas paginadas da Câmara que a aceitam; os sub-recursos costumam responder 400),
 `meses_por_consulta`, `mesmo_ano` (na rota que divide o período sem `exige_periodo`, a base
-recusa `data_fim` sem `data_inicio`), `exige_periodo`, `ate_hoje` (sem `data_fim`, a API filtra pelo início do
+recusa `data_fim` sem `data_inicio`), `mesmo_mes` (rota que só recebe o início e vai até o fim do mês),
+`exige_periodo`, `ate_hoje` (sem `data_fim`, a API filtra pelo início do
 registro: a base manda a de hoje), `coluna_data`, `formato_data` (`%Y%m%d` em boa parte do Senado),
 `dispensam_periodo` (filtros com que a API deixa de limitar o período) e `padrao_id` (regex com
 grupos nomeados que dividem o id no caminho: `PEC 45/2019` em `/materia/{sigla}/{numero}/{ano}`).
