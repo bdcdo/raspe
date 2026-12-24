@@ -215,6 +215,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (sessões plenárias) | `raspe.senado_sessoes()`, `senado_sessoes_pauta()`, `senado_sessoes_detalhes()`, `senado_sessoes_resultados()` | Agenda do plenário do Senado e do Congresso num período, a pauta e o registro de cada sessão e o resultado dos itens apreciados, pela API oficial de Dados Abertos |
 | Senado (referências) | `raspe.senado_referencias()` | Tipos, siglas, classes e códigos que as demais tabelas do Senado usam (tipos de colegiado, de cargo e de sessão, partidos, legislaturas, tipos de norma, assuntos e entes dos processos), pela API oficial de Dados Abertos |
 | Senado (o que tramita hoje) | `raspe.senado_autores()`, `senado_processos_em_tramitacao()`, `senado_distribuicao_autoria()`, `senado_distribuicao_relatoria()` | Autores de processos em tramitação, processos em cada colegiado por tipo e ano, e a distribuição da autoria e da relatoria pelas comissões, pela API oficial de Dados Abertos |
+| Senado (vetos) | `raspe.senado_vetos()`, `senado_vetos_dispositivos()`, `senado_vetos_votacoes()` | Vetos presidenciais por ano ou situação, os dispositivos de cada veto com o resultado e a votação nominal de cada dispositivo no Congresso, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -650,6 +651,33 @@ Regras da API (vistas em 24/12/2026):
 - `senado_distribuicao_autoria()` exige `sigla_comissao` ou `id_senador`: sem nenhum dos dois, a API devolve a lista vazia.
 - Na relatoria, o mesmo senador vem uma vez por unidade em que estão os processos que relata, e a unidade às vezes falta.
 - Comissão, sigla ou ano sem processo devolvem a tabela vazia, sem erro.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: vetos presidenciais
+
+Três tabelas da API de Dados Abertos do Senado (os vetos são do Congresso Nacional), que cruzam pelo código do veto (`codigo` nos vetos, `id_veto` nos dispositivos) e do dispositivo (`codigo` nos dispositivos, `id_dispositivo` nas votações):
+
+```python
+import raspe
+
+# Os vetos de um ano, ou de uma situação (encerrados, aposrcn, antesrcn)
+vetos = raspe.senado_vetos().raspar(ano=2024)
+tramitando = raspe.senado_vetos().raspar(situacao=["aposrcn", "antesrcn"])
+
+# Os dispositivos de cada veto, com a razão do veto e o resultado
+dispositivos = raspe.senado_vetos_dispositivos().raspar(id_veto=vetos["codigo"].tolist())
+
+# A votação nominal de um dispositivo, com os votos da Câmara e do Senado em listas
+raspe.senado_vetos_votacoes().raspar(id_dispositivo=32549)
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- Os vetos começam em 1994. O ano sem vetos, o veto, a matéria ou o dispositivo inexistentes levantam `APIError` (a API responde 404); numa lista, o que falta fica de fora, com um aviso.
+- As três situações repartem os vetos: `encerrados` (tramitação encerrada), `aposrcn` e `antesrcn` (em tramitação, posteriores e anteriores à Resolução 1/2013-CN).
+- O veto total tem um dispositivo só, sem código. Os dispositivos não repetem os campos do veto, e os PDFs do resultado ficam fora.
+- Os votos trazem nome, partido, UF e voto, sem o código do parlamentar. A votação por cédula traz só os votos do Senado, e o dispositivo ainda não votado vem com as duas listas vazias.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

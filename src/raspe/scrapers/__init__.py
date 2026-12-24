@@ -121,6 +121,7 @@ from .senado_tramitacao import (
     ScraperSenadoDistribuicaoRelatoria,
     ScraperSenadoProcessosEmTramitacao,
 )
+from .senado_vetos import ScraperSenadoVetos, ScraperSenadoVetosDispositivos, ScraperSenadoVetosVotacoes
 from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 
 __all__ = [
@@ -195,6 +196,9 @@ __all__ = [
     "ScraperSenadoReunioes",
     "ScraperSenadoReferencias",
     "ScraperSenadoSessoes",
+    "ScraperSenadoVetos",
+    "ScraperSenadoVetosDispositivos",
+    "ScraperSenadoVetosVotacoes",
     "ScraperSenadoAutores",
     "ScraperSenadoDistribuicaoAutoria",
     "ScraperSenadoDistribuicaoRelatoria",

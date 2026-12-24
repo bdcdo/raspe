@@ -197,6 +197,14 @@ from .senado_tramitacao import (
     OutputSenadoDistribuicaoRelatoria,
     OutputSenadoProcessosEmTramitacao,
 )
+from .senado_vetos import (
+    InputSenadoVetos,
+    InputSenadoVetosDispositivos,
+    InputSenadoVetosVotacoes,
+    OutputSenadoVetos,
+    OutputSenadoVetosDispositivos,
+    OutputSenadoVetosVotacoes,
+)
 from .senado_votacoes import (
     InputSenadoOrientacoes,
     InputSenadoVotacoes,
@@ -262,6 +270,9 @@ __all__ = [
     "InputSenadoPorSessao",
     "InputSenadoReferencias",
     "InputSenadoSessoes",
+    "InputSenadoVetos",
+    "InputSenadoVetosDispositivos",
+    "InputSenadoVetosVotacoes",
     "InputSenadoAutores",
     "InputSenadoDistribuicaoAutoria",
     "InputSenadoDistribuicaoRelatoria",
@@ -355,6 +366,9 @@ __all__ = [
     "OutputSenadoReunioes",
     "OutputSenadoReferencias",
     "OutputSenadoSessoes",
+    "OutputSenadoVetos",
+    "OutputSenadoVetosDispositivos",
+    "OutputSenadoVetosVotacoes",
     "OutputSenadoAutores",
     "OutputSenadoDistribuicaoAutoria",
     "OutputSenadoDistribuicaoRelatoria",
