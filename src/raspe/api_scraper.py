@@ -876,8 +876,9 @@ class SenadoAPIScraper(APIScraper):
     listas_de_texto: ClassVar[frozenset[str]] = frozenset()
     sem_prefixo: ClassVar[tuple[str, ...]] = ()
     explodir: ClassVar[tuple[str, str] | None] = None
-    # ``listas`` com cada caminho já dividido em chaves, feito uma vez na declaração da tabela.
-    _listas_divididas: ClassVar[tuple[tuple[tuple[str, ...], str | None], ...]] = ()
+    # ``listas`` com cada caminho já dividido em chaves e marcado se está em ``listas_de_texto``, feito uma vez
+    # na declaração da tabela.
+    _listas_divididas: ClassVar[tuple[tuple[tuple[str, ...], str | None, bool], ...]] = ()
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Divide e confere os caminhos de ``listas`` na declaração da tabela.
@@ -889,8 +890,10 @@ class SenadoAPIScraper(APIScraper):
         super().__init_subclass__(**kwargs)
         if fora := sorted(cls.listas_de_texto - cls.listas.keys()):
             raise TypeError(f"{cls.__name__}: 'listas_de_texto' com campos fora de 'listas': {fora}.")
-        cls._listas_divididas = tuple((tuple(caminho.split(".")), chave) for caminho, chave in cls.listas.items())
-        malformados = [".".join(chaves) for chaves, _ in cls._listas_divididas if "" in chaves]
+        cls._listas_divididas = tuple(
+            (tuple(caminho.split(".")), chave, caminho in cls.listas_de_texto) for caminho, chave in cls.listas.items()
+        )
+        malformados = [".".join(chaves) for chaves, _, _ in cls._listas_divididas if "" in chaves]
         if malformados:
             raise TypeError(f"{cls.__name__}: caminho de 'listas' com trecho vazio: {malformados}.")
 
@@ -1025,10 +1028,9 @@ class SenadoAPIScraper(APIScraper):
                     "do registro, e a coleta parou."
                 )
             item.update(campos)
-        for (*fora, campo), chave in self._listas_divididas:
+        for (*fora, campo), chave, texto in self._listas_divididas:
             alvo = self._objeto_de_fora(item, fora, campo)
             if alvo is not None:
-                texto = ".".join([*fora, campo]) in self.listas_de_texto
                 alvo[campo] = self._lista_embrulhada(alvo, campo, chave, texto)
         return item
 
