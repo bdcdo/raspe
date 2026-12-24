@@ -601,11 +601,14 @@ def test_texto_vazio_em_filtro_e_recusado():
 class _InputComPesquisa(PesquisaOpcionalMixin):
     """Entrada de uma tabela que busca por termo, opcional."""
 
+    codigo: int | list[int] | None = Field(default=None, description="Código.", examples=[1])
+
 
 class _OutputComPesquisa(OutputBase):
     """Saída de uma tabela que busca por termo."""
 
-    codigo: int = Field(description="Código.", examples=[1])
+    codigo: int | None = Field(description="Código pedido.", examples=[1])
+    item: int = Field(description="Item.", examples=[1])
 
 
 class _ComPesquisa(SenadoAPIScraper):
@@ -613,25 +616,34 @@ class _ComPesquisa(SenadoAPIScraper):
     schema_entrada = _InputComPesquisa
     schema_saida = _OutputComPesquisa
     registros = ("*", "Itens", "Item")
-    rotas = {None: Rota("/termos", filtros={"pesquisa": "termo"})}
+    rotas = {None: Rota("/termos", filtros={"pesquisa": "termo"}), "codigo": Rota("/termos/{id}")}
 
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_pesquisa_vazia_e_a_busca_sem_termo_e_a_lista_uma_busca_por_termo(mocker):
-    """O default de ``PesquisaOpcionalMixin`` ("") não é recusado nem vai à query; a lista com vazio é recusada."""
+    """O default de ``PesquisaOpcionalMixin`` ("") não é recusado nem vai à query, também na rota sem pesquisa.
+
+    A pesquisa só de espaços é a mesma busca sem termo; numa lista, o item vazio é recusado.
+    """
     mocker.patch("time.sleep")
-    for query, codigo in (({}, "0"), ({"termo": "a"}, "1"), ({"termo": "b"}, "2")):
-        corpo = {"Lista": {"Metadados": {}, "Itens": {"Item": {"Codigo": codigo}}}}
-        responses.add(responses.GET, SENADO + "/termos", json=corpo, match=[matchers.query_param_matcher(query)])
+    for url, query, item in (("/termos", {}, "0"), ("/termos", {"termo": "a"}, "1"), ("/termos", {"termo": "b"}, "2"),
+                             ("/termos/5", {}, "3")):
+        corpo = {"Lista": {"Metadados": {}, "Itens": {"Item": {"Item": item}}}}
+        responses.add(responses.GET, SENADO + url, json=corpo, match=[matchers.query_param_matcher(query)])
     scraper = _ComPesquisa(debug=False)
 
-    sem_termo = scraper.raspar()
+    sem_termo = scraper.raspar(pesquisa="  ")
     por_termo = scraper.raspar(pesquisa=["a", "b"])
+    por_codigo = scraper.raspar(codigo=5)
 
-    assert sem_termo["codigo"].tolist() == [0] and sem_termo["termo_busca"].tolist() == [""]
-    assert por_termo[["codigo", "termo_busca"]].values.tolist() == [[1, "a"], [2, "b"]]
+    assert sem_termo["item"].tolist() == [0] and sem_termo["termo_busca"].tolist() == [""]
+    assert por_termo[["item", "termo_busca"]].values.tolist() == [[1, "a"], [2, "b"]]
+    assert por_codigo[["codigo", "item"]].values.tolist() == [[5, 3]]
     with pytest.raises(ValidationError, match="'pesquisa' não pode ser vazio"):
-        scraper.raspar(pesquisa=["a", ""])
+        scraper.raspar(pesquisa=["a", " "])
+    # A pesquisa vazia não dispensa o período, porque não vai à API.
+    rota = Rota("/x", exige_periodo=True, dispensam_periodo=("pesquisa",))
+    assert not rota.periodo_livre({"pesquisa": ""}) and rota.periodo_livre({"pesquisa": "a"})
 
 @responses.activate
 @pytest.mark.parametrize("parametros", [{"materia": []}, {"id_senador": []}])

@@ -189,7 +189,7 @@ class Rota:
         Returns:
             bool: ``True`` se algum desses filtros veio com valor.
         """
-        return any(kwargs.get(nome) is not None for nome in self.dispensam_periodo)
+        return any(_tem_valor(kwargs.get(nome)) for nome in self.dispensam_periodo)
 
     def divide(self, kwargs: dict[str, Any]) -> bool:
         """Diz se esta consulta sai em janelas: a rota limita o período e nenhum filtro o dispensa.
@@ -215,6 +215,15 @@ class Rota:
 
 
 _CAMPO_DO_CAMINHO = re.compile(r"\{(\w+)\}")
+
+
+def _tem_valor(valor: Any) -> bool:
+    """Diz se um parâmetro validado veio: nem nulo nem a pesquisa vazia (a busca sem termo).
+
+    Depois de :meth:`APIScraper._validar_parametros`, só ``pesquisa`` chega como texto vazio:
+    é o default de ``PesquisaOpcionalMixin``, e não vai à API.
+    """
+    return not (valor is None or (isinstance(valor, str) and not valor))
 
 
 def _dia_seguinte(dia: str) -> str:
@@ -430,8 +439,8 @@ class APIScraper(BaseScraper):
 
         Raises:
             ValidationError: Se algum parâmetro for inválido; se um parâmetro vier como
-                texto vazio (salvo ``pesquisa``, cujo vazio é a busca sem termo), ou como
-                lista com texto vazio;
+                texto vazio ou só de espaços (salvo ``pesquisa``, cujo vazio é a busca sem
+                termo), ou como lista com um texto assim;
                 se vier mais de um id, ou nenhum quando a tabela exige; se vier um
                 filtro que a rota não aceita; ou se a rota exige período e falta
                 ``data_inicio``, ou divide o período e vem ``data_fim`` sem
@@ -442,17 +451,20 @@ class APIScraper(BaseScraper):
         # Texto vazio iria à API como filtro vazio, que ela ignora ou recusa. A lista faz uma consulta por item
         # (BaseScraper._raspar): a vazia não faz nenhuma, e o item repetido repetiria a consulta e as linhas.
         for nome, valor in kwargs.items():
+            vazios = [item for item in (valor if isinstance(valor, list) else [valor])
+                      if isinstance(item, str) and not item.strip()]
             # A pesquisa vazia é o default de PesquisaOpcionalMixin, a busca só pelos demais filtros: não vai à API.
-            if nome == 'pesquisa' and valor == "":
+            if nome == 'pesquisa' and isinstance(valor, str) and vazios:
+                kwargs[nome] = ""
                 continue
-            if ("" in valor if isinstance(valor, list) else valor == ""):
+            if vazios:
                 raise ValidationError(f"{metodo}: '{nome}' não pode ser vazio.")
             if isinstance(valor, list):
                 kwargs[nome] = list(dict.fromkeys(valor))
         ids = self.parametros_de_id()
         chave, rota = self._escolher_rota(kwargs)
         onde = f"com '{chave}'" if chave else "sem id"
-        recusados = [nome for nome, valor in kwargs.items() if valor is not None and nome not in (*ids, *rota.lidos)]
+        recusados = [nome for nome, valor in kwargs.items() if _tem_valor(valor) and nome not in (*ids, *rota.lidos)]
         if recusados:
             raise ValidationError(
                 f"{metodo} não aceita {recusados} {onde}: a API não filtra {rota.caminho} por eles. "
@@ -483,7 +495,7 @@ class APIScraper(BaseScraper):
                     "vai até hoje."
                 )
             kwargs['data_fim'] = _hoje()
-        faltando = [nome for nome in rota.no_caminho if kwargs.get(nome) is None]
+        faltando = [nome for nome in rota.no_caminho if not _tem_valor(kwargs.get(nome))]
         if faltando:
             raise ValidationError(f"{metodo} precisa de {faltando} {onde}: a API os pede no caminho {rota.caminho}.")
         return kwargs
@@ -599,9 +611,9 @@ class APIScraper(BaseScraper):
         })
         query: dict[str, Any] = dict(rota.fixos)
         # Vai todo filtro com valor, também o 0: periodo_livre conta o filtro presente, e tirá-lo da query
-        # devolveria a janela padrão da API sem o filtro. Só a pesquisa vazia (a busca sem termo) chega como "".
+        # devolveria a janela padrão da API sem o filtro.
         query.update({
-            parametro: valores[nome] for nome, parametro in rota.filtros.items() if valores.get(nome) not in (None, "")
+            parametro: valores[nome] for nome, parametro in rota.filtros.items() if _tem_valor(valores.get(nome))
         })
         if rota.paginada:
             query['itens'] = self.ITENS_POR_PAGINA
