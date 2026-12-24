@@ -12,6 +12,7 @@ from typing import Any
 
 from pydantic import Field, ValidationInfo, field_validator
 
+from ..exceptions import ValidationError as ScraperValidationError
 from ..utils import validar_data
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, campo_de_ids
 
@@ -34,7 +35,15 @@ class InputSenadoProcessosDetalhes(InputBase):
     id_processo: int | list[int] = campo_de_ids(_PROCESSO, 8503515, obrigatorio=True)
 
 
-class InputSenadoDocumentos(IntervaloDatasMixin):
+class _DoProcesso(InputBase):
+    """Filtros comuns aos documentos, às emendas, às relatorias e aos prazos."""
+
+    id_processo: int | list[int] | None = campo_de_ids(_PROCESSO, 8503515)
+    codigo_materia: int | None = Field(default=None, description=_MATERIA, examples=[136886])
+    codigo_colegiado: int | None = Field(default=None, description=_COLEGIADO, examples=[34])
+
+
+class InputSenadoDocumentos(_DoProcesso, IntervaloDatasMixin):
     """Parâmetros de ``ScraperSenadoDocumentos.raspar()``.
 
     ``data_inicio`` e ``data_fim`` filtram pelo dia de recebimento. Sem ``id_processo``,
@@ -42,16 +51,13 @@ class InputSenadoDocumentos(IntervaloDatasMixin):
     de ``data_inicio`` (sem ``data_fim``, vai até hoje) e sai em janelas de 6 meses.
     """
 
-    id_processo: int | list[int] | None = campo_de_ids(_PROCESSO, 8503515)
     id_documento: int | list[int] | None = campo_de_ids("Documento (o `id` desta tabela).", 9478464)
-    codigo_materia: int | None = Field(default=None, description=_MATERIA, examples=[136886])
     id_autor: int | list[int] | None = campo_de_ids(_AUTOR, 5672)
     id_ente_autor: int | None = Field(
         default=None,
         description="Ente autor (comissão, órgão, a Câmara...), pelo código do Senado.",
         examples=[3947535],
     )
-    codigo_colegiado: int | None = Field(default=None, description=_COLEGIADO, examples=[34])
     sigla_colegiado: TextoAparado | None = Field(
         default=None, description="Sigla do colegiado (CCJ, CAE, PLEN...).", examples=["CCJ"],
     )
@@ -65,7 +71,7 @@ class InputSenadoDocumentos(IntervaloDatasMixin):
     )
 
 
-class InputSenadoEmendas(IntervaloDatasMixin):
+class InputSenadoEmendas(_DoProcesso, IntervaloDatasMixin):
     """Parâmetros de ``ScraperSenadoEmendas.raspar()``.
 
     ``data_inicio`` e ``data_fim`` filtram pelo dia de apresentação. Sem nenhum dos outros
@@ -73,14 +79,11 @@ class InputSenadoEmendas(IntervaloDatasMixin):
     janelas de 12 meses.
     """
 
-    id_processo: int | list[int] | None = campo_de_ids(_PROCESSO, 8503515)
     id_emenda: int | list[int] | None = campo_de_ids("Emenda (o `id` desta tabela).", 9478466)
     id_documento: int | list[int] | None = campo_de_ids(
         "Documento da emenda (`id_documento_emenda`, o `id` de `raspe.senado_documentos()`).", 9478464
     )
-    codigo_materia: int | None = Field(default=None, description=_MATERIA, examples=[136886])
     id_autor: int | list[int] | None = campo_de_ids(_AUTOR, 5672)
-    codigo_colegiado: int | None = Field(default=None, description=_COLEGIADO, examples=[34])
 
 
 class _DataReferencia(InputBase):
@@ -92,10 +95,13 @@ class _DataReferencia(InputBase):
     @classmethod
     def _normalizar(cls, data: str | date | None) -> str | None:
         """Passa a data para YYYY-MM-DD, o formato da API (aceita também DD/MM/YYYY e YYYYMMDD)."""
-        return validar_data(str(data) if data is not None else None, "data_referencia")
+        try:
+            return validar_data(str(data) if isinstance(data, date) else data, "data_referencia")
+        except ScraperValidationError as erro:
+            raise ValueError(str(erro)) from erro
 
 
-class InputSenadoRelatorias(_DataReferencia):
+class InputSenadoRelatorias(_DataReferencia, _DoProcesso):
     """Parâmetros de ``ScraperSenadoRelatorias.raspar()``.
 
     Com ``id_processo``, ``codigo_materia`` ou ``id_senador``, vem o histórico inteiro; com
@@ -104,18 +110,15 @@ class InputSenadoRelatorias(_DataReferencia):
     filtro por período: o da API traz só as relatorias designadas e encerradas nele.
     """
 
-    id_processo: int | list[int] | None = campo_de_ids(_PROCESSO, 8503515)
-    codigo_materia: int | None = Field(default=None, description=_MATERIA, examples=[136886])
     id_senador: int | list[int] | None = campo_de_ids(
         "Código do senador relator (`codigo_parlamentar` nas listas de senadores).", 5672
     )
-    codigo_colegiado: int | None = Field(default=None, description=_COLEGIADO, examples=[34])
     sigla_tipo: TextoAparado | None = Field(
         default=None, description="Sigla do tipo do processo relatado (PL, PEC...).", examples=["PEC"],
     )
 
 
-class InputSenadoPrazos(_DataReferencia, IntervaloDatasMixin):
+class InputSenadoPrazos(_DataReferencia, _DoProcesso, IntervaloDatasMixin):
     """Parâmetros de ``ScraperSenadoPrazos.raspar()``.
 
     ``data_inicio`` e ``data_fim`` filtram pelo início do prazo. Sem ``id_processo``,
@@ -125,10 +128,7 @@ class InputSenadoPrazos(_DataReferencia, IntervaloDatasMixin):
     período: a API ora ignora as datas, ora as cruza com o dia.
     """
 
-    id_processo: int | list[int] | None = campo_de_ids(_PROCESSO, 8503515)
-    codigo_materia: int | None = Field(default=None, description=_MATERIA, examples=[136886])
     id_tipo_prazo: int | None = Field(default=None, description="Tipo do prazo (`id_tipo_prazo`).", examples=[41969861])
-    codigo_colegiado: int | None = Field(default=None, description=_COLEGIADO, examples=[34])
     sigla_tipo: TextoAparado | None = Field(
         default=None, description="Sigla do tipo do processo (PL, PEC, MPV...).", examples=["MPV"],
     )
@@ -153,7 +153,7 @@ class OutputSenadoProcessosDetalhes(OutputRaiz):
 
     id_processo: int = Field(description="Processo pedido em `id_processo`.", examples=[8294609])
     id: int = Field(description="Processo, o mesmo de `id_processo`.", examples=[1392559])
-    codigo_materia: int = Field(description="Código da matéria no sistema anterior do Senado (MATE).", examples=[1751])
+    codigo_materia: int = Field(description=_MATERIA, examples=[1751])
     identificacao: str = Field(description="Sigla, número e ano.", examples=["PRS 5/1999"])
     sigla: str = Field(description="Sigla do tipo do processo.", examples=["PL"])
     descricao_sigla: str = Field(
@@ -754,9 +754,7 @@ class OutputSenadoRelatorias(OutputRaiz):
 
     id: int = Field(description="Relatoria.", examples=[9369045])
     id_processo: int = Field(description="Processo relatado.", examples=[8294609])
-    codigo_materia: int = Field(
-        description="Código da matéria no sistema anterior do Senado (MATE).", examples=[154451],
-    )
+    codigo_materia: int = Field(description=_MATERIA, examples=[154451])
     identificacao_processo: str = Field(description="Identificação do processo.", examples=["PL 2253/2022"])
     ementa_processo: str = Field(
         description="Ementa do processo.", examples=["Dispõe sobre o regime jurídico aplicável ao Banco Central."],

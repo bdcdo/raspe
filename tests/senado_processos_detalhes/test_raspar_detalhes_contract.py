@@ -9,7 +9,7 @@ import responses
 from raspe.exceptions import APIError, ValidationError
 from raspe.schemas import OutputSenadoProcessosDetalhes
 from raspe.scrapers.senado_processos_detalhes import ScraperSenadoProcessosDetalhes
-from tests._helpers import load_sample_bytes, registrar_api
+from tests._helpers import registrar_api
 
 API = "https://legis.senado.leg.br/dadosabertos/processo"
 COLUNAS = OutputSenadoProcessosDetalhes.colunas()
@@ -21,9 +21,10 @@ def _registrar(processo: int) -> None:
 
 
 def _registrar_inexistente() -> None:
+    """O 404 da API, como ela o manda (visto em 2026-12-23)."""
     responses.add(
-        responses.GET, f"{API}/{INEXISTENTE}", status=404, content_type="application/json",
-        body=load_sample_bytes("senado_processos_detalhes", "senado_processos_detalhes/nao_encontrado.json"),
+        responses.GET, f"{API}/{INEXISTENTE}", status=404,
+        json={"instance": f"/dadosabertos/processo/{INEXISTENTE}", "status": 404, "title": "Not Found"},
     )
 
 

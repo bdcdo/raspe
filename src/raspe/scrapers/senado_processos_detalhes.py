@@ -43,6 +43,12 @@ _FILTROS_DOCUMENTO = {
     'sigla_colegiado': 'siglaColegiado', 'sigla': 'sigla', 'sigla_tipo': 'siglaTipo',
 }
 
+# Qualquer um destes tira o limite de período da API de emendas.
+_FILTROS_EMENDA = {
+    'id_processo': 'idProcesso', 'id_emenda': 'idEmenda', 'id_documento': 'idDocumento',
+    'codigo_materia': 'codigoMateria', 'id_autor': 'codigoParlamentarAutor', 'codigo_colegiado': 'codigoColegiado',
+}
+
 
 class ScraperSenadoProcessosDetalhes(SenadoAPIScraper):
     """Detalhes de processos do Senado (``/processo/{id}``), uma linha por processo.
@@ -106,15 +112,8 @@ class ScraperSenadoEmendas(SenadoAPIScraper):
     schema_saida = OutputSenadoEmendas
     rotas = {
         None: Rota(
-            "/processo/emenda",
-            filtros={
-                **FILTROS_DE_DATA, 'id_processo': 'idProcesso', 'id_emenda': 'idEmenda',
-                'id_documento': 'idDocumento', 'codigo_materia': 'codigoMateria',
-                'id_autor': 'codigoParlamentarAutor', 'codigo_colegiado': 'codigoColegiado',
-            },
-            meses_por_consulta=12, exige_periodo=True,
-            dispensam_periodo=('id_processo', 'id_emenda', 'id_documento', 'codigo_materia', 'id_autor',
-                               'codigo_colegiado'),
+            "/processo/emenda", filtros={**FILTROS_DE_DATA, **_FILTROS_EMENDA}, meses_por_consulta=12,
+            exige_periodo=True, dispensam_periodo=tuple(_FILTROS_EMENDA),
         ),
     }
 
