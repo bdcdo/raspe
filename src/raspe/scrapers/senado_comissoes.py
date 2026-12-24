@@ -6,7 +6,8 @@ Quatro tabelas, que se cruzam pelo código do colegiado (``codigo`` na lista,
 - ``raspe.senado_comissoes()``: os colegiados em atividade, do Senado e do Congresso;
 - ``raspe.senado_comissoes_detalhes()``: cada colegiado, com cargos, eventos e a
   composição por bloco em listas;
-- ``raspe.senado_comissoes_membros()``: a composição atual de uma comissão do Senado;
+- ``raspe.senado_comissoes_membros()``: a composição atual de um colegiado, do Senado ou do
+  Congresso;
 - ``raspe.senado_comissoes_mistas_membros()``: quem foi membro de uma comissão do
   Congresso num período, com o início e o fim de cada vaga.
 
@@ -19,13 +20,19 @@ Regras da API, vistas ao vivo em 2026-12-24:
 - ``/comissao/{codigo}`` não tem os detalhes de 23 desses colegiados (subcomissões
   da CMO, Plenários e outros): devolve 200 só com os metadados, como o código
   inexistente, e a tabela sai vazia. ``Requerimentos`` veio vazio em todos e fica de fora.
-- ``/composicao/comissao/{codigo}`` só traz a composição atual das comissões do
-  Senado, com ``ativas=S`` (sem o parâmetro, 400; com ``N``, os mesmos membros). A vaga
-  sem ninguém vem como membro ``VAGO``, sem código (17 das 808 vagas).
-- ``/composicao/comissao/resumida/mista/{codigo}/{dataInicio}/{dataFim}`` traz os
-  membros das comissões do Congresso com vaga no período, sem limite de período
-  (de 2020 a 2026 passa); a comissão do Senado sai vazia. A composição de hoje é a
-  do período de hoje (12 membros na CCAI, os mesmos de
+- ``/composicao/comissao/{codigo}`` traz a composição atual, com ``ativas=S`` (sem o
+  parâmetro, 400; com ``N``, os mesmos membros). Vale para colegiados das duas Casas:
+  131 dos 219 têm membros (as comissões de MP, a CMO, frentes e grupos do Congresso
+  entre eles); os outros, como os Plenários, saem vazios. A comissão encerrada traz a
+  última composição (18 membros na CPI da Pandemia, 2441). A vaga sem ninguém vem como
+  membro ``VAGO``, sem código (43 das 3.689 vagas), mas nem sempre: na CAE, a
+  ``/composicao/lista/permanente`` mostra duas vagas vazias que aqui não vêm.
+- ``/composicao/comissao/resumida/mista/{codigo}/{dataInicio}/{dataFim}`` traz quem teve
+  vaga no período, com início e fim, só das comissões mistas permanentes (CCAI, CMO e
+  afins; 786 vagas de 2023 a 2026, todas com código) e só da legislatura atual: na CCAI,
+  o período de 2019-02-01 a 2023-01-31 sai vazio, e o de 2022 a 2023 traz os mesmos 14
+  membros que o de 2023-02-01 em diante. Não há limite de tamanho de período. A
+  composição de hoje é a do período de hoje (12 membros na CCAI, os mesmos de
   ``/composicao/comissao/atual/mista/{codigo}``, que fica de fora).
 
 Exemplo:
@@ -78,7 +85,7 @@ class ScraperSenadoComissoesDetalhes(SenadoAPIScraper):
 
 
 class ScraperSenadoComissoesMembros(SenadoAPIScraper):
-    """Composição atual de comissões do Senado (``/composicao/comissao/{codigo}``), um membro por linha."""
+    """Composição atual de colegiados (``/composicao/comissao/{codigo}``), uma vaga por linha."""
 
     nome = "SENADO_COMISSOES_MEMBROS"
     schema_entrada = InputSenadoPorColegiado
@@ -88,7 +95,7 @@ class ScraperSenadoComissoesMembros(SenadoAPIScraper):
 
 
 class ScraperSenadoComissoesMistasMembros(SenadoAPIScraper):
-    """Membros de comissões do Congresso num período (``/composicao/comissao/resumida/mista``), uma vaga por linha."""
+    """Membros de comissões mistas num período da legislatura atual (``/composicao/comissao/resumida/mista``)."""
 
     nome = "SENADO_COMISSOES_MISTAS_MEMBROS"
     schema_entrada = InputSenadoComissoesMistasMembros

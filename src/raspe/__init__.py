@@ -1303,7 +1303,7 @@ def senado_comissoes_detalhes(**kwargs: Any) -> ScraperSenadoComissoesDetalhes:
 
 def senado_comissoes_membros(**kwargs: Any) -> ScraperSenadoComissoesMembros:
     """
-    Cria um raspador para a composição atual de comissões do Senado (API de Dados Abertos).
+    Cria um raspador para a composição atual de colegiados do Senado e do Congresso (API de Dados Abertos).
 
     Uma vaga por linha, titulares e suplentes; a vaga sem ninguém vem como ``VAGO``.
 
@@ -1324,7 +1324,8 @@ def senado_comissoes_mistas_membros(**kwargs: Any) -> ScraperSenadoComissoesMist
     """
     Cria um raspador para os membros de comissões do Congresso num período (API de Dados Abertos do Senado).
 
-    Uma vaga ocupada por linha, com início e fim. ``raspar()`` pede ``data_inicio``.
+    Uma vaga ocupada por linha, com início e fim. ``raspar()`` pede ``data_inicio``. A API só tem a
+    legislatura atual: o período anterior sai vazio.
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).

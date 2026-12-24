@@ -17,7 +17,7 @@ from pydantic import Field
 
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
-_MEMBRO = "Código do parlamentar (o `codigo_parlamentar` das tabelas de senadores)."
+_MEMBRO = "Código do parlamentar na base do Senado, também para deputados (nos senadores, o `codigo_parlamentar`)."
 
 # ---------------------------------------------------------------- entradas
 
@@ -38,11 +38,11 @@ class InputSenadoComissoesMistasMembros(IntervaloDatasMixin):
     """Parâmetros de ``ScraperSenadoComissoesMistasMembros.raspar()``.
 
     ``data_inicio`` é obrigatória (sem ``data_fim``, vai até hoje): vêm os membros com
-    vaga em algum dia do período.
+    vaga em algum dia do período. A API só tem a legislatura atual: o período anterior sai vazio.
     """
 
     id_colegiado: int | list[int] = campo_de_ids(
-        "Código da comissão do Congresso, como o `codigo` de `raspe.senado_comissoes()` (449 é a CCAI).", 449,
+        "Código da comissão mista, como o `codigo` de `raspe.senado_comissoes()` (449 é a CCAI).", 449,
         obrigatorio=True,
     )
 

@@ -49,7 +49,8 @@ class TestMembros:
         assert df["data_fim_membro_vaga"].notna().sum() == 3
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_no_results_comissao_extinta(self):
+    def test_no_results_colegiado_sem_composicao(self):
+        """O Plenário do Senado está na lista de colegiados, mas não tem composição."""
         self._registrar(1998, "no_results")
 
         df = ScraperSenadoComissoesMembros(debug=False).raspar(id_colegiado=1998)
@@ -94,7 +95,8 @@ class TestMistasMembros:
         assert len(df) == 370
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_no_results(self):
+    def test_no_results_antes_da_legislatura_atual(self):
+        """A API só tem a legislatura atual: o período anterior sai vazio."""
         self._registrar(449, "19900101", "19901231", "no_results")
 
         df = ScraperSenadoComissoesMistasMembros(debug=False).raspar(

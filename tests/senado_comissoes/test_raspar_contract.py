@@ -15,6 +15,8 @@ API = "https://legis.senado.leg.br/dadosabertos"
 
 
 class TestComissoes:
+    """A rota não tem parâmetros: não há como pedir uma página só nem uma busca sem resultados."""
+
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_colegiados_em_atividade(self):
         registrar_api(f"{API}/comissao/lista/colegiados", "senado_comissoes", "senado_comissoes/typical")

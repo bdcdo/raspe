@@ -20,9 +20,9 @@ CMO e 2805 a CPI da Pedofilia):
   secretaria e subsecretaria); ``no_results``, código inexistente (99999999).
 - ``senado_comissoes_membros/`` — ``34`` (53), ``38`` (52), ``2805``
   (1, vaga sem ninguém) e ``1363`` (CCT, 34, uma vaga sem ninguém e três ativas com data de fim);
-  ``no_results``, comissão extinta (1998).
+  ``no_results``, o Plenário do Senado (1998), que não tem composição.
 - ``senado_comissoes_mistas_membros/`` — ``449`` em 2025 (24), ``1664`` de 2024 a 2026;
-  ``no_results``, 449 em 1990.
+  ``no_results``, 449 em 1990, antes da legislatura atual.
 """
 
 from pathlib import Path

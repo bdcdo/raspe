@@ -1145,7 +1145,7 @@ Schema: `OutputSenadoComissoesMembros`.
 | --- | --- | --- | --- |
 | `id_colegiado` | inteiro | Colegiado pedido em `id_colegiado`. | 34 |
 | `nome_membro` | texto | Nome do membro (VAGO na vaga sem ninguém). | Alan Rick |
-| `codigo_membro` | inteiro ou nulo | Código do parlamentar (o `codigo_parlamentar` das tabelas de senadores). Nulo na vaga sem ninguém. | 5672 |
+| `codigo_membro` | inteiro ou nulo | Código do parlamentar na base do Senado, também para deputados (nos senadores, o `codigo_parlamentar`). Nulo na vaga sem ninguém. | 5672 |
 | `tipo_vaga` | texto | Titular ou Suplente. | Suplente |
 | `indicador_vaga_ativa` | texto | Se a vaga está ativa (Sim ou Não). | Sim |
 | `data_inicio_membro_vaga` | texto ou nulo | Início do membro na vaga (YYYY-MM-DD). | 2026-04-07 |
@@ -1159,7 +1159,7 @@ Schema: `OutputSenadoComissoesMistasMembros`.
 | --- | --- | --- | --- |
 | `id_colegiado` | inteiro | Comissão pedida em `id_colegiado`. | 449 |
 | `nome_membro` | texto | Nome do membro (VAGO na vaga sem ninguém). | Alan Rick |
-| `codigo_membro` | inteiro | Código do parlamentar (o `codigo_parlamentar` das tabelas de senadores). | 6250 |
+| `codigo_membro` | inteiro | Código do parlamentar na base do Senado, também para deputados (nos senadores, o `codigo_parlamentar`). | 6250 |
 | `codigo_deputado_na_camara` | inteiro ou nulo | Código do parlamentar na Câmara (o `id` das tabelas de deputados), se tiver. | 204549 |
 | `tipo_vaga` | texto | Titular ou Suplente. | Suplente |
 | `sigla_casa_membro` | texto | Casa do membro: SF ou CD. | CD |
