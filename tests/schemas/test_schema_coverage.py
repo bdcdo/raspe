@@ -69,6 +69,7 @@ from raspe.schemas import (
     InputSenadoOrientacoes,
     InputSenadoPorColegiado,
     InputSenadoPorSenador,
+    InputSenadoPorSessao,
     InputSenadoPrazos,
     InputSenadoProcessos,
     InputSenadoProcessosDetalhes,
@@ -80,6 +81,7 @@ from raspe.schemas import (
     InputSenadoSenadoresDiscursos,
     InputSenadoSenadoresLegislatura,
     InputSenadoSenadoresLicencas,
+    InputSenadoSessoes,
     InputSenadoVotacoes,
     InputSenadoVotacoesComissao,
     OutputBase,
@@ -169,6 +171,9 @@ from raspe.schemas import (
     OutputSenadoSenadoresLicencas,
     OutputSenadoSenadoresMandatos,
     OutputSenadoSenadoresProfissoes,
+    OutputSenadoSessoes,
+    OutputSenadoSessoesDetalhes,
+    OutputSenadoSessoesPauta,
     OutputSenadoVotacoes,
     OutputSenadoVotacoesComissao,
 )
@@ -276,6 +281,7 @@ from raspe.scrapers.senado_senadores import (
     ScraperSenadoSenadoresMandatos,
     ScraperSenadoSenadoresProfissoes,
 )
+from raspe.scrapers.senado_sessoes import ScraperSenadoSessoes, ScraperSenadoSessoesDetalhes, ScraperSenadoSessoesPauta
 from raspe.scrapers.senado_votacoes import (
     ScraperSenadoOrientacoes,
     ScraperSenadoVotacoes,
@@ -396,6 +402,21 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
         _amostras(
             "senado_reunioes", "janela_01", "janela_02", "single_page", "12437", "13159", "8508", "8524", "10815",
             "14601", "4050", "4100",
+        ),
+    ),
+    ScraperSenadoSessoes: Registro(
+        InputSenadoSessoes, OutputSenadoSessoes, ScraperSenadoSessoes, "senado_sessoes",
+        _amostras("senado_sessoes", "janela_01", "single_page", "oradores", "comunicado", "requerimentos"),
+    ),
+    ScraperSenadoSessoesPauta: Registro(
+        InputSenadoPorSessao, OutputSenadoSessoesPauta, ScraperSenadoSessoesPauta, "senado_sessoes",
+        _amostras("senado_sessoes_pauta", "273718", "162023", "151303", "3869", "166454"),
+    ),
+    ScraperSenadoSessoesDetalhes: Registro(
+        InputSenadoPorSessao, OutputSenadoSessoesDetalhes, ScraperSenadoSessoesDetalhes, "senado_sessoes",
+        _amostras(
+            "senado_sessoes_detalhes", "83239", "69472", "3469", "585268", "465190", "550528", "70961", "273718",
+            "550743", "39183", "70643",
         ),
     ),
     ScraperSenadoDiscursos: Registro(

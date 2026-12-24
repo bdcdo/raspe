@@ -125,6 +125,7 @@ from .scrapers.senado_senadores import (
     ScraperSenadoSenadoresMandatos,
     ScraperSenadoSenadoresProfissoes,
 )
+from .scrapers.senado_sessoes import ScraperSenadoSessoes, ScraperSenadoSessoesDetalhes, ScraperSenadoSessoesPauta
 from .scrapers.senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 from .utils import check, expand, extract, remove_duplicates, validar_data, validar_intervalo_datas
 
@@ -1422,6 +1423,69 @@ def senado_reunioes(**kwargs: Any) -> ScraperSenadoReunioes:
     return ScraperSenadoReunioes(**kwargs)
 
 
+def senado_sessoes(**kwargs: Any) -> ScraperSenadoSessoes:
+    """
+    Cria um raspador para a agenda do plenário do Senado e do Congresso (API de Dados Abertos).
+
+    Uma sessão por linha, em cada dia em que ela acontece (a que passa da meia-noite repete o código), com o tipo,
+    a situação, os oradores e as matérias em lista. ``raspar()`` pede ``data_inicio`` (sem ``data_fim``, vai até
+    hoje) e faz uma consulta por mês. A agenda começa em dezembro de 2014.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSessoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_sessoes().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+    """
+    return ScraperSenadoSessoes(**kwargs)
+
+
+def senado_sessoes_pauta(**kwargs: Any) -> ScraperSenadoSessoesPauta:
+    """
+    Cria um raspador para a pauta das sessões plenárias do Senado e do Congresso (API de Dados Abertos).
+
+    Um item da pauta por linha, com a matéria e os resultados em lista. ``raspar()`` pede ``id_sessao`` (o
+    ``codigo_sessao`` de ``senado_sessoes()``); a sessão sem pauta sai sem linhas, e a inexistente levanta
+    ``APIError`` (numa lista, fica de fora, com um aviso).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSessoesPauta: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_sessoes_pauta().raspar(id_sessao=273718)
+    """
+    return ScraperSenadoSessoesPauta(**kwargs)
+
+
+def senado_sessoes_detalhes(**kwargs: Any) -> ScraperSenadoSessoesDetalhes:
+    """
+    Cria um raspador para o registro das sessões plenárias do Senado e do Congresso (API de Dados Abertos).
+
+    Uma sessão por linha, com o tipo, a situação, a abertura e o encerramento, e em listas a pauta, os oradores e
+    os usos da palavra. ``raspar()`` pede ``id_sessao`` (o ``codigo_sessao`` de ``senado_sessoes()``); a
+    inexistente levanta ``APIError`` (numa lista, fica de fora, com um aviso).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSessoesDetalhes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_sessoes_detalhes().raspar(id_sessao=273718)
+    """
+    return ScraperSenadoSessoesDetalhes(**kwargs)
+
+
 def senado_senadores(**kwargs: Any) -> ScraperSenadoSenadores:
     """
     Cria um raspador para os senadores em exercício hoje (API de Dados Abertos do Senado).
@@ -1887,6 +1951,9 @@ __all__ = [
     "senado_comissoes_membros",
     "senado_comissoes_mistas_membros",
     "senado_reunioes",
+    "senado_sessoes",
+    "senado_sessoes_detalhes",
+    "senado_sessoes_pauta",
     "senado_senadores",
     "senado_senadores_afastados",
     "senado_senadores_legislatura",
