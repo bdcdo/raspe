@@ -158,6 +158,7 @@ from .senado_processos_detalhes import (
     OutputSenadoProcessosDetalhes,
     OutputSenadoRelatorias,
 )
+from .senado_reunioes import InputSenadoReunioes, OutputSenadoReunioes
 from .senado_senadores import (
     InputSenadoPorSenador,
     InputSenadoSenadores,
@@ -237,6 +238,7 @@ __all__ = [
     "InputSenadoLiderancas",
     "InputSenadoComissoes",
     "InputSenadoComissoesMistasMembros",
+    "InputSenadoReunioes",
     "InputSenadoPorColegiado",
     "InputSenadoDiscursos",
     "InputSenadoDiscursosTexto",
@@ -322,6 +324,7 @@ __all__ = [
     "OutputSenadoComissoesDetalhes",
     "OutputSenadoComissoesMembros",
     "OutputSenadoComissoesMistasMembros",
+    "OutputSenadoReunioes",
     "OutputSenadoDiscursos",
     "OutputSenadoDiscursosTexto",
     "OutputSenadoSenadoresApartes",

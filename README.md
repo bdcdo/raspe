@@ -211,6 +211,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (discursos) | `raspe.senado_discursos()`, `senado_senadores_discursos()`, `senado_senadores_apartes()`, `senado_discursos_texto()` | Pronunciamentos nas sessões do Senado e do Congresso, discursos e apartes de cada senador e o texto integral, pela API oficial de Dados Abertos |
 | Senado (comissões) | `raspe.senado_comissoes()`, `senado_comissoes_detalhes()`, `senado_comissoes_membros()`, `senado_comissoes_mistas_membros()` | Colegiados do Senado e do Congresso em atividade, os detalhes de cada um, a composição atual de cada um e os membros das comissões mistas num período, pela API oficial de Dados Abertos |
 | Senado (blocos e lideranças) | `raspe.senado_blocos()`, `senado_blocos_detalhes()`, `senado_liderancas()` | Blocos parlamentares do Senado e os detalhes de cada bloco (também os da Câmara), e as lideranças do Senado, da Câmara e do Congresso, pela API oficial de Dados Abertos |
+| Senado (reuniões de comissão) | `raspe.senado_reunioes()` | Reuniões das comissões do Senado e do Congresso num período ou por código, com a situação, o presidente e a pauta, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -545,6 +546,28 @@ Regras da API (vistas em 24/12/2026):
 - `senado_liderancas()` sem filtro de código (`casa` e os de tipo não contam) traz só as lideranças vigentes. `vigente=["S", "N"]` faz duas consultas e traz a história inteira, desde 1995; `codigo_parlamentar`, `codigo_partido` e `codigo_bloco` trazem vigentes e encerradas.
 - Não há filtro de período nas lideranças: com datas, a API só devolve a liderança contida inteira no período (da designação ao término, ou a hoje) e recusa mais de um ano. Para um período, pegue a história e filtre `data_designacao`.
 - As mesas do Senado e do Congresso estão em `senado_comissoes_detalhes(id_colegiado=[2015, 1616])`, com os cargos, e `senado_comissoes_membros()` traz a composição.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: reuniões de comissão
+
+Uma tabela da API de Dados Abertos do Senado, uma reunião por linha, que cruza com as comissões pelo código do colegiado (`colegiado_criador_codigo`, o `codigo` de `senado_comissoes()`):
+
+```python
+import raspe
+
+# As reuniões de um período (exige data_inicio; sem data_fim, vai até hoje)
+reunioes = raspe.senado_reunioes().raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
+
+# As reuniões de códigos dados, com o mesmo registro
+raspe.senado_reunioes().raspar(id_reuniao=[8508, 8524])
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- A agenda por período corta a consulta em 31 dias depois do início, sem avisar: o raspador divide o período em janelas de um mês. A agenda começa em 2011.
+- Os objetos da reunião (colegiado, tipo, sessão legislativa, presidente, local) viram colunas com prefixo; os colegiados, as datas, as partes da pauta e os vídeos ficam em listas. As coleções de dentro delas (os itens de pauta de cada parte) vêm como a API as manda, objeto quando há um só. Sem presidente, `presidente_liderancas` fica nula.
+- O código inexistente sai sem linhas (a API responde 200 com corpo vazio).
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

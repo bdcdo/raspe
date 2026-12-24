@@ -111,6 +111,7 @@ from .scrapers.senado_processos_detalhes import (
     ScraperSenadoProcessosDetalhes,
     ScraperSenadoRelatorias,
 )
+from .scrapers.senado_reunioes import ScraperSenadoReunioes
 from .scrapers.senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -1400,6 +1401,27 @@ def senado_comissoes_mistas_membros(**kwargs: Any) -> ScraperSenadoComissoesMist
     return ScraperSenadoComissoesMistasMembros(**kwargs)
 
 
+def senado_reunioes(**kwargs: Any) -> ScraperSenadoReunioes:
+    """
+    Cria um raspador para as reuniões de comissão do Senado e do Congresso (API de Dados Abertos).
+
+    Uma reunião por linha, com o colegiado, a situação, o presidente e as partes da pauta em lista. ``raspar()``
+    pede ``data_inicio`` (sem ``data_fim``, vai até hoje) e divide o período em janelas de um mês, ou pede
+    ``id_reuniao``; o código inexistente sai sem linhas. A agenda começa em 2011.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoReunioes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_reunioes().raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
+    """
+    return ScraperSenadoReunioes(**kwargs)
+
+
 def senado_senadores(**kwargs: Any) -> ScraperSenadoSenadores:
     """
     Cria um raspador para os senadores em exercício hoje (API de Dados Abertos do Senado).
@@ -1864,6 +1886,7 @@ __all__ = [
     "senado_comissoes_detalhes",
     "senado_comissoes_membros",
     "senado_comissoes_mistas_membros",
+    "senado_reunioes",
     "senado_senadores",
     "senado_senadores_afastados",
     "senado_senadores_legislatura",

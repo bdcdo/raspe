@@ -8,6 +8,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as reuniões de comissão do Senado e do Congresso pela API oficial de Dados Abertos:
+  `raspe.senado_reunioes()`, por período (exige `data_inicio`, em janelas de um mês, porque a API corta a consulta
+  em 31 dias) ou por código (`id_reuniao`) (#29).
 - Adicionados os blocos parlamentares e as lideranças pela API oficial de Dados Abertos do Senado:
   `raspe.senado_blocos()` (os blocos do Senado em atividade), `raspe.senado_blocos_detalhes()` (também os da
   Câmara) e `raspe.senado_liderancas()` (as lideranças do Senado, da Câmara e do Congresso, as vigentes ou toda a

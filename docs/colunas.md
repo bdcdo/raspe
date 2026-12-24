@@ -1540,6 +1540,102 @@ Schema: `OutputSenadoRelatorias`.
 | `sigla_casa` | texto | Casa do colegiado. | SF |
 | `data_fim_colegiado` | texto ou nulo | Fim do colegiado, se extinto. | 2024-05-23 00:00:00 |
 
+## `raspe.senado_reunioes()`
+
+Schema: `OutputSenadoReunioes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo` | inteiro | Código da reunião. | 12258 |
+| `versao` | texto ou nulo | Última alteração do registro. | 2026-10-29T18:30:37.133 |
+| `descricao` | texto ou nulo | Descrição curta da reunião. | 35ª, Extraordinária - Semipresencial |
+| `titulo` | texto | Título da reunião. | 35ª Reunião Extraordinária Semipresencial |
+| `colegiado_criador_codigo` | inteiro | Colegiado que convocou a reunião, o `codigo` de `raspe.senado_comissoes()`. | 1363 |
+| `colegiado_criador_sigla` | texto | Sigla do colegiado. | CCT |
+| `colegiado_criador_nome` | texto ou nulo | Nome do colegiado. | Comissão de Ciência, Tecnologia, Inovação e Informática |
+| `colegiado_criador_sigla_casa` | texto ou nulo | Casa do colegiado: SF ou CN. | SF |
+| `colegiado_criador_codigo_tipo` | inteiro ou nulo | Código do tipo de colegiado. | 21 |
+| `colegiado_criador_descricao_tipo` | texto ou nulo | Tipo de colegiado. | Comissão Permanente |
+| `colegiado_criador_codigo_colegiado_pai` | inteiro ou nulo | Colegiado de que o criador é subcomissão. | 2507 |
+| `colegiado_criador_materias_originadoras` | lista de objetos | Matérias que criaram o colegiado (o requerimento da CPI, a MPV da comissão mista); vazia sem. | [{'nomeFormatado': 'OFN 4/2019', 'sigla': 'OFN', 'numero': '00004', 'ano': '2019', 'idProcesso': '7848381', 'codMateriaLegado': '140044'}] |
+| `data_inicio` | texto | Início marcado da reunião (AAAA-MM-DDTHH:MM:SS.sss). | 2023-12-20T14:00:00.000 |
+| `data_inicio_formatada_com_obs_horario` | texto ou nulo | Início, como o portal o escreve. | 20/12/2023 às 14h |
+| `is_exibir_no_portal` | texto ou nulo | true ou false. | true |
+| `confirmada` | texto ou nulo | true ou false. | false |
+| `realizada` | texto ou nulo | true ou false. | true |
+| `foi_agendada_apos_ter_sido_suspensa` | texto ou nulo | true ou false. | false |
+| `codigo_situacao` | inteiro ou nulo | Código da situação. | 6 |
+| `situacao` | texto | Situação: Realizada, Não Realizada, Suspensa ou Agendada. | Realizada |
+| `status` | texto ou nulo | Situação detalhada (Cancelada, Adiada, "Continua em ..." na suspensa). | Realizada |
+| `secreta` | texto ou nulo | true ou false. | false |
+| `local` | texto ou nulo | Local da reunião. | Anexo II, Ala Senador Alexandre Costa, Plenário nº 7 |
+| `num_reuniao` | inteiro ou nulo | Número da reunião no colegiado. | 35 |
+| `url_ultima_pauta_simples_publicada` | texto ou nulo | Última pauta publicada, simples. | https://legis.senado.leg.br/sdleg-getter/documento/download/7cd3c43d-4fdf-4db7-90aa-5eafe4c3c7d7 |
+| `url_ultima_pauta_cheia_publicada` | texto ou nulo | Última pauta publicada, com os documentos. | https://legis.senado.leg.br/sdleg-getter/documento/download/9b97fcd9-9221-413c-b66a-5b4a9f71efd7 |
+| `url_ultimo_resultado_publicado` | texto ou nulo | Último resultado publicado. | https://legis.senado.leg.br/sdleg-getter/documento/download/6cae105e-8345-46f5-aab9-932d9a3b0c19 |
+| `url_ultima_ata_publicada` | texto ou nulo | Última ata publicada. | https://legis.senado.leg.br/sdleg-getter/documento/download/7210f1bf-f6bc-4041-a15d-bf330a663cec |
+| `id_ultima_publicacao_pauta_simples` | texto ou nulo | Identificador da última pauta simples. | 7cd3c43d-4fdf-4db7-90aa-5eafe4c3c7d7 |
+| `id_ultima_publicacao_resultado` | texto ou nulo | Identificador do último resultado. | 6cae105e-8345-46f5-aab9-932d9a3b0c19 |
+| `id_ultima_publicacao_ata` | texto ou nulo | Identificador da última ata. | 7210f1bf-f6bc-4041-a15d-bf330a663cec |
+| `tipo_presenca` | texto ou nulo | Presencial, Semipresencial ou Remota. | Semipresencial |
+| `continuacao_cancelada` | texto ou nulo | true ou false. | false |
+| `tipo_codigo` | inteiro ou nulo | Código do tipo de reunião. | 2 |
+| `tipo_descricao` | texto ou nulo | Tipo de reunião (Extraordinária, Ordinária, Conjunta...). | Extraordinária |
+| `tipo_sigla` | texto ou nulo | Sigla do tipo de reunião. | EXT |
+| `sessao_legislativa_codigo` | inteiro ou nulo | Código da sessão legislativa. | 868 |
+| `sessao_legislativa_numero_legislatura` | inteiro ou nulo | Legislatura. | 57 |
+| `sessao_legislativa_numero` | inteiro ou nulo | Número da sessão legislativa na legislatura. | 1 |
+| `sessao_legislativa_descricao` | texto ou nulo | Descrição da sessão legislativa. | 57a. Legislatura (2023) - 1a. Sessão Legislativa Ordinária |
+| `sessao_legislativa_inicio` | texto ou nulo | Início da sessão legislativa (AAAA-MM-DD). | 2023-02-02 |
+| `sessao_legislativa_fim` | texto ou nulo | Fim da sessão legislativa (AAAA-MM-DD). | 2023-12-22 |
+| `permite_presenca_app` | texto ou nulo | true ou false. | true |
+| `permite_votacao_sem_presenca_fisica` | texto ou nulo | true ou false. | true |
+| `possui_votacao_secreta` | texto ou nulo | true ou false. | false |
+| `presidente_codigo` | inteiro ou nulo | Quem presidiu a reunião. Código do parlamentar na base do Senado, também para deputados (nos senadores, o `codigo_parlamentar`). | 5990 |
+| `presidente_nome` | texto ou nulo | Nome civil de quem presidiu. | Carlos Alberto Dias Viana |
+| `presidente_nome_parlamentar` | texto ou nulo | Nome parlamentar de quem presidiu. | Carlos Viana |
+| `presidente_sexo` | texto ou nulo | M ou F. | M |
+| `presidente_cargo` | texto ou nulo | Senador, Senadora, Deputado ou Deputada. | Senador |
+| `presidente_nome_com_cargo` | texto ou nulo | Nome parlamentar com o cargo. | Senador Carlos Viana |
+| `presidente_nome_com_cargo_resumido` | texto ou nulo | Nome parlamentar com o cargo abreviado. | Sen. Carlos Viana |
+| `presidente_casa` | texto ou nulo | Casa de quem presidiu: SF ou CD. | SF |
+| `presidente_uf_partido` | texto ou nulo | UF de quem presidiu. | MG |
+| `presidente_sigla_partido` | texto ou nulo | Sigla do partido de quem presidiu. | PODEMOS |
+| `presidente_partido` | texto ou nulo | Nome do partido de quem presidiu. | Podemos |
+| `presidente_codigo_deputado` | inteiro ou nulo | Quem presidiu. Código do parlamentar na Câmara (o `id` das tabelas de deputados), se tiver. | 162 |
+| `presidente_url_foto` | texto ou nulo | Foto de quem presidiu. | https://www.senado.gov.br/senadores/img/fotos-oficiais/senador5990.jpg |
+| `presidente_url_pagina` | texto ou nulo | Página de quem presidiu. | https://www25.senado.leg.br/web/senadores/senador/-/perfil/5990 |
+| `presidente_is_senador` | texto ou nulo | true ou false. | true |
+| `presidente_is_deputado` | texto ou nulo | true ou false. | false |
+| `presidente_data` | texto ou nulo | Dia a que se referem os dados de quem presidiu. | 2023-12-20T00:00:00.000 |
+| `presidente_liderancas` | lista de objetos ou nulo | Lideranças de quem presidiu, no dia; vazia sem nenhuma, nula sem presidente. | [{'titulo': 'Vice-líder do Senado Federal'}] |
+| `data_reuniao` | lista de objetos | Datas da reunião, com a hora e a situação de cada uma (a adiada traz a antiga e a nova). | [{'codigo': '61368', 'dataEvento': '2023-12-20T14:27:00.000', 'codigoSituacao': '3', 'descricaoSituacao': 'Aberta', 'realizada': 'false'}] |
+| `colegiados` | lista de objetos | Colegiados da reunião (mais de um na conjunta), com o número da reunião em cada um. | [{'codigo': '767', 'nome': 'Conselho de Comunicação Social', 'sigla': 'CCS', 'siglaCasa': 'CN', 'codigoTipoColegiado': '107', 'nomeTipoColegiado': 'Conselho', 'numeroReuniao': '1', 'isSubcomissao': 'false', 'composicaoPublica': 'true', 'publicoPortal': 'true'}] |
+| `partes` | lista de objetos | Partes da reunião (deliberativa, audiência pública...), com os itens de pauta, os convidados e os eventos, como a API os aninha (objeto, e não lista, quando há um só); vazia sem pauta. | [{'codigo': '16947', 'nome': 'Reunião de Trabalho', 'codigoTipo': '4', 'descricaoTipo': 'Reunião de Trabalho', 'sequencial': '1', 'sequencialFormatado': '1ª PARTE', 'isDeliberativa': 'false', 'evento': {'codigo': '9142', 'finalidade': 'Apresentar o resultado das diligências realizadas; tratar do lançamento do Documentário, do Website e da Exposição feitos em comemoração aos 200 anos da Confederação do Equador, bem como informar sobre a prorrogação do prazo para conclusão dos trabalhos da Comissão.', 'isPublicado': 'true', 'isRealizado': 'false', 'resultadoTexto': 'Apresentações e discussões realizadas'}}] |
+| `local_reuniao_codigo` | inteiro ou nulo | Código do local. | 4 |
+| `local_reuniao_descricao` | texto ou nulo | Local (sala ou plenário). | Anexo II, Ala Senador Alexandre Costa, Plenário nº 7 |
+| `local_reuniao_ordem` | inteiro ou nulo | Ordem do local na lista do Senado. | 7 |
+| `local_reuniao_suporta_sve` | texto ou nulo | Se o local tem votação eletrônica: true ou false. | true |
+| `videos` | lista de objetos | Vídeos da reunião; vazia sem. | [{'codigo': '6397', 'ordem': '1', 'url': 'https://www.youtube.com/watch?v=Y4_665GG3lI', 'dataHoraReuniao': '2024-11-28T14:00:00.000'}] |
+| `descricao_de_nao_realizacao` | texto ou nulo | Por que não se realizou: Cancelada, Não realizada ou Adiada. | Cancelada |
+| `url_sumario_dos_pareceres` | texto ou nulo | Sumário dos pareceres aprovados. | https://sac.senado.leg.br/sac/servlet/RecuperaQuadroSinteseComissaoServlet?codigo=12258 |
+| `link_ecidadania` | texto ou nulo | Página da audiência no e-Cidadania. | https://www12.senado.leg.br/ecidadania/visualizacaoaudiencia?id=27140 |
+| `url_ultima_ata_publicada_diario` | texto ou nulo | Diário em que saiu a última ata. | http://legis.senado.leg.br/diarios/BuscaDiario?tipDiario=1&datDiario=03/06/2025&paginaDireta=15 |
+| `observacao_horario` | texto ou nulo | Observação sobre o horário. | Após a 46ª reunião deliberativa da CMA |
+| `informacao` | texto ou nulo | Informação sobre a reunião. | 1ª reunião de 2024 do Conselho de Comunicação Social do Congresso Nacional |
+| `data_secreta` | texto ou nulo | Data da parte secreta. | 2026-06-10T14:30:00.000 |
+| `observacao_secreta` | texto ou nulo | Observação sobre a parte secreta. | Nos termos do art. 22 da Resolução nº 2/2013-CN, a reunião será secreta. |
+| `url_sumario_executivo_mpv` | texto ou nulo | Sumário executivo da medida provisória, na comissão mista. | https://www12.senado.leg.br/publicacoes/estudos-legislativos/tipos-de-estudos/sumarios-de-proposicoes/mpv873/at_download/file |
+| `codigo_reuniao_anterior_suspensa` | inteiro ou nulo | Reunião suspensa de que esta é a continuação. | 8508 |
+| `reuniao_de_continuacao_codigo` | inteiro ou nulo | Reunião em que a suspensa continua. | 8524 |
+| `reuniao_de_continuacao_tipo` | texto ou nulo | Tipo da reunião de continuação. | Reunião |
+| `reuniao_de_continuacao_data` | texto ou nulo | Dia da reunião de continuação (DD/MM/AAAA). | 14/05/2019 |
+| `reuniao_de_continuacao_hora` | texto ou nulo | Hora da reunião de continuação. | 15:00 |
+| `reuniao_de_continuacao_local` | texto ou nulo | Local da reunião de continuação. | Anexo II, Ala Senador Alexandre Costa, Plenário nº 7 |
+| `motivo_ultima_data_reuniao` | texto ou nulo | Motivo da última mudança de data. | . |
+| `num_reuniao_conjunta` | inteiro ou nulo | Número da reunião conjunta. | 16 |
+| `id_reuniao` | inteiro ou nulo | Reunião pedida em `id_reuniao`, igual a `codigo`; nula na busca por período. | 12437 |
+
 ## `raspe.senado_senadores()` e `raspe.senado_senadores_afastados()`
 
 Schema: `OutputSenadoSenadores`.
