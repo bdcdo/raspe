@@ -33,6 +33,7 @@ desembrulha as listas do XML convertido (``listas``).
 O passo a passo para acrescentar uma tabela está no ``CONTRIBUTING.md``.
 """
 
+import calendar
 import glob
 import os
 import re
@@ -82,6 +83,10 @@ class Rota:
             escolheria o seu.
         mesmo_ano: As duas datas de uma consulta precisam cair no mesmo ano; o
             período que atravessa anos sai numa consulta por ano.
+        mesmo_mes: A rota só recebe o início e vai até o fim do mês dele
+            (``/plenario/agenda/mes/{data}``): o período sai numa consulta por mês do
+            calendário. ``data_fim`` não vai à API; a base corta as linhas pela
+            ``coluna_data``, que a rota tem de declarar.
         exige_periodo: Sem data inicial, a API devolve só uma janela padrão (os
             últimos meses, o ano corrente), sem avisar. ``raspar()`` exige
             ``data_inicio``. Sem ``data_fim``, vale o padrão da API, salvo onde
@@ -117,6 +122,7 @@ class Rota:
     fixos: dict[str, str] = field(default_factory=dict)
     meses_por_consulta: int | None = None
     mesmo_ano: bool = False
+    mesmo_mes: bool = False
     exige_periodo: bool = False
     ate_hoje: bool = False
     coluna_data: str | None = None
@@ -124,10 +130,25 @@ class Rota:
     dispensam_periodo: tuple[str, ...] = ()
     padrao_id: str | None = None
 
+    def __post_init__(self) -> None:
+        """Confere a combinação que ``mesmo_mes`` supõe.
+
+        Raises:
+            TypeError: Se a rota ``mesmo_mes`` não declarar ``coluna_data``, mandar
+                ``data_fim`` à API ou dividir o período também de outro jeito.
+        """
+        manda_data_fim = 'data_fim' in self.filtros or 'data_fim' in self.no_caminho
+        outra_divisao = self.mesmo_ano or self.meses_por_consulta is not None
+        if self.mesmo_mes and (self.coluna_data is None or manda_data_fim or outra_divisao):
+            raise TypeError(
+                f"Rota {self.caminho}: 'mesmo_mes' é para a rota que só recebe o início, com 'coluna_data' para o "
+                "corte em data_fim, sem 'mesmo_ano' nem 'meses_por_consulta'."
+            )
+
     @property
     def divide_periodo(self) -> bool:
         """Diz se a rota divide o período em janelas."""
-        return self.meses_por_consulta is not None or self.mesmo_ano
+        return self.meses_por_consulta is not None or self.mesmo_ano or self.mesmo_mes
 
     @cached_property
     def grupos_do_id(self) -> tuple[str, ...]:
@@ -393,7 +414,7 @@ class APIScraper(BaseScraper):
         recusados = [
             nome for nome, valor in kwargs.items()
             if valor is not None and nome not in ids and nome not in rota.filtros
-            and nome not in rota.no_caminho
+            and nome not in rota.no_caminho and not (nome == 'data_fim' and rota.mesmo_mes)
         ]
         if recusados:
             raise ValidationError(
@@ -446,8 +467,8 @@ class APIScraper(BaseScraper):
         if rota.meses_por_consulta is not None:
             return self._consultas_por_janela(kwargs, inicio, fim, rota.meses_por_consulta)
         return [
-            {**kwargs, 'data_inicio': max(inicio, f"{ano}-01-01"), 'data_fim': min(fim, f"{ano}-12-31")}
-            for ano in range(int(inicio[:4]), int(fim[:4]) + 1)
+            {**kwargs, 'data_inicio': max(inicio, comeco), 'data_fim': min(fim, final)}
+            for comeco, final in (_meses(inicio, fim) if rota.mesmo_mes else _anos(inicio, fim))
         ]
 
     def _coletar(self, **kwargs) -> pd.DataFrame:
@@ -691,6 +712,21 @@ class CamaraAPIScraper(APIScraper):
     """
 
     api_raiz = API_CAMARA
+
+
+def _anos(inicio: str, fim: str) -> list[tuple[str, str]]:
+    """Primeiro e último dia de cada ano de ``inicio`` a ``fim`` (YYYY-MM-DD)."""
+    return [(f"{ano}-01-01", f"{ano}-12-31") for ano in range(int(inicio[:4]), int(fim[:4]) + 1)]
+
+
+def _meses(inicio: str, fim: str) -> list[tuple[str, str]]:
+    """Primeiro e último dia de cada mês de ``inicio`` a ``fim`` (YYYY-MM-DD), sem o limite de data do pandas."""
+    meses = []
+    for indice in range(int(inicio[:4]) * 12 + int(inicio[5:7]) - 1, int(fim[:4]) * 12 + int(fim[5:7])):
+        ano, mes = divmod(indice, 12)
+        mes += 1
+        meses.append((f"{ano}-{mes:02d}-01", f"{ano}-{mes:02d}-{calendar.monthrange(ano, mes)[1]:02d}"))
+    return meses
 
 
 # Marca do embrulho de lista sem a chave esperada (``None`` é lista vazia).

@@ -9,7 +9,7 @@ import responses
 from pydantic import Field
 from responses import matchers
 
-from raspe.api_scraper import API_CAMARA, APIScraper, Rota, SenadoAPIScraper, achatar, nome_de_coluna
+from raspe.api_scraper import API_CAMARA, APIScraper, Rota, SenadoAPIScraper, _meses, achatar, nome_de_coluna
 from raspe.exceptions import APIError, ScraperError, ValidationError
 from raspe.schemas.base import IntervaloDatasMixin, OutputRaiz
 from raspe.scrapers.camara_votacoes import ScraperCamaraOrientacoes, ScraperCamaraVotos
@@ -176,6 +176,50 @@ class TestSenado:
         assert str(df["codigo"].dtype) == "Int64"
         assert df["votos"].tolist() == [[{"a": 1}, {"a": 2}], [{"a": 3}]]
         assert list(df.columns) == _OutputSintetico.colunas()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_mesmo_mes_uma_consulta_por_mes_cortada_em_data_fim(self, mocker):
+        """A rota só recebe o início e vai até o fim do mês dele: uma consulta por mês do calendário.
+
+        ``data_fim`` não vai à API: o corte pela coluna tira o que passa dela, e ``coluna_id``, a repetição.
+        """
+        mocker.patch("time.sleep")
+
+        class _PorMes(_Senado):
+            rotas = {None: Rota(
+                "/agenda/mes/{data_inicio}", formato_data="%Y%m%d", mesmo_mes=True, coluna_data="data",
+                exige_periodo=True,
+            )}
+
+        responses.add(responses.GET, SENADO + "/agenda/mes/20241115", json=_corpo(
+            {"Codigo": "1", "Data": "2024-11-20"}, {"Codigo": "2", "Data": "2024-11-30T10:00:00"},
+        ), match=[matchers.query_param_matcher({})])
+        responses.add(responses.GET, SENADO + "/agenda/mes/20241201", json=_corpo(
+            {"Codigo": "2", "Data": "2024-11-30T10:00:00"}, {"Codigo": "3", "Data": "2024-12-10T18:00:00"},
+            {"Codigo": "4", "Data": "2024-12-11"},
+        ), match=[matchers.query_param_matcher({})])
+
+        df = _PorMes(debug=False).raspar(data_inicio="2024-11-15", data_fim="2024-12-10")
+
+        assert df["codigo"].tolist() == [1, 2, 3]
+
+    def test_data_fim_que_nao_vai_a_api_fora_de_mesmo_mes_e_recusada(self):
+        with pytest.raises(ValidationError, match=r"não aceita \['data_fim'\]"):
+            _Senado(debug=False).raspar(materia="PEC 45/2019", data_fim="2024-12-10")
+
+    @pytest.mark.parametrize("extra", [
+        {"coluna_data": None}, {"filtros": {"data_fim": "df"}}, {"mesmo_ano": True}, {"meses_por_consulta": 1},
+    ], ids=["sem_coluna_data", "manda_data_fim", "com_mesmo_ano", "com_meses_por_consulta"])
+    def test_mesmo_mes_fora_da_combinacao_e_recusado(self, extra):
+        with pytest.raises(TypeError, match="'mesmo_mes' é para a rota que só recebe o início"):
+            Rota("/agenda/mes/{data_inicio}", mesmo_mes=True, **{"coluna_data": "data", **extra})
+
+    def test_meses_do_calendario_sem_limite_do_pandas(self):
+        assert _meses("2024-11-15", "2025-02-03") == [
+            ("2024-11-01", "2024-11-30"), ("2024-12-01", "2024-12-31"), ("2025-01-01", "2025-01-31"),
+            ("2025-02-01", "2025-02-28"),
+        ]
+        assert _meses("2999-12-01", "3000-01-01")[-1] == ("3000-01-01", "3000-01-31")
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_registro_unico_e_colecao_vazia(self):
