@@ -75,7 +75,10 @@ class Rota:
         fixos: Parâmetros enviados em toda consulta, como a ordenação que mantém a
             paginação estável (:data:`ORDEM_POR_ID`).
         meses_por_consulta: Maior distância entre ``data_inicio`` e ``data_fim`` que
-            uma consulta aceita; o período maior sai em janelas desse tamanho.
+            uma consulta aceita; o período maior sai em janelas desse tamanho. Na
+            rota que divide o período sem ``exige_periodo``, ``data_fim`` sem
+            ``data_inicio`` é recusada: sem o começo não há janelas, e a API
+            escolheria o seu.
         mesmo_ano: As duas datas de uma consulta precisam cair no mesmo ano; o
             período que atravessa anos sai numa consulta por ano.
         exige_periodo: Sem data inicial, a API devolve só uma janela padrão (os
@@ -371,6 +374,7 @@ class APIScraper(BaseScraper):
                 texto vazio, ou como lista com texto vazio;
                 se vier mais de um id, ou nenhum quando a tabela exige; se vier um
                 filtro que a rota não aceita; ou se a rota exige período e falta
+                ``data_inicio``, ou divide o período e vem ``data_fim`` sem
                 ``data_inicio`` (ver :class:`Rota`).
         """
         kwargs = super()._validar_parametros(**kwargs)
@@ -407,6 +411,11 @@ class APIScraper(BaseScraper):
             raise ValidationError(
                 f"{metodo} precisa de 'data_inicio' {'com' if chave else 'sem'} id{livres}: sem ela, a API devolve "
                 "só uma janela padrão recente (ou recusa a consulta), sem avisar que cortou o resultado."
+            )
+        if kwargs.get('data_fim') and not kwargs.get('data_inicio') and rota.divide(kwargs):
+            raise ValidationError(
+                f"{metodo} precisa de 'data_inicio' com 'data_fim' {onde}: a API limita o período de cada consulta, "
+                "e sem a data inicial ela escolhe o começo, sem avisar que cortou o resultado."
             )
         if kwargs.get('data_inicio') and not kwargs.get('data_fim') and rota.preenche_fim(kwargs):
             if kwargs['data_inicio'] > _hoje():
@@ -745,7 +754,9 @@ class SenadoAPIScraper(APIScraper):
         Na resposta de XML convertido (a raiz traz ``Metadados``), a chave que falta
         depois da raiz é coleção vazia: o XML omite o elemento sem itens. Sem
         ``Metadados``, a chave que falta é resposta fora do formato (um erro com
-        status 200, por exemplo).
+        status 200, por exemplo), salvo quando falta num objeto vazio que veio de
+        uma chave nomeada (``{"blocos": {}}``): ali não há registro nenhum. O objeto
+        vazio sob ``"*"`` (``{"Erro": {}}``) continua fora do formato.
 
         Args:
             corpo: Resposta decodificada.
@@ -759,12 +770,14 @@ class SenadoAPIScraper(APIScraper):
         """
         no = corpo
         xml_convertido = False
-        for nivel, chave in enumerate(self.registros):
+        for nivel, (anterior, chave) in enumerate(zip((None, *self.registros), self.registros)):
             if not isinstance(no, dict) or (chave == "*" and len(no) != 1):
                 self._fora_do_formato(corpo)
             if chave == "*":
                 no = next(iter(no.values()))
             elif xml_convertido and no.get(chave) in (None, ""):
+                return []
+            elif not no and anterior not in (None, "*"):
                 return []
             elif chave not in no:
                 self._fora_do_formato(corpo)
