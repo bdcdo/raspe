@@ -1095,10 +1095,10 @@ Schema: `OutputSenadoDiscursos`.
 | `nome_autor` | texto | Nome do autor. | Paulo Paim |
 | `tipo_autor` | texto | Tipo do autor: Senador(a), Deputado(a) ou Autor Externo. | Senador(a) |
 | `funcao_autor` | texto | Função do autor na sessão. | SENADOR |
-| `cargo_autor` | texto ou nulo | Cargo do autor externo. | Escoteira |
-| `orgao_autor` | texto ou nulo | Órgão do autor externo. | União dos Escoteiros do Brasil |
-| `pais_autor` | texto ou nulo | País do autor externo, raro (em 25/11/2024, o único da amostra veio com o texto "null"). | null |
-| `codigo_parlamentar` | inteiro ou nulo | Código do parlamentar autor (o `id_senador` das tabelas por senador); nulo no autor externo. | 825 |
+| `cargo_autor` | texto ou nulo | Cargo do autor externo; às vezes vem o texto "null", como a API o manda. | Escoteira |
+| `orgao_autor` | texto ou nulo | Órgão do autor externo; às vezes vem o texto "null", como a API o manda. | União dos Escoteiros do Brasil |
+| `pais_autor` | texto ou nulo | País do autor externo, raro (o único da amostra, de 25/11/2024, veio com o texto "null"). | null |
+| `codigo_parlamentar` | inteiro ou nulo | Código do parlamentar autor; nulo no autor externo. No senador, é o `id_senador` das tabelas por senador; no deputado, o código dele no Senado, que não cruza com elas. | 825 |
 | `partido` | texto ou nulo | Partido do parlamentar autor na data. | PT |
 | `uf` | texto ou nulo | UF do parlamentar autor na data. | RS |
 | `resumo` | texto ou nulo | Resumo do pronunciamento. | Registro sobre a proposta de reforma da previdência social |

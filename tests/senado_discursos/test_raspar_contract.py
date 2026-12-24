@@ -86,9 +86,10 @@ class TestFiltros:
         assert len(df) == 23
         assert df["resumo"].isna().sum() == 1 and df["indexacao"].isna().sum() == 1
 
-    def test_sem_data_inicio_e_recusado(self, scraper):
-        with pytest.raises(ValidationError, match="data_inicio"):
-            scraper.raspar(data_fim="2024-11-30")
+    @pytest.mark.parametrize("datas", [{}, {"data_fim": "2024-11-30"}], ids=["sem_datas", "so_data_fim"])
+    def test_sem_data_inicio_e_recusado(self, scraper, datas):
+        with pytest.raises(ValidationError, match="precisa de 'data_inicio'"):
+            scraper.raspar(sigla_casa="SF", **datas)
 
     def test_casa_fora_do_dominio_e_recusada(self, scraper):
         with pytest.raises(ValidationError, match="sigla_casa"):

@@ -19,7 +19,8 @@ Regras da API, vistas ao vivo em 2026-12-24 (5672 é Alan Rick, 825 é Paulo Pai
   últimos 30 dias"), e com período maior que um ano devolve só o último ano, sem
   avisar: de 2023 a 2024 vêm os 138 discursos de 2024, e não os 168 de 2023 mais
   esses. A tabela exige ``data_inicio`` e divide o período em janelas de 12 meses; a
-  janela de um ano exato (do dia X ao dia X do ano seguinte) vem inteira.
+  janela de um ano exato (do dia X ao dia X do ano seguinte) vem inteira, também com
+  29 de fevereiro no meio (01/03/2023 a 01/03/2024: 187, os 3 do primeiro dia incluídos).
 - ``/senador/{codigo}/apartes`` não limita o período: sem datas vem a carreira inteira
   (1.198 apartes de Paulo Paim, de 2003 a 2026); só ``data_inicio`` vai até hoje e só
   ``data_fim`` vem desde o primeiro.
@@ -44,6 +45,8 @@ import pandas as pd
 import requests
 
 from ..api_scraper import FILTROS_DE_DATA, Rota, SenadoAPIScraper
+from ..corpo_json import TRECHO
+from ..exceptions import APIError
 from ..schemas.senado_discursos import (
     InputSenadoDiscursos,
     InputSenadoDiscursosTexto,
@@ -76,7 +79,8 @@ class ScraperSenadoDiscursos(SenadoAPIScraper):
     rotas = {
         None: Rota(
             "/plenario/lista/discursos/{data_inicio}/{data_fim}",
-            filtros={**_FILTROS_SESSAO, 'sigla_casa': 'siglaCasa'}, meses_por_consulta=1, formato_data="%Y%m%d",
+            filtros={**_FILTROS_SESSAO, 'sigla_casa': 'siglaCasa'}, meses_por_consulta=1, exige_periodo=True,
+            formato_data="%Y%m%d",
         ),
     }
 
@@ -114,8 +118,10 @@ class ScraperSenadoDiscursosTexto(SenadoAPIScraper):
     """Texto integral de pronunciamentos (``/discurso/texto-integral/{codigo}``), uma linha por pronunciamento.
 
     A resposta é texto puro, e não JSON: a página vai gravada como ``.html`` (o tipo
-    que a base conhece além de JSON) e lida inteira na coluna ``texto``, nula quando a
-    API responde 404 (pronunciamento sem texto puro ou inexistente).
+    que a base conhece além de JSON) e lida inteira na coluna ``texto``, com as quebras
+    de linha como LF. ``texto`` é nulo quando a API responde o 404 dela sem
+    explicação (pronunciamento sem texto puro ou inexistente); o 404 com explicação
+    (``detail``) é o de rota que não existe, e levanta erro.
     """
 
     nome = "SENADO_DISCURSOS_TEXTO"
@@ -133,19 +139,38 @@ class ScraperSenadoDiscursosTexto(SenadoAPIScraper):
         return 'HTML'
 
     def _find_n_pags(self, r0: requests.Response) -> int:
-        """Uma página, ou nenhuma se a API responder 404 (sem texto puro).
+        """Uma página de texto puro, ou nenhuma se a API responder que não tem o texto.
 
         Raises:
-            APIError: Se a API recusar a consulta com outro erro (400 a código que não é número).
+            APIError: Se a API recusar a consulta com outro erro (inclusive o 404 de rota
+                inexistente, que traz ``detail``), ou se a resposta 200 não for texto puro
+                (página de manutenção, por exemplo).
         """
-        if r0.status_code == 404:
+        if r0.status_code == 404 and self._sem_texto(r0):
             return 0
         self._levantar_se_recusada(r0)
+        tipo = r0.headers.get('Content-Type', '')
+        if not tipo.startswith('text/plain'):
+            raise APIError(
+                f"{self.nome_buscador}: a resposta de {self._url} não é texto puro (Content-Type: {tipo!r}), e a "
+                f"coleta parou. Começo do corpo: {r0.text[:TRECHO]}",
+                status_code=r0.status_code,
+                response_text=r0.text,
+            )
         return 1
 
+    def _sem_texto(self, r0: requests.Response) -> bool:
+        """Diz se o 404 é o da API para este pronunciamento, sem ``detail`` (o de rota inexistente o traz)."""
+        try:
+            corpo = r0.json()
+        except ValueError:
+            return False
+        instancia = corpo.get('instance') if isinstance(corpo, dict) else None
+        return bool(instancia) and self._url.endswith(instancia) and 'detail' not in corpo
+
     def _parse_page(self, path: str) -> pd.DataFrame:
-        """O texto da página inteiro, sem trocar as quebras de linha."""
-        with open(path, encoding="utf-8", newline="") as arquivo:
+        """O texto da página inteiro, com as quebras de linha como LF (a página foi gravada no formato do sistema)."""
+        with open(path, encoding="utf-8") as arquivo:
             return pd.DataFrame({'texto': [arquivo.read()]}, columns=self.colunas)
 
     def _coletar(self, **kwargs: Any) -> pd.DataFrame:

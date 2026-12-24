@@ -24,7 +24,8 @@ registros de cada resposta, em 24/12/2026 (825 é Paulo Paim, 5672 é Alan Rick)
   novembro de 2019: 14, dois sem orador), ``carreira`` (5672 sem datas: 7);
   ``no_results``, 825 em 1990.
 - ``senado_discursos_texto/`` — ``510287.txt`` (de 28/11/2024) e ``452027.txt`` (de 2019,
-  com o cabeçalho da taquigrafia). O 404 do pronunciamento sem texto fica escrito no teste.
+  com o cabeçalho da taquigrafia) e ``sem_texto.json``, o 404 de 511915 (da sessão do Congresso de 20/12/2024),
+  que o pronunciamento sem texto puro dá.
 """
 
 from pathlib import Path
@@ -35,10 +36,11 @@ from raspe.scrapers.senado_discursos import (
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_cenarios, dump_response, pasta_saida
 
 SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_discursos" / "samples"
 PAIM, ALAN_RICK = 825, 5672
+SEM_TEXTO = 511915
 _1990 = {"data_inicio": "1990-01-01", "data_fim": "1990-12-31"}
 
 # Raspador -> (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -73,6 +75,12 @@ def main() -> None:
     for classe, cenarios in CENARIOS.items():
         raspador = classe(debug=False)
         capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower())
+    # O 404 não passa por capturar_cenarios, que só grava resposta 2xx.
+    raspador = ScraperSenadoDiscursosTexto(debug=False)
+    raspador._set_query_base(**raspador._validar_parametros(codigo_pronunciamento=SEM_TEXTO))
+    resposta = raspador.session.get(raspador.api_base, timeout=60)
+    print(f"sem_texto.json: HTTP {resposta.status_code}, _find_n_pags={raspador._find_n_pags(resposta)}")
+    dump_response(resposta, saida / raspador.nome.lower() / "sem_texto.json")
 
 
 if __name__ == "__main__":

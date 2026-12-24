@@ -101,18 +101,27 @@ class OutputSenadoDiscursos(_Pronunciamento):
         description="Tipo do autor: Senador(a), Deputado(a) ou Autor Externo.", examples=["Senador(a)"]
     )
     funcao_autor: str = Field(description="Função do autor na sessão.", examples=["SENADOR"])
-    cargo_autor: str | None = Field(default=None, description="Cargo do autor externo.", examples=["Escoteira"])
+    cargo_autor: str | None = Field(
+        default=None,
+        description="Cargo do autor externo; às vezes vem o texto \"null\", como a API o manda.",
+        examples=["Escoteira"],
+    )
     orgao_autor: str | None = Field(
-        default=None, description="Órgão do autor externo.", examples=["União dos Escoteiros do Brasil"]
+        default=None,
+        description="Órgão do autor externo; às vezes vem o texto \"null\", como a API o manda.",
+        examples=["União dos Escoteiros do Brasil"],
     )
     pais_autor: str | None = Field(
         default=None,
-        description="País do autor externo, raro (em 25/11/2024, o único da amostra veio com o texto \"null\").",
+        description="País do autor externo, raro (o único da amostra, de 25/11/2024, veio com o texto \"null\").",
         examples=["null"],
     )
     codigo_parlamentar: int | None = Field(
         default=None,
-        description="Código do parlamentar autor (o `id_senador` das tabelas por senador); nulo no autor externo.",
+        description=(
+            "Código do parlamentar autor; nulo no autor externo. No senador, é o `id_senador` das tabelas por "
+            "senador; no deputado, o código dele no Senado, que não cruza com elas."
+        ),
         examples=[825],
     )
     partido: str | None = Field(default=None, description="Partido do parlamentar autor na data.", examples=["PT"])

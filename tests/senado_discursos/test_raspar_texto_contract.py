@@ -26,11 +26,19 @@ def _registrar(codigo: int) -> None:
     )
 
 
-def _registrar_erro(codigo: int, status: int) -> None:
-    """O erro da API, como ela o manda (visto em 2026-12-24: 511915 é da sessão do Congresso de 20/12/2024)."""
+def _registrar_sem_texto() -> None:
+    """O 404 real do pronunciamento sem texto puro (511915, da sessão do Congresso de 20/12/2024)."""
     responses.add(
-        responses.GET, f"{API}/{codigo}", status=status, content_type="application/problem+json",
-        json={"instance": f"/dadosabertos/discurso/texto-integral/{codigo}", "status": status, "title": "Erro"},
+        responses.GET, f"{API}/{SEM_TEXTO}", status=404, content_type="application/problem+json",
+        body=load_sample_bytes("senado_discursos", "senado_discursos_texto/sem_texto.json"),
+    )
+
+
+def _registrar_erro(status: int, **corpo: str) -> None:
+    """Outro erro da API, no formato dela."""
+    responses.add(
+        responses.GET, f"{API}/{SEM_TEXTO}", status=status, content_type="application/problem+json",
+        json={"instance": f"/dadosabertos/discurso/texto-integral/{SEM_TEXTO}", "status": status, **corpo},
     )
 
 
@@ -68,7 +76,7 @@ class TestRasparContract:
     def test_no_results_404_da_linha_com_texto_nulo(self, scraper, mocker):
         """O pronunciamento sem texto puro responde 404: a linha fica, com ``texto`` nulo."""
         mocker.patch("time.sleep")
-        _registrar_erro(SEM_TEXTO, 404)
+        _registrar_sem_texto()
         _registrar(510287)
 
         df = scraper.raspar(codigo_pronunciamento=[SEM_TEXTO, 510287])
@@ -78,8 +86,22 @@ class TestRasparContract:
         assert df["texto"].isna().tolist() == [True, False]
 
 
-@responses.activate
-def test_outro_erro_da_api_levanta(scraper):
-    _registrar_erro(SEM_TEXTO, 400)
-    with pytest.raises(APIError, match="HTTP 400"):
-        scraper.raspar(codigo_pronunciamento=SEM_TEXTO)
+class TestErros:
+    @pytest.mark.parametrize(
+        ("status", "corpo"),
+        [(400, {"detail": "Type mismatch."}), (404, {"detail": "No static resource dadosabertos/discurso/x."})],
+        ids=["400", "404_de_rota_inexistente"],
+    )
+    @responses.activate
+    def test_outro_erro_da_api_levanta(self, scraper, status, corpo):
+        """Só o 404 sem ``detail`` é o pronunciamento sem texto; o de rota inexistente traz a explicação."""
+        _registrar_erro(status, **corpo)
+        with pytest.raises(APIError, match=f"HTTP {status}"):
+            scraper.raspar(codigo_pronunciamento=SEM_TEXTO)
+
+    @responses.activate
+    def test_resposta_200_que_nao_e_texto_puro_levanta(self, scraper):
+        """Página de manutenção com status 200 não vira o texto do pronunciamento."""
+        responses.add(responses.GET, f"{API}/{SEM_TEXTO}", body="<html>Em manutenção</html>", content_type="text/html")
+        with pytest.raises(APIError, match="não é texto puro"):
+            scraper.raspar(codigo_pronunciamento=SEM_TEXTO)
