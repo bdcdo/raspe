@@ -23,14 +23,13 @@ Cenários:
   ("URL inválida. Acesse o sistema novamente"), como em 15/11/2026.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.ans import ScraperANS
 from raspe.scrapers.anvisa import ScraperANVISA
 from raspe.scrapers.datalegis import ScraperDatalegis
-from tests.fixtures.capture._util import Espera, capturar_paginas_lidas, pasta_saida
+from tests.fixtures.capture._util import Espera, capturar_paginas_lidas, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "datalegis" / "samples" / "raspar"
+SAMPLES_DIR = pasta_samples(__file__) / "raspar"
 
 # (raspador, pesquisa, arquivos, o que a busca tem de dar): um arquivo por página lida.
 CENARIOS: tuple[tuple[type[ScraperDatalegis], str, tuple[str, ...], Espera], ...] = (

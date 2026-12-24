@@ -22,7 +22,6 @@ commitados. Nenhuma rota pagina. Contagens de 23/12/2026:
 - ``camara_proposicoes_tramitacoes/no_results.json`` — 2239462 em 2019 (antes de ser apresentada): 0.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesAutores,
@@ -31,9 +30,9 @@ from raspe.scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesTemas,
     ScraperCamaraProposicoesTramitacoes,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_proposicoes_detalhes" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 
 POR_PROPOSICAO = (
     ("proposicao_01.json", {"id_proposicao": 2239462}, 1),
@@ -47,20 +46,14 @@ TRAMITACOES_POR_PERIODO = (
 
 def main() -> None:
     saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    for classe, pasta, vazio in (
-        (ScraperCamaraProposicoesDetalhes, "camara_proposicoes_detalhes", ()),
-        (ScraperCamaraProposicoesAutores, "camara_proposicoes_autores", ()),
-        (
-            ScraperCamaraProposicoesRelacionadas, "camara_proposicoes_relacionadas",
-            (("no_results.json", {"id_proposicao": 2420000}, 1),),
-        ),
-        (
-            ScraperCamaraProposicoesTemas, "camara_proposicoes_temas",
-            (("no_results.json", {"id_proposicao": 2370000}, 1),),
-        ),
-        (ScraperCamaraProposicoesTramitacoes, "camara_proposicoes_tramitacoes", TRAMITACOES_POR_PERIODO),
+    for classe, vazio in (
+        (ScraperCamaraProposicoesDetalhes, ()),
+        (ScraperCamaraProposicoesAutores, ()),
+        (ScraperCamaraProposicoesRelacionadas, (("no_results.json", {"id_proposicao": 2420000}, 1),)),
+        (ScraperCamaraProposicoesTemas, (("no_results.json", {"id_proposicao": 2370000}, 1),)),
+        (ScraperCamaraProposicoesTramitacoes, TRAMITACOES_POR_PERIODO),
     ):
-        capturar_cenarios(classe(debug=False), POR_PROPOSICAO + vazio, saida / pasta)
+        capturar_tabela(classe, POR_PROPOSICAO + vazio, saida)
 
 
 if __name__ == "__main__":

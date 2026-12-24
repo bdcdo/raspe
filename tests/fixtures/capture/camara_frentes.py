@@ -21,16 +21,15 @@ O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12
 - ``camara_frentes_membros/frente_01.json`` e ``frente_02.json`` — 55703 (197) e 52171 (1).
 """
 
-from pathlib import Path
 
 from raspe.scrapers.camara_frentes import (
     ScraperCamaraFrentes,
     ScraperCamaraFrentesDetalhes,
     ScraperCamaraFrentesMembros,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_frentes" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 
 FRENTES = (
     ("page_01.json", {"id_legislatura": 52}, 1),
@@ -44,9 +43,9 @@ MEMBROS = (("frente_01.json", {"id_frente": 55703}, 1), ("frente_02.json", {"id_
 
 def main() -> None:
     saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    capturar_cenarios(ScraperCamaraFrentes(debug=False), FRENTES, saida / "camara_frentes")
-    capturar_cenarios(ScraperCamaraFrentesDetalhes(debug=False), DETALHES, saida / "camara_frentes_detalhes")
-    capturar_cenarios(ScraperCamaraFrentesMembros(debug=False), MEMBROS, saida / "camara_frentes_membros")
+    capturar_tabela(ScraperCamaraFrentes, FRENTES, saida)
+    capturar_tabela(ScraperCamaraFrentesDetalhes, DETALHES, saida)
+    capturar_tabela(ScraperCamaraFrentesMembros, MEMBROS, saida)
 
 
 if __name__ == "__main__":

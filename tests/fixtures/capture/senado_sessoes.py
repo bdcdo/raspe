@@ -28,7 +28,6 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   origem); ``no_results``, janeiro de 2025 (recesso).
 """
 
-from pathlib import Path
 
 from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoes,
@@ -36,9 +35,9 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_sessoes" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 PAUTAS = (273718, 162023, 151303, 3869, 166454)
 DETALHES = (83239, 69472, 3469, 585268, 465190, 550528, 70961, 273718, 550743, 39183, 70643)
 
@@ -70,8 +69,7 @@ def main() -> None:
         (ScraperSenadoSessoes, AGENDA), (ScraperSenadoSessoesPauta, PAUTA), (ScraperSenadoSessoesDetalhes, DETALHE),
         (ScraperSenadoSessoesResultados, RESULTADOS),
     ):
-        raspador = classe(debug=False)
-        capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower())
+        capturar_tabela(classe, cenarios, saida)
 
 
 if __name__ == "__main__":

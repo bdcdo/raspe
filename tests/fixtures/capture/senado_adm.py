@@ -19,10 +19,8 @@ os commitados. Cenários (capturados em 2026-12-24):
   auxílio-moradia ou com telefone.
 """
 
-import json
 import re
 from collections.abc import Callable
-from pathlib import Path
 
 from raspe.scrapers.senado_adm import (
     ScraperSenadoAuxilioMoradia,
@@ -30,9 +28,9 @@ from raspe.scrapers.senado_adm import (
     ScraperSenadoEscritoriosApoio,
     ScraperSenadoRecursosUtilizados,
 )
-from tests.fixtures.capture._util import capturar_cenarios, json_compacto, pasta_saida, primeiros_e
+from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida, pasta_samples, primeiros_e
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_adm" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 _CNPJ = re.compile(r"\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}")
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -57,11 +55,12 @@ def _passagem_do_senador(despesa: dict) -> bool:
     )
 
 
-def _ceaps_enxuta(corpo: bytes) -> bytes:
-    despesas = [d for d in json.loads(corpo) if _pessoa_juridica_ou_sem_fornecedor(d)]
+@enxugar_json
+def _ceaps_enxuta(resposta: list[dict]) -> list[dict]:
+    despesas = [d for d in resposta if _pessoa_juridica_ou_sem_fornecedor(d)]
     # O ano antigo não traz detalhamento: a passagem do senador entra no sample quando existe.
     casos = [_passagem_do_senador] if any(map(_passagem_do_senador, despesas)) else []
-    return json_compacto(primeiros_e(despesas, *casos))
+    return primeiros_e(despesas, *casos)
 
 
 def _com_auxilio(senador: dict) -> bool:
@@ -73,10 +72,10 @@ def _com_telefone(escritorio: dict) -> bool:
 
 
 def _lista_enxuta(caso: Callable[[dict], bool]) -> Callable[[bytes], bytes]:
-    def enxugar(corpo: bytes) -> bytes:
-        resposta = json.loads(corpo)
+    @enxugar_json
+    def enxugar(resposta: dict) -> dict:
         resposta["data"] = primeiros_e(resposta["data"], caso)
-        return json_compacto(resposta)
+        return resposta
 
     return enxugar
 
@@ -89,8 +88,7 @@ def main() -> None:
         (ScraperSenadoAuxilioMoradia, SEM_FILTRO, _lista_enxuta(_com_auxilio)),
         (ScraperSenadoEscritoriosApoio, SEM_FILTRO, _lista_enxuta(_com_telefone)),
     ):
-        raspador = classe(debug=False)
-        capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower(), enxugar=enxugar)
+        capturar_tabela(classe, cenarios, saida, enxugar)
 
 
 if __name__ == "__main__":

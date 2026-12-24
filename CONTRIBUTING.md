@@ -170,10 +170,11 @@ inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagi
 ### 5. Samples e contratos
 
 - Script de captura por área, `tests/fixtures/capture/<area>.py`, que usa as classes do raspe
-  (o teste de proveniência confere) e grava em `tests/<area>/samples/<fabrica>/`. Escreva na
-  docstring do script o total de cada cenário e a data da captura.
+  (o teste de proveniência confere) e grava em `tests/<area>/samples/<fabrica>/` com
+  `capturar_tabela` e os helpers de `tests/fixtures/capture/_util.py` (ver o README da pasta).
+  Escreva na docstring do script o total de cada cenário e a data da captura.
 - Nenhum CPF real nos samples: troque o CPF de deputado e o de fornecedor pessoa física por
-  `CPF_FICTICIO` (`tests/test_samples_guardas.py`).
+  `CPF_FICTICIO` com o `sem_cpf` de `_util.py` (a guarda fica em `tests/test_samples_guardas.py`).
 - Contratos em `tests/<area>/test_raspar_contract.py` (e `test_raspar_<grupo>_contract.py`, quando a
   área tem várias tabelas), com `responses` e `query_param_matcher` na query exata: use
   `registrar_api` (rota sem paginação), `registrar_pagina_api` (página com `X-Total-Count`) e

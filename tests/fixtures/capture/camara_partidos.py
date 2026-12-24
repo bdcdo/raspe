@@ -32,7 +32,6 @@ O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12
 - ``camara_blocos_partidos/no_results.json`` — 590 (em vigor, sem partidos na API): 0.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.camara_partidos import (
     ScraperCamaraBlocos,
@@ -42,9 +41,9 @@ from raspe.scrapers.camara_partidos import (
     ScraperCamaraPartidosLideres,
     ScraperCamaraPartidosMembros,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_partidos" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 
 PARTIDOS = (
     ("single_page.json", {"data_inicio": "1990-01-01"}, 1),
@@ -70,12 +69,12 @@ BLOCOS_PARTIDOS = (("bloco.json", {"id_bloco": 589}, 1), ("no_results.json", {"i
 
 def main() -> None:
     saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    capturar_cenarios(ScraperCamaraPartidos(debug=False), PARTIDOS, saida / "camara_partidos")
-    capturar_cenarios(ScraperCamaraPartidosDetalhes(debug=False), DETALHES, saida / "camara_partidos_detalhes")
-    capturar_cenarios(ScraperCamaraPartidosMembros(debug=False), MEMBROS, saida / "camara_partidos_membros")
-    capturar_cenarios(ScraperCamaraPartidosLideres(debug=False), LIDERES, saida / "camara_partidos_lideres")
-    capturar_cenarios(ScraperCamaraBlocos(debug=False), BLOCOS, saida / "camara_blocos")
-    capturar_cenarios(ScraperCamaraBlocosPartidos(debug=False), BLOCOS_PARTIDOS, saida / "camara_blocos_partidos")
+    capturar_tabela(ScraperCamaraPartidos, PARTIDOS, saida)
+    capturar_tabela(ScraperCamaraPartidosDetalhes, DETALHES, saida)
+    capturar_tabela(ScraperCamaraPartidosMembros, MEMBROS, saida)
+    capturar_tabela(ScraperCamaraPartidosLideres, LIDERES, saida)
+    capturar_tabela(ScraperCamaraBlocos, BLOCOS, saida)
+    capturar_tabela(ScraperCamaraBlocosPartidos, BLOCOS_PARTIDOS, saida)
 
 
 if __name__ == "__main__":

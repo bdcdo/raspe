@@ -27,12 +27,11 @@ Notas operacionais:
 """
 
 import re
-from pathlib import Path
 
 from raspe.scrapers.ipea import ScraperIpea
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_cenarios, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "ipea" / "samples" / "raspar"
+SAMPLES_DIR = pasta_samples(__file__) / "raspar"
 
 # (arquivo de saída, parâmetros de raspar, página do raspe). A busca
 # typical precisa de pelo menos duas páginas de 10; a single_page, de uma

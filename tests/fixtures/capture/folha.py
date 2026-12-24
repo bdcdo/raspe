@@ -22,12 +22,11 @@ traz o ``_find_n_pags`` da resposta: se ``single_page`` não der 1 ou
 ``no_results`` não der 0, troque o termo.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.folha import ScraperFolha
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_cenarios, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "folha" / "samples" / "raspar"
+SAMPLES_DIR = pasta_samples(__file__) / "raspar"
 
 # (arquivo de saída, parâmetros de raspar, página do raspe). A busca
 # typical precisa de pelo menos duas páginas de 25; a single_page, de uma

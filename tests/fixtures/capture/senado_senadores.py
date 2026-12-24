@@ -39,7 +39,6 @@ Acir Gurgacz e 5012 é Randolfe Rodrigues):
 - ``senado_senadores_cargos/`` — 5672 (4) e 5012 (21); ``no_results.json``, 4981 na CCJ (0).
 """
 
-from pathlib import Path
 
 from raspe.scrapers.senado_senadores import (
     ScraperSenadoSenadores,
@@ -54,9 +53,9 @@ from raspe.scrapers.senado_senadores import (
     ScraperSenadoSenadoresMandatos,
     ScraperSenadoSenadoresProfissoes,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_senadores" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 INEXISTENTE = 99999999
 
 # Raspador -> (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -125,8 +124,7 @@ CENARIOS = {
 def main() -> None:
     saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
     for classe, cenarios in CENARIOS.items():
-        raspador = classe(debug=False)
-        capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower())
+        capturar_tabela(classe, cenarios, saida)
 
 
 if __name__ == "__main__":

@@ -12,12 +12,11 @@ sobrescrevem os commitados. As páginas passam por ``enxugar_html``. O
 ``anti_robo.html`` não é capturado aqui.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.senado import ScraperSenadoFederal
-from tests.fixtures.capture._util import capturar_cenarios, enxugar_html, pasta_saida
+from tests.fixtures.capture._util import capturar_cenarios, enxugar_html, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado" / "samples" / "raspar"
+SAMPLES_DIR = pasta_samples(__file__) / "raspar"
 
 # (arquivo de saída, parâmetros de raspar, página do raspe).
 CENARIOS = (

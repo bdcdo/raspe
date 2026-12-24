@@ -33,16 +33,15 @@ abaixo são as linhas de cada resposta, em 23/12/2026:
 - ``senado_orientacoes/typical.json`` — 17 a 19/12/2024 (a consulta vai até 20/12): 14.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.senado_votacoes import (
     ScraperSenadoOrientacoes,
     ScraperSenadoVotacoes,
     ScraperSenadoVotacoesComissao,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_votacoes" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 
 DEZ_2024 = {"data_inicio": "2024-12-17", "data_fim": "2024-12-18"}
 
@@ -70,9 +69,9 @@ ORIENTACOES = (
 
 def main() -> None:
     saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    capturar_cenarios(ScraperSenadoVotacoes(debug=False), VOTACOES, saida / "senado_votacoes")
-    capturar_cenarios(ScraperSenadoVotacoesComissao(debug=False), COMISSAO, saida / "senado_votacoes_comissao")
-    capturar_cenarios(ScraperSenadoOrientacoes(debug=False), ORIENTACOES, saida / "senado_orientacoes")
+    capturar_tabela(ScraperSenadoVotacoes, VOTACOES, saida)
+    capturar_tabela(ScraperSenadoVotacoesComissao, COMISSAO, saida)
+    capturar_tabela(ScraperSenadoOrientacoes, ORIENTACOES, saida)
 
 
 if __name__ == "__main__":

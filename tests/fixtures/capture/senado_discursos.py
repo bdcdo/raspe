@@ -28,7 +28,6 @@ registros de cada resposta, em 24/12/2026 (825 é Paulo Paim, 5672 é Alan Rick)
   que o pronunciamento sem texto puro dá.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.senado_discursos import (
     ScraperSenadoDiscursos,
@@ -36,9 +35,9 @@ from raspe.scrapers.senado_discursos import (
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
 )
-from tests.fixtures.capture._util import capturar_cenarios, dump_response, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, dump_response, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_discursos" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 PAIM, ALAN_RICK = 825, 5672
 SEM_TEXTO = 511915
 _1990 = {"data_inicio": "1990-01-01", "data_fim": "1990-12-31"}
@@ -73,8 +72,7 @@ CENARIOS = {
 def main() -> None:
     saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
     for classe, cenarios in CENARIOS.items():
-        raspador = classe(debug=False)
-        capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower())
+        capturar_tabela(classe, cenarios, saida)
     # O 404 não passa por capturar_cenarios, que só grava resposta 2xx.
     raspador = ScraperSenadoDiscursosTexto(debug=False)
     query_base = raspador._set_query_base(**raspador._validar_parametros(codigo_pronunciamento=SEM_TEXTO))

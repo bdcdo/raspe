@@ -17,12 +17,11 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   ``nao_existe``, código inexistente, que a API responde com 200 e corpo vazio.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.senado_reunioes import ScraperSenadoReunioes
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_reunioes" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 CODIGOS = (12437, 13159, 8508, 8524, 10815, 14601, 4050, 4100)
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -38,8 +37,7 @@ CENARIOS = (
 
 def main() -> None:
     saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    raspador = ScraperSenadoReunioes(debug=False)
-    capturar_cenarios(raspador, CENARIOS, saida / raspador.nome.lower())
+    capturar_tabela(ScraperSenadoReunioes, CENARIOS, saida)
 
 
 if __name__ == "__main__":

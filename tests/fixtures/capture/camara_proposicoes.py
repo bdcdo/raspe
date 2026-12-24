@@ -31,12 +31,11 @@ Cenários capturados (contagens de 16/11/2026):
   (1 página).
 """
 
-from pathlib import Path
 
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_cenarios, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_proposicoes" / "samples" / "raspar"
+SAMPLES_DIR = pasta_samples(__file__) / "raspar"
 
 TERMO_PAGINADO = "doença rara"
 

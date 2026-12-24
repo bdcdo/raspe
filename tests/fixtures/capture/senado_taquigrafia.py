@@ -16,13 +16,11 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
 O encontro sem notas ou sem vídeo responde 404, que o teste de contrato simula.
 """
 
-import json
-from pathlib import Path
 
 from raspe.scrapers.senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos
-from tests.fixtures.capture._util import capturar_cenarios, json_compacto, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_taquigrafia" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 QUARTOS = 3
 FALAS_POR_QUARTO = 3
 LETRAS_DO_TEXTO = 300
@@ -43,25 +41,24 @@ VIDEOS = (
 def _quarto_enxuto(quarto: dict) -> dict:
     if quarto.get("texto"):
         quarto["texto"] = quarto["texto"][:LETRAS_DO_TEXTO]
-    # A fala única vem como objeto, que fica como veio.
-    if isinstance(quarto.get("itens"), list):
-        quarto["itens"] = quarto["itens"][:FALAS_POR_QUARTO]
+    cortar_lista(quarto, "itens", itens=FALAS_POR_QUARTO)
     return quarto
 
 
-def _notas_enxutas(corpo: bytes) -> bytes:
-    resposta = json.loads(corpo)
+@enxugar_json
+def _notas_enxutas(resposta: dict) -> dict:
     notas = resposta["notasTaquigraficas"]
     quartos = notas["quartos"]
     # O quarto único vem como objeto, que fica como veio.
     notas["quartos"] = (
         [_quarto_enxuto(q) for q in quartos[:QUARTOS]] if isinstance(quartos, list) else _quarto_enxuto(quartos)
     )
-    return json_compacto(resposta)
+    return resposta
 
 
-def _videos_enxutos(corpo: bytes) -> bytes:
-    return json_compacto(json.loads(corpo)[:TRECHOS])
+@enxugar_json
+def _videos_enxutos(trechos: list) -> list:
+    return trechos[:TRECHOS]
 
 
 def main() -> None:
@@ -70,8 +67,7 @@ def main() -> None:
         (ScraperSenadoNotasTaquigraficas, NOTAS, _notas_enxutas),
         (ScraperSenadoVideos, VIDEOS, _videos_enxutos),
     ):
-        raspador = classe(debug=False)
-        capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower(), enxugar=enxugar)
+        capturar_tabela(classe, cenarios, saida, enxugar)
 
 
 if __name__ == "__main__":

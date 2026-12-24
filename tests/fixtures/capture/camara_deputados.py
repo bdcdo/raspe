@@ -34,10 +34,6 @@ O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12
   linha de início de legislatura, e o id inexistente responde 404.
 """
 
-import json
-import re
-from pathlib import Path
-
 from raspe.scrapers.camara_deputados import (
     ScraperCamaraDeputadosDetalhes,
     ScraperCamaraDeputadosFrentes,
@@ -49,18 +45,9 @@ from raspe.scrapers.camara_deputados import (
     ScraperCamaraDespesas,
     ScraperCamaraListaDeputados,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
-from tests.test_samples_guardas import CPF_FICTICIO
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples, sem_cpf
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_deputados" / "samples"
-
-
-def sem_cpf(corpo: bytes) -> bytes:
-    """Troca por ``CPF_FICTICIO`` o CPF do deputado e o de fornecedor pessoa física (11 dígitos)."""
-    texto = re.sub(r'("cpf"\s*:\s*)"\d+"', rf'\1"{CPF_FICTICIO}"', corpo.decode("utf-8"))
-    texto = re.sub(r'("cnpjCpfFornecedor"\s*:\s*)"\d{11}"', rf'\1"{CPF_FICTICIO}"', texto)
-    json.loads(texto)  # continua JSON válido
-    return texto.encode("utf-8")
+SAMPLES_DIR = pasta_samples(__file__)
 
 
 DEPUTADOS = (
@@ -91,20 +78,18 @@ SEM_MANDATOS = (("no_results.json", {"id_deputado": 221328}, 1),)
 
 def main() -> None:
     saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    capturar_cenarios(ScraperCamaraListaDeputados(debug=False), DEPUTADOS, saida / "camara_deputados")
-    capturar_cenarios(
-        ScraperCamaraDeputadosDetalhes(debug=False), POR_DEPUTADO, saida / "camara_deputados_detalhes", sem_cpf
-    )
-    capturar_cenarios(ScraperCamaraDespesas(debug=False), DESPESAS, saida / "camara_despesas", sem_cpf)
-    capturar_cenarios(ScraperCamaraDeputadosOrgaos(debug=False), ORGAOS, saida / "camara_deputados_orgaos")
-    for classe, pasta, vazio in (
-        (ScraperCamaraDeputadosFrentes, "camara_deputados_frentes", SEM_LINHAS),
-        (ScraperCamaraDeputadosHistorico, "camara_deputados_historico", ()),
-        (ScraperCamaraDeputadosMandatosExternos, "camara_deputados_mandatos_externos", SEM_MANDATOS),
-        (ScraperCamaraDeputadosOcupacoes, "camara_deputados_ocupacoes", SEM_LINHAS),
-        (ScraperCamaraDeputadosProfissoes, "camara_deputados_profissoes", SEM_LINHAS),
+    capturar_tabela(ScraperCamaraListaDeputados, DEPUTADOS, saida)
+    capturar_tabela(ScraperCamaraDeputadosDetalhes, POR_DEPUTADO, saida, sem_cpf)
+    capturar_tabela(ScraperCamaraDespesas, DESPESAS, saida, sem_cpf)
+    capturar_tabela(ScraperCamaraDeputadosOrgaos, ORGAOS, saida)
+    for classe, vazio in (
+        (ScraperCamaraDeputadosFrentes, SEM_LINHAS),
+        (ScraperCamaraDeputadosHistorico, ()),
+        (ScraperCamaraDeputadosMandatosExternos, SEM_MANDATOS),
+        (ScraperCamaraDeputadosOcupacoes, SEM_LINHAS),
+        (ScraperCamaraDeputadosProfissoes, SEM_LINHAS),
     ):
-        capturar_cenarios(classe(debug=False), POR_DEPUTADO + vazio, saida / pasta)
+        capturar_tabela(classe, POR_DEPUTADO + vazio, saida)
 
 
 if __name__ == "__main__":

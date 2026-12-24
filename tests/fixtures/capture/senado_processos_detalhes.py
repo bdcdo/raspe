@@ -29,7 +29,6 @@ registros de cada resposta, em 23/12/2026 (8294609 é o PL 2253/2022, 5672 é Al
   ``single_page`` (iniciados de 23 a 31/12/2024: 48); ``no_results``, 01/01/2025.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.senado_processos_detalhes import (
     ScraperSenadoDocumentos,
@@ -38,9 +37,9 @@ from raspe.scrapers.senado_processos_detalhes import (
     ScraperSenadoProcessosDetalhes,
     ScraperSenadoRelatorias,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_processos_detalhes" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 PL_2253 = 8294609
 # Processos dos detalhes: os de cima e os que trazem os campos raros (ver o docstring).
 DETALHES = (
@@ -84,8 +83,7 @@ CENARIOS = {
 def main() -> None:
     saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
     for classe, cenarios in CENARIOS.items():
-        raspador = classe(debug=False)
-        capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower())
+        capturar_tabela(classe, cenarios, saida)
 
 
 if __name__ == "__main__":

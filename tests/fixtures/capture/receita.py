@@ -22,12 +22,11 @@ Cenários capturados (contagens de 23/12/2026):
 - ``no_results.json`` — termo absurdo, ``atos`` vazio.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.receita import ScraperReceita
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_cenarios, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "receita" / "samples" / "raspar"
+SAMPLES_DIR = pasta_samples(__file__) / "raspar"
 
 BUSCA_PAGINADA = {"pesquisa": "repetro", "data_inicio": "2018-01-01", "data_fim": "2019-06-30"}
 

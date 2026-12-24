@@ -20,13 +20,11 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   ``sem_votos``, o 45256, ainda não votado.
 """
 
-import json
-from pathlib import Path
 
 from raspe.scrapers.senado_vetos import ScraperSenadoVetos, ScraperSenadoVetosDispositivos, ScraperSenadoVetosVotacoes
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_vetos" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 VETOS_POR_SAMPLE = 6
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -49,23 +47,19 @@ VOTACOES = (
 )
 
 
-def _primeiros_vetos(corpo: bytes) -> bytes:
+@enxugar_json
+def _primeiros_vetos(resposta: dict) -> dict:
     """Os primeiros vetos da resposta (o veto único, que vem como objeto, e a resposta sem vetos ficam como estão)."""
-    resposta = json.loads(corpo)
     (lista,) = resposta.values()
-    vetos = lista.get("Vetos")
-    if vetos and isinstance(vetos["Veto"], list):
-        vetos["Veto"] = vetos["Veto"][:VETOS_POR_SAMPLE]
-    return json.dumps(resposta, ensure_ascii=False, separators=(",", ":")).encode()
+    cortar_lista(lista, "Vetos", "Veto", itens=VETOS_POR_SAMPLE)
+    return resposta
 
 
 def main() -> None:
     saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    vetos = ScraperSenadoVetos(debug=False)
-    capturar_cenarios(vetos, VETOS, saida / vetos.nome.lower(), enxugar=_primeiros_vetos)
+    capturar_tabela(ScraperSenadoVetos, VETOS, saida, _primeiros_vetos)
     for classe, cenarios in ((ScraperSenadoVetosDispositivos, DISPOSITIVOS), (ScraperSenadoVetosVotacoes, VOTACOES)):
-        raspador = classe(debug=False)
-        capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower())
+        capturar_tabela(classe, cenarios, saida)
 
 
 if __name__ == "__main__":

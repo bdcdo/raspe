@@ -24,7 +24,6 @@ O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12
 - ``camara_grupos_membros/no_results.json`` — 9999 (inexistente) desde 1990: 0.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.camara_grupos import (
     ScraperCamaraGrupos,
@@ -32,9 +31,9 @@ from raspe.scrapers.camara_grupos import (
     ScraperCamaraGruposHistorico,
     ScraperCamaraGruposMembros,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_grupos" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 
 GRUPOS = (("page_01.json", {}, 1), ("page_02.json", {}, 2))
 DETALHES = (("grupo_01.json", {"id_grupo": 4}, 1), ("grupo_02.json", {"id_grupo": 12}, 1))
@@ -48,10 +47,10 @@ MEMBROS = (
 
 def main() -> None:
     saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    capturar_cenarios(ScraperCamaraGrupos(debug=False), GRUPOS, saida / "camara_grupos")
-    capturar_cenarios(ScraperCamaraGruposDetalhes(debug=False), DETALHES, saida / "camara_grupos_detalhes")
-    capturar_cenarios(ScraperCamaraGruposHistorico(debug=False), HISTORICO, saida / "camara_grupos_historico")
-    capturar_cenarios(ScraperCamaraGruposMembros(debug=False), MEMBROS, saida / "camara_grupos_membros")
+    capturar_tabela(ScraperCamaraGrupos, GRUPOS, saida)
+    capturar_tabela(ScraperCamaraGruposDetalhes, DETALHES, saida)
+    capturar_tabela(ScraperCamaraGruposHistorico, HISTORICO, saida)
+    capturar_tabela(ScraperCamaraGruposMembros, MEMBROS, saida)
 
 
 if __name__ == "__main__":

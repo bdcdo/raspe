@@ -18,12 +18,11 @@ O sample guarda só o corpo, de 23/12/2026:
 Não há vazio: toda tabela tem linhas, e tabela fora da lista é recusada antes de pedir.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.camara_referencias import ScraperCamaraReferencias
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_referencias" / "samples"
+SAMPLES_DIR = pasta_samples(__file__)
 
 REFERENCIAS = (
     ("tipos_evento.json", {"tabela": "eventos/codTipoEvento"}, 1),
@@ -33,7 +32,7 @@ REFERENCIAS = (
 
 def main() -> None:
     saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    capturar_cenarios(ScraperCamaraReferencias(debug=False), REFERENCIAS, saida / "camara_referencias")
+    capturar_tabela(ScraperCamaraReferencias, REFERENCIAS, saida)
 
 
 if __name__ == "__main__":
