@@ -38,6 +38,7 @@ import os
 import re
 import types
 import warnings
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from functools import cache, cached_property
@@ -696,6 +697,11 @@ class CamaraAPIScraper(APIScraper):
 _FORA = object()
 
 
+def _vazio(no: Any) -> bool:
+    """Diz se o nó do JSON do Senado é coleção vazia: nulo, texto vazio ou objeto vazio (o XML sem itens)."""
+    return no is None or (isinstance(no, (str, dict)) and not no)
+
+
 def _como_lista(no: Any) -> list[Any] | None:
     """Lista de registros de um nó do JSON do Senado: objeto único vira lista de um, ausente vira vazia.
 
@@ -729,7 +735,11 @@ class SenadoAPIScraper(APIScraper):
             cujo nome muda de rota para rota na mesma tabela).
         listas: Campo do registro -> chave do item dentro dele, para as listas
             que o XML embrulha (``{"Votos": {"Voto": [...]}}``). O campo vira a
-            lista (``votos``), sempre lista, vazia se faltar.
+            lista (``votos``), sempre lista, vazia se faltar. Chave ``None`` é o item
+            repetido sem embrulho (``{"partes": {...}}`` com um, ``{"partes": [...]}``
+            com vários). O campo pode ser um caminho de objetos (``"presidente.liderancas"``):
+            a lista fica no objeto de fora, que o achatamento depois vira colunas com
+            prefixo; sem o objeto de fora, nada muda.
         sem_prefixo: Objetos do registro cujos campos sobem para o registro, sem
             prefixo: ``{"IdentificacaoParlamentar": {"CodigoParlamentar": ...}}`` dá a
             coluna ``codigo_parlamentar``, e não ``identificacao_parlamentar_codigo_parlamentar``.
@@ -744,9 +754,23 @@ class SenadoAPIScraper(APIScraper):
 
     api_raiz = API_SENADO
     registros: ClassVar[tuple[str, ...]] = ()
-    listas: ClassVar[dict[str, str]] = {}
+    listas: ClassVar[Mapping[str, str | None]] = {}
     sem_prefixo: ClassVar[tuple[str, ...]] = ()
     explodir: ClassVar[tuple[str, str] | None] = None
+    # ``listas`` com cada caminho já dividido em chaves, feito uma vez na declaração da tabela.
+    _listas_divididas: ClassVar[tuple[tuple[tuple[str, ...], str | None], ...]] = ()
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        """Divide e confere os caminhos de ``listas`` na declaração da tabela.
+
+        Raises:
+            TypeError: Se um caminho de ``listas`` tiver trecho vazio (``"Sessao."``, ``"a..b"``).
+        """
+        super().__init_subclass__(**kwargs)
+        cls._listas_divididas = tuple((tuple(caminho.split(".")), chave) for caminho, chave in cls.listas.items())
+        malformados = [".".join(chaves) for chaves, _ in cls._listas_divididas if "" in chaves]
+        if malformados:
+            raise TypeError(f"{cls.__name__}: caminho de 'listas' com trecho vazio: {malformados}.")
 
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
         """Os registros de uma resposta do Senado, seguindo ``registros``.
@@ -855,25 +879,58 @@ class SenadoAPIScraper(APIScraper):
                     "do registro, e a coleta parou."
                 )
             item.update(campos)
-        for campo, chave in self.listas.items():
-            item[campo] = self._lista_embrulhada(item, campo, chave)
+        for (*fora, campo), chave in self._listas_divididas:
+            alvo = self._objeto_de_fora(item, fora, campo)
+            if alvo is not None:
+                alvo[campo] = self._lista_embrulhada(alvo, campo, chave)
         return item
 
-    def _lista_embrulhada(self, item: dict[str, Any], campo: str, chave: str) -> list[Any]:
-        """A lista que o XML embrulha em ``item[campo][chave]``; vazia se o campo faltar.
+    def _objeto_de_fora(self, item: dict[str, Any], fora: list[str], campo: str) -> dict[str, Any] | None:
+        """O objeto que guarda a lista de um caminho de ``listas``, copiado da resposta, que não muda.
+
+        Args:
+            item: Registro (já uma cópia).
+            fora: Chaves dos objetos de fora, do registro para dentro; vazia na lista do próprio registro.
+            campo: Último trecho do caminho, só para a mensagem de erro.
+
+        Returns:
+            dict | None: O objeto de fora; ``None`` se algum objeto do caminho faltar ou vier vazio.
+
+        Raises:
+            APIError: Se um objeto do caminho vier com outro tipo (lista, texto).
+        """
+        alvo = item
+        for nome in fora:
+            dentro = alvo.get(nome)
+            if _vazio(dentro):
+                return None
+            if not isinstance(dentro, dict):
+                raise APIError(
+                    f"{self.nome_buscador}: {nome!r} de um registro de {self._url} não é um objeto, e a lista "
+                    f"{'.'.join([*fora, campo])!r} não pôde ser lida. Valor: {str(dentro)[:TRECHO]}"
+                )
+            alvo[nome] = dict(dentro)
+            alvo = alvo[nome]
+        return alvo
+
+    def _lista_embrulhada(self, item: dict[str, Any], campo: str, chave: str | None) -> list[Any]:
+        """A lista que o XML embrulha em ``item[campo][chave]`` (em ``item[campo]``, sem chave); vazia se faltar.
 
         Raises:
             APIError: Se o embrulho não trouxer a chave esperada (a API mudou o nome
                 do item, e a lista sairia vazia sem aviso).
         """
         dentro = item.get(campo)
-        # Embrulho vazio ({}) é lista vazia; embrulho com outra chave, fora do formato.
-        if isinstance(dentro, dict):
-            dentro = dentro.get(chave, _FORA if dentro else None)
+        # Embrulho com outra chave é resposta fora do formato.
+        if _vazio(dentro):
+            return []
+        if chave is not None and isinstance(dentro, dict):
+            dentro = dentro.get(chave, _FORA)
         lista = _como_lista(dentro)
         if lista is None:
+            falta = f"não traz a lista {chave!r}" if chave is not None else "não é lista nem objeto"
             raise APIError(
-                f"{self.nome_buscador}: o campo {campo!r} de um registro de {self._url} não traz a lista "
-                f"{chave!r}, e a coleta parou. Campo: {str(item.get(campo))[:TRECHO]}"
+                f"{self.nome_buscador}: o campo {campo!r} de um registro de {self._url} {falta}, e a coleta parou. "
+                f"Campo: {str(item.get(campo))[:TRECHO]}"
             )
         return lista

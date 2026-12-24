@@ -294,6 +294,35 @@ class TestSenado:
         with pytest.raises(APIError, match=r"não traz os registros em \* > Votacoes > Votacao"):
             _Senado(debug=False).raspar(materia="PL 3/2020")
 
+    def test_listas_sem_embrulho_e_por_caminho(self):
+        """Chave ``None``: o item repetido sem embrulho é sempre lista. Caminho: a lista dentro de um objeto."""
+
+        class _Listas(_Senado):
+            listas = {"Partes": None, "Sessao.Votos": "Voto", "Sessao.Oradores": None}
+
+        scraper = _Listas(debug=False)
+        scraper._url = "/x"
+        sessao = {"Nome": "a", "Votos": {"Voto": {"v": 1}}, "Oradores": {"o": 1}}
+        corpo = _corpo(
+            {"Codigo": "1", "Partes": {"p": 1}, "Sessao": sessao}, {"Codigo": "2", "Partes": [{"p": 1}, {"p": 2}]},
+        )
+
+        um, dois = scraper._itens(corpo)
+        assert um["Partes"] == [{"p": 1}] and dois["Partes"] == [{"p": 1}, {"p": 2}]
+        assert um["Sessao"] == {"Nome": "a", "Votos": [{"v": 1}], "Oradores": [{"o": 1}]}
+        assert sessao["Votos"] == {"Voto": {"v": 1}}  # a resposta não muda
+        assert "Sessao" not in dois  # sem o objeto de fora, nada muda
+        vazio, = scraper._itens(_corpo({"Codigo": "3", "Partes": {}, "Sessao": ""}))
+        assert vazio["Partes"] == [] and vazio["Sessao"] == ""
+        with pytest.raises(APIError, match="o campo 'Partes' de um registro de /x não é lista nem objeto"):
+            scraper._itens(_corpo({"Codigo": "4", "Partes": "texto"}))
+        with pytest.raises(APIError, match="'Sessao' de um registro de /x não é um objeto"):
+            scraper._itens(_corpo({"Codigo": "5", "Sessao": [sessao]}))
+
+    def test_caminho_de_listas_com_trecho_vazio_e_recusado(self):
+        with pytest.raises(TypeError, match="caminho de 'listas' com trecho vazio"):
+            type("_Mal", (_Senado,), {"listas": {"Sessao.": None}})
+
     @responses.activate
     def test_lista_embrulhada_com_outra_chave_levanta(self):
         """A API que renomeia o item (``Voto`` -> ``VotoParlamentar``) não pode zerar a lista sem aviso."""
