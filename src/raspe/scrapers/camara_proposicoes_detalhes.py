@@ -28,7 +28,7 @@ Exemplo:
     >>> autores = raspe.camara_proposicoes_autores().raspar(id_proposicao=list(proposicoes["id"]))
 """
 
-from ..api_scraper import API_CAMARA, APIScraper, Rota
+from ..api_scraper import FILTROS_DE_DATA, CamaraAPIScraper, Rota
 from ..schemas.camara_proposicoes_detalhes import (
     InputCamaraPorProposicao,
     InputCamaraTramitacoes,
@@ -40,55 +40,46 @@ from ..schemas.camara_proposicoes_detalhes import (
 )
 
 
-class ScraperCamaraProposicoesDetalhes(APIScraper):
+class ScraperCamaraProposicoesDetalhes(CamaraAPIScraper):
     """Detalhes de proposições da Câmara (``/proposicoes/{id}``), uma linha por proposição."""
 
     nome = "CAMARA_PROPOSICOES_DETALHES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorProposicao
     schema_saida = OutputCamaraProposicoesDetalhes
     rotas = {'id_proposicao': Rota("/proposicoes/{id}")}
 
 
-class ScraperCamaraProposicoesAutores(APIScraper):
+class ScraperCamaraProposicoesAutores(CamaraAPIScraper):
     """Autores de proposições da Câmara (``/proposicoes/{id}/autores``)."""
 
     nome = "CAMARA_PROPOSICOES_AUTORES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorProposicao
     schema_saida = OutputCamaraProposicoesAutores
     rotas = {'id_proposicao': Rota("/proposicoes/{id}/autores")}
 
 
-class ScraperCamaraProposicoesRelacionadas(APIScraper):
+class ScraperCamaraProposicoesRelacionadas(CamaraAPIScraper):
     """Proposições relacionadas a proposições da Câmara (``/proposicoes/{id}/relacionadas``)."""
 
     nome = "CAMARA_PROPOSICOES_RELACIONADAS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorProposicao
     schema_saida = OutputCamaraProposicoesRelacionadas
     rotas = {'id_proposicao': Rota("/proposicoes/{id}/relacionadas")}
 
 
-class ScraperCamaraProposicoesTemas(APIScraper):
+class ScraperCamaraProposicoesTemas(CamaraAPIScraper):
     """Áreas temáticas de proposições da Câmara (``/proposicoes/{id}/temas``)."""
 
     nome = "CAMARA_PROPOSICOES_TEMAS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorProposicao
     schema_saida = OutputCamaraProposicoesTemas
     rotas = {'id_proposicao': Rota("/proposicoes/{id}/temas")}
 
 
-class ScraperCamaraProposicoesTramitacoes(APIScraper):
+class ScraperCamaraProposicoesTramitacoes(CamaraAPIScraper):
     """Tramitações de proposições da Câmara (``/proposicoes/{id}/tramitacoes``), com filtro de período opcional."""
 
     nome = "CAMARA_PROPOSICOES_TRAMITACOES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraTramitacoes
     schema_saida = OutputCamaraProposicoesTramitacoes
-    rotas = {
-        'id_proposicao': Rota(
-            "/proposicoes/{id}/tramitacoes", filtros={'data_inicio': 'dataInicio', 'data_fim': 'dataFim'}
-        ),
-    }
+    rotas = {'id_proposicao': Rota("/proposicoes/{id}/tramitacoes", filtros=FILTROS_DE_DATA)}

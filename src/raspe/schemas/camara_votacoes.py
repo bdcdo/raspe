@@ -9,11 +9,13 @@ from typing import Any
 
 from pydantic import Field
 
+from raspe.utils import API_CAMARA
+
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
-_URI_VOTACAO = "https://dadosabertos.camara.leg.br/api/v2/votacoes/1713431-120"
-_URI_CCJC = "https://dadosabertos.camara.leg.br/api/v2/orgaos/2003"
-_URI_EVENTO = "https://dadosabertos.camara.leg.br/api/v2/eventos/68223"
+_URI_VOTACAO = f"{API_CAMARA}/votacoes/1713431-120"
+_URI_CCJC = f"{API_CAMARA}/orgaos/2003"
+_URI_EVENTO = f"{API_CAMARA}/eventos/68223"
 
 
 class InputCamaraVotacoes(IntervaloDatasMixin):
@@ -74,7 +76,7 @@ class OutputCamaraVotacoes(OutputRaiz):
     )
     uri_proposicao_objeto: str | None = Field(
         description="Endereço da proposição objeto da votação, ou nulo.",
-        examples=["https://dadosabertos.camara.leg.br/api/v2/proposicoes/2360801"],
+        examples=[f"{API_CAMARA}/proposicoes/2360801"],
     )
     descricao: str = Field(
         description="Descrição do resultado, como a Câmara a registra.",
@@ -98,7 +100,7 @@ class OutputCamaraVotacoesDetalhes(OutputRaiz):
             "`ementa` e `dataApresentacao`."
         ),
         examples=[[{
-            "id": 2196833, "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2196833", "siglaTipo": "PEC",
+            "id": 2196833, "uri": f"{API_CAMARA}/proposicoes/2196833", "siglaTipo": "PEC",
             "codTipo": 136, "numero": 45, "ano": 2019,
             "ementa": "Altera o Sistema Tributário Nacional e dá outras providências.  NOVA EMENTA: Altera o Sistema "
             "Tributário Nacional.",
@@ -141,12 +143,12 @@ class OutputCamaraVotacoesDetalhes(OutputRaiz):
     )
     ultima_apresentacao_proposicao_uri_proposicao_citada: str | None = Field(
         description="Endereço da proposição citada nessa apresentação, ou nulo.",
-        examples=["https://dadosabertos.camara.leg.br/api/v2/proposicoes/2372853"],
+        examples=[f"{API_CAMARA}/proposicoes/2372853"],
     )
     objetos_possiveis: list[dict[str, Any]] = Field(
         description="Proposições que poderiam ser objeto da votação, no mesmo formato de `proposicoes_afetadas`.",
         examples=[[{
-            "id": 2366097, "uri": "https://dadosabertos.camara.leg.br/api/v2/proposicoes/2366097", "siglaTipo": "RPD",
+            "id": 2366097, "uri": f"{API_CAMARA}/proposicoes/2366097", "siglaTipo": "RPD",
             "codTipo": 328, "numero": 11, "ano": 0,
             "ementa": "Requerimento de Retirada de Matéria da Pauta - PL 2932/2015",
             "dataApresentacao": "2023-05-30T13:32",
@@ -165,13 +167,13 @@ class OutputCamaraVotos(OutputRaiz):
     deputado_id: int = Field(description="Identificador do deputado.", examples=[74041])
     deputado_uri: str = Field(
         description="Endereço do deputado na API.",
-        examples=["https://dadosabertos.camara.leg.br/api/v2/deputados/74041"],
+        examples=[f"{API_CAMARA}/deputados/74041"],
     )
     deputado_nome: str = Field(description="Nome parlamentar do deputado.", examples=["Luiz Couto"])
     deputado_sigla_partido: str = Field(description="Partido do deputado na data do voto.", examples=["PT"])
     deputado_uri_partido: str = Field(
         description="Endereço do partido na API.",
-        examples=["https://dadosabertos.camara.leg.br/api/v2/partidos/36844"],
+        examples=[f"{API_CAMARA}/partidos/36844"],
     )
     deputado_sigla_uf: str = Field(description="Unidade da federação do deputado.", examples=["PB"])
     deputado_id_legislatura: int = Field(description="Legislatura do mandato do deputado.", examples=[57])
@@ -203,5 +205,5 @@ class OutputCamaraOrientacoes(OutputRaiz):
     )
     uri_partido_bloco: str | None = Field(
         description="Endereço do partido ou bloco na API, ou nulo.",
-        examples=["https://dadosabertos.camara.leg.br/api/v2/partidos/37906"],
+        examples=[f"{API_CAMARA}/partidos/37906"],
     )

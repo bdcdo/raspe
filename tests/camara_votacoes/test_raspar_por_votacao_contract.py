@@ -13,7 +13,7 @@ from responses import matchers
 
 from raspe.exceptions import APIError, ValidationError
 from raspe.scrapers.camara_votacoes import ScraperCamaraOrientacoes, ScraperCamaraVotacoesDetalhes, ScraperCamaraVotos
-from tests._helpers import registrar_resposta_api
+from tests._helpers import registrar_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/votacoes"
 
@@ -32,7 +32,7 @@ VOTACOES = {
 
 
 def _registrar(pasta: str, sufixo: str, votacao: str, amostra: str) -> None:
-    registrar_resposta_api(f"{API}/{votacao}{sufixo}", "camara_votacoes", f"{pasta}/{amostra}")
+    registrar_api(f"{API}/{votacao}{sufixo}", "camara_votacoes", f"{pasta}/{amostra}")
 
 
 @pytest.fixture(params=list(TABELAS), ids=lambda classe: classe.__name__)

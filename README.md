@@ -201,8 +201,14 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Câmara (discursos) | `raspe.camara_discursos()` | Discursos de deputados, com transcrição, resumo e palavras-chave, pela API oficial de Dados Abertos |
 | Câmara (órgãos) | `raspe.camara_orgaos()`, `camara_orgaos_detalhes()`, `camara_orgaos_membros()` | Comissões e demais órgãos, com os membros de cada um, pela API oficial de Dados Abertos |
 | Câmara (eventos) | `raspe.camara_eventos()`, `camara_eventos_detalhes()`, `camara_eventos_deputados()`, `camara_eventos_orgaos()`, `camara_eventos_pauta()` | Sessões, reuniões e audiências, com a presença de deputados, os órgãos e a pauta, pela API oficial de Dados Abertos |
+| Câmara (partidos e blocos) | `raspe.camara_partidos()`, `camara_partidos_detalhes()`, `camara_partidos_membros()`, `camara_partidos_lideres()`, `camara_blocos()`, `camara_blocos_partidos()` | Partidos, seus deputados e líderes, blocos e federações, pela API oficial de Dados Abertos |
+| Câmara (legislaturas, líderes e Mesa) | `raspe.camara_legislaturas()`, `camara_lideres()`, `camara_mesa()` | Legislaturas, líderes de bancada e Mesa Diretora de cada uma, pela API oficial de Dados Abertos |
+| Câmara (frentes e grupos) | `raspe.camara_frentes()`, `camara_grupos()` e mais cinco tabelas por frente ou grupo | Frentes parlamentares e grupos interparlamentares, com os membros, pela API oficial de Dados Abertos |
+| Câmara (referências) | `raspe.camara_referencias()` | Códigos e siglas aceitos nos filtros das demais tabelas da Câmara (tipos de evento, de órgão, temas, situações), pela API oficial de Dados Abertos |
 | Senado (votações) | `raspe.senado_votacoes()`, `senado_votacoes_comissao()`, `senado_orientacoes()` | Votações do Plenário e das comissões, com o voto de cada senador e a orientação das lideranças, pela API oficial de Dados Abertos |
 | Senado (senadores) | `raspe.senado_senadores()`, `senado_senadores_legislatura()` e outras nove tabelas por senador | Senadores em exercício, afastados ou por legislatura, dados pessoais, mandatos, licenças, filiações, comissões e cargos, pela API oficial de Dados Abertos |
+| Senado (tabelas dos processos) | `raspe.senado_processos_detalhes()`, `senado_documentos()`, `senado_emendas()`, `senado_relatorias()`, `senado_prazos()` | Detalhes, documentos, emendas, relatores e prazos dos processos do Senado, pela API oficial de Dados Abertos |
+| Senado (discursos) | `raspe.senado_discursos()`, `senado_senadores_discursos()`, `senado_senadores_apartes()`, `senado_discursos_texto()` | Pronunciamentos nas sessões do Senado e do Congresso, discursos e apartes de cada senador e o texto integral, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -451,6 +457,65 @@ Regras da API (vistas em 23/12/2026):
 - Código de senador inexistente não dá erro: a tabela sai vazia.
 - As licenças filtram pelo dia de início, com as duas pontas incluídas; sem datas, vêm todas.
 - Os valores vêm como a API os escreve, inclusive `"Sim"`/`"Não"` e o espaço no fim de `forma_tratamento` (`"Senador "`) na lista de senadores em exercício.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: detalhes, documentos, emendas, relatorias e prazos dos processos
+
+Cinco tabelas da API de Dados Abertos do Senado, que se cruzam com `raspe.senado_processos()` pelo id do processo (`id` lá e nos detalhes, `id_processo` nas demais):
+
+```python
+import raspe
+
+ids = list(raspe.senado_processos().raspar(pesquisa="inteligência artificial", ano=2023)["id"])
+raspe.senado_processos_detalhes().raspar(id_processo=ids)   # ementa, situação, norma gerada, despachos
+raspe.senado_documentos().raspar(id_processo=ids)           # pareceres, emendas, requerimentos, ofícios
+raspe.senado_emendas().raspar(id_processo=ids)
+raspe.senado_relatorias().raspar(id_processo=ids)
+raspe.senado_prazos().raspar(id_processo=ids)
+
+# Sem id do processo
+raspe.senado_documentos().raspar(sigla_colegiado="CCJ", sigla_tipo="PARECER", data_inicio="2024-01-01")
+raspe.senado_emendas().raspar(id_autor=5672)                # emendas de um senador
+raspe.senado_relatorias().raspar(id_senador=[5672, 5012])   # relatorias de senadores, com as em curso
+raspe.senado_relatorias().raspar(data_referencia="2024-11-12", sigla_tipo="PEC")
+raspe.senado_prazos().raspar(data_inicio="2024-01-01", data_fim="2024-12-31")
+```
+
+Regras da API (vistas em 23/12/2026):
+
+- Documentos, emendas e prazos: sem um filtro que tire o limite, a API devolveria só uma janela recente sem avisar e limita o período de cada consulta (6 meses nos documentos, 12 nas emendas e nos prazos). Nesse caso, a busca exige `data_inicio` (sem `data_fim`, vai até hoje) e o raspe divide o período em janelas. Tiram o limite: nos documentos, `id_processo`, `id_documento`, `codigo_materia`, `id_autor` e `id_ente_autor`; nas emendas, qualquer outro filtro; nos prazos, `id_processo`, `codigo_materia` e `data_referencia` (esta sem as datas). O período filtra pelo recebimento (documentos), pela apresentação (emendas) e pelo início do prazo, com as duas pontas incluídas.
+- Relatorias: com `id_processo`, `codigo_materia` ou `id_senador`, vem o histórico inteiro; com `data_referencia`, as em curso naquele dia; sem nenhum deles, as em curso hoje. O raspe não oferece o período da API, que traz só as relatorias designadas **e encerradas** nele; para as designadas num período, busque por senador ou processo e filtre `data_designacao`. O filtro `numero` da API devolve sempre vazio e também fica de fora.
+- O mesmo prazo pode valer para vários processos (o de sanção, por exemplo): sai numa linha por processo, com o mesmo `id`.
+- Processo inexistente em `senado_processos_detalhes()` dá erro (a API responde 404); numa lista, o raspe avisa e segue com os outros.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: discursos e apartes
+
+Quatro tabelas da API de Dados Abertos do Senado, que se cruzam pelo código do pronunciamento (`codigo_pronunciamento`) e, com as tabelas de senadores, pelo código do senador:
+
+```python
+import raspe
+
+# Pronunciamentos das sessões do período, de senadores e de autores externos, com a sessão
+discursos = raspe.senado_discursos().raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
+raspe.senado_discursos().raspar(sigla_casa="CN", data_inicio="2024-12-01")   # só as sessões do Congresso
+
+# Discursos e apartes de senadores
+raspe.senado_senadores_discursos().raspar(id_senador=825, data_inicio="2019-02-01")
+raspe.senado_senadores_apartes().raspar(id_senador=[825, 5672])               # sem datas, a carreira inteira
+
+# Texto integral
+raspe.senado_discursos_texto().raspar(codigo_pronunciamento=list(discursos["codigo_pronunciamento"]))
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- `senado_discursos()` exige `data_inicio` (sem `data_fim`, vai até hoje) e divide o período em janelas de um mês, o máximo que a API aceita. Vêm só as sessões com pronunciamento, uma linha por pronunciamento.
+- `senado_senadores_discursos()` exige `data_inicio` e divide o período em janelas de 12 meses: sem datas a API não devolve nada, e com período maior que um ano devolve só o último ano, sem avisar. `senado_senadores_apartes()` não tem limite: sem datas vêm todos.
+- Nos apartes, cada linha é o pronunciamento aparteado, e o partido e a UF na data são os do orador (`orador_*`), não os do senador pedido.
+- `senado_discursos_texto()` traz o texto puro como a API o manda. O pronunciamento sem texto puro (16 de 707 no fim de dezembro de 2024, todos de duas sessões do Congresso) responde 404, como o código inexistente, e a linha sai com `texto` nulo.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
@@ -766,6 +831,100 @@ Regras da API:
 - `data_hora_fim`, `url_audio`, `url_video` e as datas da fase do evento vêm sempre nulos; `uri_evento` vem vazio quando a API não liga o discurso a um evento.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Câmara: partidos e blocos pela API oficial
+
+Partidos, blocos partidários e federações da [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html). O `id` de `raspe.camara_partidos()` é o `id_partido` das demais tabelas de partido; o de `raspe.camara_blocos()`, o `id_bloco`:
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.camara_partidos()` | partido | `sigla`, `id_legislatura`, `data_inicio` e `data_fim` |
+| `raspe.camara_partidos_detalhes()` | partido, com a situação, o líder e as páginas | `id_partido` |
+| `raspe.camara_partidos_membros()` | deputado do partido hoje | `id_partido` |
+| `raspe.camara_partidos_lideres()` | líder ou vice-líder do partido na legislatura atual | `id_partido` |
+| `raspe.camara_blocos()` | bloco ou federação | `id_legislatura`; ou `id_bloco` |
+| `raspe.camara_blocos_partidos()` | partido de um bloco em vigor | `id_bloco` |
+
+```python
+import raspe
+
+partidos = raspe.camara_partidos().raspar(id_legislatura=57)
+membros = raspe.camara_partidos_membros().raspar(id_partido=partidos["id"].tolist())
+blocos = raspe.camara_blocos().raspar(id_legislatura=57)
+```
+
+Regras da API (vistas em 23/12/2026):
+
+- Sem filtro, `camara_partidos()` traz só os partidos com deputados em exercício hoje; com `id_legislatura`, os da legislatura; com datas, os que tiveram deputados no período (67 desde 1990).
+- `camara_partidos_membros()` traz só os deputados de hoje: as datas e a legislatura da API não trazem quem saiu e ficam de fora. Para quem passou pelo partido numa legislatura, use `raspe.camara_deputados().raspar(id_legislatura=..., sigla_partido=...)`.
+- `camara_partidos_lideres()` só tem a legislatura atual; os líderes de outras estão em `raspe.camara_lideres()`.
+- Sem filtro, `camara_blocos()` traz os blocos em vigor; com `id_legislatura`, todos os da legislatura, da 52ª em diante.
+- `camara_blocos_partidos()` só tem os blocos em vigor. Nas colunas `id` e `uri` vem o bloco ou a federação pela qual o partido entra, e não o partido (a federação PSDB-Cidadania, 585, dentro do bloco 589).
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Câmara: legislaturas, líderes e Mesa pela API oficial
+
+As legislaturas e, de cada uma, os líderes e a Mesa Diretora, pela [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html):
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.camara_legislaturas()` | legislatura, com início e fim | `data` (a legislatura em curso no dia); ou `id_legislatura` |
+| `raspe.camara_lideres()` | líder, vice-líder ou representante, por cargo e período | `id_legislatura` |
+| `raspe.camara_mesa()` | deputado da Mesa Diretora, por cargo e período | `id_legislatura` |
+
+```python
+import raspe
+
+legislaturas = raspe.camara_legislaturas().raspar()
+lideres = raspe.camara_lideres().raspar(id_legislatura=57)
+mesa = raspe.camara_mesa().raspar(id_legislatura=[56, 57])
+```
+
+Os líderes e a Mesa só existem da 52ª legislatura (2003) em diante. O cadastro de líderes repete algumas linhas inteiras (35 na 56ª legislatura, vistas em 23/12/2026); `camara_lideres()` as devolve uma vez só. As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Câmara: frentes e grupos pela API oficial
+
+Frentes parlamentares e grupos interparlamentares (de cooperação com parlamentos de outros países), pela [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html). O `id` da lista é o `id_frente` ou o `id_grupo` das demais tabelas:
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.camara_frentes()` | frente | `id_legislatura` |
+| `raspe.camara_frentes_detalhes()` | frente, com o coordenador e o contato | `id_frente` |
+| `raspe.camara_frentes_membros()` | deputado da frente | `id_frente` |
+| `raspe.camara_grupos()` | grupo | nenhum |
+| `raspe.camara_grupos_detalhes()` | grupo, com o ofício da última mudança | `id_grupo` |
+| `raspe.camara_grupos_historico()` | mudança de estado do grupo | `id_grupo` |
+| `raspe.camara_grupos_membros()` | parlamentar do grupo, por cargo e período | `id_grupo` com `data_inicio`; `data_fim` |
+
+```python
+import raspe
+
+frentes = raspe.camara_frentes().raspar(id_legislatura=57)
+membros = raspe.camara_frentes_membros().raspar(id_frente=55703)
+grupos = raspe.camara_grupos().raspar()
+membros_grupo = raspe.camara_grupos_membros().raspar(id_grupo=4, data_inicio="2023-02-01")
+```
+
+Regras da API (vistas em 23/12/2026):
+
+- Sem filtro, `camara_frentes()` traz as frentes de todas as legislaturas, da 52ª em diante (1.443).
+- Sem data, a API listaria só os membros de hoje; por isso `camara_grupos_membros()` exige `data_inicio`. Vêm as participações que tocam o período.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Câmara: tabelas de referência pela API oficial
+
+`raspe.camara_referencias()` traz os códigos e siglas aceitos nos filtros das demais tabelas da Câmara, como `cod_tipo_evento` de `raspe.camara_eventos()` e `cod_tipo_orgao` de `raspe.camara_orgaos()`. A `tabela` é uma de 13 (valor ou lista), no formato `area/tabela`:
+
+```python
+import raspe
+
+tipos = raspe.camara_referencias().raspar(tabela="eventos/codTipoEvento")
+varias = raspe.camara_referencias().raspar(tabela=["orgaos/codTipoOrgao", "proposicoes/codTema"])
+```
+
+As tabelas: `deputados/codSituacao`, `deputados/codTipoProfissao`, `deputados/siglaUF`, `deputados/tipoDespesa`, `eventos/codSituacaoEvento`, `eventos/codTipoEvento`, `orgaos/codSituacao`, `orgaos/codTipoOrgao`, `proposicoes/codSituacao`, `proposicoes/codTema`, `proposicoes/codTipoAutor`, `proposicoes/codTipoTramitacao` e `proposicoes/siglaTipo`. Todas têm as colunas `cod`, `sigla`, `nome` e `descricao`, em texto; a tabela que se identifica pela sigla deixa `cod` vazio.
 
 ## 🛡️ Robustez e Validações
 

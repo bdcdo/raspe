@@ -14,7 +14,7 @@ import responses
 from raspe.exceptions import APIError, ScraperError, ValidationError
 from raspe.schemas.receita_atos import OutputReceitaRelacoes, OutputReceitaTextos
 from raspe.scrapers.receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
-from tests._helpers import load_sample, registrar_resposta_api
+from tests._helpers import load_sample, registrar_api
 
 API = "https://normasinternet2.receita.fazenda.gov.br/api/consulta-externa/ato"
 # Corpo do 406 do portal, só com o campo que explica a recusa.
@@ -22,11 +22,11 @@ SEM_VISAO = {"message": "A visão solicitada não está disponível para este at
 
 
 def _texto(ato: int, amostra: str, visao: str = "multivigente") -> None:
-    registrar_resposta_api(f"{API}/{ato}/visao/{visao}", "receita", f"receita_textos/{amostra}")
+    registrar_api(f"{API}/{ato}/visao/{visao}", "receita", f"receita_textos/{amostra}")
 
 
 def _relacoes(ato: int, amostra: str) -> None:
-    registrar_resposta_api(f"{API}/{ato}/visao-relacional", "receita", f"receita_relacoes/{amostra}")
+    registrar_api(f"{API}/{ato}/visao-relacional", "receita", f"receita_relacoes/{amostra}")
 
 
 @pytest.fixture

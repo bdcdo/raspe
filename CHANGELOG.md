@@ -8,6 +8,19 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionados os discursos e apartes do Senado pela API oficial de Dados Abertos: `raspe.senado_discursos()` (os
+  pronunciamentos das sessões de um período, com a sessão, em janelas de um mês), `raspe.senado_senadores_discursos()`
+  (em janelas de 12 meses, porque a API corta o período maior que um ano), `raspe.senado_senadores_apartes()` e
+  `raspe.senado_discursos_texto()`, com o texto integral (nulo quando a API não tem o texto puro). As listas por
+  período exigem `data_inicio` (#29).
+- Adicionados os partidos, blocos, legislaturas, frentes, grupos e tabelas de referência da Câmara pela API oficial de
+  Dados Abertos: `raspe.camara_partidos()`, `raspe.camara_partidos_detalhes()`, `raspe.camara_partidos_membros()`,
+  `raspe.camara_partidos_lideres()`, `raspe.camara_blocos()`, `raspe.camara_blocos_partidos()`,
+  `raspe.camara_legislaturas()`, `raspe.camara_lideres()`, `raspe.camara_mesa()`, `raspe.camara_frentes()`,
+  `raspe.camara_frentes_detalhes()`, `raspe.camara_frentes_membros()`, `raspe.camara_grupos()`,
+  `raspe.camara_grupos_detalhes()`, `raspe.camara_grupos_historico()`, `raspe.camara_grupos_membros()` e
+  `raspe.camara_referencias()`. As tabelas por item recebem o id (valor ou lista) e o devolvem como coluna;
+  `camara_grupos_membros()` exige `data_inicio`, porque sem ela a API devolveria só os membros de hoje (#29).
 - Adicionado o raspador `raspe.receita()`, que lista os atos do portal de normas da Receita Federal
   (`normas.receita.fazenda.gov.br`), com os filtros `pesquisa`, `ano`, `numero`, `tipo`, `orgao`, `data_inicio`,
   `data_fim` e `apenas_vigentes` e onze colunas por ato.
@@ -59,6 +72,14 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `senado_senadores_profissoes()`, `senado_senadores_mandatos()`, `senado_senadores_licencas()`,
   `senado_senadores_historico_academico()`, `senado_senadores_filiacoes()`, `senado_senadores_comissoes()` e
   `senado_senadores_cargos()`, que recebem `id_senador` (valor ou lista) (#29).
+- Adicionadas as tabelas dos processos do Senado pela API oficial de Dados Abertos, que se cruzam com
+  `raspe.senado_processos()` pelo id do processo: `raspe.senado_processos_detalhes()` (recebe `id_processo`, valor ou
+  lista), `raspe.senado_documentos()`, `raspe.senado_emendas()`, `raspe.senado_relatorias()` e
+  `raspe.senado_prazos()`. Documentos, emendas e prazos exigem `data_inicio` sem um filtro que tire o limite de
+  período da API (o processo, o autor, a matéria, a data de referência...; a lista de cada tabela está no README),
+  porque a API devolveria só uma janela recente, e dividem o período nas janelas que ela aceita (6 meses nos
+  documentos, 12 nas demais). As relatorias não têm filtro por período, porque o da API traz só as
+  designadas e encerradas nele; sem processo, matéria, senador ou `data_referencia`, vêm as em curso hoje (#29).
 - Adicionado o raspador `raspe.senado_processos()`, que lista os processos legislativos do Senado Federal e do
   Congresso Nacional (projetos de lei, PECs, requerimentos) pela API oficial de Dados Abertos
   (`legis.senado.leg.br/dadosabertos/processo`), com 21 colunas por processo e os filtros `pesquisa`, `ano`,
@@ -109,6 +130,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
+- Modificada a lista vazia num id ou filtro das APIs de Dados Abertos (`raspar(id_votacao=[])`): devolve um DataFrame
+  vazio, sem requisição, em vez de `ValidationError` (#29).
+- Modificada a lista com item repetido nas APIs de Dados Abertos: cada item é consultado uma vez só (#29).
 - **Quebra de compatibilidade** em `raspe.camara()`: `ementa` passou a trazer a ementa (antes trazia a situação da
   norma), a situação foi para a coluna nova `situacao`, as duas sem os rótulos `Ementa:` e `Situação:`, e `descricao`
   deixou de existir.
@@ -171,6 +195,13 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigido `raspe.camara_deputados_orgaos()` sem `data_fim`, que perdia as participações iniciadas antes de
+  `data_inicio`: a data final vai com o dia de hoje (#29).
+- Corrigida a mensagem de coluna inteira com valor que não é inteiro nas APIs de Dados Abertos: diz a tabela, a
+  coluna e os valores (#29).
+- Corrigido o filtro com valor 0 nas tabelas das APIs de Dados Abertos (`codigo_materia=0`, por exemplo): ele
+  dispensava a data inicial, mas não ia à API, que devolvia a janela padrão sem o filtro. Agora vai, e texto vazio em
+  qualquer filtro é recusado (#29).
 - Corrigida a leitura de respostas comprimidas em Brotli ou Zstandard: os raspadores pediam `br` e `zstd` sem ter como
   descomprimir, e `raspe.camara()` falhava em toda busca com o erro de página sem contagem de resultados.
 - Corrigida a ementa cortada com `...` em `raspe.senado()`; ela agora vem inteira.

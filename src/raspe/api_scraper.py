@@ -21,15 +21,15 @@ atende. A base cuida do resto:
 
 Exemplo de tabela (``raspe.camara_votos()``)::
 
-    class ScraperCamaraVotos(APIScraper):
+    class ScraperCamaraVotos(CamaraAPIScraper):
         nome = "CAMARA_VOTOS"
-        api_raiz = API_CAMARA
         schema_entrada = InputCamaraVotos
         schema_saida = OutputCamaraVotos
         rotas = {"id_votacao": Rota("/votacoes/{id}/votos")}
 
-As tabelas do Senado herdam de :class:`SenadoAPIScraper`, que acha os registros
-na resposta (``registros``) e desembrulha as listas do XML convertido (``listas``).
+As tabelas da Câmara herdam de :class:`CamaraAPIScraper`, que fixa a raiz; as do Senado,
+de :class:`SenadoAPIScraper`, que acha os registros na resposta (``registros``) e
+desembrulha as listas do XML convertido (``listas``).
 O passo a passo para acrescentar uma tabela está no ``CONTRIBUTING.md``.
 """
 
@@ -50,13 +50,14 @@ import requests
 from .base_scraper import BaseScraper
 from .corpo_json import TRECHO, exigir_json, ler_json
 from .exceptions import APIError, ValidationError
-from .utils import nivel_de_pilha_fora_do_pacote
-
-API_CAMARA = "https://dadosabertos.camara.leg.br/api/v2"
-API_SENADO = "https://legis.senado.leg.br/dadosabertos"
+from .utils import API_CAMARA, API_SENADO, nivel_de_pilha_fora_do_pacote
 
 #: Filtro de período mais comum das duas APIs: ``data_inicio`` -> ``dataInicio``, ``data_fim`` -> ``dataFim``.
 FILTROS_DE_DATA = {'data_inicio': 'dataInicio', 'data_fim': 'dataFim'}
+
+#: Ordenação por ``id`` crescente, que mantém estável a paginação das listas da Câmara (em ``Rota.fixos``).
+#: Só nas listas que a aceitam: boa parte dos sub-recursos responde 400 a ``ordenarPor``.
+ORDEM_POR_ID = {'ordenarPor': 'id', 'ordem': 'ASC'}
 
 
 @dataclass(frozen=True)
@@ -72,14 +73,18 @@ class Rota:
         filtros: Parâmetro de ``raspar()`` -> parâmetro da API, para os filtros que a
             rota aceita. Parâmetro do schema fora daqui, com valor, é recusado.
         fixos: Parâmetros enviados em toda consulta, como a ordenação que mantém a
-            paginação estável.
+            paginação estável (:data:`ORDEM_POR_ID`).
         meses_por_consulta: Maior distância entre ``data_inicio`` e ``data_fim`` que
             uma consulta aceita; o período maior sai em janelas desse tamanho.
         mesmo_ano: As duas datas de uma consulta precisam cair no mesmo ano; o
             período que atravessa anos sai numa consulta por ano.
         exige_periodo: Sem data inicial, a API devolve só uma janela padrão (os
             últimos meses, o ano corrente), sem avisar. ``raspar()`` exige
-            ``data_inicio`` e, sem ``data_fim``, vai até hoje.
+            ``data_inicio``. Sem ``data_fim``, vale o padrão da API, salvo onde
+            :meth:`preenche_fim` manda a data de hoje.
+        ate_hoje: Sem ``data_fim``, a API não vai até hoje: filtra pelo início do
+            registro e corta o que começou antes de ``data_inicio`` e ainda toca o
+            período (órgãos de um deputado). A base manda ``data_fim`` com hoje.
         coluna_data: Coluna com o dia do registro (YYYY-MM-DD), para a rota cujo
             filtro deixa de fora parte do último dia do período (as votações da
             Câmara tratam ``dataFim`` quase como exclusiva). Com ela, cada consulta
@@ -109,6 +114,7 @@ class Rota:
     meses_por_consulta: int | None = None
     mesmo_ano: bool = False
     exige_periodo: bool = False
+    ate_hoje: bool = False
     coluna_data: str | None = None
     formato_data: str = "%Y-%m-%d"
     dispensam_periodo: tuple[str, ...] = ()
@@ -153,7 +159,7 @@ class Rota:
         return self.divide_periodo and not self.periodo_livre(kwargs)
 
     def preenche_fim(self, kwargs: dict[str, Any]) -> bool:
-        """Diz se ``data_fim`` que falta vai até hoje: a consulta sai em janelas ou a data vai no caminho.
+        """Diz se ``data_fim`` que falta vai até hoje: consulta em janelas, data no caminho ou rota ``ate_hoje``.
 
         Args:
             kwargs: Parâmetros da consulta.
@@ -161,7 +167,7 @@ class Rota:
         Returns:
             bool: ``True`` se ``data_fim`` ausente vira a data de hoje.
         """
-        return self.divide(kwargs) or 'data_fim' in self.no_caminho
+        return self.divide(kwargs) or 'data_fim' in self.no_caminho or self.ate_hoje
 
 
 _CAMPO_DO_CAMINHO = re.compile(r"\{(\w+)\}")
@@ -242,8 +248,9 @@ class APIScraper(BaseScraper):
 
     Atributos de classe (a subclasse declara):
         nome: Nome da fonte no logger e na pasta de download (``CAMARA_VOTOS``).
-        api_raiz: :data:`API_CAMARA`, :data:`API_SENADO` ou a raiz de outra API de mesma forma (um
-            endpoint por id, com resposta em JSON), como a do portal de normas da Receita Federal.
+        api_raiz: :data:`API_CAMARA` ou :data:`API_SENADO` (já declarada em
+            :class:`CamaraAPIScraper` e :class:`SenadoAPIScraper`), ou a raiz de outra API de
+            mesma forma (um endpoint por id, em JSON), como a do portal de normas da Receita.
         rotas: Parâmetro de id que escolhe a rota -> :class:`Rota`. A chave
             ``None`` é a rota sem id; sem ela, um dos ids é obrigatório. Os ids
             são campos do schema de entrada e colunas do de saída.
@@ -355,27 +362,33 @@ class APIScraper(BaseScraper):
             **kwargs: Parâmetros de ``raspar()``.
 
         Returns:
-            dict: Parâmetros validados, com as datas em YYYY-MM-DD e, na rota que
-            divide o período, ``data_fim`` preenchida com hoje quando faltou.
+            dict: Parâmetros validados, com as datas em YYYY-MM-DD; ``data_fim``
+            preenchida com hoje quando faltou e :meth:`Rota.preenche_fim` manda; e as
+            listas sem repetição, na ordem em que vieram. Lista vazia passa: a busca
+            devolve um DataFrame vazio, com as colunas do schema, sem requisição.
 
         Raises:
-            ValidationError: Se algum parâmetro for inválido; se um id vier vazio;
+            ValidationError: Se algum parâmetro for inválido; se um parâmetro vier como
+                texto vazio, ou como lista com texto vazio;
                 se vier mais de um id, ou nenhum quando a tabela exige; se vier um
                 filtro que a rota não aceita; ou se a rota exige período e falta
                 ``data_inicio`` (ver :class:`Rota`).
         """
         kwargs = super()._validar_parametros(**kwargs)
         metodo = f"{type(self).__name__}.raspar()"
-        # Lista vazia em qualquer filtro faria zero consultas e devolveria um DataFrame vazio sem aviso.
-        ids = self.parametros_de_id()
+        # Texto vazio iria à API como filtro vazio, que ela ignora ou recusa. A lista faz uma consulta por item
+        # (BaseScraper._raspar): a vazia não faz nenhuma, e o item repetido repetiria a consulta e as linhas.
         for nome, valor in kwargs.items():
-            if (isinstance(valor, list) and (not valor or "" in valor)) or (valor == "" and nome in ids):
+            if ("" in valor if isinstance(valor, list) else valor == ""):
                 raise ValidationError(f"{metodo}: '{nome}' não pode ser vazio.")
+            if isinstance(valor, list):
+                kwargs[nome] = list(dict.fromkeys(valor))
+        ids = self.parametros_de_id()
         chave, rota = self._escolher_rota(kwargs)
         onde = f"com '{chave}'" if chave else "sem id"
         recusados = [
             nome for nome, valor in kwargs.items()
-            if valor is not None and nome not in self.parametros_de_id() and nome not in rota.filtros
+            if valor is not None and nome not in ids and nome not in rota.filtros
             and nome not in rota.no_caminho
         ]
         if recusados:
@@ -398,7 +411,10 @@ class APIScraper(BaseScraper):
             )
         if kwargs.get('data_inicio') and not kwargs.get('data_fim') and rota.preenche_fim(kwargs):
             if kwargs['data_inicio'] > _hoje():
-                raise ValidationError(f"'data_inicio' ({kwargs['data_inicio']}) não pode ser posterior a hoje.")
+                raise ValidationError(
+                    f"'data_inicio' ({kwargs['data_inicio']}) não pode ser posterior a hoje: sem 'data_fim', a busca "
+                    "vai até hoje."
+                )
             kwargs['data_fim'] = _hoje()
         faltando = [nome for nome in rota.no_caminho if kwargs.get(nome) is None]
         if faltando:
@@ -483,7 +499,11 @@ class APIScraper(BaseScraper):
             **{nome: quote(str(valor), safe="") for nome, valor in no_caminho.items()}
         )
         query: dict[str, Any] = dict(rota.fixos)
-        query.update({parametro: valores[nome] for nome, parametro in rota.filtros.items() if valores.get(nome)})
+        # Vai todo filtro com valor, também o 0: periodo_livre conta o filtro presente, e tirá-lo da query
+        # devolveria a janela padrão da API sem o filtro.
+        query.update({
+            parametro: valores[nome] for nome, parametro in rota.filtros.items() if valores.get(nome) is not None
+        })
         if rota.paginada:
             query['itens'] = self.ITENS_POR_PAGINA
         return query
@@ -628,6 +648,11 @@ class APIScraper(BaseScraper):
 
         Returns:
             pd.DataFrame: O mesmo DataFrame, com os dtypes ajustados.
+
+        Raises:
+            APIError: Se uma coluna que o schema declara ``int`` trouxer valor que não é
+                inteiro (texto, fração, objeto): a API mudou o formato do campo, e
+                convertê-lo em nulo perderia o dado.
         """
         if self.schema_saida is None:
             return df
@@ -636,10 +661,27 @@ class APIScraper(BaseScraper):
             if dtype is None or coluna not in df.columns:
                 continue
             if dtype == "Int64":
-                # Parte das rotas do Senado manda número como texto ("5672"); valor que não é número é erro.
-                df[coluna] = pd.to_numeric(df[coluna])
+                numeros = pd.to_numeric(df[coluna], errors="coerce")
+                # Texto vazio é nulo, como no pd.to_numeric sem coerce.
+                fora = df[coluna][(numeros.isna() & df[coluna].notna() & df[coluna].ne("")) | (numeros % 1 > 0)]
+                if not fora.empty:
+                    raise APIError(
+                        f"{self.nome_buscador}: a coluna {coluna!r}, que o schema declara inteira, veio de {self._url} "
+                        f"com valores que não são inteiros: {list(dict.fromkeys(map(str, fora)))[:5]}. A API pode "
+                        "ter mudado o formato do campo."
+                    )
+                df[coluna] = numeros
             df[coluna] = df[coluna].astype(dtype)
         return df
+
+
+class CamaraAPIScraper(APIScraper):
+    """Base das tabelas da API de Dados Abertos da Câmara: a raiz é :data:`API_CAMARA`.
+
+    A resposta traz os registros em ``dados`` (ver :meth:`APIScraper._itens`).
+    """
+
+    api_raiz = API_CAMARA
 
 
 # Marca do embrulho de lista sem a chave esperada (``None`` é lista vazia).
@@ -684,12 +726,19 @@ class SenadoAPIScraper(APIScraper):
             prefixo: ``{"IdentificacaoParlamentar": {"CodigoParlamentar": ...}}`` dá a
             coluna ``codigo_parlamentar``, e não ``identificacao_parlamentar_codigo_parlamentar``.
             Sobem antes de ``listas``, que então os vê como campos do registro.
+        explodir: Lista embrulhada do registro, como ``(campo, chave)``, cujos itens
+            viram os registros, cada um com os campos do registro de fora:
+            ``("Pronunciamentos", "Pronunciamento")`` numa lista de sessões dá um
+            registro por pronunciamento, com os campos da sessão. O registro sem
+            itens não dá linha. Vem antes de ``sem_prefixo`` e ``listas``, que então
+            veem os campos do item.
     """
 
     api_raiz = API_SENADO
     registros: ClassVar[tuple[str, ...]] = ()
     listas: ClassVar[dict[str, str]] = {}
     sem_prefixo: ClassVar[tuple[str, ...]] = ()
+    explodir: ClassVar[tuple[str, str] | None] = None
 
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
         """Os registros de uma resposta do Senado, seguindo ``registros``.
@@ -703,10 +752,11 @@ class SenadoAPIScraper(APIScraper):
             corpo: Resposta decodificada.
 
         Returns:
-            list[dict]: Um dicionário por registro, com os campos de ``listas`` já como lista.
+            list[dict]: Um dicionário por registro (por item de ``explodir``, onde a
+            tabela o declara), com os campos de ``listas`` já como lista.
 
         Raises:
-            APIError: Se a resposta não tiver a forma de ``registros``.
+            APIError: Se a resposta não tiver a forma de ``registros`` ou de ``explodir``.
         """
         no = corpo
         xml_convertido = False
@@ -726,7 +776,32 @@ class SenadoAPIScraper(APIScraper):
         itens = _como_lista(no)
         if itens is None or not all(isinstance(item, dict) for item in itens):
             self._fora_do_formato(corpo)
+        if self.explodir is not None:
+            itens = [linha for item in itens for linha in self._explodido(item, *self.explodir)]
         return [self._desembrulhar(item) for item in itens]
+
+    def _explodido(self, item: dict[str, Any], campo: str, chave: str) -> list[dict[str, Any]]:
+        """Um registro por item da lista ``campo`` > ``chave``, com os demais campos de ``item``.
+
+        Raises:
+            APIError: Se a lista não vier embrulhada em ``chave``, se um item não for
+                objeto ou se tiver o nome de um campo de ``item``.
+        """
+        fora = {nome: valor for nome, valor in item.items() if nome != campo}
+        linhas = []
+        for dentro in self._lista_embrulhada(item, campo, chave):
+            problema = None
+            if not isinstance(dentro, dict):
+                problema = "não é um objeto"
+            elif repetidos := sorted(dentro.keys() & fora.keys()):
+                problema = f"repete os campos {repetidos}"
+            if problema:
+                raise APIError(
+                    f"{self.nome_buscador}: um item de {campo!r} de um registro de {self._url} {problema}, "
+                    "e a coleta parou."
+                )
+            linhas.append({**fora, **dentro})
+        return linhas
 
     def _fora_do_formato(self, corpo: Any) -> NoReturn:
         """Levanta ``APIError``: a resposta não tem os registros onde ``registros`` diz."""
@@ -769,15 +844,24 @@ class SenadoAPIScraper(APIScraper):
                 )
             item.update(campos)
         for campo, chave in self.listas.items():
-            dentro = item.get(campo)
-            # Embrulho vazio ({}) é lista vazia; embrulho com outra chave, fora do formato.
-            if isinstance(dentro, dict):
-                dentro = dentro.get(chave, _FORA if dentro else None)
-            lista = _como_lista(dentro)
-            if lista is None:
-                raise APIError(
-                    f"{self.nome_buscador}: o campo {campo!r} de um registro de {self._url} não traz a lista "
-                    f"{chave!r}, e a coleta parou. Campo: {str(item.get(campo))[:TRECHO]}"
-                )
-            item[campo] = lista
+            item[campo] = self._lista_embrulhada(item, campo, chave)
         return item
+
+    def _lista_embrulhada(self, item: dict[str, Any], campo: str, chave: str) -> list[Any]:
+        """A lista que o XML embrulha em ``item[campo][chave]``; vazia se o campo faltar.
+
+        Raises:
+            APIError: Se o embrulho não trouxer a chave esperada (a API mudou o nome
+                do item, e a lista sairia vazia sem aviso).
+        """
+        dentro = item.get(campo)
+        # Embrulho vazio ({}) é lista vazia; embrulho com outra chave, fora do formato.
+        if isinstance(dentro, dict):
+            dentro = dentro.get(chave, _FORA if dentro else None)
+        lista = _como_lista(dentro)
+        if lista is None:
+            raise APIError(
+                f"{self.nome_buscador}: o campo {campo!r} de um registro de {self._url} não traz a lista "
+                f"{chave!r}, e a coleta parou. Campo: {str(item.get(campo))[:TRECHO]}"
+            )
+        return lista

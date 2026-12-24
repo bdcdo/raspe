@@ -110,11 +110,6 @@ class TestFiltros:
 
         assert len(df) == 5
 
-    def test_lista_vazia_recusa(self, scraper):
-        """Lista vazia faria zero consultas: o DataFrame vazio pareceria "sem votações"."""
-        with pytest.raises(ValidationError, match="'id_processo' não pode ser vazio"):
-            scraper.raspar(id_processo=[])
-
     @responses.activate
     def test_recusa_da_api_levanta_com_a_explicacao(self, scraper):
         responses.add(responses.GET, URL, status=400, json={

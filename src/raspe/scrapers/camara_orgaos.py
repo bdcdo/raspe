@@ -23,7 +23,11 @@ Regras da API, vistas ao vivo em 2026-12-23:
   tipo 4, são 0 sem data e 142 desde 1900).
 - ``/orgaos/{id}/membros`` sem data traz só os membros de hoje (130 na CCJC,
   contra 4.723 desde 1900). Com datas, as participações que tocam o período. O
-  raspador exige ``data_inicio``; sem ``data_fim``, vai até hoje.
+  raspador exige ``data_inicio``; sem ``data_fim``, a API vai até hoje (em
+  24/12/2026, a CCJC desde 2025-06-01 dava 394 com e sem ``dataFim`` de hoje).
+  Com ``data_inicio`` futura, vêm os membros sem data de fim, que a API dá como
+  ainda no órgão (134 na CCJC em março de 2027, com ou sem ``dataFim``): o
+  raspador aceita, porque é a resposta do cadastro, e não uma janela cortada.
 - ``/orgaos/{id}`` responde 400 a ``itens``; órgão inexistente responde 404.
 - As duas listas paginam com ``itens`` e mandam ``X-Total-Count``. ``/orgaos``
   vai ordenada por ``id`` (os 2.397 desde 1900 vieram sem repetição). Os
@@ -39,7 +43,7 @@ Exemplo:
 
 from typing import Any
 
-from ..api_scraper import API_CAMARA, FILTROS_DE_DATA, APIScraper, Rota
+from ..api_scraper import FILTROS_DE_DATA, ORDEM_POR_ID, CamaraAPIScraper, Rota
 from ..exceptions import ValidationError
 from ..schemas.camara_orgaos import (
     InputCamaraOrgaos,
@@ -51,11 +55,10 @@ from ..schemas.camara_orgaos import (
 )
 
 
-class ScraperCamaraOrgaos(APIScraper):
+class ScraperCamaraOrgaos(CamaraAPIScraper):
     """Lista de órgãos da Câmara (``/orgaos``), por sigla, tipo ou data de criação."""
 
     nome = "CAMARA_ORGAOS"
-    api_raiz = API_CAMARA
     coluna_id = 'id'
     schema_entrada = InputCamaraOrgaos
     schema_saida = OutputCamaraOrgaos
@@ -64,7 +67,7 @@ class ScraperCamaraOrgaos(APIScraper):
             "/orgaos",
             paginada=True,
             filtros={**FILTROS_DE_DATA, 'sigla': 'sigla', 'cod_tipo_orgao': 'codTipoOrgao'},
-            fixos={'ordenarPor': 'id', 'ordem': 'ASC'},
+            fixos=ORDEM_POR_ID,
         ),
     }
 
@@ -90,21 +93,19 @@ class ScraperCamaraOrgaos(APIScraper):
         return kwargs
 
 
-class ScraperCamaraOrgaosDetalhes(APIScraper):
+class ScraperCamaraOrgaosDetalhes(CamaraAPIScraper):
     """Detalhes de órgãos da Câmara (``/orgaos/{id}``), uma linha por órgão."""
 
     nome = "CAMARA_ORGAOS_DETALHES"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorOrgao
     schema_saida = OutputCamaraOrgaosDetalhes
     rotas = {'id_orgao': Rota("/orgaos/{id}")}
 
 
-class ScraperCamaraOrgaosMembros(APIScraper):
+class ScraperCamaraOrgaosMembros(CamaraAPIScraper):
     """Membros de órgãos da Câmara (``/orgaos/{id}/membros``) num período."""
 
     nome = "CAMARA_ORGAOS_MEMBROS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraOrgaosMembros
     schema_saida = OutputCamaraOrgaosMembros
     rotas = {'id_orgao': Rota("/orgaos/{id}/membros", paginada=True, filtros=FILTROS_DE_DATA, exige_periodo=True)}

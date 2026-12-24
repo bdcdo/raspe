@@ -28,6 +28,31 @@ Schema: `OutputCamara`.
 | `situacao` | texto ou nulo | Situação da norma, ou nulo quando o portal não a preenche. | Revogada |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.camara_blocos()`
+
+Schema: `OutputCamaraBlocos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_bloco` | inteiro ou nulo | Bloco pedido em `id_bloco`, ou nulo. | 584 |
+| `id` | inteiro | Identificador do bloco. | 584 |
+| `uri` | texto | Endereço do bloco na API. | https://dadosabertos.camara.leg.br/api/v2/blocos/584 |
+| `nome` | texto | Nome do bloco. | Federação Brasil da Esperança - Fe Brasil |
+| `id_legislatura` | inteiro | Legislatura do bloco. | 57 |
+| `federacao` | booleano | Se é uma federação de partidos. | True |
+
+## `raspe.camara_blocos_partidos()`
+
+Schema: `OutputCamaraBlocosPartidos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_bloco` | inteiro | Bloco pedido em `id_bloco`. | 589 |
+| `id` | inteiro | Bloco ou federação pela qual o partido entra no bloco pedido: a API põe aqui esse id, e não o do partido. | 585 |
+| `sigla` | texto | Sigla do partido. | PSDB |
+| `nome` | texto | Nome do partido. | Partido da Social Democracia Brasileira |
+| `uri` | texto | Endereço montado pela API com o `id` acima; não é o do partido. | https://dadosabertos.camara.leg.br/api/v2/partidos/585 |
+
 ## `raspe.camara_deputados()`
 
 Schema: `OutputCamaraDeputados`.
@@ -355,6 +380,212 @@ Schema: `OutputCamaraEventosPauta`.
 | `uri_votacao` | texto ou nulo | Votação do item na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/votacoes/2175977-108/ |
 | `situacao_item` | texto ou nulo | O que aconteceu com o item. | Não deliberado em razão do cumprimento do prazo de vista |
 
+## `raspe.camara_frentes()`
+
+Schema: `OutputCamaraFrentes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador da frente. | 52171 |
+| `uri` | texto | Endereço da frente na API. | https://dadosabertos.camara.leg.br/api/v2/frentes/52171 |
+| `titulo` | texto | Nome da frente. | FRENTE PLURISSETORIAL EM DEFESA DAS FORÇAS ARMADAS |
+| `id_legislatura` | inteiro | Legislatura da frente. | 52 |
+
+## `raspe.camara_frentes_detalhes()`
+
+Schema: `OutputCamaraFrentesDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_frente` | inteiro | Frente pedida em `id_frente`. | 55703 |
+| `id` | inteiro | Identificador da frente. | 52171 |
+| `uri` | texto | Endereço da frente na API. | https://dadosabertos.camara.leg.br/api/v2/frentes/52171 |
+| `titulo` | texto | Nome da frente. | FRENTE PLURISSETORIAL EM DEFESA DAS FORÇAS ARMADAS |
+| `id_legislatura` | inteiro | Legislatura da frente. | 52 |
+| `telefone` | texto ou nulo | Telefone, ou nulo. | 3215-5344 |
+| `email` | texto ou nulo | E-mail, ou nulo. | dep.duartejr@camara.leg.br |
+| `keywords` | texto ou nulo | Palavras-chave (a API manda nulo). | None |
+| `id_situacao` | inteiro ou texto ou nulo | Código da situação (a API manda nulo; o tipo não é documentado). | None |
+| `situacao` | texto ou nulo | Andamento do registro da frente, em texto livre, ou nulo. | 27/10/2025 - Recebidos REQ 4415/2025, ata, estatuto e adesões. |
+| `url_website` | texto ou nulo | Página da frente, ou nulo. | None |
+| `url_documento` | texto ou nulo | Documento de criação, ou nulo. | https://www.camara.leg.br/internet/deputado/Frente_Parlamentar/55703-integra.pdf |
+| `coordenador_id` | inteiro ou nulo | Coordenador, o `id` de `raspe.camara_deputados()`, ou nulo. | 220686 |
+| `coordenador_uri` | texto ou nulo | Coordenador na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/220686 |
+| `coordenador_nome` | texto ou nulo | Nome do coordenador. | Duarte Jr. |
+| `coordenador_sigla_partido` | texto ou nulo | Partido do coordenador. | AVANTE |
+| `coordenador_uri_partido` | texto ou nulo | Partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/36898 |
+| `coordenador_sigla_uf` | texto ou nulo | Unidade da federação do coordenador. | MA |
+| `coordenador_id_legislatura` | inteiro ou nulo | Legislatura do coordenador. | 57 |
+| `coordenador_url_foto` | texto ou nulo | Foto do coordenador. | https://www.camara.leg.br/internet/deputado/bandep/220686.jpg |
+| `coordenador_email` | texto ou nulo | E-mail do coordenador. | dep.duartejr@camara.leg.br |
+
+## `raspe.camara_frentes_membros()`
+
+Schema: `OutputCamaraFrentesMembros`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_frente` | inteiro | Frente pedida em `id_frente`. | 55703 |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome` | texto | Nome parlamentar. | Luiz Couto |
+| `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
+| `titulo` | texto | Papel na frente. | Coordenador |
+| `cod_titulo` | inteiro | Código do papel. | 14 |
+| `data_inicio` | texto ou nulo | Início (a API manda nulo). | None |
+| `data_fim` | texto ou nulo | Fim (a API manda nulo). | None |
+
+## `raspe.camara_grupos()`
+
+Schema: `OutputCamaraGrupos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador do grupo. | 4 |
+| `uri` | texto | Endereço do grupo na API. | https://dadosabertos.camara.leg.br/api/v2/grupos/4 |
+| `nome` | texto | Países do grupo. | Brasil/Alemanha |
+| `ano_criacao` | inteiro ou nulo | Ano de criação, ou nulo. | 2013 |
+| `resolucao_titulo` | texto ou nulo | Resolução que criou o grupo, ou nulo. | 34/2013 |
+| `resolucao_uri` | texto ou nulo | Resolução na API (a API manda nulo). | None |
+| `subvencionado` | inteiro | 1 se o grupo recebe subvenção, 0 se não. | 0 |
+| `grupo_misto` | inteiro | 1 se é grupo misto (Câmara e Senado), 0 se não. | 1 |
+| `ativo` | inteiro | 1 se o grupo está ativo, 0 se não. | 1 |
+| `observacoes` | texto ou nulo | Observações, ou vazio. | Grupo criado por Publicação no Diário do Congresso Nacional. Não há Resolução. |
+| `ultimo_status_id_legislatura` | inteiro ou nulo | Legislatura da última mudança. | 57 |
+| `ultimo_status_data_status` | texto ou nulo | Data da última mudança, em ISO 8601 sem fuso. | 2023-02-02T00:00:00 |
+| `ultimo_status_presidente_nome` | texto ou nulo | Presidente do grupo depois da última mudança. | JULIO CESAR RIBEIRO |
+| `ultimo_status_presidente_uri` | texto ou nulo | Presidente na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204372 |
+| `ultimo_status_oficio_titulo` | texto ou nulo | Ofício da mudança, ou nulo. | 2/2023 |
+| `ultimo_status_oficio_uri` | texto ou nulo | Ofício na API (em geral nulo). | None |
+
+## `raspe.camara_grupos_detalhes()`
+
+Schema: `OutputCamaraGruposDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_grupo` | inteiro | Grupo pedido em `id_grupo`. | 4 |
+| `id` | inteiro | Identificador do grupo. | 4 |
+| `uri` | texto | Endereço do grupo na API. | https://dadosabertos.camara.leg.br/api/v2/grupos/4 |
+| `nome` | texto | Países do grupo. | Brasil/Alemanha |
+| `ano_criacao` | inteiro ou nulo | Ano de criação, ou nulo. | 2013 |
+| `resolucao_titulo` | texto ou nulo | Resolução que criou o grupo, ou nulo. | 34/2013 |
+| `resolucao_uri` | texto ou nulo | Resolução na API (a API manda nulo). | None |
+| `subvencionado` | inteiro | 1 se o grupo recebe subvenção, 0 se não. | 0 |
+| `grupo_misto` | inteiro | 1 se é grupo misto (Câmara e Senado), 0 se não. | 1 |
+| `ativo` | inteiro | 1 se o grupo está ativo, 0 se não. | 1 |
+| `observacoes` | texto ou nulo | Observações, ou vazio. | Grupo criado por Publicação no Diário do Congresso Nacional. Não há Resolução. |
+| `ultimo_status_id_legislatura` | inteiro ou nulo | Legislatura da última mudança. | 57 |
+| `ultimo_status_data_status` | texto ou nulo | Data da última mudança, em ISO 8601 sem fuso. | 2023-02-02T00:00:00 |
+| `ultimo_status_presidente_nome` | texto ou nulo | Presidente do grupo depois da última mudança. | JULIO CESAR RIBEIRO |
+| `ultimo_status_presidente_uri` | texto ou nulo | Presidente na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204372 |
+| `ultimo_status_oficio_titulo` | texto ou nulo | Ofício da mudança, ou nulo. | 2/2023 |
+| `ultimo_status_oficio_uri` | texto ou nulo | Ofício na API (em geral nulo). | None |
+| `projeto_titulo` | texto ou nulo | Projeto de resolução do grupo, ou nulo. | None |
+| `projeto_uri` | texto ou nulo | Projeto na API, ou nulo. | None |
+| `ultimo_status_documento` | texto ou nulo | Documento da última mudança. | 236/2023 |
+| `ultimo_status_oficio_autor_tipo` | texto ou nulo | Tipo de autor do ofício. | Deputado(a) |
+| `ultimo_status_oficio_autor_nome` | texto ou nulo | Autor do ofício. | Julio Cesar Ribeiro |
+| `ultimo_status_oficio_autor_uri` | texto ou nulo | Autor do ofício na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204372 |
+| `ultimo_status_oficio_data_apresentacao` | texto ou nulo | Apresentação do ofício. | 2023-02-02T00:00:00 |
+| `ultimo_status_oficio_data_publicacao` | texto ou nulo | Publicação do ofício. | 2023-02-02T00:00:00 |
+
+## `raspe.camara_grupos_historico()`
+
+Schema: `OutputCamaraGruposHistorico`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_grupo` | inteiro | Grupo pedido em `id_grupo`. | 4 |
+| `id_legislatura` | inteiro | Legislatura da mudança. | 50 |
+| `data_status` | texto | Data da mudança, em ISO 8601 sem fuso. | 1995-03-08T00:00:00 |
+| `documento_sgm` | texto ou nulo | Documento da Secretaria-Geral da Mesa, ou nulo. | 236/2023 |
+| `oficio_titulo` | texto ou nulo | Ofício, ou nulo. | 52/2003 |
+| `oficio_autor_tipo` | texto ou nulo | Tipo de autor do ofício. | Deputado(a) |
+| `oficio_autor` | texto ou nulo | Autor do ofício. | WERNER WANDERER |
+| `oficio_autor_uri` | texto ou nulo | Autor na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/73792 |
+| `oficio_data_apresentacao` | texto ou nulo | Apresentação do ofício. | 1995-03-08T00:00:00 |
+| `oficio_data_publicacao` | texto ou nulo | Publicação do ofício. | 1995-03-11T00:00:00 |
+| `presidente` | texto ou nulo | Presidente do grupo depois da mudança. | WERNER WANDERER |
+| `presidente_uri` | texto ou nulo | Presidente na API, ou nulo (senador, por exemplo). | https://dadosabertos.camara.leg.br/api/v2/deputados/73792 |
+| `observacao` | texto ou nulo | Observação, ou vazio. |  |
+
+## `raspe.camara_grupos_membros()`
+
+Schema: `OutputCamaraGruposMembros`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_grupo` | inteiro | Grupo pedido em `id_grupo`. | 4 |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `ordem_entrada` | inteiro ou nulo | Ordem de entrada no grupo, ou nulo. | 4 |
+| `data_inicio` | texto | Início, em ISO 8601 sem fuso. | 2023-02-02T00:00:00 |
+| `data_fim` | texto ou nulo | Fim, ou nulo se segue no grupo. | None |
+| `nome` | texto | Nome do parlamentar. | JULIO CESAR RIBEIRO |
+| `tipo` | texto | Tipo de parlamentar. | Deputado(a) |
+| `uri` | texto ou nulo | Parlamentar na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204372 |
+| `cargo` | texto ou nulo | Cargo no grupo, ou nulo. | Presidente |
+
+## `raspe.camara_legislaturas()`
+
+Schema: `OutputCamaraLegislaturas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_legislatura` | inteiro ou nulo | Legislatura pedida em `id_legislatura`, ou nulo. | 57 |
+| `id` | inteiro | Número da legislatura. | 57 |
+| `uri` | texto | Endereço da legislatura na API. | https://dadosabertos.camara.leg.br/api/v2/legislaturas/57 |
+| `data_inicio` | texto | Início, AAAA-MM-DD. | 2023-02-01 |
+| `data_fim` | texto | Fim, AAAA-MM-DD. | 2027-01-31 |
+
+## `raspe.camara_lideres()`
+
+Schema: `OutputCamaraLideres`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_legislatura` | inteiro | Legislatura pedida em `id_legislatura`. | 53 |
+| `parlamentar_id` | inteiro | Deputado, o `id` de `raspe.camara_deputados()`. | 73801 |
+| `parlamentar_uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/73801 |
+| `parlamentar_nome` | texto | Nome parlamentar. | RENILDO CALHEIROS |
+| `parlamentar_sigla_partido` | texto ou nulo | Partido do deputado. | PT |
+| `parlamentar_uri_partido` | texto ou nulo | Partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `parlamentar_sigla_uf` | texto ou nulo | Unidade da federação. | SP |
+| `parlamentar_id_legislatura` | inteiro ou nulo | Legislatura do deputado. | 53 |
+| `parlamentar_email` | texto ou nulo | E-mail do gabinete, ou nulo. | dep.renildocalheiros@camara.leg.br |
+| `parlamentar_url_foto` | texto ou nulo | Endereço da foto. | https://www.camara.leg.br/internet/deputado/bandep/73801.jpgmaior.jpg |
+| `titulo` | texto | Cargo na liderança. | Líder |
+| `bancada_tipo` | texto | Tipo de bancada. | Partido Político |
+| `bancada_nome` | texto | Bancada. | PT |
+| `bancada_uri` | texto ou nulo | Bancada na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2007-02-01 |
+| `data_fim` | texto ou nulo | Fim no cargo, ou nulo. | 2007-03-07 |
+
+## `raspe.camara_mesa()`
+
+Schema: `OutputCamaraMesa`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_legislatura` | inteiro | Legislatura pedida em `id_legislatura`. | 53 |
+| `id` | inteiro | Deputado, o `id` de `raspe.camara_deputados()`. | 178947 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/178947 |
+| `nome` | texto | Nome parlamentar. | Sóstenes Cavalcante |
+| `sigla_partido` | texto ou nulo | Sigla do partido. | PL |
+| `uri_partido` | texto ou nulo | Partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
+| `sigla_uf` | texto ou nulo | Unidade da federação. | RJ |
+| `url_foto` | texto ou nulo | Endereço da foto. | https://www.camara.leg.br/internet/deputado/bandep/178947.jpg |
+| `email` | texto ou nulo | E-mail do gabinete (a API manda nulo). | None |
+| `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2023-02-01 |
+| `data_fim` | texto ou nulo | Fim no cargo, ou nulo se segue nele. | 2025-02-01 |
+| `titulo` | texto | Cargo na Mesa. | 2º Vice-Presidente |
+| `cod_titulo` | inteiro | Código do cargo. | 3 |
+
 ## `raspe.camara_orgaos()`
 
 Schema: `OutputCamaraOrgaos`.
@@ -428,6 +659,84 @@ Schema: `OutputCamaraOrientacoes`.
 | `sigla_partido_bloco` | texto | Sigla do partido, bloco ou liderança que orientou. | PL |
 | `cod_partido_bloco` | inteiro ou nulo | Identificador do partido ou bloco, ou nulo (blocos e lideranças de governo e minoria). | 37906 |
 | `uri_partido_bloco` | texto ou nulo | Endereço do partido ou bloco na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
+
+## `raspe.camara_partidos()`
+
+Schema: `OutputCamaraPartidos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador do partido. | 36898 |
+| `sigla` | texto | Sigla do partido. | AVANTE |
+| `nome` | texto | Nome do partido. | Avante |
+| `uri` | texto | Endereço do partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/36898 |
+
+## `raspe.camara_partidos_detalhes()`
+
+Schema: `OutputCamaraPartidosDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_partido` | inteiro | Partido pedido em `id_partido`. | 36898 |
+| `id` | inteiro | Identificador do partido. | 36898 |
+| `sigla` | texto | Sigla do partido. | AVANTE |
+| `nome` | texto | Nome do partido. | Avante |
+| `uri` | texto | Endereço do partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/36898 |
+| `status_data` | texto ou nulo | Data da situação, ou nulo. | 2026-04-15T21:26 |
+| `status_id_legislatura` | inteiro | Legislatura da situação. | 57 |
+| `status_situacao` | texto | Situação do partido na Câmara. | Ativo |
+| `status_total_posse` | inteiro | Deputados que tomaram posse pelo partido na legislatura. | 7 |
+| `status_total_membros` | inteiro | Deputados do partido em exercício. | 3 |
+| `status_uri_membros` | texto ou nulo | Busca dos deputados do partido na API; vazio no partido inativo. | https://dadosabertos.camara.leg.br/api/v2/deputados?idLegislatura=57&siglaPartido=AVANTE |
+| `status_lider_uri` | texto ou nulo | Líder do partido na API; vazio sem líder. | https://dadosabertos.camara.leg.br/api/v2/deputados/91228 |
+| `status_lider_nome` | texto ou nulo | Nome do líder, ou nulo. | Waldemar Oliveira |
+| `status_lider_sigla_partido` | texto ou nulo | Partido do líder, ou nulo. | AVANTE |
+| `status_lider_uri_partido` | texto ou nulo | Partido do líder na API; vazio sem líder. | https://dadosabertos.camara.leg.br/api/v2/partidos/36898 |
+| `status_lider_uf` | texto ou nulo | Unidade da federação do líder, ou nulo. | PE |
+| `status_lider_id_legislatura` | inteiro ou nulo | Legislatura do líder. | 57 |
+| `status_lider_url_foto` | texto ou nulo | Foto do líder; vazio sem líder. | https://www.camara.leg.br/internet/deputado/bandep/91228.jpg |
+| `numero_eleitoral` | inteiro ou texto ou nulo | Número eleitoral (a API manda nulo; o tipo não é documentado). | None |
+| `url_logo` | texto ou nulo | Logotipo, ou nulo. | https://www.camara.leg.br/internet/Deputado/img/partidos/AVANTE.gif |
+| `url_web_site` | texto ou nulo | Página do partido, ou nulo. | None |
+| `url_facebook` | texto ou nulo | Página no Facebook, ou nulo. | None |
+
+## `raspe.camara_partidos_lideres()`
+
+Schema: `OutputCamaraPartidosLideres`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_partido` | inteiro | Partido pedido em `id_partido`. | 36898 |
+| `id` | inteiro | Identificador do deputado, o `id` de `raspe.camara_deputados()`. | 178947 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/178947 |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `nome` | texto | Nome parlamentar. | Sóstenes Cavalcante |
+| `sigla_partido` | texto ou nulo | Sigla do partido do deputado. | PL |
+| `uri_partido` | texto ou nulo | Endereço do partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
+| `sigla_uf` | texto ou nulo | Unidade da federação. | RJ |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo. | dep.sostenescavalcante@camara.leg.br |
+| `url_foto` | texto ou nulo | Endereço da foto. | https://www.camara.leg.br/internet/deputado/bandep/178947.jpgmaior.jpg |
+| `titulo` | texto | Cargo na liderança. | Líder |
+| `cod_titulo` | inteiro | Código do cargo. | 1001 |
+| `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2025-02-01 |
+| `data_fim` | texto ou nulo | Fim no cargo, ou nulo se segue nele. | None |
+
+## `raspe.camara_partidos_membros()`
+
+Schema: `OutputCamaraPartidosMembros`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_partido` | inteiro | Partido pedido em `id_partido`. | 36898 |
+| `id` | inteiro | Identificador do deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome` | texto | Nome parlamentar. | Luiz Couto |
+| `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
+| `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
+| `id_legislatura` | inteiro | Legislatura. | 57 |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
 
 ## `raspe.camara_proposicoes()`
 
@@ -549,6 +858,18 @@ Schema: `OutputCamaraProposicoesTramitacoes`.
 | `url` | texto ou nulo | Endereço do documento da tramitação, ou nulo. | https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127 |
 | `ambito` | texto ou nulo | Âmbito, ou nulo. | Regimental |
 | `apreciacao` | texto ou nulo | Forma de apreciação, ou nulo. | Proposição Sujeita à Apreciação do Plenário |
+
+## `raspe.camara_referencias()`
+
+Schema: `OutputCamaraReferencias`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `tabela` | texto | Tabela pedida em `tabela`. | eventos/codTipoEvento |
+| `cod` | texto | Código, ou vazio onde a tabela usa a sigla. | 110 |
+| `sigla` | texto | Sigla, ou vazio. | A |
+| `nome` | texto | Nome. | Sessão Deliberativa |
+| `descricao` | texto | Descrição, quase sempre vazia. |  |
 
 ## `raspe.camara_votacoes()`
 
@@ -790,6 +1111,106 @@ Schema: `OutputSenado`.
 | `trecho` | texto ou nulo | Trecho do texto da norma que a busca mostra, em geral em volta do termo pesquisado. | Institui o Comitê Interministerial de Doenças Raras. |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.senado_discursos()`
+
+Schema: `OutputSenadoDiscursos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_pronunciamento` | inteiro | Código do pronunciamento, o de `raspe.senado_discursos_texto()`. | 452027 |
+| `tipo_uso_palavra_codigo` | inteiro | Código do tipo de uso da palavra. | 4819 |
+| `tipo_uso_palavra_sigla` | texto | Sigla do tipo de uso da palavra. | DIS |
+| `tipo_uso_palavra_descricao` | texto | Tipo de uso da palavra (discurso, pela ordem, como relator...). | Discurso |
+| `tipo_uso_palavra_indicador_ativo` | texto | Se o tipo de uso da palavra ainda é usado (Sim ou Não). | Sim |
+| `data` | texto | Dia do pronunciamento (YYYY-MM-DD). | 2019-03-29 |
+| `casa` | texto | Casa do pronunciamento, por extenso. | Senado Federal |
+| `nome_autor` | texto | Nome do autor. | Paulo Paim |
+| `tipo_autor` | texto | Tipo do autor: Senador(a), Deputado(a) ou Autor Externo. | Senador(a) |
+| `funcao_autor` | texto | Função do autor na sessão. | SENADOR |
+| `cargo_autor` | texto ou nulo | Cargo do autor externo; às vezes vem o texto "null", como a API o manda. | Escoteira |
+| `orgao_autor` | texto ou nulo | Órgão do autor externo; às vezes vem o texto "null", como a API o manda. | União dos Escoteiros do Brasil |
+| `pais_autor` | texto ou nulo | País do autor externo, raro (o único da amostra, de 25/11/2024, veio com o texto "null"). | null |
+| `codigo_parlamentar` | inteiro ou nulo | Código do parlamentar autor; nulo no autor externo. No senador, é o `id_senador` das tabelas por senador; no deputado, o código dele no Senado, que não cruza com elas. | 825 |
+| `partido` | texto ou nulo | Partido do parlamentar autor na data. | PT |
+| `uf` | texto ou nulo | UF do parlamentar autor na data. | RS |
+| `resumo` | texto ou nulo | Resumo do pronunciamento. | Registro sobre a proposta de reforma da previdência social |
+| `indexacao` | texto ou nulo | Termos de indexação, separados por vírgula (às vezes em mais de uma linha). | REGISTRO, PROPOSTA, REFORMA, PREVIDENCIA SOCIAL |
+| `texto_integral` | texto | Página do texto integral no site do Senado. | https://www25.senado.leg.br/web/atividade/pronunciamentos/-/p/texto/452027 |
+| `texto_integral_txt` | texto | Texto integral em texto puro, na API (o de `raspe.senado_discursos_texto()`). | https://legis.senado.leg.br/dadosabertos/discurso/texto-integral/452027 |
+| `url_texto_binario` | texto | Texto integral em arquivo, na API. | https://legis.senado.leg.br/dadosabertos/discurso/texto-binario/452027 |
+| `publicacoes` | lista de objetos | Publicações no diário: tipo, data, fonte, páginas e endereço. | [{'TipoPublicacao': 'PUB', 'DataPublicacao': '2019-03-30', 'SiglaFonte': 'DSF', 'FontePublicacao': 'Diário do Senado Federal', 'PaginaInicial': '58', 'PaginaFinal': '60', 'UrlDiario': 'http://legis.senado.leg.br/diarios/BuscaDiario?tipDiario=1&datDiario=30/03/2019&paginaDireta=58'}] |
+| `apartes` | lista de textos | Nomes de quem aparteou o pronunciamento. | ['Paulo Paim'] |
+| `codigo_sessao` | inteiro | Código da sessão. | 90849 |
+| `codigo_sessao_legislativa` | inteiro | Código da sessão legislativa. | 858 |
+| `sigla_casa` | texto | Casa da sessão: SF (Senado) ou CN (Congresso). | SF |
+| `tipo_sessao` | texto | Sigla do tipo de sessão. | NDL |
+| `descricao_sessao` | texto | Tipo de sessão, por extenso. | Sessão Não Deliberativa |
+| `numero_sessao` | inteiro | Número da sessão. | 38 |
+| `data_sessao` | texto | Dia da sessão (YYYY-MM-DD). | 2019-03-29 |
+| `hora_inicio` | texto | Hora de início da sessão. | 09:00:00 |
+
+## `raspe.senado_discursos_texto()`
+
+Schema: `OutputSenadoDiscursosTexto`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_pronunciamento` | inteiro | Pronunciamento pedido em `codigo_pronunciamento`. | 510287 |
+| `texto` | texto ou nulo | Texto integral, como a API o manda; nulo quando a API responde 404 (sem texto puro). | Primeiro homenageado, Rafael Cervone. |
+
+## `raspe.senado_documentos()`
+
+Schema: `OutputSenadoDocumentos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_processo` | inteiro ou nulo | Processo pedido em `id_processo`; nulo na busca sem ele. | 8294609 |
+| `id` | inteiro | Documento. | 9855760 |
+| `identificacao` | texto ou nulo | Identificação do documento. | Ofício - SF243864240692 |
+| `sigla_tipo` | texto | Sigla do tipo do documento. | REQUERIMENTO |
+| `descricao_tipo` | texto | Tipo do documento. | Requerimento |
+| `descricao` | texto ou nulo | Descrição. | Apoio a emenda parlamentar |
+| `data_documento` | texto ou nulo | Data do documento. | 2024-11-27 |
+| `data_recebimento` | texto | Recebimento, que o período filtra. | 2024-11-26 |
+| `autoria` | texto ou nulo | Autoria, resumida. | Senador Alan Rick (UNIÃO/AC) |
+| `autores` | lista de objetos ou nulo | Autores. | [{'autor': 'Senado Federal', 'cargo': None, 'casaEnte': 'SF', 'codigoParlamentar': None, 'descricaoTipo': 'Senado Federal', 'idEnte': 1, 'nomeEnte': 'Senado Federal', 'ordem': 1, 'outrosAutoresNaoInformados': 'Não', 'partido': None, 'sexo': None, 'siglaCargo': None, 'siglaEnte': 'SF', 'siglaPartido': None, 'siglaTipo': 'SENADO', 'uf': None}] |
+| `apresentado_nos_processos` | lista de objetos ou nulo | Processos em que o documento foi apresentado. | [{'id': 8655193, 'identificacao': 'OFS 5/2024', 'papelNoProcesso': None, 'tramitando': 'Não'}] |
+| `id_ente_recebedor` | inteiro ou nulo | Ente que recebeu o documento. | 55296 |
+| `sigla_ente_recebedor` | texto ou nulo | Sigla do ente recebedor. | SLCN |
+| `nome_ente_recebedor` | texto ou nulo | Ente recebedor. | Secretaria Legislativa do Congresso Nacional |
+| `casa_ente_recebedor` | texto ou nulo | Casa do ente recebedor. | SF |
+| `casa_recebedora` | texto ou nulo | Casa recebedora. | CN |
+| `codigo_colegiado_recebedor` | inteiro ou nulo | Colegiado recebedor. | 1616 |
+| `sigla_colegiado_recebedor` | texto ou nulo | Sigla do colegiado recebedor. | CCJ |
+| `nome_colegiado_recebedor` | texto ou nulo | Colegiado recebedor. | Mesa Diretora do Congresso Nacional |
+| `url_documento` | texto | Documento, em PDF. | https://legis.senado.leg.br/sdleg-getter/dadosabertos/documento/c325ff8f-833d-4eb8-8d32-9ca7a7ed0554 |
+
+## `raspe.senado_emendas()`
+
+Schema: `OutputSenadoEmendas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Emenda. | 9838040 |
+| `id_processo` | inteiro | Processo emendado. | 8617321 |
+| `identificacao` | texto | Identificação da emenda. | EMENDA 4 PLEN - PL 182/2024 |
+| `numero` | texto | Número da emenda, como texto. | 4 |
+| `tipo` | texto | Tipo da emenda. | EMENDA_PARCIAL |
+| `turno_apresentacao` | texto | Turno de apresentação. | NORMAL |
+| `data_apresentacao` | texto | Apresentação, que o período filtra. | 2024-11-04 |
+| `autoria` | texto | Autoria. | Senador Alan Rick (UNIÃO/AC) |
+| `casa` | texto | Casa. | SF |
+| `codigo_colegiado` | inteiro | Colegiado em que a emenda foi apresentada. | 1998 |
+| `sigla_colegiado` | texto | Sigla do colegiado. | CCJ |
+| `nome_colegiado` | texto | Colegiado. | Plenário do Senado Federal |
+| `id_documento_emenda` | inteiro | Documento da emenda (o `id` de `raspe.senado_documentos()`). | 9838038 |
+| `descricao_documento_emenda` | texto ou nulo | Descrição do documento. | Emenda  ao PL 182/2024 - Setores Estratégicos |
+| `url_documento_emenda` | texto | Documento da emenda, em PDF. | https://legis.senado.leg.br/sdleg-getter/dadosabertos/documento/c96657a0-9e1c-4513-aa78-0d254900a395 |
+| `id_ci_emenda` | inteiro | Identificador interno da emenda. | 7588221 |
+| `id_ci_emendado` | inteiro | Identificador interno do texto emendado. | 7558203 |
+| `decisoes` | lista de objetos ou nulo | Decisões sobre a emenda. | [{'casa': 'SF', 'codigoColegiado': 40, 'data': '2025-10-29', 'descricaoTipo': 'Aprovada', 'idTipo': 1, 'nomeColegiado': 'Comissão de Assuntos Sociais', 'siglaColegiado': 'CAS'}] |
+| `subemendas` | lista de objetos ou nulo | Subemendas. | [{'autoria': 'Comissão de Assuntos Sociais, Senadora Leila Barros (PDT/DF)', 'casa': 'SF', 'codigoColegiado': 40, 'dataApresentacao': '2025-10-29', 'decisoes': [{'casa': 'SF', 'codigoColegiado': 40, 'data': '2025-10-29', 'descricaoTipo': 'Aprovada', 'idTipo': 1, 'nomeColegiado': 'Comissão de Assuntos Sociais', 'siglaColegiado': 'CAS'}], 'descricaoDocumentoEmenda': None, 'id': 10088672, 'idCiEmenda': 7633398, 'idCiEmendado': 7587791, 'idDocumentoEmenda': 10088507, 'idProcesso': 8565454, 'identificacao': 'SUBEMENDA 1 / CAS - EMENDA 2 / CDH - PL 4974/2023', 'nomeColegiado': 'Comissão de Assuntos Sociais', 'numero': '1', 'siglaColegiado': 'CAS', 'subemendas': None, 'tipo': 'SUBEMENDA', 'turnoApresentacao': 'NORMAL', 'urlDocumentoEmenda': None}] |
+
 ## `raspe.senado_orientacoes()`
 
 Schema: `OutputSenadoOrientacoes`.
@@ -820,6 +1241,27 @@ Schema: `OutputSenadoOrientacoes`.
 | `votos_parlamentar` | lista de objetos | Um dicionário por senador, com `nomeParlamentar`, `partido`, `uf` e `voto` (`SIM`, `NÃO`, `ABSTENÇÃO`, `SECRETO` na votação secreta). | [{'nomeParlamentar': 'Ivete da Silveira ', 'partido': 'MDB', 'voto': 'SECRETO', 'uf': 'SC'}] |
 | `votos_lideranca` | lista de objetos | Votos das lideranças, como a API os manda; vazia em todas as votações vistas. | [] |
 
+## `raspe.senado_prazos()`
+
+Schema: `OutputSenadoPrazos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Prazo; o que vale para vários processos sai numa linha por processo. | 7967509 |
+| `id_processo` | inteiro | Processo. | 7765027 |
+| `id_tipo_prazo` | inteiro | Tipo do prazo. | 41969861 |
+| `tipo_prazo` | texto | Tipo do prazo. | Apresentação de Emendas a projeto terminativo em Comissão |
+| `sigla_tipo_fase` | texto | Sigla da fase. | E |
+| `descricao_tipo_fase` | texto | Fase. | Encerrado |
+| `inicio_prazo` | texto | Início, que o período filtra. | 2019-06-21 |
+| `fim_prazo` | texto | Fim. | 2019-06-27 |
+| `prorrogado` | texto | Se foi prorrogado (Sim ou Não). | Não |
+| `fundamento_legal` | texto | Fundamento legal. | Art. 122, II, "c", do RISF |
+| `casa` | texto ou nulo | Casa. | SF |
+| `codigo_colegiado` | inteiro ou nulo | Colegiado. | 834 |
+| `sigla_colegiado` | texto ou nulo | Sigla do colegiado. | CE |
+| `nome_colegiado` | texto ou nulo | Colegiado. | Comissão de Direitos Humanos e Legislação Participativa |
+
 ## `raspe.senado_processos()`
 
 Schema: `OutputSenadoProcessos`.
@@ -848,6 +1290,138 @@ Schema: `OutputSenadoProcessos`.
 | `data_ultima_atualizacao` | texto ou nulo | Data e hora da última atualização, em ISO 8601 sem fuso, ou nulo. | 2026-07-01T09:07:06.075 |
 | `url_documento` | texto ou nulo | Endereço do documento inicial do processo, ou nulo. | https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/aeb2ac05-c25d-40bb-ba82-710cef32ae5c |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `raspe.senado_processos_detalhes()`
+
+Schema: `OutputSenadoProcessosDetalhes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_processo` | inteiro | Processo pedido em `id_processo`. | 8294609 |
+| `id` | inteiro | Processo, o mesmo de `id_processo`. | 1392559 |
+| `codigo_materia` | inteiro | Código da matéria no sistema anterior do Senado (MATE). | 1751 |
+| `identificacao` | texto | Sigla, número e ano. | PRS 5/1999 |
+| `sigla` | texto | Sigla do tipo do processo. | PL |
+| `descricao_sigla` | texto | Tipo do processo, por extenso. | Projeto de Resolução do Senado |
+| `numero` | texto | Número, como texto. | 5 |
+| `ano` | inteiro | Ano. | 1999 |
+| `apelido` | texto ou nulo | Apelido do processo. | Crédito Extraordinário - Enfrentamento do Coronavírus |
+| `objetivo` | texto ou nulo | Objetivo do processo na Casa (Iniciadora, Revisora...). | Iniciadora |
+| `observacao` | texto ou nulo | Observação. | (GOVERNO DILMA) |
+| `casa_identificadora` | texto | Casa que identifica o processo: SF ou CN. | SF |
+| `sigla_ente_identificador` | texto | Ente que identifica o processo. | SF |
+| `tramitando` | texto | Se ainda tramita (Sim ou Não). | Não |
+| `comissao_mpv` | texto | Comissão mista da medida provisória, em texto JSON, como a API manda ('{}' se não há). | {"codigo":1664,"casa":"CN","sigla":"CMO","nome":"Comissão Mista de Planos, Orçamentos Públicos e Fiscalização"} |
+| `data_inicio_efetivo` | texto | Início da tramitação. | 1999-02-25 |
+| `data_documento_inicial` | texto ou nulo | Data do documento inicial. | 2017-02-03T00:00:00 |
+| `situacao_atual` | texto ou nulo | Situação atual. | ARQUIVADA AO FINAL DA LEGISLATURA |
+| `sigla_situacao_atual` | texto ou nulo | Sigla da situação atual. | CONHECIDA |
+| `data_situacao_atual` | texto ou nulo | Data da situação atual. | 2007-01-22 |
+| `id_processo_casa_inicial` | inteiro ou nulo | Processo na Casa iniciadora. | 1433284 |
+| `identificacao_processo_inicial` | texto ou nulo | Identificação do processo na Casa iniciadora. | PEC 14/1999 |
+| `sigla_casa_iniciadora` | texto ou nulo | Casa iniciadora. | SF |
+| `ultima_informacao_atualizada` | texto ou nulo | Última informação atualizada. | EVENTO_LEGISLATIVO |
+| `dth_ultima_atualizacao` | texto ou nulo | Data e hora da última atualização. | 2026-12-10T16:18:25.777000 |
+| `identificacao_externa_identificacao` | texto ou nulo | Identificação em outra Casa (a Câmara, o Congresso). | MSG 297/2020 |
+| `identificacao_externa_sigla` | texto ou nulo | Sigla na outra Casa. | MSG |
+| `identificacao_externa_numero` | texto ou nulo | Número na outra Casa. | 297 |
+| `identificacao_externa_ano` | inteiro ou nulo | Ano na outra Casa. | 2020 |
+| `identificacao_externa_sigla_ente` | texto ou nulo | Sigla do ente da outra Casa. | PR |
+| `identificacao_externa_nome_ente` | texto ou nulo | Nome do ente da outra Casa. | Presidência da República |
+| `conteudo_id` | inteiro | Conteúdo do processo. | 1392564 |
+| `conteudo_id_tipo` | inteiro | Tipo do conteúdo. | 162 |
+| `conteudo_sigla_tipo` | texto | Sigla do tipo do conteúdo. | NORMA_GERAL |
+| `conteudo_tipo` | texto | Tipo do conteúdo. | Regimento Interno do Senado Federal e Normas Conexas |
+| `conteudo_ementa` | texto | Ementa. | Dispõe sobre a Política Nacional de Gestão de Riscos Agropecuários |
+| `conteudo_explicacao_ementa` | texto ou nulo | Explicação da ementa. | Dispõe sobre a Política Nacional de Gestão de Riscos Agropecuários. Estabelece que a lei entra em vigor 180 dias após a publicação oficial. |
+| `conteudo_tipo_norma_indicada` | texto ou nulo | Tipo de norma indicada. | RSF |
+| `conteudo_codigo_assunto_geral` | inteiro ou nulo | Código do assunto geral. | 81 |
+| `conteudo_assunto_geral` | texto ou nulo | Assunto geral. | Administrativo |
+| `conteudo_codigo_assunto_especifico` | inteiro ou nulo | Código do assunto específico. | 104 |
+| `conteudo_assunto_especifico` | texto ou nulo | Assunto específico. | Organização político-administrativa do Estado |
+| `documento_id` | inteiro | Documento inicial (o `id` de `raspe.senado_documentos()`). | 1392565 |
+| `documento_sigla_tipo` | texto | Sigla do tipo do documento inicial. | PROJETO_RESOLUCAO |
+| `documento_tipo` | texto | Tipo do documento inicial. | Projeto de Resolução |
+| `documento_data_apresentacao` | texto | Apresentação do documento inicial. | 1999-02-25 |
+| `documento_data` | texto ou nulo | Data do documento inicial. | 2017-02-03 |
+| `documento_data_leitura` | texto ou nulo | Leitura do documento inicial. | 1999-02-25 |
+| `documento_casa_leitura` | texto ou nulo | Casa da leitura. | SF |
+| `documento_data_publicacao` | texto ou nulo | Publicação do documento inicial. | 2020-05-26 |
+| `documento_resumo_autoria` | texto | Autoria, resumida. | Senador Eduardo Suplicy (PT/SP) |
+| `documento_autoria` | lista de objetos | Autores do documento inicial. | [{'autor': 'Senado Federal', 'siglaTipo': 'SENADO', 'descricaoTipo': 'SENADO', 'outrosAutoresNaoInformados': 'Não'}] |
+| `documento_indexacao` | texto ou nulo | Indexação (termos do assunto). | CRIAÇÃO, LEI FEDERAL, DEFINIÇÃO, POLITICA NACIONAL, GESTÃO, RISCOS, AGROPECUARIA. |
+| `documento_url` | texto ou nulo | Documento inicial, em PDF. | https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/a6c53b93-7d4b-4c9e-8b7e-b17c448cc040 |
+| `deliberacao_data` | texto ou nulo | Data da deliberação. | 2006-12-22 |
+| `deliberacao_sigla_tipo` | texto ou nulo | Sigla do tipo da deliberação. | ARQUIVADO_FIM_LEGISLATURA |
+| `deliberacao_tipo_deliberacao` | texto ou nulo | Tipo da deliberação. | Arquivada ao final da Legislatura (art. 332 do RISF) |
+| `deliberacao_id_destino` | inteiro ou nulo | Destino depois da deliberação. | 4 |
+| `deliberacao_sigla_destino` | texto ou nulo | Sigla do destino. | PROMULGACAO |
+| `deliberacao_destino` | texto ou nulo | Destino. | Ao arquivo |
+| `norma_gerada_codigo` | inteiro ou nulo | Norma gerada. | 585010 |
+| `norma_gerada_sigla_tipo` | texto ou nulo | Sigla do tipo da norma. | LEI-n |
+| `norma_gerada_tipo` | texto ou nulo | Tipo da norma. | Lei Numerada |
+| `norma_gerada_numero` | inteiro ou nulo | Número da norma. | 13198 |
+| `norma_gerada_ano_assinatura` | texto ou nulo | Ano de assinatura da norma, como texto. | 2015 |
+| `norma_gerada_data_assinatura` | texto ou nulo | Assinatura da norma. | 2015-12-02 |
+| `norma_gerada_data_publicacao` | texto ou nulo | Publicação da norma. | 2015-12-03 |
+| `norma_gerada_descricao` | texto ou nulo | Norma, por extenso. | Lei nº 13.198 de 02/12/2015 |
+| `norma_gerada_observacao` | texto ou nulo | Observação sobre a norma (veto, promulgação...). | ORIGEM: MPV 697/2015. AUTOR: PRESIDENTE DA REPÚBLICA |
+| `norma_gerada_sigla_veiculo_publicacao` | texto ou nulo | Sigla do veículo de publicação. | DOU |
+| `norma_gerada_veiculo_publicacao` | texto ou nulo | Veículo de publicação. | [Diário Oficial da União  de 03/12/2015] (p. 1, col. 1) |
+| `data_inicio_calendario` | texto ou nulo | Início do calendário de tramitação (medidas provisórias, vetos...). | 2020-05-26 |
+| `sigla_tipo_calendario` | texto ou nulo | Sigla do tipo do calendário. | TRAMITACAO_MPV |
+| `descricao_calendario` | texto ou nulo | Calendário. | Calendário de tramitação de MPV para MPV 970/2020 |
+| `fundamento_legal_calendario` | texto ou nulo | Fundamento legal do calendário. | Res. 1/2002-CN |
+| `id_documento_calendario` | inteiro ou nulo | Documento que fixou o calendário. | 8115175 |
+| `itens_calendario` | lista de objetos ou nulo | Etapas do calendário. | [{'papelItem': 'EVENTO_NEGOCIO_OCORRIDO', 'descricaoItem': 'Editada a Medida Provisória', 'eventoOcorrido': '2020-05-26'}] |
+| `autoria_iniciativa` | lista de objetos ou nulo | Autores da iniciativa. | [{'autor': 'Presidência da República', 'siglaTipo': 'PRESIDENTE_REPUBLICA', 'descricaoTipo': 'PRESIDENTE_REPUBLICA', 'ordem': 1, 'outrosAutoresNaoInformados': 'Não', 'idEnte': 55126, 'siglaEnte': 'PR', 'ente': 'Presidência da República'}] |
+| `classificacoes` | lista de objetos ou nulo | Classificações temáticas. | [{'codigo': 33805422, 'descricao': 'Processo Penal', 'descricaoHierarquia': 'Jurídico / Processo / Processo Penal'}] |
+| `outros_numeros` | lista de objetos ou nulo | Outros números do processo. | [{'sigla': 'MSG', 'numero': '388', 'ano': 2015, 'tramitando': 'Não', 'siglaEnteIdentificador': 'PR', 'enteIdentificador': 'Presidência da República'}] |
+| `autuacoes` | lista de objetos | Autuações, com as situações e os locais por que o processo passou. | [{'numero': 1, 'descricao': 'Autuação Principal', 'idEnteControleAtual': 55312, 'siglaEnteControleAtual': 'SLSF', 'nomeEnteControleAtual': 'Secretaria Legislativa do Senado Federal', 'situacoes': [{'idTipo': 175, 'sigla': 'AGDESP', 'descricao': 'AGUARDANDO DESPACHO', 'inicio': '2026-12-16', 'colegiado': {'codigo': 1998, 'casa': 'SF', 'sigla': 'PLEN', 'nome': 'Plenário do Senado Federal'}, 'enteAdministrativo': {'id': 55312, 'casa': 'SF', 'sigla': 'SLSF', 'nome': 'Secretaria Legislativa do Senado Federal'}}], 'informesLegislativos': [{'id': 2342298, 'data': '2026-12-16 19:04:19', 'colegiado': {'codigo': 1998, 'casa': 'SF', 'sigla': 'PLEN', 'nome': 'Plenário do Senado Federal'}, 'enteAdministrativo': {'id': 55312, 'casa': 'SF', 'sigla': 'SLSF', 'nome': 'Secretaria Legislativa do Senado Federal'}, 'descricao': 'Autuado e encaminhado à publicação o texto da Câmara que alterou o Projeto de Lei nº 203/2005', 'idSituacaoIniciada': 175, 'siglaSituacaoIniciada': 'AGDESP', 'documentosAssociados': [{'id': 10403360, 'tipo': 'Avulso inicial da matéria', 'siglaTipo': 'AVULSO_INICIAL', 'identificacao': 'Avulso inicial da matéria - SF264853152458', 'descricao': '-', 'data': '2026-12-16T00:00:00', 'autoria': 'Senado Federal', 'url': 'https://legis.senado.leg.br/sdleg-getter/dadosabertos/documento/79ad1dc4-d492-498a-8c97-7cc82c22805c'}, {'id': 10401335, 'tipo': 'Emenda', 'siglaTipo': 'EMENDA', 'identificacao': 'PL 6357/2026 (Substitutivo-CD)', 'descricao': 'Dispõe sobre o exercício da profissão de coletor de lixo.', 'data': '2026-12-16T13:13:19', 'autoria': 'Câmara dos Deputados', 'url': 'https://legis.senado.leg.br/sdleg-getter/dadosabertos/documento/8efc5067-e307-424d-bf33-84cb6deee135'}]}]}] |
+| `despachos` | lista de objetos ou nulo | Despachos. | [{'id': 7767126, 'data': '2008-11-06', 'siglaTipoMotivacao': 'NAO_CATEGORIZADO', 'tipoMotivacao': 'Motivação não categorizada', 'cancelado': 'Não', 'encontroLegislativo': {'colegiado': {}}, 'providencias': [{'id': 7431613, 'tipo': 'ANALISE', 'descricao': 'Análise', 'ordem': 1, 'analiseTempo': 'SUCESSIVA', 'analiseConteudo': None, 'reexame': 'Não', 'unidadesDestinatarias': [{'ordem': 1, 'observacao': 'Despacho Inicial', 'colegiado': {'codigo': 32, 'sigla': 'CCJ', 'casa': 'SF', 'nome': 'COMISSÃO CONSTITUIÇÃO E JUSTIÇA'}}]}]}] |
+| `ordens_do_dia` | lista de objetos ou nulo | Sessões em que o processo esteve na ordem do dia. | [{'codigoSessao': 22310, 'dataSessao': '2015-11-25T14:00:00', 'casaSessao': 'SF', 'codigoSessaoLegislativa': 850, 'siglaTipoSessao': 'DOR', 'numeroSessao': '211 ', 'tipoApreciacao': 'Discussão, em turno único', 'resultado': 'Não houve deliberação.'}] |
+| `deliberacoes_mpv` | lista de objetos ou nulo | Deliberações da medida provisória. | [{'descricaoEvento': 'Deliberar MPV na Câmara dos Deputados', 'dataEvento': '12/12/2024', 'descricaoResultado': 'Aprovada a Medida Provisória'}] |
+| `processos_relacionados` | lista de objetos ou nulo | Processos relacionados. | [{'idOutroProcesso': 8646298, 'tipoRelacao': 'VETO', 'sigla': 'VET', 'numero': '8', 'ano': 2024, 'tramitando': 'Não', 'casaIdentificadora': 'CN', 'siglaEnteIdentificador': 'PLEN', 'enteIdentificador': 'Plenário do Congresso Nacional'}] |
+| `apensado_a` | lista de objetos ou nulo | Processos a que este foi apensado. | [{'id': 1354215, 'identificacao': 'PRS 81/1999', 'tramitando': 'Não', 'tipoApensamento': 'Tramitação conjunta', 'dataApensamento': '2001-11-20', 'dataDesapensamento': '2003-01-20'}] |
+| `processos_apensados` | lista de objetos ou nulo | Processos apensados a este. | [{'id': 1433218, 'identificacao': 'PEC 17/1999', 'tramitando': 'Não', 'tipoApensamento': 'Tramitação conjunta', 'dataApensamento': '1999-06-22', 'dataDesapensamento': '2019-01-07'}] |
+
+## `raspe.senado_relatorias()`
+
+Schema: `OutputSenadoRelatorias`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Relatoria. | 9369045 |
+| `id_processo` | inteiro | Processo relatado. | 8294609 |
+| `codigo_materia` | inteiro | Código da matéria no sistema anterior do Senado (MATE). | 154451 |
+| `identificacao_processo` | texto | Identificação do processo. | PL 2253/2022 |
+| `ementa_processo` | texto | Ementa do processo. | Dispõe sobre o regime jurídico aplicável ao Banco Central. |
+| `autoria_processo` | texto | Autoria do processo. | Câmara dos Deputados |
+| `data_apresentacao_processo` | texto | Apresentação do processo. | 2022-08-04 15:28:28 |
+| `numero_autuacao` | texto | Número da autuação. | 1 |
+| `tramitando` | texto | Se o processo ainda tramita (S ou N). | N |
+| `codigo_parlamentar` | inteiro | Senador relator (o `id_senador` das tabelas de senadores). | 5894 |
+| `nome_parlamentar` | texto | Nome parlamentar do relator. | Flávio Bolsonaro |
+| `nome_completo` | texto | Nome civil do relator. | Flávio Nantes Bolsonaro |
+| `forma_tratamento_parlamentar` | texto | Forma de tratamento. | Senador |
+| `sexo_parlamentar` | texto | Sexo do relator. | M |
+| `sigla_partido_parlamentar` | texto | Partido do relator. | REPUBLICANOS |
+| `uf_parlamentar` | texto ou nulo | UF do relator. | RJ |
+| `email_parlamentar` | texto ou nulo | E-mail do relator. | sen.flaviobolsonaro@senado.leg.br |
+| `url_foto_parlamentar` | texto ou nulo | Foto do relator. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5894.jpg |
+| `url_pagina_parlamentar` | texto ou nulo | Página do relator. | http://www25.senado.leg.br/web/senadores/senador/-/perfil/5894 |
+| `casa_relator` | texto | Casa do relator. | SF |
+| `id_tipo_relator` | inteiro | Tipo de relator. | 1 |
+| `descricao_tipo_relator` | texto | Tipo de relator (Relator, Relator revisor...). | Relator |
+| `data_designacao` | texto | Designação, com a hora. | 2023-05-25 08:47:22 |
+| `data_destituicao` | texto ou nulo | Fim da relatoria, com a hora; nulo na em curso. | 2024-02-07 11:31:56 |
+| `descricao_tipo_encerramento` | texto ou nulo | Motivo do fim da relatoria; nulo na em curso. | Deliberação da matéria |
+| `codigo_colegiado` | inteiro | Colegiado da relatoria. | 2429 |
+| `codigo_tipo_colegiado` | inteiro | Tipo do colegiado. | 21 |
+| `sigla_colegiado` | texto | Sigla do colegiado. | CSP |
+| `nome_colegiado` | texto | Colegiado. | Comissão de Segurança Pública |
+| `sigla_casa` | texto | Casa do colegiado. | SF |
+| `data_fim_colegiado` | texto ou nulo | Fim do colegiado, se extinto. | 2024-05-23 00:00:00 |
 
 ## `raspe.senado_senadores()` e `raspe.senado_senadores_afastados()`
 
@@ -886,6 +1460,41 @@ Schema: `OutputSenadoSenadores`.
 | `mandato_titular_codigo_parlamentar` | inteiro ou nulo | Código do titular, quando o senador é suplente. | 4605 |
 | `mandato_titular_nome_parlamentar` | texto ou nulo | Nome do titular, quando o senador é suplente. | Flávio Dino |
 | `mandato_titular_descricao_participacao` | texto ou nulo | Participação do titular. | Titular |
+
+## `raspe.senado_senadores_apartes()`
+
+Schema: `OutputSenadoSenadoresApartes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo_pronunciamento` | inteiro | Código do pronunciamento aparteado, o de `raspe.senado_discursos_texto()`. | 508337 |
+| `tipo_uso_palavra_codigo` | inteiro | Código do tipo de uso da palavra. | 4819 |
+| `tipo_uso_palavra_sigla` | texto | Sigla do tipo de uso da palavra. | DIS |
+| `tipo_uso_palavra_descricao` | texto | Tipo de uso da palavra (discurso, pela ordem, como relator...). | Discurso |
+| `tipo_uso_palavra_indicador_ativo` | texto | Se o tipo de uso da palavra ainda é usado (Sim ou Não). | Sim |
+| `data_pronunciamento` | texto | Dia do pronunciamento (YYYY-MM-DD). | 2024-02-27 |
+| `sigla_partido_parlamentar_na_data` | texto ou nulo | Partido na data: do senador nos discursos, do orador nos apartes. | PT |
+| `uf_parlamentar_na_data` | texto ou nulo | UF na data: do senador nos discursos, do orador nos apartes. | RS |
+| `sigla_casa_pronunciamento` | texto | Sigla da casa do pronunciamento. | SF |
+| `nome_casa_pronunciamento` | texto | Casa do pronunciamento, por extenso. | Senado Federal |
+| `texto_resumo` | texto ou nulo | Resumo do pronunciamento aparteado. | Tributo à trajetória do ex-Ministro de Estado e ex-Governador de Pernambuco, Eduardo Campos |
+| `indexacao` | texto ou nulo | Termos de indexação, separados por vírgula (às vezes em mais de uma linha). | HOMENAGEM POSTUMA, EDUARDO CAMPOS, EX-DEPUTADO, EX-GOVERNADOR, ESTADO DE PERNAMBUCO (PE). |
+| `url_texto` | texto | Página do texto integral no site do Senado. | https://www25.senado.leg.br/web/atividade/pronunciamentos/-/p/texto/508337 |
+| `url_texto_binario` | texto | Texto integral em arquivo. | https://legis.senado.gov.br/disse/dadosabertos/arquivoTextoPronunciamento/508337 |
+| `publicacoes` | lista de objetos | Publicações no diário: veículo, data, páginas, republicação e endereço. | [{'DescricaoVeiculoPublicacao': 'DSF', 'DataPublicacao': '2024-08-15', 'NumeroPagInicioPublicacao': '14', 'NumeroPagFimPublicacao': '17', 'IndicadorRepublicacao': 'Não', 'UrlDiario': 'http://legis.senado.leg.br/diarios/BuscaDiario?tipDiario=1&datDiario=15/08/2024&paginaDireta=14'}] |
+| `codigo_sessao` | inteiro ou nulo | Código da sessão (nulo no pronunciamento sem sessão plenária). | 385968 |
+| `sigla_casa_sessao` | texto ou nulo | Sigla da casa da sessão. | SF |
+| `nome_casa_sessao` | texto ou nulo | Casa da sessão, por extenso. | Senado Federal |
+| `codigo_sessao_legislativa` | inteiro ou nulo | Código da sessão legislativa. | 868 |
+| `sigla_tipo_sessao` | texto ou nulo | Sigla do tipo de sessão. | DOR |
+| `numero_sessao` | inteiro ou nulo | Número da sessão. | 8 |
+| `data_sessao` | texto ou nulo | Dia da sessão (YYYY-MM-DD). | 2024-02-27 |
+| `hora_inicio_sessao` | texto ou nulo | Hora de início da sessão. | 14:00:00 |
+| `orador_codigo_parlamentar` | inteiro ou nulo | Código do orador aparteado (nulo se a API não o traz). | 5895 |
+| `orador_nome_parlamentar` | texto ou nulo | Nome do orador aparteado. | Jorge Kajuru |
+| `orador_sigla_partido_parlamentar_na_data` | texto ou nulo | Partido do orador na data. | PSB |
+| `orador_uf_parlamentar_na_data` | texto ou nulo | UF do orador na data. | GO |
 
 ## `raspe.senado_senadores_cargos()`
 
@@ -942,6 +1551,38 @@ Schema: `OutputSenadoSenadoresDetalhes`.
 | `uf_naturalidade` | texto ou nulo | UF de nascimento. | AC |
 | `endereco_parlamentar` | texto ou nulo | Endereço do gabinete. | Ala Teotônio Vilela Gabinete 05 |
 | `telefones` | lista de objetos | Telefones do gabinete. | [{'NumeroTelefone': '33036333', 'OrdemPublicacao': '1', 'IndicadorFax': 'Não'}] |
+
+## `raspe.senado_senadores_discursos()`
+
+Schema: `OutputSenadoSenadoresDiscursos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
+| `codigo_pronunciamento` | inteiro | Código do pronunciamento, o de `raspe.senado_discursos_texto()`. | 502944 |
+| `tipo_uso_palavra_codigo` | inteiro | Código do tipo de uso da palavra. | 4819 |
+| `tipo_uso_palavra_sigla` | texto | Sigla do tipo de uso da palavra. | DIS |
+| `tipo_uso_palavra_descricao` | texto | Tipo de uso da palavra (discurso, pela ordem, como relator...). | Discurso |
+| `tipo_uso_palavra_indicador_ativo` | texto | Se o tipo de uso da palavra ainda é usado (Sim ou Não). | Sim |
+| `data_pronunciamento` | texto | Dia do pronunciamento (YYYY-MM-DD). | 2024-02-27 |
+| `sigla_partido_parlamentar_na_data` | texto ou nulo | Partido na data: do senador nos discursos, do orador nos apartes. | PT |
+| `uf_parlamentar_na_data` | texto ou nulo | UF na data: do senador nos discursos, do orador nos apartes. | RS |
+| `sigla_casa_pronunciamento` | texto | Sigla da casa do pronunciamento. | SF |
+| `nome_casa_pronunciamento` | texto | Casa do pronunciamento, por extenso. | Senado Federal |
+| `texto_resumo` | texto ou nulo | Resumo do pronunciamento. | Solidariedade ao povo de Maceió (AL) pela crise ambiental que enfrentam |
+| `indexacao` | texto ou nulo | Termos de indexação, separados por vírgula (às vezes em mais de uma linha). | SOLIDARIEDADE, POPULAÇÃO, MACEIO (AL), DESASTRE, CALAMIDADE PUBLICA, EMPRESA DE MINERAÇÃO. |
+| `url_texto` | texto | Página do texto integral no site do Senado. | https://www25.senado.leg.br/web/atividade/pronunciamentos/-/p/texto/502944 |
+| `url_texto_binario` | texto | Texto integral em arquivo. | https://legis.senado.gov.br/disse/dadosabertos/arquivoTextoPronunciamento/502944 |
+| `publicacoes` | lista de objetos | Publicações no diário: veículo, data, páginas, republicação e endereço. | [{'DescricaoVeiculoPublicacao': 'DSF', 'DataPublicacao': '2023-12-05', 'NumeroPagInicioPublicacao': '25', 'NumeroPagFimPublicacao': '28', 'IndicadorRepublicacao': 'Não', 'UrlDiario': 'http://legis.senado.leg.br/diarios/BuscaDiario?tipDiario=1&datDiario=05/12/2023&paginaDireta=25'}] |
+| `codigo_sessao` | inteiro ou nulo | Código da sessão (nulo no pronunciamento sem sessão plenária). | 385968 |
+| `sigla_casa_sessao` | texto ou nulo | Sigla da casa da sessão. | SF |
+| `nome_casa_sessao` | texto ou nulo | Casa da sessão, por extenso. | Senado Federal |
+| `codigo_sessao_legislativa` | inteiro ou nulo | Código da sessão legislativa. | 868 |
+| `sigla_tipo_sessao` | texto ou nulo | Sigla do tipo de sessão. | DOR |
+| `numero_sessao` | inteiro ou nulo | Número da sessão. | 8 |
+| `data_sessao` | texto ou nulo | Dia da sessão (YYYY-MM-DD). | 2024-02-27 |
+| `hora_inicio_sessao` | texto ou nulo | Hora de início da sessão. | 14:00:00 |
+| `aparteantes` | lista de objetos | Quem aparteou o discurso: código e nome do parlamentar. | [{'CodigoParlamentar': '5976', 'NomeAparteante': 'Eduardo Girão'}] |
 
 ## `raspe.senado_senadores_filiacoes()`
 

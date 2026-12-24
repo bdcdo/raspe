@@ -47,6 +47,29 @@ from .camara_eventos import (
     OutputCamaraEventosOrgaos,
     OutputCamaraEventosPauta,
 )
+from .camara_frentes import (
+    InputCamaraFrentes,
+    InputCamaraPorFrente,
+    OutputCamaraFrentes,
+    OutputCamaraFrentesDetalhes,
+    OutputCamaraFrentesMembros,
+)
+from .camara_grupos import (
+    InputCamaraGrupos,
+    InputCamaraGruposMembros,
+    InputCamaraPorGrupo,
+    OutputCamaraGrupos,
+    OutputCamaraGruposDetalhes,
+    OutputCamaraGruposHistorico,
+    OutputCamaraGruposMembros,
+)
+from .camara_legislaturas import (
+    InputCamaraLegislaturas,
+    InputCamaraPorLegislatura,
+    OutputCamaraLegislaturas,
+    OutputCamaraLideres,
+    OutputCamaraMesa,
+)
 from .camara_orgaos import (
     InputCamaraOrgaos,
     InputCamaraOrgaosMembros,
@@ -54,6 +77,18 @@ from .camara_orgaos import (
     OutputCamaraOrgaos,
     OutputCamaraOrgaosDetalhes,
     OutputCamaraOrgaosMembros,
+)
+from .camara_partidos import (
+    InputCamaraBlocos,
+    InputCamaraPartidos,
+    InputCamaraPorBloco,
+    InputCamaraPorPartido,
+    OutputCamaraBlocos,
+    OutputCamaraBlocosPartidos,
+    OutputCamaraPartidos,
+    OutputCamaraPartidosDetalhes,
+    OutputCamaraPartidosLideres,
+    OutputCamaraPartidosMembros,
 )
 from .camara_proposicoes import InputCamaraProposicoes, OutputCamaraProposicoes
 from .camara_proposicoes_detalhes import (
@@ -65,6 +100,7 @@ from .camara_proposicoes_detalhes import (
     OutputCamaraProposicoesTemas,
     OutputCamaraProposicoesTramitacoes,
 )
+from .camara_referencias import InputCamaraReferencias, OutputCamaraReferencias
 from .camara_votacoes import (
     InputCamaraPorVotacao,
     InputCamaraVotacoes,
@@ -84,7 +120,28 @@ from .receita import InputReceita, OutputReceita
 from .receita_atos import InputReceitaPorAto, OutputReceitaRelacoes, OutputReceitaTextos
 from .saudelegis import InputSaudeLegis, OutputSaudeLegis
 from .senado import InputSenado, OutputSenado
+from .senado_discursos import (
+    InputSenadoDiscursos,
+    InputSenadoDiscursosTexto,
+    InputSenadoSenadoresDiscursos,
+    OutputSenadoDiscursos,
+    OutputSenadoDiscursosTexto,
+    OutputSenadoSenadoresApartes,
+    OutputSenadoSenadoresDiscursos,
+)
 from .senado_processos import InputSenadoProcessos, OutputSenadoProcessos
+from .senado_processos_detalhes import (
+    InputSenadoDocumentos,
+    InputSenadoEmendas,
+    InputSenadoPrazos,
+    InputSenadoProcessosDetalhes,
+    InputSenadoRelatorias,
+    OutputSenadoDocumentos,
+    OutputSenadoEmendas,
+    OutputSenadoPrazos,
+    OutputSenadoProcessosDetalhes,
+    OutputSenadoRelatorias,
+)
 from .senado_senadores import (
     InputSenadoPorSenador,
     InputSenadoSenadores,
@@ -117,6 +174,18 @@ __all__ = [
     "InputBase",
     "InputCFM",
     "InputCamara",
+    "InputCamaraReferencias",
+    "InputCamaraGrupos",
+    "InputCamaraGruposMembros",
+    "InputCamaraPorGrupo",
+    "InputCamaraFrentes",
+    "InputCamaraPorFrente",
+    "InputCamaraLegislaturas",
+    "InputCamaraPorLegislatura",
+    "InputCamaraBlocos",
+    "InputCamaraPartidos",
+    "InputCamaraPorBloco",
+    "InputCamaraPorPartido",
     "InputCamaraEventos",
     "InputCamaraPorEvento",
     "InputCamaraOrgaos",
@@ -143,6 +212,14 @@ __all__ = [
     "InputSaudeLegis",
     "InputSenado",
     "InputSenadoProcessos",
+    "InputSenadoDocumentos",
+    "InputSenadoEmendas",
+    "InputSenadoPrazos",
+    "InputSenadoProcessosDetalhes",
+    "InputSenadoRelatorias",
+    "InputSenadoDiscursos",
+    "InputSenadoDiscursosTexto",
+    "InputSenadoSenadoresDiscursos",
     "InputSenadoOrientacoes",
     "InputSenadoPorSenador",
     "InputSenadoSenadores",
@@ -156,6 +233,23 @@ __all__ = [
     "OutputBase",
     "OutputCFM",
     "OutputCamara",
+    "OutputCamaraReferencias",
+    "OutputCamaraGrupos",
+    "OutputCamaraGruposDetalhes",
+    "OutputCamaraGruposHistorico",
+    "OutputCamaraGruposMembros",
+    "OutputCamaraFrentes",
+    "OutputCamaraFrentesDetalhes",
+    "OutputCamaraFrentesMembros",
+    "OutputCamaraLegislaturas",
+    "OutputCamaraLideres",
+    "OutputCamaraMesa",
+    "OutputCamaraBlocos",
+    "OutputCamaraBlocosPartidos",
+    "OutputCamaraPartidos",
+    "OutputCamaraPartidosDetalhes",
+    "OutputCamaraPartidosLideres",
+    "OutputCamaraPartidosMembros",
     "OutputCamaraEventos",
     "OutputCamaraEventosDeputados",
     "OutputCamaraEventosDetalhes",
@@ -197,6 +291,15 @@ __all__ = [
     "OutputSaudeLegis",
     "OutputSenado",
     "OutputSenadoProcessos",
+    "OutputSenadoDocumentos",
+    "OutputSenadoEmendas",
+    "OutputSenadoPrazos",
+    "OutputSenadoProcessosDetalhes",
+    "OutputSenadoRelatorias",
+    "OutputSenadoDiscursos",
+    "OutputSenadoDiscursosTexto",
+    "OutputSenadoSenadoresApartes",
+    "OutputSenadoSenadoresDiscursos",
     "OutputSenadoOrientacoes",
     "OutputSenadoSenadores",
     "OutputSenadoSenadoresCargos",

@@ -30,7 +30,23 @@ from .scrapers.camara_eventos import (
     ScraperCamaraEventosOrgaos,
     ScraperCamaraEventosPauta,
 )
+from .scrapers.camara_frentes import ScraperCamaraFrentes, ScraperCamaraFrentesDetalhes, ScraperCamaraFrentesMembros
+from .scrapers.camara_grupos import (
+    ScraperCamaraGrupos,
+    ScraperCamaraGruposDetalhes,
+    ScraperCamaraGruposHistorico,
+    ScraperCamaraGruposMembros,
+)
+from .scrapers.camara_legislaturas import ScraperCamaraLegislaturas, ScraperCamaraLideres, ScraperCamaraMesa
 from .scrapers.camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
+from .scrapers.camara_partidos import (
+    ScraperCamaraBlocos,
+    ScraperCamaraBlocosPartidos,
+    ScraperCamaraPartidos,
+    ScraperCamaraPartidosDetalhes,
+    ScraperCamaraPartidosLideres,
+    ScraperCamaraPartidosMembros,
+)
 from .scrapers.camara_proposicoes import ScraperCamaraProposicoes
 from .scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesAutores,
@@ -39,6 +55,7 @@ from .scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesTemas,
     ScraperCamaraProposicoesTramitacoes,
 )
+from .scrapers.camara_referencias import ScraperCamaraReferencias
 from .scrapers.camara_votacoes import (
     ScraperCamaraOrientacoes,
     ScraperCamaraVotacoes,
@@ -55,7 +72,20 @@ from .scrapers.receita import ScraperReceita
 from .scrapers.receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
+from .scrapers.senado_discursos import (
+    ScraperSenadoDiscursos,
+    ScraperSenadoDiscursosTexto,
+    ScraperSenadoSenadoresApartes,
+    ScraperSenadoSenadoresDiscursos,
+)
 from .scrapers.senado_processos import ScraperSenadoProcessos
+from .scrapers.senado_processos_detalhes import (
+    ScraperSenadoDocumentos,
+    ScraperSenadoEmendas,
+    ScraperSenadoPrazos,
+    ScraperSenadoProcessosDetalhes,
+    ScraperSenadoRelatorias,
+)
 from .scrapers.senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -79,6 +109,15 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "IPEA": ScraperIpea,
     "SENADO": ScraperSenadoFederal,
     "SENADO_PROCESSOS": ScraperSenadoProcessos,
+    "SENADO_PROCESSOS_DETALHES": ScraperSenadoProcessosDetalhes,
+    "SENADO_DOCUMENTOS": ScraperSenadoDocumentos,
+    "SENADO_EMENDAS": ScraperSenadoEmendas,
+    "SENADO_RELATORIAS": ScraperSenadoRelatorias,
+    "SENADO_PRAZOS": ScraperSenadoPrazos,
+    "SENADO_DISCURSOS": ScraperSenadoDiscursos,
+    "SENADO_SENADORES_DISCURSOS": ScraperSenadoSenadoresDiscursos,
+    "SENADO_SENADORES_APARTES": ScraperSenadoSenadoresApartes,
+    "SENADO_DISCURSOS_TEXTO": ScraperSenadoDiscursosTexto,
     "SENADO_SENADORES": ScraperSenadoSenadores,
     "SENADO_SENADORES_AFASTADOS": ScraperSenadoSenadoresAfastados,
     "SENADO_SENADORES_LEGISLATURA": ScraperSenadoSenadoresLegislatura,
@@ -99,6 +138,23 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "CAMARA_VOTACOES_DETALHES": ScraperCamaraVotacoesDetalhes,
     "CAMARA_VOTOS": ScraperCamaraVotos,
     "CAMARA_ORIENTACOES": ScraperCamaraOrientacoes,
+    "CAMARA_REFERENCIAS": ScraperCamaraReferencias,
+    "CAMARA_GRUPOS": ScraperCamaraGrupos,
+    "CAMARA_GRUPOS_DETALHES": ScraperCamaraGruposDetalhes,
+    "CAMARA_GRUPOS_HISTORICO": ScraperCamaraGruposHistorico,
+    "CAMARA_GRUPOS_MEMBROS": ScraperCamaraGruposMembros,
+    "CAMARA_FRENTES": ScraperCamaraFrentes,
+    "CAMARA_FRENTES_DETALHES": ScraperCamaraFrentesDetalhes,
+    "CAMARA_FRENTES_MEMBROS": ScraperCamaraFrentesMembros,
+    "CAMARA_LEGISLATURAS": ScraperCamaraLegislaturas,
+    "CAMARA_LIDERES": ScraperCamaraLideres,
+    "CAMARA_MESA": ScraperCamaraMesa,
+    "CAMARA_PARTIDOS": ScraperCamaraPartidos,
+    "CAMARA_PARTIDOS_DETALHES": ScraperCamaraPartidosDetalhes,
+    "CAMARA_PARTIDOS_MEMBROS": ScraperCamaraPartidosMembros,
+    "CAMARA_PARTIDOS_LIDERES": ScraperCamaraPartidosLideres,
+    "CAMARA_BLOCOS": ScraperCamaraBlocos,
+    "CAMARA_BLOCOS_PARTIDOS": ScraperCamaraBlocosPartidos,
     "CAMARA_EVENTOS": ScraperCamaraEventos,
     "CAMARA_EVENTOS_DETALHES": ScraperCamaraEventosDetalhes,
     "CAMARA_EVENTOS_DEPUTADOS": ScraperCamaraEventosDeputados,

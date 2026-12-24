@@ -17,6 +17,7 @@ from typing import Any, Literal
 import pandas as pd
 import requests
 
+from ..api_scraper import API_CAMARA, ORDEM_POR_ID
 from ..base_scraper import BaseScraper
 from ..exceptions import APIError, ValidationError
 from ..schemas.camara_proposicoes import InputCamaraProposicoes, OutputCamaraProposicoes
@@ -82,7 +83,7 @@ class ScraperCamaraProposicoes(BaseScraper):
         super().__init__("CAMARA_PROPOSICOES", debug)
         self.session.headers.update({"Accept": "application/json"})
 
-        self._api_base = "https://dadosabertos.camara.leg.br/api/v2/proposicoes"
+        self._api_base = f"{API_CAMARA}/proposicoes"
         self._type = 'JSON'
         self._query_page_name = 'pagina'
         self._api_method = 'GET'
@@ -224,11 +225,7 @@ class ScraperCamaraProposicoes(BaseScraper):
         data_inicio = kwargs.get('data_inicio')
         data_fim = kwargs.get('data_fim')
 
-        query: dict[str, Any] = {
-            'itens': self.ITENS_POR_PAGINA,
-            'ordenarPor': 'id',
-            'ordem': 'ASC',
-        }
+        query: dict[str, Any] = {'itens': self.ITENS_POR_PAGINA, **ORDEM_POR_ID}
         filtros = {
             'keywords': kwargs.get('pesquisa'),
             'siglaTipo': kwargs.get('sigla_tipo'),

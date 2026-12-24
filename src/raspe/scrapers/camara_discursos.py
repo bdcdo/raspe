@@ -34,15 +34,14 @@ Exemplo:
     >>> df = raspe.camara_discursos().raspar(id_deputado=160541, data_inicio="2015-01-01", data_fim="2023-12-31")
 """
 
-from ..api_scraper import API_CAMARA, FILTROS_DE_DATA, APIScraper, Rota
+from ..api_scraper import FILTROS_DE_DATA, CamaraAPIScraper, Rota
 from ..schemas.camara_discursos import InputCamaraDiscursos, OutputCamaraDiscursos
 
 
-class ScraperCamaraDiscursos(APIScraper):
+class ScraperCamaraDiscursos(CamaraAPIScraper):
     """Discursos de deputados da Câmara (``/deputados/{id}/discursos``), por período."""
 
     nome = "CAMARA_DISCURSOS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraDiscursos
     schema_saida = OutputCamaraDiscursos
     rotas = {

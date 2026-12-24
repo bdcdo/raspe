@@ -31,7 +31,23 @@ from .camara_eventos import (
     ScraperCamaraEventosOrgaos,
     ScraperCamaraEventosPauta,
 )
+from .camara_frentes import ScraperCamaraFrentes, ScraperCamaraFrentesDetalhes, ScraperCamaraFrentesMembros
+from .camara_grupos import (
+    ScraperCamaraGrupos,
+    ScraperCamaraGruposDetalhes,
+    ScraperCamaraGruposHistorico,
+    ScraperCamaraGruposMembros,
+)
+from .camara_legislaturas import ScraperCamaraLegislaturas, ScraperCamaraLideres, ScraperCamaraMesa
 from .camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
+from .camara_partidos import (
+    ScraperCamaraBlocos,
+    ScraperCamaraBlocosPartidos,
+    ScraperCamaraPartidos,
+    ScraperCamaraPartidosDetalhes,
+    ScraperCamaraPartidosLideres,
+    ScraperCamaraPartidosMembros,
+)
 from .camara_proposicoes import ScraperCamaraProposicoes
 from .camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesAutores,
@@ -40,6 +56,7 @@ from .camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesTemas,
     ScraperCamaraProposicoesTramitacoes,
 )
+from .camara_referencias import ScraperCamaraReferencias
 from .camara_votacoes import (
     ScraperCamaraOrientacoes,
     ScraperCamaraVotacoes,
@@ -57,7 +74,20 @@ from .receita import ScraperReceita
 from .receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
 from .saudelegis import ScraperSaudeLegis
 from .senado import ScraperSenadoFederal
+from .senado_discursos import (
+    ScraperSenadoDiscursos,
+    ScraperSenadoDiscursosTexto,
+    ScraperSenadoSenadoresApartes,
+    ScraperSenadoSenadoresDiscursos,
+)
 from .senado_processos import ScraperSenadoProcessos
+from .senado_processos_detalhes import (
+    ScraperSenadoDocumentos,
+    ScraperSenadoEmendas,
+    ScraperSenadoPrazos,
+    ScraperSenadoProcessosDetalhes,
+    ScraperSenadoRelatorias,
+)
 from .senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -76,6 +106,23 @@ from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, Sc
 __all__ = [
     # Raspadores HTTP
     "ScraperCamaraDeputados",
+    "ScraperCamaraReferencias",
+    "ScraperCamaraGrupos",
+    "ScraperCamaraGruposDetalhes",
+    "ScraperCamaraGruposHistorico",
+    "ScraperCamaraGruposMembros",
+    "ScraperCamaraFrentes",
+    "ScraperCamaraFrentesDetalhes",
+    "ScraperCamaraFrentesMembros",
+    "ScraperCamaraLegislaturas",
+    "ScraperCamaraLideres",
+    "ScraperCamaraMesa",
+    "ScraperCamaraBlocos",
+    "ScraperCamaraBlocosPartidos",
+    "ScraperCamaraPartidos",
+    "ScraperCamaraPartidosDetalhes",
+    "ScraperCamaraPartidosLideres",
+    "ScraperCamaraPartidosMembros",
     "ScraperCamaraEventos",
     "ScraperCamaraEventosDeputados",
     "ScraperCamaraEventosDetalhes",
@@ -115,6 +162,15 @@ __all__ = [
     "ScraperReceitaTextos",
     "ScraperSenadoFederal",
     "ScraperSenadoProcessos",
+    "ScraperSenadoDocumentos",
+    "ScraperSenadoEmendas",
+    "ScraperSenadoPrazos",
+    "ScraperSenadoProcessosDetalhes",
+    "ScraperSenadoRelatorias",
+    "ScraperSenadoDiscursos",
+    "ScraperSenadoDiscursosTexto",
+    "ScraperSenadoSenadoresApartes",
+    "ScraperSenadoSenadoresDiscursos",
     "ScraperSenadoOrientacoes",
     "ScraperSenadoSenadores",
     "ScraperSenadoSenadoresAfastados",

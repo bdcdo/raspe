@@ -63,6 +63,8 @@ atualize a branch com a `main` antes de cada merge.
    resultado não sai cortado: as janelas cobrem o período sem buraco e respeitam o limite da API.
 4. **Chamada real.** Cada PR registra na descrição uma chamada real das fábricas novas (o que
    foi pedido, quantas linhas vieram, o total que a API informou) e atualiza README e CHANGELOG.
+5. **Sem repetir a base.** A tabela e os contratos usam o que a base e os helpers já declaram
+   (passos 3 e 5); o `tests/apis/test_guardas_base.py` reprova a cópia local.
 
 ## Como acrescentar uma tabela
 
@@ -76,7 +78,8 @@ nova é quase só declaração. O exemplo completo é
 O Swagger não conta os cortes silenciosos. Para cada endpoint, confira com `curl`:
 
 - **Sem filtro de data**, quantos itens vêm e de que período. Se vier só uma janela recente,
-  a rota exige `data_inicio` (`exige_periodo=True`).
+  a rota exige `data_inicio` (`exige_periodo=True`). Compare também só `dataInicio` com `dataInicio`
+  mais `dataFim` de hoje: se der menos, a API filtra pelo início do registro (`ate_hoje=True`).
 - **Com as duas datas**, qual a maior distância aceita (a API responde 400 além dela) e se as
   datas precisam cair no mesmo ano. Isso vira `meses_por_consulta` ou `mesmo_ano`.
 - **Dia a dia**: a soma de `dataInicio=dataFim=D` e `dataInicio=dataFim=D+1` deve bater com
@@ -105,33 +108,38 @@ Escreva o que achou, com data e números, na docstring da classe.
 ### 3. A classe, em `src/raspe/scrapers/<area>.py`
 
 ```python
-class ScraperCamaraVotos(APIScraper):
+class ScraperCamaraVotos(CamaraAPIScraper):
     """Votos de cada deputado numa votação (``/votacoes/{id}/votos``)."""
 
     nome = "CAMARA_VOTOS"
-    api_raiz = API_CAMARA
     schema_entrada = InputCamaraPorVotacao
     schema_saida = OutputCamaraVotos
     rotas = {'id_votacao': Rota("/votacoes/{id}/votos")}
 ```
 
-`rotas` liga o parâmetro de id à rota; a chave `None` é a rota sem id. Os atributos da
-[`Rota`](src/raspe/api_scraper.py): `paginada`, `filtros` (parâmetro de `raspar()` -> da API),
-`fixos` (ordenação estável, como `ordenarPor=id`), `meses_por_consulta`, `mesmo_ano`,
-`exige_periodo`, `coluna_data`, `formato_data` (`%Y%m%d` em boa parte do Senado),
+A tabela da Câmara herda de `CamaraAPIScraper`, que já traz a raiz (`API_CAMARA`); não declare
+`api_raiz`. `rotas` liga o parâmetro de id à rota; a chave `None` é a rota sem id. Os atributos da
+[`Rota`](src/raspe/api_scraper.py): `paginada`, `filtros` (parâmetro de `raspar()` -> da API;
+`FILTROS_DE_DATA` para `data_inicio` e `data_fim`), `fixos` (ordenação estável: `ORDEM_POR_ID` nas
+listas paginadas da Câmara que a aceitam; os sub-recursos costumam responder 400),
+`meses_por_consulta`, `mesmo_ano`, `exige_periodo`, `ate_hoje` (sem `data_fim`, a API filtra pelo início do
+registro: a base manda a de hoje), `coluna_data`, `formato_data` (`%Y%m%d` em boa parte do Senado),
 `dispensam_periodo` (filtros com que a API deixa de limitar o período) e `padrao_id` (regex com
 grupos nomeados que dividem o id no caminho: `PEC 45/2019` em `/materia/{sigla}/{numero}/{ano}`).
 O caminho também aceita `{<parâmetro>}`, como `/agenda/{data_inicio}/{data_fim}`: o parâmetro
 vai no caminho e fica obrigatório na rota. Declare `coluna_id` quando o período for dividido, para
 tirar as linhas repetidas entre janelas. Filtro que a rota não aceita é recusado com
-`ValidationError` antes da coleta.
+`ValidationError` antes da coleta. Lista vazia num id ou filtro, depois das demais validações da rota,
+devolve o DataFrame vazio sem requisição, e item repetido sai uma vez só: a tabela não trata nenhum dos dois.
 
 No Senado, a tabela herda de `SenadoAPIScraper` (a raiz já é `API_SENADO`) e declara onde estão
 os registros: `registros` é o caminho de chaves até a lista (vazio se a resposta já é a lista;
 `"*"` casa a raiz, cujo nome muda de rota para rota) e `listas` desembrulha as listas do XML
 convertido (`{"Votos": {"Voto": [...]}}` vira a coluna `votos`). `sem_prefixo` sobe os campos de
 um objeto para o registro (`IdentificacaoParlamentar` > `CodigoParlamentar` vira `codigo_parlamentar`).
-Registro único que chega como
+`explodir` faz de cada item de uma lista do registro um registro, com os campos de fora
+(`("Pronunciamentos", "Pronunciamento")` numa lista de sessões dá um pronunciamento por linha,
+com os campos da sessão). Registro único que chega como
 objeto e coleção vazia que some da resposta já são tratados. Número que chega como texto vira
 inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagina.
 
@@ -150,9 +158,11 @@ inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagi
 - Nenhum CPF real nos samples: troque o CPF de deputado e o de fornecedor pessoa física por
   `CPF_FICTICIO` (`tests/test_samples_guardas.py`).
 - Contratos em `tests/<area>/test_raspar_contract.py` (e `test_raspar_<grupo>_contract.py`, quando a
-  área tem várias tabelas), com `responses` e `query_param_matcher`
-  na query exata, `mocker.patch("time.sleep")` onde houver mais de uma requisição e colunas por
-  igualdade com o schema. Um teste por regra de período (janelas, mesmo ano, até hoje, recusa) e
+  área tem várias tabelas), com `responses` e `query_param_matcher` na query exata: use
+  `registrar_api` (rota sem paginação), `registrar_pagina_api` (página com `X-Total-Count`) e
+  `registrar_404_api` (id inexistente na Câmara), de `tests/_helpers.py`;
+  `mocker.patch("time.sleep")` onde houver mais de uma requisição; e colunas por igualdade com o
+  schema. Um teste por regra de período (janelas, mesmo ano, até hoje, recusa) e
   um teste parametrizado que prova que as janelas cobrem o período sem buraco.
 - Os testes offline não tocam a rede: o `tests/conftest.py` reprova qualquer conexão externa.
 

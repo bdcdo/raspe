@@ -49,7 +49,23 @@ from .scrapers.camara_eventos import (
     ScraperCamaraEventosOrgaos,
     ScraperCamaraEventosPauta,
 )
+from .scrapers.camara_frentes import ScraperCamaraFrentes, ScraperCamaraFrentesDetalhes, ScraperCamaraFrentesMembros
+from .scrapers.camara_grupos import (
+    ScraperCamaraGrupos,
+    ScraperCamaraGruposDetalhes,
+    ScraperCamaraGruposHistorico,
+    ScraperCamaraGruposMembros,
+)
+from .scrapers.camara_legislaturas import ScraperCamaraLegislaturas, ScraperCamaraLideres, ScraperCamaraMesa
 from .scrapers.camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
+from .scrapers.camara_partidos import (
+    ScraperCamaraBlocos,
+    ScraperCamaraBlocosPartidos,
+    ScraperCamaraPartidos,
+    ScraperCamaraPartidosDetalhes,
+    ScraperCamaraPartidosLideres,
+    ScraperCamaraPartidosMembros,
+)
 from .scrapers.camara_proposicoes import ScraperCamaraProposicoes
 from .scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesAutores,
@@ -58,6 +74,7 @@ from .scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesTemas,
     ScraperCamaraProposicoesTramitacoes,
 )
+from .scrapers.camara_referencias import ScraperCamaraReferencias
 from .scrapers.camara_votacoes import (
     ScraperCamaraOrientacoes,
     ScraperCamaraVotacoes,
@@ -74,7 +91,20 @@ from .scrapers.receita import ScraperReceita
 from .scrapers.receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
+from .scrapers.senado_discursos import (
+    ScraperSenadoDiscursos,
+    ScraperSenadoDiscursosTexto,
+    ScraperSenadoSenadoresApartes,
+    ScraperSenadoSenadoresDiscursos,
+)
 from .scrapers.senado_processos import ScraperSenadoProcessos
+from .scrapers.senado_processos_detalhes import (
+    ScraperSenadoDocumentos,
+    ScraperSenadoEmendas,
+    ScraperSenadoPrazos,
+    ScraperSenadoProcessosDetalhes,
+    ScraperSenadoRelatorias,
+)
 from .scrapers.senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -692,6 +722,336 @@ def camara_eventos_pauta(**kwargs: Any) -> ScraperCamaraEventosPauta:
     return ScraperCamaraEventosPauta(**kwargs)
 
 
+def camara_partidos(**kwargs: Any) -> ScraperCamaraPartidos:
+    """
+    Cria um raspador para os partidos da Câmara, pela API oficial de Dados Abertos.
+
+    ``raspar()`` filtra por ``sigla``, ``id_legislatura``, ``data_inicio`` e ``data_fim``. Sem filtro, a API lista
+    só os partidos com deputados em exercício hoje.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraPartidos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_partidos().raspar(data_inicio="1990-01-01")
+    """
+    return ScraperCamaraPartidos(**kwargs)
+
+
+def camara_partidos_detalhes(**kwargs: Any) -> ScraperCamaraPartidosDetalhes:
+    """
+    Cria um raspador para a situação, o líder e as páginas de partidos da Câmara (API de Dados Abertos).
+
+    ``raspar(id_partido=...)`` aceita um id ou uma lista (os ``id`` de ``raspe.camara_partidos()``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraPartidosDetalhes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_partidos_detalhes().raspar(id_partido=36898)
+    """
+    return ScraperCamaraPartidosDetalhes(**kwargs)
+
+
+def camara_partidos_membros(**kwargs: Any) -> ScraperCamaraPartidosMembros:
+    """
+    Cria um raspador para os deputados de partidos da Câmara (API de Dados Abertos).
+
+    ``raspar(id_partido=...)`` traz os membros de hoje; as datas e ``id_legislatura`` não dão o histórico (use
+    ``raspe.camara_deputados(id_legislatura=..., sigla_partido=...)``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraPartidosMembros: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_partidos_membros().raspar(id_partido=36844)
+    """
+    return ScraperCamaraPartidosMembros(**kwargs)
+
+
+def camara_partidos_lideres(**kwargs: Any) -> ScraperCamaraPartidosLideres:
+    """
+    Cria um raspador para os líderes e vice-líderes de partidos da Câmara na legislatura atual (API de Dados
+    Abertos).
+
+    ``raspar(id_partido=...)`` aceita um id ou uma lista. Outras legislaturas: ``raspe.camara_lideres()``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraPartidosLideres: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_partidos_lideres().raspar(id_partido=37906)
+    """
+    return ScraperCamaraPartidosLideres(**kwargs)
+
+
+def camara_blocos(**kwargs: Any) -> ScraperCamaraBlocos:
+    """
+    Cria um raspador para os blocos partidários e federações da Câmara (API de Dados Abertos).
+
+    ``raspar()`` sem filtro traz os blocos em vigor; filtra por ``id_legislatura`` ou ``id_bloco`` (valor ou lista).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraBlocos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_blocos().raspar(id_legislatura=57)
+    """
+    return ScraperCamaraBlocos(**kwargs)
+
+
+def camara_blocos_partidos(**kwargs: Any) -> ScraperCamaraBlocosPartidos:
+    """
+    Cria um raspador para os partidos de blocos da Câmara em vigor (API de Dados Abertos).
+
+    ``raspar(id_bloco=...)`` aceita um id ou uma lista (os ``id`` de ``raspe.camara_blocos()``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraBlocosPartidos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_blocos_partidos().raspar(id_bloco=589)
+    """
+    return ScraperCamaraBlocosPartidos(**kwargs)
+
+
+def camara_legislaturas(**kwargs: Any) -> ScraperCamaraLegislaturas:
+    """
+    Cria um raspador para as legislaturas da Câmara, com início e fim (API de Dados Abertos).
+
+    ``raspar()`` traz todas; filtra por ``id_legislatura`` (valor ou lista) ou ``data``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraLegislaturas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_legislaturas().raspar()
+    """
+    return ScraperCamaraLegislaturas(**kwargs)
+
+
+def camara_lideres(**kwargs: Any) -> ScraperCamaraLideres:
+    """
+    Cria um raspador para os líderes, vice-líderes e representantes de uma legislatura da Câmara (API de
+    Dados Abertos).
+
+    ``raspar(id_legislatura=...)`` aceita um id ou uma lista; há dados da 52ª legislatura em diante.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraLideres: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_lideres().raspar(id_legislatura=57)
+    """
+    return ScraperCamaraLideres(**kwargs)
+
+
+def camara_mesa(**kwargs: Any) -> ScraperCamaraMesa:
+    """
+    Cria um raspador para a Mesa Diretora de legislaturas da Câmara (API de Dados Abertos).
+
+    ``raspar(id_legislatura=...)`` aceita um id ou uma lista; há dados da 52ª legislatura em diante.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraMesa: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_mesa().raspar(id_legislatura=57)
+    """
+    return ScraperCamaraMesa(**kwargs)
+
+
+def camara_frentes(**kwargs: Any) -> ScraperCamaraFrentes:
+    """
+    Cria um raspador para as frentes parlamentares da Câmara (API de Dados Abertos).
+
+    ``raspar()`` traz as de todas as legislaturas; filtra por ``id_legislatura``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraFrentes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_frentes().raspar(id_legislatura=57)
+    """
+    return ScraperCamaraFrentes(**kwargs)
+
+
+def camara_frentes_detalhes(**kwargs: Any) -> ScraperCamaraFrentesDetalhes:
+    """
+    Cria um raspador para o coordenador, o contato e o registro de frentes parlamentares da Câmara (API de
+    Dados Abertos).
+
+    ``raspar(id_frente=...)`` aceita um id ou uma lista (os ``id`` de ``raspe.camara_frentes()``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraFrentesDetalhes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_frentes_detalhes().raspar(id_frente=55703)
+    """
+    return ScraperCamaraFrentesDetalhes(**kwargs)
+
+
+def camara_frentes_membros(**kwargs: Any) -> ScraperCamaraFrentesMembros:
+    """
+    Cria um raspador para os deputados de frentes parlamentares da Câmara (API de Dados Abertos).
+
+    ``raspar(id_frente=...)`` aceita um id ou uma lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraFrentesMembros: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_frentes_membros().raspar(id_frente=55703)
+    """
+    return ScraperCamaraFrentesMembros(**kwargs)
+
+
+def camara_grupos(**kwargs: Any) -> ScraperCamaraGrupos:
+    """
+    Cria um raspador para os grupos interparlamentares da Câmara (API de Dados Abertos).
+
+    ``raspar()`` não tem filtro: traz os grupos ativos e inativos.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraGrupos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_grupos().raspar()
+    """
+    return ScraperCamaraGrupos(**kwargs)
+
+
+def camara_grupos_detalhes(**kwargs: Any) -> ScraperCamaraGruposDetalhes:
+    """
+    Cria um raspador para os detalhes de grupos interparlamentares da Câmara (API de Dados Abertos).
+
+    ``raspar(id_grupo=...)`` aceita um id ou uma lista (os ``id`` de ``raspe.camara_grupos()``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraGruposDetalhes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_grupos_detalhes().raspar(id_grupo=4)
+    """
+    return ScraperCamaraGruposDetalhes(**kwargs)
+
+
+def camara_grupos_historico(**kwargs: Any) -> ScraperCamaraGruposHistorico:
+    """
+    Cria um raspador para as mudanças de estado de grupos interparlamentares da Câmara (API de Dados Abertos).
+
+    ``raspar(id_grupo=...)`` aceita um id ou uma lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraGruposHistorico: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_grupos_historico().raspar(id_grupo=4)
+    """
+    return ScraperCamaraGruposHistorico(**kwargs)
+
+
+def camara_grupos_membros(**kwargs: Any) -> ScraperCamaraGruposMembros:
+    """
+    Cria um raspador para os membros de grupos interparlamentares da Câmara (API de Dados Abertos).
+
+    ``raspar(id_grupo=..., data_inicio=...)``: exige ``data_inicio``, porque sem ela a API lista só os membros
+    de hoje.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraGruposMembros: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_grupos_membros().raspar(id_grupo=4, data_inicio="2023-02-01")
+    """
+    return ScraperCamaraGruposMembros(**kwargs)
+
+
+def camara_referencias(**kwargs: Any) -> ScraperCamaraReferencias:
+    """
+    Cria um raspador para as tabelas de referência da Câmara: códigos e siglas dos filtros (API de Dados
+    Abertos).
+
+    ``raspar(tabela=...)`` aceita uma tabela ou uma lista, como ``"eventos/codTipoEvento"``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraReferencias: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_referencias().raspar(tabela="eventos/codTipoEvento")
+    """
+    return ScraperCamaraReferencias(**kwargs)
+
+
 def senado_processos(**kwargs: Any) -> ScraperSenadoProcessos:
     """
     Cria um raspador para os processos legislativos do Senado Federal, pela API oficial de Dados Abertos.
@@ -711,6 +1071,191 @@ def senado_processos(**kwargs: Any) -> ScraperSenadoProcessos:
         >>> df = raspe.senado_processos().raspar(pesquisa="telemedicina", ano=2020)
     """
     return ScraperSenadoProcessos(**kwargs)
+
+
+def senado_processos_detalhes(**kwargs: Any) -> ScraperSenadoProcessosDetalhes:
+    """
+    Cria um raspador para os detalhes de processos do Senado (API de Dados Abertos).
+
+    Uma linha por processo, com ementa, autoria, situação, deliberação, norma gerada e as listas de
+    autuações, despachos e processos relacionados. ``raspar()`` pede ``id_processo`` (valor ou lista).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoProcessosDetalhes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_processos_detalhes().raspar(id_processo=[8294609, 8713398])
+    """
+    return ScraperSenadoProcessosDetalhes(**kwargs)
+
+
+def senado_documentos(**kwargs: Any) -> ScraperSenadoDocumentos:
+    """
+    Cria um raspador para os documentos apresentados em processos do Senado (API de Dados Abertos).
+
+    Uma linha por documento. Sem ``id_processo``, ``id_documento``, ``codigo_materia``, ``id_autor`` ou
+    ``id_ente_autor``, ``raspar()`` pede ``data_inicio`` e divide o período em janelas de 6 meses.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoDocumentos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_documentos().raspar(id_processo=8294609)
+        >>> df = raspe.senado_documentos().raspar(sigla_colegiado="CCJ", sigla_tipo="PARECER", data_inicio="2024-01-01")
+    """
+    return ScraperSenadoDocumentos(**kwargs)
+
+
+def senado_emendas(**kwargs: Any) -> ScraperSenadoEmendas:
+    """
+    Cria um raspador para as emendas a processos do Senado (API de Dados Abertos).
+
+    Uma linha por emenda. Sem nenhum outro filtro, ``raspar()`` pede ``data_inicio`` e divide o período
+    em janelas de 12 meses.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoEmendas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_emendas().raspar(id_processo=8294609)
+        >>> df = raspe.senado_emendas().raspar(data_inicio="2024-01-01", data_fim="2024-12-31")
+    """
+    return ScraperSenadoEmendas(**kwargs)
+
+
+def senado_relatorias(**kwargs: Any) -> ScraperSenadoRelatorias:
+    """
+    Cria um raspador para as relatorias de processos do Senado (API de Dados Abertos).
+
+    Uma linha por relator designado. Com ``id_processo``, ``codigo_materia`` ou ``id_senador`` (valor ou
+    lista), vem o histórico inteiro; com ``data_referencia``, as relatorias em curso naquele dia; sem
+    nenhum deles, as em curso hoje. Não há filtro por período (ver ``ScraperSenadoRelatorias``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoRelatorias: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_relatorias().raspar(id_senador=[5672, 5012])
+        >>> df = raspe.senado_relatorias().raspar(data_referencia="2024-11-12", sigla_tipo="PEC")
+    """
+    return ScraperSenadoRelatorias(**kwargs)
+
+
+def senado_prazos(**kwargs: Any) -> ScraperSenadoPrazos:
+    """
+    Cria um raspador para os prazos de processos do Senado (API de Dados Abertos).
+
+    Uma linha por prazo regimental ou constitucional. Sem ``id_processo``, ``codigo_materia`` ou
+    ``data_referencia``, ``raspar()`` pede ``data_inicio`` e divide o período em janelas de 12 meses.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoPrazos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_prazos().raspar(id_processo=7765027)
+        >>> df = raspe.senado_prazos().raspar(data_inicio="2024-01-01", data_fim="2024-12-31")
+    """
+    return ScraperSenadoPrazos(**kwargs)
+
+
+def senado_discursos(**kwargs: Any) -> ScraperSenadoDiscursos:
+    """
+    Cria um raspador para os pronunciamentos nas sessões do Senado e do Congresso (API de Dados Abertos).
+
+    Uma linha por pronunciamento, de senadores e de autores externos, com a sessão. ``raspar()``
+    pede ``data_inicio`` e divide o período em janelas de um mês, o máximo que a API aceita.
+    Filtros: ``sigla_casa`` (SF ou CN), ``tipo_sessao`` e ``numero_sessao``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoDiscursos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_discursos().raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
+    """
+    return ScraperSenadoDiscursos(**kwargs)
+
+
+def senado_senadores_discursos(**kwargs: Any) -> ScraperSenadoSenadoresDiscursos:
+    """
+    Cria um raspador para os pronunciamentos de senadores (API de Dados Abertos do Senado).
+
+    Uma linha por pronunciamento, com a sessão e os aparteantes. ``raspar()`` pede ``data_inicio``
+    e divide o período em janelas de 12 meses: com período maior, a API devolve só o último ano.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresDiscursos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_discursos().raspar(id_senador=825, data_inicio="2023-01-01")
+    """
+    return ScraperSenadoSenadoresDiscursos(**kwargs)
+
+
+def senado_senadores_apartes(**kwargs: Any) -> ScraperSenadoSenadoresApartes:
+    """
+    Cria um raspador para os apartes feitos por senadores (API de Dados Abertos do Senado).
+
+    Uma linha por aparte, com o pronunciamento e o orador aparteados. Sem datas, vêm todos.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresApartes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_apartes().raspar(id_senador=825, data_inicio="2024-01-01")
+    """
+    return ScraperSenadoSenadoresApartes(**kwargs)
+
+
+def senado_discursos_texto(**kwargs: Any) -> ScraperSenadoDiscursosTexto:
+    """
+    Cria um raspador para o texto integral de pronunciamentos no Senado (API de Dados Abertos).
+
+    Uma linha por pronunciamento, com o texto puro em ``texto``; nulo quando a API não tem o texto
+    (responde 404, como em parte das sessões do Congresso).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoDiscursosTexto: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_discursos_texto().raspar(codigo_pronunciamento=[510287, 452027])
+    """
+    return ScraperSenadoDiscursosTexto(**kwargs)
 
 
 def senado_senadores(**kwargs: Any) -> ScraperSenadoSenadores:
@@ -1202,6 +1747,15 @@ __all__ = [
     "ipea",
     "senado",
     "senado_processos",
+    "senado_processos_detalhes",
+    "senado_documentos",
+    "senado_emendas",
+    "senado_relatorias",
+    "senado_prazos",
+    "senado_discursos",
+    "senado_senadores_discursos",
+    "senado_senadores_apartes",
+    "senado_discursos_texto",
     "senado_senadores",
     "senado_senadores_afastados",
     "senado_senadores_legislatura",
@@ -1222,6 +1776,23 @@ __all__ = [
     "camara_votacoes_detalhes",
     "camara_votos",
     "camara_orientacoes",
+    "camara_referencias",
+    "camara_grupos",
+    "camara_grupos_detalhes",
+    "camara_grupos_historico",
+    "camara_grupos_membros",
+    "camara_frentes",
+    "camara_frentes_detalhes",
+    "camara_frentes_membros",
+    "camara_legislaturas",
+    "camara_lideres",
+    "camara_mesa",
+    "camara_partidos",
+    "camara_partidos_detalhes",
+    "camara_partidos_membros",
+    "camara_partidos_lideres",
+    "camara_blocos",
+    "camara_blocos_partidos",
     "camara_eventos",
     "camara_eventos_detalhes",
     "camara_eventos_deputados",

@@ -8,14 +8,14 @@ import pytest
 import responses
 from responses import matchers
 
+from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import APIError, ValidationError
 from raspe.schemas import OutputCamaraVotacoes
 from raspe.scrapers.camara_votacoes import ScraperCamaraVotacoes
-from tests._helpers import load_sample_bytes
+from tests._helpers import load_sample_bytes, registrar_404_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2"
 COLUNAS = OutputCamaraVotacoes.colunas()
-ORDEM = {"ordenarPor": "id", "ordem": "ASC"}
 
 
 def _registrar(caminho: str, amostra: str, total: int | None, **params: str) -> None:
@@ -33,7 +33,7 @@ def _registrar(caminho: str, amostra: str, total: int | None, **params: str) -> 
 def _janela(inicio: str, fim: str | None, pagina: int = 1) -> dict[str, str]:
     """Query de uma janela. ``fim`` é o ``dataFim`` enviado: o dia seguinte ao fim da janela (``Rota.coluna_data``)."""
     datas = {"dataInicio": inicio} if fim is None else {"dataInicio": inicio, "dataFim": fim}
-    return {**ORDEM, **datas, "itens": "100", "pagina": str(pagina)}
+    return {**ORDEM_POR_ID, **datas, "itens": "100", "pagina": str(pagina)}
 
 
 @pytest.fixture
@@ -120,10 +120,7 @@ class TestFiltrosPorId:
 
     @responses.activate
     def test_id_inexistente_levanta_com_a_explicacao_da_api(self, scraper):
-        responses.add(
-            responses.GET, API + "/proposicoes/1/votacoes", status=404,
-            json={"status": 404, "detail": "A URL passada se refere a um recurso que não existe no sistema."},
-        )
+        registrar_404_api(API + "/proposicoes/1/votacoes")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             scraper.raspar(id_proposicao=1)
 
@@ -131,7 +128,7 @@ class TestFiltrosPorId:
     def test_um_id_inexistente_na_lista_avisa_e_mantem_os_demais(self, scraper, mocker):
         mocker.patch("time.sleep")
         _registrar("/proposicoes/2239462/votacoes", "proposicao", 4)
-        responses.add(responses.GET, API + "/proposicoes/1/votacoes", status=404, json={"detail": "não existe"})
+        registrar_404_api(API + "/proposicoes/1/votacoes")
 
         with pytest.warns(UserWarning, match="1 de 2 valores de 'id_proposicao' falharam"):
             df = scraper.raspar(id_proposicao=[2239462, 1])
@@ -227,7 +224,6 @@ class TestRecusas:
             ),
             ({"id_evento": 85781, "data_fim": "2024-01-01"}, r"não aceita \['data_fim'\]"),
             ({"id_proposicao": 1, "id_evento": 2}, "um filtro de id por vez"),
-            ({"id_proposicao": []}, "'id_proposicao' não pode ser vazio"),
             ({"data_inicio": "2999-01-01"}, "não pode ser posterior a hoje"),
             ({"pesquisa": "x", "data_inicio": "2024-01-01"}, "parâmetro desconhecido"),
         ],

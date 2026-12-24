@@ -3,6 +3,7 @@
 import json
 from typing import Any
 
+import pandas as pd
 import pytest
 import responses
 from pydantic import Field
@@ -217,6 +218,39 @@ class TestSenado:
         with pytest.raises(APIError, match=r"'Identificacao' de um registro de .* não é um objeto"):
             scraper.raspar(materia="PL 2/2020")
 
+    @responses.activate(assert_all_requests_are_fired=True)
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_explodir_da_um_registro_por_item_com_os_campos_de_fora(self):
+        """Cada parte da votação vira registro, com o código da votação; votação sem partes não dá linha."""
+
+        class _Explodido(_Senado):
+            explodir = ("Partes", "Parte")
+            coluna_id = None  # as partes repetem o código da votação
+
+        responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json=_corpo(
+            {"Codigo": "7", "Partes": {"Parte": [{"Data": "a", "Votos": {"Voto": {"x": 1}}}, {"Data": "b"}]}},
+            {"Codigo": "8", "Partes": {"Parte": {"Data": "c"}}},
+            {"Codigo": "9"},
+        ))
+        responses.add(responses.GET, SENADO + "/materia/PL/1/2020", json=_corpo(
+            {"Codigo": "7", "Partes": {"Parte": [{"Codigo": "1"}]}},
+        ))
+        responses.add(responses.GET, SENADO + "/materia/PL/2/2020", json=_corpo(
+            {"Codigo": "7", "Partes": {"Parte": ["texto"]}},
+        ))
+        scraper = _Explodido(debug=False)
+
+        df = scraper.raspar(materia="PEC 45/2019")
+        assert df["codigo"].tolist() == [7, 7, 8]
+        assert df["data"].tolist() == ["a", "b", "c"]
+        # As listas do item saem desembrulhadas.
+        assert df["votos"].tolist() == [[{"x": 1}], [], []]
+
+        with pytest.raises(APIError, match=r"um item de 'Partes' de um registro de .* repete os campos \['Codigo'\]"):
+            scraper.raspar(materia="PL 1/2020")
+        with pytest.raises(APIError, match=r"um item de 'Partes' de um registro de .* não é um objeto"):
+            scraper.raspar(materia="PL 2/2020")
+
     def test_id_fora_do_padrao_levanta_antes_de_buscar(self):
         with pytest.raises(ValidationError, match=r"'materia' fora do formato esperado \(como 'PEC 45/2019'\)"):
             _Senado(debug=False).raspar(materia=["PEC 45/2019", "PEC45/2019"])
@@ -280,3 +314,46 @@ def test_coluna_data_so_com_data_fim_corta_o_que_passa_dela():
     df = _SoFim(debug=False).raspar(id_senador=1, data_fim="2015-12-31")
 
     assert df["codigo"].tolist() == [1]
+
+
+def test_filtro_com_valor_zero_vai_na_query():
+    """O 0 conta como filtro presente (dispensa o período) e por isso tem de ir à API, e não sumir da query."""
+    scraper = _Senado(debug=False)
+    assert scraper._set_query_base(**scraper._validar_parametros(id_senador=0)) == {"codigoParlamentar": 0}
+
+
+def test_texto_vazio_em_filtro_e_recusado():
+    with pytest.raises(ValidationError, match="'sigla' não pode ser vazio"):
+        _Senado(debug=False).raspar(sigla="", data_inicio="2024-12-10", data_fim="2024-12-12")
+
+
+@responses.activate
+@pytest.mark.parametrize("parametros", [{"materia": []}, {"id_senador": []}])
+def test_lista_vazia_devolve_dataframe_vazio_sem_requisicao(parametros):
+    """A busca encadeada que não achou nada (``ids = df["id"].tolist()``) não quebra: zero consultas."""
+    df = _Senado(debug=False).raspar(**parametros)
+
+    assert df.empty and list(df.columns) == _OutputSintetico.colunas()
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_lista_com_item_repetido_consulta_cada_um_uma_vez():
+    responses.add(responses.GET, SENADO + "/materia/PEC/45/2019", json=_corpo({"Codigo": "7", "Data": None}))
+    responses.add(responses.GET, SENADO + "/materia/PL/1/2020", json=_corpo({"Codigo": "8", "Data": None}))
+
+    df = _Senado(debug=False).raspar(materia=["PEC 45/2019", "PL 1/2020", "PEC 45/2019"])
+
+    assert df["materia"].tolist() == ["PEC 45/2019", "PL 1/2020"]
+    assert len(responses.calls) == 2
+
+
+@pytest.mark.parametrize("valor", ["sete", "7.5", {"@nil": "true"}])
+def test_inteiro_invalido_levanta_com_a_tabela_e_a_coluna(valor):
+    """A API que muda o formato de um campo inteiro não vira erro do pandas sem contexto."""
+    with pytest.raises(APIError, match=r"SENADO_SINTETICO: a coluna 'id_senador'.*não são inteiros: \["):
+        _Senado(debug=False)._tipar(pd.DataFrame({"id_senador": [valor, "1"]}))
+
+
+def test_inteiro_em_texto_vazio_vira_nulo():
+    df = _Senado(debug=False)._tipar(pd.DataFrame({"id_senador": ["5672", "", None]}))
+    assert df["id_senador"].tolist() == [5672, pd.NA, pd.NA]
