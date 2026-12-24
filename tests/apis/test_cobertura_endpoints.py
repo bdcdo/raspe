@@ -29,6 +29,7 @@ import requests
 from raspe.api_scraper import API_CAMARA, API_SENADO, APIScraper, Rota
 from raspe.schemas.documentacao import descobrir_raspadores
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
+from raspe.scrapers.senado_processos import ScraperSenadoProcessos
 
 PASTA = Path(__file__).parent
 
@@ -89,16 +90,14 @@ FORA_DA_BASE = {
         ScraperCamaraProposicoes,
         "busca por termo (pesquisa e termo_busca), paginas e o atalho da data inicial, que a base não tem",
     ),
+    ("senado", "/processo"): (
+        ScraperSenadoProcessos,
+        "busca por termo (pesquisa e termo_busca), paginas e tramitando booleano (S/N na API), que a base não tem",
+    ),
 }
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
 PENDENTES = {
-    ("senado", "/processo"): "senado_processos (existente, sem a base declarativa; PR 5)",
-    ("senado", "/processo/documento"): "senado_documentos (PR 5)",
-    ("senado", "/processo/emenda"): "senado_emendas (PR 5)",
-    ("senado", "/processo/prazo"): "senado_prazos (PR 5)",
-    ("senado", "/processo/relatoria"): "senado_relatorias (PR 5)",
-    ("senado", "/processo/{id}"): "senado_processos_detalhes (PR 5)",
     ("senado", "/discurso/texto-integral/{codigoPronunciamento}"): "senado_discursos_texto (PR 6)",
     ("senado", "/plenario/lista/discursos/{dataInicio}/{dataFim}"): "senado_discursos (PR 6)",
     ("senado", "/senador/{codigo}/apartes"): "senado_apartes (PR 6)",

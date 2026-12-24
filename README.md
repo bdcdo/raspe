@@ -207,6 +207,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Câmara (referências) | `raspe.camara_referencias()` | Códigos e siglas aceitos nos filtros das demais tabelas da Câmara (tipos de evento, de órgão, temas, situações), pela API oficial de Dados Abertos |
 | Senado (votações) | `raspe.senado_votacoes()`, `senado_votacoes_comissao()`, `senado_orientacoes()` | Votações do Plenário e das comissões, com o voto de cada senador e a orientação das lideranças, pela API oficial de Dados Abertos |
 | Senado (senadores) | `raspe.senado_senadores()`, `senado_senadores_legislatura()` e outras nove tabelas por senador | Senadores em exercício, afastados ou por legislatura, dados pessoais, mandatos, licenças, filiações, comissões e cargos, pela API oficial de Dados Abertos |
+| Senado (tabelas dos processos) | `raspe.senado_processos_detalhes()`, `senado_documentos()`, `senado_emendas()`, `senado_relatorias()`, `senado_prazos()` | Detalhes, documentos, emendas, relatores e prazos dos processos do Senado, pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -426,6 +427,37 @@ Regras da API (vistas em 23/12/2026):
 - Código de senador inexistente não dá erro: a tabela sai vazia.
 - As licenças filtram pelo dia de início, com as duas pontas incluídas; sem datas, vêm todas.
 - Os valores vêm como a API os escreve, inclusive `"Sim"`/`"Não"` e o espaço no fim de `forma_tratamento` (`"Senador "`) na lista de senadores em exercício.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: detalhes, documentos, emendas, relatorias e prazos dos processos
+
+Cinco tabelas da API de Dados Abertos do Senado, que se cruzam com `raspe.senado_processos()` pelo id do processo (`id` lá e nos detalhes, `id_processo` nas demais):
+
+```python
+import raspe
+
+ids = list(raspe.senado_processos().raspar(pesquisa="inteligência artificial", ano=2023)["id"])
+raspe.senado_processos_detalhes().raspar(id_processo=ids)   # ementa, situação, norma gerada, despachos
+raspe.senado_documentos().raspar(id_processo=ids)           # pareceres, emendas, requerimentos, ofícios
+raspe.senado_emendas().raspar(id_processo=ids)
+raspe.senado_relatorias().raspar(id_processo=ids)
+raspe.senado_prazos().raspar(id_processo=ids)
+
+# Sem id do processo
+raspe.senado_documentos().raspar(sigla_colegiado="CCJ", sigla_tipo="PARECER", data_inicio="2024-01-01")
+raspe.senado_emendas().raspar(id_autor=5672)                # emendas de um senador
+raspe.senado_relatorias().raspar(id_senador=[5672, 5012])   # relatorias de senadores, com as em curso
+raspe.senado_relatorias().raspar(data_referencia="2024-11-12", sigla_tipo="PEC")
+raspe.senado_prazos().raspar(data_inicio="2024-01-01", data_fim="2024-12-31")
+```
+
+Regras da API (vistas em 23/12/2026):
+
+- Documentos, emendas e prazos: sem um filtro que tire o limite, a API devolveria só uma janela recente sem avisar e limita o período de cada consulta (6 meses nos documentos, 12 nas emendas e nos prazos). Nesse caso, a busca exige `data_inicio` (sem `data_fim`, vai até hoje) e o raspe divide o período em janelas. Tiram o limite: nos documentos, `id_processo`, `id_documento`, `codigo_materia`, `id_autor` e `id_ente_autor`; nas emendas, qualquer outro filtro; nos prazos, `id_processo`, `codigo_materia` e `data_referencia` (esta sem as datas). O período filtra pelo recebimento (documentos), pela apresentação (emendas) e pelo início do prazo, com as duas pontas incluídas.
+- Relatorias: com `id_processo`, `codigo_materia` ou `id_senador`, vem o histórico inteiro; com `data_referencia`, as em curso naquele dia; sem nenhum deles, as em curso hoje. O raspe não oferece o período da API, que traz só as relatorias designadas **e encerradas** nele; para as designadas num período, busque por senador ou processo e filtre `data_designacao`. O filtro `numero` da API devolve sempre vazio e também fica de fora.
+- O mesmo prazo pode valer para vários processos (o de sanção, por exemplo): sai numa linha por processo, com o mesmo `id`.
+- Processo inexistente em `senado_processos_detalhes()` dá erro (a API responde 404); numa lista, o raspe avisa e segue com os outros.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

@@ -120,6 +120,18 @@ from .receita import InputReceita, OutputReceita
 from .saudelegis import InputSaudeLegis, OutputSaudeLegis
 from .senado import InputSenado, OutputSenado
 from .senado_processos import InputSenadoProcessos, OutputSenadoProcessos
+from .senado_processos_detalhes import (
+    InputSenadoDocumentos,
+    InputSenadoEmendas,
+    InputSenadoPrazos,
+    InputSenadoProcessosDetalhes,
+    InputSenadoRelatorias,
+    OutputSenadoDocumentos,
+    OutputSenadoEmendas,
+    OutputSenadoPrazos,
+    OutputSenadoProcessosDetalhes,
+    OutputSenadoRelatorias,
+)
 from .senado_senadores import (
     InputSenadoPorSenador,
     InputSenadoSenadores,
@@ -189,6 +201,11 @@ __all__ = [
     "InputSaudeLegis",
     "InputSenado",
     "InputSenadoProcessos",
+    "InputSenadoDocumentos",
+    "InputSenadoEmendas",
+    "InputSenadoPrazos",
+    "InputSenadoProcessosDetalhes",
+    "InputSenadoRelatorias",
     "InputSenadoOrientacoes",
     "InputSenadoPorSenador",
     "InputSenadoSenadores",
@@ -258,6 +275,11 @@ __all__ = [
     "OutputSaudeLegis",
     "OutputSenado",
     "OutputSenadoProcessos",
+    "OutputSenadoDocumentos",
+    "OutputSenadoEmendas",
+    "OutputSenadoPrazos",
+    "OutputSenadoProcessosDetalhes",
+    "OutputSenadoRelatorias",
     "OutputSenadoOrientacoes",
     "OutputSenadoSenadores",
     "OutputSenadoSenadoresCargos",

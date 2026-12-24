@@ -91,6 +91,13 @@ from .scrapers.receita import ScraperReceita
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
 from .scrapers.senado_processos import ScraperSenadoProcessos
+from .scrapers.senado_processos_detalhes import (
+    ScraperSenadoDocumentos,
+    ScraperSenadoEmendas,
+    ScraperSenadoPrazos,
+    ScraperSenadoProcessosDetalhes,
+    ScraperSenadoRelatorias,
+)
 from .scrapers.senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -1059,6 +1066,111 @@ def senado_processos(**kwargs: Any) -> ScraperSenadoProcessos:
     return ScraperSenadoProcessos(**kwargs)
 
 
+def senado_processos_detalhes(**kwargs: Any) -> ScraperSenadoProcessosDetalhes:
+    """
+    Cria um raspador para os detalhes de processos do Senado (API de Dados Abertos).
+
+    Uma linha por processo, com ementa, autoria, situação, deliberação, norma gerada e as listas de
+    autuações, despachos e processos relacionados. ``raspar()`` pede ``id_processo`` (valor ou lista).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoProcessosDetalhes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_processos_detalhes().raspar(id_processo=[8294609, 8713398])
+    """
+    return ScraperSenadoProcessosDetalhes(**kwargs)
+
+
+def senado_documentos(**kwargs: Any) -> ScraperSenadoDocumentos:
+    """
+    Cria um raspador para os documentos apresentados em processos do Senado (API de Dados Abertos).
+
+    Uma linha por documento. Sem ``id_processo``, ``id_documento``, ``codigo_materia``, ``id_autor`` ou
+    ``id_ente_autor``, ``raspar()`` pede ``data_inicio`` e divide o período em janelas de 6 meses.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoDocumentos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_documentos().raspar(id_processo=8294609)
+        >>> df = raspe.senado_documentos().raspar(sigla_colegiado="CCJ", sigla_tipo="PARECER", data_inicio="2024-01-01")
+    """
+    return ScraperSenadoDocumentos(**kwargs)
+
+
+def senado_emendas(**kwargs: Any) -> ScraperSenadoEmendas:
+    """
+    Cria um raspador para as emendas a processos do Senado (API de Dados Abertos).
+
+    Uma linha por emenda. Sem nenhum outro filtro, ``raspar()`` pede ``data_inicio`` e divide o período
+    em janelas de 12 meses.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoEmendas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_emendas().raspar(id_processo=8294609)
+        >>> df = raspe.senado_emendas().raspar(data_inicio="2024-01-01", data_fim="2024-12-31")
+    """
+    return ScraperSenadoEmendas(**kwargs)
+
+
+def senado_relatorias(**kwargs: Any) -> ScraperSenadoRelatorias:
+    """
+    Cria um raspador para as relatorias de processos do Senado (API de Dados Abertos).
+
+    Uma linha por relator designado. Com ``id_processo``, ``codigo_materia`` ou ``id_senador`` (valor ou
+    lista), vem o histórico inteiro; com ``data_referencia``, as relatorias em curso naquele dia; sem
+    nenhum deles, as em curso hoje. Não há filtro por período (ver ``ScraperSenadoRelatorias``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoRelatorias: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_relatorias().raspar(id_senador=[5672, 5012])
+        >>> df = raspe.senado_relatorias().raspar(data_referencia="2024-11-12", sigla_tipo="PEC")
+    """
+    return ScraperSenadoRelatorias(**kwargs)
+
+
+def senado_prazos(**kwargs: Any) -> ScraperSenadoPrazos:
+    """
+    Cria um raspador para os prazos de processos do Senado (API de Dados Abertos).
+
+    Uma linha por prazo regimental ou constitucional. Sem ``id_processo``, ``codigo_materia`` ou
+    ``data_referencia``, ``raspar()`` pede ``data_inicio`` e divide o período em janelas de 12 meses.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoPrazos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_prazos().raspar(id_processo=7765027)
+        >>> df = raspe.senado_prazos().raspar(data_inicio="2024-01-01", data_fim="2024-12-31")
+    """
+    return ScraperSenadoPrazos(**kwargs)
+
+
 def senado_senadores(**kwargs: Any) -> ScraperSenadoSenadores:
     """
     Cria um raspador para os senadores em exercício hoje (API de Dados Abertos do Senado).
@@ -1507,6 +1619,11 @@ __all__ = [
     "ipea",
     "senado",
     "senado_processos",
+    "senado_processos_detalhes",
+    "senado_documentos",
+    "senado_emendas",
+    "senado_relatorias",
+    "senado_prazos",
     "senado_senadores",
     "senado_senadores_afastados",
     "senado_senadores_legislatura",

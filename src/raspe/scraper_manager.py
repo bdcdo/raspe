@@ -72,6 +72,13 @@ from .scrapers.receita import ScraperReceita
 from .scrapers.saudelegis import ScraperSaudeLegis
 from .scrapers.senado import ScraperSenadoFederal
 from .scrapers.senado_processos import ScraperSenadoProcessos
+from .scrapers.senado_processos_detalhes import (
+    ScraperSenadoDocumentos,
+    ScraperSenadoEmendas,
+    ScraperSenadoPrazos,
+    ScraperSenadoProcessosDetalhes,
+    ScraperSenadoRelatorias,
+)
 from .scrapers.senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -95,6 +102,11 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "IPEA": ScraperIpea,
     "SENADO": ScraperSenadoFederal,
     "SENADO_PROCESSOS": ScraperSenadoProcessos,
+    "SENADO_PROCESSOS_DETALHES": ScraperSenadoProcessosDetalhes,
+    "SENADO_DOCUMENTOS": ScraperSenadoDocumentos,
+    "SENADO_EMENDAS": ScraperSenadoEmendas,
+    "SENADO_RELATORIAS": ScraperSenadoRelatorias,
+    "SENADO_PRAZOS": ScraperSenadoPrazos,
     "SENADO_SENADORES": ScraperSenadoSenadores,
     "SENADO_SENADORES_AFASTADOS": ScraperSenadoSenadoresAfastados,
     "SENADO_SENADORES_LEGISLATURA": ScraperSenadoSenadoresLegislatura,
