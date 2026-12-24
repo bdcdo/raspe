@@ -894,7 +894,10 @@ class SenadoAPIScraper(APIScraper):
         ``Metadados``, a chave que falta é resposta fora do formato (um erro com
         status 200, por exemplo), salvo quando falta num objeto vazio que veio de
         uma chave nomeada (``{"blocos": {}}``): ali não há registro nenhum. O objeto
-        vazio sob ``"*"`` (``{"Erro": {}}``) continua fora do formato.
+        vazio sob ``"*"`` na raiz (``{"Erro": {}}``) continua fora do formato; depois
+        da raiz do XML convertido, o objeto só com metadados é coleção vazia. ``"*"``
+        não confere o nome da coleção, só que ela é a única chave de dados e traz um
+        objeto ou uma lista.
 
         Args:
             corpo: Resposta decodificada.
@@ -915,7 +918,7 @@ class SenadoAPIScraper(APIScraper):
                 dados = [nome for nome in no if nome not in _METADADOS_XML]
                 if xml_convertido and not dados:
                     return []
-                if len(dados) != 1:
+                if len(dados) != 1 or (nivel and not isinstance(no[dados[0]], (dict, list))):
                     self._fora_do_formato(corpo)
                 chave = dados[0]
             if xml_convertido and no.get(chave) in (None, ""):

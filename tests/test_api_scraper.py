@@ -356,15 +356,21 @@ class TestSenado:
             "ListaTipos": {**meta, "Tipos": {"Tipo": [{"Codigo": "7"}, {"Codigo": "8"}]}}
         })
         responses.add(responses.GET, SENADO + "/materia/PL/1/2020", json={"ListaTipos": meta})
-        responses.add(responses.GET, SENADO + "/materia/PL/2/2020", json={
-            "ListaTipos": {**meta, "Tipos": {"Tipo": {"Codigo": "7"}}, "Outros": {"Tipo": {"Codigo": "8"}}}
-        })
+        fora = {
+            "PL 2/2020": {**meta, "Tipos": {"Tipo": {"Codigo": "7"}}, "Outros": {"Tipo": {"Codigo": "8"}}},
+            "PL 3/2020": {**meta, "Mensagem": ""},
+            "PL 4/2020": {"noNamespaceSchemaLocation": "x.xsd"},
+        }
+        for materia, lista in fora.items():
+            sigla, numero_ano = materia.split()
+            responses.add(responses.GET, f"{SENADO}/materia/{sigla}/{numero_ano}", json={"ListaTipos": lista})
         scraper = _Lista(debug=False)
 
         assert scraper.raspar(materia="PEC 45/2019")["codigo"].tolist() == [7, 8]
         assert scraper.raspar(materia="PL 1/2020").empty
-        with pytest.raises(APIError, match=r"não traz os registros em \* > \* > \*"):
-            scraper.raspar(materia="PL 2/2020")
+        for materia in fora:
+            with pytest.raises(APIError, match=r"não traz os registros em \* > \* > \*"):
+                scraper.raspar(materia=materia)
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_sem_prefixo_sobe_os_campos_antes_das_listas(self):
