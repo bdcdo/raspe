@@ -749,6 +749,34 @@ def test_inteiro_invalido_levanta_com_a_tabela_e_a_coluna(valor):
         _Senado(debug=False)._tipar(pd.DataFrame({"id_senador": [valor, "1"]}))
 
 
+class _OutputComValor(OutputRaiz):
+    """Saída sintética com uma coluna de valor em reais."""
+
+    valor: float | None = Field(description="Valor.", examples=[1.5])
+
+
+class _SenadoComValor(SenadoAPIScraper):
+    nome = "SENADO_SINTETICO"
+    schema_entrada = _InputSintetico
+    schema_saida = _OutputComValor
+    rotas = {None: Rota("/valores")}
+
+
+def test_float_redondo_fica_float64():
+    """A página só com valores redondos, que o JSON manda sem decimal, não vira coluna inteira."""
+    df = _SenadoComValor(debug=False)._tipar(pd.DataFrame({"valor": [102, 0, None, "", "7.5"]}))
+
+    assert str(df["valor"].dtype) == "float64"
+    assert df["valor"].tolist()[:2] == [102.0, 0.0] and df["valor"].isna().tolist()[2:4] == [True, True]
+    assert df["valor"].tolist()[4] == 7.5
+
+
+@pytest.mark.parametrize("valor", ["sete", {"@nil": "true"}])
+def test_float_invalido_levanta_com_a_tabela_e_a_coluna(valor):
+    with pytest.raises(APIError, match=r"SENADO_SINTETICO: a coluna 'valor'.*declara numérica.*não são números: \["):
+        _SenadoComValor(debug=False)._tipar(pd.DataFrame({"valor": [valor, 1.5]}))
+
+
 def test_inteiro_em_texto_vazio_vira_nulo():
     df = _Senado(debug=False)._tipar(pd.DataFrame({"id_senador": ["5672", "", None]}))
     assert df["id_senador"].tolist() == [5672, pd.NA, pd.NA]

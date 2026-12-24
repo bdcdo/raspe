@@ -287,10 +287,16 @@ def _aceita_nulo(anotacao: Any) -> bool:
 
 
 def _dtype(anotacao: Any) -> str | None:
-    """Dtype do pandas que guarda a coluna sem perder o tipo: inteiro com nulo vira ``Int64``."""
+    """Dtype do pandas que guarda a coluna sem perder o tipo: inteiro com nulo vira ``Int64``.
+
+    O ``float`` vira ``float64`` mesmo quando a página só traz números redondos, que o JSON
+    manda sem a parte decimal e o pandas leria como inteiros.
+    """
     tipos = set(get_args(anotacao)) - {type(None)} if _aceita_nulo(anotacao) else {anotacao}
     if tipos == {int}:
         return "Int64"
+    if tipos == {float}:
+        return "float64"
     if tipos == {bool}:
         return "boolean"
     return None
@@ -759,7 +765,8 @@ class APIScraper(BaseScraper):
     def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
         """Põe o dtype que guarda o tipo do schema: inteiro com nulo vira ``Int64``, e não float.
 
-        Inteiro que chega como texto (``"5672"``, no XML convertido do Senado) vira número.
+        Inteiro que chega como texto (``"5672"``, no XML convertido do Senado) vira número. O
+        ``float`` vira ``float64``, mesmo quando todos os valores da página são redondos.
 
         Args:
             df: Linhas lidas.
@@ -768,9 +775,9 @@ class APIScraper(BaseScraper):
             pd.DataFrame: O mesmo DataFrame, com os dtypes ajustados.
 
         Raises:
-            APIError: Se uma coluna que o schema declara ``int`` trouxer valor que não é
-                inteiro (texto, fração, objeto): a API mudou o formato do campo, e
-                convertê-lo em nulo perderia o dado.
+            APIError: Se uma coluna que o schema declara ``int`` ou ``float`` trouxer valor
+                que não é desse tipo (texto, objeto e, no inteiro, fração): a API mudou o
+                formato do campo, e convertê-lo em nulo perderia o dado.
         """
         if self.schema_saida is None:
             return df
@@ -778,15 +785,18 @@ class APIScraper(BaseScraper):
             dtype = _dtype(campo.annotation)
             if dtype is None or coluna not in df.columns:
                 continue
-            if dtype == "Int64":
+            if dtype in ("Int64", "float64"):
                 numeros = pd.to_numeric(df[coluna], errors="coerce")
                 # Texto vazio é nulo, como no pd.to_numeric sem coerce.
-                fora = df[coluna][(numeros.isna() & df[coluna].notna() & df[coluna].ne("")) | (numeros % 1 > 0)]
+                invalidos = numeros.isna() & df[coluna].notna() & df[coluna].ne("")
+                inteira = dtype == "Int64"
+                fora = df[coluna][invalidos | (numeros % 1 > 0) if inteira else invalidos]
                 if not fora.empty:
+                    tipo = ("inteira", "inteiros") if inteira else ("numérica", "números")
                     raise APIError(
-                        f"{self.nome_buscador}: a coluna {coluna!r}, que o schema declara inteira, veio de {self._url} "
-                        f"com valores que não são inteiros: {list(dict.fromkeys(map(str, fora)))[:5]}. A API pode "
-                        "ter mudado o formato do campo."
+                        f"{self.nome_buscador}: a coluna {coluna!r}, que o schema declara {tipo[0]}, veio de "
+                        f"{self._url} com valores que não são {tipo[1]}: {list(dict.fromkeys(map(str, fora)))[:5]}. "
+                        "A API pode ter mudado o formato do campo."
                     )
                 df[coluna] = numeros
             df[coluna] = df[coluna].astype(dtype)

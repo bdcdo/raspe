@@ -234,6 +234,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigidas as colunas de valor em reais das APIs de Dados Abertos (`valor_documento`, `valor_liquido` e
+  `valor_glosa` de `raspe.camara_deputados_despesas()`, `valor_reembolsado` de `raspe.senado_ceaps()`, os totais de
+  `raspe.senado_recursos_utilizados()`): saem sempre como `float64`, mesmo quando a página só traz valores redondos, e
+  o valor que não é número levanta `APIError`. `docs/colunas.md` passa a descrever o tipo como `número` (#29).
 - Corrigido `raspe.camara_deputados_orgaos()` sem `data_fim`, que perdia as participações iniciadas antes de
   `data_inicio`: a data final vai com o dia de hoje (#29).
 - Corrigida a mensagem de coluna inteira com valor que não é inteiro nas APIs de Dados Abertos: diz a tabela, a
