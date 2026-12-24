@@ -94,7 +94,8 @@ class Rota:
         ate_hoje: Sem ``data_fim``, a API não vai até hoje: filtra pelo início do
             registro e corta o que começou antes de ``data_inicio`` e ainda toca o
             período (órgãos de um deputado). A base manda ``data_fim`` com hoje.
-        coluna_data: Coluna com o dia do registro (YYYY-MM-DD), para a rota cujo
+        coluna_data: Coluna com o dia do registro (YYYY-MM-DD, com ou sem a hora, ou
+            DD/MM/YYYY), para a rota cujo
             filtro deixa de fora parte do último dia do período (as votações da
             Câmara tratam ``dataFim`` quase como exclusiva). Com ela, cada consulta
             vai até o dia seguinte ao fim da janela e as linhas de fora do período
@@ -517,8 +518,7 @@ class APIScraper(BaseScraper):
         df = super()._coletar(**kwargs)
         _, rota = self._escolher_rota(kwargs)
         if rota.coluna_data is not None and kwargs.get('data_fim'):
-            # A coluna pode trazer a hora: conta o dia, os 10 primeiros caracteres.
-            dias = df[rota.coluna_data].astype("string").str[:10]
+            dias = self._dias(df[rota.coluna_data])
             dentro = dias <= kwargs['data_fim']
             if kwargs.get('data_inicio'):
                 dentro &= dias >= kwargs['data_inicio']
@@ -526,6 +526,33 @@ class APIScraper(BaseScraper):
         for nome in self.parametros_de_id():
             df[nome] = kwargs.get(nome)
         return self._tipar(df)
+
+    def _dias(self, coluna: pd.Series) -> pd.Series:
+        """O dia de cada valor da coluna de data, em YYYY-MM-DD, para o corte do período.
+
+        Aceita YYYY-MM-DD, com ou sem a hora depois, e DD/MM/YYYY (a mesma coluna do
+        Senado traz os dois, conforme o ano). Nulo continua nulo.
+
+        Args:
+            coluna: A coluna ``coluna_data``.
+
+        Returns:
+            pd.Series: Os dias, como texto.
+
+        Raises:
+            APIError: Se algum valor vier em outro formato: comparado como texto, ele
+                ficaria dentro ou fora do período por acaso.
+        """
+        texto = coluna.astype("string")
+        partes = texto.str.extract(r"^(\d{2})/(\d{2})/(\d{4})")
+        dias: pd.Series = texto.str[:10].mask(partes[0].notna(), partes[2] + "-" + partes[1] + "-" + partes[0])
+        fora = texto[dias.notna() & ~dias.str.fullmatch(r"\d{4}-\d{2}-\d{2}").fillna(False)]
+        if not fora.empty:
+            raise APIError(
+                f"{self.nome_buscador}: a coluna de data {coluna.name!r} veio de {self._url} com valores fora dos "
+                f"formatos YYYY-MM-DD e DD/MM/YYYY: {list(dict.fromkeys(fora))[:5]}. A API pode ter mudado o formato."
+            )
+        return dias
 
     def _set_query_base(self, **kwargs) -> dict[str, Any]:
         """Monta a URL da rota e os parâmetros da consulta.

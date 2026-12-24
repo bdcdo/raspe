@@ -126,7 +126,7 @@ listas paginadas da Câmara que a aceitam; os sub-recursos costumam responder 40
 `meses_por_consulta`, `mesmo_ano` (na rota que divide o período sem `exige_periodo`, a base
 recusa `data_fim` sem `data_inicio`), `mesmo_mes` (rota que só recebe o início e vai até o fim do mês),
 `exige_periodo`, `ate_hoje` (sem `data_fim`, a API filtra pelo início do
-registro: a base manda a de hoje), `coluna_data`, `formato_data` (`%Y%m%d` em boa parte do Senado),
+registro: a base manda a de hoje), `coluna_data` (em YYYY-MM-DD, com ou sem hora, ou DD/MM/YYYY), `formato_data` (`%Y%m%d` em boa parte do Senado),
 `dispensam_periodo` (filtros com que a API deixa de limitar o período), `corpo_vazio_sem_registros`
 (a API responde 200 sem corpo quando não há registro) e `padrao_id` (regex com
 grupos nomeados que dividem o id no caminho: `PEC 45/2019` em `/materia/{sigla}/{numero}/{ano}`).
