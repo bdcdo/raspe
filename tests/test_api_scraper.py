@@ -195,8 +195,7 @@ class _Adm(SenadoAdmAPIScraper):
     nome = "SENADO_ADM_SINTETICO"
     schema_entrada = _InputSintetico
     schema_saida = _OutputSintetico
-    registros = ("data",)
-    rotas = {"id_senador": Rota("/senadores/{id}", nao_encontrado_sem_registros=True)}
+    rotas = {"id_senador": Rota("/senadores/{id}")}
 
 
 class TestAPIAdministrativa:
@@ -220,26 +219,20 @@ class TestAPIAdministrativa:
             _Adm(debug=False).raspar(id_senador=5012)
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_404_sem_corpo_e_consulta_sem_registros(self):
+    def test_404_sem_corpo_e_consulta_sem_registros_e_com_corpo_e_erro(self):
+        """O ano sem despesas responde 404 sem corpo; a rota inexistente, 404 com a explicação."""
         responses.add(responses.GET, API_SENADO_ADM + "/senadores/1", status=404, body=b"")
+        responses.add(responses.GET, API_SENADO_ADM + "/senadores/2", status=404,
+                      json={"title": "Not Found", "status": 404, "detail": "No static resource."})
+        scraper = _Adm(debug=False)
+        scraper._total_esperado = 50  # o total da consulta anterior não vaza para esta
 
-        df = _Adm(debug=False).raspar(id_senador=1)
+        df = scraper.raspar(id_senador=1)
 
         assert df.empty and list(df.columns) == _OutputSintetico.colunas()
-
-    @responses.activate(assert_all_requests_are_fired=True)
-    def test_404_com_corpo_continua_erro(self):
-        responses.add(responses.GET, API_SENADO_ADM + "/senadores/1", status=404,
-                      json={"title": "Not Found", "status": 404, "detail": "No static resource."})
-
+        assert scraper._total_esperado is None
         with pytest.raises(APIError, match="HTTP 404"):
-            _Adm(debug=False).raspar(id_senador=1)
-
-
-def test_resposta_vazia_sem_registros_nao_vale_na_rota_paginada():
-    for opcao in ("corpo_vazio_sem_registros", "nao_encontrado_sem_registros"):
-        with pytest.raises(TypeError, match=opcao):
-            Rota("/x", paginada=True, **{opcao: True})
+            scraper.raspar(id_senador=2)
 
 
 _META_XML = {"noNamespaceSchemaLocation": "x.xsd", "Metadados": {"Versao": "1"}}

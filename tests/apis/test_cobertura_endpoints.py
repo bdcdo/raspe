@@ -160,35 +160,6 @@ _ADM_CONTRATACOES = (
 
 EXCLUIDOS = {
     ("senado", "/plenario/agenda/atual/iCal"): "calendário iCal, não é tabela",
-    **{("senado_adm", caminho): "o mesmo dado da rota JSON gêmea, em CSV" for caminho in _ADM_CSV},
-    **{
-        ("senado_adm", caminho): (
-            "servidores, aposentados e pensionistas do quadro, estagiários, gestão e suprimento de fundos: dados "
-            "administrativos que não são dos senadores, fora do recorte de #29"
-        )
-        for caminho in _ADM_SERVIDORES
-    },
-    **{
-        ("senado_adm", caminho): "contratos, licitações, empresas e empenhos do Senado, fora do recorte de #29"
-        for caminho in _ADM_CONTRATACOES
-    },
-    ("senado_adm", "/senadores"): (
-        "senadores em exercício, que senado_senadores já traz da API legislativa; esta só acrescenta o contato do "
-        "gabinete e o nome do chefe de gabinete"
-    ),
-    ("senado_adm", "/api/v2/senadores"): "a mesma lista de /senadores, com links HATEOAS",
-    ("senado_adm", "/senadores/{codigoParlamentar}"): "um senador da lista de /senadores",
-    ("senado_adm", "/senadores/quantitativos/senadores"): "contagem dos senadores, não é dado por senador",
-    **{
-        ("senado_adm", caminho): (
-            "ex-senadores aposentados e pensionistas: benefício de quem não exerce mandato, com dados pessoais, fora "
-            "do recorte de #29"
-        )
-        for caminho in (
-            "/senadores/aposentados", "/senadores/aposentados-ipc", "/senadores/aposentados-pssc",
-            "/senadores/pensionistas-ipc",
-        )
-    },
     ("senado", "/comissao/reuniao/notas/{codigoReuniao}"): (
         "só diz se a reunião tem notas taquigráficas (S/N) e dá o endereço da página; o texto das notas está em "
         "senado_notas_taquigraficas (/taquigrafia/notas/reuniao)"
@@ -292,6 +263,35 @@ EXCLUIDOS = {
             f'as mesmas linhas de camara_referencias(tabela="{tabela}") (visto em 2026-12-23)'
         )
         for apelido, tabela in _APELIDOS_DE_REFERENCIA.items()
+    },
+    **{("senado_adm", caminho): "o mesmo dado da rota JSON gêmea, em CSV" for caminho in _ADM_CSV},
+    **{
+        ("senado_adm", caminho): (
+            "servidores, aposentados e pensionistas do quadro, estagiários, gestão e suprimento de fundos: dados "
+            "administrativos que não são dos senadores, fora do recorte de #29"
+        )
+        for caminho in _ADM_SERVIDORES
+    },
+    **{
+        ("senado_adm", caminho): "contratos, licitações, empresas e empenhos do Senado, fora do recorte de #29"
+        for caminho in _ADM_CONTRATACOES
+    },
+    ("senado_adm", "/senadores"): (
+        "senadores em exercício, que senado_senadores já traz da API legislativa; esta só acrescenta o contato do "
+        "gabinete e o nome do chefe de gabinete"
+    ),
+    ("senado_adm", "/api/v2/senadores"): "a mesma lista de /senadores, com links HATEOAS",
+    ("senado_adm", "/senadores/{codigoParlamentar}"): "um senador da lista de /senadores",
+    ("senado_adm", "/senadores/quantitativos/senadores"): "contagem dos senadores, não é dado por senador",
+    **{
+        ("senado_adm", caminho): (
+            "ex-senadores aposentados e pensionistas: benefício de quem não exerce mandato, com dados pessoais, fora "
+            "do recorte de #29"
+        )
+        for caminho in (
+            "/senadores/aposentados", "/senadores/aposentados-ipc", "/senadores/aposentados-pssc",
+            "/senadores/pensionistas-ipc",
+        )
     },
 }
 
