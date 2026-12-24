@@ -213,6 +213,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (blocos e lideranças) | `raspe.senado_blocos()`, `senado_blocos_detalhes()`, `senado_liderancas()` | Blocos parlamentares do Senado e os detalhes de cada bloco (também os da Câmara), e as lideranças do Senado, da Câmara e do Congresso, pela API oficial de Dados Abertos |
 | Senado (reuniões de comissão) | `raspe.senado_reunioes()` | Reuniões das comissões do Senado e do Congresso num período ou por código, com a situação, o presidente e a pauta, pela API oficial de Dados Abertos |
 | Senado (sessões plenárias) | `raspe.senado_sessoes()`, `senado_sessoes_pauta()`, `senado_sessoes_detalhes()`, `senado_sessoes_resultados()` | Agenda do plenário do Senado e do Congresso num período, a pauta e o registro de cada sessão e o resultado dos itens apreciados, pela API oficial de Dados Abertos |
+| Senado (referências) | `raspe.senado_referencias()` | Tipos, siglas, classes e códigos que as demais tabelas do Senado usam (tipos de colegiado, de cargo e de sessão, partidos, legislaturas, tipos de norma, assuntos e entes dos processos), pela API oficial de Dados Abertos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -597,6 +598,26 @@ Regras da API (vistas em 24/12/2026):
 - A sessão que passa da meia-noite aparece uma vez em cada dia, com o mesmo código: a linha da agenda é a sessão num dia (`codigo_sessao` e `data`).
 - A sessão sem pauta (as solenes, as não deliberativas) sai sem linhas em `senado_sessoes_pauta()`, e a sessão inexistente levanta `APIError` (a API responde 404); numa lista de sessões, ela fica de fora do resultado, com um aviso.
 - No detalhe, as coleções (a pauta, os oradores, as leituras, os segmentos dos dias, os usos da palavra) ficam em listas. Sem sessão realizada, as colunas `encontro_realizado_*` ficam nulas. A coluna `informacao` às vezes traz o histórico das mudanças de situação com o usuário do servidor que as fez, como a API o publica.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: listas de referência
+
+`raspe.senado_referencias()` traz os tipos, siglas, classes e códigos que as demais tabelas do Senado usam. A `tabela` é uma de 26 listas (valor ou lista), pelo caminho na API:
+
+```python
+import raspe
+
+siglas = raspe.senado_referencias().raspar(tabela="processo/siglas")
+varias = raspe.senado_referencias().raspar(tabela=["composicao/lista/partidos", "plenario/lista/legislaturas"])
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- Cada lista tem colunas próprias, e a tabela junta todas: a coluna que a lista não traz fica vazia. As listas de `processo/` e de `composicao/lideranca/` têm o código em `id`, e as demais (e `processo/classes`), em `codigo`; as de siglas, como `processo/destinos`, não têm código.
+- As sessões legislativas de cada legislatura (`sessoes_legislativas`) e a árvore de `processo/classes` (`filhos`) ficam em listas, com as chaves da API.
+- `processo/entes` é a maior lista (12 mil entes, 2,5 MB).
+- `senador/partidos` repete `composicao/lista/partidos`, e `plenario/legislatura/{data}` traz uma linha de `plenario/lista/legislaturas`: ficam fora.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

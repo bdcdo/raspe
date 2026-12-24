@@ -1502,6 +1502,47 @@ Schema: `OutputSenadoProcessosDetalhes`.
 | `apensado_a` | lista de objetos ou nulo | Processos a que este foi apensado. | [{'id': 1354215, 'identificacao': 'PRS 81/1999', 'tramitando': 'Não', 'tipoApensamento': 'Tramitação conjunta', 'dataApensamento': '2001-11-20', 'dataDesapensamento': '2003-01-20'}] |
 | `processos_apensados` | lista de objetos ou nulo | Processos apensados a este. | [{'id': 1433218, 'identificacao': 'PEC 17/1999', 'tramitando': 'Não', 'tipoApensamento': 'Tramitação conjunta', 'dataApensamento': '1999-06-22', 'dataDesapensamento': '2019-01-07'}] |
 
+## `raspe.senado_referencias()`
+
+Schema: `OutputSenadoReferencias`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `tabela` | texto | Lista pedida em `tabela`. | processo/destinos |
+| `codigo` | inteiro ou nulo | Código do item, nas listas em XML e em `processo/classes`. | 33254494 |
+| `id` | inteiro ou nulo | Código do item, nas demais listas de `processo/` e de `composicao/lideranca/`. | 81 |
+| `sigla` | texto ou nulo | Sigla. | PROMULGACAO |
+| `nome` | texto ou nulo | Nome. | Classificação Temática Unificada |
+| `descricao` | texto ou nulo | Descrição. | Ao arquivo |
+| `casa` | texto ou nulo | Casa: SF, CD ou CN. | SF |
+| `sigla_casa` | texto ou nulo | Casa do tipo de sessão (`plenario/tiposSessao`): SF ou CN. | CN |
+| `ativo` | texto ou nulo | S ou N. | S |
+| `indicador_ativo` | texto ou nulo | S ou N. O `ativo` de `senador/lista/tiposUsoPalavra`. | S |
+| `data_inicio` | texto ou nulo | Início da vigência do item, ou da legislatura. | 2009-11-25 |
+| `data_fim` | texto ou nulo | Fim da vigência do item, ou da legislatura; vazio no item vigente. | 2009-12-22 |
+| `tipo_sessao` | texto ou nulo | Sigla do tipo de sessão (`plenario/tiposSessao`). | CNJ |
+| `codigo_natureza` | inteiro ou nulo | Código da natureza do colegiado. | 1 |
+| `descricao_natureza` | texto ou nulo | Natureza do colegiado (permanente, temporária...). | Permanente |
+| `data_criacao` | texto ou nulo | Criação do partido. | 1990-02-22 |
+| `data_extincao` | texto ou nulo | Extinção do partido; vazio no partido ativo. | 1937-12-02 |
+| `iri` | texto ou nulo | Identificador do tipo no vocabulário do LexML. | http://www.lexml.gov.br/sigen#AtoDoPresidenteDaCamaraDosDeputados |
+| `instanciavel` | texto ou nulo | 1 ou 0. O tipo 0 só agrupa outros, que o trazem em `codigo_pai`. | 1 |
+| `codigo_pai` | inteiro ou nulo | Código do tipo que agrupa este. | 412 |
+| `arvore` | texto ou nulo | Nome da classe recuado com traços conforme o nível, para mostrar a árvore. | Classificação Temática Unificada |
+| `caminho` | texto ou nulo | Classes da raiz até esta, separadas por ` / `. | Classificação Temática Unificada |
+| `nivel` | inteiro ou nulo | Profundidade da classe na árvore (1 na raiz). | 1 |
+| `definicao` | texto ou nulo | Definição da classe. | Diz respeito a todas as modalidades de transporte aéreo de cargas e passageiros. |
+| `filhos` | lista de objetos ou nulo | Subclasses (`processo/classes`), cada uma com `codigo`, `nome` e os próprios `filhos`. | [{'codigo': 33808987, 'nome': 'Cultura', 'filhos': []}] |
+| `numero_legislatura` | inteiro ou nulo | Número da legislatura. | 59 |
+| `data_eleicao` | texto ou nulo | Eleição da legislatura. | 2030-10-06 |
+| `sessoes_legislativas` | lista de objetos ou nulo | Sessões legislativas da legislatura (número, tipo, início, fim e, em algumas, o intervalo), com as chaves da API; lista vazia na legislatura futura. | [{'NumeroSessaoLegislativa': '1', 'DataInicio': '2015-01-01', 'DataFim': '2015-01-01'}] |
+| `assunto_geral` | texto ou nulo | Assunto geral do processo. | Administrativo |
+| `assunto_especifico` | texto ou nulo | Assunto específico, dentro do geral. | Administrativo |
+| `id_tipo_superior` | inteiro ou nulo | `id` do tipo que agrupa este, na mesma lista. | 21 |
+| `sigla_tipo` | texto ou nulo | Sigla do tipo do ente. | ENTE_JURIDICO |
+| `descricao_tipo` | texto ou nulo | Tipo do ente. | Ente Jurídico - não categorizado |
+| `tipo_atualizacao` | texto ou nulo | Tipo de atualização de processo (`processo/tipos-atualizacao`). | ALTERACAO_GERAL |
+
 ## `raspe.senado_relatorias()`
 
 Schema: `OutputSenadoRelatorias`.

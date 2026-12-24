@@ -111,6 +111,7 @@ from .scrapers.senado_processos_detalhes import (
     ScraperSenadoProcessosDetalhes,
     ScraperSenadoRelatorias,
 )
+from .scrapers.senado_referencias import ScraperSenadoReferencias
 from .scrapers.senado_reunioes import ScraperSenadoReunioes
 from .scrapers.senado_senadores import (
     ScraperSenadoSenadores,
@@ -1428,6 +1429,28 @@ def senado_reunioes(**kwargs: Any) -> ScraperSenadoReunioes:
     return ScraperSenadoReunioes(**kwargs)
 
 
+def senado_referencias(**kwargs: Any) -> ScraperSenadoReferencias:
+    """
+    Cria um raspador para as listas de referência do Senado (API de Dados Abertos).
+
+    Os tipos, siglas, classes e códigos que as demais tabelas do Senado usam: tipos de colegiado, de cargo e de
+    sessão, partidos, legislaturas, tipos de norma, assuntos, siglas e entes dos processos. ``raspar()`` pede
+    ``tabela``, o caminho da lista na API (``processo/siglas``); cada lista tem colunas próprias, e a que ela não
+    traz fica vazia.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoReferencias: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_referencias().raspar(tabela=["processo/siglas", "composicao/lista/partidos"])
+    """
+    return ScraperSenadoReferencias(**kwargs)
+
+
 def senado_sessoes(**kwargs: Any) -> ScraperSenadoSessoes:
     """
     Cria um raspador para a agenda do plenário do Senado e do Congresso (API de Dados Abertos).
@@ -1979,6 +2002,7 @@ __all__ = [
     "senado_comissoes_membros",
     "senado_comissoes_mistas_membros",
     "senado_reunioes",
+    "senado_referencias",
     "senado_sessoes",
     "senado_sessoes_detalhes",
     "senado_sessoes_pauta",
