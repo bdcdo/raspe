@@ -197,8 +197,10 @@ inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagi
   (o teste de proveniência confere) e grava em `tests/<area>/samples/<fabrica>/` com
   `capturar_tabela` e os helpers de `tests/fixtures/capture/_util.py` (ver o README da pasta).
   Escreva na docstring do script o total de cada cenário e a data da captura.
-- Nenhum CPF real nos samples: troque o CPF de deputado e o de fornecedor pessoa física por
-  `CPF_FICTICIO` com o `sem_cpf` de `_util.py` (a guarda fica em `tests/test_samples_guardas.py`).
+- Nenhum CPF real nos samples: troque por `CPF_FICTICIO`, com o `sem_cpf` de `_util.py`, o CPF de
+  deputado, o de fornecedor pessoa física e o login de servidor que é CPF. A guarda
+  (`tests/test_samples_guardas.py`) acusa também qualquer número de 11 dígitos com dígito
+  verificador de CPF válido fora de `CAMPOS_SEM_CPF`. A saída dos raspadores não mascara nada.
 - Contratos em `tests/<area>/test_raspar_contract.py` (e `test_raspar_<grupo>_contract.py`, quando a
   área tem várias tabelas), com `responses` e `query_param_matcher` na query exata: use
   `registrar_api` (rota sem paginação), `registrar_pagina_api` (página com `X-Total-Count`) e
