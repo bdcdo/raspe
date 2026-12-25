@@ -1454,7 +1454,7 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
             feitas += 1
             r = enviar()
             # Só o corpo de objeto JSON traz o statusCode: o CSV, também o da rota que se rotula JSON, nem é lido.
-            if r.status_code < 400 and feitas < tentativas and r.content.lstrip()[:1] == b"{":
+            if r.status_code < 400 and feitas < tentativas and r.content[:64].lstrip()[:1] == b"{":
                 try:
                     status = _status_de(exigir_json(r, self.nome_buscador))
                 except APIError:
