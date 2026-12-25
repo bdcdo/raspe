@@ -157,8 +157,8 @@ class AbstractScraper(ABC):
             resultados devolve um DataFrame vazio com estas colunas.
         schema_entrada: Schema pydantic dos parâmetros de ``raspar()``. Com ele,
             kwarg desconhecido levanta ``ValidationError`` e alias deprecado
-            emite ``DeprecationWarning``. ``None`` mantém o comportamento antigo,
-            sem validação dos nomes.
+            emite ``DeprecationWarning``. ``None`` passa os kwargs como vieram, sem
+            validação nenhuma, nem das datas; todo raspador do pacote declara um.
         schema_saida: Schema pydantic das colunas do DataFrame de ``raspar()``,
             conferido no fim de :meth:`raspar`. Com ele, ``colunas`` sai do
             schema (``OutputXx.colunas_da_fonte()``) e não precisa ser declarado.
