@@ -91,6 +91,15 @@ class TestFiltros:
         assert (df["identificacao"] == "PEC 45/2019").all()
 
     @responses.activate(assert_all_requests_are_fired=True)
+    def test_sigla_em_minusculas_vai_em_maiusculas(self, scraper):
+        """A API diferencia a caixa: ``sigla=pec`` volta vazia (visto ao vivo em 2026-12-24)."""
+        _registrar("processo", sigla="PEC", numero="45", ano="2019")
+
+        df = scraper.raspar(sigla_tipo=" pec ", numero=45, ano=2019)
+
+        assert (df["identificacao"] == "PEC 45/2019").all() and len(df) == 5
+
+    @responses.activate(assert_all_requests_are_fired=True)
     def test_sessao_com_votacoes_secretas_traz_os_totais(self, scraper):
         _registrar("sessao", codigoSessao="412080")
 

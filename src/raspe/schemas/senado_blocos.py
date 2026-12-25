@@ -15,7 +15,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from .base import InputBase, OutputRaiz, campo_de_ids
+from .base import InputBase, OutputRaiz, TextoMaiusculo, campo_de_ids
 from .senado_comissoes import CODIGO_NA_CAMARA, CODIGO_PARLAMENTAR_SENADO
 
 # ---------------------------------------------------------------- entradas
@@ -57,7 +57,7 @@ class InputSenadoLiderancas(InputBase):
         ),
         examples=["N"],
     )
-    sigla_tipo_lideranca: str | None = Field(
+    sigla_tipo_lideranca: TextoMaiusculo | None = Field(
         default=None,
         description="Tipo de liderança, como a coluna `sigla_tipo_lideranca` (L é líder).",
         examples=["L"],

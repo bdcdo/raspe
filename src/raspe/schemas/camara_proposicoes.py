@@ -12,6 +12,7 @@ from .base import (
     PaginasMixin,
     PesquisaOpcionalMixin,
     TextoAparado,
+    TextoMaiusculo,
 )
 
 
@@ -31,9 +32,9 @@ class InputCamaraProposicoes(
         ),
         examples=[2020],
     )
-    sigla_tipo: TextoAparado = Field(
+    sigla_tipo: TextoMaiusculo = Field(
         default="",
-        description="Sigla do tipo de proposição, como a Câmara a escreve; vazio não filtra.",
+        description="Sigla do tipo de proposição; não diferencia maiúsculas, e vazio não filtra.",
         examples=["PL", "PEC"],
     )
     sigla_partido_autor: TextoAparado = Field(
@@ -44,7 +45,7 @@ class InputCamaraProposicoes(
         ),
         examples=["PT", "PT,PSOL"],
     )
-    sigla_uf_autor: TextoAparado = Field(
+    sigla_uf_autor: TextoMaiusculo = Field(
         default="",
         description=(
             "Sigla da UF pela qual algum dos autores foi eleito; várias separadas por vírgula somam os "
