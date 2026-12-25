@@ -26,13 +26,13 @@ from tests._helpers import registrar_api
 API = "https://legis.senado.leg.br/dadosabertos"
 
 
-def _registrar(caminho: str, tabela: str, amostra: str, **params: str) -> None:
-    registrar_api(f"{API}/{caminho}", f"{tabela}/{amostra}", **params)
+def _registrar(caminho: str, amostra: str, **params: str) -> None:
+    registrar_api(f"{API}/{caminho}", amostra, **params)
 
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_autores_um_por_forma_de_tratamento():
-    _registrar("autor/lista/atual", "senado_autores", "typical")
+    _registrar("autor/lista/atual", "senado_autores/typical")
 
     df = ScraperSenadoAutores(debug=False).raspar()
 
@@ -54,7 +54,7 @@ class TestProcessosEmTramitacao:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_uma_linha_por_colegiado_tipo_e_ano(self, scraper):
-        _registrar("materia/lista/tramitacao", "senado_processos_em_tramitacao", "typical")
+        _registrar("materia/lista/tramitacao", "senado_processos_em_tramitacao/typical")
 
         df = scraper.raspar()
 
@@ -67,7 +67,7 @@ class TestProcessosEmTramitacao:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_uma_comissao(self, scraper):
-        _registrar("materia/lista/tramitacao", "senado_processos_em_tramitacao", "single_page", comissao="CCJ")
+        _registrar("materia/lista/tramitacao", "senado_processos_em_tramitacao/single_page", comissao="CCJ")
 
         df = scraper.raspar(sigla_comissao="CCJ")
 
@@ -77,7 +77,7 @@ class TestProcessosEmTramitacao:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_filtros_de_tipo_e_ano(self, scraper):
-        _registrar("materia/lista/tramitacao", "senado_processos_em_tramitacao", "filtros", sigla="PEC", ano="2023")
+        _registrar("materia/lista/tramitacao", "senado_processos_em_tramitacao/filtros", sigla="PEC", ano="2023")
 
         df = scraper.raspar(sigla_tipo="PEC", ano=2023)
 
@@ -86,7 +86,7 @@ class TestProcessosEmTramitacao:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self, scraper):
-        _registrar("materia/lista/tramitacao", "senado_processos_em_tramitacao", "no_results", sigla="XYZ")
+        _registrar("materia/lista/tramitacao", "senado_processos_em_tramitacao/no_results", sigla="XYZ")
 
         df = scraper.raspar(sigla_tipo="XYZ")
 
@@ -100,7 +100,7 @@ class TestDistribuicaoAutoria:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_por_comissao(self, scraper):
-        _registrar("materia/distribuicao/autoria/CCJ", "senado_distribuicao_autoria", "typical")
+        _registrar("materia/distribuicao/autoria/CCJ", "senado_distribuicao_autoria/typical")
 
         # A sigla vai em maiúsculas: as variações de caixa são uma consulta só.
         df = scraper.raspar(sigla_comissao=["CCJ", " ccj"])
@@ -112,7 +112,7 @@ class TestDistribuicaoAutoria:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_por_senador(self, scraper):
-        _registrar("materia/distribuicao/autoria", "senado_distribuicao_autoria", "senador", codParlamentar="5012")
+        _registrar("materia/distribuicao/autoria", "senado_distribuicao_autoria/senador", codParlamentar="5012")
 
         df = scraper.raspar(id_senador=5012)
 
@@ -122,7 +122,7 @@ class TestDistribuicaoAutoria:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self, scraper):
-        _registrar("materia/distribuicao/autoria/XYZ", "senado_distribuicao_autoria", "no_results")
+        _registrar("materia/distribuicao/autoria/XYZ", "senado_distribuicao_autoria/no_results")
 
         df = scraper.raspar(sigla_comissao="XYZ")
 
@@ -142,7 +142,7 @@ class TestDistribuicaoRelatoria:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_uma_linha_por_senador_e_unidade(self, scraper):
-        _registrar("materia/distribuicao/relatoria/CDH", "senado_distribuicao_relatoria", "typical")
+        _registrar("materia/distribuicao/relatoria/CDH", "senado_distribuicao_relatoria/typical")
 
         df = scraper.raspar(sigla_comissao="cdh")
 
@@ -156,7 +156,7 @@ class TestDistribuicaoRelatoria:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_um_senador_so(self, scraper):
         """Um senador só chega como objeto, e não lista."""
-        _registrar("materia/distribuicao/relatoria/CCDD", "senado_distribuicao_relatoria", "single_page")
+        _registrar("materia/distribuicao/relatoria/CCDD", "senado_distribuicao_relatoria/single_page")
 
         df = scraper.raspar(sigla_comissao="CCDD")
 
@@ -169,7 +169,7 @@ class TestDistribuicaoRelatoria:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self, scraper):
         """A comissão sem relatoria responde ``Totais`` vazio."""
-        _registrar("materia/distribuicao/relatoria/CMO", "senado_distribuicao_relatoria", "no_results")
+        _registrar("materia/distribuicao/relatoria/CMO", "senado_distribuicao_relatoria/no_results")
 
         df = scraper.raspar(sigla_comissao="CMO")
 

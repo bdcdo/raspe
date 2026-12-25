@@ -209,7 +209,7 @@ inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagi
   área tem várias tabelas), com `responses` e `query_param_matcher` na query exata: use, de
   `tests/_helpers.py`, `registrar_api` (rota sem paginação) e `registrar_pagina_api` (página com
   `X-Total-Count`), que recebem o sample como `<tabela>/<cenário>` e acham a pasta da área pelo
-  nome da tabela (`amostra_api` carrega o sample assim), e o 404 de cada API: `registrar_404_api`
+  nome da tabela (`amostra_api` carrega o sample assim), e o 404 de cada API: `registrar_404_camara`
   (Câmara), `registrar_erro_senado` (Dados Abertos do Senado) e `registrar_404_senado_adm` (API
   administrativa);
   `mocker.patch("time.sleep")` onde houver mais de uma requisição; e colunas por igualdade com o

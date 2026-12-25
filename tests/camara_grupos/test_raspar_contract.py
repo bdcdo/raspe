@@ -17,7 +17,7 @@ from raspe.scrapers.camara_grupos import (
     ScraperCamaraGruposHistorico,
     ScraperCamaraGruposMembros,
 )
-from tests._helpers import amostra_api, registrar_404_api, registrar_api, registrar_pagina_api
+from tests._helpers import amostra_api, registrar_404_camara, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/grupos"
 
@@ -73,7 +73,7 @@ class TestGruposDetalhes:
 
     @responses.activate
     def test_grupo_inexistente_levanta_com_a_explicacao_da_api(self):
-        registrar_404_api(f"{API}/9999")
+        registrar_404_camara(f"{API}/9999")
         with pytest.raises(APIError, match="HTTP 404"):
             ScraperCamaraGruposDetalhes(debug=False).raspar(id_grupo=9999)
 

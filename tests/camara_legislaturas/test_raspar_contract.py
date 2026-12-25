@@ -12,7 +12,7 @@ from responses.matchers import query_param_matcher
 from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import APIError, ValidationError
 from raspe.scrapers.camara_legislaturas import ScraperCamaraLegislaturas, ScraperCamaraLideres, ScraperCamaraMesa
-from tests._helpers import amostra_api, registrar_404_api, registrar_api, registrar_pagina_api
+from tests._helpers import amostra_api, registrar_404_camara, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/legislaturas"
 
@@ -129,6 +129,6 @@ class TestMesa:
 
     @responses.activate
     def test_legislatura_inexistente_levanta_com_a_explicacao_da_api(self):
-        registrar_404_api(f"{API}/99/mesa")
+        registrar_404_camara(f"{API}/99/mesa")
         with pytest.raises(APIError, match="HTTP 404"):
             ScraperCamaraMesa(debug=False).raspar(id_legislatura=99)

@@ -9,7 +9,7 @@ import responses
 from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import APIError, ValidationError
 from raspe.scrapers.camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
-from tests._helpers import registrar_404_api, registrar_api, registrar_pagina_api
+from tests._helpers import registrar_404_camara, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/orgaos"
 
@@ -93,7 +93,7 @@ class TestDetalhes:
 
     @responses.activate
     def test_orgao_inexistente_levanta_com_a_explicacao_da_api(self):
-        registrar_404_api(f"{API}/1")
+        registrar_404_camara(f"{API}/1")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             ScraperCamaraOrgaosDetalhes(debug=False).raspar(id_orgao=1)
 

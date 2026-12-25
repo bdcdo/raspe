@@ -29,8 +29,8 @@ _CONFERENCIA = {
 }
 
 
-def _registrar(caminho: str, tabela: str, amostra: str) -> None:
-    registrar_api(f"{API}/{caminho}", f"{tabela}/{amostra}")
+def _registrar(caminho: str, amostra: str) -> None:
+    registrar_api(f"{API}/{caminho}", amostra)
 
 
 def _registrar_conferencia(encontro: str, codigo: int, existe: bool) -> None:
@@ -48,7 +48,7 @@ class TestNotas:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_sessao(self, scraper):
-        _registrar("notas/sessao/597365", "senado_notas_taquigraficas", "sessao")
+        _registrar("notas/sessao/597365", "senado_notas_taquigraficas/sessao")
 
         df = scraper.raspar(id_sessao=597365)
 
@@ -64,7 +64,7 @@ class TestNotas:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_reuniao(self, scraper):
-        _registrar("notas/reuniao/15066", "senado_notas_taquigraficas", "reuniao")
+        _registrar("notas/reuniao/15066", "senado_notas_taquigraficas/reuniao")
 
         df = scraper.raspar(id_reuniao=15066)
 
@@ -76,7 +76,7 @@ class TestNotas:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_quarto_unico(self, scraper):
         """O quarto único vem como objeto, e não como lista."""
-        _registrar("notas/reuniao/15014", "senado_notas_taquigraficas", "quarto_unico")
+        _registrar("notas/reuniao/15014", "senado_notas_taquigraficas/quarto_unico")
 
         df = scraper.raspar(id_reuniao=15014)
 
@@ -87,7 +87,7 @@ class TestNotas:
     def test_lista_com_reuniao_sem_notas_e_inexistente(self, scraper, mocker):
         """A reunião sem notas não dá linha nem aviso; a inexistente fica de fora, com aviso."""
         mocker.patch("time.sleep")
-        _registrar("notas/reuniao/15014", "senado_notas_taquigraficas", "quarto_unico")
+        _registrar("notas/reuniao/15014", "senado_notas_taquigraficas/quarto_unico")
         registrar_erro_senado(f"{API}/notas/reuniao/15032")
         _registrar_conferencia("reuniao", 15032, existe=True)
         registrar_erro_senado(f"{API}/notas/reuniao/99999999")
@@ -106,7 +106,7 @@ class TestVideos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_sessao(self, scraper):
-        _registrar("videos/sessao/594169", "senado_videos", "sessao")
+        _registrar("videos/sessao/594169", "senado_videos/sessao")
 
         df = scraper.raspar(id_sessao=594169)
 
@@ -118,7 +118,7 @@ class TestVideos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_reuniao(self, scraper):
-        _registrar("videos/reuniao/15014", "senado_videos", "reuniao")
+        _registrar("videos/reuniao/15014", "senado_videos/reuniao")
 
         df = scraper.raspar(id_reuniao=15014)
 

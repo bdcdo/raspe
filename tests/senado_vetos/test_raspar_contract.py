@@ -15,8 +15,8 @@ from tests._helpers import registrar_api, registrar_erro_senado
 API = "https://legis.senado.leg.br/dadosabertos"
 
 
-def _registrar(caminho: str, tabela: str, amostra: str) -> None:
-    registrar_api(f"{API}/{caminho}", f"{tabela}/{amostra}")
+def _registrar(caminho: str, amostra: str) -> None:
+    registrar_api(f"{API}/{caminho}", amostra)
 
 
 class TestVetos:
@@ -26,7 +26,7 @@ class TestVetos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_por_ano(self, scraper):
-        _registrar("materia/vetos/2024", "senado_vetos", "typical")
+        _registrar("materia/vetos/2024", "senado_vetos/typical")
 
         df = scraper.raspar(ano=2024)
 
@@ -41,7 +41,7 @@ class TestVetos:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_veto_unico(self, scraper):
         """O ano com um veto só manda o veto como objeto."""
-        _registrar("materia/vetos/1994", "senado_vetos", "single_page")
+        _registrar("materia/vetos/1994", "senado_vetos/single_page")
 
         df = scraper.raspar(ano=1994)
 
@@ -51,7 +51,7 @@ class TestVetos:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_numero_da_mensagem_sem_ponto_de_milhar(self, scraper):
         """Os vetos de 2000 misturam ``"2.114"`` e ``"2088"`` no número da mensagem."""
-        _registrar("materia/vetos/2000", "senado_vetos", "milhar")
+        _registrar("materia/vetos/2000", "senado_vetos/milhar")
 
         df = scraper.raspar(ano=2000)
 
@@ -61,7 +61,7 @@ class TestVetos:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_ano_sem_vetos(self, scraper):
         """O ano da série sem vetos (1996) responde 200 com ``Vetos`` nulo."""
-        _registrar("materia/vetos/1996", "senado_vetos", "no_results")
+        _registrar("materia/vetos/1996", "senado_vetos/no_results")
 
         df = scraper.raspar(ano=1996)
 
@@ -71,7 +71,7 @@ class TestVetos:
     def test_situacoes(self, scraper, mocker):
         mocker.patch("time.sleep")
         for situacao in ("encerrados", "aposrcn", "antesrcn"):
-            _registrar(f"materia/vetos/{situacao}", "senado_vetos", situacao)
+            _registrar(f"materia/vetos/{situacao}", f"senado_vetos/{situacao}")
 
         df = scraper.raspar(situacao=["encerrados", "aposrcn", "antesrcn"])
 
@@ -87,7 +87,7 @@ class TestDispositivos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_veto_parcial(self, scraper):
-        _registrar("plenario/resultado/veto/17011", "senado_vetos_dispositivos", "typical")
+        _registrar("plenario/resultado/veto/17011", "senado_vetos_dispositivos/typical")
 
         df = scraper.raspar(id_veto=17011)
 
@@ -98,7 +98,7 @@ class TestDispositivos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_veto_total_sem_codigo(self, scraper):
-        _registrar("plenario/resultado/veto/12987", "senado_vetos_dispositivos", "veto_total")
+        _registrar("plenario/resultado/veto/12987", "senado_vetos_dispositivos/veto_total")
 
         df = scraper.raspar(id_veto=12987)
 
@@ -110,7 +110,7 @@ class TestDispositivos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_pela_materia_vem_o_mesmo_veto(self, scraper):
-        _registrar("plenario/resultado/veto/materia/166968", "senado_vetos_dispositivos", "materia")
+        _registrar("plenario/resultado/veto/materia/166968", "senado_vetos_dispositivos/materia")
 
         df = scraper.raspar(codigo_materia=166968)
 
@@ -125,7 +125,7 @@ class TestVotacoes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_votos_da_camara(self, scraper):
-        _registrar("plenario/resultado/veto/dispositivo/32549", "senado_vetos_votacoes", "typical")
+        _registrar("plenario/resultado/veto/dispositivo/32549", "senado_vetos_votacoes/typical")
 
         df = scraper.raspar(id_dispositivo=32549)
 
@@ -138,7 +138,7 @@ class TestVotacoes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_cedula_so_com_o_senado(self, scraper):
-        _registrar("plenario/resultado/veto/dispositivo/32486", "senado_vetos_votacoes", "cedula")
+        _registrar("plenario/resultado/veto/dispositivo/32486", "senado_vetos_votacoes/cedula")
 
         df = scraper.raspar(id_dispositivo=32486)
 
@@ -147,7 +147,7 @@ class TestVotacoes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_dispositivo_ainda_nao_votado(self, scraper):
-        _registrar("plenario/resultado/veto/dispositivo/45256", "senado_vetos_votacoes", "sem_votos")
+        _registrar("plenario/resultado/veto/dispositivo/45256", "senado_vetos_votacoes/sem_votos")
 
         df = scraper.raspar(id_dispositivo=45256)
 

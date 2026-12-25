@@ -16,7 +16,7 @@ from raspe.scrapers.camara_partidos import (
     ScraperCamaraPartidosLideres,
     ScraperCamaraPartidosMembros,
 )
-from tests._helpers import registrar_404_api, registrar_api, registrar_pagina_api
+from tests._helpers import registrar_404_camara, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2"
 
@@ -83,7 +83,7 @@ class TestPartidosDetalhes:
 
     @responses.activate
     def test_partido_inexistente_levanta_com_a_explicacao_da_api(self):
-        registrar_404_api(f"{API}/partidos/1")
+        registrar_404_camara(f"{API}/partidos/1")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             ScraperCamaraPartidosDetalhes(debug=False).raspar(id_partido=1)
 

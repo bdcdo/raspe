@@ -136,7 +136,7 @@ def registrar_api(url: str, amostra: str, **params: str) -> None:
     )
 
 
-def registrar_404_api(url: str) -> None:
+def registrar_404_camara(url: str) -> None:
     """Registra no ``responses`` o 404 que a Câmara dá a id inexistente, com a explicação no corpo.
 
     Args:

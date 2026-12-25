@@ -16,7 +16,7 @@ from raspe.scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesTemas,
     ScraperCamaraProposicoesTramitacoes,
 )
-from tests._helpers import registrar_404_api, registrar_api
+from tests._helpers import registrar_404_camara, registrar_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/proposicoes"
 
@@ -70,7 +70,7 @@ class TestRasparContract:
 
     @responses.activate
     def test_proposicao_inexistente_levanta_com_a_explicacao_da_api(self, classe):
-        registrar_404_api(f"{API}/1{TABELAS[classe][1]}")
+        registrar_404_camara(f"{API}/1{TABELAS[classe][1]}")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             classe(debug=False).raspar(id_proposicao=1)
 

@@ -19,7 +19,7 @@ from raspe.scrapers.camara_deputados import (
     ScraperCamaraDeputadosOrgaos,
     ScraperCamaraDeputadosProfissoes,
 )
-from tests._helpers import registrar_404_api, registrar_api, registrar_pagina_api
+from tests._helpers import registrar_404_camara, registrar_api, registrar_pagina_api
 from tests.test_samples_guardas import CPF_FICTICIO
 
 API = "https://dadosabertos.camara.leg.br/api/v2/deputados"
@@ -113,7 +113,7 @@ class TestDetalhes:
 
     @responses.activate
     def test_deputado_inexistente_levanta_com_a_explicacao_da_api(self):
-        registrar_404_api(f"{API}/1")
+        registrar_404_camara(f"{API}/1")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             ScraperCamaraDeputadosDetalhes(debug=False).raspar(id_deputado=1)
 

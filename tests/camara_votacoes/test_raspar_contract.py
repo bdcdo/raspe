@@ -12,7 +12,7 @@ from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import APIError, ValidationError
 from raspe.schemas import OutputCamaraVotacoes
 from raspe.scrapers.camara_votacoes import ScraperCamaraVotacoes
-from tests._helpers import amostra_api, registrar_404_api
+from tests._helpers import amostra_api, registrar_404_camara
 
 API = "https://dadosabertos.camara.leg.br/api/v2"
 COLUNAS = OutputCamaraVotacoes.colunas()
@@ -120,7 +120,7 @@ class TestFiltrosPorId:
 
     @responses.activate
     def test_id_inexistente_levanta_com_a_explicacao_da_api(self, scraper):
-        registrar_404_api(API + "/proposicoes/1/votacoes")
+        registrar_404_camara(API + "/proposicoes/1/votacoes")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             scraper.raspar(id_proposicao=1)
 
@@ -128,7 +128,7 @@ class TestFiltrosPorId:
     def test_um_id_inexistente_na_lista_avisa_e_mantem_os_demais(self, scraper, mocker):
         mocker.patch("time.sleep")
         _registrar("/proposicoes/2239462/votacoes", "proposicao", 4)
-        registrar_404_api(API + "/proposicoes/1/votacoes")
+        registrar_404_camara(API + "/proposicoes/1/votacoes")
 
         with pytest.warns(UserWarning, match="1 de 2 valores de 'id_proposicao' falharam"):
             df = scraper.raspar(id_proposicao=[2239462, 1])

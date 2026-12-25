@@ -25,8 +25,8 @@ from raspe.scrapers.senado_adm import (
 from tests._helpers import registrar_404_senado_adm, registrar_api
 
 
-def _registrar(caminho: str, tabela: str, amostra: str, **params: str) -> None:
-    registrar_api(f"{API_SENADO_ADM}/{caminho}", f"{tabela}/{amostra}", **params)
+def _registrar(caminho: str, amostra: str, **params: str) -> None:
+    registrar_api(f"{API_SENADO_ADM}/{caminho}", amostra, **params)
 
 
 class TestCeaps:
@@ -36,7 +36,7 @@ class TestCeaps:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical(self, scraper):
-        _registrar("senadores/despesas_ceaps/2025", "senado_ceaps", "typical")
+        _registrar("senadores/despesas_ceaps/2025", "senado_ceaps/typical")
 
         df = scraper.raspar(ano=2025)
 
@@ -51,7 +51,7 @@ class TestCeaps:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_ano_antigo_sem_fornecedor(self, scraper):
         """Em 2008, a despesa só traz o tipo e o valor."""
-        _registrar("senadores/despesas_ceaps/2008", "senado_ceaps", "antigo")
+        _registrar("senadores/despesas_ceaps/2008", "senado_ceaps/antigo")
 
         df = scraper.raspar(ano=2008)
 
@@ -80,7 +80,7 @@ class TestRecursosUtilizados:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_com_ano(self, scraper):
-        _registrar("senadores/5012/recursos-utilizados", "senado_recursos_utilizados", "typical", ano="2024")
+        _registrar("senadores/5012/recursos-utilizados", "senado_recursos_utilizados/typical", ano="2024")
 
         df = scraper.raspar(id_senador=5012, ano=2024)
 
@@ -93,7 +93,7 @@ class TestRecursosUtilizados:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_ano_corrente(self, scraper):
         """Sem ``ano``, a API manda o ano corrente."""
-        _registrar("senadores/5012/recursos-utilizados", "senado_recursos_utilizados", "ano_corrente")
+        _registrar("senadores/5012/recursos-utilizados", "senado_recursos_utilizados/ano_corrente")
 
         df = scraper.raspar(id_senador=5012)
 
@@ -112,7 +112,7 @@ class TestRecursosUtilizados:
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_auxilio_moradia_typical():
-    _registrar("senadores/auxilio-moradia-imoveis-funcionais", "senado_auxilio_moradia", "typical")
+    _registrar("senadores/auxilio-moradia-imoveis-funcionais", "senado_auxilio_moradia/typical")
 
     df = ScraperSenadoAuxilioMoradia(debug=False).raspar()
 
@@ -123,7 +123,7 @@ def test_auxilio_moradia_typical():
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_escritorios_apoio_typical():
-    _registrar("senadores/escritorios-apoio", "senado_escritorios_apoio", "typical")
+    _registrar("senadores/escritorios-apoio", "senado_escritorios_apoio/typical")
 
     df = ScraperSenadoEscritoriosApoio(debug=False).raspar()
 

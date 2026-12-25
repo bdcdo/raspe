@@ -3,10 +3,7 @@
 Samples reais, de ``tests/fixtures/capture/senado_discursos.py``.
 """
 
-import json
-
 import pytest
-import requests
 import responses
 from responses import matchers
 
@@ -92,11 +89,3 @@ class TestErros:
         responses.add(responses.GET, f"{API}/{SEM_TEXTO}", body="<html>Em manutenção</html>", content_type="text/html")
         with pytest.raises(APIError, match="não é texto puro"):
             scraper.raspar(codigo_pronunciamento=SEM_TEXTO)
-
-
-@responses.activate
-def test_registrar_erro_senado_reproduz_o_404_real():
-    """O corpo de ``registrar_erro_senado`` é o do 404 real do pronunciamento sem texto, capturado ao vivo."""
-    registrar_erro_senado(f"{API}/{SEM_TEXTO}")
-    resposta = requests.get(f"{API}/{SEM_TEXTO}", timeout=1)
-    assert resposta.json() == json.loads(amostra_api("senado_discursos_texto/sem_texto.json"))

@@ -17,7 +17,7 @@ from raspe.scrapers.camara_eventos import (
     ScraperCamaraEventosOrgaos,
     ScraperCamaraEventosPauta,
 )
-from tests._helpers import amostra_api, registrar_404_api, registrar_api, registrar_pagina_api
+from tests._helpers import amostra_api, registrar_404_camara, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2"
 JUNHO = {"dataInicio": "2024-06-01", "dataFim": "2024-06-30"}
@@ -168,7 +168,7 @@ class TestDetalhes:
 
     @responses.activate
     def test_evento_inexistente_levanta_com_a_explicacao_da_api(self):
-        registrar_404_api(f"{API}/eventos/1")
+        registrar_404_camara(f"{API}/eventos/1")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             ScraperCamaraEventosDetalhes(debug=False).raspar(id_evento=1)
 
