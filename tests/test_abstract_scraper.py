@@ -380,6 +380,31 @@ class TestRasparUnico:
         assert classe._raspar in (AbstractScraper._raspar, BaseScraper._raspar)
 
 
+class TestQuebrasDeLinha:
+    """``raspar()`` devolve toda quebra de linha como LF, também a CRLF da Câmara e do Senado."""
+
+    def test_texto_e_colecoes_saem_com_lf_e_os_tipos_ficam(self, mocker):
+        s = _DummyScraper("quebras")
+        mocker.patch.object(s, "_raspar", return_value=pd.DataFrame({
+            "texto": pd.Series(["a\r\nb", "c\rd\r\n\r\n", None], dtype=object),
+            "string": pd.Series(["e\r\nf", None, "g"], dtype="string"),
+            "colecao": [[{"t": "h\r\ni", "n": 1}], {"t": ["j\rk"]}, []],
+            "numero": [1, 2, 3],
+        }))
+
+        df = s.raspar(ano=2024)
+
+        assert df["texto"].tolist() == ["a\nb", "c\nd\n\n", None]
+        assert df["string"].tolist() == ["e\nf", pd.NA, "g"]
+        assert df["colecao"].tolist() == [[{"t": "h\ni", "n": 1}], {"t": ["j\nk"]}, []]
+        assert df.dtypes.tolist() == [object, pd.StringDtype(), object, "int64"]
+
+    def test_com_schema_a_saida_tambem_sai_com_lf(self, mocker):
+        s = _DummyComSchema("quebras_schema")
+        mocker.patch.object(s, "_raspar", return_value=pd.DataFrame({"termo_busca": ["x"], "valor": ["v\r\nw"]}))
+        assert s.raspar(pesquisa="x")["valor"].tolist() == ["v\nw"]
+
+
 class TestRasparDaBase:
     """``AbstractScraper._raspar``: baixa com ``_download_data``, lê, apaga a pasta e põe ``termo_busca``."""
 

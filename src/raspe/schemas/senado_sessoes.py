@@ -708,7 +708,7 @@ class OutputSenadoSessoesDetalhes(OutputRaiz):
                     "idIdentificacao": "5237763",
                     "sequencial": "2",
                     "codigoTipoApreciacao": "1",
-                    "identificacao": "Projeto de Resolução nº 12, de 2017\r\n\r\n",
+                    "identificacao": "Projeto de Resolução nº 12, de 2017\n\n",
                     "cabecalho": None,
                     "apreciacao": (
                         "Discussão, em turno único, do Projeto de Resolução nº 12, de 2017, da Comissão Diretora, que"
@@ -963,7 +963,7 @@ class OutputSenadoSessoesDetalhes(OutputRaiz):
                     "idIdentificacao": "5237763",
                     "seqOrdem": "2",
                     "codTipoApreciacao": "1",
-                    "txtIdentificacao": "Projeto de Resolução nº 12, de 2017\r\n\r\n",
+                    "txtIdentificacao": "Projeto de Resolução nº 12, de 2017\n\n",
                     "txtCabecalho": None,
                     "txtApreciacao": (
                         "Discussão, em turno único, do Projeto de Resolução nº 12, de 2017, da Comissão Diretora, que"

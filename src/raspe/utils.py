@@ -4,6 +4,7 @@ import os
 import re
 import time
 from datetime import datetime
+from typing import Any
 
 import pandas as pd
 import requests
@@ -416,3 +417,35 @@ def texto_exibido(elemento: Tag) -> str:
         fronteira.insert_before(' ')
         fronteira.insert_after(' ')
     return ' '.join(copia.get_text().split())
+
+
+def _quebras_como_lf(valor: Any) -> Any:
+    r"""Troca ``\r\n`` e ``\r`` por ``\n`` num texto, também dentro de listas e dicionários."""
+    if isinstance(valor, str):
+        return valor.replace('\r\n', '\n').replace('\r', '\n')
+    if isinstance(valor, list):
+        return [_quebras_como_lf(item) for item in valor]
+    if isinstance(valor, dict):
+        return {chave: _quebras_como_lf(item) for chave, item in valor.items()}
+    return valor
+
+
+def normalizar_quebras_de_linha(df: pd.DataFrame) -> pd.DataFrame:
+    r"""Põe toda quebra de linha do resultado como ``\n`` (LF).
+
+    A API da Câmara e parte das rotas do Senado mandam as quebras como ``\r\n``, e o
+    resto das fontes como ``\n``: sem isso, quem junta as tabelas ou procura ``\n``
+    recebe quebras diferentes. Vale para colunas de texto (``object`` ou ``string``) e
+    para os textos dentro das colunas de listas e dicionários; o tipo de cada coluna fica.
+
+    Args:
+        df: DataFrame montado por ``raspar()``, alterado no lugar.
+
+    Returns:
+        pd.DataFrame: O mesmo ``df``, com as quebras de linha como ``\n``.
+    """
+    for coluna in df.columns:
+        serie = df[coluna]
+        if serie.dtype == object or isinstance(serie.dtype, pd.StringDtype):
+            df[coluna] = pd.Series([_quebras_como_lf(valor) for valor in serie], index=serie.index, dtype=serie.dtype)
+    return df
