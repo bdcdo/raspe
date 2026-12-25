@@ -88,6 +88,28 @@ class TestRasparContract:
         scraper.raspar(pesquisa="doenças raras", ano="2023", uf="DF")
 
     @responses.activate
+    def test_uf_em_minusculas_vai_em_maiusculas(self, scraper, mocker):
+        """O portal diferencia a caixa: ``uf=df`` volta vazia, sem aviso (visto ao vivo em 2026-12-25)."""
+        mocker.patch("time.sleep")
+        responses.add(
+            responses.GET, API_URL,
+            body=load_sample_bytes("cfm", "raspar/single_page.html"),
+            status=200, content_type="text/html; charset=utf-8",
+            match=[matchers.query_param_matcher({"uf": "DF", "revogada": "N"}, strict_match=False)],
+        )
+
+        df = scraper.raspar(pesquisa="medicamentos órfãos", uf=" df ", revogada="N")
+
+        assert len(df) == 3
+
+    @responses.activate
+    @pytest.mark.parametrize("revogada", ["n", "sim", "em vigor"])
+    def test_revogada_fora_das_opcoes_do_portal_levanta(self, scraper, revogada):
+        """``revogada=n`` e valores fora de S, N e U voltam a busca sem filtro, sem aviso (visto em 2026-12-25)."""
+        with pytest.raises(ValidationError, match="revogada"):
+            scraper.raspar(pesquisa="medicamentos órfãos", revogada=revogada)
+
+    @responses.activate
     def test_no_results(self, scraper, mocker):
         """Busca real sem resultados: sem 'X registros encontrados', só o aviso "Não há resultados"."""
         mocker.patch("time.sleep")

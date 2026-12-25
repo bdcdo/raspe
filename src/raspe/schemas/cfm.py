@@ -1,10 +1,10 @@
 """Schemas de ``raspe.cfm().raspar()``: normas do CFM e dos CRMs."""
 
-from typing import ClassVar
+from typing import ClassVar, Literal
 
 from pydantic import Field
 
-from .base import AnoMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin
+from .base import AnoMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin, TextoMaiusculo
 
 
 class InputCFM(PaginasMixin, AnoMixin, PesquisaOpcionalMixin):
@@ -12,9 +12,14 @@ class InputCFM(PaginasMixin, AnoMixin, PesquisaOpcionalMixin):
 
     aliases_deprecados: ClassVar[dict[str, str]] = {"texto": "pesquisa"}
 
-    uf: str = Field(default="", description="Sigla da UF do CRM; vazio busca em todos.", examples=["DF"])
-    revogada: str = Field(
-        default="", description="Filtro de revogação repassado ao portal; vazio não filtra.", examples=["N"]
+    # O portal diferencia a caixa: uf=df volta vazia e revogada=n não filtra (visto ao vivo em 2026-12-25).
+    uf: TextoMaiusculo = Field(
+        default="", description="Sigla da UF do CRM, ou BR para o próprio CFM; vazio busca em todos.", examples=["DF"]
+    )
+    revogada: Literal["", "S", "N", "U"] = Field(
+        default="",
+        description="Situação da norma: S (revogada), N (em vigor) ou U (suspensa); vazio não filtra.",
+        examples=["N"],
     )
     numero: str = Field(default="", description="Número da norma.", examples=["2350"])
     ano: int | None = Field(default=None, description="Ano da norma, com quatro dígitos.", examples=[2023])
