@@ -435,8 +435,8 @@ def normalizar_quebras_de_linha(df: pd.DataFrame) -> pd.DataFrame:
 
     A API da Câmara e parte das rotas do Senado mandam as quebras como ``\r\n``, e o
     resto das fontes como ``\n``: sem isso, quem junta as tabelas ou procura ``\n``
-    recebe quebras diferentes. Vale para colunas de texto (``object`` ou ``string``) e
-    para os textos dentro das colunas de listas e dicionários; o tipo de cada coluna fica.
+    recebe quebras diferentes. Vale para os textos das colunas ``object`` ou ``string``,
+    também dentro de listas e dicionários; o tipo de cada coluna fica.
 
     Args:
         df: DataFrame montado por ``raspar()``, alterado no lugar.
@@ -444,8 +444,10 @@ def normalizar_quebras_de_linha(df: pd.DataFrame) -> pd.DataFrame:
     Returns:
         pd.DataFrame: O mesmo ``df``, com as quebras de linha como ``\n``.
     """
-    for coluna in df.columns:
-        serie = df[coluna]
-        if serie.dtype == object or isinstance(serie.dtype, pd.StringDtype):
-            df[coluna] = pd.Series([_quebras_como_lf(valor) for valor in serie], index=serie.index, dtype=serie.dtype)
+    # Por posição: com nome repetido, df[coluna] daria um DataFrame, e o erro de colunas
+    # fora do schema, que conferir_saida dá, viraria um AttributeError daqui.
+    for posicao, dtype in enumerate(df.dtypes):
+        if dtype == object or isinstance(dtype, pd.StringDtype):
+            valores = [_quebras_como_lf(valor) for valor in df.iloc[:, posicao]]
+            df.isetitem(posicao, pd.Series(valores, index=df.index, dtype=dtype))
     return df

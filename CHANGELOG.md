@@ -226,8 +226,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Modificados os filtros `uf` e `revogada` de `raspe.cfm()`: aceitam só as opções do formulário do portal, ou vazio.
   `uf` aceita as 27 UFs e `BR` (o próprio CFM), e `revogada`, `S` (revogada), `N` (em vigor) e `U` (suspensa). Fora
   delas, `uf` voltava a busca vazia e `revogada`, sem filtro, sem aviso; agora levantam `ValidationError` (#29).
-- Modificadas as quebras de linha de todo `raspar()`: saem como `\n`, também onde a fonte manda `\r\n` ou `\r`,
-  inclusive nos textos dentro das colunas de lista e dicionário. Antes, quem juntava as tabelas ou procurava `\n`
+- Modificadas as quebras de linha dos textos de todo `raspar()`: saem como `\n`, também onde a fonte manda `\r\n`
+  ou `\r`, inclusive dentro das colunas de lista e dicionário. Antes, quem juntava as tabelas ou procurava `\n`
   recebia quebras diferentes: a Câmara manda `\r\n` em `transcricao` e `keywords` (discursos), `descricao`
   (eventos), `situacao` (frentes), `observacoes` (grupos) e `ementa` (proposições), e o Senado, em parte dos textos
   das votações, pautas, vetos, reuniões, processos e contratações (#29).

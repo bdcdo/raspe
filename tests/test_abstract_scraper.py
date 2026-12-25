@@ -399,6 +399,14 @@ class TestQuebrasDeLinha:
         assert df["colecao"].tolist() == [[{"t": "h\ni", "n": 1}], {"t": ["j\nk"]}, []]
         assert df.dtypes.tolist() == [object, pd.StringDtype(), object, "int64"]
 
+    def test_coluna_repetida_chega_a_conferencia_do_schema(self, mocker):
+        s = _DummyComSchema("quebras_repetida")
+        df = pd.DataFrame([["x", "v\r\nw", "y", "z"]], columns=["termo_busca", "valor", "valor", "extra"])
+        mocker.patch.object(s, "_raspar", return_value=df)
+        with pytest.warns(UserWarning, match="colunas fora do schema"):
+            resultado = s.raspar(pesquisa="x")
+        assert resultado.iloc[0].tolist() == ["x", "v\nw", "y", "z"]
+
     def test_com_schema_a_saida_tambem_sai_com_lf(self, mocker):
         s = _DummyComSchema("quebras_schema")
         mocker.patch.object(s, "_raspar", return_value=pd.DataFrame({"termo_busca": ["x"], "valor": ["v\r\nw"]}))
