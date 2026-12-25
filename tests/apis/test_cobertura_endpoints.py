@@ -57,37 +57,8 @@ _APELIDOS_DE_REFERENCIA = {
 }
 
 # Endpoints GET não descontinuados que ficam fora do raspe, com o motivo.
-# API administrativa: entra inteira (decisão de 24/12/2026), um grupo por PR da série de #29. Até lá, as rotas
-# que faltam ficam aqui. Cada rota JSON tem uma gêmea em CSV, que entra como formato="csv" da tabela JSON (a da
-# CEAPS já é a de senado_ceaps).
-_ADM_CSV = (
-    "/v1/contratacoes/atas_registro_preco/{id}/acionamentos/csv",
-    "/v1/contratacoes/contratos/terceirizados/{id}/csv",
-    "/v1/contratacoes/contratos/{id}/aditivos/csv",
-    "/v1/contratacoes/licitacoes/{id}/detalhamentos/csv",
-    "/v1/contratacoes/menores_aprendizes/csv",
-    "/v1/contratacoes/terceirizados/csv",
-    "/v1/contratacoes/{tipoContratacao}/{id}/garantias/csv",
-    "/v1/contratacoes/{tipoContratacao}/{id}/itens/csv",
-    "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/csv",
-    "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/documentos_fiscais/csv",
-    "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/empenhos/csv",
-)
-_ADM_CONTRATACOES = (
-    "/v1/contratacoes/atas_registro_preco/{id}/acionamentos",
-    "/v1/contratacoes/contratos/terceirizados/{id}",
-    "/v1/contratacoes/contratos/{id}/aditivos",
-    "/v1/contratacoes/licitacoes/{id}/detalhamentos",
-    "/v1/contratacoes/licitacoes/{id}/detalhamentos/{id_detalhamento}",
-    "/v1/contratacoes/menores_aprendizes",
-    "/v1/contratacoes/terceirizados",
-    "/v1/contratacoes/{tipoContratacao}/{id}/garantias",
-    "/v1/contratacoes/{tipoContratacao}/{id}/itens",
-    "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos",
-    "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/documentos_fiscais",
-    "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/empenhos",
-)
-
+# A API administrativa (senado_adm) entra inteira (decisão de 24/12/2026), e nenhuma rota dela pode vir para cá. A rota
+# JSON e a gêmea em CSV são uma tabela só, com formato="csv".
 EXCLUIDOS = {
     ("senado", "/plenario/agenda/atual/iCal"): "calendário iCal, não é tabela",
     ("senado", "/comissao/lista/{tipo}"): (
@@ -177,18 +148,6 @@ EXCLUIDOS = {
             f'as mesmas linhas de camara_referencias(tabela="{tabela}") (visto em 2026-12-23)'
         )
         for apelido, tabela in _APELIDOS_DE_REFERENCIA.items()
-    },
-    **{
-        ("senado_adm", caminho): (
-            "o mesmo dado da rota JSON gêmea, em CSV; entra como formato='csv' da tabela no PR do grupo"
-        )
-        for caminho in _ADM_CSV
-    },
-    **{
-        ("senado_adm", caminho): (
-            "contratos, licitações, empresas e empenhos do Senado: entram no PR das contratações da série de #29"
-        )
-        for caminho in _ADM_CONTRATACOES
     },
 }
 
@@ -311,6 +270,13 @@ def test_fora_da_base_aponta_para_raspador_fora_da_base_sem_rota_para_o_endpoint
 
 def test_exclusao_e_pendencia_nao_se_sobrepoem():
     assert not _normalizadas(EXCLUIDOS) & _normalizadas(PENDENTES)
+
+
+def test_api_administrativa_entra_inteira():
+    """Decisão de 24/12/2026: toda rota de ``senado_adm``, também a gêmea em CSV, tem tabela."""
+    fora = {caminho for api, caminho in [*EXCLUIDOS, *PENDENTES, *FORA_DA_BASE] if api == "senado_adm"}
+    assert not fora
+    assert {rota for rota in ativos() if rota[0] == "senado_adm"} <= set(cobertos())
 
 
 def test_rotas_sao_tabelas_registradas():

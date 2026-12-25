@@ -48,8 +48,8 @@ fábrica prevista e a posição na série: `"camara_despesas (PR 3)"`. A lista s
 Da API de Dados Abertos Administrativos do Senado (`SenadoAdmAPIScraper`), os gastos e benefícios
 dos senadores vieram primeiro (CEAPS, auxílio-moradia e imóveis funcionais, escritórios de apoio,
 recursos utilizados), e depois o cadastro de servidores, os gabinetes e os quantitativos deles e os
-ex-senadores aposentados e pensionistas. A remuneração dos servidores e as contratações vêm em seguida,
-cada grupo num PR. Até lá, as rotas que faltam ficam em `EXCLUIDOS`.
+ex-senadores aposentados e pensionistas. A remuneração dos servidores e as contratações vieram em seguida,
+cada grupo num PR. A API está coberta inteira, e nenhuma rota dela pode ir para `EXCLUIDOS`.
 
 A Câmara e o Senado podem andar em paralelo. Os dois lados mexem nos mesmos arquivos
 compartilhados (`src/raspe/__init__.py`, README, CHANGELOG, `docs/colunas.md`, `PENDENTES`):
