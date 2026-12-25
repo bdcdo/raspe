@@ -267,7 +267,7 @@ class TestResultados:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_periodo_na_lacuna_avisa(self, scraper):
         """De abril de 2017 a outubro de 2022 a API só manda os metadados: a consulta avisa e indica a pauta."""
-        _registrar("resultado/mes/20221001", "senado_sessoes_resultados", "lacuna")
+        _registrar("resultado/mes/20221001", "senado_sessoes_resultados/lacuna")
 
         with pytest.warns(UserWarning, match="senado_sessoes_pauta"):
             df = scraper.raspar(data_inicio="2022-10-01", data_fim="2022-10-31")
