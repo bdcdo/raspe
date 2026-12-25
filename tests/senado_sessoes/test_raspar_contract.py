@@ -3,6 +3,8 @@
 Samples reais, de ``tests/fixtures/capture/senado_sessoes.py``.
 """
 
+import warnings
+
 import pytest
 import responses
 
@@ -265,13 +267,27 @@ class TestResultados:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_periodo_na_lacuna_avisa(self, scraper):
-        """De abril de 2017 a outubro de 2022 a API não traz resultados: a consulta avisa e indica a pauta."""
-        _registrar("resultado/mes/20221031", "senado_sessoes_resultados", "no_results")
+        """De abril de 2017 a outubro de 2022 a API só manda os metadados: a consulta avisa e indica a pauta."""
+        _registrar("resultado/mes/20221001", "senado_sessoes_resultados", "lacuna")
 
-        with pytest.warns(UserWarning, match=r"abril de 2017 a outubro de 2022.*senado_sessoes_pauta\(\)"):
-            df = scraper.raspar(data_inicio="2022-10-31", data_fim="2022-10-31")
+        with pytest.warns(UserWarning, match=r"abril de 2017 a outubro de 2022.*senado_sessoes_pauta\(id_sessao"):
+            df = scraper.raspar(data_inicio="2022-10-01", data_fim="2022-10-31")
 
         assert df.empty and list(df.columns) == OutputSenadoSessoesResultados.colunas()
+
+    @pytest.mark.parametrize(("periodo", "avisa"), [
+        ({"data_inicio": "2017-01-01", "data_fim": "2017-04-01"}, True),
+        ({"data_inicio": "2022-10-31", "data_fim": "2022-12-31"}, True),
+        ({"data_inicio": "2020-01-01"}, True),
+        ({"data_inicio": "2017-01-01", "data_fim": "2017-03-31"}, False),
+        ({"data_inicio": "2022-11-01", "data_fim": "2022-12-31"}, False),
+    ])
+    def test_aviso_so_no_periodo_que_toca_a_lacuna(self, scraper, periodo, avisa):
+        with warnings.catch_warnings(record=True) as avisos:
+            warnings.simplefilter("always")
+            scraper._validar_parametros(**periodo)
+
+        assert any("lacuna" in str(aviso.message) for aviso in avisos) == avisa
 
     def test_sem_periodo_e_recusado(self, scraper):
         with pytest.raises(ValidationError, match="data_inicio"):

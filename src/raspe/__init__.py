@@ -1962,8 +1962,8 @@ def senado_sessoes_resultados(**kwargs: Any) -> ScraperSenadoSessoesResultados:
     Um item apreciado por linha, com os campos da sessão, a matéria e a deliberação. ``raspar()`` pede
     ``data_inicio`` (sem ``data_fim``, vai até hoje) e faz uma consulta por mês. Os itens começam em fevereiro de 2004,
     mas a deliberação só vem desde novembro de 2022: até 2018, o item vem sem ela, e de abril de 2017 a outubro de
-    2022 a API não traz nada (ali, use ``senado_sessoes_pauta()``). A sessão de mais de um dia repete os itens em
-    cada dia.
+    2022 a API não traz nada (ali, use ``senado_sessoes_pauta()``), e a consulta que toca esses meses avisa com
+    ``UserWarning``. A sessão de mais de um dia repete os itens em cada dia.
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).

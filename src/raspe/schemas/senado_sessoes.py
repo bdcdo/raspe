@@ -1079,8 +1079,9 @@ class OutputSenadoSessoesResultados(OutputRaiz):
     texto_resultado: str | None = Field(
         default=None,
         description=(
-            "Resultado, com o placar da votação nominal; nulo até 2018. De abril de 2017 a outubro de 2022 a API não "
-            "traz resultados (use `itens_resultado` de `raspe.senado_sessoes_pauta()`)."
+            "Resultado, com o placar da votação nominal; nulo até março de 2017 e na única sessão de 2018. De abril de "
+            "2017 a outubro de 2022 a API não traz resultados (use `itens_resultado` de "
+            "`raspe.senado_sessoes_pauta()`)."
         ),
         examples=["Resultado da matéria: Aprovado o Projeto. \nA matéria vai à promulgação. \n\n"],
     )
@@ -1088,13 +1089,16 @@ class OutputSenadoSessoesResultados(OutputRaiz):
         default=None,
         description=(
             "Código da deliberação: S (apreciado), N (não apreciado), R (retirado), A (adiado), C (apreciação não "
-            "concluída) ou P (prejudicado); sempre 0 até 2018, quando a API não traz o resultado. De abril de 2017 a "
-            "outubro de 2022 a API não traz resultados (use `itens_resultado` de `raspe.senado_sessoes_pauta()`)."
+            "concluída) ou P (prejudicado); sempre 0 até março de 2017 e na única sessão de 2018, sem o resultado. De "
+            "abril de 2017 a outubro de 2022 a API não traz resultados (use `itens_resultado` de "
+            "`raspe.senado_sessoes_pauta()`)."
         ),
         examples=["0"],
     )
     descricao_deliberacao: str | None = Field(
-        default=None, description="Deliberação, por extenso; sempre \"Não\" até 2018.", examples=["Não apreciado"]
+        default=None,
+        description="Deliberação, por extenso; sempre \"Não\" até março de 2017 e na única sessão de 2018.",
+        examples=["Não apreciado"],
     )
     sequencial_item: int | None = Field(default=None, description="Ordem do item na pauta.", examples=[2])
     tipo_pauta: str | None = Field(default=None, description="O (Ordem do Dia) ou outra parte.", examples=["O"])

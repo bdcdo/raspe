@@ -25,7 +25,8 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
 - Resultados (``senado_sessoes_resultados``), cada sample do dia pedido ao fim do mês:
   ``janela_01``, de 19/12/2024 (a 448189 em 19 e 20/12); ``single_page``, de 10/01/2023
   (com o placar); ``datas_iso``, de 28/04/2011 (data em AAAA-MM-DD, com cabeçalho e
-  origem); ``no_results``, janeiro de 2025 (recesso).
+  origem); ``no_results``, janeiro de 2025 (recesso); ``lacuna``, outubro de 2022, um dos meses
+  que a API não traz.
 """
 
 
@@ -58,6 +59,7 @@ RESULTADOS = (
     ("single_page.json", {"data_inicio": "2023-01-10", "data_fim": "2023-01-31"}, 1),
     ("datas_iso.json", {"data_inicio": "2011-04-28", "data_fim": "2011-04-30"}, 1),
     ("no_results.json", {"data_inicio": "2025-01-01", "data_fim": "2025-01-31"}, 1),
+    ("lacuna.json", {"data_inicio": "2022-10-01", "data_fim": "2022-10-31"}, 1),
 )
 DETALHE = tuple((f"{codigo}.json", {"id_sessao": codigo}, 1) for codigo in DETALHES)
 

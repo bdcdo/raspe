@@ -52,7 +52,6 @@ Exemplo:
 """
 
 import warnings
-from datetime import date
 from typing import Any
 
 from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper
@@ -141,7 +140,8 @@ class ScraperSenadoSessoesResultados(SenadoAPIScraper):
     Cada linha traz os campos da sessão (``codigo_sessao``, ``data_sessao``...) e os do
     item: a matéria, a apreciação e a deliberação. A sessão de mais de um dia repete os
     itens em cada dia: para contar deliberações, tire as repetidas por ``codigo_sessao`` e
-    ``codigo_item``.
+    ``codigo_item``. A consulta que toca abril de 2017 a outubro de 2022, meses que a API
+    não traz, avisa com ``UserWarning``.
     """
 
     nome = "SENADO_SESSOES_RESULTADOS"
@@ -167,12 +167,14 @@ class ScraperSenadoSessoesResultados(SenadoAPIScraper):
                 rota não traz (salvo uma sessão de julho de 2018).
         """
         kwargs = super()._validar_parametros(**kwargs)
-        fim = kwargs.get("data_fim") or date.today().isoformat()
-        if kwargs.get("data_inicio") and kwargs["data_inicio"] <= _FIM_DA_LACUNA and fim >= _INICIO_DA_LACUNA:
+        # Na rota de calendário, a base preenche data_fim com hoje quando falta.
+        inicio, fim = kwargs.get("data_inicio"), kwargs.get("data_fim")
+        if inicio and fim and inicio <= _FIM_DA_LACUNA and fim >= _INICIO_DA_LACUNA:
             warnings.warn(
                 f"{self.nome_buscador}: a API não traz resultados de abril de 2017 a outubro de 2022 (salvo uma "
-                "sessão de julho de 2018), e o período pedido toca essa lacuna. Para ela, use "
-                "senado_sessoes_pauta(), que traz o resultado em itens_resultado.",
+                "sessão de julho de 2018), e o período pedido toca essa lacuna. Para ela, pegue os códigos das "
+                "sessões em senado_sessoes() no mesmo período e o resultado em itens_resultado de "
+                "senado_sessoes_pauta(id_sessao=...).",
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )
         return kwargs
