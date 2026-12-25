@@ -70,10 +70,12 @@ class ScraperCamaraGruposDetalhes(CamaraAPIScraper):
         Returns:
             list[dict]: O grupo.
         """
-        grupos = super()._itens(corpo)
-        for grupo in grupos:
+        # Copia o grupo: a página 1 é lida de novo, do mesmo corpo decodificado, ao ser gravada.
+        grupos = []
+        for grupo in map(dict, super()._itens(corpo)):
             status = {**(grupo.pop('ultimoStatusID', None) or {}), **(grupo.get('ultimoStatus') or {})}
             grupo['ultimoStatus'] = status or None
+            grupos.append(grupo)
         return grupos
 
 

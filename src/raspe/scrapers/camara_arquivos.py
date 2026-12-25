@@ -76,6 +76,10 @@ class ScraperCamaraArquivos(BaseScraper):
     - A cota parlamentar fica em outro endereço (``camara.leg.br/cotas/Ano-{ano}.csv.zip``),
       compactada. A coluna ``cpf`` dela veio vazia em 2024; ``txt_cnpjcpf`` traz o CPF do
       fornecedor pessoa física, como a Câmara o publica.
+    - Na cota, ``vlr_liquido`` (o valor reembolsado) vem com o sinal trocado em 99,8% das
+      linhas de 2025, menos nas ``PASSAGEM AÉREA - RPA``. O arquivo de 2025 não traz dois
+      tipos que ``camara_despesas()`` traz: ``PASSAGEM AÉREA - SIGEPA`` e
+      ``COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA``.
     - Os arquivos grandes passam de 50 MB (``proposicoes`` de 2024, a cota descompactada).
       O download vai direto para o disco; com ``debug=True`` (o padrão), o arquivo fica na
       pasta de downloads. A conexão às vezes cai no meio (``votacoesVotos`` de 2024): o

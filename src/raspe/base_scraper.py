@@ -368,14 +368,8 @@ class BaseScraper(AbstractScraper):
                     r = self._request_with_retry(query_atual)
                 self.logger.debug(f"Response status: {r.status_code}")
                 r.raise_for_status()
-                if self.type == 'JSON':
-                    # Página de manutenção em HTML com status 200 para a coleta aqui, e não no parser.
-                    exigir_json(r, self.nome_buscador)
-
                 file_name = f"{download_dir}/{self.nome_buscador}_{pag:05d}.{self.type.lower()}"
-                # Sem traduzir a quebra de linha (no Windows): o campo de CSV com quebra sai como veio.
-                with open(file_name, "w", encoding="utf-8", newline="") as f:
-                    f.write(r.text)
+                self._gravar_pagina(r, file_name)
                 self.logger.debug(f"Arquivo salvo: {file_name}")
             except BaseException:
                 self.logger.error(
@@ -385,6 +379,26 @@ class BaseScraper(AbstractScraper):
                 raise
 
         return download_dir
+
+    def _gravar_pagina(self, r: requests.Response, arquivo: str) -> Any:
+        """Grava o corpo de uma página baixada; no raspador JSON, só depois de conferir que é JSON.
+
+        Args:
+            r: Resposta da página, já com status de sucesso.
+            arquivo: Caminho do arquivo da página.
+
+        Returns:
+            Any: O corpo decodificado, no raspador JSON; ``None`` nos demais.
+
+        Raises:
+            APIError: Se o raspador é JSON e o corpo não é (ver :func:`~raspe.corpo_json.exigir_json`).
+        """
+        # Página de manutenção em HTML com status 200 para a coleta aqui, e não no parser.
+        corpo = exigir_json(r, self.nome_buscador) if self.type == 'JSON' else None
+        # Sem traduzir a quebra de linha (no Windows): o campo de CSV com quebra sai como veio.
+        with open(arquivo, "w", encoding="utf-8", newline="") as f:
+            f.write(r.text)
+        return corpo
 
     def _set_paginas(self, paginas, n_pags):
         # TODO: repensar essa escolha

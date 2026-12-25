@@ -9,6 +9,7 @@ vazia. Adaptado de ``juscraper.core.corpo_json``.
 """
 
 import json
+import weakref
 from typing import Any
 
 import requests
@@ -18,9 +19,15 @@ from .exceptions import APIError
 # Quanto do corpo vai para a mensagem de erro.
 TRECHO = 200
 
+# O corpo já decodificado de cada resposta: a página 1 passa por :func:`exigir_json` ao contar as páginas e de
+# novo ao ser gravada. Quem lê o corpo não o altera (os parsers copiam o registro antes de mexer nele).
+_DECODIFICADOS: "weakref.WeakKeyDictionary[requests.Response, Any]" = weakref.WeakKeyDictionary()
+
 
 def exigir_json(resposta: requests.Response, fonte: str) -> Any:
     """Devolve o corpo JSON decodificado da ``resposta``; o que não é JSON levanta com contexto.
+
+    A resposta é decodificada uma vez só: a segunda chamada com ela devolve o mesmo objeto.
 
     Args:
         resposta: A resposta a ler.
@@ -33,8 +40,10 @@ def exigir_json(resposta: requests.Response, fonte: str) -> Any:
         APIError: Com o endereço (sem a query, que pode levar chave de API), o
             status e o começo do corpo, quando o corpo não é JSON.
     """
+    if resposta in _DECODIFICADOS:
+        return _DECODIFICADOS[resposta]
     try:
-        return resposta.json()
+        corpo = _DECODIFICADOS[resposta] = resposta.json()
     except ValueError as exc:  # json.JSONDecodeError herda de ValueError
         endereco = (resposta.url or "").split("?", 1)[0]
         raise APIError(
@@ -43,6 +52,7 @@ def exigir_json(resposta: requests.Response, fonte: str) -> Any:
             status_code=resposta.status_code,
             response_text=resposta.text,
         ) from exc
+    return corpo
 
 
 def exigir_csv(resposta: requests.Response, fonte: str) -> requests.Response:
