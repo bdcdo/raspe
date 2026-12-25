@@ -271,10 +271,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 
 ### Corrigido
 - Corrigida a falta de nova tentativa no erro de servidor que a API administrativa do Senado responde com HTTP
-  200 e o `statusCode` 5xx no corpo (`"Erro ao gerar dados"`): `raspe.senado_ceaps()`,
-  `raspe.senado_recursos_utilizados()`, `raspe.senado_auxilio_moradia()` e `raspe.senado_escritorios_apoio()`
-  repetem o pedido, como no HTTP 5xx, e só depois da última tentativa levantam `APIError`, que traz a mensagem da
-  API (#29).
+  200 e o `statusCode` 5xx no corpo (`"Erro ao gerar dados"`): as tabelas dessa API (`raspe.senado_ceaps()`,
+  `raspe.senado_servidores()` e as demais) repetem o pedido, como no HTTP 5xx, e só depois da última tentativa
+  levantam `APIError`, que traz a mensagem da API (#29).
 - Corrigida a falta de nova tentativa quando a conexão cai no meio da resposta (`ChunkedEncodingError`): os
   raspadores HTTP repetem o pedido, como nas demais falhas de rede (#29).
 - Corrigidas as siglas em minúsculas que voltavam vazias, sem aviso, nas tabelas das APIs de Dados Abertos: a API
