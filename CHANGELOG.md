@@ -16,6 +16,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   tem notas taquigráficas (S ou N) e o endereço da página delas (#29).
 - Adicionado o parâmetro `formato` em `raspe.senado_ceaps()`: `formato="csv"` traz as mesmas despesas pelo CSV que
   a API publica (#29).
+- Adicionado o notebook `14_cruzando_tabelas.ipynb`, que cruza as tabelas das APIs da Câmara e do Senado (#29).
+- Documentado que a Câmara publica o valor líquido da cota com o sinal trocado (em `camara_despesas()` e no arquivo
+  da cota) e que o arquivo da cota não traz as passagens do SIGEPA nem a complementação do auxílio-moradia (#29).
 - Adicionados os gastos e benefícios dos senadores pela API de Dados Abertos Administrativos do Senado:
   `raspe.senado_ceaps()` (as despesas da cota parlamentar de um ano), `raspe.senado_recursos_utilizados()` (o resumo
   anual dos recursos de um senador em exercício), `raspe.senado_auxilio_moradia()` (auxílio-moradia e imóveis

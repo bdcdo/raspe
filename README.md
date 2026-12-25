@@ -162,6 +162,8 @@ Três notebooks explicam esses exemplos célula por célula:
 - [`11_multiplas_fontes.ipynb`](notebooks/11_multiplas_fontes.ipynb): a mesma busca na Presidência, na Câmara e no Senado, comparadas;
 - [`12_analise_longitudinal.ipynb`](notebooks/12_analise_longitudinal.ipynb): a produção acadêmica sobre judicialização de medicamentos ano a ano.
 
+O [`14_cruzando_tabelas.ipynb`](notebooks/14_cruzando_tabelas.ipynb) cruza as tabelas das APIs da Câmara e do Senado com `pd.merge`: senador com processos e votações, deputado com a cota parlamentar e a cota dos senadores com a lista de senadores.
+
 Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 12 fontes (a ANS e a Receita ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
@@ -1031,6 +1033,7 @@ Regras da API:
 - Sem `ano` nem `id_legislatura`, a API devolveria só os últimos meses de despesas; por isso `camara_despesas()` exige um dos dois. A API filtra o ano só dentro da legislatura pedida (sem ela, a atual): com `ano`, o raspe pede as legislaturas que têm dias naquele ano. Em 2023, janeiro é da 56ª legislatura e o resto do ano, da 57ª.
 - Sem data, a API listaria só os órgãos de que o deputado é membro hoje; por isso `camara_deputados_orgaos()` exige `data_inicio`. Sem `data_fim`, vai até hoje.
 - `camara_deputados_detalhes()` traz o CPF do deputado, como a API o publica.
+- Em `camara_despesas()`, `valor_liquido` (o valor reembolsado) vem com o sinal trocado, menos nas `PASSAGEM AÉREA - SIGEPA` (visto em 2025). O raspe não o corrige: o valor reembolsado é `-valor_liquido`, e `valor_liquido` nas SIGEPA. `valor_documento` menos `valor_glosa` erra os reembolsos parciais.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
@@ -1232,6 +1235,7 @@ Regras dos arquivos (vistas em 24/12/2026):
 - Ano sem arquivo responde 404, e o raspador levanta `ScraperError`, em vez de devolver vazio. Cada arquivo começa num ano: `votacoes` e `proposicoes` têm 1990, `votacoesVotos` não.
 - Os arquivos grandes passam de 50 MB (`proposicoes` de 2024, a cota descompactada). Com `debug=True`, o padrão, o CSV fica na pasta de downloads; use `debug=False` para apagá-lo depois da leitura. Se a conexão cair no meio do arquivo, o download recomeça, em até três tentativas no total.
 - A cota parlamentar vem compactada, de outro endereço (`camara.leg.br/cotas`). A coluna `cpf` dela veio vazia em 2024; `txt_cnpjcpf` traz o CNPJ ou o CPF do fornecedor, como a Câmara o publica, e `sg_uf` é `NA` nas despesas das lideranças.
+- Na cota, `vlr_liquido` (o valor reembolsado) vem com o sinal trocado (negativo) em 99,8% das linhas de 2025; só as `PASSAGEM AÉREA - RPA` vêm com o sinal certo. O valor reembolsado é `-vlr_liquido`, e `vlr_liquido` nas RPA. O arquivo de 2025 não traz dois tipos que `camara_despesas()` traz: `PASSAGEM AÉREA - SIGEPA` e `COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA`. Nos demais tipos, as despesas de um deputado batem com as da API.
 - A Câmara atualiza os arquivos todo dia.
 
 ## 🛡️ Robustez e Validações

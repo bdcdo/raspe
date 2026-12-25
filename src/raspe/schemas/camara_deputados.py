@@ -239,7 +239,11 @@ class OutputCamaraDespesas(OutputRaiz):
         "trocado por um fictício.",
         examples=["00000000000006"],
     )
-    valor_liquido: float = Field(description="Valor líquido reembolsado, em reais.", examples=[-353.7])
+    valor_liquido: float = Field(
+        description="Valor líquido reembolsado, em reais, com o sinal trocado, como a API o publica: negativo, "
+        "menos nas `PASSAGEM AÉREA - SIGEPA`, que vêm com o sinal certo.",
+        examples=[-353.7],
+    )
     valor_glosa: float = Field(description="Valor glosado (não reembolsado), em reais.", examples=[0.0])
     num_ressarcimento: str | None = Field(description="Número do ressarcimento, ou nulo.", examples=["0"])
     cod_lote: int = Field(description="Código do lote.", examples=[0])
