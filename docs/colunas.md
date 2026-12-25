@@ -1533,7 +1533,7 @@ Schema: `OutputSenadoOrcamentoOficios`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `protocolo` | texto ou nulo | Protocolo pedido em `protocolo`, ou nulo. | CD261249149000 |
+| `protocolo` | texto ou nulo | Protocolo pedido em `protocolo`, em maiúsculas, ou nulo. | CD261249149000 |
 | `codigo` | inteiro ou nulo | Código pedido em `codigo`, ou nulo. | 1322 |
 | `id` | inteiro | Código do ofício. | 9085 |
 | `tratamento` | texto | Cargo de quem assina, como escrito no ofício (Deputado(a), Senador(a), Prefeito...). | Deputado(a) |

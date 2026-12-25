@@ -9,7 +9,6 @@ from .base import (
     OutputBase,
     PaginasMixin,
     PesquisaOpcionalMixin,
-    TextoAparado,
     TextoMaiusculo,
 )
 
@@ -65,12 +64,12 @@ class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaM
         ),
         examples=["APROVADA_NO_PLENARIO"],
     )
-    casa: TextoAparado = Field(
+    casa: TextoMaiusculo = Field(
         default="",
         description="Casa que identifica o processo: `SF` (Senado Federal) ou `CN` (Congresso Nacional).",
         examples=["SF", "CN"],
     )
-    tipo_norma: TextoAparado = Field(
+    tipo_norma: TextoMaiusculo = Field(
         default="", description="Tipo da norma em que o processo se transformou.", examples=["LEI"]
     )
     numero_norma: int | None = Field(

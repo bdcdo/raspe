@@ -33,8 +33,8 @@ from raspe.utils import ler_dia, nivel_de_pilha_fora_do_pacote
 # Filtro de texto sem os espaços das pontas: em branco, vale como ausente. Um autor em branco
 # dá erro 500 na API da Câmara.
 TextoAparado = Annotated[str, StringConstraints(strip_whitespace=True)]
-# Sigla que a API não diferencia por caixa: em maiúsculas, as variações viram um valor só (uma consulta,
-# e a coluna do id pedido igual à da API).
+# Sigla que a API escreve em maiúsculas. Parte das rotas do Senado diferencia a caixa (`sigla=pec` volta vazia);
+# nas demais, as variações viram um valor só (uma consulta, e a coluna do id pedido sempre em maiúsculas).
 TextoMaiusculo = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)]
 
 

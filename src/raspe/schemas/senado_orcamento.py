@@ -13,7 +13,7 @@ from typing import Any
 
 from pydantic import Field
 
-from .base import InputBase, OutputRaiz, campo_de_ids
+from .base import InputBase, OutputRaiz, TextoMaiusculo, campo_de_ids
 
 # ---------------------------------------------------------------- entradas
 
@@ -25,7 +25,7 @@ class InputSenadoOrcamentoLotes(InputBase):
 class InputSenadoOrcamentoOficios(InputBase):
     """Parâmetros de ``ScraperSenadoOrcamentoOficios.raspar()``: sem protocolo nem código, todos os ofícios."""
 
-    protocolo: str | list[str] | None = campo_de_ids(
+    protocolo: TextoMaiusculo | list[TextoMaiusculo] | None = campo_de_ids(
         "Protocolo de apresentação do ofício, como `numero_protocolo_apresentacao`.", "CD261249149000"
     )
     codigo: int | list[int] | None = campo_de_ids(
@@ -64,7 +64,9 @@ class OutputSenadoOrcamentoLotes(OutputRaiz):
 class OutputSenadoOrcamentoOficios(OutputRaiz):
     """Ofícios de apoio às emendas (``/orcamento/oficios`` e ``/oficios/{protocolo ou codigo}``), um por linha."""
 
-    protocolo: str | None = Field(description="Protocolo pedido em `protocolo`, ou nulo.", examples=["CD261249149000"])
+    protocolo: str | None = Field(
+        description="Protocolo pedido em `protocolo`, em maiúsculas, ou nulo.", examples=["CD261249149000"]
+    )
     codigo: int | None = Field(description="Código pedido em `codigo`, ou nulo.", examples=[1322])
     id: int = Field(description="Código do ofício.", examples=[9085])
     tratamento: str = Field(
