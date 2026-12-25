@@ -230,6 +230,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
+- Modificada a mensagem de `data_inicio` posterior a `data_fim`: continua `ValidationError`, mas no formato das
+  outras validações de parâmetro, com o método e os parâmetros aceitos. No `raspe.nyt()`, o período que o `ano`
+  completa segue com a mensagem de antes (#29).
 - Modificados os filtros `uf` e `revogada` de `raspe.cfm()`: aceitam só as opções do formulário do portal, ou vazio.
   `uf` aceita as 27 UFs e `BR` (o próprio CFM), e `revogada`, `S` (revogada), `N` (em vigor) e `U` (suspensa). Fora
   delas, `uf` voltava a busca vazia e `revogada`, sem filtro, sem aviso; agora levantam `ValidationError` (#29).
