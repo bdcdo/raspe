@@ -13,7 +13,8 @@ def _em_maiusculas(valor: object) -> object:
 
 
 # As opções dos filtros do formulário do portal. Ele diferencia a caixa e não avisa do valor que não conhece:
-# uf=df volta vazia, e revogada=n ou revogada=sim voltam sem filtro (visto ao vivo em 2026-12-25).
+# uf=df volta vazia, e revogada=n ou revogada=sim voltam sem filtro (visto ao vivo em 2026-12-25). Diferente dos
+# Literal estritos das APIs, estes passam o texto para maiúsculas antes, como o TextoMaiusculo que substituem.
 UFDoPortal = Annotated[
     Literal[
         "", "BR", "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE",

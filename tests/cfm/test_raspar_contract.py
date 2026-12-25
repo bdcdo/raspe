@@ -103,11 +103,13 @@ class TestRasparContract:
         assert len(df) == 3
 
     @responses.activate
-    @pytest.mark.parametrize("filtro", [{"revogada": "sim"}, {"revogada": "em vigor"}, {"uf": "CFM"}, {"uf": "SPP"}])
-    def test_filtro_fora_das_opcoes_do_portal_levanta(self, scraper, filtro):
+    @pytest.mark.parametrize(
+        ("campo", "valor"), [("revogada", "sim"), ("revogada", "em vigor"), ("uf", "CFM"), ("uf", "SPP")]
+    )
+    def test_filtro_fora_das_opcoes_do_portal_levanta(self, scraper, campo, valor):
         """O portal não avisa do valor que não conhece: ``revogada=sim`` volta sem filtro e ``uf=CFM``, vazia."""
-        with pytest.raises(ValidationError, match=next(iter(filtro))):
-            scraper.raspar(pesquisa="medicamentos órfãos", **filtro)
+        with pytest.raises(ValidationError, match=campo):
+            scraper.raspar(pesquisa="medicamentos órfãos", **{campo: valor})
 
     @responses.activate
     def test_no_results(self, scraper, mocker):
