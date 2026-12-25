@@ -12,14 +12,13 @@ from raspe.scrapers.camara_referencias import ScraperCamaraReferencias
 from tests._helpers import registrar_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/referencias"
-PASTA = "camara_referencias"
 
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_typical_lista_de_tabelas(mocker):
     mocker.patch("time.sleep")
-    registrar_api(f"{API}/eventos/codTipoEvento", PASTA, "camara_referencias/tipos_evento")
-    registrar_api(f"{API}/deputados/codSituacao", PASTA, "camara_referencias/situacoes_deputado")
+    registrar_api(f"{API}/eventos/codTipoEvento", "camara_referencias/tipos_evento")
+    registrar_api(f"{API}/deputados/codSituacao", "camara_referencias/situacoes_deputado")
 
     df = ScraperCamaraReferencias(debug=False).raspar(tabela=["eventos/codTipoEvento", "deputados/codSituacao"])
 
@@ -36,7 +35,7 @@ def test_typical_lista_de_tabelas(mocker):
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_single_page():
-    registrar_api(f"{API}/eventos/codTipoEvento", PASTA, "camara_referencias/tipos_evento")
+    registrar_api(f"{API}/eventos/codTipoEvento", "camara_referencias/tipos_evento")
 
     df = ScraperCamaraReferencias(debug=False).raspar(tabela="eventos/codTipoEvento")
 

@@ -5,10 +5,14 @@ e versionados em `tests/<scraper>/samples/`. Usados pelos contratos offline
 com `responses`.
 """
 
+import json
 from collections.abc import Sequence
 from contextlib import asynccontextmanager
+from functools import cache
+from http import HTTPStatus
 from pathlib import Path
 from typing import Any, TypeVar
+from urllib.parse import urlsplit
 
 import pandas as pd
 import responses
@@ -17,6 +21,7 @@ from responses import matchers
 
 from raspe.api_scraper import APIScraper
 from raspe.playwright_scraper import PlaywrightScraper
+from raspe.schemas.documentacao import descobrir_raspadores
 
 P = TypeVar("P", bound=PlaywrightScraper)
 
@@ -80,7 +85,39 @@ def load_sample_bytes(scraper: str, relative_path: str) -> bytes:
     return _resolve(scraper, relative_path).read_bytes()
 
 
-def registrar_api(url: str, scraper: str, amostra: str, **params: str) -> None:
+@cache
+def _areas_das_tabelas() -> dict[str, str]:
+    """``nome`` de cada tabela das APIs, em minúsculas -> pasta de testes da área (o módulo do raspador)."""
+    return {
+        classe.nome.lower(): classe.__module__.rsplit(".", 1)[-1]
+        for classe in descobrir_raspadores()
+        if issubclass(classe, APIScraper)
+    }
+
+
+def amostra_api(caminho: str) -> bytes:
+    """Carrega um sample de tabela das APIs de Dados Abertos, ``<tabela>/<arquivo>``.
+
+    A pasta sai do nome da tabela: ``senado_prazos/typical.json`` fica em
+    ``tests/senado_processos_detalhes/samples/``, a área do módulo que define ``ScraperSenadoPrazos``.
+
+    Args:
+        caminho: ``<nome da tabela em minúsculas>/<arquivo com extensão>``.
+
+    Returns:
+        O conteúdo do sample.
+
+    Raises:
+        KeyError: Se a primeira parte do caminho não é o nome de uma tabela.
+    """
+    tabela = caminho.split("/", 1)[0]
+    areas = _areas_das_tabelas()
+    if tabela not in areas:
+        raise KeyError(f"{tabela!r} não é o nome de uma tabela das APIs: o sample fica em <tabela>/<arquivo>.")
+    return load_sample_bytes(areas[tabela], caminho)
+
+
+def registrar_api(url: str, amostra: str, **params: str) -> None:
     """Registra no ``responses`` a resposta de uma rota sem paginação das APIs de Dados Abertos.
 
     A query tem de ser exatamente ``params``: nessas rotas o :class:`raspe.api_scraper.APIScraper`
@@ -88,40 +125,38 @@ def registrar_api(url: str, scraper: str, amostra: str, **params: str) -> None:
 
     Args:
         url: Endereço da rota, sem a query.
-        scraper: Pasta de testes da área (``camara_deputados``, ``senado_senadores``).
-        amostra: Caminho do sample dentro de ``samples/``, sem ``.json``.
+        amostra: ``<tabela>/<cenário>``, sem ``.json`` (ver :func:`amostra_api`).
         **params: A query, que tem de ser exatamente esta.
     """
-    _registrar_amostra(url, scraper, f"{amostra}.json", "application/json", params)
+    _registrar_amostra(url, f"{amostra}.json", "application/json", params)
 
 
-def registrar_csv_api(url: str, scraper: str, amostra: str, **params: str) -> None:
+def registrar_csv_api(url: str, amostra: str, **params: str) -> None:
     """Como :func:`registrar_api`, para a resposta em CSV (o ``formato="csv"`` da tabela).
 
     Exige o Accept do CSV: só com o do JSON, a API administrativa do Senado responde 406.
 
     Args:
         url: Endereço da rota, sem a query.
-        scraper: Pasta de testes da área (``senado_adm``).
-        amostra: Caminho do sample dentro de ``samples/``, sem ``.csv``.
+        amostra: ``<tabela>/<cenário>``, sem ``.csv`` (ver :func:`amostra_api`).
         **params: A query, que tem de ser exatamente esta.
     """
-    _registrar_amostra(url, scraper, f"{amostra}.csv", "text/csv;charset=UTF-8", params,
+    _registrar_amostra(url, f"{amostra}.csv", "text/csv;charset=UTF-8", params,
                        matchers.header_matcher({"Accept": "text/csv, application/json"}))
 
 
 def _registrar_amostra(
-    url: str, scraper: str, arquivo: str, tipo: str, params: dict[str, str], *extras: Any
+    url: str, arquivo: str, tipo: str, params: dict[str, str], *extras: Any
 ) -> None:
     responses.add(
         responses.GET, url,
-        body=load_sample_bytes(scraper, arquivo),
+        body=amostra_api(arquivo),
         content_type=tipo,
         match=[matchers.query_param_matcher(params), *extras],
     )
 
 
-def registrar_404_api(url: str) -> None:
+def registrar_404_camara(url: str) -> None:
     """Registra no ``responses`` o 404 que a Câmara dá a id inexistente, com a explicação no corpo.
 
     Args:
@@ -133,8 +168,41 @@ def registrar_404_api(url: str) -> None:
     )
 
 
+def registrar_erro_senado(url: str, status: int = 404, **campos: str) -> None:
+    """Registra no ``responses`` o erro da API de Dados Abertos do Senado (``legis.senado.leg.br``).
+
+    O corpo é o ``application/problem+json`` dela: o caminho pedido em ``instance``, o status e o
+    título. Sem ``campos``, é o 404 de código inexistente (ou de pronunciamento sem texto);
+    a rota inexistente e o 400 trazem também ``detail``.
+
+    Args:
+        url: Endereço da rota, sem a query.
+        status: Status HTTP.
+        **campos: Campos a mais no corpo, como ``detail``.
+    """
+    responses.add(
+        responses.GET, url, status=status, content_type="application/problem+json",
+        json={"instance": urlsplit(url).path, "status": status, "title": HTTPStatus(status).phrase, **campos},
+    )
+
+
+def registrar_404_senado_adm(url: str, msg: str | None = None) -> None:
+    """Registra no ``responses`` o 404 da API administrativa do Senado (``adm.senado.gov.br``).
+
+    Args:
+        url: Endereço da rota, sem a query.
+        msg: A explicação, que a API manda em ``msg`` (senador fora de exercício). Sem ela, o 404
+            vem sem corpo, como no ano sem despesas.
+    """
+    if msg is None:
+        responses.add(responses.GET, url, status=404, body=b"")
+    else:
+        corpo = json.dumps({"statusCode": 404, "msg": msg, "data": []}, ensure_ascii=False)
+        responses.add(responses.GET, url, status=404, body=corpo.encode(), content_type="application/json")
+
+
 def registrar_pagina_api(
-    url: str, scraper: str, amostra: str, total: int, pagina: int = 1, **params: str
+    url: str, amostra: str, total: int, pagina: int = 1, **params: str
 ) -> None:
     """Registra no ``responses`` uma página de rota paginada das APIs de Dados Abertos.
 
@@ -143,15 +211,14 @@ def registrar_pagina_api(
 
     Args:
         url: Endereço da rota, sem a query.
-        scraper: Pasta de testes da área (``camara_deputados``).
-        amostra: Caminho do sample dentro de ``samples/``, sem ``.json``.
+        amostra: ``<tabela>/<cenário>``, sem ``.json`` (ver :func:`amostra_api`).
         total: Total que a API informa.
         pagina: Página pedida.
         **params: Os demais parâmetros da query.
     """
     responses.add(
         responses.GET, url,
-        body=load_sample_bytes(scraper, f"{amostra}.json"),
+        body=amostra_api(f"{amostra}.json"),
         headers={"X-Total-Count": str(total)},
         content_type="application/json",
         match=[matchers.query_param_matcher(

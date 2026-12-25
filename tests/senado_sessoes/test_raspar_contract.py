@@ -20,13 +20,13 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
-from tests._helpers import registrar_404_api, registrar_api
+from tests._helpers import registrar_api, registrar_erro_senado
 
 API = "https://legis.senado.leg.br/dadosabertos/plenario"
 
 
-def _registrar(caminho: str, tabela: str, amostra: str) -> None:
-    registrar_api(f"{API}/{caminho}", "senado_sessoes", f"{tabela}/{amostra}")
+def _registrar(caminho: str, amostra: str) -> None:
+    registrar_api(f"{API}/{caminho}", amostra)
 
 
 class TestAgenda:
@@ -38,8 +38,8 @@ class TestAgenda:
     def test_typical_uma_consulta_por_mes(self, scraper, mocker):
         """De 19/12/2024 a 31/01/2025: uma consulta por mês, do dia pedido ao fim do mês."""
         dormir = mocker.patch("time.sleep")
-        _registrar("agenda/mes/20241219", "senado_sessoes", "janela_01")
-        _registrar("agenda/mes/20250101", "senado_sessoes", "no_results")
+        _registrar("agenda/mes/20241219", "senado_sessoes/janela_01")
+        _registrar("agenda/mes/20250101", "senado_sessoes/no_results")
 
         df = scraper.raspar(data_inicio="2024-12-19", data_fim="2025-01-31")
 
@@ -57,7 +57,7 @@ class TestAgenda:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_data_fim_corta_o_mes(self, scraper):
         """A API vai até o fim do mês; a base corta em ``data_fim``."""
-        _registrar("agenda/mes/20241219", "senado_sessoes", "janela_01")
+        _registrar("agenda/mes/20241219", "senado_sessoes/janela_01")
 
         df = scraper.raspar(data_inicio="2024-12-19", data_fim="2024-12-19")
 
@@ -66,7 +66,7 @@ class TestAgenda:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_sessao_especial(self, scraper):
-        _registrar("agenda/mes/20241031", "senado_sessoes", "single_page")
+        _registrar("agenda/mes/20241031", "senado_sessoes/single_page")
 
         df = scraper.raspar(data_inicio="2024-10-31", data_fim="2024-10-31")
 
@@ -82,7 +82,7 @@ class TestAgenda:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_requerimentos_sempre_em_lista_e_nulos_sem_evento(self, scraper):
         """Mais de um requerimento vem em lista; a sessão sem evento fica com a coluna nula."""
-        _registrar("agenda/mes/20161024", "senado_sessoes", "requerimentos")
+        _registrar("agenda/mes/20161024", "senado_sessoes/requerimentos")
 
         df = scraper.raspar(data_inicio="2016-10-24", data_fim="2016-10-31")
 
@@ -92,7 +92,7 @@ class TestAgenda:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_recesso(self, scraper):
-        _registrar("agenda/mes/20250101", "senado_sessoes", "no_results")
+        _registrar("agenda/mes/20250101", "senado_sessoes/no_results")
 
         df = scraper.raspar(data_inicio="2025-01-01", data_fim="2025-01-31")
 
@@ -113,7 +113,7 @@ class TestPauta:
     def test_typical_lista_de_sessoes(self, scraper, mocker):
         mocker.patch("time.sleep")
         for codigo in (273718, 162023):
-            _registrar(f"encontro/{codigo}/pauta", "senado_sessoes_pauta", str(codigo))
+            _registrar(f"encontro/{codigo}/pauta", f"senado_sessoes_pauta/{codigo}")
 
         df = scraper.raspar(id_sessao=[273718, 162023])
 
@@ -125,7 +125,7 @@ class TestPauta:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_dois_itens(self, scraper):
-        _registrar("encontro/166454/pauta", "senado_sessoes_pauta", "166454")
+        _registrar("encontro/166454/pauta", "senado_sessoes_pauta/166454")
 
         df = scraper.raspar(id_sessao=166454)
 
@@ -136,7 +136,7 @@ class TestPauta:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_sessao_sem_pauta(self, scraper):
         """A sessão solene não tem pauta: a API responde 200 sem corpo."""
-        _registrar("encontro/449578/pauta", "senado_sessoes_pauta", "no_results")
+        _registrar("encontro/449578/pauta", "senado_sessoes_pauta/no_results")
 
         df = scraper.raspar(id_sessao=449578)
 
@@ -157,7 +157,7 @@ class TestDetalhes:
     def test_typical_sessoes_realizadas(self, scraper, mocker):
         mocker.patch("time.sleep")
         for codigo in (70643, 39183):
-            _registrar(f"encontro/{codigo}", "senado_sessoes_detalhes", str(codigo))
+            _registrar(f"encontro/{codigo}", f"senado_sessoes_detalhes/{codigo}")
 
         df = scraper.raspar(id_sessao=[70643, 39183])
 
@@ -173,7 +173,7 @@ class TestDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_sessao_nao_realizada(self, scraper):
         """Sem ``encontroRealizado``, as colunas dele ficam nulas, inclusive as listas."""
-        _registrar("encontro/69472", "senado_sessoes_detalhes", "69472")
+        _registrar("encontro/69472", "senado_sessoes_detalhes/69472")
 
         df = scraper.raspar(id_sessao=69472)
 
@@ -187,8 +187,8 @@ class TestDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_sessao_inexistente_numa_lista_fica_de_fora_com_aviso(self, scraper, mocker):
         mocker.patch("time.sleep")
-        _registrar("encontro/273718", "senado_sessoes_detalhes", "273718")
-        registrar_404_api(f"{API}/encontro/99999999")
+        _registrar("encontro/273718", "senado_sessoes_detalhes/273718")
+        registrar_erro_senado(f"{API}/encontro/99999999")
 
         with pytest.warns(UserWarning, match="1 de 2 valores de 'id_sessao' falharam"):
             df = scraper.raspar(id_sessao=[273718, 99999999])
@@ -212,8 +212,8 @@ class TestResultados:
     def test_typical_um_item_por_linha_com_a_sessao(self, scraper, mocker):
         """De 19/12/2024 a 31/01/2025: uma consulta por mês; a sessão de dois dias repete os itens em cada dia."""
         dormir = mocker.patch("time.sleep")
-        _registrar("resultado/mes/20241219", "senado_sessoes_resultados", "janela_01")
-        _registrar("resultado/mes/20250101", "senado_sessoes_resultados", "no_results")
+        _registrar("resultado/mes/20241219", "senado_sessoes_resultados/janela_01")
+        _registrar("resultado/mes/20250101", "senado_sessoes_resultados/no_results")
 
         df = scraper.raspar(data_inicio="2024-12-19", data_fim="2025-01-31")
 
@@ -227,7 +227,7 @@ class TestResultados:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_data_fim_corta_o_mes_com_data_dia_mes_ano(self, scraper):
         """A data vem em DD/MM/AAAA nas sessões novas, e o corte em ``data_fim`` a entende."""
-        _registrar("resultado/mes/20241219", "senado_sessoes_resultados", "janela_01")
+        _registrar("resultado/mes/20241219", "senado_sessoes_resultados/janela_01")
 
         df = scraper.raspar(data_inicio="2024-12-19", data_fim="2024-12-19")
 
@@ -235,7 +235,7 @@ class TestResultados:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_com_resultado(self, scraper):
-        _registrar("resultado/mes/20230110", "senado_sessoes_resultados", "single_page")
+        _registrar("resultado/mes/20230110", "senado_sessoes_resultados/single_page")
 
         df = scraper.raspar(data_inicio="2023-01-10", data_fim="2023-01-31")
 
@@ -248,7 +248,7 @@ class TestResultados:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_sessao_antiga_com_data_iso_e_sem_deliberacao(self, scraper):
         """Até 2018, a data vem em AAAA-MM-DD e o item, sem a deliberação."""
-        _registrar("resultado/mes/20110428", "senado_sessoes_resultados", "datas_iso")
+        _registrar("resultado/mes/20110428", "senado_sessoes_resultados/datas_iso")
 
         df = scraper.raspar(data_inicio="2011-04-28", data_fim="2011-04-28")
 
@@ -257,7 +257,7 @@ class TestResultados:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_recesso(self, scraper):
-        _registrar("resultado/mes/20250101", "senado_sessoes_resultados", "no_results")
+        _registrar("resultado/mes/20250101", "senado_sessoes_resultados/no_results")
 
         df = scraper.raspar(data_inicio="2025-01-01", data_fim="2025-01-31")
 
@@ -267,7 +267,7 @@ class TestResultados:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_periodo_na_lacuna_avisa(self, scraper):
         """De abril de 2017 a outubro de 2022 a API só manda os metadados: a consulta avisa e indica a pauta."""
-        _registrar("resultado/mes/20221001", "senado_sessoes_resultados", "lacuna")
+        _registrar("resultado/mes/20221001", "senado_sessoes_resultados/lacuna")
 
         with pytest.warns(UserWarning, match="senado_sessoes_pauta"):
             df = scraper.raspar(data_inicio="2022-10-01", data_fim="2022-10-31")
@@ -302,7 +302,7 @@ class TestResultados:
 @responses.activate(assert_all_requests_are_fired=True)
 def test_sessao_inexistente_levanta_erro(classe, caminho):
     """A API responde 404 ao código inexistente."""
-    registrar_404_api(f"{API}/{caminho}")
+    registrar_erro_senado(f"{API}/{caminho}")
 
     with pytest.raises(APIError, match="HTTP 404"):
         classe(debug=False).raspar(id_sessao=99999999)

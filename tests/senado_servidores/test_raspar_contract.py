@@ -23,23 +23,11 @@ from raspe.scrapers.senado_servidores import (
     ScraperSenadoServidoresPensionistas,
     ScraperSenadoServidoresReferencias,
 )
-from tests._helpers import registrar_api, registrar_csv_api
+from tests._helpers import registrar_404_senado_adm, registrar_api, registrar_csv_api
 
 SERVIDORES = f"{API_SENADO_ADM}/v1/servidores"
 CADASTRO = f"{SERVIDORES}/servidores"
 DATA_VAZIA = {"statusCode": 200, "data": []}
-
-
-def _registrar(url: str, amostra: str, **params: str) -> None:
-    registrar_api(url, "senado_servidores", amostra, **params)
-
-
-def _registrar_csv(url: str, amostra: str) -> None:
-    registrar_csv_api(url, "senado_servidores", amostra)
-
-
-def _registrar_404_sem_corpo(url: str) -> None:
-    responses.add(responses.GET, url, status=404, body=b"")
 
 
 class TestServidores:
@@ -49,7 +37,7 @@ class TestServidores:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_cadastro_inteiro(self, scraper):
-        _registrar(CADASTRO, "senado_servidores/typical")
+        registrar_api(CADASTRO, "senado_servidores/typical")
 
         df = scraper.raspar()
 
@@ -63,7 +51,7 @@ class TestServidores:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_com_filtros(self, scraper):
-        _registrar(
+        registrar_api(
             CADASTRO, "senado_servidores/filtrado",
             tipoVinculoEquals="EFETIVO", situacaoEquals="ATIVO", cargoEquals="ADVOGADO", lotacaoEquals="NASSEM",
         )
@@ -76,7 +64,7 @@ class TestServidores:
     @responses.activate(assert_all_requests_are_fired=True)
     @pytest.mark.parametrize(("caminho", "formato"), [("", "json"), ("/csv", "csv")])
     def test_no_results_filtro_sem_registro(self, scraper, caminho, formato):
-        _registrar_404_sem_corpo(CADASTRO + caminho)
+        registrar_404_senado_adm(CADASTRO + caminho)
 
         df = scraper.raspar(situacao="INATIVO", formato=formato)
 
@@ -87,8 +75,8 @@ class TestServidores:
         ("params", "caminho", "amostra"), [({}, "", "typical"), ({"recorte": "ativos"}, "/ativos", "ativos")]
     )
     def test_csv_igual_ao_json_menos_o_codigo_da_funcao(self, scraper, params, caminho, amostra):
-        _registrar(CADASTRO + caminho, f"senado_servidores/{amostra}")
-        _registrar_csv(f"{CADASTRO}{caminho}/csv", f"senado_servidores/{amostra}")
+        registrar_api(CADASTRO + caminho, f"senado_servidores/{amostra}")
+        registrar_csv_api(f"{CADASTRO}{caminho}/csv", f"senado_servidores/{amostra}")
 
         em_json = scraper.raspar(**params)
         em_csv = scraper.raspar(**params, formato="csv")
@@ -100,7 +88,7 @@ class TestServidores:
     def test_lista_de_recortes_faz_uma_consulta_por_recorte(self, scraper, mocker):
         mocker.patch("time.sleep")
         for recorte in ("ativos", "inativos"):
-            _registrar(f"{CADASTRO}/{recorte}", "senado_servidores/ativos")
+            registrar_api(f"{CADASTRO}/{recorte}", "senado_servidores/ativos")
 
         df = scraper.raspar(recorte=["ativos", "inativos"])
 
@@ -125,7 +113,7 @@ class TestAposentados:
     def test_typical_os_dois_vinculos(self, scraper, mocker):
         mocker.patch("time.sleep")
         for vinculo in ("efetivos", "comissionados"):
-            _registrar(f"{SERVIDORES}/aposentados-{vinculo}", f"senado_servidores_aposentados/{vinculo}")
+            registrar_api(f"{SERVIDORES}/aposentados-{vinculo}", f"senado_servidores_aposentados/{vinculo}")
 
         df = scraper.raspar(vinculo=["efetivos", "comissionados"])
 
@@ -137,7 +125,7 @@ class TestAposentados:
     @pytest.mark.parametrize(("vinculo", "matricula"), [("efetivo", 38511), ("comissionado", 141796)])
     def test_single_page_por_matricula(self, scraper, vinculo, matricula):
         parametro = f"matricula_{vinculo}"
-        _registrar(f"{SERVIDORES}/aposentados-{vinculo}s/{matricula}", f"senado_servidores_aposentados/{parametro}")
+        registrar_api(f"{SERVIDORES}/aposentados-{vinculo}s/{matricula}", f"senado_servidores_aposentados/{parametro}")
 
         df = scraper.raspar(**{parametro: matricula})
 
@@ -146,7 +134,7 @@ class TestAposentados:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_matricula_fora_da_lista(self, scraper):
-        _registrar_404_sem_corpo(f"{SERVIDORES}/aposentados-comissionados/38511")
+        registrar_404_senado_adm(f"{SERVIDORES}/aposentados-comissionados/38511")
 
         df = scraper.raspar(matricula_comissionado=38511)
 
@@ -165,8 +153,8 @@ class TestCedidosAoSenado:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_so_para_senado_traz_o_orgao_de_origem(self, scraper, mocker):
         mocker.patch("time.sleep")
-        _registrar(f"{SERVIDORES}/cedidos/para-senado", "senado_servidores_cedidos_ao_senado/para_senado")
-        _registrar(f"{SERVIDORES}/cedidos/infraero-para-senado", "senado_servidores_cedidos_ao_senado/infraero")
+        registrar_api(f"{SERVIDORES}/cedidos/para-senado", "senado_servidores_cedidos_ao_senado/para_senado")
+        registrar_api(f"{SERVIDORES}/cedidos/infraero-para-senado", "senado_servidores_cedidos_ao_senado/infraero")
 
         df = scraper.raspar(grupo=["cedidos/para-senado", "cedidos/infraero-para-senado"])
 
@@ -177,7 +165,7 @@ class TestCedidosAoSenado:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_exercicio_provisorio(self, scraper):
-        _registrar(f"{SERVIDORES}/exercicio-provisorio", "senado_servidores_cedidos_ao_senado/exercicio_provisorio")
+        registrar_api(f"{SERVIDORES}/exercicio-provisorio", "senado_servidores_cedidos_ao_senado/exercicio_provisorio")
 
         df = scraper.raspar(grupo="exercicio-provisorio")
 
@@ -207,8 +195,8 @@ class TestPensionistas:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_csv_igual_ao_json(self, scraper):
         url = f"{SERVIDORES}/pensionistas"
-        _registrar(url, "senado_servidores_pensionistas/typical")
-        _registrar_csv(f"{url}/csv", "senado_servidores_pensionistas/typical")
+        registrar_api(url, "senado_servidores_pensionistas/typical")
+        registrar_csv_api(f"{url}/csv", "senado_servidores_pensionistas/typical")
 
         em_json = scraper.raspar()
         em_csv = scraper.raspar(formato="csv")
@@ -227,7 +215,7 @@ class TestReferencias:
     def test_typical_as_duas_listas(self, scraper, mocker):
         mocker.patch("time.sleep")
         for tabela in ("cargos", "lotacoes"):
-            _registrar(f"{SERVIDORES}/{tabela}", f"senado_servidores_referencias/{tabela}")
+            registrar_api(f"{SERVIDORES}/{tabela}", f"senado_servidores_referencias/{tabela}")
 
         df = scraper.raspar(tabela=["cargos", "lotacoes"])
 
@@ -241,7 +229,7 @@ class TestReferencias:
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_ativos_typical():
-    _registrar(SERVIDORES, "senado_servidores_ativos/typical")
+    registrar_api(SERVIDORES, "senado_servidores_ativos/typical")
     scraper = ScraperSenadoServidoresAtivos(debug=False)
 
     df = scraper.raspar()
@@ -255,7 +243,7 @@ def test_ativos_typical():
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_cedidos_pelo_senado_typical():
-    _registrar(f"{SERVIDORES}/cedidos/pelo-senado", "senado_servidores_cedidos_pelo_senado/typical")
+    registrar_api(f"{SERVIDORES}/cedidos/pelo-senado", "senado_servidores_cedidos_pelo_senado/typical")
     scraper = ScraperSenadoServidoresCedidosPeloSenado(debug=False)
 
     df = scraper.raspar()
@@ -266,7 +254,7 @@ def test_cedidos_pelo_senado_typical():
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_exonerados_typical():
-    _registrar(f"{SERVIDORES}/exonerados", "senado_servidores_exonerados/typical")
+    registrar_api(f"{SERVIDORES}/exonerados", "senado_servidores_exonerados/typical")
     scraper = ScraperSenadoServidoresExonerados(debug=False)
 
     df = scraper.raspar()
@@ -278,7 +266,7 @@ def test_exonerados_typical():
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_estagiarios_typical():
-    _registrar(f"{API_SENADO_ADM}/v1/colaboradores/estagiarios", "senado_estagiarios/typical")
+    registrar_api(f"{API_SENADO_ADM}/v1/colaboradores/estagiarios", "senado_estagiarios/typical")
     scraper = ScraperSenadoEstagiarios(debug=False)
 
     df = scraper.raspar()

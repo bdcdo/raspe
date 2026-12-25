@@ -25,7 +25,7 @@ def _registros(df: pd.DataFrame) -> list[dict]:
 
 
 def _registrar(caminho: str, amostra: str) -> None:
-    registrar_api(f"{API}/{caminho}", "senado_reunioes", f"senado_reunioes/{amostra}")
+    registrar_api(f"{API}/{caminho}", f"senado_reunioes/{amostra}")
 
 
 @pytest.fixture

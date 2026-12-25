@@ -16,8 +16,8 @@ from tests._helpers import registrar_api
 API = "https://legis.senado.leg.br/dadosabertos"
 
 
-def _registrar(caminho: str, tabela: str, amostra: str, **query) -> None:
-    registrar_api(f"{API}/{caminho}", "senado_normas", f"{tabela}/{amostra}", **{k: str(v) for k, v in query.items()})
+def _registrar(caminho: str, amostra: str, **query) -> None:
+    registrar_api(f"{API}/{caminho}", amostra, **{k: str(v) for k, v in query.items()})
 
 
 class TestNormas:
@@ -27,7 +27,7 @@ class TestNormas:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_leis_do_ano(self, scraper):
-        _registrar("legislacao/lista", "senado_normas", "typical", tipo="LEI", ano=2024)
+        _registrar("legislacao/lista", "senado_normas/typical", tipo="LEI", ano=2024)
 
         df = scraper.raspar(tipo="LEI", ano=2024)
 
@@ -37,7 +37,7 @@ class TestNormas:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_por_numero(self, scraper):
-        _registrar("legislacao/lista", "senado_normas", "single_page", tipo="LEI", numero=14133)
+        _registrar("legislacao/lista", "senado_normas/single_page", tipo="LEI", numero=14133)
 
         df = scraper.raspar(tipo="LEI", numero=14133)
 
@@ -46,7 +46,7 @@ class TestNormas:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_dia_vai_em_aaaammdd(self, scraper):
-        _registrar("legislacao/lista", "senado_normas", "data", data="20241230")
+        _registrar("legislacao/lista", "senado_normas/data", data="20241230")
 
         df = scraper.raspar(data="30/12/2024")
 
@@ -65,7 +65,7 @@ class TestNormas:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_norma_sem_numero_e_repetida_sai_uma_vez(self, scraper):
         """Os atos internacionais vêm sem número, com sequencial, e a API repete cada um."""
-        _registrar("legislacao/lista", "senado_normas", "sem_numero", tipo="AILEI", ano=2024)
+        _registrar("legislacao/lista", "senado_normas/sem_numero", tipo="AILEI", ano=2024)
 
         df = scraper.raspar(tipo="AILEI", ano=2024)
 
@@ -74,7 +74,7 @@ class TestNormas:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self, scraper):
-        _registrar("legislacao/lista", "senado_normas", "no_results", ano=1800)
+        _registrar("legislacao/lista", "senado_normas/no_results", ano=1800)
 
         df = scraper.raspar(ano=1800)
 
@@ -89,7 +89,7 @@ class TestDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_por_codigo(self, scraper):
         """O decreto sem vides, dispositivos nem catalogação dá listas vazias."""
-        _registrar("legislacao/35577651", "senado_normas_detalhes", "typical")
+        _registrar("legislacao/35577651", "senado_normas_detalhes/typical")
 
         df = scraper.raspar(codigo=35577651)
 
@@ -104,7 +104,7 @@ class TestDetalhes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_por_identificacao_no_caminho(self, scraper):
-        _registrar("legislacao/LEI/14133/2021", "senado_normas_detalhes", "identificacao")
+        _registrar("legislacao/LEI/14133/2021", "senado_normas_detalhes/identificacao")
 
         df = scraper.raspar(identificacao="LEI/14133/2021")
 
@@ -116,7 +116,7 @@ class TestDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_por_urn_na_query(self, scraper):
         urn = "urn:lex:br:federal:lei:2024-12-30;15082"
-        _registrar("legislacao/urn", "senado_normas_detalhes", "urn", urn=urn)
+        _registrar("legislacao/urn", "senado_normas_detalhes/urn", urn=urn)
 
         df = scraper.raspar(urn=urn)
 
@@ -126,8 +126,8 @@ class TestDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_norma_sem_numero_e_com_observacao(self, scraper, mocker):
         mocker.patch("time.sleep")
-        _registrar("legislacao/AILEI/20240715/0", "senado_normas_detalhes", "sem_numero")
-        _registrar("legislacao/527942", "senado_normas_detalhes", "observacao")
+        _registrar("legislacao/AILEI/20240715/0", "senado_normas_detalhes/sem_numero")
+        _registrar("legislacao/527942", "senado_normas_detalhes/observacao")
 
         sem_numero = scraper.raspar(identificacao="AILEI/20240715/0")
         codigo_penal = scraper.raspar(codigo=527942)
@@ -139,7 +139,7 @@ class TestDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_identificacao_nao_diferencia_maiusculas(self, scraper):
         """A identificação vai em maiúsculas: a mesma norma escrita de dois jeitos é uma consulta só."""
-        _registrar("legislacao/LEI/14133/2021", "senado_normas_detalhes", "identificacao")
+        _registrar("legislacao/LEI/14133/2021", "senado_normas_detalhes/identificacao")
 
         df = scraper.raspar(identificacao=["lei/14133/2021", "LEI/14133/2021"])
 
@@ -161,7 +161,7 @@ class TestDetalhes:
     )
     def test_no_results_norma_inexistente(self, scraper, caminho, amostra, parametros, query):
         """Nas três rotas, a norma inexistente responde 200 sem registro."""
-        _registrar(caminho, "senado_normas_detalhes", amostra, **query)
+        _registrar(caminho, f"senado_normas_detalhes/{amostra}", **query)
 
         df = scraper.raspar(**parametros)
 
@@ -175,7 +175,7 @@ class TestTermos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_um_termo_por_linha_com_o_tipo(self, scraper):
-        _registrar("legislacao/termos", "senado_termos", "typical", termo="saude")
+        _registrar("legislacao/termos", "senado_termos/typical", termo="saude")
 
         df = scraper.raspar(pesquisa="saude")
 
@@ -187,7 +187,7 @@ class TestTermos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_por_tipo(self, scraper):
-        _registrar("legislacao/termos", "senado_termos", "tipo", tipo=31)
+        _registrar("legislacao/termos", "senado_termos/tipo", tipo=31)
 
         df = scraper.raspar(tipo=31)
 
@@ -195,7 +195,7 @@ class TestTermos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self, scraper):
-        _registrar("legislacao/termos", "senado_termos", "single_page", termo="aborto")
+        _registrar("legislacao/termos", "senado_termos/single_page", termo="aborto")
 
         df = scraper.raspar(pesquisa="aborto")
 
@@ -204,7 +204,7 @@ class TestTermos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self, scraper):
-        _registrar("legislacao/termos", "senado_termos", "no_results", termo="zzzzqqq")
+        _registrar("legislacao/termos", "senado_termos/no_results", termo="zzzzqqq")
 
         df = scraper.raspar(pesquisa="zzzzqqq")
 

@@ -36,7 +36,7 @@ from raspe.schemas.base import (
     validar_entrada,
 )
 from raspe.scrapers.camara_votacoes import ScraperCamaraOrientacoes, ScraperCamaraVotos
-from tests._helpers import load_sample
+from tests._helpers import amostra_api, registrar_404_senado_adm
 
 URL_VOTOS = "https://dadosabertos.camara.leg.br/api/v2/votacoes/1713431-120/votos"
 
@@ -65,7 +65,7 @@ def test_achatar_poe_prefixo_no_objeto_aninhado_e_deixa_a_lista():
 
 def _votos_sem(campo: str, quantos: int) -> bytes:
     """Votos de 1713431-120 com ``campo`` tirado do deputado dos ``quantos`` primeiros itens."""
-    corpo = json.loads(load_sample("camara_votacoes", "camara_votos/votacao_01.json"))
+    corpo = json.loads(amostra_api("camara_votos/votacao_01.json"))
     for item in corpo["dados"][:quantos]:
         del item["deputado_"][campo]
     return json.dumps(corpo).encode()
@@ -274,7 +274,7 @@ class TestAPIAdministrativa:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_404_sem_corpo_e_consulta_sem_registros_e_com_corpo_e_erro(self):
         """O ano sem despesas responde 404 sem corpo; a rota inexistente, 404 com a explicação."""
-        responses.add(responses.GET, API_SENADO_ADM + "/v1/senadores/1", status=404, body=b"")
+        registrar_404_senado_adm(API_SENADO_ADM + "/v1/senadores/1")
         responses.add(responses.GET, API_SENADO_ADM + "/v1/senadores/2", status=404,
                       json={"title": "Not Found", "status": 404, "detail": "No static resource."})
         scraper = _Adm(debug=False)

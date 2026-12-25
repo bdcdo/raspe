@@ -22,7 +22,6 @@ from raspe.scrapers.senado_aposentados import (
 from tests._helpers import registrar_api, registrar_csv_api
 
 API = f"{API_SENADO_ADM}/v1/senadores"
-PASTA = "senado_aposentados"
 
 
 class TestAposentados:
@@ -32,7 +31,7 @@ class TestAposentados:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical(self, scraper):
-        registrar_api(f"{API}/aposentados", PASTA, "senado_senadores_aposentados/typical")
+        registrar_api(f"{API}/aposentados", "senado_senadores_aposentados/typical")
 
         df = scraper.raspar()
 
@@ -49,8 +48,8 @@ class TestAposentados:
     def test_csv_igual_ao_json(self, scraper, mocker):
         """O CSV traz as mesmas linhas, com a remuneração também em número."""
         mocker.patch("time.sleep")
-        registrar_api(f"{API}/aposentados", PASTA, "senado_senadores_aposentados/typical")
-        registrar_csv_api(f"{API}/aposentados/csv", PASTA, "senado_senadores_aposentados/typical")
+        registrar_api(f"{API}/aposentados", "senado_senadores_aposentados/typical")
+        registrar_csv_api(f"{API}/aposentados/csv", "senado_senadores_aposentados/typical")
 
         do_csv = scraper.raspar(formato="csv")
 
@@ -68,7 +67,7 @@ class TestAposentadosRegime:
         """Cada regime tem a sua rota, e as linhas dizem de qual vieram."""
         mocker.patch("time.sleep")
         for regime in ("ipc", "pssc"):
-            registrar_api(f"{API}/aposentados-{regime}", PASTA, f"senado_senadores_aposentados_regime/{regime}")
+            registrar_api(f"{API}/aposentados-{regime}", f"senado_senadores_aposentados_regime/{regime}")
 
         df = scraper.raspar(regime=["ipc", "pssc"])
 
@@ -78,7 +77,7 @@ class TestAposentadosRegime:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_um_regime(self, scraper):
-        registrar_api(f"{API}/aposentados-ipc", PASTA, "senado_senadores_aposentados_regime/ipc")
+        registrar_api(f"{API}/aposentados-ipc", "senado_senadores_aposentados_regime/ipc")
 
         df = scraper.raspar(regime="ipc")
 
@@ -93,7 +92,7 @@ class TestAposentadosRegime:
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_pensionistas_typical():
-    registrar_api(f"{API}/pensionistas-ipc", PASTA, "senado_senadores_pensionistas/typical")
+    registrar_api(f"{API}/pensionistas-ipc", "senado_senadores_pensionistas/typical")
 
     df = ScraperSenadoSenadoresPensionistas(debug=False).raspar()
 

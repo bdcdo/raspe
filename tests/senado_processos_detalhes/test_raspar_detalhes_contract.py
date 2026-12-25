@@ -9,7 +9,7 @@ import responses
 from raspe.exceptions import APIError, ValidationError
 from raspe.schemas import OutputSenadoProcessosDetalhes
 from raspe.scrapers.senado_processos_detalhes import ScraperSenadoProcessosDetalhes
-from tests._helpers import registrar_api
+from tests._helpers import registrar_api, registrar_erro_senado
 
 API = "https://legis.senado.leg.br/dadosabertos/processo"
 COLUNAS = OutputSenadoProcessosDetalhes.colunas()
@@ -17,15 +17,7 @@ INEXISTENTE = 99999999
 
 
 def _registrar(processo: int) -> None:
-    registrar_api(f"{API}/{processo}", "senado_processos_detalhes", f"senado_processos_detalhes/{processo}")
-
-
-def _registrar_inexistente() -> None:
-    """O 404 da API, como ela o manda (visto em 2026-12-23)."""
-    responses.add(
-        responses.GET, f"{API}/{INEXISTENTE}", status=404,
-        json={"instance": f"/dadosabertos/processo/{INEXISTENTE}", "status": 404, "title": "Not Found"},
-    )
+    registrar_api(f"{API}/{processo}", f"senado_processos_detalhes/{processo}")
 
 
 @pytest.fixture
@@ -67,7 +59,7 @@ class TestRasparContract:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_id_inexistente_e_erro(self, scraper):
         """A API responde 404 ao id que não existe: o raspador não o confunde com processo sem dados."""
-        _registrar_inexistente()
+        registrar_erro_senado(f"{API}/{INEXISTENTE}")
 
         with pytest.raises(APIError):
             scraper.raspar(id_processo=INEXISTENTE)
@@ -76,7 +68,7 @@ class TestRasparContract:
     def test_id_inexistente_na_lista_avisa_e_segue(self, scraper, mocker):
         mocker.patch("time.sleep")
         _registrar(8779887)
-        _registrar_inexistente()
+        registrar_erro_senado(f"{API}/{INEXISTENTE}")
 
         with pytest.warns(UserWarning, match=str(INEXISTENTE)):
             df = scraper.raspar(id_processo=[8779887, INEXISTENTE])

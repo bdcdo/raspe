@@ -2,8 +2,9 @@
 
 As tabelas da Câmara herdam a raiz de ``CamaraAPIScraper``, a ordenação estável vem de
 ``ORDEM_POR_ID``, o filtro de período de ``FILTROS_DE_DATA`` e a raiz da API de
-``raspe.utils.API_CAMARA``. Nos testes, o 404 da Câmara sai de ``registrar_404_api`` e a
-ordenação, de ``ORDEM_POR_ID``. Os testes abaixo reprovam a cópia local de qualquer um deles.
+``raspe.utils.API_CAMARA``. Nos testes, o 404 da Câmara sai de ``registrar_404_camara``, o do Senado
+de ``registrar_erro_senado`` (``registrar_404_senado_adm`` na API administrativa) e a ordenação,
+de ``ORDEM_POR_ID``. Os testes abaixo reprovam a cópia local de qualquer um deles.
 """
 
 import json
@@ -69,12 +70,20 @@ def test_codigo_nao_repete_o_que_a_base_declara(padrao, onde_fica):
     ("padrao", "onde_fica"),
     [
         (r"""['"]ordenarPor['"]: ['"]id['"]|ordenarPor=['"]id['"]""", "raspe.api_scraper.ORDEM_POR_ID"),
-        # O corpo do 404 em registrar_404_api é o da Câmara.
-        (r"status=404", "tests._helpers.registrar_404_api"),
+        (r"status=404", "tests._helpers.registrar_404_camara"),
     ],
 )
 def test_contratos_da_camara_nao_repetem_o_que_os_helpers_declaram(padrao, onde_fica):
     assert _ocorrencias("tests/camara_*/**/*.py", padrao) == [], f"use {onde_fica}"
+
+
+def test_contratos_do_senado_usam_os_helpers_de_404():
+    # O corpo do 404 (problem+json na API de Dados Abertos, statusCode e msg na administrativa) fica nos helpers;
+    # o de registrar_404_camara, que o Senado leria como rota inexistente, não entra.
+    padrao = r"""status\s*=\s*404|['"]status(Code)?['"]\s*:\s*404|problem\+json|registrar_404_camara"""
+    assert _ocorrencias("tests/senado_*/**/*.py", padrao) == [], (
+        "use tests._helpers.registrar_erro_senado ou registrar_404_senado_adm"
+    )
 
 
 def test_toda_tabela_da_camara_herda_a_raiz_de_camara_api_scraper():

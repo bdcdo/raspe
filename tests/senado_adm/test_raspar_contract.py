@@ -30,11 +30,11 @@ from raspe.scrapers.senado_adm import (
     ScraperSenadoQuantitativosSenadores,
     ScraperSenadoRecursosUtilizados,
 )
-from tests._helpers import load_sample, registrar_api, registrar_csv_api
+from tests._helpers import amostra_api, registrar_404_senado_adm, registrar_api, registrar_csv_api
 
 
-def _registrar(caminho: str, tabela: str, amostra: str, **params: str) -> None:
-    registrar_api(f"{API_SENADO_ADM}/v1/{caminho}", "senado_adm", f"{tabela}/{amostra}", **params)
+def _registrar(caminho: str, amostra: str, **params: str) -> None:
+    registrar_api(f"{API_SENADO_ADM}/v1/{caminho}", amostra, **params)
 
 
 class TestCeaps:
@@ -44,7 +44,7 @@ class TestCeaps:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical(self, scraper):
-        _registrar("senadores/despesas_ceaps/2025", "senado_ceaps", "typical")
+        _registrar("senadores/despesas_ceaps/2025", "senado_ceaps/typical")
 
         df = scraper.raspar(ano=2025)
 
@@ -59,7 +59,7 @@ class TestCeaps:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_ano_antigo_sem_fornecedor(self, scraper):
         """Em 2008, a despesa só traz o tipo e o valor."""
-        _registrar("senadores/despesas_ceaps/2008", "senado_ceaps", "antigo")
+        _registrar("senadores/despesas_ceaps/2008", "senado_ceaps/antigo")
 
         df = scraper.raspar(ano=2008)
 
@@ -70,7 +70,7 @@ class TestCeaps:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_ano_sem_despesas(self, scraper):
         """O ano sem despesas responde 404 sem corpo."""
-        responses.add(responses.GET, f"{API_SENADO_ADM}/v1/senadores/despesas_ceaps/2007", status=404, body=b"")
+        registrar_404_senado_adm(f"{API_SENADO_ADM}/v1/senadores/despesas_ceaps/2007")
 
         df = scraper.raspar(ano=2007)
 
@@ -79,8 +79,7 @@ class TestCeaps:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_csv_tem_as_colunas_e_os_tipos_do_json(self, scraper):
         """O CSV traz os mesmos campos, com o valor em vírgula decimal e o vazio no lugar do nulo."""
-        registrar_csv_api(f"{API_SENADO_ADM}/v1/senadores/despesas_ceaps/2025/csv", "senado_adm",
-                          "senado_ceaps/typical")
+        registrar_csv_api(f"{API_SENADO_ADM}/v1/senadores/despesas_ceaps/2025/csv", "senado_ceaps/typical")
 
         df = scraper.raspar(ano=2025, formato="csv")
 
@@ -93,7 +92,7 @@ class TestCeaps:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_csv_ano_sem_despesas(self, scraper):
         """No CSV, o ano sem despesas também responde 404 sem corpo."""
-        responses.add(responses.GET, f"{API_SENADO_ADM}/v1/senadores/despesas_ceaps/2007/csv", status=404, body=b"")
+        registrar_404_senado_adm(f"{API_SENADO_ADM}/v1/senadores/despesas_ceaps/2007/csv")
 
         df = scraper.raspar(ano=2007, formato="csv")
 
@@ -111,7 +110,7 @@ class TestRecursosUtilizados:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_com_ano(self, scraper):
-        _registrar("senadores/5012/recursos-utilizados", "senado_recursos_utilizados", "typical", ano="2024")
+        _registrar("senadores/5012/recursos-utilizados", "senado_recursos_utilizados/typical", ano="2024")
 
         df = scraper.raspar(id_senador=5012, ano=2024)
 
@@ -124,7 +123,7 @@ class TestRecursosUtilizados:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_ano_corrente(self, scraper):
         """Sem ``ano``, a API manda o ano corrente."""
-        _registrar("senadores/5012/recursos-utilizados", "senado_recursos_utilizados", "ano_corrente")
+        _registrar("senadores/5012/recursos-utilizados", "senado_recursos_utilizados/ano_corrente")
 
         df = scraper.raspar(id_senador=5012)
 
@@ -133,10 +132,8 @@ class TestRecursosUtilizados:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_senador_fora_de_exercicio_levanta_erro(self, scraper):
-        responses.add(
-            responses.GET, f"{API_SENADO_ADM}/v1/senadores/4981/recursos-utilizados", status=404,
-            body='{"statusCode":404,"msg":"Senador não encontrado para o código: 4981","data":[]}'.encode(),
-            content_type="application/json",
+        registrar_404_senado_adm(
+            f"{API_SENADO_ADM}/v1/senadores/4981/recursos-utilizados", "Senador não encontrado para o código: 4981"
         )
 
         with pytest.raises(APIError, match=r"HTTP 404.*Senador não encontrado"):
@@ -145,7 +142,7 @@ class TestRecursosUtilizados:
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_auxilio_moradia_typical():
-    _registrar("senadores/auxilio-moradia-imoveis-funcionais", "senado_auxilio_moradia", "typical")
+    _registrar("senadores/auxilio-moradia-imoveis-funcionais", "senado_auxilio_moradia/typical")
 
     df = ScraperSenadoAuxilioMoradia(debug=False).raspar()
 
@@ -156,7 +153,7 @@ def test_auxilio_moradia_typical():
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_escritorios_apoio_typical():
-    _registrar("senadores/escritorios-apoio", "senado_escritorios_apoio", "typical")
+    _registrar("senadores/escritorios-apoio", "senado_escritorios_apoio/typical")
 
     df = ScraperSenadoEscritoriosApoio(debug=False).raspar()
 
@@ -193,7 +190,7 @@ class TestGabinetes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_completa(self, scraper):
         """Sem id, vêm todos; a coluna do id pedido e os links, que o JSON não traz, saem nulos."""
-        _registrar("senadores", "senado_gabinetes", "typical")
+        _registrar("senadores", "senado_gabinetes/typical")
 
         df = scraper.raspar()
 
@@ -207,8 +204,8 @@ class TestGabinetes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_hal_traz_a_mesma_lista_com_os_links(self, scraper, mocker):
         mocker.patch("time.sleep")
-        _registrar("senadores", "senado_gabinetes", "typical")
-        registrar_api(f"{API_SENADO_ADM}/v2/senadores", "senado_adm", "senado_gabinetes/hal")
+        _registrar("senadores", "senado_gabinetes/typical")
+        registrar_api(f"{API_SENADO_ADM}/v2/senadores", "senado_gabinetes/hal")
         lista = scraper.raspar()
 
         df = scraper.raspar(formato="hal")
@@ -222,7 +219,7 @@ class TestGabinetes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_um_senador(self, scraper):
-        _registrar("senadores/5012", "senado_gabinetes", "single_page")
+        _registrar("senadores/5012", "senado_gabinetes/single_page")
 
         df = scraper.raspar(id_senador=5012)
 
@@ -234,7 +231,7 @@ class TestGabinetes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_senador_fora_de_exercicio(self, scraper):
         """O código de quem não está em exercício responde 404 sem corpo, como o inexistente."""
-        responses.add(responses.GET, f"{API_SENADO_ADM}/v1/senadores/4981", status=404, body=b"")
+        registrar_404_senado_adm(f"{API_SENADO_ADM}/v1/senadores/4981")
 
         df = scraper.raspar(id_senador=4981)
 
@@ -251,7 +248,7 @@ class TestGabinetes:
     @staticmethod
     def _hal_com(alterar) -> dict:
         """O sample HAL com os links do primeiro senador alterados, e sem os links da raiz, que são opcionais."""
-        corpo = json.loads(load_sample("senado_adm", "senado_gabinetes/hal.json"))
+        corpo = json.loads(amostra_api("senado_gabinetes/hal.json"))
         del corpo["_links"]
         alterar(corpo["_embedded"]["senadorDtoList"][0])
         return corpo
@@ -286,8 +283,8 @@ class TestGabinetes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_lista_de_ids_deixa_de_fora_quem_nao_esta_em_exercicio(self, scraper, mocker):
         mocker.patch("time.sleep")
-        _registrar("senadores/5012", "senado_gabinetes", "single_page")
-        responses.add(responses.GET, f"{API_SENADO_ADM}/v1/senadores/4981", status=404, body=b"")
+        _registrar("senadores/5012", "senado_gabinetes/single_page")
+        registrar_404_senado_adm(f"{API_SENADO_ADM}/v1/senadores/4981")
 
         df = scraper.raspar(id_senador=[4981, 5012])
 
@@ -311,7 +308,7 @@ class TestQuantitativosSenadores:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical(self, scraper):
-        _registrar("senadores/quantitativos/senadores", "senado_quantitativos_senadores", "typical")
+        _registrar("senadores/quantitativos/senadores", "senado_quantitativos_senadores/typical")
 
         df = scraper.raspar()
 
@@ -325,8 +322,8 @@ class TestQuantitativosSenadores:
     def test_typical_csv_igual_ao_json(self, scraper, mocker):
         """O CSV traz as mesmas linhas e campos, com as colunas em outra ordem."""
         mocker.patch("time.sleep")
-        _registrar("senadores/quantitativos/senadores", "senado_quantitativos_senadores", "typical")
-        registrar_csv_api(f"{self.ROTA}/csv", "senado_adm", "senado_quantitativos_senadores/typical")
+        _registrar("senadores/quantitativos/senadores", "senado_quantitativos_senadores/typical")
+        registrar_csv_api(f"{self.ROTA}/csv", "senado_quantitativos_senadores/typical")
 
         pd.testing.assert_frame_equal(scraper.raspar(formato="csv"), scraper.raspar())
 

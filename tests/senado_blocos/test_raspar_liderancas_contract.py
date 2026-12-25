@@ -16,7 +16,7 @@ COLUNAS = OutputSenadoLiderancas.colunas()
 
 
 def _registrar(amostra: str, **params: str) -> None:
-    registrar_api(API, "senado_blocos", f"senado_liderancas/{amostra}", **params)
+    registrar_api(API, f"senado_liderancas/{amostra}", **params)
 
 
 @responses.activate(assert_all_requests_are_fired=True)

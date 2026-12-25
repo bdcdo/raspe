@@ -13,7 +13,6 @@ from raspe.scrapers.senado_referencias import ScraperSenadoReferencias
 from tests._helpers import registrar_api
 
 API = "https://legis.senado.leg.br/dadosabertos"
-PASTA = "senado_referencias"
 
 # Sample -> (lista, itens): sete em XML convertido e seis em JSON.
 AMOSTRAS = {
@@ -34,7 +33,7 @@ AMOSTRAS = {
 
 
 def _registrar(amostra: str) -> None:
-    registrar_api(f"{API}/{AMOSTRAS[amostra][0]}", PASTA, f"{PASTA}/{amostra}")
+    registrar_api(f"{API}/{AMOSTRAS[amostra][0]}", f"senado_referencias/{amostra}")
 
 
 def _raspar(amostra: str):

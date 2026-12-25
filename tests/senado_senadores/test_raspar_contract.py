@@ -23,7 +23,7 @@ COLUNAS_LEGISLATURA = OutputSenadoSenadoresLegislatura.colunas()
 
 
 def _registrar(caminho: str, amostra: str, **params: str) -> None:
-    registrar_api(API + caminho, "senado_senadores", amostra, **params)
+    registrar_api(API + caminho, amostra, **params)
 
 
 class TestSenadores:

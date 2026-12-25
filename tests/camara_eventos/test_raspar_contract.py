@@ -17,7 +17,7 @@ from raspe.scrapers.camara_eventos import (
     ScraperCamaraEventosOrgaos,
     ScraperCamaraEventosPauta,
 )
-from tests._helpers import load_sample, registrar_404_api, registrar_api, registrar_pagina_api
+from tests._helpers import amostra_api, registrar_404_camara, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2"
 JUNHO = {"dataInicio": "2024-06-01", "dataFim": "2024-06-30"}
@@ -27,13 +27,13 @@ CMULHER = 537870
 
 def _eventos(caminho: str, amostra: str, total: int, pagina: int = 1, **params: str) -> None:
     registrar_pagina_api(
-        f"{API}{caminho}", "camara_eventos", f"camara_eventos/{amostra}", total, pagina, **ORDEM_POR_ID, **params
+        f"{API}{caminho}", f"camara_eventos/{amostra}", total, pagina, **ORDEM_POR_ID, **params
     )
 
 
 def _por_evento(evento: int, tabela: str, amostra: str) -> None:
     sufixo = f"/{tabela}" if tabela != "detalhes" else ""
-    registrar_api(f"{API}/eventos/{evento}{sufixo}", "camara_eventos", f"camara_eventos_{tabela}/{amostra}")
+    registrar_api(f"{API}/eventos/{evento}{sufixo}", f"camara_eventos_{tabela}/{amostra}")
 
 
 class TestEventos:
@@ -80,7 +80,7 @@ class TestEventos:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_por_orgao_sem_o_orgao_pedido_na_lista_fica_o_id_dele(self):
         # Caso não visto ao vivo: o evento que a API liga ao órgão sem listá-lo em `orgaos`.
-        evento = json.loads(load_sample("camara_eventos", "camara_eventos/orgao.json"))["dados"][0]
+        evento = json.loads(amostra_api("camara_eventos/orgao.json"))["dados"][0]
         responses.add(
             responses.GET, f"{API}/orgaos/999/eventos", headers={"X-Total-Count": "1"},
             json={"dados": [evento]},
@@ -168,7 +168,7 @@ class TestDetalhes:
 
     @responses.activate
     def test_evento_inexistente_levanta_com_a_explicacao_da_api(self):
-        registrar_404_api(f"{API}/eventos/1")
+        registrar_404_camara(f"{API}/eventos/1")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             ScraperCamaraEventosDetalhes(debug=False).raspar(id_evento=1)
 

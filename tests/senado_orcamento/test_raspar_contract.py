@@ -11,20 +11,20 @@ import responses
 from raspe.exceptions import APIError
 from raspe.schemas import OutputSenadoOrcamentoLotes, OutputSenadoOrcamentoOficios
 from raspe.scrapers.senado_orcamento import ScraperSenadoOrcamentoLotes, ScraperSenadoOrcamentoOficios
-from tests._helpers import registrar_404_api, registrar_api
+from tests._helpers import registrar_api, registrar_erro_senado
 
 API = "https://legis.senado.leg.br/dadosabertos"
 PROTOCOLO = "CD261249149000"
 INEXISTENTE = "CD000000000000"
 
 
-def _registrar(caminho: str, tabela: str, amostra: str) -> None:
-    registrar_api(f"{API}/{caminho}", "senado_orcamento", f"{tabela}/{amostra}")
+def _registrar(caminho: str, amostra: str) -> None:
+    registrar_api(f"{API}/{caminho}", amostra)
 
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_lotes_typical():
-    _registrar("orcamento/lista", "senado_orcamento_lotes", "typical")
+    _registrar("orcamento/lista", "senado_orcamento_lotes/typical")
 
     df = ScraperSenadoOrcamentoLotes(debug=False).raspar()
 
@@ -43,7 +43,7 @@ class TestOficios:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_completa(self, scraper):
-        _registrar("orcamento/oficios", "senado_orcamento_oficios", "typical")
+        _registrar("orcamento/oficios", "senado_orcamento_oficios/typical")
 
         df = scraper.raspar()
 
@@ -60,7 +60,7 @@ class TestOficios:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_por_protocolo(self, scraper):
         """O detalhe vai pelo protocolo de apresentação e manda o ofício como objeto."""
-        _registrar(f"orcamento/oficios/{PROTOCOLO}", "senado_orcamento_oficios", "single_page")
+        _registrar(f"orcamento/oficios/{PROTOCOLO}", "senado_orcamento_oficios/single_page")
 
         df = scraper.raspar(protocolo=PROTOCOLO)
 
@@ -72,7 +72,7 @@ class TestOficios:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_codigo_do_oficio_sem_protocolo(self, scraper):
         """O ofício sem protocolo vai pelo ``id``, no mesmo caminho do protocolo."""
-        _registrar("orcamento/oficios/1322", "senado_orcamento_oficios", "codigo")
+        _registrar("orcamento/oficios/1322", "senado_orcamento_oficios/codigo")
 
         df = scraper.raspar(codigo=1322)
 
@@ -84,7 +84,7 @@ class TestOficios:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_inexistente_levanta_erro(self, scraper, parametro, valor):
         """O protocolo inexistente e o código de ofício com protocolo (9085) respondem 404."""
-        registrar_404_api(f"{API}/orcamento/oficios/{valor}")
+        registrar_erro_senado(f"{API}/orcamento/oficios/{valor}")
 
         with pytest.raises(APIError):
             scraper.raspar(**{parametro: valor})
@@ -92,8 +92,8 @@ class TestOficios:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_lista_de_protocolos_pula_o_inexistente(self, scraper, mocker):
         mocker.patch("time.sleep")
-        _registrar(f"orcamento/oficios/{PROTOCOLO}", "senado_orcamento_oficios", "single_page")
-        registrar_404_api(f"{API}/orcamento/oficios/{INEXISTENTE}")
+        _registrar(f"orcamento/oficios/{PROTOCOLO}", "senado_orcamento_oficios/single_page")
+        registrar_erro_senado(f"{API}/orcamento/oficios/{INEXISTENTE}")
 
         with pytest.warns(UserWarning, match=INEXISTENTE):
             df = scraper.raspar(protocolo=[PROTOCOLO, INEXISTENTE])
