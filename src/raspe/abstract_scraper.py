@@ -22,7 +22,7 @@ from tqdm import tqdm
 
 from raspe.exceptions import ScraperError
 from raspe.schemas.base import InputBase, OutputRaiz, conferir_saida, validar_entrada
-from raspe.utils import nivel_de_pilha_fora_do_pacote, normalizar_quebras_de_linha, validar_intervalo_datas
+from raspe.utils import nivel_de_pilha_fora_do_pacote, normalizar_quebras_de_linha
 
 # Como dividir uma busca que passa do teto da fonte, no aviso de _avisar_teto.
 _DICA_PADRAO = "por período, por exemplo"
@@ -206,12 +206,12 @@ class AbstractScraper(ABC):
     def _validar_parametros(self, **kwargs) -> dict[str, Any]:
         """Valida e normaliza parâmetros de busca antes da raspagem.
 
-        Com ``schema_entrada`` definido, os kwargs passam primeiro pelo schema
-        (alias deprecado, kwarg desconhecido, tipo e valor permitido) e saem com
-        todos os campos preenchidos. Depois, as datas comuns são normalizadas
-        para ``YYYY-MM-DD``. Subclasses podem sobrescrever para adicionar
-        validações específicas, mas devem chamar
-        super()._validar_parametros(**kwargs) para manter as validações base.
+        Com ``schema_entrada`` definido, os kwargs passam pelo schema (alias
+        deprecado, kwarg desconhecido, tipo, valor permitido e, no período, os
+        dias em ``YYYY-MM-DD`` e a ordem) e saem com todos os campos preenchidos.
+        Subclasses podem sobrescrever para adicionar validações específicas, mas
+        devem chamar super()._validar_parametros(**kwargs) para manter as
+        validações base.
 
         Args:
             **kwargs: Parâmetros de busca a serem validados.
@@ -222,36 +222,9 @@ class AbstractScraper(ABC):
         Raises:
             ValidationError: Se algum parâmetro for inválido.
         """
-        params = dict(kwargs)
-        if self.schema_entrada is not None:
-            params = validar_entrada(self.schema_entrada, params, metodo=f"{type(self).__name__}.raspar()")
-
-        # Valida parâmetros de data comuns
-        # Detecta automaticamente parâmetros que parecem ser datas
-        data_params = [
-            ('data_inicio', 'data_fim'),
-            ('data_inicial', 'data_final'),
-            ('inicio', 'fim'),
-            ('begin_date', 'end_date'),
-        ]
-
-        for inicio_key, fim_key in data_params:
-            if inicio_key in params or fim_key in params:
-                data_inicio = params.get(inicio_key)
-                data_fim = params.get(fim_key)
-
-                inicio_norm, fim_norm = validar_intervalo_datas(
-                    data_inicio, data_fim,
-                    nome_inicio=inicio_key,
-                    nome_fim=fim_key
-                )
-
-                if inicio_norm:
-                    params[inicio_key] = inicio_norm
-                if fim_norm:
-                    params[fim_key] = fim_norm
-
-        return params
+        if self.schema_entrada is None:
+            return dict(kwargs)
+        return validar_entrada(self.schema_entrada, dict(kwargs), metodo=f"{type(self).__name__}.raspar()")
 
     def _create_download_dir(self) -> str:
         """Cria um diretório novo para os arquivos baixados de uma busca.

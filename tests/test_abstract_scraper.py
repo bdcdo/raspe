@@ -16,7 +16,7 @@ from pydantic import Field
 from raspe.abstract_scraper import AbstractScraper, _HandlerRaspe
 from raspe.base_scraper import BaseScraper
 from raspe.exceptions import ScraperError, ValidationError
-from raspe.schemas.base import OutputBase, PesquisaObrigatoriaMixin
+from raspe.schemas.base import IntervaloDatasMixin, OutputBase, PesquisaObrigatoriaMixin
 from raspe.schemas.documentacao import descobrir_raspadores
 
 
@@ -134,44 +134,42 @@ class TestInit:
             raiz.setLevel(nivel_antigo)
 
 
+class _InputPeriodo(IntervaloDatasMixin):
+    """Entrada com período, para as validações de :class:`IntervaloDatasMixin`."""
+
+
+class _DummyComPeriodo(_DummyScraper):
+    schema_entrada = _InputPeriodo
+
+
 class TestValidarParametros:
-    def test_passa_kwargs_sem_datas(self):
+    def test_sem_schema_passa_os_kwargs_como_vieram(self):
         s = _DummyScraper("v1")
-        params = s._validar_parametros(pesquisa="termo", ano=2024)
-        assert params == {"pesquisa": "termo", "ano": 2024}
+        params = s._validar_parametros(pesquisa="termo", ano=2024, data_inicio="01/01/2024")
+        assert params == {"pesquisa": "termo", "ano": 2024, "data_inicio": "01/01/2024"}
 
-    def test_normaliza_data_inicio_e_fim(self):
-        s = _DummyScraper("v2")
-        params = s._validar_parametros(data_inicio="01/01/2024", data_fim="31/12/2024")
-        assert params["data_inicio"] == "2024-01-01"
-        assert params["data_fim"] == "2024-12-31"
-
-    def test_aliases_begin_end_date(self):
-        s = _DummyScraper("v3")
-        params = s._validar_parametros(begin_date="20240101", end_date="20241231")
-        assert params["begin_date"] == "2024-01-01"
-        assert params["end_date"] == "2024-12-31"
-
-    def test_aliases_inicio_fim(self):
-        s = _DummyScraper("v4")
-        params = s._validar_parametros(inicio="01/01/2024", fim="31/12/2024")
-        assert params["inicio"] == "2024-01-01"
-        assert params["fim"] == "2024-12-31"
+    def test_schema_normaliza_data_inicio_e_fim(self):
+        params = _DummyComPeriodo("v2")._validar_parametros(data_inicio="01/01/2024", data_fim="20241231")
+        assert params == {"data_inicio": "2024-01-01", "data_fim": "2024-12-31"}
 
     def test_apenas_data_inicio_sem_fim(self):
-        s = _DummyScraper("v5")
-        params = s._validar_parametros(data_inicio="2024-01-01")
-        assert params["data_inicio"] == "2024-01-01"
+        params = _DummyComPeriodo("v5")._validar_parametros(data_inicio="2024-01-01")
+        assert params == {"data_inicio": "2024-01-01", "data_fim": None}
 
     def test_data_invalida_propaga_validation_error(self):
-        s = _DummyScraper("v6")
-        with pytest.raises(ValidationError):
-            s._validar_parametros(data_inicio="abc", data_fim="2024-12-31")
+        with pytest.raises(ValidationError, match="'data_inicio'"):
+            _DummyComPeriodo("v6")._validar_parametros(data_inicio="abc", data_fim="2024-12-31")
 
-    def test_ordem_invertida_propaga_validation_error(self):
-        s = _DummyScraper("v7")
-        with pytest.raises(ValidationError, match="não pode ser posterior"):
-            s._validar_parametros(data_inicio="2024-12-31", data_fim="2024-01-01")
+    @pytest.mark.parametrize("inicio, fim", [("2024-12-31", "2024-01-01"), ("31/12/2024", "20240101")])
+    def test_ordem_invertida_propaga_validation_error(self, inicio, fim):
+        """O schema compara os dias já normalizados, em qualquer formato aceito."""
+        with pytest.raises(ValidationError, match=r"'data_inicio' \(2024-12-31\) não pode ser posterior a 'data_fim'"):
+            _DummyComPeriodo("v7")._validar_parametros(data_inicio=inicio, data_fim=fim)
+
+    def test_dia_em_branco_nao_entra_na_ordem(self):
+        """O dia em branco passa pelo schema; quem o trata como ausente ou o recusa é a base de cada fonte."""
+        params = _DummyComPeriodo("v8")._validar_parametros(data_inicio="2024-12-31", data_fim=" ")
+        assert params["data_fim"] == " "
 
 
 class TestCreateDownloadDir:

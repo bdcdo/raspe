@@ -27,7 +27,7 @@ import pandas as pd
 from pandas.api.types import infer_dtype
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 from pydantic import ValidationError as PydanticValidationError
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_core import ErrorDetails, PydanticUndefined
 
 from raspe.exceptions import ValidationError
@@ -310,11 +310,7 @@ class PaginasMixin(InputBase):
 
 
 class IntervaloDatasMixin(InputBase):
-    """Filtro por período, com os dias em ``YYYY-MM-DD`` (:data:`Dia`).
-
-    A checagem de ordem fica em ``AbstractScraper._validar_parametros``, que chama
-    :func:`raspe.utils.validar_intervalo_datas` depois deste schema.
-    """
+    """Filtro por período, com os dias em ``YYYY-MM-DD`` (:data:`Dia`), o início até o fim."""
 
     data_inicio: Dia | None = Field(
         default=None,
@@ -326,6 +322,14 @@ class IntervaloDatasMixin(InputBase):
         description="Data final do período, em YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD.",
         examples=["2024-12-31"],
     )
+
+    @model_validator(mode="after")
+    def _inicio_ate_o_fim(self) -> "IntervaloDatasMixin":
+        """Recusa o período invertido; o dia em branco, que :data:`Dia` deixa passar, não entra na conta."""
+        inicio, fim = str(self.data_inicio or "").strip(), str(self.data_fim or "").strip()
+        if inicio and fim and inicio > fim:
+            raise ValueError(f"'data_inicio' ({inicio}) não pode ser posterior a 'data_fim' ({fim}).")
+        return self
 
 
 class AnoMixin(InputBase):
