@@ -174,8 +174,10 @@ class ScraperSenadoSessoesDetalhes(SenadoAPIScraper):
 
     A sessão legislativa, o tipo, a situação e o registro da sessão realizada
     (``encontro_realizado_``) viram colunas com prefixo; as coleções (a pauta, os
-    oradores, as leituras, os usos da palavra) ficam em listas, sempre listas. As
-    coleções de dentro delas vêm como a API as manda.
+    oradores, as leituras, os usos da palavra) ficam em listas, sempre listas. Nos itens
+    da pauta, os resultados, os usos da palavra e as discussões também, como em
+    ``senado_sessoes_pauta()`` e ``senado_sessoes_realizadas()``; as demais coleções de
+    dentro delas vêm como a API as manda.
     """
 
     nome = "SENADO_SESSOES_DETALHES"
@@ -186,6 +188,10 @@ class ScraperSenadoSessoesDetalhes(SenadoAPIScraper):
         "itensPauta": "itemPauta", "oradores": "orador", "leiturasMateria": "leituraMateria",
         "numeracoesIniciais": "numeracaoInicial", "segmentos": "segmento",
         "encontroRealizado.usosPalavra": "usoPalavra", "encontroRealizado.itensPauta": "itemPauta",
+        "itensPauta.itensResultado": "itemResultado",
+        "encontroRealizado.itensPauta.itensResultado": "itemResultado",
+        "encontroRealizado.itensPauta.usosPalavra": "usoPalavra",
+        "encontroRealizado.itensPauta.itensDiscussao": "itemDiscussao",
     }
     rotas = {'id_sessao': Rota("/plenario/encontro/{id}")}
 
@@ -211,8 +217,7 @@ class ScraperSenadoSessoesRealizadas(SenadoAPIScraper):
 
     O ``encontro_realizado_*`` de ``senado_sessoes_detalhes()`` sem o prefixo: a abertura e o
     encerramento viram colunas com prefixo; os usos da palavra e os itens apreciados ficam em
-    listas, e dentro dos itens também os resultados, os usos da palavra e as discussões, que
-    no detalhe vêm embrulhados como a API os manda (``{"itemResultado": [...]}``).
+    listas, e dentro dos itens também os resultados, os usos da palavra e as discussões.
     """
 
     nome = "SENADO_SESSOES_REALIZADAS"

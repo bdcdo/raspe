@@ -207,13 +207,6 @@ class TestDetalhes:
 
         assert df["codigo"].tolist() == [273718]
 
-    def test_no_results_lista_vazia(self, scraper):
-        """O detalhe não tem resposta vazia (o código inexistente responde 404): a lista vazia não consulta."""
-        df = scraper.raspar(id_sessao=[])
-
-        assert df.empty
-        assert list(df.columns) == OutputSenadoSessoesDetalhes.colunas()
-
 
 class TestResultados:
     @pytest.fixture
@@ -330,6 +323,16 @@ def test_sessao_inexistente_levanta_erro(classe, caminho):
 
     with pytest.raises(APIError, match="HTTP 404"):
         classe(debug=False).raspar(id_sessao=99999999)
+
+
+@pytest.mark.parametrize("classe", [ScraperSenadoSessoesDetalhes, ScraperSenadoSessoesResumo])
+@responses.activate
+def test_no_results_lista_vazia(classe):
+    """O detalhe e o resumo não têm resposta vazia (o código inexistente responde 404): a lista vazia não consulta."""
+    df = classe(debug=False).raspar(id_sessao=[])
+
+    assert df.empty
+    assert list(df.columns) == classe.schema_saida.colunas()
 
 
 class TestAgendaCongresso:
@@ -588,12 +591,6 @@ class TestResumo:
         assert df["realizado"].tolist() == ["false"]
         colunas = ["encontro_realizado_codigo", "encontro_realizado_partes", "encontro_realizado_membros_mesa"]
         assert df[colunas].isna().all().all()
-
-    def test_no_results_lista_vazia(self, scraper):
-        df = scraper.raspar(id_sessao=[])
-
-        assert df.empty
-        assert list(df.columns) == OutputSenadoSessoesResumo.colunas()
 
 
 class TestRealizadas:

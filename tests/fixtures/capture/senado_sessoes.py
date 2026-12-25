@@ -117,9 +117,10 @@ RESULTADOS_CONGRESSO = tuple(
     )
 )
 RESUMO = tuple((f"{codigo}.json", {"id_sessao": codigo}, 1) for codigo in (449578, 550743, 83239, 69472))
-REALIZADAS = tuple((f"{codigo}.json", {"id_sessao": codigo}, 1) for codigo in (449578, 83239, 448189, 70961))
-# A sessão não realizada: o corpo vazio não passa pelo corte.
-REALIZADA_VAZIA = (("no_results.json", {"id_sessao": 69472}, 1),)
+REALIZADAS = (
+    *((f"{codigo}.json", {"id_sessao": codigo}, 1) for codigo in (449578, 83239, 448189, 70961)),
+    ("no_results.json", {"id_sessao": 69472}, 1),
+)
 LEGISLATURAS = tuple(
     (f"{cenario}.json", {"data": dia}, 1)
     for cenario, dia in (("atual", "2024-12-19"), ("antiga", "1950-01-01"), ("no_results", "1800-01-01"))
@@ -177,7 +178,6 @@ def main() -> None:
     capturar_tabela(ScraperSenadoSessoesResultadosCongresso, RESULTADOS_CONGRESSO, saida, _dois_itens_do_congresso)
     capturar_tabela(ScraperSenadoSessoesResumo, RESUMO, saida, sem_cpf)
     capturar_tabela(ScraperSenadoSessoesRealizadas, REALIZADAS, saida, _realizada_enxuta)
-    capturar_tabela(ScraperSenadoSessoesRealizadas, REALIZADA_VAZIA, saida)
 
 
 if __name__ == "__main__":

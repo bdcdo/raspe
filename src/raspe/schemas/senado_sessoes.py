@@ -24,6 +24,7 @@ from pydantic import Field
 from .base import Dia, InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
 _SIM_NAO = "S ou N."
+_VERDADEIRO_FALSO = "true ou false."
 _SESSAO = "Código da sessão, como `codigo_sessao` de `raspe.senado_sessoes()`."
 
 # ---------------------------------------------------------------- entradas
@@ -795,7 +796,7 @@ class OutputSenadoSessoesDetalhes(OutputRaiz):
         ],
     )
     itens_pauta: list[dict[str, Any]] = Field(
-        description="Itens da pauta, os de `raspe.senado_sessoes_pauta()`; vazia sem.",
+        description="Itens da pauta, os de `raspe.senado_sessoes_pauta()`, com `itensResultado` em lista; vazia sem.",
         examples=[
             [
                 {
@@ -896,7 +897,7 @@ class OutputSenadoSessoesDetalhes(OutputRaiz):
                         "complementar": "N",
                         "codigoProcessado": "0",
                     },
-                    "itensResultado": None,
+                    "itensResultado": [],
                 }
             ]
         ],
@@ -1051,7 +1052,10 @@ class OutputSenadoSessoesDetalhes(OutputRaiz):
     )
     encontro_realizado_itens_pauta: list[dict[str, Any]] | None = Field(
         default=None,
-        description="Itens apreciados na sessão; nula na não realizada.",
+        description=(
+            "Itens apreciados na sessão, com `itensResultado`, `usosPalavra` e `itensDiscussao` sempre listas; nula na "
+            "não realizada."
+        ),
         examples=[
             [
                 {
@@ -1078,7 +1082,7 @@ class OutputSenadoSessoesDetalhes(OutputRaiz):
                     "codTipoItemAnterior": None,
                     "indAdiado": "N",
                     "itensRelacionado": None,
-                    "itensDiscussao": None,
+                    "itensDiscussao": [],
                     "tipoItemPauta": {
                         "codigo": "12077",
                         "descricao": "Pauta",
@@ -1089,8 +1093,8 @@ class OutputSenadoSessoesDetalhes(OutputRaiz):
                         "seqTipoItemPauta": "2",
                         "temporario": "N",
                     },
-                    "usosPalavra": None,
-                    "itensResultado": None,
+                    "usosPalavra": [],
+                    "itensResultado": [],
                 }
             ]
         ],
@@ -1395,13 +1399,13 @@ class OutputSenadoSessoesResumo(OutputRaiz):
     )
     tipo_sessao_codigo: int | None = Field(default=None, description="Código do tipo de sessão.", examples=[44])
     tipo_sessao_descricao: str | None = Field(default=None, description="Tipo de sessão.", examples=["Sessão Solene"])
-    tipo_sessao_ativo: str | None = Field(default=None, description="true ou false.", examples=["true"])
+    tipo_sessao_ativo: str | None = Field(default=None, description=_VERDADEIRO_FALSO, examples=["true"])
     tipo_sessao_iri: str | None = Field(
         default=None,
         description="Identificador do tipo de sessão na ontologia do plenário.",
         examples=["http://www.senado.leg.br/eplenario#tipo-sessao-cn-sessao-solene"],
     )
-    tipo_sessao_tipo_deliberativa: str | None = Field(default=None, description="S ou N.", examples=["N"])
+    tipo_sessao_tipo_deliberativa: str | None = Field(default=None, description=_SIM_NAO, examples=["N"])
     tipo_sessao_sigla: str | None = Field(default=None, description="Sigla do tipo de sessão.", examples=["SOL"])
     tipo_sessao_casa_legislativa_sigla: str | None = Field(
         default=None, description="Casa do tipo de sessão.", examples=["CN"]
@@ -1414,7 +1418,7 @@ class OutputSenadoSessoesResumo(OutputRaiz):
     )
     tipo_situacao_codigo: int | None = Field(default=None, description="Código da situação.", examples=[40])
     tipo_situacao_descricao: str | None = Field(default=None, description="Situação da sessão.", examples=["Encerrada"])
-    tipo_situacao_ativo: str | None = Field(default=None, description="true ou false.", examples=["true"])
+    tipo_situacao_ativo: str | None = Field(default=None, description=_VERDADEIRO_FALSO, examples=["true"])
     tipo_situacao_realizada: str | None = Field(
         default=None, description="Se a situação é de sessão realizada: true ou false.", examples=["true"]
     )
@@ -1454,7 +1458,7 @@ class OutputSenadoSessoesResumo(OutputRaiz):
         default=None, description="Código do tipo de evento.", examples=[23]
     )
     encontro_realizado_evento_inicio_tipo_evento_ativo: str | None = Field(
-        default=None, description="true ou false.", examples=["true"]
+        default=None, description=_VERDADEIRO_FALSO, examples=["true"]
     )
     encontro_realizado_evento_inicio_tipo_evento_nome: str | None = Field(
         default=None, description="Tipo de evento.", examples=["Início da Sessão"]
@@ -1488,7 +1492,7 @@ class OutputSenadoSessoesResumo(OutputRaiz):
         default=None, description="Código do tipo de evento.", examples=[3199]
     )
     encontro_realizado_evento_termino_tipo_evento_ativo: str | None = Field(
-        default=None, description="true ou false.", examples=["true"]
+        default=None, description=_VERDADEIRO_FALSO, examples=["true"]
     )
     encontro_realizado_evento_termino_tipo_evento_nome: str | None = Field(
         default=None, description="Tipo de evento.", examples=["Término da Sessão"]
@@ -1633,9 +1637,9 @@ class OutputSenadoSessoesResumo(OutputRaiz):
     descricao_tipo_presenca: str | None = Field(
         default=None, description="Tipo de presença.", examples=["Semipresencial"]
     )
-    permite_presenca: str | None = Field(default=None, description="S ou N.", examples=["N"])
-    permite_voto: str | None = Field(default=None, description="S ou N.", examples=["N"])
-    contem_votacao_secreta: str | None = Field(default=None, description="S ou N.", examples=["N"])
+    permite_presenca: str | None = Field(default=None, description=_SIM_NAO, examples=["N"])
+    permite_voto: str | None = Field(default=None, description=_SIM_NAO, examples=["N"])
+    contem_votacao_secreta: str | None = Field(default=None, description=_SIM_NAO, examples=["N"])
     numero_encontro_reuniao: int | None = Field(
         default=None,
         description="Número da sessão (o mesmo de `numero_encontro` nas vistas); nulo na não realizada.",
@@ -1665,7 +1669,7 @@ class OutputSenadoSessoesRealizadas(OutputRaiz):
     evento_inicio_cod_operador: int | None = Field(
         default=None, description="Código interno de quem registrou a abertura.", examples=[22482]
     )
-    evento_inicio_ind_verificado: str | None = Field(default=None, description="S ou N.", examples=["S"])
+    evento_inicio_ind_verificado: str | None = Field(default=None, description=_SIM_NAO, examples=["S"])
     codigo_evento_termino: int | None = Field(default=None, description="Evento de encerramento.", examples=[449936])
     evento_termino_cod_evento: int | None = Field(
         default=None, description="Evento de encerramento.", examples=[449936]
@@ -1679,7 +1683,7 @@ class OutputSenadoSessoesRealizadas(OutputRaiz):
     evento_termino_cod_operador: int | None = Field(
         default=None, description="Código interno de quem registrou o encerramento.", examples=[22482]
     )
-    evento_termino_ind_verificado: str | None = Field(default=None, description="S ou N.", examples=["S"])
+    evento_termino_ind_verificado: str | None = Field(default=None, description=_SIM_NAO, examples=["S"])
     usos_palavra: list[dict[str, Any]] = Field(
         description="Usos da palavra na sessão; vazia sem.",
         examples=[[
