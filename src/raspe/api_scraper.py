@@ -1607,7 +1607,8 @@ def ler_ical(texto: str) -> list[dict[str, str]]:
     Desdobra as linhas continuadas e tira os escapes do formato (``\n`` vira quebra de linha;
     ``\,``, ``\;`` e ``\\``, o caractere). As chaves são os nomes das propriedades, como o
     calendário os escreve (``DTSTART``); os parâmetros (``;TZID=...``) ficam de fora. A
-    propriedade repetida num evento fica com o primeiro valor.
+    propriedade repetida num evento fica com o primeiro valor, e as dos componentes de dentro
+    do evento (o alarme, ``VALARM``), de fora. ``BEGIN`` e ``END`` valem em qualquer caixa.
 
     Args:
         texto: O calendário.
@@ -1622,13 +1623,21 @@ def ler_ical(texto: str) -> list[dict[str, str]]:
     linhas = re.sub(r"\n[ \t]", "", texto.replace("\r\n", "\n")).split("\n")
     eventos: list[dict[str, str]] = []
     evento: dict[str, str] | None = None
+    dentro = 0  # componentes abertos dentro do evento
     for linha in linhas:
-        if linha == "BEGIN:VEVENT":
-            evento = {}
-        elif linha == "END:VEVENT" and evento is not None:
-            eventos.append(evento)
-            evento = None
-        elif evento is not None and (casada := _LINHA_ICAL.fullmatch(linha)):
+        marca = linha.strip().upper()
+        if evento is None:
+            if marca == "BEGIN:VEVENT":
+                evento = {}
+        elif marca.startswith("BEGIN:"):
+            dentro += 1
+        elif marca.startswith("END:"):
+            if dentro:
+                dentro -= 1
+            else:
+                eventos.append(evento)
+                evento = None
+        elif not dentro and (casada := _LINHA_ICAL.fullmatch(linha)):
             valor = re.sub(r"\\([\\;,nN])", lambda m: "\n" if m[1] in "nN" else m[1], casada[3])
             evento.setdefault(casada[1].upper(), valor)
     return eventos
@@ -1638,28 +1647,31 @@ class SenadoICalScraper(SenadoAPIScraper):
     """Base das agendas do Senado em iCal (``text/calendar``): um evento (``VEVENT``) por registro.
 
     As propriedades do evento viram colunas com o nome em minúsculas (``DTSTART`` dá ``dtstart``), lidas
-    por :func:`ler_ical`. A página é gravada como veio; o corpo vazio é a agenda sem eventos.
+    por :func:`ler_ical`. A página é gravada como veio, com a extensão ``.json`` da base; o corpo vazio
+    é a agenda sem eventos.
     """
 
     def __init__(self, debug: bool = True):
         super().__init__(debug)
         self.session.headers["Accept"] = _ACCEPT_ICAL
 
-    def _eventos(self, r: requests.Response) -> list[dict[str, str]]:
-        """Os eventos da resposta.
+    def _texto(self, r: requests.Response) -> str:
+        """O calendário da resposta, em UTF-8, que o Content-Type (``text/calendar``, sem charset) não declara.
 
         Raises:
-            APIError: Se o corpo não for um calendário (uma página de manutenção, por exemplo).
+            APIError: Se o corpo não for um calendário em UTF-8 (uma página de manutenção, por exemplo).
         """
-        # Em UTF-8, que o Content-Type (text/calendar, sem charset) não declara.
-        texto = r.content.decode("utf-8")
-        if not texto.startswith("BEGIN:VCALENDAR"):
+        try:
+            texto: str = r.content.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            texto = ""
+        if not texto.lstrip().upper().startswith("BEGIN:VCALENDAR"):
             raise APIError(
                 f"{self.nome_buscador}: a resposta de {self._url} não é um calendário iCal, e a coleta parou. "
-                f"Começo do corpo: {texto[:TRECHO]}",
+                f"Começo do corpo: {r.content[:TRECHO]!r}",
                 status_code=r.status_code,
             )
-        return ler_ical(texto)
+        return texto
 
     def _find_n_pags(self, r0: requests.Response) -> int:
         """Uma página com eventos; nenhuma com o corpo vazio ou o calendário sem eventos.
@@ -1669,13 +1681,14 @@ class SenadoICalScraper(SenadoAPIScraper):
         """
         self._levantar_se_recusada(r0)
         self._total_esperado = None
-        return 1 if r0.content.strip() and self._eventos(r0) else 0
+        return 1 if r0.content.strip() and ler_ical(self._texto(r0)) else 0
 
     def _gravar_pagina(self, r: requests.Response, arquivo: str) -> Any:
         """Grava o calendário como veio e guarda os eventos, achatados, para :meth:`_planos_da_pagina`."""
-        eventos = self._eventos(r)
+        texto = self._texto(r)
         with open(arquivo, "w", encoding="utf-8", newline="") as f:
-            f.write(r.content.decode("utf-8"))
+            f.write(texto)
+        eventos = ler_ical(texto)
         self._planos[arquivo] = [achatar(evento) for evento in eventos]
         return eventos
 

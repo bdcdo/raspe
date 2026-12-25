@@ -57,7 +57,8 @@ Capturados em 2026-12-25:
   código inexistente responde 404, que o teste de contrato simula.
 - Próximas sessões (``senado_sessoes_proximas``), o calendário iCal dos 30 dias seguintes ao dia da
   captura: ``typical``, de 25/12/2026, com a sessão solene de posse de 05/01/2027. A agenda muda a cada
-  dia, e a recaptura troca o sample.
+  dia, e a recaptura troca o sample. Sem ``no_results``: a agenda do plenário não estava vazia; a vazia das
+  comissões (``/comissao/agenda/atual/iCal``, no recesso) veio com 200 e corpo vazio, que o contrato simula.
 """
 
 

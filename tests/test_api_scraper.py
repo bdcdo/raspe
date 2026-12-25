@@ -1440,3 +1440,11 @@ class TestLerIcal:
 
         assert ler_ical(texto) == [{"UID": "1"}, {"UID": "2"}]
         assert not ler_ical("BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n")
+
+    def test_begin_e_end_em_qualquer_caixa_e_componente_de_dentro_fica_de_fora(self):
+        texto = (
+            "begin:vevent \nUID:1\nBEGIN:VALARM\nDESCRIPTION:alarme\nTRIGGER:-PT15M\nEND:VALARM\n"
+            "SUMMARY:Sessão\nend:vevent\n"
+        )
+
+        assert ler_ical(texto) == [{"UID": "1", "SUMMARY": "Sessão"}]

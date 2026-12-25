@@ -695,3 +695,16 @@ class TestProximas:
 
         with pytest.raises(APIError, match="não é um calendário iCal"):
             scraper.raspar()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_corpo_fora_de_utf8_levanta_erro(self, scraper):
+        self._registrar("<html>Em manutenção</html>".encode("latin-1"), tipo="text/html")
+
+        with pytest.raises(APIError, match="não é um calendário iCal"):
+            scraper.raspar()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_calendario_com_bom_e_lido(self, scraper):
+        self._registrar(b"\xef\xbb\xbf" + amostra_api("senado_sessoes_proximas/typical.ics"))
+
+        assert scraper.raspar()["uid"].tolist() == [607290]
