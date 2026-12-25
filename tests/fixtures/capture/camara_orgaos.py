@@ -23,12 +23,9 @@ O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12
 - ``camara_orgaos_membros/no_results.json`` — CPI da Nike desde 2000 (sem membros na API): 0.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
-
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_orgaos" / "samples"
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 CPIS_DESDE_1900 = {"cod_tipo_orgao": 4, "data_inicio": "1900-01-01", "data_fim": "2026-12-23"}
 ORGAOS = (
@@ -48,10 +45,10 @@ MEMBROS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    capturar_cenarios(ScraperCamaraOrgaos(debug=False), ORGAOS, saida / "camara_orgaos")
-    capturar_cenarios(ScraperCamaraOrgaosDetalhes(debug=False), DETALHES, saida / "camara_orgaos_detalhes")
-    capturar_cenarios(ScraperCamaraOrgaosMembros(debug=False), MEMBROS, saida / "camara_orgaos_membros")
+    saida = pasta_saida(__file__, __doc__)
+    capturar_tabela(ScraperCamaraOrgaos, ORGAOS, saida)
+    capturar_tabela(ScraperCamaraOrgaosDetalhes, DETALHES, saida)
+    capturar_tabela(ScraperCamaraOrgaosMembros, MEMBROS, saida)
 
 
 if __name__ == "__main__":

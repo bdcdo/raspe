@@ -15,13 +15,10 @@ single_page), ``assuntos``, ``classes_processo``, ``tipos_documento``, ``entes``
 Não há vazio: toda lista tem itens, e lista fora das 26 é recusada antes de pedir.
 """
 
-import json
-from pathlib import Path
 
 from raspe.scrapers.senado_referencias import ScraperSenadoReferencias
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_referencias" / "samples"
 ENTES = 5
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -44,19 +41,18 @@ LISTAS = tuple(
 )
 
 
-def _primeiros_entes(corpo: bytes) -> bytes:
+@enxugar_json
+def _primeiros_entes(entes: list[dict]) -> list[dict]:
     """Os primeiros entes e os primeiros com casa, na ordem da resposta."""
-    entes = json.loads(corpo)
     com_casa = [ente for ente in entes if ente["casa"]][:ENTES]
-    guardados = [ente for i, ente in enumerate(entes) if i < ENTES or ente in com_casa]
-    return json.dumps(guardados, ensure_ascii=False).encode()
+    return [ente for i, ente in enumerate(entes) if i < ENTES or ente in com_casa]
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0]) / "senado_referencias"
-    raspador = ScraperSenadoReferencias(debug=False)
-    capturar_cenarios(raspador, LISTAS, saida)
-    capturar_cenarios(raspador, (("entes.json", {"tabela": "processo/entes"}, 1),), saida, enxugar=_primeiros_entes)
+    saida = pasta_saida(__file__, __doc__)
+    capturar_tabela(ScraperSenadoReferencias, LISTAS, saida)
+    capturar_tabela(ScraperSenadoReferencias, (("entes.json", {"tabela": "processo/entes"}, 1),), saida,
+                    _primeiros_entes)
 
 
 if __name__ == "__main__":

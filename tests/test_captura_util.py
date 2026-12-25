@@ -1,15 +1,27 @@
-"""``capturar_paginas_lidas`` falha sozinho quando a busca não dá o que o cenário espera.
+"""Helpers dos scripts de captura (``tests/fixtures/capture/_util.py``).
 
-Sem a conferência, um ``no_results`` que trouxe linhas, ou um acesso recusado no
+``capturar_paginas_lidas`` falha sozinho quando a busca não dá o que o cenário espera:
+sem a conferência, um ``no_results`` que trouxe linhas, ou um acesso recusado no
 lugar da busca vazia, virava sample, e só a saída impressa mostrava o engano.
 """
 
 import asyncio
+from pathlib import Path
 
 import pytest
 
 from raspe.exceptions import ScraperError
-from tests.fixtures.capture._util import capturar_paginas_lidas
+from raspe.scrapers.senado_adm import ScraperSenadoCeaps
+from tests.fixtures.capture import _util
+from tests.fixtures.capture._util import (
+    capturar_paginas_lidas,
+    capturar_tabela,
+    cortar_lista,
+    enxugar_json,
+    pasta_saida,
+    sem_cpf,
+)
+from tests.test_samples_guardas import CPF_FICTICIO
 
 
 class _RaspadorFalso:
@@ -75,3 +87,40 @@ def test_cenario_que_nao_bate_falha_sem_gravar(paginas, linhas, erro, espera, me
     with pytest.raises(RuntimeError, match=mensagem):
         _capturar(raspador, ("no_results.html",), tmp_path, espera)
     assert not list(tmp_path.iterdir())
+
+
+def test_pasta_saida_sai_do_nome_do_script(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["senado_adm"])
+    samples = Path(__file__).resolve().parent / "ipea" / "samples"
+    assert pasta_saida("tests/fixtures/capture/ipea.py", "Captura.", "raspar") == samples / "raspar"
+    monkeypatch.setattr("sys.argv", ["senado_adm", "--saida", "/tmp/x"])
+    assert pasta_saida("ipea.py", None) == Path("/tmp/x")
+
+
+def test_capturar_tabela_grava_na_pasta_do_nome_da_tabela(mocker, tmp_path):
+    capturar = mocker.patch.object(_util, "capturar_cenarios")
+    capturar_tabela(ScraperSenadoCeaps, (), tmp_path)
+    raspador, cenarios, saida, enxugar = capturar.call_args.args
+    assert isinstance(raspador, ScraperSenadoCeaps) and saida == tmp_path / "senado_ceaps" and enxugar is None
+
+
+def test_enxugar_json_grava_o_corte_compacto():
+    @enxugar_json
+    def primeiros(itens: list) -> list:
+        return itens[:2]
+
+    assert primeiros('[{"a": "ç"}, 2, 3]'.encode()) == '[{"a":"ç"},2]'.encode()
+
+
+def test_cortar_lista_corta_so_a_lista_que_existe():
+    resposta = {"Vetos": {"Veto": [1, 2, 3]}, "Unico": {"Item": {"a": 1}}}
+    cortar_lista(resposta, "Vetos", "Veto", itens=2)
+    cortar_lista(resposta, "Unico", "Item", itens=2)
+    cortar_lista(resposta, "Falta", "Item", itens=2)
+    assert resposta == {"Vetos": {"Veto": [1, 2]}, "Unico": {"Item": {"a": 1}}}
+
+
+
+def test_sem_cpf_troca_o_cpf_e_deixa_o_cnpj():
+    corpo = '{"cpf":"12345678909","cnpjCpfFornecedor":"02012862000160"}'.encode()
+    assert sem_cpf(corpo) == f'{{"cpf":"{CPF_FICTICIO}","cnpjCpfFornecedor":"02012862000160"}}'.encode()

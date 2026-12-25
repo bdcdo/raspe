@@ -22,12 +22,9 @@ Cenários capturados (contagens de 23/12/2026):
 - ``no_results.json`` — termo absurdo, ``atos`` vazio.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.receita import ScraperReceita
 from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
-
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "receita" / "samples" / "raspar"
 
 BUSCA_PAGINADA = {"pesquisa": "repetro", "data_inicio": "2018-01-01", "data_fim": "2019-06-30"}
 
@@ -41,7 +38,7 @@ CENARIOS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__, "raspar")
     capturar_cenarios(ScraperReceita(debug=False), CENARIOS, saida)
 
 

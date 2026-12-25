@@ -27,12 +27,9 @@ Cenários capturados:
 - ``no_results.html`` — termo absurdo, sem paginação.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.capes import ScraperCapes
 from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
-
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "capes" / "samples" / "raspar"
 
 TERMO_PAGINADO = "natjus OR nat-jus"
 
@@ -46,7 +43,7 @@ CENARIOS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__, "raspar")
     capturar_cenarios(ScraperCapes(debug=False), CENARIOS, saida)
 
 

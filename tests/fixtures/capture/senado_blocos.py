@@ -15,12 +15,9 @@ Cenários (capturados em 2026-12-24):
   observações), ``bloco_346`` (vigentes e encerradas do bloco) e ``no_results``.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
-
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_blocos" / "samples"
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 # Raspador -> (arquivo de saída, parâmetros de raspar, página do raspe)
 CENARIOS = {
@@ -40,10 +37,9 @@ CENARIOS = {
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     for classe, cenarios in CENARIOS.items():
-        raspador = classe(debug=False)
-        capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower())
+        capturar_tabela(classe, cenarios, saida)
 
 
 if __name__ == "__main__":

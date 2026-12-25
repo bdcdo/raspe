@@ -33,7 +33,6 @@ from raspe.scrapers.camara_arquivos import ScraperCamaraArquivos
 from tests.fixtures.capture._util import dump_response, pasta_saida, primeiros_e
 from tests.test_samples_guardas import colunas_de_cpf, e_cpf, trocar_cpf
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_arquivos" / "samples" / "raspar"
 REGISTROS = 5
 
 
@@ -68,7 +67,7 @@ def _pessoa_fisica(linha: dict) -> bool:
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__, "raspar")
     saida.mkdir(parents=True, exist_ok=True)
     raspador = ScraperCamaraArquivos(debug=False)
 

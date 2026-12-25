@@ -19,8 +19,6 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   API manda como objeto); ``no_results``, a CMO (sem relatoria, ``Totais`` vazio).
 """
 
-import json
-from pathlib import Path
 
 from raspe.scrapers.senado_tramitacao import (
     ScraperSenadoAutores,
@@ -28,9 +26,8 @@ from raspe.scrapers.senado_tramitacao import (
     ScraperSenadoDistribuicaoRelatoria,
     ScraperSenadoProcessosEmTramitacao,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_tramitacao" / "samples"
 AUTORES = 8
 REPETIDO = "5672"
 
@@ -53,27 +50,25 @@ RELATORIA = (
 )
 
 
-def _primeiros_autores(corpo: bytes) -> bytes:
+@enxugar_json
+def _primeiros_autores(resposta: dict) -> dict:
     """Os primeiros autores e os do parlamentar repetido, na ordem da resposta."""
-    resposta = json.loads(corpo)
     autores = resposta["ListaAutores"]["Autores"]
     autores["Autor"] = [
         autor for i, autor in enumerate(autores["Autor"]) if i < AUTORES or autor["CodigoParlamentar"] == REPETIDO
     ]
-    return json.dumps(resposta, ensure_ascii=False, separators=(",", ":")).encode()
+    return resposta
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    autores = ScraperSenadoAutores(debug=False)
-    capturar_cenarios(autores, (("typical.json", {}, 1),), saida / autores.nome.lower(), enxugar=_primeiros_autores)
+    saida = pasta_saida(__file__, __doc__)
+    capturar_tabela(ScraperSenadoAutores, (("typical.json", {}, 1),), saida, _primeiros_autores)
     for classe, cenarios in (
         (ScraperSenadoProcessosEmTramitacao, TRAMITACAO),
         (ScraperSenadoDistribuicaoAutoria, AUTORIA),
         (ScraperSenadoDistribuicaoRelatoria, RELATORIA),
     ):
-        raspador = classe(debug=False)
-        capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower())
+        capturar_tabela(classe, cenarios, saida)
 
 
 if __name__ == "__main__":
