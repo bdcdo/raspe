@@ -5,7 +5,12 @@ from typing import Annotated
 from pydantic import BeforeValidator, Field
 
 from .base import (
-    AnoMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin, grafias_do_portal, sem_caixa_nem_acento,
+    AnoMixin,
+    OutputBase,
+    PaginasMixin,
+    PesquisaOpcionalMixin,
+    grafias_do_portal,
+    sem_caixa_nem_acento,
     sugestao_parecida,
 )
 
