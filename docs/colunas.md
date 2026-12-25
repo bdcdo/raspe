@@ -220,7 +220,7 @@ Schema: `OutputCamaraDespesas`.
 | `url_documento` | texto ou nulo | Endereço da imagem do documento, ou nulo. | https://www.camara.leg.br/cota-parlamentar/documentos/publ/3308/2023/7506338.pdf |
 | `nome_fornecedor` | texto | Nome do fornecedor. | RAMAL |
 | `cnpj_cpf_fornecedor` | texto | CNPJ ou CPF do fornecedor, só os números. Nos samples do raspe, o CPF de pessoa física é trocado por um fictício. | 00000000000006 |
-| `valor_liquido` | número | Valor líquido reembolsado, em reais. | -353.7 |
+| `valor_liquido` | número | Valor líquido reembolsado, em reais, com o sinal trocado, como a API o publica: negativo, menos nas `PASSAGEM AÉREA - SIGEPA`, que vêm com o sinal certo. | -353.7 |
 | `valor_glosa` | número | Valor glosado (não reembolsado), em reais. | 0.0 |
 | `num_ressarcimento` | texto ou nulo | Número do ressarcimento, ou nulo. | 0 |
 | `cod_lote` | inteiro | Código do lote. | 0 |
