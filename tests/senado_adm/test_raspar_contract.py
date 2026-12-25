@@ -1,10 +1,14 @@
-"""Contratos offline dos gastos e benefícios dos senadores (API administrativa do Senado).
+"""Contratos offline dos gastos, benefícios e gabinetes dos senadores (API administrativa do Senado).
 
 Samples reais, de ``tests/fixtures/capture/senado_adm.py``. O ano sem despesas da CEAPS
-responde 404 sem corpo e o senador fora de exercício, 404 com a explicação: os dois são
-simulados aqui. O auxílio-moradia e os escritórios vêm inteiros, sem filtro.
+responde 404 sem corpo e o senador fora de exercício, 404 com a explicação nos recursos
+utilizados e sem corpo nos gabinetes: os três são simulados aqui. O auxílio-moradia e os
+escritórios vêm inteiros, sem filtro.
 """
 
+import json
+
+import pandas as pd
 import pytest
 import responses
 
@@ -14,15 +18,19 @@ from raspe.schemas import (
     OutputSenadoAuxilioMoradia,
     OutputSenadoCeaps,
     OutputSenadoEscritoriosApoio,
+    OutputSenadoGabinetes,
+    OutputSenadoQuantitativosSenadores,
     OutputSenadoRecursosUtilizados,
 )
 from raspe.scrapers.senado_adm import (
     ScraperSenadoAuxilioMoradia,
     ScraperSenadoCeaps,
     ScraperSenadoEscritoriosApoio,
+    ScraperSenadoGabinetes,
+    ScraperSenadoQuantitativosSenadores,
     ScraperSenadoRecursosUtilizados,
 )
-from tests._helpers import registrar_404_senado_adm, registrar_api, registrar_csv_api
+from tests._helpers import amostra_api, registrar_404_senado_adm, registrar_api, registrar_csv_api
 
 
 def _registrar(caminho: str, amostra: str, **params: str) -> None:
@@ -170,3 +178,159 @@ def test_lista_sem_filtro_vazia(scraper_cls, caminho, saida):
     df = scraper_cls(debug=False).raspar()
 
     assert df.empty and list(df.columns) == saida.colunas()
+
+
+class TestGabinetes:
+    LINKS = [coluna for coluna in OutputSenadoGabinetes.colunas() if coluna.startswith("link_")]
+
+    @pytest.fixture
+    def scraper(self):
+        return ScraperSenadoGabinetes(debug=False)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_lista_completa(self, scraper):
+        """Sem id, vêm todos; a coluna do id pedido e os links, que o JSON não traz, saem nulos."""
+        _registrar("senadores", "senado_gabinetes/typical")
+
+        df = scraper.raspar()
+
+        assert list(df.columns) == OutputSenadoGabinetes.colunas()
+        assert len(df) == 5 and df["codigo_parlamentar"].is_unique
+        assert df.loc[0, ["codigo_parlamentar", "nome_parlamentar", "uf", "email", "mandato"]].tolist() == [
+            5672, "ALAN RICK", "AC", "sen.alanrick@senado.leg.br", "2023 / 2031"
+        ]
+        assert df[["id_senador", *self.LINKS]].isna().all().all()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_hal_traz_a_mesma_lista_com_os_links(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        _registrar("senadores", "senado_gabinetes/typical")
+        registrar_api(f"{API_SENADO_ADM}/v2/senadores", "senado_gabinetes/hal")
+        lista = scraper.raspar()
+
+        df = scraper.raspar(formato="hal")
+
+        assert list(df.columns) == OutputSenadoGabinetes.colunas()
+        campos = [coluna for coluna in df.columns if coluna not in self.LINKS]
+        pd.testing.assert_frame_equal(df[campos], lista[campos])
+        assert len(self.LINKS) == 8 and df[self.LINKS].notna().all().all()
+        assert df.loc[0, "link_self"] == f"{API_SENADO_ADM}/v1/senadores/5672"
+        assert df.loc[0, "link_perfil_legis"] == "https://legis.senado.leg.br/dadosabertos/senador/5672"
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_single_page_um_senador(self, scraper):
+        _registrar("senadores/5012", "senado_gabinetes/single_page")
+
+        df = scraper.raspar(id_senador=5012)
+
+        assert list(df.columns) == OutputSenadoGabinetes.colunas()
+        assert df[["id_senador", "codigo_parlamentar", "nome_parlamentar"]].values.tolist() == [
+            [5012, 5012, "RANDOLFE RODRIGUES"]
+        ]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_no_results_senador_fora_de_exercicio(self, scraper):
+        """O código de quem não está em exercício responde 404 sem corpo, como o inexistente."""
+        registrar_404_senado_adm(f"{API_SENADO_ADM}/v1/senadores/4981")
+
+        df = scraper.raspar(id_senador=4981)
+
+        assert df.empty and list(df.columns) == OutputSenadoGabinetes.colunas()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_hal_sem_a_lista_levanta_erro(self, scraper):
+        """A resposta HAL sem ``_embedded`` não passa por lista vazia: sempre há senadores em exercício."""
+        responses.add(responses.GET, f"{API_SENADO_ADM}/v2/senadores", json={"_links": {"self": {"href": "x"}}})
+
+        with pytest.raises(APIError, match="_embedded > senadorDtoList"):
+            scraper.raspar(formato="hal")
+
+    @staticmethod
+    def _hal_com(alterar) -> dict:
+        """O sample HAL com os links do primeiro senador alterados, e sem os links da raiz, que são opcionais."""
+        corpo = json.loads(amostra_api("senado_gabinetes/hal.json"))
+        del corpo["_links"]
+        alterar(corpo["_embedded"]["senadorDtoList"][0])
+        return corpo
+
+    @pytest.mark.parametrize(
+        "alterar",
+        [
+            lambda senador: senador.pop("_links"),
+            lambda senador: senador.update(_links=None),
+            lambda senador: senador["_links"].pop("perfil-legis"),
+            lambda senador: senador["_links"].update({"perfil-legis": [{"href": "x"}]}),
+            lambda senador: senador["_links"].update({"perfil-legis": {"url": "x"}}),
+        ],
+        ids=["sem_links", "links_nulo", "link_ausente", "link_em_lista", "link_sem_href"],
+    )
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_hal_sem_um_link_declarado_levanta_erro(self, scraper, alterar):
+        responses.add(responses.GET, f"{API_SENADO_ADM}/v2/senadores", json=self._hal_com(alterar))
+
+        with pytest.raises(APIError, match="não traz em '_links'"):
+            scraper.raspar(formato="hal")
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_hal_ignora_link_que_o_schema_nao_declara(self, scraper):
+        corpo = self._hal_com(lambda senador: senador["_links"].update(curies=[{"href": "x"}], novo={"href": "x"}))
+        responses.add(responses.GET, f"{API_SENADO_ADM}/v2/senadores", json=corpo)
+
+        df = scraper.raspar(formato="hal")
+
+        assert list(df.columns) == OutputSenadoGabinetes.colunas() and len(df) == 5
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_lista_de_ids_deixa_de_fora_quem_nao_esta_em_exercicio(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        _registrar("senadores/5012", "senado_gabinetes/single_page")
+        registrar_404_senado_adm(f"{API_SENADO_ADM}/v1/senadores/4981")
+
+        df = scraper.raspar(id_senador=[4981, 5012])
+
+        assert df["id_senador"].tolist() == [5012]
+
+    @pytest.mark.parametrize(
+        ("params", "mensagem"),
+        [({"id_senador": 5012, "formato": "hal"}, "não tem o formato 'hal'"), ({"formato": "csv"}, "formato")],
+    )
+    def test_formato_que_a_rota_nao_tem_levanta_erro(self, scraper, params, mensagem):
+        with pytest.raises(ValidationError, match=mensagem):
+            scraper.raspar(**params)
+
+
+class TestQuantitativosSenadores:
+    ROTA = f"{API_SENADO_ADM}/v1/senadores/quantitativos/senadores"
+
+    @pytest.fixture
+    def scraper(self):
+        return ScraperSenadoQuantitativosSenadores(debug=False)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical(self, scraper):
+        _registrar("senadores/quantitativos/senadores", "senado_quantitativos_senadores/typical")
+
+        df = scraper.raspar()
+
+        assert list(df.columns) == OutputSenadoQuantitativosSenadores.colunas()
+        assert len(df) == 13 and df["data"].is_unique
+        assert (df["data"].min(), df["data"].max()) == ("2017-12-01", "2021-12-01")
+        assert (df["ocupados_ativo"] + df["vagos_ativo"] == df["total_ativo"]).all()
+        assert (df["aposentados"] + df["instituidores_pensao"] == df["total_inativo"]).all()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_csv_igual_ao_json(self, scraper, mocker):
+        """O CSV traz as mesmas linhas e campos, com as colunas em outra ordem."""
+        mocker.patch("time.sleep")
+        _registrar("senadores/quantitativos/senadores", "senado_quantitativos_senadores/typical")
+        registrar_csv_api(f"{self.ROTA}/csv", "senado_quantitativos_senadores/typical")
+
+        pd.testing.assert_frame_equal(scraper.raspar(formato="csv"), scraper.raspar())
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_no_results(self, scraper):
+        responses.add(responses.GET, self.ROTA, json=[])
+
+        df = scraper.raspar()
+
+        assert df.empty and list(df.columns) == OutputSenadoQuantitativosSenadores.colunas()

@@ -1,0 +1,15 @@
+[
+{"cargo":"SENADOR DA REPÚBLICA","data":"2021-12-01","aposentados":67,"ocupados_ativo":85,"vagos_ativo":0,"total_ativo":85,"instituidores_pensao":72,"total_inativo":139,"beneficiarios_pensao":83},
+{"cargo":"SENADOR DA REPÚBLICA","data":"2021-08-01","aposentados":69,"ocupados_ativo":83,"vagos_ativo":0,"total_ativo":83,"instituidores_pensao":72,"total_inativo":141,"beneficiarios_pensao":84},
+{"cargo":"SENADOR DA REPÚBLICA","data":"2021-04-01","aposentados":73,"ocupados_ativo":81,"vagos_ativo":0,"total_ativo":81,"instituidores_pensao":66,"total_inativo":139,"beneficiarios_pensao":80},
+{"cargo":"SENADOR DA REPÚBLICA","data":"2020-12-01","aposentados":73,"ocupados_ativo":83,"vagos_ativo":0,"total_ativo":83,"instituidores_pensao":70,"total_inativo":143,"beneficiarios_pensao":84},
+{"cargo":"SENADOR DA REPÚBLICA","data":"2020-08-01","aposentados":73,"ocupados_ativo":81,"vagos_ativo":0,"total_ativo":81,"instituidores_pensao":71,"total_inativo":144,"beneficiarios_pensao":85},
+{"cargo":"SENADOR DA REPÚBLICA","data":"2020-04-01","aposentados":73,"ocupados_ativo":83,"vagos_ativo":0,"total_ativo":83,"instituidores_pensao":72,"total_inativo":145,"beneficiarios_pensao":86},
+{"cargo":"SENADOR DA REPÚBLICA","data":"2019-12-01","aposentados":73,"ocupados_ativo":82,"vagos_ativo":0,"total_ativo":82,"instituidores_pensao":73,"total_inativo":146,"beneficiarios_pensao":87},
+{"cargo":"SENADOR DA REPÚBLICA","data":"2019-08-01","aposentados":73,"ocupados_ativo":82,"vagos_ativo":0,"total_ativo":82,"instituidores_pensao":72,"total_inativo":145,"beneficiarios_pensao":87},
+{"cargo":"SENADOR DA REPÚBLICA","data":"2019-04-01","aposentados":71,"ocupados_ativo":81,"vagos_ativo":0,"total_ativo":81,"instituidores_pensao":72,"total_inativo":143,"beneficiarios_pensao":87},
+{"cargo":"SENADOR DA REPÚBLICA","data":"2018-12-01","aposentados":67,"ocupados_ativo":85,"vagos_ativo":0,"total_ativo":85,"instituidores_pensao":70,"total_inativo":137,"beneficiarios_pensao":84},
+{"cargo":"SENADOR DA REPÚBLICA","data":"2018-08-01","aposentados":67,"ocupados_ativo":90,"vagos_ativo":0,"total_ativo":90,"instituidores_pensao":71,"total_inativo":138,"beneficiarios_pensao":85},
+{"cargo":"SENADOR DA REPÚBLICA","data":"2018-04-01","aposentados":68,"ocupados_ativo":85,"vagos_ativo":0,"total_ativo":85,"instituidores_pensao":71,"total_inativo":139,"beneficiarios_pensao":85},
+{"cargo":"SENADOR DA REPÚBLICA","data":"2017-12-01","aposentados":70,"ocupados_ativo":86,"vagos_ativo":0,"total_ativo":86,"instituidores_pensao":70,"total_inativo":140,"beneficiarios_pensao":84}
+]

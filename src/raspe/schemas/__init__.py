@@ -122,11 +122,15 @@ from .saudelegis import InputSaudeLegis, OutputSaudeLegis
 from .senado import InputSenado, OutputSenado
 from .senado_adm import (
     InputSenadoAdmSemFiltro,
+    InputSenadoAdmSoFormato,
     InputSenadoCeaps,
+    InputSenadoGabinetes,
     InputSenadoRecursosUtilizados,
     OutputSenadoAuxilioMoradia,
     OutputSenadoCeaps,
     OutputSenadoEscritoriosApoio,
+    OutputSenadoGabinetes,
+    OutputSenadoQuantitativosSenadores,
     OutputSenadoRecursosUtilizados,
 )
 from .senado_blocos import (
@@ -331,6 +335,8 @@ __all__ = [
     "InputSenadoCeaps",
     "InputSenadoRecursosUtilizados",
     "InputSenadoAdmSemFiltro",
+    "InputSenadoGabinetes",
+    "InputSenadoAdmSoFormato",
     "InputSenadoAutores",
     "InputSenadoDistribuicaoAutoria",
     "InputSenadoDistribuicaoRelatoria",
@@ -453,6 +459,8 @@ __all__ = [
     "OutputSenadoServidoresPensionistas",
     "OutputSenadoServidoresReferencias",
     "OutputSenadoEstagiarios",
+    "OutputSenadoGabinetes",
+    "OutputSenadoQuantitativosSenadores",
     "OutputSenadoAutores",
     "OutputSenadoDistribuicaoAutoria",
     "OutputSenadoDistribuicaoRelatoria",

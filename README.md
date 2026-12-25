@@ -222,7 +222,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (normas) | `raspe.senado_normas()`, `senado_normas_detalhes()`, `senado_termos()` | Pesquisa de normas federais, o detalhe de cada norma (publicações, alterações feitas e sofridas, indexação) e o catálogo de termos que as indexa, pela API oficial de Dados Abertos |
 | Senado (orçamento) | `raspe.senado_orcamento_lotes()`, `senado_orcamento_oficios()` | Lotes de emendas ao orçamento por autor e projeto de lei orçamentária, e os ofícios de apoio às emendas, com as emendas apoiadas, pela API oficial de Dados Abertos |
 | Senado (notas taquigráficas e vídeos) | `raspe.senado_notas_taquigraficas()`, `senado_videos()`, `senado_reunioes_notas()` | O texto das notas taquigráficas e os trechos de vídeo das sessões plenárias e das reuniões de comissão, e se a reunião tem notas, pela API oficial de Dados Abertos |
-| Senado (gastos dos senadores) | `raspe.senado_ceaps()`, `senado_recursos_utilizados()`, `senado_auxilio_moradia()`, `senado_escritorios_apoio()` | As despesas da cota parlamentar (CEAPS), o resumo anual dos recursos de cada senador em exercício, o auxílio-moradia e os imóveis funcionais e os escritórios de apoio, pela API de Dados Abertos Administrativos |
+| Senado (gastos e gabinetes dos senadores) | `raspe.senado_ceaps()`, `senado_recursos_utilizados()`, `senado_auxilio_moradia()`, `senado_escritorios_apoio()`, `senado_gabinetes()`, `senado_quantitativos_senadores()` | As despesas da cota parlamentar (CEAPS), o resumo anual dos recursos de cada senador em exercício, o auxílio-moradia e os imóveis funcionais, os escritórios de apoio, o contato dos gabinetes e a contagem de senadores e ex-senadores na folha, pela API de Dados Abertos Administrativos |
 | Senado (servidores) | `raspe.senado_servidores()`, `senado_servidores_ativos()`, `senado_servidores_aposentados()`, `senado_servidores_cedidos_ao_senado()`, `senado_servidores_cedidos_pelo_senado()`, `senado_servidores_exonerados()`, `senado_servidores_pensionistas()`, `senado_servidores_referencias()`, `senado_estagiarios()` | O cadastro de servidores, os ativos com jornada e lotação, os aposentados, os cedidos, as exonerações, os pensionistas, as listas de cargos e lotações e os estagiários, pela API de Dados Abertos Administrativos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
@@ -769,9 +769,9 @@ Regras da API (vistas em 24/12/2026):
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
-### Senado: gastos e benefícios dos senadores
+### Senado: gastos, benefícios e gabinetes dos senadores
 
-Quatro tabelas da API de Dados Abertos Administrativos do Senado (`adm.senado.gov.br`):
+Seis tabelas da API de Dados Abertos Administrativos do Senado (`adm.senado.gov.br`):
 
 ```python
 import raspe
@@ -787,6 +787,14 @@ raspe.senado_recursos_utilizados().raspar(id_senador=[5012, 5672])  # sem ano, o
 # Quem recebe auxílio-moradia ou ocupa imóvel funcional, e os escritórios de apoio nos estados
 raspe.senado_auxilio_moradia().raspar()
 raspe.senado_escritorios_apoio().raspar()
+
+# O gabinete de cada senador em exercício: contato, chefe de gabinete, nascimento e mandato
+raspe.senado_gabinetes().raspar()
+raspe.senado_gabinetes().raspar(id_senador=[5012, 5672])
+raspe.senado_gabinetes().raspar(formato="hal")  # a mesma lista, com os links de cada senador
+
+# Quantos senadores, aposentados e pensões constam da folha de pagamento, por data
+raspe.senado_quantitativos_senadores().raspar()
 ```
 
 Regras da API (vistas em 24/12/2026):
@@ -796,6 +804,8 @@ Regras da API (vistas em 24/12/2026):
 - O fornecedor pessoa física vem com o CPF mascarado pela API (`123.***.***-45`) e com o nome. O `detalhamento` às vezes nomeia passageiros e servidores.
 - Os recursos utilizados só valem para senador em exercício. O código de outro senador responde 404 ("Senador não encontrado"), e o raspe levanta `APIError`; numa lista, o que falta fica de fora, com um aviso. As despesas da cota, os benefícios e o pessoal ficam em listas de objetos, como a API os escreve.
 - O auxílio-moradia e os escritórios de apoio vêm inteiros e sem o código do senador: cruzam com as outras tabelas pelo nome.
+- Os gabinetes são os dos 81 senadores em exercício. `formato="hal"` traz os mesmos senadores e campos e preenche as colunas `link_*`, com os endereços de cada um nesta API e na legislativa; só vale na lista completa. O código de quem não está em exercício responde 404 sem corpo, como o inexistente, e sai vazio, sem aviso.
+- Os quantitativos vêm inteiros, com 13 datas, de quatro em quatro meses, de dezembro de 2017 a dezembro de 2021: a API não traz nada depois. Contam quem consta da folha, e não as cadeiras, e por isso os ocupados chegam a 90. O CSV (`formato="csv"`) é igual ao JSON.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

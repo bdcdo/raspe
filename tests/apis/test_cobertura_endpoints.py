@@ -78,7 +78,6 @@ _ADM_CSV = (
     "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/documentos_fiscais/csv",
     "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/empenhos/csv",
     "/v1/senadores/aposentados/csv",
-    "/v1/senadores/quantitativos/senadores/csv",
     "/v1/servidores/horas-extras/{ano}/{mes}/csv",
     "/v1/servidores/pensionistas/remuneracoes/{ano}/{mes}/csv",
     "/v1/servidores/quantitativos/cargos-funcoes/csv",
@@ -253,13 +252,6 @@ EXCLUIDOS = {
         )
         for caminho in _ADM_CONTRATACOES
     },
-    ("senado_adm", "/v1/senadores"): (
-        "senadores em exercício com o contato do gabinete e o chefe de gabinete: entra no PR dos senadores da série "
-        "de #29"
-    ),
-    ("senado_adm", "/v2/senadores"): "a mesma lista de /senadores, com links HATEOAS: entra no PR dos senadores",
-    ("senado_adm", "/v1/senadores/{codigoParlamentar}"): "um senador da lista de /senadores: entra no PR dos senadores",
-    ("senado_adm", "/v1/senadores/quantitativos/senadores"): "contagem dos senadores: entra no PR dos senadores",
     **{
         ("senado_adm", caminho): (
             "ex-senadores aposentados e pensionistas: entram no PR dos aposentados da série de #29"

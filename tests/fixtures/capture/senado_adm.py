@@ -1,4 +1,4 @@
-"""Script ad-hoc para capturar samples dos gastos e benefícios dos senadores (API administrativa do Senado).
+"""Script ad-hoc para capturar samples dos gastos, benefícios e gabinetes dos senadores (API administrativa do Senado).
 
 Roda como módulo, da raiz do repositório:
 ``python -m tests.fixtures.capture.senado_adm [--saida PASTA]``.
@@ -18,6 +18,11 @@ os commitados. Cenários (capturados em 2026-12-24):
 - Auxílio-moradia (``senado_auxilio_moradia``) e escritórios de apoio
   (``senado_escritorios_apoio``): ``typical``, os primeiros da lista e o primeiro com
   auxílio-moradia ou com telefone.
+- Gabinetes (``senado_gabinetes``): ``typical``, os primeiros dos 81 senadores e o primeiro com
+  fax; ``hal``, os mesmos em ``/v2/senadores``, com os links; ``single_page``, o senador 5012.
+  O senador fora de exercício responde 404 sem corpo, que o teste de contrato simula.
+- Quantitativos (``senado_quantitativos_senadores``): ``typical.json`` e ``typical.csv``, a
+  série inteira (13 datas).
 """
 
 import csv
@@ -29,6 +34,8 @@ from raspe.scrapers.senado_adm import (
     ScraperSenadoAuxilioMoradia,
     ScraperSenadoCeaps,
     ScraperSenadoEscritoriosApoio,
+    ScraperSenadoGabinetes,
+    ScraperSenadoQuantitativosSenadores,
     ScraperSenadoRecursosUtilizados,
 )
 from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida, primeiros_e
@@ -45,6 +52,9 @@ RECURSOS = (
     ("ano_corrente.json", {"id_senador": 5012}, 1),
 )
 SEM_FILTRO = (("typical.json", {}, 1),)
+GABINETES = (("typical.json", {}, 1), ("hal.json", {"formato": "hal"}, 1))
+GABINETE = (("single_page.json", {"id_senador": 5012}, 1),)
+QUANTITATIVOS = (("typical.json", {}, 1), ("typical.csv", {"formato": "csv"}, 1))
 
 
 def _pessoa_juridica_ou_sem_fornecedor(despesa: dict) -> bool:
@@ -94,10 +104,16 @@ def _com_telefone(escritorio: dict) -> bool:
 def _lista_enxuta(caso: Callable[[dict], bool]) -> Callable[[bytes], bytes]:
     @enxugar_json
     def enxugar(resposta: dict) -> dict:
-        resposta["data"] = primeiros_e(resposta["data"], caso)
+        # O HAL (/v2) traz a lista em _embedded.
+        dono, chave = (resposta["_embedded"], "senadorDtoList") if "_embedded" in resposta else (resposta, "data")
+        dono[chave] = primeiros_e(dono[chave], caso)
         return resposta
 
     return enxugar
+
+
+def _com_fax(senador: dict) -> bool:
+    return senador["fax"] != "-"
 
 
 def main() -> None:
@@ -108,6 +124,9 @@ def main() -> None:
         (ScraperSenadoRecursosUtilizados, RECURSOS, None),
         (ScraperSenadoAuxilioMoradia, SEM_FILTRO, _lista_enxuta(_com_auxilio)),
         (ScraperSenadoEscritoriosApoio, SEM_FILTRO, _lista_enxuta(_com_telefone)),
+        (ScraperSenadoGabinetes, GABINETES, _lista_enxuta(_com_fax)),
+        (ScraperSenadoGabinetes, GABINETE, None),
+        (ScraperSenadoQuantitativosSenadores, QUANTITATIVOS, None),
     ):
         capturar_tabela(classe, cenarios, saida, enxugar)
 

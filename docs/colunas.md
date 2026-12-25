@@ -1401,6 +1401,35 @@ Schema: `OutputSenadoEstagiarios`.
 | `sigla_orgao` | texto | Sigla da unidade do estágio. | NGCTI |
 | `nome_orgao` | texto | Unidade do estágio. | NÚCLEO DE GESTÃO DE CONTRATOS DE TECNOLOGIA DA INFORMAÇÃO |
 
+## `raspe.senado_gabinetes()`
+
+Schema: `OutputSenadoGabinetes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_senador` | inteiro ou nulo | Senador pedido em `id_senador`; nulo na lista completa. | 5012 |
+| `codigo_parlamentar` | inteiro | Código do senador, o `id_senador` das tabelas por senador. | 5672 |
+| `nome_parlamentar` | texto | Nome parlamentar, em maiúsculas. | ALAN RICK |
+| `titular_suplente` | texto ou nulo | Se é o titular do mandato ou qual suplente. | Titular |
+| `uf` | texto ou nulo | UF que o senador representa. | AC |
+| `partido` | texto ou nulo | Partido atual. | REPUBLICANOS |
+| `endereco` | texto ou nulo | Endereço do gabinete no Senado, com os espaços repetidos que a API manda. | SENADO FEDERAL ANEXO 2   ALA TEOTÔNIO VILELA GABINETE 05 |
+| `telefones` | texto ou nulo | Telefones do gabinete, separados por ponto e vírgula. | (61)3303-9011; (61)3303-9014 |
+| `fax` | texto ou nulo | Fax do gabinete; `-` se não há. | - |
+| `data_nascimento` | texto ou nulo | Data de nascimento (DD/MM/AAAA). | 23/10/1976 |
+| `email` | texto ou nulo | E-mail do gabinete. | sen.alanrick@senado.leg.br |
+| `chefe_gabinete` | texto ou nulo | Nome do chefe de gabinete. | Maria Janete Sousa Dos Santos |
+| `aniversario` | texto ou nulo | Dia e mês do aniversário. | 23/out |
+| `mandato` | texto ou nulo | Anos de início e de fim do mandato. | 2023 / 2031 |
+| `link_self` | texto ou nulo | Endereço do senador nesta API; só com `formato="hal"`. | https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/5672 |
+| `link_recursos_utilizados` | texto ou nulo | Endereço dos recursos utilizados no ano corrente (os de `raspe.senado_recursos_utilizados()`); só com `formato="hal"`. | https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/5672/recursos-utilizados?ano=2026&formato=json |
+| `link_perfil_legis` | texto ou nulo | Endereço do senador na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672 |
+| `link_discursos` | texto ou nulo | Endereço dos discursos na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/discursos |
+| `link_comissoes` | texto ou nulo | Endereço das comissões na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/comissoes |
+| `link_mandatos` | texto ou nulo | Endereço dos mandatos na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/mandatos |
+| `link_filiacoes` | texto ou nulo | Endereço das filiações partidárias na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/filiacoes |
+| `link_cargos` | texto ou nulo | Endereço dos cargos na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/cargos |
+
 ## `raspe.senado_liderancas()`
 
 Schema: `OutputSenadoLiderancas`.
@@ -1741,6 +1770,22 @@ Schema: `OutputSenadoProcessosEmTramitacao`.
 | `descricao_tipo_proposicao` | texto | Tipo de processo. | Proposta de Emenda à Constituição |
 | `ano` | inteiro | Ano dos processos. | 2023 |
 | `quantidade` | inteiro | Processos do tipo e do ano no colegiado. | 23 |
+
+## `raspe.senado_quantitativos_senadores()`
+
+Schema: `OutputSenadoQuantitativosSenadores`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `cargo` | texto | Cargo contado, sempre o de senador. | SENADOR DA REPÚBLICA |
+| `data` | texto | Data da contagem (AAAA-MM-DD). | 2021-12-01 |
+| `aposentados` | inteiro | Ex-senadores aposentados. | 67 |
+| `ocupados_ativo` | inteiro | Senadores ativos na folha; pode passar das 81 cadeiras. | 85 |
+| `vagos_ativo` | inteiro | Cargos vagos. | 0 |
+| `total_ativo` | inteiro | Soma de ocupados e vagos. | 85 |
+| `instituidores_pensao` | inteiro | Senadores falecidos que deixaram pensão. | 72 |
+| `total_inativo` | inteiro | Soma de aposentados e instituidores de pensão. | 139 |
+| `beneficiarios_pensao` | inteiro | Pessoas que recebem as pensões. | 83 |
 
 ## `raspe.senado_recursos_utilizados()`
 
