@@ -60,7 +60,6 @@ _APELIDOS_DE_REFERENCIA = {
 # A API administrativa (senado_adm) entra inteira (decisão de 24/12/2026), e nenhuma rota dela pode vir para cá. A rota
 # JSON e a gêmea em CSV são uma tabela só, com formato="csv".
 EXCLUIDOS = {
-    ("senado", "/plenario/agenda/atual/iCal"): "calendário iCal, não é tabela",
     ("senado", "/comissao/lista/{tipo}"): (
         "subconjunto de senado_comissoes, com menos campos (visto em 2026-12-24: os 16, 2 e 3 colegiados de "
         "permanente, cpi e temporaria estão todos entre os 219 de /comissao/lista/colegiados; orgaos vem vazio)"
@@ -93,7 +92,10 @@ EXCLUIDOS = {
         "arquivo binário; o texto puro está em senado_discursos_texto"
     ),
     ("senado", "/comissao/reuniao/{sigla}/documento/{tipoDocumento}"): "devolve um link para um documento",
-    ("senado", "/comissao/agenda/atual/iCal"): "calendário iCal, não é tabela",
+    ("senado", "/comissao/agenda/atual/iCal"): (
+        "sem amostra: 200 com corpo vazio em 2026-12-25, no recesso (a agenda das comissões em JSON também vem vazia "
+        "nos 30 dias seguintes). Entra como SenadoICalScraper, igual a senado_sessoes_proximas, quando houver reunião"
+    ),
     ("senado", "/comissao/agenda/{dataReferencia}"): (
         "recorte de um dia da agenda por período de senado_reunioes (as 4 reuniões de 28/11/2024 nas duas, visto "
         "em 2026-12-24)"

@@ -55,6 +55,9 @@ Capturados em 2026-12-25:
   ``448189`` (itens com resultados, usos da palavra e discussões), ``70961`` (com a verificação dos
   eventos) e ``no_results``, a 69472, não realizada, que a API responde com 200 e corpo vazio; o
   código inexistente responde 404, que o teste de contrato simula.
+- Próximas sessões (``senado_sessoes_proximas``), o calendário iCal dos 30 dias seguintes ao dia da
+  captura: ``typical``, de 25/12/2026, com a sessão solene de posse de 05/01/2027. A agenda muda a cada
+  dia, e a recaptura troca o sample.
 """
 
 
@@ -64,6 +67,7 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesCongresso,
     ScraperSenadoSessoesDetalhes,
     ScraperSenadoSessoesPauta,
+    ScraperSenadoSessoesProximas,
     ScraperSenadoSessoesRealizadas,
     ScraperSenadoSessoesResultados,
     ScraperSenadoSessoesResultadosCongresso,
@@ -121,6 +125,7 @@ REALIZADAS = (
     *((f"{codigo}.json", {"id_sessao": codigo}, 1) for codigo in (449578, 83239, 448189, 70961)),
     ("no_results.json", {"id_sessao": 69472}, 1),
 )
+PROXIMAS = (("typical.ics", {}, 1),)
 LEGISLATURAS = tuple(
     (f"{cenario}.json", {"data": dia}, 1)
     for cenario, dia in (("atual", "2024-12-19"), ("antiga", "1950-01-01"), ("no_results", "1800-01-01"))
@@ -171,6 +176,7 @@ def main() -> None:
     for classe, cenarios in (
         (ScraperSenadoSessoes, AGENDA), (ScraperSenadoSessoesPauta, PAUTA), (ScraperSenadoSessoesDetalhes, DETALHE),
         (ScraperSenadoSessoesResultados, RESULTADOS), (ScraperSenadoLegislaturas, LEGISLATURAS),
+        (ScraperSenadoSessoesProximas, PROXIMAS),
     ):
         capturar_tabela(classe, cenarios, saida)
     capturar_tabela(ScraperSenadoSessoesCongresso, AGENDA_CONGRESSO, saida, _duas_materias)

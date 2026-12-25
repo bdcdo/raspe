@@ -3094,6 +3094,21 @@ Schema: `OutputSenadoSessoesPauta`.
 | `itens_resultado` | lista de objetos | Resultados do item (a votação, o encaminhamento); vazia sem. | [{'codItemResultado': '162293', 'codItemPauta': '162026', 'seqItemDeliberado': '2', 'txtTituloResultado': '-', 'desItemResultado': 'Projeto de Decreto Legislativo nº 88, de 2020, da Câmara dos Deputados, que', 'indNominal': 'S', 'qtdSim': '75', 'qtdNao': '0', 'qtdAbstencao': '0', 'qtdQuorum': '75', 'txtResultado': None, 'txtEncaminhamento': None, 'txtDecisao': 'Aprovado. A Presidência assina e promulga e encaminha à publicação. Será feita a comunicação à Câmara dos Deputados.', 'txtDestino': None, 'indItemPrincipal': 'S'}] |
 | `id_sessao` | inteiro ou nulo | Sessão pedida em `id_sessao`, igual a `codigo_encontro_legislativo`. | 273718 |
 
+## `raspe.senado_sessoes_proximas()`
+
+Schema: `OutputSenadoSessoesProximas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `dtstamp` | texto ou nulo | Hora em que a API gerou o calendário (AAAAMMDDTHHMMSSZ, em UTC): a da consulta, não a da sessão. | 20261225T223440Z |
+| `dtstart` | texto | Início previsto (AAAAMMDDTHHMMSS, sem fuso, na hora de Brasília). | 20270105T093000 |
+| `dtend` | texto ou nulo | Fim previsto (AAAAMMDDTHHMMSS, sem fuso). | 20270105T133000 |
+| `summary` | texto ou nulo | Título: o tipo da sessão e a hora. | Sessão solene  às 9:30h. |
+| `location` | texto ou nulo | Local. | Plenário da Câmara dos Deputados |
+| `uid` | inteiro | Código da sessão, como `codigo_sessao` de `raspe.senado_sessoes()` e `id_sessao` das tabelas por sessão. | 607290 |
+| `organizer` | texto ou nulo | Casa: SF (Senado) ou CN (Congresso). | CN |
+| `description` | texto ou nulo | Dia, horário, local, tipo de presença, situação e finalidade, em linhas. | Tipo de presença: Presencial  Situação: Convocada |
+
 ## `raspe.senado_sessoes_realizadas()`
 
 Schema: `OutputSenadoSessoesRealizadas`.

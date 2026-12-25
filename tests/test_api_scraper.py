@@ -21,6 +21,7 @@ from raspe.api_scraper import (
     SenadoAPIScraper,
     _meses,
     achatar,
+    ler_ical,
     nome_de_coluna,
 )
 from raspe.exceptions import APIError, ScraperError, ValidationError
@@ -1415,3 +1416,27 @@ def test_erro_do_validador_do_modelo_vai_na_mensagem_sem_campo():
     """O erro do modelo inteiro não tem campo em ``loc``: antes, a tradução levantava IndexError."""
     with pytest.raises(ValidationError, match=r"inválidos:\n  - a regra do modelo falhou\nParâmetros aceitos"):
         validar_entrada(_InputComRegra, {"a": 1}, "X.raspar()")
+
+
+class TestLerIcal:
+    def test_desdobra_linhas_e_tira_escapes(self):
+        texto = (
+            "BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nUID:1\r\nDESCRIPTION:Dia: terça\\, 9h\\nLocal: Plen\r\n ário\\; "
+            "sala \\\\ 2\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n"
+        )
+
+        assert ler_ical(texto) == [{"UID": "1", "DESCRIPTION": "Dia: terça, 9h\nLocal: Plenário; sala \\ 2"}]
+
+    def test_parametros_ficam_de_fora_e_a_repetida_fica_com_o_primeiro(self):
+        texto = (
+            'BEGIN:VEVENT\nDTSTART;TZID="America/Sao_Paulo: BR":20270105T093000\nattendee:a\nATTENDEE:b\n'
+            "END:VEVENT\n"
+        )
+
+        assert ler_ical(texto) == [{"DTSTART": "20270105T093000", "ATTENDEE": "a"}]
+
+    def test_so_le_os_eventos(self):
+        texto = "BEGIN:VCALENDAR\nPRODID:x\nBEGIN:VEVENT\nUID:1\nEND:VEVENT\nBEGIN:VEVENT\nUID:2\nEND:VEVENT\n"
+
+        assert ler_ical(texto) == [{"UID": "1"}, {"UID": "2"}]
+        assert not ler_ical("BEGIN:VCALENDAR\r\nEND:VCALENDAR\r\n")

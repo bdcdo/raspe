@@ -99,6 +99,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionados o resumo e o registro da sessão realizada das sessões plenárias pela API oficial de Dados Abertos do
   Senado: `raspe.senado_sessoes_resumo()` e `raspe.senado_sessoes_realizadas()`, por código da sessão (`id_sessao`)
   (#29).
+- Adicionada a agenda do plenário do Senado e do Congresso dos próximos 30 dias, do calendário iCal da API oficial
+  de Dados Abertos do Senado: `raspe.senado_sessoes_proximas()`, um evento por linha (#29).
 - Adicionadas as reuniões de comissão do Senado e do Congresso pela API oficial de Dados Abertos:
   `raspe.senado_reunioes()`, por período (exige `data_inicio`, em janelas de um mês, porque a API corta a consulta
   em 31 dias) ou por código (`id_reuniao`) (#29).

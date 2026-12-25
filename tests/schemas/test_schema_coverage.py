@@ -121,6 +121,7 @@ from raspe.schemas import (
     InputSenadoServidoresReferencias,
     InputSenadoSessoes,
     InputSenadoSessoesCongresso,
+    InputSenadoSessoesProximas,
     InputSenadoSessoesResultados,
     InputSenadoSessoesResultadosCongresso,
     InputSenadoSupridos,
@@ -279,6 +280,7 @@ from raspe.schemas import (
     OutputSenadoSessoesCongresso,
     OutputSenadoSessoesDetalhes,
     OutputSenadoSessoesPauta,
+    OutputSenadoSessoesProximas,
     OutputSenadoSessoesRealizadas,
     OutputSenadoSessoesResultados,
     OutputSenadoSessoesResultadosCongresso,
@@ -468,6 +470,7 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesCongresso,
     ScraperSenadoSessoesDetalhes,
     ScraperSenadoSessoesPauta,
+    ScraperSenadoSessoesProximas,
     ScraperSenadoSessoesRealizadas,
     ScraperSenadoSessoesResultados,
     ScraperSenadoSessoesResultadosCongresso,
@@ -664,6 +667,10 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoSessoesRealizadas: Registro(
         InputSenadoPorSessao, OutputSenadoSessoesRealizadas, ScraperSenadoSessoesRealizadas, "senado_sessoes",
         _amostras("senado_sessoes_realizadas", "449578", "83239", "448189", "70961"),
+    ),
+    ScraperSenadoSessoesProximas: Registro(
+        InputSenadoSessoesProximas, OutputSenadoSessoesProximas, ScraperSenadoSessoesProximas, "senado_sessoes",
+        ("senado_sessoes_proximas/typical.ics",),
     ),
     ScraperSenadoAutores: Registro(
         InputSenadoAutores, OutputSenadoAutores, ScraperSenadoAutores, "senado_tramitacao",
