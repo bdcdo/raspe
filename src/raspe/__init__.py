@@ -187,10 +187,13 @@ from .scrapers.senado_servidores import (
     ScraperSenadoServidoresReferencias,
 )
 from .scrapers.senado_sessoes import (
+    ScraperSenadoLegislaturas,
     ScraperSenadoSessoes,
+    ScraperSenadoSessoesCongresso,
     ScraperSenadoSessoesDetalhes,
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
+    ScraperSenadoSessoesResultadosCongresso,
 )
 from .scrapers.senado_supridos import (
     ScraperSenadoSupridos,
@@ -2938,6 +2941,70 @@ def senado_sessoes_resultados(**kwargs: Any) -> ScraperSenadoSessoesResultados:
     return ScraperSenadoSessoesResultados(**kwargs)
 
 
+def senado_sessoes_congresso(**kwargs: Any) -> ScraperSenadoSessoesCongresso:
+    """
+    Cria um raspador para a agenda das sessões do Congresso Nacional (API de Dados Abertos do Senado).
+
+    Uma sessão do Congresso por linha, em cada dia em que acontece, com o tipo (código e sigla), o evento, as
+    matérias e os oradores. ``raspar()`` pede ``data_inicio`` (sem ``data_fim``, vai até hoje) e faz uma consulta
+    só; o dia único vai à agenda do dia. A agenda do Congresso começa em maio de 2012.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSessoesCongresso: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_sessoes_congresso().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+    """
+    return ScraperSenadoSessoesCongresso(**kwargs)
+
+
+def senado_sessoes_resultados_congresso(**kwargs: Any) -> ScraperSenadoSessoesResultadosCongresso:
+    """
+    Cria um raspador para o resultado das sessões do Congresso Nacional num dia (API de Dados Abertos do Senado).
+
+    Uma sessão do Congresso por linha, com a legislatura e, em listas, os itens com a apreciação, os vetos e as
+    votações. ``raspar()`` pede ``data_sessao`` (um dia ou uma lista, como ``data`` de
+    ``senado_sessoes_congresso()``). O dia sem sessão sai sem linhas, também o que a API não traz: de abril de
+    2017 a 2019, nenhum, e de 2020 a 2022, boa parte. O código da sessão só cruza com o da agenda desde 15/08/2024.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSessoesResultadosCongresso: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_sessoes_resultados_congresso().raspar(data_sessao="2024-12-19")
+    """
+    return ScraperSenadoSessoesResultadosCongresso(**kwargs)
+
+
+def senado_legislaturas(**kwargs: Any) -> ScraperSenadoLegislaturas:
+    """
+    Cria um raspador para a legislatura de um dia (API de Dados Abertos do Senado).
+
+    Uma linha por dia pedido, com o número, o início, o fim e a eleição da legislatura e, em lista, as sessões
+    legislativas. ``raspar()`` pede ``data`` (um dia ou uma lista); o dia anterior à primeira legislatura sai sem
+    linhas.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoLegislaturas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_legislaturas().raspar(data="2024-12-19")
+    """
+    return ScraperSenadoLegislaturas(**kwargs)
+
+
 def senado_senadores(**kwargs: Any) -> ScraperSenadoSenadores:
     """
     Cria um raspador para os senadores em exercício hoje (API de Dados Abertos do Senado).
@@ -3581,6 +3648,9 @@ __all__ = [
     "senado_sessoes_detalhes",
     "senado_sessoes_pauta",
     "senado_sessoes_resultados",
+    "senado_sessoes_congresso",
+    "senado_sessoes_resultados_congresso",
+    "senado_legislaturas",
     "senado_senadores",
     "senado_senadores_afastados",
     "senado_senadores_legislatura",

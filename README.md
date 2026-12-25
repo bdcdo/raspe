@@ -215,7 +215,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (comissões) | `raspe.senado_comissoes()`, `senado_comissoes_detalhes()`, `senado_comissoes_membros()`, `senado_comissoes_mistas_membros()` | Colegiados do Senado e do Congresso em atividade, os detalhes de cada um, a composição atual de cada um e os membros das comissões mistas num período, pela API oficial de Dados Abertos |
 | Senado (blocos e lideranças) | `raspe.senado_blocos()`, `senado_blocos_detalhes()`, `senado_liderancas()` | Blocos parlamentares do Senado e os detalhes de cada bloco (também os da Câmara), e as lideranças do Senado, da Câmara e do Congresso, pela API oficial de Dados Abertos |
 | Senado (reuniões de comissão) | `raspe.senado_reunioes()` | Reuniões das comissões do Senado e do Congresso num período ou por código, com a situação, o presidente e a pauta, pela API oficial de Dados Abertos |
-| Senado (sessões plenárias) | `raspe.senado_sessoes()`, `senado_sessoes_pauta()`, `senado_sessoes_detalhes()`, `senado_sessoes_resultados()` | Agenda do plenário do Senado e do Congresso num período, a pauta e o registro de cada sessão e o resultado dos itens apreciados, pela API oficial de Dados Abertos |
+| Senado (sessões plenárias) | `raspe.senado_sessoes()`, `senado_sessoes_pauta()`, `senado_sessoes_detalhes()`, `senado_sessoes_resultados()`, `senado_sessoes_congresso()`, `senado_sessoes_resultados_congresso()`, `senado_legislaturas()` | Agenda do plenário do Senado e do Congresso num período, a pauta e o registro de cada sessão, o resultado dos itens apreciados, a agenda e o resultado próprios do Congresso e a legislatura de um dia, pela API oficial de Dados Abertos |
 | Senado (referências) | `raspe.senado_referencias()` | Tipos, siglas, classes e códigos que as demais tabelas do Senado usam (tipos de colegiado, de cargo e de sessão, partidos, legislaturas, tipos de norma, assuntos e entes dos processos), pela API oficial de Dados Abertos |
 | Senado (o que tramita hoje) | `raspe.senado_autores()`, `senado_processos_em_tramitacao()`, `senado_distribuicao_autoria()`, `senado_distribuicao_relatoria()` | Autores de processos em tramitação, processos em cada colegiado por tipo e ano, e a distribuição da autoria e da relatoria pelas comissões, pela API oficial de Dados Abertos |
 | Senado (vetos) | `raspe.senado_vetos()`, `senado_vetos_dispositivos()`, `senado_vetos_votacoes()` | Vetos presidenciais por ano ou situação, os dispositivos de cada veto com o resultado e a votação nominal de cada dispositivo no Congresso, pela API oficial de Dados Abertos |
@@ -591,7 +591,7 @@ As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### Senado: sessões plenárias
 
-Quatro tabelas da API de Dados Abertos do Senado, que cruzam pelo código da sessão (`codigo_sessao` na agenda e nos resultados, `id_sessao` na pauta e no detalhe):
+Seis tabelas da API de Dados Abertos do Senado, que cruzam pelo código da sessão (`codigo_sessao` nas agendas e nos resultados, `id_sessao` na pauta e no detalhe), e a das legislaturas:
 
 ```python
 import raspe
@@ -605,6 +605,15 @@ raspe.senado_sessoes_detalhes().raspar(id_sessao=448189)
 
 # O resultado dos itens apreciados num período, um item por linha
 resultados = raspe.senado_sessoes_resultados().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+
+# A agenda do Congresso num período (desde maio de 2012), com o código e a sigla do tipo de sessão
+congresso = raspe.senado_sessoes_congresso().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+
+# O resultado das sessões do Congresso nos dias dados, uma sessão por linha, com os itens em lista
+raspe.senado_sessoes_resultados_congresso().raspar(data_sessao=congresso["data"].unique().tolist())
+
+# A legislatura de um dia, com as sessões legislativas
+raspe.senado_legislaturas().raspar(data="2024-12-19")
 ```
 
 Regras da API (vistas em 24/12/2026):
@@ -614,6 +623,8 @@ Regras da API (vistas em 24/12/2026):
 - A sessão que passa da meia-noite aparece uma vez em cada dia, com o mesmo código: a linha da agenda é a sessão num dia (`codigo_sessao` e `data`).
 - A consulta de um dia só (`data_inicio` igual a `data_fim`) vai às rotas de um dia da agenda e do resultado, que trazem os mesmos campos, sem buscar o mês inteiro.
 - A sessão sem pauta (as solenes, as não deliberativas) sai sem linhas em `senado_sessoes_pauta()`, e a sessão inexistente levanta `APIError` (a API responde 404); numa lista de sessões, ela fica de fora do resultado, com um aviso.
+- A agenda do Congresso vai numa consulta só, com os dois dias inclusive. Traz as sessões do Congresso da agenda do mês, com o código e a sigla do tipo de sessão e o feriado, e o texto em outra grafia (`16ª Sessão`, o número da matéria sem zeros à esquerda).
+- O resultado do Congresso é de um dia (`data_sessao`, um ou uma lista), num formato que mudou com os anos: até 2017 a sessão vem sem código nem legislatura, e em 2015 e 2016 os itens vêm por parte da sessão (`pautas`). O código da sessão só cruza com o da agenda desde 15/08/2024. De abril de 2017 a 2019 a API não traz nada, e de 2020 a 2022 falta parte dos dias; o dia sem resultado sai sem linhas.
 - No detalhe, as coleções (a pauta, os oradores, as leituras, os segmentos dos dias, os usos da palavra) ficam em listas. Sem sessão realizada, as colunas `encontro_realizado_*` ficam nulas. A coluna `informacao` às vezes traz o histórico das mudanças de situação com o usuário do servidor que as fez, como a API o publica.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).

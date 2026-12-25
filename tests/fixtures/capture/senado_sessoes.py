@@ -29,14 +29,33 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   origem); ``no_results``, janeiro de 2025 (recesso); ``lacuna``, outubro de 2022, um dos meses
   que a API não traz; ``dia``, 19/12/2024 pela rota de um dia, e ``corte``, de 18/12/2024 ao fim do
   mês, com os itens de cada sessão cortados nos 2 primeiros (os dois capturados em 2026-12-25).
+
+Capturados em 2026-12-25:
+
+- Agenda do Congresso (``senado_sessoes_congresso``): ``typical``, dezembro de 2024 (4 sessões);
+  pela rota de um dia, ``single_page``, 18/12/2024, ``oradores``, 25/08/2015, ``requerimentos``,
+  21/05/2026 (a sessão pedida por requerimento), ``feriado``, 01/01/2023, e ``sem_evento``,
+  06/08/2013 (sem o evento e o local); ``no_results``, janeiro de 2025 (recesso).
+- Resultado do Congresso (``senado_sessoes_resultados_congresso``), com os itens de cada sessão
+  cortados nos 2 primeiros, e os de cada parte da sessão, no primeiro: ``single_page``, 19/12/2024
+  (um item); ``pautas``, 28/04/2015 (os itens por parte da sessão, sem código de sessão);
+  ``cedulas``, 21/05/2026; ``continuacao``, 28/05/2024 (duas sessões, uma em duas partes);
+  ``lista_presenca``, 26/04/2023; ``intervalo``, 28/11/2022 (sem itens, com o recesso da sessão
+  legislativa); ``sem_codigo``, 17/03/2016 (sem código, sem itens); ``no_results``, 02/05/2018,
+  dia de sessão que a API não traz.
+- Legislaturas (``senado_legislaturas``): ``atual``, 19/12/2024 (a 57ª); ``antiga``, 01/01/1950 (a
+  38ª); ``no_results``, 01/01/1800, antes da primeira.
 """
 
 
 from raspe.scrapers.senado_sessoes import (
+    ScraperSenadoLegislaturas,
     ScraperSenadoSessoes,
+    ScraperSenadoSessoesCongresso,
     ScraperSenadoSessoesDetalhes,
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
+    ScraperSenadoSessoesResultadosCongresso,
 )
 from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida
 
@@ -66,6 +85,29 @@ RESULTADOS = (
 )
 RESULTADOS_CORTE = (("corte.json", {"data_inicio": "2024-12-18", "data_fim": "2024-12-19"}, 1),)
 DETALHE = tuple((f"{codigo}.json", {"id_sessao": codigo}, 1) for codigo in DETALHES)
+AGENDA_CONGRESSO = (
+    ("typical.json", {"data_inicio": "2024-12-01", "data_fim": "2024-12-31"}, 1),
+    *(
+        (f"{cenario}.json", {"data_inicio": dia, "data_fim": dia}, 1)
+        for cenario, dia in (
+            ("single_page", "2024-12-18"), ("oradores", "2015-08-25"), ("requerimentos", "2026-05-21"),
+            ("feriado", "2023-01-01"), ("sem_evento", "2013-08-06"),
+        )
+    ),
+    ("no_results.json", {"data_inicio": "2025-01-01", "data_fim": "2025-01-31"}, 1),
+)
+RESULTADOS_CONGRESSO = tuple(
+    (f"{cenario}.json", {"data_sessao": dia}, 1)
+    for cenario, dia in (
+        ("single_page", "2024-12-19"), ("pautas", "2015-04-28"), ("cedulas", "2026-05-21"),
+        ("continuacao", "2024-05-28"), ("lista_presenca", "2023-04-26"), ("intervalo", "2022-11-28"),
+        ("sem_codigo", "2016-03-17"), ("no_results", "2018-05-02"),
+    )
+)
+LEGISLATURAS = tuple(
+    (f"{cenario}.json", {"data": dia}, 1)
+    for cenario, dia in (("atual", "2024-12-19"), ("antiga", "1950-01-01"), ("no_results", "1800-01-01"))
+)
 
 
 @enxugar_json
@@ -76,14 +118,28 @@ def _dois_itens(resposta: dict) -> dict:
     return resposta
 
 
+@enxugar_json
+def _dois_itens_do_congresso(resposta: dict) -> dict:
+    """Corta os itens de cada sessão do Congresso nos 2 primeiros, e os de cada parte da sessão no primeiro."""
+    sessoes = resposta["ResultadoPlenarioCN"].get("Sessoes", {}).get("Sessao", [])
+    for sessao in sessoes if isinstance(sessoes, list) else [sessoes]:
+        cortar_lista(sessao, "Itens", "Item", itens=2)
+        partes = sessao.get("Pautas", {}).get("Pauta", [])
+        for parte in partes if isinstance(partes, list) else [partes]:
+            cortar_lista(parte, "Itens", "Item", itens=1)
+    return resposta
+
+
 def main() -> None:
     saida = pasta_saida(__file__, __doc__)
     for classe, cenarios in (
         (ScraperSenadoSessoes, AGENDA), (ScraperSenadoSessoesPauta, PAUTA), (ScraperSenadoSessoesDetalhes, DETALHE),
-        (ScraperSenadoSessoesResultados, RESULTADOS),
+        (ScraperSenadoSessoesResultados, RESULTADOS), (ScraperSenadoSessoesCongresso, AGENDA_CONGRESSO),
+        (ScraperSenadoLegislaturas, LEGISLATURAS),
     ):
         capturar_tabela(classe, cenarios, saida)
     capturar_tabela(ScraperSenadoSessoesResultados, RESULTADOS_CORTE, saida, _dois_itens)
+    capturar_tabela(ScraperSenadoSessoesResultadosCongresso, RESULTADOS_CONGRESSO, saida, _dois_itens_do_congresso)
 
 
 if __name__ == "__main__":

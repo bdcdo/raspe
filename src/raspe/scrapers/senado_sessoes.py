@@ -1,7 +1,7 @@
-"""Sessões plenárias do Senado e do Congresso pela API oficial de Dados Abertos.
+"""Sessões plenárias do Senado e do Congresso e legislaturas pela API oficial de Dados Abertos.
 
-Quatro tabelas, que cruzam pelo código da sessão (``codigo_sessao`` na agenda e nos
-resultados, ``id_sessao`` na pauta e no detalhe):
+Seis tabelas de sessões, que cruzam pelo código da sessão (``codigo_sessao`` nas agendas e nos
+resultados, ``id_sessao`` na pauta e no detalhe), e a das legislaturas:
 
 - ``raspe.senado_sessoes()``: a agenda do plenário num período (``data_inicio``,
   ``data_fim``), uma sessão por dia em que ela acontece, do Senado (SF) e do Congresso (CN);
@@ -10,7 +10,13 @@ resultados, ``id_sessao`` na pauta e no detalhe):
 - ``raspe.senado_sessoes_detalhes()``: o registro de sessões dadas (``id_sessao``), com
   o tipo, a situação, a pauta, os oradores e, na realizada, os usos da palavra;
 - ``raspe.senado_sessoes_resultados()``: o resultado dos itens apreciados nas sessões de um
-  período, um item por linha, com os campos da sessão.
+  período, um item por linha, com os campos da sessão;
+- ``raspe.senado_sessoes_congresso()``: a agenda do Congresso num período, uma sessão por dia
+  em que ela acontece, com o código e a sigla do tipo de sessão;
+- ``raspe.senado_sessoes_resultados_congresso()``: o resultado das sessões do Congresso em dias
+  dados (``data_sessao``), uma sessão por linha, com os itens em lista;
+- ``raspe.senado_legislaturas()``: a legislatura de dias dados (``data``), com as sessões
+  legislativas.
 
 Regras da API, vistas ao vivo em 2026-12-24:
 
@@ -34,12 +40,23 @@ Regras da API, vistas ao vivo em 2026-12-24:
 - A agenda de um dia (``/plenario/agenda/dia/{data}``) e o resultado de um dia
   (``/plenario/resultado/{data}``) são recortes dos do mês, com os mesmos campos: a
   consulta de um dia só (``data_inicio`` igual a ``data_fim``) vai a eles.
-- As agendas do Congresso (``/plenario/agenda/cn/...``) são recortes da do mês, e o
-  resumo da sessão (``/plenario/encontro/{codigo}/resumo``) repete o detalhe com o login
-  dos operadores do painel; ficam de fora (ver ``EXCLUIDOS`` no teste de cobertura).
-  Também o resultado do Congresso (``/plenario/resultado/cn/{data}``), as mesmas
-  sessões em outro formato, e o de uma sessão (``/plenario/encontro/{codigo}/resultado``),
-  igual ao ``encontroRealizado`` do detalhe.
+- A agenda do Congresso (``/plenario/agenda/cn/{inicio}/{fim}``, AAAAMMDD) traz os dois dias
+  inclusive, numa consulta só (de 2012 a 2026, 423 sessões), e começa em maio de 2012, antes da
+  do mês. São as sessões do Congresso da agenda do mês, com o código e a sigla do tipo de sessão
+  e o feriado, sem o comunicado, a pauta confirmada e o tipo de presença, e com o texto em outra
+  grafia (``16ª Sessão`` no lugar de ``16ª SESSÃO``, o número da matéria sem zeros à esquerda).
+  O dia único vai a ``/plenario/agenda/cn/{data}``.
+- O resultado do Congresso (``/plenario/resultado/cn/{data}``) é de um dia, num formato que
+  mudou com os anos (248 sessões vistas, de 2012 a 2026): até 2017 a sessão vem sem código nem
+  legislatura, em 2015 e 2016 os itens vêm por parte da sessão (``Pautas``), e a sessão sem item
+  apreciado também vem. O código da sessão só cruza com o da agenda desde 15/08/2024; antes, é
+  o do sistema do Congresso. De abril de 2017 a 2019 não traz nada, e de 2020 a 2022 falta parte
+  dos dias de sessão (54 de 80).
+- ``/plenario/legislatura/{data}`` traz a legislatura do dia, também a futura já marcada (a 58ª
+  em 2030); antes da primeira, nada.
+- O resumo da sessão (``/plenario/encontro/{codigo}/resumo``) e o resultado de uma sessão
+  (``/plenario/encontro/{codigo}/resultado``) ainda ficam de fora (ver ``EXCLUIDOS`` no teste de
+  cobertura).
 - Os campos nulos em todas as sessões vistas ficam fora das colunas, como, no detalhe, a Mesa
   (``mesaSessao``), a sessão transformada, as quantidades de parlamentares, o período de
   eleição e preparo da sessão legislativa; na pauta, o histórico e os itens relacionados.
@@ -50,6 +67,9 @@ Exemplo:
     >>> raspe.senado_sessoes_pauta().raspar(id_sessao=sessoes["codigo_sessao"].tolist())
     >>> raspe.senado_sessoes_detalhes().raspar(id_sessao=448189)
     >>> raspe.senado_sessoes_resultados().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+    >>> raspe.senado_sessoes_congresso().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+    >>> raspe.senado_sessoes_resultados_congresso().raspar(data_sessao="2024-12-19")
+    >>> raspe.senado_legislaturas().raspar(data="2024-12-19")
 """
 
 import warnings
@@ -57,13 +77,19 @@ from typing import Any
 
 from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper
 from ..schemas.senado_sessoes import (
+    InputSenadoLegislaturas,
     InputSenadoPorSessao,
     InputSenadoSessoes,
+    InputSenadoSessoesCongresso,
     InputSenadoSessoesResultados,
+    InputSenadoSessoesResultadosCongresso,
+    OutputSenadoLegislaturas,
     OutputSenadoSessoes,
+    OutputSenadoSessoesCongresso,
     OutputSenadoSessoesDetalhes,
     OutputSenadoSessoesPauta,
     OutputSenadoSessoesResultados,
+    OutputSenadoSessoesResultadosCongresso,
 )
 from ..utils import nivel_de_pilha_fora_do_pacote
 
@@ -177,3 +203,58 @@ class ScraperSenadoSessoesResultados(SenadoAPIScraper):
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )
         return kwargs
+
+
+class ScraperSenadoSessoesCongresso(ScraperSenadoSessoes):
+    """Agenda das sessões do Congresso (``/plenario/agenda/cn``): uma sessão por linha, em cada dia em que acontece.
+
+    As colunas da agenda do mês, com o código e a sigla do tipo de sessão e o feriado. A
+    rota leva o início e o fim do período e devolve os dois dias inclusive, numa consulta só.
+    """
+
+    nome = "SENADO_SESSOES_CONGRESSO"
+    schema_entrada = InputSenadoSessoesCongresso
+    schema_saida = OutputSenadoSessoesCongresso
+    rotas = {
+        None: Rota(
+            "/plenario/agenda/cn/{data_inicio}/{data_fim}", exige_periodo=True, formato_data=AAAAMMDD,
+            caminho_do_dia="/plenario/agenda/cn/{data_inicio}",
+        ),
+    }
+
+
+class ScraperSenadoSessoesResultadosCongresso(SenadoAPIScraper):
+    """Resultado das sessões do Congresso num dia (``/plenario/resultado/cn/{data}``): uma sessão por linha.
+
+    A sessão legislativa vira colunas com prefixo ``legislatura_``; os itens, as partes da
+    sessão (``pautas``), as cédulas, a lista de presença e os dias da sessão em partes
+    ficam em listas, sempre listas, e dentro dos itens também os avulsos, o veto e as
+    votações.
+    """
+
+    nome = "SENADO_SESSOES_RESULTADOS_CONGRESSO"
+    schema_entrada = InputSenadoSessoesResultadosCongresso
+    schema_saida = OutputSenadoSessoesResultadosCongresso
+    registros = ("*", "Sessoes", "Sessao")
+    listas = {
+        "Itens": "Item", "Itens.Avulsos": "Avulso", "Itens.DetalheVeto": "ItemVeto",
+        "Itens.ItensResultado": "itemResultado", "Itens.DetalheVeto.Dispositivos": "Dispositivo",
+        "Pautas": "Pauta", "Pautas.Itens": "Item",
+        "Pautas.Itens.Avulsos": "Avulso", "Cedulas": "Cedula", "ListaPresenca": "Presenca",
+        "Continuacao.Datas": None,
+    }
+    rotas = {'data_sessao': Rota("/plenario/resultado/cn/{id}", formato_data=AAAAMMDD)}
+
+
+class ScraperSenadoLegislaturas(SenadoAPIScraper):
+    """Legislatura de um dia (``/plenario/legislatura/{data}``): uma linha por dia pedido.
+
+    As sessões legislativas da legislatura ficam em lista, sempre lista.
+    """
+
+    nome = "SENADO_LEGISLATURAS"
+    schema_entrada = InputSenadoLegislaturas
+    schema_saida = OutputSenadoLegislaturas
+    registros = ("*", "Legislaturas", "Legislatura")
+    listas = {"SessoesLegislativas": "SessaoLegislativa"}
+    rotas = {'data': Rota("/plenario/legislatura/{id}", formato_data=AAAAMMDD)}

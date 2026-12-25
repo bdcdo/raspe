@@ -106,22 +106,6 @@ EXCLUIDOS = {
         "repete composicao/lista/partidos de senado_referencias (os 108 partidos, iguais campo a campo, visto em "
         "2026-12-24)"
     ),
-    ("senado", "/plenario/legislatura/{data}"): (
-        "a legislatura de uma data, uma linha de plenario/lista/legislaturas de senado_referencias (a 57ª em "
-        "19/12/2024, com as mesmas sessões legislativas, visto em 2026-12-24)"
-    ),
-    ("senado", "/plenario/agenda/cn/{data}"): (
-        "recorte das sessões do Congresso (casa CN) da agenda do mês de senado_sessoes; a mais, só o código e a "
-        "sigla do tipo de sessão, que senado_sessoes_detalhes traz (visto em 2026-12-24)"
-    ),
-    ("senado", "/plenario/agenda/cn/{inicio}/{fim}"): (
-        "recorte das sessões do Congresso (casa CN) da agenda do mês de senado_sessoes (as 4 de dezembro de 2024 "
-        "nas duas); a mais, só o código e a sigla do tipo de sessão (visto em 2026-12-24)"
-    ),
-    ("senado", "/plenario/resultado/cn/{data}"): (
-        "as sessões do Congresso do resultado do mês de senado_sessoes_resultados, em outro formato; o que traz a "
-        "mais (o processo e a origem da matéria) está em senado_sessoes_pauta (visto em 2026-12-24)"
-    ),
     ("senado", "/plenario/encontro/{codigo}/resultado"): (
         "igual ao encontroRealizado de senado_sessoes_detalhes (a sessão 449578 campo a campo, visto em 2026-12-24)"
     ),

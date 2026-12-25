@@ -1,4 +1,4 @@
-"""Contratos offline das tabelas de sessões plenárias do Senado (agenda, pauta, detalhes e resultados).
+"""Contratos offline das tabelas de sessões plenárias do Senado e do Congresso e das legislaturas.
 
 Samples reais, de ``tests/fixtures/capture/senado_sessoes.py``.
 """
@@ -9,16 +9,22 @@ import responses
 
 from raspe.exceptions import APIError, ValidationError
 from raspe.schemas import (
+    OutputSenadoLegislaturas,
     OutputSenadoSessoes,
+    OutputSenadoSessoesCongresso,
     OutputSenadoSessoesDetalhes,
     OutputSenadoSessoesPauta,
     OutputSenadoSessoesResultados,
+    OutputSenadoSessoesResultadosCongresso,
 )
 from raspe.scrapers.senado_sessoes import (
+    ScraperSenadoLegislaturas,
     ScraperSenadoSessoes,
+    ScraperSenadoSessoesCongresso,
     ScraperSenadoSessoesDetalhes,
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
+    ScraperSenadoSessoesResultadosCongresso,
 )
 from tests._helpers import registrar_api, registrar_erro_senado
 
@@ -318,3 +324,190 @@ def test_sessao_inexistente_levanta_erro(classe, caminho):
 
     with pytest.raises(APIError, match="HTTP 404"):
         classe(debug=False).raspar(id_sessao=99999999)
+
+
+class TestAgendaCongresso:
+    @pytest.fixture
+    def scraper(self):
+        return ScraperSenadoSessoesCongresso(debug=False)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_uma_consulta_pelo_periodo(self, scraper):
+        """O período vai inteiro no caminho, numa consulta só, com os dois dias inclusive."""
+        _registrar("agenda/cn/20241201/20241231", "senado_sessoes_congresso/typical")
+
+        df = scraper.raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+
+        assert list(df.columns) == OutputSenadoSessoesCongresso.colunas()
+        assert df["codigo_sessao"].tolist() == [440979, 444468, 444467, 449578]
+        assert df["data"].tolist() == ["2024-12-12", "2024-12-18", "2024-12-19", "2024-12-20"]
+        assert df["sigla_tipo_sessao"].tolist() == ["CNJ", "CNJ", "CNJ", "SOL"]
+        assert df["codigo_tipo_sessao"].tolist() == [45, 45, 45, 44]
+        assert str(df["codigo_tipo_sessao"].dtype) == "Int64"
+        assert df["materias"].map(len).tolist() == [25, 20, 1, 0]
+        assert df["feriado"].isna().all()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_um_dia_vai_a_agenda_do_dia(self, scraper):
+        _registrar("agenda/cn/20241218", "senado_sessoes_congresso/single_page")
+
+        df = scraper.raspar(data_inicio="2024-12-18", data_fim="2024-12-18")
+
+        assert list(df.columns) == OutputSenadoSessoesCongresso.colunas()
+        assert df["codigo_sessao"].tolist() == [444468]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_oradores_por_tipo_sempre_em_lista(self, scraper):
+        _registrar("agenda/cn/20150825", "senado_sessoes_congresso/oradores")
+
+        df = scraper.raspar(data_inicio="2015-08-25", data_fim="2015-08-25")
+
+        (tipo,) = df["oradores"].iloc[0]
+        assert tipo["DescricaoTipoOrador"] == "Oradores Inscritos"
+        assert [orador["Ordem"] for orador in tipo["OradorSessao"]] == ["1", "2", "3"]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_requerimento_em_lista(self, scraper):
+        _registrar("agenda/cn/20260521", "senado_sessoes_congresso/requerimentos")
+
+        df = scraper.raspar(data_inicio="2026-05-21", data_fim="2026-05-21")
+
+        (requerimento,) = df["evento_origem_autor_requerimento"].iloc[0]
+        assert requerimento["Origem"] == "Veto nº 51, de 2025"
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_feriado_e_materias_vazias(self, scraper):
+        """A sessão de 01/01/2023 cai no recesso; ``Materias`` vem como objeto vazio e sai lista vazia."""
+        _registrar("agenda/cn/20230101", "senado_sessoes_congresso/feriado")
+
+        df = scraper.raspar(data_inicio="2023-01-01", data_fim="2023-01-01")
+
+        assert df["feriado"].tolist() == ["Recesso Parlamentar"]
+        assert df["materias"].tolist() == [[]]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_sessao_sem_evento(self, scraper):
+        _registrar("agenda/cn/20130806", "senado_sessoes_congresso/sem_evento")
+
+        df = scraper.raspar(data_inicio="2013-08-06", data_fim="2013-08-06")
+
+        assert df["codigo_sessao"].tolist() == [4065]
+        assert df[["local_sessao", "evento_descricao_evento", "evento_origem_autor_requerimento"]].isna().all().all()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_no_results_recesso(self, scraper):
+        _registrar("agenda/cn/20250101/20250131", "senado_sessoes_congresso/no_results")
+
+        df = scraper.raspar(data_inicio="2025-01-01", data_fim="2025-01-31")
+
+        assert df.empty
+        assert list(df.columns) == OutputSenadoSessoesCongresso.colunas()
+
+    def test_sem_periodo_e_recusado(self, scraper):
+        with pytest.raises(ValidationError, match="data_inicio"):
+            scraper.raspar()
+
+
+class TestResultadosCongresso:
+    @pytest.fixture
+    def scraper(self):
+        return ScraperSenadoSessoesResultadosCongresso(debug=False)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_lista_de_dias(self, scraper, mocker):
+        """Uma consulta por dia; o dia pedido volta em ``data_sessao``, a sessão sem itens dá linha."""
+        mocker.patch("time.sleep")
+        _registrar("resultado/cn/20241219", "senado_sessoes_resultados_congresso/single_page")
+        _registrar("resultado/cn/20221128", "senado_sessoes_resultados_congresso/intervalo")
+
+        df = scraper.raspar(data_sessao=["2024-12-19", "28/11/2022"])
+
+        assert list(df.columns) == OutputSenadoSessoesResultadosCongresso.colunas()
+        assert df["data_sessao"].tolist() == ["2024-12-19", "2022-11-28"]
+        assert df["codigo_sessao"].tolist() == [444467, 25283]
+        assert df["itens"].map(len).tolist() == [1, 0]
+        assert df["legislatura_numero_legislatura"].tolist() == [57, 56]
+        assert df["legislatura_data_inicio_intervalo"].notna().tolist() == [False, True]
+        (item,) = df["itens"].iloc[0]
+        assert item["IdentificacaoMateria"] == "CN PLN 26/2024"
+        for lista in ("Avulsos", "DetalheVeto", "ItensResultado"):
+            assert isinstance(item[lista], list), lista
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_pautas_de_2015_sem_codigo(self, scraper):
+        """Em 2015 e 2016 os itens vêm por parte da sessão, e a sessão vem sem código nem legislatura."""
+        _registrar("resultado/cn/20150428", "senado_sessoes_resultados_congresso/pautas")
+
+        df = scraper.raspar(data_sessao="2015-04-28")
+
+        assert df["codigo_sessao"].isna().all() and df["legislatura_codigo"].isna().all()
+        assert df["itens"].tolist() == [[]]
+        (parte,) = df["pautas"].iloc[0]
+        assert isinstance(parte["Itens"], list) and parte["Itens"]
+        assert all(isinstance(item["Avulsos"], list) for item in parte["Itens"])
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_cedulas_e_lista_de_presenca(self, scraper):
+        _registrar("resultado/cn/20230426", "senado_sessoes_resultados_congresso/lista_presenca")
+
+        df = scraper.raspar(data_sessao="2023-04-26")
+
+        assert df["lista_presenca"].iloc[0][0]["CodigoSessao"] == "25465"
+        assert df["cedulas"].map(len).iloc[0] > 0
+        assert df["continuacao_datas"].isna().all()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_sessao_em_duas_partes(self, scraper):
+        _registrar("resultado/cn/20240528", "senado_sessoes_resultados_congresso/continuacao")
+
+        df = scraper.raspar(data_sessao="2024-05-28")
+
+        assert df["codigo_sessao"].tolist() == [26216, 26221]
+        assert df["continuacao_datas"].iloc[0] is None
+        assert len(df["continuacao_datas"].iloc[1]) == 2
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_no_results_dia_que_a_api_nao_traz(self, scraper):
+        _registrar("resultado/cn/20180502", "senado_sessoes_resultados_congresso/no_results")
+
+        df = scraper.raspar(data_sessao="2018-05-02")
+
+        assert df.empty
+        assert list(df.columns) == OutputSenadoSessoesResultadosCongresso.colunas()
+
+    def test_sem_dia_e_recusado(self, scraper):
+        with pytest.raises(ValidationError, match="data_sessao"):
+            scraper.raspar()
+
+
+class TestLegislaturas:
+    @pytest.fixture
+    def scraper(self):
+        return ScraperSenadoLegislaturas(debug=False)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_lista_de_dias(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        _registrar("legislatura/20241219", "senado_legislaturas/atual")
+        _registrar("legislatura/19500101", "senado_legislaturas/antiga")
+
+        df = scraper.raspar(data=["2024-12-19", "1950-01-01"])
+
+        assert list(df.columns) == OutputSenadoLegislaturas.colunas()
+        assert df["numero_legislatura"].tolist() == [57, 38]
+        assert df["data"].tolist() == ["2024-12-19", "1950-01-01"]
+        assert df["data_inicio"].tolist() == ["2023-02-01", "1946-09-23"]
+        assert df["sessoes_legislativas"].map(len).tolist() == [7, 10]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_no_results_antes_da_primeira(self, scraper):
+        _registrar("legislatura/18000101", "senado_legislaturas/no_results")
+
+        df = scraper.raspar(data="1800-01-01")
+
+        assert df.empty
+        assert list(df.columns) == OutputSenadoLegislaturas.colunas()
+
+    def test_sem_dia_e_recusado(self, scraper):
+        with pytest.raises(ValidationError, match="data"):
+            scraper.raspar()

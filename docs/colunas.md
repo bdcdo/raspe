@@ -1645,6 +1645,19 @@ Schema: `OutputSenadoHorasExtras`.
 | `mes_ano_pagamento` | texto | Mês do pagamento, o pedido (MM/AAAA). | 11/2026 |
 | `horas_extras` | lista de objetos | As horas de cada dia: `dia` (DD/MM/AAAA), `quantidade` (`02h00`) e `setor_prestacao` (`sigla`, `nome`). | [{'dia': '15/10/2026', 'quantidade': '02h00', 'setor_prestacao': {'sigla': 'GSVENEZI', 'nome': 'Gabinete do Senador Veneziano Vital do Rêgo'}}] |
 
+## `raspe.senado_legislaturas()`
+
+Schema: `OutputSenadoLegislaturas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `numero_legislatura` | inteiro | Número da legislatura. | 57 |
+| `data_inicio` | texto ou nulo | Início da legislatura (AAAA-MM-DD). | 2023-02-01 |
+| `data_fim` | texto ou nulo | Fim da legislatura (AAAA-MM-DD). | 2027-01-31 |
+| `data_eleicao` | texto ou nulo | Dia da eleição (AAAA-MM-DD). | 2022-10-02 |
+| `sessoes_legislativas` | lista de objetos | Sessões legislativas (preparatórias, ordinárias, extraordinárias), com o início e o fim. | [{'NumeroSessaoLegislativa': '1', 'TipoSessaoLegislativa': 'Ordinária', 'DataInicio': '2023-02-02', 'DataFim': '2023-12-22'}] |
+| `data` | texto ou nulo | Dia pedido em `data` (AAAA-MM-DD). | 2024-12-19 |
+
 ## `raspe.senado_licitacoes()`
 
 Schema: `OutputSenadoLicitacoes`.
@@ -2842,24 +2855,20 @@ Schema: `OutputSenadoSessoes`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `dia_util` | inteiro ou nulo | Dia do mês da sessão. | 30 |
-| `data` | texto | Dia da sessão (AAAA-MM-DD). | 2016-09-30 |
+| `dia_util` | inteiro ou nulo | Dia do mês da sessão. | 19 |
+| `data` | texto | Dia da sessão (AAAA-MM-DD). | 2024-12-19 |
 | `dia_semana` | texto ou nulo | Dia da semana. | sexta-feira |
-| `mes` | texto ou nulo | Mês, por extenso. | Setembro |
-| `horario` | texto ou nulo | Horário, como a agenda o escreve. | 9 horas  |
-| `hora` | texto ou nulo | Horário (H:MM). | 9:00 |
-| `tipo_sessao` | texto ou nulo | Tipo da sessão (deliberativa, não deliberativa, especial, solene...). | SESSÃO NÃO DELIBERATIVA  |
-| `comunicado` | texto ou nulo | Aviso da agenda sobre a sessão. | TODAS AS DELIBERAÇÕES LEGISLATIVAS ESTÃO SOBRESTADAS |
-| `codigo_sessao` | inteiro | Código da sessão, o `id_sessao` da pauta e do detalhe; repete na sessão de mais de um dia. | 3919 |
-| `casa` | texto ou nulo | SF (Senado) ou CN (Congresso). | SF |
+| `mes` | texto ou nulo | Mês, por extenso. | Dezembro |
+| `horario` | texto ou nulo | Horário, como a agenda o escreve. | 10 horas  |
+| `hora` | texto ou nulo | Horário (H:MM). | 10:00 |
+| `tipo_sessao` | texto ou nulo | Tipo da sessão (deliberativa, não deliberativa, especial, solene, conjunta...). | SESSÃO CONJUNTA |
+| `codigo_sessao` | inteiro | Código da sessão, o `id_sessao` da pauta e do detalhe; repete na sessão de mais de um dia. | 444467 |
+| `casa` | texto ou nulo | SF (Senado) ou CN (Congresso). | CN |
 | `sessao_legislativa` | inteiro ou nulo | Sessão legislativa (o ano da legislatura). | 2 |
 | `legislatura` | inteiro ou nulo | Número da legislatura. | 55 |
 | `codigo_situacao_sessao` | inteiro ou nulo | Código da situação. | 40 |
 | `situacao_sessao` | texto ou nulo | Situação da sessão (Encerrada, Cancelada, Agendada...). | Encerrada |
 | `realizada_status` | texto ou nulo | Sim ou Não. | Sim |
-| `pauta_confirmada` | texto ou nulo | Sim ou Não. | Sim |
-| `tipo_presenca` | texto ou nulo | P (presencial), R (remota) ou S (semipresencial). | P |
-| `descricao_tipo_presenca` | texto ou nulo | Tipo de presença. | Presencial |
 | `oradores` | lista de objetos | Oradores, por tipo (inscritos, comunicações...), com os de cada tipo em `OradorSessao` (sempre lista); vazia sem. | [{'DescricaoTipoOrador': 'Oradores Inscritos', 'CodigoTipoOrador': '13', 'OradorSessao': [{'Ordem': '4', 'Parlamentar': 'Deputado Lindbergh Farias', 'IndicadorCancelado': 'N'}]}] |
 | `materias` | lista de objetos | Matérias da pauta; vazia sem. | [{'CodigoMateria': '165205', 'Identificacao': 'PROJETO DE LEI DO CONGRESSO NACIONAL Nº 26, DE 2024\n\n', 'SiglaMateria': 'PLN', 'NumeroMateria': '00026', 'AnoMateria': '2024', 'DescricaoIdentificacaoMateria': 'PLN 26/2024', 'SiglaCasaIniciadora': 'CN', 'Origem': 'nº 982 de 2024, na Casa de origem', 'Ementa': 'Estima a receita e fixa a despesa da União para o exercício financeiro de 2025.', 'Apreciacao': 'Discussão, em turno único', 'ApreciacaoPapeleta': 'Discussão, em turno único, do Projeto de Lei do Congresso Nacional nº 26, de 2024, do(a) , que ', 'EmentaPapeleta': 'estima a receita e fixa a despesa da União para o exercício financeiro de 2025.', 'Cabecalho': 'PLOA 2025', 'TipoPauta': 'O', 'DescricaoTipoPauta': 'Pauta', 'SequenciaOrdem': '1'}] |
 | `numero_sessao` | texto ou nulo | Número da sessão, por extenso. | 36ª SESSÃO  |
@@ -2873,6 +2882,47 @@ Schema: `OutputSenadoSessoes`.
 | `evento_origem_autor_requerimento` | lista de objetos ou nulo | Requerimentos que pediram a sessão, com o autor; nula sem evento ou sem requerimento. | [{'Origem': 'REQUERIMENTO nº 566, de 2016', 'DataAprovacao': '2016-09-08', 'IndicadorTextoNegrito': '0'}] |
 | `evento_fim_inscricao` | texto ou nulo | Prazo de inscrição dos oradores. | (Até as 13h50min de 19.12.2024) |
 | `evento_indicador_publica_orador` | texto ou nulo | Se a agenda publica os oradores: 0 ou 1. | 0 |
+| `comunicado` | texto ou nulo | Aviso da agenda sobre a sessão. | TODAS AS DELIBERAÇÕES LEGISLATIVAS ESTÃO SOBRESTADAS |
+| `pauta_confirmada` | texto ou nulo | Sim ou Não. | Sim |
+| `tipo_presenca` | texto ou nulo | P (presencial), R (remota) ou S (semipresencial). | P |
+| `descricao_tipo_presenca` | texto ou nulo | Tipo de presença. | Presencial |
+
+## `raspe.senado_sessoes_congresso()`
+
+Schema: `OutputSenadoSessoesCongresso`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `dia_util` | inteiro ou nulo | Dia do mês da sessão. | 19 |
+| `data` | texto | Dia da sessão (AAAA-MM-DD). | 2024-12-19 |
+| `dia_semana` | texto ou nulo | Dia da semana. | sexta-feira |
+| `mes` | texto ou nulo | Mês, por extenso. | Dezembro |
+| `horario` | texto ou nulo | Horário, como a agenda o escreve. | 10 horas  |
+| `hora` | texto ou nulo | Horário (H:MM). | 10:00 |
+| `tipo_sessao` | texto ou nulo | Tipo da sessão (deliberativa, não deliberativa, especial, solene, conjunta...). | SESSÃO CONJUNTA |
+| `codigo_sessao` | inteiro | Código da sessão, o `id_sessao` da pauta e do detalhe; repete na sessão de mais de um dia. | 444467 |
+| `casa` | texto ou nulo | SF (Senado) ou CN (Congresso). | CN |
+| `sessao_legislativa` | inteiro ou nulo | Sessão legislativa (o ano da legislatura). | 2 |
+| `legislatura` | inteiro ou nulo | Número da legislatura. | 55 |
+| `codigo_situacao_sessao` | inteiro ou nulo | Código da situação. | 40 |
+| `situacao_sessao` | texto ou nulo | Situação da sessão (Encerrada, Cancelada, Agendada...). | Encerrada |
+| `realizada_status` | texto ou nulo | Sim ou Não. | Sim |
+| `oradores` | lista de objetos | Oradores, por tipo, com os de cada tipo em `OradorSessao` (sempre lista); vazia sem. | [{'DescricaoTipoOrador': 'Oradores Inscritos', 'CodigoTipoOrador': '13', 'OradorSessao': [{'Ordem': '1', 'Parlamentar': 'Senador Telmário Mota'}, {'Ordem': '2', 'Parlamentar': 'Deputado Paes Landim'}, {'Ordem': '3', 'Parlamentar': 'Deputado Elmano Férrer'}]}] |
+| `materias` | lista de objetos | Matérias da pauta, com o número sem zeros à esquerda; vazia sem. | [{'CodigoMateria': '165205', 'Identificacao': 'PROJETO DE LEI DO CONGRESSO NACIONAL Nº 26, DE 2024\n\n', 'SiglaMateria': 'PLN', 'NumeroMateria': '26', 'AnoMateria': '2024', 'DescricaoIdentificacaoMateria': 'PLN 26/2024', 'SiglaCasaIniciadora': 'CN', 'Origem': 'nº 982 de 2024, na Casa de origem', 'Ementa': 'Estima a receita e fixa a despesa da União para o exercício financeiro de 2025.', 'Apreciacao': 'Discussão, em turno único', 'ApreciacaoPapeleta': 'Discussão, em turno único, do Projeto de Lei do Congresso Nacional nº 26, de 2024, do(a) , que ', 'EmentaPapeleta': 'estima a receita e fixa a despesa da União para o exercício financeiro de 2025.', 'Cabecalho': 'PLOA 2025', 'TipoPauta': 'O', 'DescricaoTipoPauta': 'Pauta', 'SequenciaOrdem': '1'}] |
+| `numero_sessao` | texto ou nulo | Número da sessão no ano, por extenso. | 16ª Sessão |
+| `local_sessao` | texto ou nulo | Local da sessão. | Plenário do Senado Federal |
+| `evento_descricao_tipo_evento` | texto ou nulo | Tipo do evento (sessão especial, sessão do Congresso). | Sessão do Congresso Nacional |
+| `evento_data` | texto ou nulo | Dia do evento, por extenso. | 19 de dezembro de 2024 |
+| `evento_dia_semana` | texto ou nulo | Dia da semana do evento. | quinta-feira |
+| `evento_horario` | texto ou nulo | Horário do evento. | às 10 horas |
+| `evento_tipo_sessao` | texto ou nulo | Tipo de sessão do evento. | (SESSÃO CONJUNTA)  |
+| `evento_descricao_evento` | texto ou nulo | Finalidade do evento. | Destinada à deliberação do Projeto de Lei do Congresso Nacional n° 26 de 2024 (PLOA 2025). |
+| `evento_origem_autor_requerimento` | lista de objetos ou nulo | Requerimentos que pediram a sessão, com o autor; nula sem evento ou sem requerimento. | [{'Origem': 'Veto nº 51, de 2025', 'NomeAutor': 'Presidência da República', 'DataAprovacao': '2026-05-19', 'TextoRequerimento': '(dispositivos 4, 5, 23 e 25)', 'IndicadorTextoNegrito': '0'}] |
+| `evento_fim_inscricao` | texto ou nulo | Prazo de inscrição dos oradores. | (Até as 13h50min de 19.12.2024) |
+| `evento_indicador_publica_orador` | texto ou nulo | Se a agenda publica os oradores: 0 ou 1. | 0 |
+| `codigo_tipo_sessao` | inteiro ou nulo | Código do tipo de sessão. | 45 |
+| `sigla_tipo_sessao` | texto ou nulo | SOL (solene), CNJ (conjunta) ou SDR (deliberativa remota). | CNJ |
+| `feriado` | texto ou nulo | Feriado ou recesso no dia da sessão. | Recesso Parlamentar |
 
 ## `raspe.senado_sessoes_detalhes()`
 
@@ -3083,6 +3133,39 @@ Schema: `OutputSenadoSessoesResultados`.
 | `descricao_tipo_apreciacao` | texto ou nulo | Tipo de apreciação (discussão em turno único...). | Discussão, em turno único |
 | `autor_materia` | texto ou nulo | Autor da matéria. | Deputado Sandro Mabel |
 | `indicador_revisado` | texto ou nulo | S ou N. | S |
+
+## `raspe.senado_sessoes_resultados_congresso()`
+
+Schema: `OutputSenadoSessoesResultadosCongresso`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_sessao` | inteiro ou nulo | Código da sessão: desde 15/08/2024, o `codigo_sessao` de `raspe.senado_sessoes_congresso()`; antes, o do sistema do Congresso, que não cruza com a agenda; nulo até 2017, salvo em duas sessões. | 444467 |
+| `num_sessao` | texto ou nulo | Número da sessão no ano, como o texto o escreve. | 28ª |
+| `numero_sessao` | inteiro ou nulo | Número da sessão no ano. | 28 |
+| `tipo_sessao` | texto ou nulo | Tipo da sessão. | Sessão Conjunta |
+| `sigla_tipo_sessao` | texto ou nulo | SOL (solene), CNJ (conjunta), SDR (deliberativa remota) ou EIS (evento independente de sessão). | CNJ |
+| `casa` | texto ou nulo | Sempre CN (Congresso). | CN |
+| `dia_semana` | texto ou nulo | Dia da semana. | quinta-feira  |
+| `data` | texto ou nulo | Dia da sessão, por extenso. | 19 de dezembro  de 2024 |
+| `horario` | texto ou nulo | Horário marcado. | às 10:00 horas |
+| `duracao` | texto ou nulo | Horário ou duração da sessão. | das 09:00 às 09:12 horas |
+| `ordem_do_dia` | texto ou nulo | Número da sessão na Ordem do Dia. | 28ª |
+| `legislatura_codigo` | inteiro ou nulo | Código da sessão legislativa. | 866 |
+| `legislatura_numero_legislatura` | inteiro ou nulo | Número da legislatura. | 56 |
+| `legislatura_numero_sessao` | inteiro ou nulo | Sessão legislativa (o ano da legislatura). | 4 |
+| `legislatura_tipo_sessao` | texto ou nulo | Tipo da sessão legislativa: O (ordinária) ou outro. | O |
+| `legislatura_descricao` | texto ou nulo | Tipo da sessão legislativa, por extenso. | Ordinária |
+| `legislatura_data_inicio` | texto ou nulo | Início da sessão legislativa (DD/MM/AAAA). | 02/02/2022 |
+| `legislatura_data_fim` | texto ou nulo | Fim da sessão legislativa (DD/MM/AAAA). | 22/12/2022 |
+| `legislatura_data_inicio_intervalo` | texto ou nulo | Início do recesso do meio do ano (DD/MM/AAAA). | 19/07/2022 |
+| `legislatura_data_fim_intervalo` | texto ou nulo | Fim do recesso do meio do ano (DD/MM/AAAA). | 31/07/2022 |
+| `itens` | lista de objetos | Itens da sessão, com a matéria, a apreciação e o resultado, os avulsos (`Avulsos`), o veto (`DetalheVeto`, com os dispositivos em `Dispositivos`) e as votações (`ItensResultado`), estes sempre listas; vazia sem. | [{'num': '1', 'Codigo': '8717820', 'CodigoItem': '8717820', 'idProcesso': '8717815', 'CodMateria': '165205', 'CodigoMateria': '165205', 'Identificacao': 'PROJETO DE LEI DO CONGRESSO NACIONAL Nº 26, DE 2024\n\n', 'TextoIdentificacao': 'PROJETO DE LEI DO CONGRESSO NACIONAL Nº 26, DE 2024\n\n', 'IdentificacaoMateria': 'CN PLN 26/2024', 'SiglaMateria': 'PLN', 'Cabecalho': 'PLOA 2025', 'Origem': ['nº 982 de 2024, na Casa de origem', 'MSG 00982/2024'], 'Apreciacao': 'Discussão, em turno único, do Projeto de Lei do Congresso Nacional nº 26, de 2024, do(a) , que ', 'Ementa': 'estima a receita e fixa a despesa da União para o exercício financeiro de 2025.', 'TipPauta': 'Pauta', 'TipoPauta': 'O', 'DescricaoTipoPauta': 'Pauta', 'OrdemTipoPauta': '2', 'IndApreciado': '0', 'Apreciado': 'Não', 'IndRevisado': 'S', 'Revisado': 'Revisado', 'StatusApreciacao': 'N', 'ResultadoApreciacao': 'Não apreciado', 'TextoResultado': None, 'OrdemSequencia': '1', 'NaOrigem': 'MSG 00982/2024', 'Avulsos': [], 'DetalheVeto': [], 'ItensResultado': []}] |
+| `pautas` | lista de objetos | Partes da sessão (2015 e 2016), cada uma com os itens em `Itens` (sempre lista) e os avulsos de cada item em `Avulsos` (sempre lista); vazia sem. | [{'num': '1', 'TipoPauta': 'ORDEM_DIA', 'Itens': [{'num': '1', 'CodMateria': '120101', 'Identificacao': 'VETO PARCIAL Nº 5, DE 2015\n\n', 'SiglaMateria': 'VET', 'Apreciacao': 'Discussão, em turno único, do', 'Ementa': 'Veto parcial aposto ao Projeto de Lei do Senado nº 166, de 2010 (nº 8.046/2010, na Câmara dos Deputados), que institui o "Código de Processo Civil".', 'TipoRelator': ' ', 'Autor': 'Presidente da República', 'Processado': 'SCD 00166, de 2010-SF', 'TipPauta': 'O', 'Apreciado': '0', 'Resultado': None, 'SeqOrdem': '1', 'Avulsos': [{'num': '1', 'CaminhoTexto': 'https://legis.senado.leg.br/sdleg-getter/documento?mime=application/pdf&disposition=inline&dm=3706095', 'DesSubtipoTexto': 'Avulso inicial da matéria', 'SglParecer': 'VET', 'NumParecer': '5', 'AnoParecer': '2015', 'CodTextoIntegral': '162201', 'CodMateria': '120101', 'TipTexto': 'Avulso inicial da matéria', 'DataTexto': '20/03/2015', 'IdentificacaoMateria': 'VET nº 5/2015', 'IdentificacaoDocumento': '3706095', 'IdentificacaoProcesso': '3350124'}], 'URLRelatorioVeto': 'https://legis.senado.gov.br/siscon/api/portalcn/pdfResultadoNominal', 'RelatorioVeto': '/291/8860'}]}] |
+| `cedulas` | lista de objetos | Cédulas de votação da sessão; vazia sem. | [{'Codigo': '446', 'CodigoSessao': '25465', 'Titulo': 'Sessão 26-04-2023'}] |
+| `lista_presenca` | lista de objetos | Endereço da lista de presença no sistema do Congresso; vazia sem. | [{'CodigoSessao': '25465', 'urlServico': 'http://legis.senado.leg.br/siscon/api/portalcn/listaPresenca/25465'}] |
+| `continuacao_datas` | lista de objetos ou nulo | Dias da sessão em mais de uma parte; nula na sessão de uma parte. | [{'Data': 'Realizada em 28 de maio de 2024 - 6ª Sessão Conjunta (Primeira parte)'}] |
+| `data_sessao` | texto ou nulo | Dia pedido em `data_sessao` (AAAA-MM-DD). | 2024-12-19 |
 
 ## `raspe.senado_supridos()`
 
