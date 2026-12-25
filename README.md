@@ -223,6 +223,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (orçamento) | `raspe.senado_orcamento_lotes()`, `senado_orcamento_oficios()` | Lotes de emendas ao orçamento por autor e projeto de lei orçamentária, e os ofícios de apoio às emendas, com as emendas apoiadas, pela API oficial de Dados Abertos |
 | Senado (notas taquigráficas e vídeos) | `raspe.senado_notas_taquigraficas()`, `senado_videos()`, `senado_reunioes_notas()` | O texto das notas taquigráficas e os trechos de vídeo das sessões plenárias e das reuniões de comissão, e se a reunião tem notas, pela API oficial de Dados Abertos |
 | Senado (gastos e gabinetes dos senadores) | `raspe.senado_ceaps()`, `senado_recursos_utilizados()`, `senado_auxilio_moradia()`, `senado_escritorios_apoio()`, `senado_gabinetes()`, `senado_quantitativos_senadores()` | As despesas da cota parlamentar (CEAPS), o resumo anual dos recursos de cada senador em exercício, o auxílio-moradia e os imóveis funcionais, os escritórios de apoio, o contato dos gabinetes e a contagem de senadores e ex-senadores na folha, pela API de Dados Abertos Administrativos |
+| Senado (ex-senadores aposentados) | `raspe.senado_senadores_aposentados()`, `senado_senadores_aposentados_regime()`, `senado_senadores_pensionistas()` | Os ex-senadores aposentados com a remuneração, os de cada regime (IPC, PSSC) com a data da aposentadoria e os pensionistas pelo IPC, pela API de Dados Abertos Administrativos |
 | Senado (servidores) | `raspe.senado_servidores()`, `senado_servidores_ativos()`, `senado_servidores_aposentados()`, `senado_servidores_cedidos_ao_senado()`, `senado_servidores_cedidos_pelo_senado()`, `senado_servidores_exonerados()`, `senado_servidores_pensionistas()`, `senado_servidores_referencias()`, `senado_estagiarios()` | O cadastro de servidores, os ativos com jornada e lotação, os aposentados, os cedidos, as exonerações, os pensionistas, as listas de cargos e lotações e os estagiários, pela API de Dados Abertos Administrativos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
@@ -806,6 +807,36 @@ Regras da API (vistas em 24/12/2026):
 - O auxílio-moradia e os escritórios de apoio vêm inteiros e sem o código do senador: cruzam com as outras tabelas pelo nome.
 - Os gabinetes são os dos 81 senadores em exercício. `formato="hal"` traz os mesmos senadores e campos e preenche as colunas `link_*`, com os endereços de cada um nesta API e na legislativa; só vale na lista completa. O código de quem não está em exercício responde 404 sem corpo, como o inexistente, e sai vazio, sem aviso.
 - Os quantitativos vêm inteiros, com 13 datas, de quatro em quatro meses, de dezembro de 2017 a dezembro de 2021: a API não traz nada depois. Contam quem consta da folha, e não as cadeiras, e por isso os ocupados chegam a 90. O CSV (`formato="csv"`) é igual ao JSON.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: ex-senadores aposentados e pensionistas
+
+Três tabelas da API de Dados Abertos Administrativos do Senado (`adm.senado.gov.br`):
+
+```python
+import raspe
+
+# Os ex-senadores aposentados, com a remuneração
+aposentados = raspe.senado_senadores_aposentados().raspar()
+aposentados = raspe.senado_senadores_aposentados().raspar(formato="csv")  # as mesmas linhas, pelo CSV da API
+
+# Os de um regime, com a data da aposentadoria: IPC (Instituto de Previdência dos Congressistas) ou
+# PSSC (Plano de Seguridade Social dos Congressistas)
+raspe.senado_senadores_aposentados_regime().raspar(regime="ipc")
+raspe.senado_senadores_aposentados_regime().raspar(regime=["ipc", "pssc"])
+
+# Os pensionistas de ex-senadores, pelo IPC
+raspe.senado_senadores_pensionistas().raspar()
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- As listas vêm inteiras, sem filtro.
+- A remuneração sai como número, em reais (a API manda o texto `30.416,22`). A API não diz o mês a que ela se refere nem se é bruta.
+- As duas tabelas de aposentados não batem por um nome: a primeira traz 59 (37 do IPC e 22 do PSSC), e a por regime, 37 e 21. Os 58 desta estão na outra, com as mesmas datas; o que falta é um do PSSC, aposentado em 2018.
+- As datas mudam de formato: AAAA-MM-DD em `senado_senadores_aposentados()`, DD/MM/AAAA nas outras duas.
+- Dos 71 pensionistas, 70 têm `data_fim` `---` (sem data para acabar); `pd.to_datetime(df["data_fim"], format="%d/%m/%Y", errors="coerce")` deixa essas nulas. A lista não diz de qual ex-senador é a pensão, e a API não tem a do PSSC.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

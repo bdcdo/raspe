@@ -80,6 +80,11 @@ from .scrapers.senado_adm import (
     ScraperSenadoQuantitativosSenadores,
     ScraperSenadoRecursosUtilizados,
 )
+from .scrapers.senado_aposentados import (
+    ScraperSenadoSenadoresAposentados,
+    ScraperSenadoSenadoresAposentadosRegime,
+    ScraperSenadoSenadoresPensionistas,
+)
 from .scrapers.senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
 from .scrapers.senado_comissoes import (
     ScraperSenadoComissoes,
@@ -187,6 +192,9 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "SENADO_RECURSOS_UTILIZADOS": ScraperSenadoRecursosUtilizados,
     "SENADO_AUXILIO_MORADIA": ScraperSenadoAuxilioMoradia,
     "SENADO_ESCRITORIOS_APOIO": ScraperSenadoEscritoriosApoio,
+    "SENADO_SENADORES_APOSENTADOS": ScraperSenadoSenadoresAposentados,
+    "SENADO_SENADORES_APOSENTADOS_REGIME": ScraperSenadoSenadoresAposentadosRegime,
+    "SENADO_SENADORES_PENSIONISTAS": ScraperSenadoSenadoresPensionistas,
     "SENADO_SERVIDORES": ScraperSenadoServidores,
     "SENADO_SERVIDORES_ATIVOS": ScraperSenadoServidoresAtivos,
     "SENADO_SERVIDORES_APOSENTADOS": ScraperSenadoServidoresAposentados,

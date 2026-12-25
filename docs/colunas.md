@@ -2063,6 +2063,29 @@ Schema: `OutputSenadoSenadoresApartes`.
 | `orador_sigla_partido_parlamentar_na_data` | texto ou nulo | Partido do orador na data. | PSB |
 | `orador_uf_parlamentar_na_data` | texto ou nulo | UF do orador na data. | GO |
 
+## `raspe.senado_senadores_aposentados()`
+
+Schema: `OutputSenadoSenadoresAposentados`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `sequencial` | inteiro | Número que a API dá ao aposentado. | 2411601 |
+| `nome` | texto | Nome do ex-senador. | NABOR TELES DA ROCHA JÚNIOR |
+| `tipo` | texto | Regime da aposentadoria: `EX-SENADOR IPC` ou `EX-SENADOR PSSC`. | EX-SENADOR IPC |
+| `data_inicial` | texto | Início da aposentadoria (AAAA-MM-DD). | 1983-02-01 |
+| `remuneracao` | número ou nulo | Remuneração, em reais. A API não diz o mês nem se o valor é bruto. | 30416.22 |
+
+## `raspe.senado_senadores_aposentados_regime()`
+
+Schema: `OutputSenadoSenadoresAposentadosRegime`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `regime` | texto | Regime pedido em `regime`. | ipc |
+| `nome` | texto | Nome do ex-senador. | ADEMIR GALVÃO ANDRADE |
+| `tipo` | texto | O regime, como a API o escreve. | EX-SENADOR IPC |
+| `data_aposentadoria` | texto | Dia da aposentadoria (DD/MM/AAAA). | 01/02/2003 |
+
 ## `raspe.senado_senadores_cargos()`
 
 Schema: `OutputSenadoSenadoresCargos`.
@@ -2236,6 +2259,17 @@ Schema: `OutputSenadoSenadoresMandatos`.
 | `suplentes` | lista de objetos | Suplentes do mandato. | [{'DescricaoParticipacao': '1º Suplente', 'CodigoParlamentar': '5615', 'NomeParlamentar': 'Gilberto Piselo'}] |
 | `exercicios` | lista de objetos | Períodos de exercício do mandato, com a causa do afastamento ao fim de cada um. | [{'CodigoExercicio': '2810', 'DataInicio': '2017-01-14', 'DataFim': '2023-01-31', 'SiglaCausaAfastamento': 'TER', 'DescricaoCausaAfastamento': 'Término do mandato'}] |
 | `partidos` | lista de objetos | Partidos do senador durante o mandato. | [{'CodigoPartido': '20', 'Sigla': 'PDT', 'Nome': 'Partido Democrático Trabalhista', 'DataFiliacao': '2009-11-05'}] |
+
+## `raspe.senado_senadores_pensionistas()`
+
+Schema: `OutputSenadoSenadoresPensionistas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `nome` | texto | Nome do pensionista. | PENSIONISTA 1 |
+| `tipo` | texto | Tipo de pensionista, igual em toda a lista. | PENSIONISTA-SENADOR |
+| `data_inicio` | texto | Início da pensão (DD/MM/AAAA). | 25/12/2010 |
+| `data_fim` | texto | Fim da pensão (DD/MM/AAAA), ou `---` na pensão sem data para acabar. | --- |
 
 ## `raspe.senado_senadores_profissoes()`
 
