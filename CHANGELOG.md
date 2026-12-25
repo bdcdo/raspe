@@ -182,6 +182,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `raspe.senado_sessoes()` (`OradorSessao` de cada tipo de orador): saem como listas, sempre listas, vazias quando
   faltam, em vez do embrulho do XML convertido (`{"Suplente": ...}`), que trazia um objeto quando havia um item só
   (#29).
+- Modificada a ordem de duas colunas das normas do Senado, que passaram a sair de uma base comum: em
+  `raspe.senado_normas()`, `anoassinatura` vem depois de `apelido`; em `raspe.senado_normas_detalhes()`, `ementa` vem
+  antes de `dataassinatura` (#29).
 - Modificado o filtro de um dia em branco (`data` de `raspe.camara_legislaturas()` e `raspe.senado_normas()`,
   `data_referencia` de `raspe.senado_relatorias()` e `raspe.senado_prazos()`): passa a ser recusado com
   `ValidationError`, como os demais filtros das APIs de Dados Abertos, em vez de valer como ausente (#29).

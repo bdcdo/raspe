@@ -131,6 +131,10 @@ Escreva o que achou, com data e números, na docstring da classe.
   API, já achatados e em snake_case (`deputado_sigla_partido`). Campo que pode faltar ou vir
   `null` leva `| None`; campo obrigatório que falta é erro na leitura. Cada campo tem descrição e
   um exemplo que aparece nos samples.
+- Campos que outra tabela já declara (a lista e o detalhe do mesmo registro) saem de uma base comum,
+  com exemplos que aparecem nas amostras das duas; a coluna de id pedida vem de um mixin posto à
+  direita na lista de bases, para ficar na frente (`OutputCamaraOrgaosDetalhes(OutputCamaraOrgaos,
+  _PorOrgao)`). O `tests/schemas/test_canonical_types.py` reprova a cópia.
 - Exporte os schemas em `src/raspe/schemas/__init__.py`.
 
 ### 3. A classe, em `src/raspe/scrapers/<area>.py`

@@ -89,50 +89,15 @@ class InputSenadoTermos(PesquisaOpcionalMixin):
 # ---------------------------------------------------------------- saídas
 
 
-class OutputSenadoNormas(OutputRaiz):
-    """Normas da pesquisa (``/legislacao/lista``), uma por linha."""
+class _Norma(OutputRaiz):
+    """Campos de uma norma comuns à pesquisa e ao detalhe."""
 
-    id: int = Field(description="Código da norma, o `codigo` de `raspe.senado_normas_detalhes()`.", examples=[40035558])
+    id: int = Field(
+        description="Código da norma; é o que `raspe.senado_normas_detalhes()` recebe em `codigo`.", examples=[33382036]
+    )
     tipo: str = Field(
         description="Tipo da norma, com o sufixo da numeração quando há (`LEI-n`, `MPV-ss`; `AILEI` sem).",
-        examples=["DEC-n"],
-    )
-    descricao: str = Field(description="Nome do tipo.", examples=["Decreto Numerado"])
-    numero: int | None = Field(default=None, description="Número; nulo na norma sem número.", examples=[12344])
-    sequencia: int | None = Field(
-        default=None, description="Sequencial da assinatura no dia, na norma sem número.", examples=[0]
-    )
-    norma: str = Field(
-        description="Identificação: tipo, número e dia da assinatura.", examples=["DEC-12344-2024-12-30"]
-    )
-    norma_nome: str = Field(description="Nome da norma.", examples=["Decreto nº 12.344 de 30/12/2024"])
-    ementa: str | None = Field(
-        default=None,
-        description="Ementa.",
-        examples=["Atualiza os valores estabelecidos na Lei nº 14.133, de 1º de abril de 2021."],
-    )
-    dataassinatura: str = Field(description="Dia da assinatura (DD/MM/AAAA).", examples=["30/12/2024"])
-    anoassinatura: int = Field(description="Ano da assinatura.", examples=[2024])
-    apelido: str | None = Field(
-        default=None,
-        description="Identificação seguida dos apelidos da norma, separados por vírgula.",
-        examples=["DEC-12344-2024-12-30"],
-    )
-
-
-class OutputSenadoNormasDetalhes(OutputRaiz):
-    """Detalhe de uma norma (``/legislacao/{codigo}``, ``/urn`` e ``/{tipo}/{numdata}/{anoseq}``), uma por linha."""
-
-    codigo: int | None = Field(description="Código pedido em `codigo`, ou nulo.", examples=[35577651])
-    urn: str | None = Field(
-        description="URN pedida em `urn`, ou nula.", examples=["urn:lex:br:federal:lei:2024-12-30;15082"]
-    )
-    identificacao: str | None = Field(
-        description="Identificação pedida em `identificacao`, ou nula.", examples=["LEI/14133/2021"]
-    )
-    id: int = Field(description="Código da norma.", examples=[33382036])
-    tipo: str = Field(
-        description="Tipo da norma, com o sufixo da numeração quando há (`LEI-n`; `AILEI` sem).", examples=["LEI-n"]
+        examples=["LEI-n"],
     )
     descricao: str = Field(description="Nome do tipo.", examples=["Lei Numerada"])
     numero: int | None = Field(default=None, description="Número; nulo na norma sem número.", examples=[14133])
@@ -143,19 +108,42 @@ class OutputSenadoNormasDetalhes(OutputRaiz):
         description="Identificação: tipo, número e dia da assinatura.", examples=["LEI-14133-2021-04-01"]
     )
     norma_nome: str = Field(description="Nome da norma.", examples=["Lei nº 14.133 de 01/04/2021"])
+    ementa: str | None = Field(
+        default=None, description="Ementa.", examples=["Lei de Licitações e Contratos Administrativos."]
+    )
     dataassinatura: str = Field(description="Dia da assinatura (DD/MM/AAAA).", examples=["01/04/2021"])
     apelido: str | None = Field(
         default=None,
         description="Identificação seguida dos apelidos da norma, separados por vírgula.",
         examples=["LEI-14133-2021-04-01 , Lei de Licitações e Contratos (2021)"],
     )
+
+
+class OutputSenadoNormas(_Norma):
+    """Normas da pesquisa (``/legislacao/lista``), uma por linha."""
+
+    anoassinatura: int = Field(description="Ano da assinatura.", examples=[2021])
+
+
+class _NormaPedida(OutputRaiz):
+    """Colunas do id pedido; vêm antes das de ``_Norma`` por estarem à direita na lista de bases."""
+
+    codigo: int | None = Field(description="Código pedido em `codigo`, ou nulo.", examples=[35577651])
+    urn: str | None = Field(
+        description="URN pedida em `urn`, ou nula.", examples=["urn:lex:br:federal:lei:2024-12-30;15082"]
+    )
+    identificacao: str | None = Field(
+        description="Identificação pedida em `identificacao`, ou nula.", examples=["LEI/14133/2021"]
+    )
+
+
+class OutputSenadoNormasDetalhes(_Norma, _NormaPedida):
+    """Detalhe de uma norma (``/legislacao/{codigo}``, ``/urn`` e ``/{tipo}/{numdata}/{anoseq}``), uma por linha."""
+
     url_documento: str | None = Field(
         default=None,
         description="Página da norma no normas.leg.br; na norma sem URN (os atos internacionais), termina em `urn=`.",
         examples=["https://normas.leg.br/?urn=urn:lex:br:federal:lei:2021-04-01;14133"],
-    )
-    ementa: str | None = Field(
-        default=None, description="Ementa.", examples=["Lei de Licitações e Contratos Administrativos."]
     )
     observacao: str | None = Field(
         default=None,

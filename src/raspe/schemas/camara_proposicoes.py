@@ -9,6 +9,7 @@ from .base import (
     AutoriaMixin,
     IntervaloDatasMixin,
     OutputBase,
+    OutputRaiz,
     PaginasMixin,
     PesquisaOpcionalMixin,
     TextoAparado,
@@ -64,8 +65,8 @@ class InputCamaraProposicoes(
     )
 
 
-class OutputCamaraProposicoes(OutputBase):
-    """Proposições da API de Dados Abertos da Câmara dos Deputados (``/proposicoes``)."""
+class _Proposicao(OutputRaiz):
+    """Campos de uma proposição comuns à lista (``/proposicoes``) e ao detalhe (``/proposicoes/{id}``)."""
 
     id: int = Field(description="Identificador da proposição na Câmara.", examples=[2239462])
     uri: str = Field(
@@ -87,3 +88,7 @@ class OutputCamaraProposicoes(OutputBase):
         description="Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve.",
         examples=["2020-03-18T10:54"],
     )
+
+
+class OutputCamaraProposicoes(OutputBase, _Proposicao):
+    """Proposições da API de Dados Abertos da Câmara dos Deputados (``/proposicoes``)."""
