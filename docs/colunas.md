@@ -1924,6 +1924,16 @@ Schema: `OutputSenadoReunioes`.
 | `num_reuniao_conjunta` | inteiro ou nulo | Número da reunião conjunta. | 16 |
 | `id_reuniao` | inteiro ou nulo | Reunião pedida em `id_reuniao`, igual a `codigo`; nula na busca por período. | 12437 |
 
+## `raspe.senado_reunioes_notas()`
+
+Schema: `OutputSenadoReunioesNotas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_reuniao` | inteiro | Reunião pedida em `id_reuniao`. | 15061 |
+| `indicador_notas_taquigraficas` | texto | Se a reunião tem notas taquigráficas: S ou N. | S |
+| `url_notas_taquigraficas` | texto ou nulo | Endereço da página das notas no portal do Senado; nulo sem notas. | https://www25.senado.leg.br/web/atividade/notas-taquigraficas/-/notas/r/15061 |
+
 ## `raspe.senado_senadores()` e `raspe.senado_senadores_afastados()`
 
 Schema: `OutputSenadoSenadores`.

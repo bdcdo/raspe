@@ -219,7 +219,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (vetos) | `raspe.senado_vetos()`, `senado_vetos_dispositivos()`, `senado_vetos_votacoes()` | Vetos presidenciais por ano ou situação, os dispositivos de cada veto com o resultado e a votação nominal de cada dispositivo no Congresso, pela API oficial de Dados Abertos |
 | Senado (normas) | `raspe.senado_normas()`, `senado_normas_detalhes()`, `senado_termos()` | Pesquisa de normas federais, o detalhe de cada norma (publicações, alterações feitas e sofridas, indexação) e o catálogo de termos que as indexa, pela API oficial de Dados Abertos |
 | Senado (orçamento) | `raspe.senado_orcamento_lotes()`, `senado_orcamento_oficios()` | Lotes de emendas ao orçamento por autor e projeto de lei orçamentária, e os ofícios de apoio às emendas, com as emendas apoiadas, pela API oficial de Dados Abertos |
-| Senado (notas taquigráficas e vídeos) | `raspe.senado_notas_taquigraficas()`, `senado_videos()` | O texto das notas taquigráficas e os trechos de vídeo das sessões plenárias e das reuniões de comissão, pela API oficial de Dados Abertos |
+| Senado (notas taquigráficas e vídeos) | `raspe.senado_notas_taquigraficas()`, `senado_videos()`, `senado_reunioes_notas()` | O texto das notas taquigráficas e os trechos de vídeo das sessões plenárias e das reuniões de comissão, e se a reunião tem notas, pela API oficial de Dados Abertos |
 | Senado (gastos dos senadores) | `raspe.senado_ceaps()`, `senado_recursos_utilizados()`, `senado_auxilio_moradia()`, `senado_escritorios_apoio()` | As despesas da cota parlamentar (CEAPS), o resumo anual dos recursos de cada senador em exercício, o auxílio-moradia e os imóveis funcionais e os escritórios de apoio, pela API de Dados Abertos Administrativos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
@@ -742,7 +742,7 @@ As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### Senado: notas taquigráficas e vídeos
 
-Duas tabelas da API de Dados Abertos do Senado, pela sessão plenária (`id_sessao`, o `codigo_sessao` de `senado_sessoes()`) ou pela reunião de comissão (`id_reuniao`, o `codigo` de `senado_reunioes()`):
+Três tabelas da API de Dados Abertos do Senado, pela sessão plenária (`id_sessao`, o `codigo_sessao` de `senado_sessoes()`) ou pela reunião de comissão (`id_reuniao`, o `codigo` de `senado_reunioes()`):
 
 ```python
 import raspe
@@ -753,13 +753,16 @@ raspe.senado_notas_taquigraficas().raspar(id_reuniao=[15066, 15014])
 
 # Os trechos de vídeo, um por fala, com os endereços do vídeo e do áudio
 raspe.senado_videos().raspar(id_reuniao=15014)
+
+# Se a reunião tem notas (S ou N), com o endereço da página delas
+raspe.senado_reunioes_notas().raspar(id_reuniao=[15061, 15032])
 ```
 
 Regras da API (vistas em 24/12/2026):
 
-- O encontro sem notas ou sem vídeo responde 404, como o código inexistente. Parte das sessões e reuniões recentes não tem um ou outro, e as sessões antigas vistas não têm nenhum dos dois. Com um código só, o raspe levanta `APIError`; numa lista, o que falta fica de fora, com um aviso.
+- O encontro sem notas ou sem vídeo responde 404, igual ao código inexistente. Parte das sessões e reuniões recentes não tem um ou outro; nas sessões de 2015 vistas, há vídeo e não há notas. O raspe confere se a sessão ou a reunião existe (uma consulta a mais, só no 404): o encontro que existe sai sem linhas, e o código que não existe levanta `APIError` (numa lista, fica de fora, com um aviso).
 - As notas repetem em cada quarto a data e o número do encontro e os dados da sessão (`dados_sessao_`) ou da reunião (`dados_reuniao_`). As falas do quarto (orador, papel e, na sessão, partido e UF) ficam numa lista de objetos, como a API as escreve.
-- `/comissao/reuniao/notas/{codigo}` fica de fora: só diz se a reunião tem notas e dá o endereço da página delas.
+- A reunião inexistente sai sem linhas em `senado_reunioes_notas()`, porque a API responde 200 sem corpo.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

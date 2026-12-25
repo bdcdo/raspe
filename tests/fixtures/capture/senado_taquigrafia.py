@@ -12,12 +12,18 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   texto cortado e as primeiras falas.
 - Vídeos (``senado_videos``): ``sessao``, os primeiros trechos da sessão 594169;
   ``reuniao``, os dois trechos da reunião 15014.
+- Indicador de notas (``senado_reunioes_notas``): ``com_notas``, a reunião 15061;
+  ``sem_notas``, a reunião 15032; ``no_results``, a reunião inexistente 99999999 (200 sem corpo).
 
-O encontro sem notas ou sem vídeo responde 404, que o teste de contrato simula.
+O 404 do encontro sem notas ou sem vídeo, que o teste de contrato simula, está descrito no
+módulo do raspador.
 """
 
-
-from raspe.scrapers.senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos
+from raspe.scrapers.senado_taquigrafia import (
+    ScraperSenadoNotasTaquigraficas,
+    ScraperSenadoReunioesNotas,
+    ScraperSenadoVideos,
+)
 from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida
 
 QUARTOS = 3
@@ -34,6 +40,11 @@ NOTAS = (
 VIDEOS = (
     ("sessao.json", {"id_sessao": 594169}, 1),
     ("reuniao.json", {"id_reuniao": 15014}, 1),
+)
+INDICADOR = (
+    ("com_notas.json", {"id_reuniao": 15061}, 1),
+    ("sem_notas.json", {"id_reuniao": 15032}, 1),
+    ("no_results.json", {"id_reuniao": 99999999}, 1),
 )
 
 
@@ -65,6 +76,7 @@ def main() -> None:
     for classe, cenarios, enxugar in (
         (ScraperSenadoNotasTaquigraficas, NOTAS, _notas_enxutas),
         (ScraperSenadoVideos, VIDEOS, _videos_enxutos),
+        (ScraperSenadoReunioesNotas, INDICADOR, None),
     ):
         capturar_tabela(classe, cenarios, saida, enxugar)
 

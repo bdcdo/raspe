@@ -49,7 +49,8 @@ def descobrir_raspadores() -> list[type[AbstractScraper]]:
     """Lista os raspadores concretos definidos nos módulos de :mod:`raspe.scrapers`.
 
     Uma classe conta no módulo em que foi definida. Um nome alternativo
-    (``IpeaScraper = ScraperIpea``) aponta para a mesma classe e sai uma vez só.
+    (``IpeaScraper = ScraperIpea``) aponta para a mesma classe e sai uma vez só. A classe
+    de nome privado (``_PorEncontro``) é base comum das tabelas do módulo, e não tabela.
 
     Returns:
         Classes ordenadas pelo nome.
@@ -61,6 +62,7 @@ def descobrir_raspadores() -> list[type[AbstractScraper]]:
             if (
                 issubclass(classe, AbstractScraper)
                 and classe.__module__ == modulo.__name__
+                and not classe.__name__.startswith("_")
                 and not inspect.isabstract(classe)
             ):
                 encontrados.add(classe)
