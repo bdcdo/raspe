@@ -24,7 +24,7 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
 from typing import Any
 
 from raspe.scrapers.senado_normas import ScraperSenadoNormas, ScraperSenadoNormasDetalhes, ScraperSenadoTermos
-from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, como_lista, cortar_lista, enxugar_json, pasta_saida
 
 ITENS_POR_LISTA = 3
 
@@ -54,11 +54,6 @@ TERMOS = (
 )
 
 
-def _como_lista(no: Any) -> list:
-    """O nó como lista: o XML convertido manda o item único como objeto, e a lista vazia some."""
-    return no if isinstance(no, list) else [no] if no else []
-
-
 def _cortar(objeto: Any, *chaves: str) -> None:
     cortar_lista(objeto, *chaves, itens=ITENS_POR_LISTA)
 
@@ -73,7 +68,7 @@ def _primeiras_normas(resposta: dict) -> dict:
 @enxugar_json
 def _detalhe_enxuto(resposta: dict) -> dict:
     (raiz,) = resposta.values()
-    for documento in _como_lista((raiz.get("documentos") or {}).get("documento")):
+    for documento in como_lista((raiz.get("documentos") or {}).get("documento")):
         for lista, item in (
             ("publicacoes", "publicacao"), ("vides", "vide"), ("edivs", "ediv"), ("disps", "disp"),
             ("indexacao", "frase"),
@@ -84,7 +79,7 @@ def _detalhe_enxuto(resposta: dict) -> dict:
             ("edivs", "ediv", "itens", "item"),
             ("disps", "disp", "refs", "ref"),
         ):
-            for registro in _como_lista((documento.get(lista) or {}).get(item)):
+            for registro in como_lista((documento.get(lista) or {}).get(item)):
                 _cortar(registro, *dentro)
     return resposta
 
@@ -92,7 +87,7 @@ def _detalhe_enxuto(resposta: dict) -> dict:
 @enxugar_json
 def _primeiros_termos(resposta: dict) -> dict:
     (raiz,) = resposta.values()
-    for tipo in _como_lista((raiz.get("TiposTermo") or {}).get("TipoTermo")):
+    for tipo in como_lista((raiz.get("TiposTermo") or {}).get("TipoTermo")):
         _cortar(tipo, "Termos", "Termo")
     return resposta
 

@@ -1,10 +1,11 @@
-"""Schemas das sessões plenárias na API de Dados Abertos do Senado.
+"""Schemas das sessões plenárias e das legislaturas na API de Dados Abertos do Senado.
 
 Servem a ``raspe.senado_sessoes()`` (a agenda do plenário), a
-``raspe.senado_sessoes_pauta()``, a ``raspe.senado_sessoes_detalhes()`` e a
-``raspe.senado_sessoes_resultados()``, que cruzam pelo código da sessão: ``codigo_sessao``
-na agenda e nos resultados, ``id_sessao`` (o ``codigo`` do detalhe, o
-``codigo_encontro_legislativo`` da pauta) nas outras duas.
+``raspe.senado_sessoes_pauta()``, a ``raspe.senado_sessoes_detalhes()``, a
+``raspe.senado_sessoes_resultados()``, a ``raspe.senado_sessoes_congresso()`` (a agenda do
+Congresso) e a ``raspe.senado_sessoes_resultados_congresso()``, que cruzam pelo código da sessão:
+``codigo_sessao`` nas agendas e nos resultados, ``id_sessao`` (o ``codigo`` do detalhe, o
+``codigo_encontro_legislativo`` da pauta) nas outras duas. Também a ``raspe.senado_legislaturas()``.
 
 A agenda e os resultados são XML convertido, e a pauta e o detalhe, JSON do sistema do
 plenário: as quatro mandam os números como texto (``"448189"``), e o raspador os converte
@@ -17,7 +18,7 @@ from typing import Any
 
 from pydantic import Field
 
-from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
+from .base import Dia, InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
 _SIM_NAO = "S ou N."
 _SESSAO = "Código da sessão, como `codigo_sessao` de `raspe.senado_sessoes()`."
@@ -45,6 +46,33 @@ class InputSenadoSessoesResultados(IntervaloDatasMixin):
     """
 
 
+class InputSenadoSessoesCongresso(IntervaloDatasMixin):
+    """Parâmetros de ``ScraperSenadoSessoesCongresso.raspar()``: o período da agenda do Congresso.
+
+    ``data_inicio`` é obrigatória (sem ``data_fim``, vai até hoje) e filtra pelo dia da
+    sessão. O período sai numa consulta só. A agenda do Congresso começa em maio de 2012.
+    """
+
+
+class InputSenadoSessoesResultadosCongresso(InputBase):
+    """Parâmetros de ``ScraperSenadoSessoesResultadosCongresso.raspar()``: os dias das sessões."""
+
+    data_sessao: Dia | list[Dia] = campo_de_ids(
+        "Dia das sessões do Congresso, em YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD, como `data` de "
+        "`raspe.senado_sessoes_congresso()`.",
+        "2024-12-19",
+        obrigatorio=True,
+    )
+
+
+class InputSenadoLegislaturas(InputBase):
+    """Parâmetros de ``ScraperSenadoLegislaturas.raspar()``: os dias cuja legislatura se quer."""
+
+    data: Dia | list[Dia] = campo_de_ids(
+        "Dia cuja legislatura se quer, em YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD.", "2024-12-19", obrigatorio=True
+    )
+
+
 class InputSenadoPorSessao(InputBase):
     """Parâmetros de ``ScraperSenadoSessoesPauta`` e ``ScraperSenadoSessoesDetalhes``: as sessões, por código."""
 
@@ -54,44 +82,34 @@ class InputSenadoPorSessao(InputBase):
 # ---------------------------------------------------------------- saídas
 
 
-class OutputSenadoSessoes(OutputRaiz):
-    """Saída de ``ScraperSenadoSessoes.raspar()``: uma sessão por linha, em cada dia em que acontece."""
+class _AgendaPlenario(OutputRaiz):
+    """Campos das duas agendas do plenário: a do mês, do Senado e do Congresso, e a do Congresso."""
 
-    dia_util: int | None = Field(default=None, description="Dia do mês da sessão.", examples=[30])
-    data: str = Field(description="Dia da sessão (AAAA-MM-DD).", examples=["2016-09-30"])
-    dia_semana: str | None = Field(default=None, description="Dia da semana.", examples=["sexta-feira"])
-    mes: str | None = Field(default=None, description="Mês, por extenso.", examples=["Setembro"])
-    horario: str | None = Field(default=None, description="Horário, como a agenda o escreve.", examples=["9 horas "])
-    hora: str | None = Field(default=None, description="Horário (H:MM).", examples=["9:00"])
+    dia_util: int | None = Field(default=None, description="Dia do mês da sessão.", examples=[19])
+    data: str = Field(description="Dia da sessão (AAAA-MM-DD).", examples=["2024-12-19"])
+    dia_semana: str | None = Field(default=None, description="Dia da semana.", examples=["quinta-feira"])
+    mes: str | None = Field(default=None, description="Mês, por extenso.", examples=["Dezembro"])
+    horario: str | None = Field(default=None, description="Horário, como a agenda o escreve.", examples=["10 horas "])
+    hora: str | None = Field(default=None, description="Horário (H:MM).", examples=["10:00"])
     tipo_sessao: str | None = Field(
         default=None,
-        description="Tipo da sessão (deliberativa, não deliberativa, especial, solene...).",
-        examples=["SESSÃO NÃO DELIBERATIVA "],
-    )
-    comunicado: str | None = Field(
-        default=None,
-        description="Aviso da agenda sobre a sessão.",
-        examples=["TODAS AS DELIBERAÇÕES LEGISLATIVAS ESTÃO SOBRESTADAS"],
+        description="Tipo da sessão (deliberativa, não deliberativa, especial, solene, conjunta...).",
+        examples=["SESSÃO CONJUNTA"],
     )
     codigo_sessao: int = Field(
         description="Código da sessão, o `id_sessao` da pauta e do detalhe; repete na sessão de mais de um dia.",
-        examples=[3919],
+        examples=[444467],
     )
-    casa: str | None = Field(default=None, description="SF (Senado) ou CN (Congresso).", examples=["SF"])
+    casa: str | None = Field(default=None, description="SF (Senado) ou CN (Congresso).", examples=["CN"])
     sessao_legislativa: int | None = Field(
         default=None, description="Sessão legislativa (o ano da legislatura).", examples=[2]
     )
-    legislatura: int | None = Field(default=None, description="Número da legislatura.", examples=[55])
+    legislatura: int | None = Field(default=None, description="Número da legislatura.", examples=[57])
     codigo_situacao_sessao: int | None = Field(default=None, description="Código da situação.", examples=[40])
     situacao_sessao: str | None = Field(
         default=None, description="Situação da sessão (Encerrada, Cancelada, Agendada...).", examples=["Encerrada"]
     )
     realizada_status: str | None = Field(default=None, description="Sim ou Não.", examples=["Sim"])
-    pauta_confirmada: str | None = Field(default=None, description="Sim ou Não.", examples=["Sim"])
-    tipo_presenca: str | None = Field(
-        default=None, description="P (presencial), R (remota) ou S (semipresencial).", examples=["P"]
-    )
-    descricao_tipo_presenca: str | None = Field(default=None, description="Tipo de presença.", examples=["Presencial"])
     oradores: list[dict[str, Any]] = Field(
         description="Oradores, por tipo (inscritos, comunicações...), com os de cada tipo em `OradorSessao` "
         "(sempre lista); vazia sem.",
@@ -173,6 +191,83 @@ class OutputSenadoSessoes(OutputRaiz):
     )
     evento_indicador_publica_orador: str | None = Field(
         default=None, description="Se a agenda publica os oradores: 0 ou 1.", examples=["0"]
+    )
+
+
+class OutputSenadoSessoes(_AgendaPlenario):
+    """Saída de ``ScraperSenadoSessoes.raspar()``: uma sessão por linha, em cada dia em que acontece."""
+
+    comunicado: str | None = Field(
+        default=None,
+        description="Aviso da agenda sobre a sessão.",
+        examples=["TODAS AS DELIBERAÇÕES LEGISLATIVAS ESTÃO SOBRESTADAS"],
+    )
+    pauta_confirmada: str | None = Field(default=None, description="Sim ou Não.", examples=["Sim"])
+    tipo_presenca: str | None = Field(
+        default=None, description="P (presencial), R (remota) ou S (semipresencial).", examples=["P"]
+    )
+    descricao_tipo_presenca: str | None = Field(default=None, description="Tipo de presença.", examples=["Presencial"])
+
+
+class OutputSenadoSessoesCongresso(_AgendaPlenario):
+    """Saída de ``ScraperSenadoSessoesCongresso.raspar()``: uma sessão do Congresso por linha, em cada dia."""
+
+    oradores: list[dict[str, Any]] = Field(
+        description="Oradores, por tipo (inscritos, comunicações...), com os de cada tipo em `OradorSessao` "
+        "(sempre lista); vazia sem.",
+        examples=[[{
+            "DescricaoTipoOrador": "Oradores Inscritos",
+            "CodigoTipoOrador": "13",
+            "OradorSessao": [
+                {"Ordem": "1", "Parlamentar": "Senador Telmário Mota"},
+                {"Ordem": "2", "Parlamentar": "Deputado Paes Landim"},
+                {"Ordem": "3", "Parlamentar": "Deputado Elmano Férrer"},
+            ],
+        }]],
+    )
+    materias: list[dict[str, Any]] = Field(
+        description="Matérias da pauta, com o número sem zeros à esquerda; vazia sem.",
+        examples=[[{
+            "CodigoMateria": "165205",
+            "Identificacao": "PROJETO DE LEI DO CONGRESSO NACIONAL Nº 26, DE 2024\n\n",
+            "SiglaMateria": "PLN",
+            "NumeroMateria": "26",
+            "AnoMateria": "2024",
+            "DescricaoIdentificacaoMateria": "PLN 26/2024",
+            "SiglaCasaIniciadora": "CN",
+            "Origem": "nº 982 de 2024, na Casa de origem",
+            "Ementa": "Estima a receita e fixa a despesa da União para o exercício financeiro de 2025.",
+            "Apreciacao": "Discussão, em turno único",
+            "ApreciacaoPapeleta": (
+                "Discussão, em turno único, do Projeto de Lei do Congresso Nacional nº 26, de 2024, do(a) , que "
+            ),
+            "EmentaPapeleta": "estima a receita e fixa a despesa da União para o exercício financeiro de 2025.",
+            "Cabecalho": "PLOA 2025",
+            "TipoPauta": "O",
+            "DescricaoTipoPauta": "Pauta",
+            "SequenciaOrdem": "1",
+        }]],
+    )
+    numero_sessao: str | None = Field(
+        default=None, description="Número da sessão no ano, por extenso.", examples=["16ª Sessão"]
+    )
+    evento_tipo_sessao: str | None = Field(
+        default=None, description="Tipo de sessão do evento.", examples=["(SESSÃO CONJUNTA) "]
+    )
+    evento_origem_autor_requerimento: list[dict[str, Any]] | None = Field(
+        default=None,
+        description="Requerimentos que pediram a sessão, com o autor; nula sem evento ou sem requerimento.",
+        examples=[[{
+            "Origem": "Veto nº 51, de 2025", "NomeAutor": "Presidência da República", "DataAprovacao": "2026-05-19",
+            "TextoRequerimento": "(dispositivos 4, 5, 23 e 25)", "IndicadorTextoNegrito": "0",
+        }]],
+    )
+    codigo_tipo_sessao: int | None = Field(default=None, description="Código do tipo de sessão.", examples=[45])
+    sigla_tipo_sessao: str | None = Field(
+        default=None, description="SOL (solene), CNJ (conjunta) ou SDR (deliberativa remota).", examples=["CNJ"]
+    )
+    feriado: str | None = Field(
+        default=None, description="Feriado ou recesso no dia da sessão.", examples=["Recesso Parlamentar"]
     )
 
 
@@ -1109,3 +1204,152 @@ class OutputSenadoSessoesResultados(OutputRaiz):
     )
     autor_materia: str | None = Field(default=None, description="Autor da matéria.", examples=["Deputado Sandro Mabel"])
     indicador_revisado: str | None = Field(default=None, description=_SIM_NAO, examples=["S"])
+
+
+class OutputSenadoSessoesResultadosCongresso(OutputRaiz):
+    """Saída de ``ScraperSenadoSessoesResultadosCongresso.raspar()``: uma sessão do Congresso por linha.
+
+    Os itens vêm em ``itens`` em 2014 e desde 2020, e em 2015 e 2016, por parte da sessão
+    (``pautas``).
+    """
+
+    codigo_sessao: int | None = Field(
+        default=None,
+        description="Código da sessão: desde 15/08/2024, o `codigo_sessao` de `raspe.senado_sessoes_congresso()`; "
+        "antes, o do sistema do Congresso, que não cruza com a agenda; nulo até 2017, salvo em duas sessões.",
+        examples=[25283],
+    )
+    num_sessao: str | None = Field(
+        default=None, description="Número da sessão no ano, como o texto o escreve.", examples=["28ª"]
+    )
+    numero_sessao: int | None = Field(default=None, description="Número da sessão no ano.", examples=[28])
+    tipo_sessao: str | None = Field(default=None, description="Tipo da sessão.", examples=["Sessão Solene"])
+    sigla_tipo_sessao: str | None = Field(
+        default=None,
+        description="SOL (solene), CNJ (conjunta), SDR (deliberativa remota) ou EIS (evento independente de sessão).",
+        examples=["SOL"],
+    )
+    casa: str | None = Field(default=None, description="Sempre CN (Congresso).", examples=["CN"])
+    dia_semana: str | None = Field(default=None, description="Dia da semana.", examples=["segunda-feira"])
+    data: str | None = Field(
+        default=None, description="Dia da sessão, por extenso.", examples=["28 de novembro  de 2022"]
+    )
+    horario: str | None = Field(default=None, description="Horário marcado.", examples=["às 09:00 horas"])
+    duracao: str | None = Field(
+        default=None, description="Horário ou duração da sessão.", examples=["das 09:00 às 09:12 horas"]
+    )
+    ordem_do_dia: str | None = Field(default=None, description="Número da sessão na Ordem do Dia.", examples=["28ª"])
+    legislatura_codigo: int | None = Field(default=None, description="Código da sessão legislativa.", examples=[866])
+    legislatura_numero_legislatura: int | None = Field(
+        default=None, description="Número da legislatura.", examples=[56]
+    )
+    legislatura_numero_sessao: int | None = Field(
+        default=None, description="Sessão legislativa (o ano da legislatura).", examples=[4]
+    )
+    legislatura_tipo_sessao: str | None = Field(
+        default=None, description="Tipo da sessão legislativa: O (ordinária) ou outro.", examples=["O"]
+    )
+    legislatura_descricao: str | None = Field(
+        default=None, description="Tipo da sessão legislativa, por extenso.", examples=["Ordinária"]
+    )
+    legislatura_data_inicio: str | None = Field(
+        default=None, description="Início da sessão legislativa (DD/MM/AAAA).", examples=["02/02/2022"]
+    )
+    legislatura_data_fim: str | None = Field(
+        default=None, description="Fim da sessão legislativa (DD/MM/AAAA).", examples=["22/12/2022"]
+    )
+    legislatura_data_inicio_intervalo: str | None = Field(
+        default=None, description="Início do recesso do meio do ano (DD/MM/AAAA).", examples=["19/07/2022"]
+    )
+    legislatura_data_fim_intervalo: str | None = Field(
+        default=None, description="Fim do recesso do meio do ano (DD/MM/AAAA).", examples=["31/07/2022"]
+    )
+    itens: list[dict[str, Any]] = Field(
+        description="Itens da sessão, com a matéria, a apreciação e o resultado, os avulsos (`Avulsos`), o veto "
+        "(`DetalheVeto`, com os dispositivos em `Dispositivos`) e as votações (`ItensResultado`), estes sempre "
+        "listas; vazia sem.",
+        examples=[[{
+            "num": "1", "Codigo": "8717820", "CodigoItem": "8717820", "idProcesso": "8717815", "CodMateria": "165205",
+            "CodigoMateria": "165205", "Identificacao": "PROJETO DE LEI DO CONGRESSO NACIONAL Nº 26, DE 2024\n\n",
+            "TextoIdentificacao": "PROJETO DE LEI DO CONGRESSO NACIONAL Nº 26, DE 2024\n\n",
+            "IdentificacaoMateria": "CN PLN 26/2024", "SiglaMateria": "PLN", "Cabecalho": "PLOA 2025",
+            "Origem": ["nº 982 de 2024, na Casa de origem", "MSG 00982/2024"],
+            "Apreciacao": (
+                "Discussão, em turno único, do Projeto de Lei do Congresso Nacional nº 26, de 2024, do(a) , que "
+            ),
+            "Ementa": "estima a receita e fixa a despesa da União para o exercício financeiro de 2025.",
+            "TipPauta": "Pauta", "TipoPauta": "O", "DescricaoTipoPauta": "Pauta", "OrdemTipoPauta": "2",
+            "IndApreciado": "0", "Apreciado": "Não", "IndRevisado": "S", "Revisado": "Revisado",
+            "StatusApreciacao": "N", "ResultadoApreciacao": "Não apreciado", "TextoResultado": None,
+            "OrdemSequencia": "1", "NaOrigem": "MSG 00982/2024", "Avulsos": [], "DetalheVeto": [],
+            "ItensResultado": [],
+        }]],
+    )
+    pautas: list[dict[str, Any]] = Field(
+        description="Partes da sessão (2015 e 2016), cada uma com os itens em `Itens` (sempre lista) e os avulsos "
+        "de cada item em `Avulsos` (sempre lista); vazia sem.",
+        examples=[[{
+            "num": "1",
+            "TipoPauta": "ORDEM_DIA",
+            "Itens": [{
+                "num": "1", "CodMateria": "120101", "Identificacao": "VETO PARCIAL Nº 5, DE 2015\n\n",
+                "SiglaMateria": "VET", "Apreciacao": "Discussão, em turno único, do",
+                "Ementa": (
+                    "Veto parcial aposto ao Projeto de Lei do Senado nº 166, de 2010 (nº 8.046/2010, na Câmara dos "
+                    "Deputados), que institui o \"Código de Processo Civil\"."
+                ),
+                "TipoRelator": " ", "Autor": "Presidente da República", "Processado": "SCD 00166, de 2010-SF",
+                "TipPauta": "O", "Apreciado": "0", "Resultado": None, "SeqOrdem": "1",
+                "Avulsos": [{
+                    "num": "1",
+                    "CaminhoTexto": (
+                        "https://legis.senado.leg.br/sdleg-getter/documento?mime=application/pdf&disposition=inline"
+                        "&dm=3706095"
+                    ),
+                    "DesSubtipoTexto": "Avulso inicial da matéria", "SglParecer": "VET", "NumParecer": "5",
+                    "AnoParecer": "2015", "CodTextoIntegral": "162201", "CodMateria": "120101",
+                    "TipTexto": "Avulso inicial da matéria", "DataTexto": "20/03/2015",
+                    "IdentificacaoMateria": "VET nº 5/2015", "IdentificacaoDocumento": "3706095",
+                    "IdentificacaoProcesso": "3350124",
+                }],
+                "URLRelatorioVeto": "https://legis.senado.gov.br/siscon/api/portalcn/pdfResultadoNominal",
+                "RelatorioVeto": "/291/8860",
+            }],
+        }]],
+    )
+    cedulas: list[dict[str, Any]] = Field(
+        description="Cédulas de votação da sessão; vazia sem.",
+        examples=[[{"Codigo": "446", "CodigoSessao": "25465", "Titulo": "Sessão 26-04-2023"}]],
+    )
+    lista_presenca: list[dict[str, Any]] = Field(
+        description="Endereço da lista de presença no sistema do Congresso; vazia sem.",
+        examples=[[{
+            "CodigoSessao": "25465", "urlServico": "http://legis.senado.leg.br/siscon/api/portalcn/listaPresenca/25465"
+        }]],
+    )
+    continuacao_datas: list[dict[str, Any]] | None = Field(
+        default=None,
+        description="Dias da sessão em mais de uma parte; nula na sessão de uma parte.",
+        examples=[[{"Data": "Realizada em 28 de maio de 2024 - 6ª Sessão Conjunta (Primeira parte)"}]],
+    )
+    data_sessao: str | None = Field(
+        default=None, description="Dia pedido em `data_sessao` (AAAA-MM-DD).", examples=["2022-11-28"]
+    )
+
+
+class OutputSenadoLegislaturas(OutputRaiz):
+    """Saída de ``ScraperSenadoLegislaturas.raspar()``: a legislatura de cada dia pedido."""
+
+    numero_legislatura: int = Field(description="Número da legislatura.", examples=[57])
+    data_inicio: str | None = Field(default=None, description="Início da legislatura (AAAA-MM-DD).",
+                                    examples=["2023-02-01"])
+    data_fim: str | None = Field(default=None, description="Fim da legislatura (AAAA-MM-DD).", examples=["2027-01-31"])
+    data_eleicao: str | None = Field(default=None, description="Dia da eleição (AAAA-MM-DD).", examples=["2022-10-02"])
+    sessoes_legislativas: list[dict[str, Any]] = Field(
+        description="Sessões legislativas (preparatórias, ordinárias, extraordinárias), com o início e o fim.",
+        examples=[[{
+            "NumeroSessaoLegislativa": "1", "TipoSessaoLegislativa": "Ordinária", "DataInicio": "2023-02-02",
+            "DataFim": "2023-12-22",
+        }]],
+    )
+    data: str | None = Field(default=None, description="Dia pedido em `data` (AAAA-MM-DD).", examples=["2024-12-19"])

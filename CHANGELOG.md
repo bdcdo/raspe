@@ -92,6 +92,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o resultado das sessões plenárias do Senado e do Congresso pela API oficial de Dados Abertos:
   `raspe.senado_sessoes_resultados()`, um item apreciado por linha num período (exige `data_inicio`, uma consulta
   por mês) (#29).
+- Adicionados a agenda e o resultado próprios das sessões do Congresso e a legislatura de um dia pela API oficial
+  de Dados Abertos do Senado: `raspe.senado_sessoes_congresso()`, a agenda por período (exige `data_inicio`, uma
+  consulta só, desde maio de 2012), `raspe.senado_sessoes_resultados_congresso()`, uma sessão por linha nos dias
+  dados (`data_sessao`), e `raspe.senado_legislaturas()`, pelo dia (`data`) (#29).
 - Adicionadas as reuniões de comissão do Senado e do Congresso pela API oficial de Dados Abertos:
   `raspe.senado_reunioes()`, por período (exige `data_inicio`, em janelas de um mês, porque a API corta a consulta
   em 31 dias) ou por código (`id_reuniao`) (#29).
@@ -247,6 +251,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Modificada a ordem de duas colunas das normas do Senado, que passaram a sair de uma base comum: em
   `raspe.senado_normas()`, `anoassinatura` vem depois de `apelido`; em `raspe.senado_normas_detalhes()`, `ementa` vem
   antes de `dataassinatura` (#29).
+- Modificada a ordem das colunas de `raspe.senado_sessoes()`: `comunicado`, `pauta_confirmada`, `tipo_presenca` e
+  `descricao_tipo_presenca`, que a agenda do Congresso não traz, passam ao fim (#29).
 - Modificado `raspe.senado_sessoes_resultados()`: o período que toca abril de 2017 a outubro de 2022, meses que a API
   não traz, emite `UserWarning`, que indica `itens_resultado` de `raspe.senado_sessoes_pauta()` (#29).
 - Modificado o filtro de um dia em branco (`data` de `raspe.camara_legislaturas()` e `raspe.senado_normas()`,

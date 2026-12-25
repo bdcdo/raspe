@@ -225,6 +225,11 @@ def csv_enxuto(corpo: bytes, escolher: Callable[[list[dict]], list[dict]]) -> by
     return saida.getvalue().encode()
 
 
+def como_lista(no: Any) -> list:
+    """O nó como lista: o XML convertido manda o item único como objeto, e a lista vazia some."""
+    return no if isinstance(no, list) else [no] if no else []
+
+
 def cortar_lista(objeto: Any, *caminho: str, itens: int) -> None:
     """Corta nos primeiros ``itens`` a lista em ``objeto[chave_1][chave_2]...``, se houver.
 
