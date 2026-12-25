@@ -40,7 +40,7 @@ import os
 import re
 import types
 import warnings
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from functools import cache, cached_property
@@ -1398,6 +1398,12 @@ class SenadoAPIScraper(APIScraper):
         return lista
 
 
+def _status_de(corpo: Any) -> int | None:
+    """O ``statusCode`` que a API administrativa do Senado põe no corpo, se ele o trouxer como inteiro."""
+    status = corpo.get("statusCode") if isinstance(corpo, dict) else None
+    return status if isinstance(status, int) and not isinstance(status, bool) else None
+
+
 class SenadoAdmAPIScraper(SenadoAPIScraper):
     """Base das tabelas da API de Dados Abertos Administrativos do Senado: a raiz é :data:`API_SENADO_ADM`.
 
@@ -1405,7 +1411,8 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
     lista de registros dentro de ``data``, ao lado de ``statusCode`` e ``msg`` (o
     ``registros`` padrão), ou direto (``registros = ()``). É JSON nativo, sem o XML
     convertido da API legislativa. O ``statusCode`` de erro dentro da resposta levanta
-    ``APIError``, mesmo com HTTP 200. O valor em reais que vem como texto com vírgula decimal
+    ``APIError``, mesmo com HTTP 200; o ``statusCode`` 5xx é antes repetido como o HTTP 5xx
+    (ver :meth:`_com_retry`). O valor em reais que vem como texto com vírgula decimal
     (``"1.915,00"``, no CSV e em parte do JSON) vira número nas colunas ``float``. A consulta
     sem registros (o ano sem despesas, o senador sem dados) responde 404 sem corpo e sai sem
     linhas; o 404 com corpo (rota inexistente) continua erro.
@@ -1421,14 +1428,46 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
             return 0
         return super()._find_n_pags(r0)
 
+    def _com_retry(self, enviar: Callable[[], requests.Response], max_retries: int | None = None) -> requests.Response:
+        """Faz a requisição com o retry da base, que repete também o ``statusCode`` 5xx no corpo com HTTP 200.
+
+        A API responde o erro de servidor (``"Erro ao gerar dados"``) com HTTP 200 e o
+        ``statusCode`` no corpo. A resposta da última tentativa volta como veio: :meth:`_itens`
+        levanta ``APIError`` com a ``msg`` dela.
+
+        Args:
+            enviar: Função sem argumentos que faz a requisição.
+            max_retries: Número máximo de tentativas. Se None, usa self.max_retries.
+
+        Returns:
+            requests.Response: Resposta da requisição.
+        """
+        tentativas = max_retries if max_retries is not None else self.max_retries
+        feitas = 0
+
+        def enviar_e_conferir() -> requests.Response:
+            nonlocal feitas
+            feitas += 1
+            r = enviar()
+            if r.status_code < 400 and feitas < tentativas:
+                try:
+                    status = _status_de(exigir_json(r, self.nome_buscador))
+                except APIError:  # o corpo que não é JSON (o CSV) segue para a leitura de sempre
+                    status = None
+                if status is not None and status >= 500:
+                    r.status_code = status  # a base repete a resposta com status de servidor
+            return r
+
+        return super()._com_retry(enviar_e_conferir, max_retries)
+
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
         """Os registros da resposta, depois de conferir o ``statusCode`` que ela traz.
 
         Raises:
             APIError: Se a resposta trouxer ``statusCode`` fora de 2xx, com a ``msg`` dela.
         """
-        status = corpo.get("statusCode") if isinstance(corpo, dict) else None
-        if isinstance(status, int) and not 200 <= status < 300:
+        status = _status_de(corpo)
+        if status is not None and not 200 <= status < 300:
             raise APIError(
                 f"{self.nome_buscador}: a resposta de {self._url} traz statusCode {status}: {corpo.get('msg')}",
                 status_code=status,
