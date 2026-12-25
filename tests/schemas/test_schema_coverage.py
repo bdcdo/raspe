@@ -92,6 +92,8 @@ from raspe.schemas import (
     InputSenadoReunioesNotas,
     InputSenadoSenadores,
     InputSenadoSenadoresAfastados,
+    InputSenadoSenadoresAposentados,
+    InputSenadoSenadoresAposentadosRegime,
     InputSenadoSenadoresComissoes,
     InputSenadoSenadoresDiscursos,
     InputSenadoSenadoresLegislatura,
@@ -205,6 +207,8 @@ from raspe.schemas import (
     OutputSenadoReunioesNotas,
     OutputSenadoSenadores,
     OutputSenadoSenadoresApartes,
+    OutputSenadoSenadoresAposentados,
+    OutputSenadoSenadoresAposentadosRegime,
     OutputSenadoSenadoresCargos,
     OutputSenadoSenadoresComissoes,
     OutputSenadoSenadoresDetalhes,
@@ -214,6 +218,7 @@ from raspe.schemas import (
     OutputSenadoSenadoresLegislatura,
     OutputSenadoSenadoresLicencas,
     OutputSenadoSenadoresMandatos,
+    OutputSenadoSenadoresPensionistas,
     OutputSenadoSenadoresProfissoes,
     OutputSenadoServidores,
     OutputSenadoServidoresAposentados,
@@ -312,6 +317,11 @@ from raspe.scrapers.senado_adm import (
     ScraperSenadoGabinetes,
     ScraperSenadoQuantitativosSenadores,
     ScraperSenadoRecursosUtilizados,
+)
+from raspe.scrapers.senado_aposentados import (
+    ScraperSenadoSenadoresAposentados,
+    ScraperSenadoSenadoresAposentadosRegime,
+    ScraperSenadoSenadoresPensionistas,
 )
 from raspe.scrapers.senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
 from raspe.scrapers.senado_comissoes import (
@@ -609,6 +619,19 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoEscritoriosApoio: Registro(
         InputSenadoAdmSemFiltro, OutputSenadoEscritoriosApoio, ScraperSenadoEscritoriosApoio, "senado_adm",
         _amostras("senado_escritorios_apoio", "typical"),
+    ),
+    ScraperSenadoSenadoresAposentados: Registro(
+        InputSenadoSenadoresAposentados, OutputSenadoSenadoresAposentados, ScraperSenadoSenadoresAposentados,
+        "senado_aposentados", _amostras("senado_senadores_aposentados", "typical"),
+    ),
+    ScraperSenadoSenadoresAposentadosRegime: Registro(
+        InputSenadoSenadoresAposentadosRegime, OutputSenadoSenadoresAposentadosRegime,
+        ScraperSenadoSenadoresAposentadosRegime, "senado_aposentados",
+        _amostras("senado_senadores_aposentados_regime", "ipc", "pssc"),
+    ),
+    ScraperSenadoSenadoresPensionistas: Registro(
+        InputSenadoAdmSemFiltro, OutputSenadoSenadoresPensionistas, ScraperSenadoSenadoresPensionistas,
+        "senado_aposentados", _amostras("senado_senadores_pensionistas", "typical"),
     ),
     ScraperSenadoServidores: Registro(
         InputSenadoServidores, OutputSenadoServidores, ScraperSenadoServidores, "senado_servidores",

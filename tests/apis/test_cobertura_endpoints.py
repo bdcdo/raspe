@@ -77,7 +77,6 @@ _ADM_CSV = (
     "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/csv",
     "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/documentos_fiscais/csv",
     "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/empenhos/csv",
-    "/v1/senadores/aposentados/csv",
     "/v1/servidores/horas-extras/{ano}/{mes}/csv",
     "/v1/servidores/pensionistas/remuneracoes/{ano}/{mes}/csv",
     "/v1/servidores/quantitativos/cargos-funcoes/csv",
@@ -251,15 +250,6 @@ EXCLUIDOS = {
             "contratos, licitações, empresas e empenhos do Senado: entram no PR das contratações da série de #29"
         )
         for caminho in _ADM_CONTRATACOES
-    },
-    **{
-        ("senado_adm", caminho): (
-            "ex-senadores aposentados e pensionistas: entram no PR dos aposentados da série de #29"
-        )
-        for caminho in (
-            "/v1/senadores/aposentados", "/v1/senadores/aposentados-ipc", "/v1/senadores/aposentados-pssc",
-            "/v1/senadores/pensionistas-ipc",
-        )
     },
 }
 

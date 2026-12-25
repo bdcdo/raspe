@@ -133,6 +133,13 @@ from .senado_adm import (
     OutputSenadoQuantitativosSenadores,
     OutputSenadoRecursosUtilizados,
 )
+from .senado_aposentados import (
+    InputSenadoSenadoresAposentados,
+    InputSenadoSenadoresAposentadosRegime,
+    OutputSenadoSenadoresAposentados,
+    OutputSenadoSenadoresAposentadosRegime,
+    OutputSenadoSenadoresPensionistas,
+)
 from .senado_blocos import (
     InputSenadoBlocos,
     InputSenadoBlocosDetalhes,
@@ -337,6 +344,8 @@ __all__ = [
     "InputSenadoAdmSemFiltro",
     "InputSenadoGabinetes",
     "InputSenadoAdmSoFormato",
+    "InputSenadoSenadoresAposentados",
+    "InputSenadoSenadoresAposentadosRegime",
     "InputSenadoAutores",
     "InputSenadoDistribuicaoAutoria",
     "InputSenadoDistribuicaoRelatoria",
@@ -445,6 +454,9 @@ __all__ = [
     "OutputSenadoRecursosUtilizados",
     "OutputSenadoAuxilioMoradia",
     "OutputSenadoEscritoriosApoio",
+    "OutputSenadoSenadoresAposentados",
+    "OutputSenadoSenadoresAposentadosRegime",
+    "OutputSenadoSenadoresPensionistas",
     "InputSenadoServidores",
     "InputSenadoServidoresAposentados",
     "InputSenadoServidoresCedidosAoSenado",

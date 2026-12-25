@@ -82,6 +82,11 @@ from .senado_adm import (
     ScraperSenadoQuantitativosSenadores,
     ScraperSenadoRecursosUtilizados,
 )
+from .senado_aposentados import (
+    ScraperSenadoSenadoresAposentados,
+    ScraperSenadoSenadoresAposentadosRegime,
+    ScraperSenadoSenadoresPensionistas,
+)
 from .senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
 from .senado_comissoes import (
     ScraperSenadoComissoes,
@@ -235,6 +240,9 @@ __all__ = [
     "ScraperSenadoRecursosUtilizados",
     "ScraperSenadoAuxilioMoradia",
     "ScraperSenadoEscritoriosApoio",
+    "ScraperSenadoSenadoresAposentados",
+    "ScraperSenadoSenadoresAposentadosRegime",
+    "ScraperSenadoSenadoresPensionistas",
     "ScraperSenadoServidores",
     "ScraperSenadoServidoresAtivos",
     "ScraperSenadoServidoresAposentados",

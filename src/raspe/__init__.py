@@ -99,6 +99,11 @@ from .scrapers.senado_adm import (
     ScraperSenadoQuantitativosSenadores,
     ScraperSenadoRecursosUtilizados,
 )
+from .scrapers.senado_aposentados import (
+    ScraperSenadoSenadoresAposentados,
+    ScraperSenadoSenadoresAposentadosRegime,
+    ScraperSenadoSenadoresPensionistas,
+)
 from .scrapers.senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
 from .scrapers.senado_comissoes import (
     ScraperSenadoComissoes,
@@ -1907,6 +1912,71 @@ def senado_escritorios_apoio(**kwargs: Any) -> ScraperSenadoEscritoriosApoio:
     return ScraperSenadoEscritoriosApoio(**kwargs)
 
 
+def senado_senadores_aposentados(**kwargs: Any) -> ScraperSenadoSenadoresAposentados:
+    """
+    Cria um raspador para os ex-senadores aposentados, com a remuneração
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um ex-senador por linha: o regime (IPC ou PSSC), o início da aposentadoria e a remuneração, em reais.
+    A API devolve a lista completa; ``raspar()`` só aceita ``formato`` (``"json"`` ou ``"csv"``,
+    com as mesmas linhas).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresAposentados: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_aposentados().raspar()
+    """
+    return ScraperSenadoSenadoresAposentados(**kwargs)
+
+
+def senado_senadores_aposentados_regime(**kwargs: Any) -> ScraperSenadoSenadoresAposentadosRegime:
+    """
+    Cria um raspador para os ex-senadores aposentados de um regime
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um ex-senador por linha, com a data da aposentadoria. ``raspar()`` pede ``regime``, valor ou lista: ``"ipc"``
+    (Instituto de Previdência dos Congressistas) ou ``"pssc"`` (Plano de Seguridade Social dos Congressistas). A
+    remuneração está em :func:`senado_senadores_aposentados`.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresAposentadosRegime: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_aposentados_regime().raspar(regime=["ipc", "pssc"])
+    """
+    return ScraperSenadoSenadoresAposentadosRegime(**kwargs)
+
+
+def senado_senadores_pensionistas(**kwargs: Any) -> ScraperSenadoSenadoresPensionistas:
+    """
+    Cria um raspador para os pensionistas de ex-senadores, pelo IPC
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um pensionista por linha, com o início e o fim da pensão (``---`` na que não tem data para acabar).
+    ``raspar()`` não tem parâmetros: a API devolve a lista completa, sem dizer de qual ex-senador é a pensão.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSenadoresPensionistas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_senadores_pensionistas().raspar()
+    """
+    return ScraperSenadoSenadoresPensionistas(**kwargs)
+
+
 def senado_servidores(**kwargs: Any) -> ScraperSenadoServidores:
     """
     Cria um raspador para o cadastro de servidores e parlamentares do Senado
@@ -2718,6 +2788,9 @@ __all__ = [
     "senado_recursos_utilizados",
     "senado_auxilio_moradia",
     "senado_escritorios_apoio",
+    "senado_senadores_aposentados",
+    "senado_senadores_aposentados_regime",
+    "senado_senadores_pensionistas",
     "senado_servidores",
     "senado_servidores_ativos",
     "senado_servidores_aposentados",
