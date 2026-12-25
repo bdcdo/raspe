@@ -1914,7 +1914,8 @@ def senado_servidores(**kwargs: Any) -> ScraperSenadoServidores:
     ano da admissão. ``raspar()`` sem parâmetros traz todo o cadastro (cerca de 23 mil registros). Aceita os filtros
     ``vinculo``, ``situacao``, ``lotacao`` (a sigla) e ``cargo`` (o nome inteiro), ou ``recorte`` (``ativos``,
     ``inativos``, ``comissionados``, ``efetivos``), valor ou lista, que não se combina com eles. ``formato="csv"``
-    traz os mesmos registros pelo CSV da API, sem o código da função.
+    traz os mesmos registros pelo CSV da API, sem o código da função. Os aposentados têm a situação ``APOSENTADO``:
+    ``situacao="INATIVO"``, que a API aceita, não traz registro.
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).

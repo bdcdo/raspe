@@ -830,7 +830,7 @@ raspe.senado_estagiarios().raspar()
 Regras da API (vistas em 24/12/2026):
 
 - Cada lista vem inteira, sem paginação. O cadastro tem 23.129 registros (9,8 MB em JSON, 4,2 MB em CSV), entre ativos, aposentados e desligados, e inclui os parlamentares.
-- Os recortes `ativos`, `inativos`, `comissionados` e `efetivos` são filtros prontos do cadastro. A API ignora os outros filtros neles, e o raspe recusa a combinação. `inativos` são os aposentados; `comissionados` e `efetivos` incluem os desligados. Um recorte de situação e um de vínculo na mesma lista repetem registros: tire a repetição por `sequencial`.
+- Os recortes `ativos`, `inativos`, `comissionados` e `efetivos` são filtros prontos do cadastro. A API ignora os outros filtros neles, e o raspe recusa a combinação. `inativos` são os aposentados (a situação `APOSENTADO`; nenhum registro tem a situação `INATIVO`); `comissionados` e `efetivos` incluem os desligados. Um recorte de situação e um de vínculo na mesma lista repetem registros: tire a repetição por `sequencial`, que é único no cadastro.
 - `cargo` casa o nome inteiro, e `lotacao`, a sigla. O filtro que não acha nada sai vazio.
 - `formato="csv"` vale no cadastro e nos pensionistas, com os mesmos registros e valores do JSON. No cadastro, falta só o código da função.
 - `senado_servidores_ativos()` não traz os parlamentares: são 6.613, contra 6.697 no recorte `ativos`.

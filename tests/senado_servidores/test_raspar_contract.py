@@ -297,7 +297,6 @@ def test_estagiarios_typical():
         (ScraperSenadoServidoresPensionistas, "servidores/pensionistas", {}, []),
         (ScraperSenadoServidoresReferencias, "servidores/cargos", {"tabela": "cargos"}, []),
     ],
-    ids=lambda valor: valor.__name__ if isinstance(valor, type) else "",
 )
 @responses.activate(assert_all_requests_are_fired=True)
 def test_no_results_lista_vazia(classe, caminho, params, corpo):

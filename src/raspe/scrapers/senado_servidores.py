@@ -16,7 +16,8 @@ Nove tabelas:
 Regras da API, vistas em 2026-12-24:
 
 - Nenhuma rota pagina: cada lista vem inteira. O cadastro tem 23.129 registros (9,8 MB): 12.520
-  desligados, 6.697 ativos, 3.906 aposentados e 6 parlamentares sem situação.
+  desligados, 6.697 ativos, 3.906 aposentados e 6 parlamentares sem situação. O ``sequencial`` não
+  se repete.
 - Os recortes são filtros prontos, com registros iguais aos do cadastro: ``ativos`` (6.697) é a
   situação ATIVO, ``inativos`` (3.906) é APOSENTADO, ``comissionados`` (14.794) e ``efetivos``
   (7.788) são o vínculo. Um de situação e um de vínculo se sobrepõem. Eles ignoram os filtros sem
@@ -32,7 +33,8 @@ Regras da API, vistas em 2026-12-24:
 - São 175 cedidos ao Senado e, fora deles, 53 da Infraero, sem o órgão de origem. O exercício
   provisório veio vazio, e o Swagger não descreve os campos dele. O CSV da rota (``?formato=csv``)
   traz só o cabeçalho, com as colunas da Infraero (nome, matrícula, data de exercício e lotação):
-  por isso ele está na mesma tabela. Se o JSON vier sem um desses campos, a coleta levanta erro.
+  por isso ele está na mesma tabela. Se o JSON vier sem um desses campos, a coleta do
+  grupo levanta erro; numa lista de grupos, ele fica de fora, com um aviso.
 - São 14 os cedidos pelo Senado e 495 os estagiários.
 - As 5.072 exonerações vão de 2022-01-01 a 2026-12-23 e são de 4.650 matrículas.
 - São 2.070 pensionistas, 54 deles sem a data do óbito do instituidor.

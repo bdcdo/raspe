@@ -7,21 +7,20 @@ Sem ``--saida``, os samples vão para ``tests/senado_servidores/samples/<tabela>
 os commitados. Cada sample guarda os primeiros registros da resposta e o primeiro de cada caso
 que o contrato confere. Os nomes de pessoas saem trocados por ``PESSOA FICTÍCIA <n>`` (o mesmo
 nome, o mesmo número). Isso só tira os nomes do repositório, não anonimiza: a matrícula, o
-``sequencial`` e os demais campos ficam como a API os manda. Totais de 2026-12-24:
+``sequencial`` e os demais campos ficam como a API os manda. Os totais de cada tabela estão na
+docstring de ``raspe.scrapers.senado_servidores``.
 
-- ``senado_servidores``: ``typical`` (.json e .csv, os 23.129 do cadastro), ``ativos`` (.json e
-  .csv, os 6.697 do recorte) e ``filtrado`` (os 9 advogados efetivos ativos do NASSEM). O filtro que não
+- ``senado_servidores``: ``typical`` (.json e .csv, o cadastro inteiro), ``ativos`` (.json e .csv, o
+  recorte) e ``filtrado`` (os advogados efetivos ativos do NASSEM, 9 em 2026-12-24). O filtro que não
   acha nada responde 404 sem corpo, que o teste de contrato simula.
-- ``senado_servidores_ativos``: ``typical`` (6.613).
-- ``senado_servidores_aposentados``: ``efetivos`` (3.593), ``comissionados`` (4), ``matricula_efetivo``
-  e ``matricula_comissionado`` (1 cada).
-- ``senado_servidores_cedidos_ao_senado``: ``para_senado`` (175), ``infraero`` (53) e
-  ``exercicio_provisorio`` (vazio).
-- ``senado_servidores_cedidos_pelo_senado``: ``typical`` (14).
-- ``senado_servidores_exonerados``: ``typical`` (5.072).
-- ``senado_servidores_pensionistas``: ``typical`` (.json e .csv, 2.070).
-- ``senado_servidores_referencias``: ``cargos`` (3.707) e ``lotacoes`` (162).
-- ``senado_estagiarios``: ``typical`` (495).
+- ``senado_servidores_aposentados``: ``efetivos``, ``comissionados``, ``matricula_efetivo`` e
+  ``matricula_comissionado``.
+- ``senado_servidores_cedidos_ao_senado``: ``para_senado``, ``infraero`` e ``exercicio_provisorio``
+  (vazio).
+- ``senado_servidores_referencias``: ``cargos`` e ``lotacoes``.
+- ``senado_servidores_pensionistas``: ``typical`` (.json e .csv).
+- ``senado_servidores_ativos``, ``senado_servidores_cedidos_pelo_senado``,
+  ``senado_servidores_exonerados`` e ``senado_estagiarios``: ``typical``.
 """
 
 import csv
@@ -95,9 +94,9 @@ def _enxugar(classe: type[APIScraper], *casos: Caso) -> Callable[[bytes], bytes]
 
     def enxugar(corpo: bytes) -> bytes:
         if corpo.lstrip()[:1] not in (b"[", b"{"):
-            cabecalho, *planos = _planos_csv(corpo, classe.colunas_csv)
+            cabecalho, planos = _planos_csv(corpo, classe.colunas_csv)
             escolhidos = primeiros_e(planos, *casos)
-            return _trocar_nomes("".join([cabecalho["bruto"], *(p["bruto"] for p in escolhidos)]), escolhidos)
+            return _trocar_nomes("".join([cabecalho, *(plano["bruto"] for plano in escolhidos)]), escolhidos)
         resposta = json.loads(corpo)
         registros = resposta if isinstance(resposta, list) else resposta["data"]
         escolhidos = primeiros_e([{**achatar(registro), "bruto": registro} for registro in registros], *casos)
@@ -107,18 +106,15 @@ def _enxugar(classe: type[APIScraper], *casos: Caso) -> Callable[[bytes], bytes]
     return enxugar
 
 
-def _planos_csv(corpo: bytes, colunas: Mapping[str, str]) -> list[dict]:
-    """O cabeçalho e os registros do CSV, cada um com a linha como a API a escreve (BOM, aspas, vazios)."""
+def _planos_csv(corpo: bytes, colunas: Mapping[str, str]) -> tuple[str, list[dict]]:
+    """A linha do cabeçalho e os registros do CSV, estes com a linha em ``bruto``, como a API as escreve."""
     cabecalho, *linhas = corpo.decode().splitlines(keepends=True)
     registros = list(csv.DictReader([cabecalho.removeprefix("\ufeff"), *linhas], delimiter=";"))
     if len(registros) != len(linhas):
         raise RuntimeError("Há campo com quebra de linha no CSV: uma linha já não é um registro; revise o recorte.")
-    return [
-        {"bruto": cabecalho},
-        *(
-            {**{coluna: registro[chave] or None for chave, coluna in colunas.items()}, "bruto": linha}
-            for registro, linha in zip(registros, linhas)
-        ),
+    return cabecalho, [
+        {**{coluna: registro[chave] or None for chave, coluna in colunas.items()}, "bruto": linha}
+        for registro, linha in zip(registros, linhas)
     ]
 
 
@@ -128,6 +124,9 @@ def _trocar_nomes(sample: str, planos: list[dict]) -> bytes:
         plano[coluna] for plano in planos for coluna in ("nome", "nome_instituidor") if coluna in plano
     )
     for numero, pessoa in enumerate(pessoas, 1):
+        if f'"{pessoa}"' not in sample:
+            # As aspas dentro do nome saem escapadas, e o nome real ficaria no sample.
+            raise RuntimeError(f"O nome da pessoa {numero} não foi achado no sample; revise a troca de nomes.")
         sample = sample.replace(f'"{pessoa}"', f'"PESSOA FICTÍCIA {numero}"')
     return sample.encode()
 
