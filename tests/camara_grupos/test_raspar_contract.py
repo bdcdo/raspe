@@ -17,15 +17,14 @@ from raspe.scrapers.camara_grupos import (
     ScraperCamaraGruposHistorico,
     ScraperCamaraGruposMembros,
 )
-from tests._helpers import load_sample, registrar_404_api, registrar_api, registrar_pagina_api
+from tests._helpers import amostra_api, registrar_404_api, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/grupos"
-PASTA = "camara_grupos"
 
 
 def _registrar_membros(id_grupo: int, amostra: str, data_inicio: str) -> None:
     """Membros sem ``itens``/``pagina``, com o ``X-Total-Count`` que conta os membros, como a API manda."""
-    corpo = load_sample(PASTA, f"camara_grupos_membros/{amostra}.json")
+    corpo = amostra_api(f"camara_grupos_membros/{amostra}.json")
     total = sum(len(grupo["membros"]) for grupo in json.loads(corpo)["dados"])
     responses.add(
         responses.GET, f"{API}/{id_grupo}/membros", body=corpo, content_type="application/json",
@@ -40,7 +39,7 @@ class TestGrupos:
     def test_typical_paginacao(self, mocker):
         dormir = mocker.patch("time.sleep")
         for pagina in (1, 2):
-            registrar_pagina_api(API, PASTA, f"camara_grupos/page_{pagina:02d}", 118, pagina, **ORDEM_POR_ID)
+            registrar_pagina_api(API, f"camara_grupos/page_{pagina:02d}", 118, pagina, **ORDEM_POR_ID)
 
         df = ScraperCamaraGrupos(debug=False).raspar()
 
@@ -54,8 +53,8 @@ class TestGruposDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_grupos(self, mocker):
         mocker.patch("time.sleep")
-        registrar_api(f"{API}/4", PASTA, "camara_grupos_detalhes/grupo_01")
-        registrar_api(f"{API}/12", PASTA, "camara_grupos_detalhes/grupo_02")
+        registrar_api(f"{API}/4", "camara_grupos_detalhes/grupo_01")
+        registrar_api(f"{API}/12", "camara_grupos_detalhes/grupo_02")
 
         df = ScraperCamaraGruposDetalhes(debug=False).raspar(id_grupo=[4, 12])
 
@@ -68,7 +67,7 @@ class TestGruposDetalhes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_api(f"{API}/4", PASTA, "camara_grupos_detalhes/grupo_01")
+        registrar_api(f"{API}/4", "camara_grupos_detalhes/grupo_01")
 
         assert ScraperCamaraGruposDetalhes(debug=False).raspar(id_grupo=4)["id"].tolist() == [4]
 
@@ -82,7 +81,7 @@ class TestGruposDetalhes:
 class TestGruposHistorico:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_api(f"{API}/4/historico", PASTA, "camara_grupos_historico/grupo")
+        registrar_api(f"{API}/4/historico", "camara_grupos_historico/grupo")
 
         df = ScraperCamaraGruposHistorico(debug=False).raspar(id_grupo=4)
 
@@ -92,7 +91,7 @@ class TestGruposHistorico:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
-        registrar_api(f"{API}/9999/historico", PASTA, "camara_grupos_historico/no_results")
+        registrar_api(f"{API}/9999/historico", "camara_grupos_historico/no_results")
 
         df = ScraperCamaraGruposHistorico(debug=False).raspar(id_grupo=9999)
 

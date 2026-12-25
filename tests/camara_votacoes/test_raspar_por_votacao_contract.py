@@ -32,7 +32,7 @@ VOTACOES = {
 
 
 def _registrar(pasta: str, sufixo: str, votacao: str, amostra: str) -> None:
-    registrar_api(f"{API}/{votacao}{sufixo}", "camara_votacoes", f"{pasta}/{amostra}")
+    registrar_api(f"{API}/{votacao}{sufixo}", f"{pasta}/{amostra}")
 
 
 @pytest.fixture(params=list(TABELAS), ids=lambda classe: classe.__name__)

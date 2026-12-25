@@ -36,7 +36,7 @@ TABELAS = {
 
 
 def _registrar(pasta: str, sufixo: str, deputado: int, amostra: str) -> None:
-    registrar_api(f"{API}/{deputado}{sufixo}", "camara_deputados", f"{pasta}/{amostra}")
+    registrar_api(f"{API}/{deputado}{sufixo}", f"{pasta}/{amostra}")
 
 
 @pytest.fixture(params=list(TABELAS), ids=lambda classe: classe.__name__)
@@ -120,7 +120,7 @@ class TestDetalhes:
 
 def _orgaos(deputado: int, amostra: str, total: int, pagina: int = 1, **datas: str) -> None:
     registrar_pagina_api(
-        f"{API}/{deputado}/orgaos", "camara_deputados", f"camara_deputados_orgaos/{amostra}", total, pagina, **datas
+        f"{API}/{deputado}/orgaos", f"camara_deputados_orgaos/{amostra}", total, pagina, **datas
     )
 
 

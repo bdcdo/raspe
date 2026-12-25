@@ -16,7 +16,7 @@ COLUNAS = OutputSenadoVotacoesComissao.colunas()
 
 
 def _registrar(caminho: str, amostra: str, **params: str) -> None:
-    registrar_api(API + caminho, "senado_votacoes", f"senado_votacoes_comissao/{amostra}", **params)
+    registrar_api(API + caminho, f"senado_votacoes_comissao/{amostra}", **params)
 
 
 @pytest.fixture

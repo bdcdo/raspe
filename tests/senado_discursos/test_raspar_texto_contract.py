@@ -3,14 +3,17 @@
 Samples reais, de ``tests/fixtures/capture/senado_discursos.py``.
 """
 
+import json
+
 import pytest
+import requests
 import responses
 from responses import matchers
 
 from raspe.exceptions import APIError
 from raspe.schemas import OutputSenadoDiscursosTexto
 from raspe.scrapers.senado_discursos import ScraperSenadoDiscursosTexto
-from tests._helpers import load_sample_bytes
+from tests._helpers import amostra_api, registrar_erro_senado
 
 API = "https://legis.senado.leg.br/dadosabertos/discurso/texto-integral"
 COLUNAS = OutputSenadoDiscursosTexto.colunas()
@@ -20,25 +23,9 @@ SEM_TEXTO = 511915
 def _registrar(codigo: int) -> None:
     responses.add(
         responses.GET, f"{API}/{codigo}",
-        body=load_sample_bytes("senado_discursos", f"senado_discursos_texto/{codigo}.txt"),
+        body=amostra_api(f"senado_discursos_texto/{codigo}.txt"),
         content_type="text/plain;charset=UTF-8",
         match=[matchers.query_param_matcher({}), matchers.header_matcher({"Accept": "text/plain"})],
-    )
-
-
-def _registrar_sem_texto() -> None:
-    """O 404 real do pronunciamento sem texto puro (511915, da sessão do Congresso de 20/12/2024)."""
-    responses.add(
-        responses.GET, f"{API}/{SEM_TEXTO}", status=404, content_type="application/problem+json",
-        body=load_sample_bytes("senado_discursos", "senado_discursos_texto/sem_texto.json"),
-    )
-
-
-def _registrar_erro(status: int, **corpo: str) -> None:
-    """Outro erro da API, no formato dela."""
-    responses.add(
-        responses.GET, f"{API}/{SEM_TEXTO}", status=status, content_type="application/problem+json",
-        json={"instance": f"/dadosabertos/discurso/texto-integral/{SEM_TEXTO}", "status": status, **corpo},
     )
 
 
@@ -59,7 +46,7 @@ class TestRasparContract:
         assert list(df.columns) == COLUNAS
         assert df["codigo_pronunciamento"].tolist() == [510287, 452027]
         # O texto vem inteiro, com os espaços e as quebras de linha da API.
-        esperado = load_sample_bytes("senado_discursos", "senado_discursos_texto/452027.txt").decode("utf-8")
+        esperado = amostra_api("senado_discursos_texto/452027.txt").decode("utf-8")
         assert df["texto"].tolist()[1] == esperado
         assert df["texto"].tolist()[0].startswith("\xa0\xa0\xa0\xa0O SR. PRESIDENTE (Weverton.")
 
@@ -76,7 +63,7 @@ class TestRasparContract:
     def test_no_results_404_da_linha_com_texto_nulo(self, scraper, mocker):
         """O pronunciamento sem texto puro responde 404: a linha fica, com ``texto`` nulo."""
         mocker.patch("time.sleep")
-        _registrar_sem_texto()
+        registrar_erro_senado(f"{API}/{SEM_TEXTO}")
         _registrar(510287)
 
         df = scraper.raspar(codigo_pronunciamento=[SEM_TEXTO, 510287])
@@ -95,7 +82,7 @@ class TestErros:
     @responses.activate
     def test_outro_erro_da_api_levanta(self, scraper, status, corpo):
         """Só o 404 sem ``detail`` é o pronunciamento sem texto; o de rota inexistente traz a explicação."""
-        _registrar_erro(status, **corpo)
+        registrar_erro_senado(f"{API}/{SEM_TEXTO}", status, **corpo)
         with pytest.raises(APIError, match=f"HTTP {status}"):
             scraper.raspar(codigo_pronunciamento=SEM_TEXTO)
 
@@ -105,3 +92,11 @@ class TestErros:
         responses.add(responses.GET, f"{API}/{SEM_TEXTO}", body="<html>Em manutenção</html>", content_type="text/html")
         with pytest.raises(APIError, match="não é texto puro"):
             scraper.raspar(codigo_pronunciamento=SEM_TEXTO)
+
+
+@responses.activate
+def test_registrar_erro_senado_reproduz_o_404_real():
+    """O corpo de ``registrar_erro_senado`` é o do 404 real do pronunciamento sem texto, capturado ao vivo."""
+    registrar_erro_senado(f"{API}/{SEM_TEXTO}")
+    resposta = requests.get(f"{API}/{SEM_TEXTO}", timeout=1)
+    assert resposta.json() == json.loads(amostra_api("senado_discursos_texto/sem_texto.json"))

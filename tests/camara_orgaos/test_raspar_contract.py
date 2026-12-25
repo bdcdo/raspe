@@ -15,12 +15,12 @@ API = "https://dadosabertos.camara.leg.br/api/v2/orgaos"
 
 
 def _orgaos(amostra: str, total: int, pagina: int = 1, **params: str) -> None:
-    registrar_pagina_api(API, "camara_orgaos", f"camara_orgaos/{amostra}", total, pagina, **ORDEM_POR_ID, **params)
+    registrar_pagina_api(API, f"camara_orgaos/{amostra}", total, pagina, **ORDEM_POR_ID, **params)
 
 
 def _membros(orgao: int, amostra: str, total: int, pagina: int = 1, **datas: str) -> None:
     registrar_pagina_api(
-        f"{API}/{orgao}/membros", "camara_orgaos", f"camara_orgaos_membros/{amostra}", total, pagina, **datas
+        f"{API}/{orgao}/membros", f"camara_orgaos_membros/{amostra}", total, pagina, **datas
     )
 
 
@@ -76,8 +76,8 @@ class TestDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_orgaos(self, mocker):
         mocker.patch("time.sleep")
-        registrar_api(f"{API}/2003", "camara_orgaos", "camara_orgaos_detalhes/orgao_01")
-        registrar_api(f"{API}/535409", "camara_orgaos", "camara_orgaos_detalhes/orgao_02")
+        registrar_api(f"{API}/2003", "camara_orgaos_detalhes/orgao_01")
+        registrar_api(f"{API}/535409", "camara_orgaos_detalhes/orgao_02")
 
         df = ScraperCamaraOrgaosDetalhes(debug=False).raspar(id_orgao=[2003, 535409])
 
@@ -87,7 +87,7 @@ class TestDetalhes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_api(f"{API}/2003", "camara_orgaos", "camara_orgaos_detalhes/orgao_01")
+        registrar_api(f"{API}/2003", "camara_orgaos_detalhes/orgao_01")
 
         assert ScraperCamaraOrgaosDetalhes(debug=False).raspar(id_orgao=2003)["sigla"].tolist() == ["CCJC"]
 

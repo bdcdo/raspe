@@ -176,9 +176,12 @@ inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagi
 - Nenhum CPF real nos samples: troque o CPF de deputado e o de fornecedor pessoa física por
   `CPF_FICTICIO` (`tests/test_samples_guardas.py`).
 - Contratos em `tests/<area>/test_raspar_contract.py` (e `test_raspar_<grupo>_contract.py`, quando a
-  área tem várias tabelas), com `responses` e `query_param_matcher` na query exata: use
-  `registrar_api` (rota sem paginação), `registrar_pagina_api` (página com `X-Total-Count`) e
-  `registrar_404_api` (id inexistente na Câmara), de `tests/_helpers.py`;
+  área tem várias tabelas), com `responses` e `query_param_matcher` na query exata: use, de
+  `tests/_helpers.py`, `registrar_api` (rota sem paginação) e `registrar_pagina_api` (página com
+  `X-Total-Count`), que recebem o sample como `<tabela>/<cenário>` e acham a pasta da área pelo
+  nome da tabela (`amostra_api` carrega o sample assim), e o 404 de cada API: `registrar_404_api`
+  (Câmara), `registrar_erro_senado` (Dados Abertos do Senado) e `registrar_404_senado_adm` (API
+  administrativa);
   `mocker.patch("time.sleep")` onde houver mais de uma requisição; e colunas por igualdade com o
   schema. Um teste por regra de período (janelas, mesmo ano, até hoje, recusa) e
   um teste parametrizado que prova que as janelas cobrem o período sem buraco.

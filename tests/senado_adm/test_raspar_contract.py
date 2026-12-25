@@ -22,11 +22,11 @@ from raspe.scrapers.senado_adm import (
     ScraperSenadoEscritoriosApoio,
     ScraperSenadoRecursosUtilizados,
 )
-from tests._helpers import registrar_api
+from tests._helpers import registrar_404_senado_adm, registrar_api
 
 
 def _registrar(caminho: str, tabela: str, amostra: str, **params: str) -> None:
-    registrar_api(f"{API_SENADO_ADM}/{caminho}", "senado_adm", f"{tabela}/{amostra}", **params)
+    registrar_api(f"{API_SENADO_ADM}/{caminho}", f"{tabela}/{amostra}", **params)
 
 
 class TestCeaps:
@@ -62,7 +62,7 @@ class TestCeaps:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_ano_sem_despesas(self, scraper):
         """O ano sem despesas responde 404 sem corpo."""
-        responses.add(responses.GET, f"{API_SENADO_ADM}/senadores/despesas_ceaps/2007", status=404, body=b"")
+        registrar_404_senado_adm(f"{API_SENADO_ADM}/senadores/despesas_ceaps/2007")
 
         df = scraper.raspar(ano=2007)
 
@@ -102,10 +102,8 @@ class TestRecursosUtilizados:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_senador_fora_de_exercicio_levanta_erro(self, scraper):
-        responses.add(
-            responses.GET, f"{API_SENADO_ADM}/senadores/4981/recursos-utilizados", status=404,
-            body='{"statusCode":404,"msg":"Senador não encontrado para o código: 4981","data":[]}'.encode(),
-            content_type="application/json",
+        registrar_404_senado_adm(
+            f"{API_SENADO_ADM}/senadores/4981/recursos-utilizados", "Senador não encontrado para o código: 4981"
         )
 
         with pytest.raises(APIError, match=r"HTTP 404.*Senador não encontrado"):

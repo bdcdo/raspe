@@ -16,7 +16,7 @@ COLUNAS = OutputSenadoPrazos.colunas()
 
 
 def _registrar(amostra: str, **params: str) -> None:
-    registrar_api(URL, "senado_processos_detalhes", f"senado_prazos/{amostra}", **params)
+    registrar_api(URL, f"senado_prazos/{amostra}", **params)
 
 
 @pytest.fixture

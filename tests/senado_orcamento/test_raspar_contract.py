@@ -11,7 +11,7 @@ import responses
 from raspe.exceptions import APIError
 from raspe.schemas import OutputSenadoOrcamentoLotes, OutputSenadoOrcamentoOficios
 from raspe.scrapers.senado_orcamento import ScraperSenadoOrcamentoLotes, ScraperSenadoOrcamentoOficios
-from tests._helpers import registrar_404_api, registrar_api
+from tests._helpers import registrar_api, registrar_erro_senado
 
 API = "https://legis.senado.leg.br/dadosabertos"
 PROTOCOLO = "CD261249149000"
@@ -19,7 +19,7 @@ INEXISTENTE = "CD000000000000"
 
 
 def _registrar(caminho: str, tabela: str, amostra: str) -> None:
-    registrar_api(f"{API}/{caminho}", "senado_orcamento", f"{tabela}/{amostra}")
+    registrar_api(f"{API}/{caminho}", f"{tabela}/{amostra}")
 
 
 @responses.activate(assert_all_requests_are_fired=True)
@@ -84,7 +84,7 @@ class TestOficios:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_inexistente_levanta_erro(self, scraper, parametro, valor):
         """O protocolo inexistente e o código de ofício com protocolo (9085) respondem 404."""
-        registrar_404_api(f"{API}/orcamento/oficios/{valor}")
+        registrar_erro_senado(f"{API}/orcamento/oficios/{valor}")
 
         with pytest.raises(APIError):
             scraper.raspar(**{parametro: valor})
@@ -93,7 +93,7 @@ class TestOficios:
     def test_lista_de_protocolos_pula_o_inexistente(self, scraper, mocker):
         mocker.patch("time.sleep")
         _registrar(f"orcamento/oficios/{PROTOCOLO}", "senado_orcamento_oficios", "single_page")
-        registrar_404_api(f"{API}/orcamento/oficios/{INEXISTENTE}")
+        registrar_erro_senado(f"{API}/orcamento/oficios/{INEXISTENTE}")
 
         with pytest.warns(UserWarning, match=INEXISTENTE):
             df = scraper.raspar(protocolo=[PROTOCOLO, INEXISTENTE])

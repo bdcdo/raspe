@@ -15,15 +15,14 @@ from raspe.scrapers.camara_frentes import (
 from tests._helpers import registrar_404_api, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/frentes"
-PASTA = "camara_frentes"
 
 
 class TestFrentes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_paginacao(self, mocker):
         dormir = mocker.patch("time.sleep")
-        registrar_pagina_api(API, PASTA, "camara_frentes/page_01", 113, 1, idLegislatura="52")
-        registrar_pagina_api(API, PASTA, "camara_frentes/page_02", 113, 2, idLegislatura="52")
+        registrar_pagina_api(API, "camara_frentes/page_01", 113, 1, idLegislatura="52")
+        registrar_pagina_api(API, "camara_frentes/page_02", 113, 2, idLegislatura="52")
 
         df = ScraperCamaraFrentes(debug=False).raspar(id_legislatura=52)
 
@@ -33,13 +32,13 @@ class TestFrentes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_pagina_api(API, PASTA, "camara_frentes/single_page", 99, idLegislatura="53")
+        registrar_pagina_api(API, "camara_frentes/single_page", 99, idLegislatura="53")
 
         assert len(ScraperCamaraFrentes(debug=False).raspar(id_legislatura=53)) == 99
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
-        registrar_pagina_api(API, PASTA, "camara_frentes/no_results", 0, idLegislatura="51")
+        registrar_pagina_api(API, "camara_frentes/no_results", 0, idLegislatura="51")
 
         df = ScraperCamaraFrentes(debug=False).raspar(id_legislatura=51)
 
@@ -51,8 +50,8 @@ class TestFrentesDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_frentes(self, mocker):
         mocker.patch("time.sleep")
-        registrar_api(f"{API}/55703", PASTA, "camara_frentes_detalhes/frente_01")
-        registrar_api(f"{API}/52171", PASTA, "camara_frentes_detalhes/frente_02")
+        registrar_api(f"{API}/55703", "camara_frentes_detalhes/frente_01")
+        registrar_api(f"{API}/52171", "camara_frentes_detalhes/frente_02")
 
         df = ScraperCamaraFrentesDetalhes(debug=False).raspar(id_frente=[55703, 52171])
 
@@ -66,7 +65,7 @@ class TestFrentesDetalhes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_api(f"{API}/55703", PASTA, "camara_frentes_detalhes/frente_01")
+        registrar_api(f"{API}/55703", "camara_frentes_detalhes/frente_01")
 
         assert ScraperCamaraFrentesDetalhes(debug=False).raspar(id_frente=55703)["id_legislatura"].tolist() == [57]
 
@@ -83,8 +82,8 @@ class TestFrentesMembros:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_frentes(self, mocker):
         mocker.patch("time.sleep")
-        registrar_api(f"{API}/55703/membros", PASTA, "camara_frentes_membros/frente_01")
-        registrar_api(f"{API}/52171/membros", PASTA, "camara_frentes_membros/frente_02")
+        registrar_api(f"{API}/55703/membros", "camara_frentes_membros/frente_01")
+        registrar_api(f"{API}/52171/membros", "camara_frentes_membros/frente_02")
 
         df = ScraperCamaraFrentesMembros(debug=False).raspar(id_frente=[55703, 52171])
 
@@ -94,6 +93,6 @@ class TestFrentesMembros:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_api(f"{API}/55703/membros", PASTA, "camara_frentes_membros/frente_01")
+        registrar_api(f"{API}/55703/membros", "camara_frentes_membros/frente_01")
 
         assert len(ScraperCamaraFrentesMembros(debug=False).raspar(id_frente=55703)) == 197

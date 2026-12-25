@@ -27,7 +27,7 @@ API = "https://legis.senado.leg.br/dadosabertos"
 
 
 def _registrar(caminho: str, tabela: str, amostra: str, **params: str) -> None:
-    registrar_api(f"{API}/{caminho}", "senado_tramitacao", f"{tabela}/{amostra}", **params)
+    registrar_api(f"{API}/{caminho}", f"{tabela}/{amostra}", **params)
 
 
 @responses.activate(assert_all_requests_are_fired=True)

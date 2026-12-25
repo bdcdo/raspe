@@ -19,13 +19,13 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
-from tests._helpers import registrar_404_api, registrar_api
+from tests._helpers import registrar_api, registrar_erro_senado
 
 API = "https://legis.senado.leg.br/dadosabertos/plenario"
 
 
 def _registrar(caminho: str, tabela: str, amostra: str) -> None:
-    registrar_api(f"{API}/{caminho}", "senado_sessoes", f"{tabela}/{amostra}")
+    registrar_api(f"{API}/{caminho}", f"{tabela}/{amostra}")
 
 
 class TestAgenda:
@@ -187,7 +187,7 @@ class TestDetalhes:
     def test_sessao_inexistente_numa_lista_fica_de_fora_com_aviso(self, scraper, mocker):
         mocker.patch("time.sleep")
         _registrar("encontro/273718", "senado_sessoes_detalhes", "273718")
-        registrar_404_api(f"{API}/encontro/99999999")
+        registrar_erro_senado(f"{API}/encontro/99999999")
 
         with pytest.warns(UserWarning, match="1 de 2 valores de 'id_sessao' falharam"):
             df = scraper.raspar(id_sessao=[273718, 99999999])
@@ -274,7 +274,7 @@ class TestResultados:
 @responses.activate(assert_all_requests_are_fired=True)
 def test_sessao_inexistente_levanta_erro(classe, caminho):
     """A API responde 404 ao código inexistente."""
-    registrar_404_api(f"{API}/{caminho}")
+    registrar_erro_senado(f"{API}/{caminho}")
 
     with pytest.raises(APIError, match="HTTP 404"):
         classe(debug=False).raspar(id_sessao=99999999)

@@ -10,13 +10,13 @@ import responses
 from raspe.exceptions import APIError, ValidationError
 from raspe.schemas import OutputSenadoNotasTaquigraficas, OutputSenadoVideos
 from raspe.scrapers.senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos
-from tests._helpers import registrar_404_api, registrar_api
+from tests._helpers import registrar_api, registrar_erro_senado
 
 API = "https://legis.senado.leg.br/dadosabertos/taquigrafia"
 
 
 def _registrar(caminho: str, tabela: str, amostra: str) -> None:
-    registrar_api(f"{API}/{caminho}", "senado_taquigrafia", f"{tabela}/{amostra}")
+    registrar_api(f"{API}/{caminho}", f"{tabela}/{amostra}")
 
 
 class TestNotas:
@@ -65,7 +65,7 @@ class TestNotas:
     def test_lista_pula_o_encontro_sem_notas(self, scraper, mocker):
         mocker.patch("time.sleep")
         _registrar("notas/reuniao/15014", "senado_notas_taquigraficas", "quarto_unico")
-        registrar_404_api(f"{API}/notas/reuniao/15104")
+        registrar_erro_senado(f"{API}/notas/reuniao/15104")
 
         with pytest.warns(UserWarning, match="1 de 2 valores de 'id_reuniao' falharam"):
             df = scraper.raspar(id_reuniao=[15014, 15104])
@@ -108,7 +108,7 @@ class TestVideos:
 @responses.activate(assert_all_requests_are_fired=True)
 def test_encontro_sem_dados_levanta_erro(classe, tabela, encontro):
     """O encontro inexistente, sem notas ou sem vídeo responde 404."""
-    registrar_404_api(f"{API}/{tabela}/{encontro}/99999999")
+    registrar_erro_senado(f"{API}/{tabela}/{encontro}/99999999")
 
     with pytest.raises(APIError):
         classe(debug=False).raspar(**{f"id_{encontro}": 99999999})

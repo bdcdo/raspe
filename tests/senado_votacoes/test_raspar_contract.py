@@ -18,7 +18,7 @@ COLUNAS = OutputSenadoVotacoes.colunas()
 
 def _registrar(amostra: str, **params: str) -> None:
     """Registra a resposta de ``/votacao`` à query exata ``params``."""
-    registrar_api(URL, "senado_votacoes", f"senado_votacoes/{amostra}", **params)
+    registrar_api(URL, f"senado_votacoes/{amostra}", **params)
 
 
 @pytest.fixture

@@ -16,7 +16,7 @@ COLUNAS = OutputSenadoOrientacoes.colunas()
 
 
 def _registrar(inicio: str, fim: str, amostra: str) -> None:
-    registrar_api(f"{API}/{inicio}/{fim}", "senado_votacoes", f"senado_orientacoes/{amostra}")
+    registrar_api(f"{API}/{inicio}/{fim}", f"senado_orientacoes/{amostra}")
 
 
 @pytest.fixture

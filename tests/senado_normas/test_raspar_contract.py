@@ -17,7 +17,7 @@ API = "https://legis.senado.leg.br/dadosabertos"
 
 
 def _registrar(caminho: str, tabela: str, amostra: str, **query) -> None:
-    registrar_api(f"{API}/{caminho}", "senado_normas", f"{tabela}/{amostra}", **{k: str(v) for k, v in query.items()})
+    registrar_api(f"{API}/{caminho}", f"{tabela}/{amostra}", **{k: str(v) for k, v in query.items()})
 
 
 class TestNormas:

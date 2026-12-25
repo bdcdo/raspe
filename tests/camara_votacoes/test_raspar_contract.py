@@ -12,7 +12,7 @@ from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import APIError, ValidationError
 from raspe.schemas import OutputCamaraVotacoes
 from raspe.scrapers.camara_votacoes import ScraperCamaraVotacoes
-from tests._helpers import load_sample_bytes, registrar_404_api
+from tests._helpers import amostra_api, registrar_404_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2"
 COLUNAS = OutputCamaraVotacoes.colunas()
@@ -23,7 +23,7 @@ def _registrar(caminho: str, amostra: str, total: int | None, **params: str) -> 
     responses.add(
         responses.GET,
         API + caminho,
-        body=load_sample_bytes("camara_votacoes", f"camara_votacoes/{amostra}.json"),
+        body=amostra_api(f"camara_votacoes/{amostra}.json"),
         headers={} if total is None else {"X-Total-Count": str(total)},
         content_type="application/json",
         match=[matchers.query_param_matcher(params)],

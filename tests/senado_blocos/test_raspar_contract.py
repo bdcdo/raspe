@@ -19,7 +19,7 @@ class TestBlocos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_blocos_em_atividade(self):
-        registrar_api(f"{API}/lista/blocos", "senado_blocos", "senado_blocos/typical")
+        registrar_api(f"{API}/lista/blocos", "senado_blocos/typical")
 
         df = ScraperSenadoBlocos(debug=False).raspar()
 
@@ -36,7 +36,7 @@ class TestDetalhes:
 
     @staticmethod
     def _registrar(codigo: int, amostra: str | None = None) -> None:
-        registrar_api(f"{API}/bloco/{codigo}", "senado_blocos", f"senado_blocos_detalhes/{amostra or codigo}")
+        registrar_api(f"{API}/bloco/{codigo}", f"senado_blocos_detalhes/{amostra or codigo}")
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_blocos_do_senado_e_da_camara(self, mocker):

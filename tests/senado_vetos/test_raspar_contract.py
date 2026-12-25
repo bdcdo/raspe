@@ -10,13 +10,13 @@ import responses
 from raspe.exceptions import APIError
 from raspe.schemas import OutputSenadoVetos, OutputSenadoVetosDispositivos, OutputSenadoVetosVotacoes
 from raspe.scrapers.senado_vetos import ScraperSenadoVetos, ScraperSenadoVetosDispositivos, ScraperSenadoVetosVotacoes
-from tests._helpers import registrar_404_api, registrar_api
+from tests._helpers import registrar_api, registrar_erro_senado
 
 API = "https://legis.senado.leg.br/dadosabertos"
 
 
 def _registrar(caminho: str, tabela: str, amostra: str) -> None:
-    registrar_api(f"{API}/{caminho}", "senado_vetos", f"{tabela}/{amostra}")
+    registrar_api(f"{API}/{caminho}", f"{tabela}/{amostra}")
 
 
 class TestVetos:
@@ -167,7 +167,7 @@ class TestVotacoes:
 )
 def test_inexistente_levanta_erro(classe, caminho, kwargs):
     """O ano fora da série, o veto, a matéria e o dispositivo inexistentes respondem 404."""
-    registrar_404_api(f"{API}/{caminho}")
+    registrar_erro_senado(f"{API}/{caminho}")
 
     with pytest.raises(APIError):
         classe(debug=False).raspar(**kwargs)

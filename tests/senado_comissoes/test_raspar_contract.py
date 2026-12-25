@@ -19,7 +19,7 @@ class TestComissoes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_colegiados_em_atividade(self):
-        registrar_api(f"{API}/comissao/lista/colegiados", "senado_comissoes", "senado_comissoes/typical")
+        registrar_api(f"{API}/comissao/lista/colegiados", "senado_comissoes/typical")
 
         df = ScraperSenadoComissoes(debug=False).raspar()
 
@@ -36,7 +36,7 @@ class TestDetalhes:
     @staticmethod
     def _registrar(codigo: int, amostra: str | None = None) -> None:
         registrar_api(
-            f"{API}/comissao/{codigo}", "senado_comissoes", f"senado_comissoes_detalhes/{amostra or codigo}"
+            f"{API}/comissao/{codigo}", f"senado_comissoes_detalhes/{amostra or codigo}"
         )
 
     @responses.activate(assert_all_requests_are_fired=True)

@@ -16,7 +16,7 @@ PAIM, ALAN_RICK = 825, 5672
 
 
 def _registrar(senador: int, amostra: str, **params: str) -> None:
-    registrar_api(f"{API}/{senador}/apartes", "senado_discursos", f"senado_senadores_apartes/{amostra}", **params)
+    registrar_api(f"{API}/{senador}/apartes", f"senado_senadores_apartes/{amostra}", **params)
 
 
 @pytest.fixture

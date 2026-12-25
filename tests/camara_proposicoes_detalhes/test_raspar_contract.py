@@ -32,7 +32,7 @@ TABELAS = {
 
 def _registrar(classe: type, proposicao: int, amostra: str, **query: str) -> None:
     pasta, sufixo, *_ = TABELAS[classe]
-    registrar_api(f"{API}/{proposicao}{sufixo}", "camara_proposicoes_detalhes", f"{pasta}/{amostra}", **query)
+    registrar_api(f"{API}/{proposicao}{sufixo}", f"{pasta}/{amostra}", **query)
 
 
 @pytest.fixture(params=list(TABELAS), ids=lambda classe: classe.__name__)

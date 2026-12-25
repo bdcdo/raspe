@@ -17,7 +17,7 @@ PL_2253 = 8294609
 
 
 def _registrar(amostra: str, **params: str) -> None:
-    registrar_api(URL, "senado_processos_detalhes", f"senado_relatorias/{amostra}", **params)
+    registrar_api(URL, f"senado_relatorias/{amostra}", **params)
 
 
 @pytest.fixture

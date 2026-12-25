@@ -20,7 +20,7 @@ class TestMembros:
     @staticmethod
     def _registrar(codigo: int, amostra: str | None = None) -> None:
         registrar_api(
-            f"{API}/{codigo}", "senado_comissoes", f"senado_comissoes_membros/{amostra or codigo}", ativas="S"
+            f"{API}/{codigo}", f"senado_comissoes_membros/{amostra or codigo}", ativas="S"
         )
 
     @responses.activate(assert_all_requests_are_fired=True)
@@ -65,8 +65,7 @@ class TestMistasMembros:
     @staticmethod
     def _registrar(codigo: int, inicio: str, fim: str, amostra: str) -> None:
         registrar_api(
-            f"{API}/resumida/mista/{codigo}/{inicio}/{fim}", "senado_comissoes",
-            f"senado_comissoes_mistas_membros/{amostra}",
+            f"{API}/resumida/mista/{codigo}/{inicio}/{fim}", f"senado_comissoes_mistas_membros/{amostra}",
         )
 
     @responses.activate(assert_all_requests_are_fired=True)

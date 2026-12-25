@@ -18,7 +18,7 @@ PAIM, ALAN_RICK = 825, 5672
 
 def _registrar(senador: int, amostra: str, **params: str) -> None:
     registrar_api(
-        f"{API}/{senador}/discursos", "senado_discursos", f"senado_senadores_discursos/{amostra}", **params
+        f"{API}/{senador}/discursos", f"senado_senadores_discursos/{amostra}", **params
     )
 
 
