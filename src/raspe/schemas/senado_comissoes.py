@@ -164,7 +164,8 @@ class OutputSenadoComissoesDetalhes(_PorColegiado):
         examples=[[{"TipoEvento": "Designação", "DataEvento": "01/07/2021", "OrdemImpressao": "1"}]],
     )
     eventos_prorrogacao: list[dict[str, Any]] = Field(
-        description="Prorrogações do prazo.", examples=[[{"Leitura": "11/12/2017"}]],
+        description="Prorrogações do prazo, com os eventos de cada uma em `Eventos`.",
+        examples=[[{"Leitura": "11/12/2017", "Eventos": []}]],
     )
     observacoes_vaga: list[dict[str, Any]] = Field(
         description="Observações sobre as vagas.",
@@ -184,42 +185,20 @@ class OutputSenadoComissoesDetalhes(_PorColegiado):
         ]],
     )
     sub_comissao: list[dict[str, Any]] = Field(
-        description="Subcomissões.",
+        description="Subcomissões, com as mesmas coleções do colegiado, sempre listas.",
         examples=[[
             {
                 "CodigoColegiado": "1664",
                 "NomeColegiado": "Relatores Setoriais do Projeto de Lei Orçamentária",
                 "SiglaColegiado": "RELSETCMO",
                 "Requerimentos": {},
-                "Cargos": {},
-                "Eventos": {},
-                "MembrosBlocoSF": {
-                    "PartidoBloco": [
-                        {"PartidosBloco": {}, "MembrosSF": {}},
-                        {"PartidosBloco": {}, "MembrosSF": {}},
-                        {"PartidosBloco": {}, "MembrosSF": {}},
-                        {"PartidosBloco": {}, "MembrosSF": {}},
-                        {"PartidosBloco": {}, "MembrosSF": {}},
-                    ],
-                },
-                "MembrosBlocoCD": {
-                    "Membro": [
-                        {"MembrosCD": {}},
-                        {"MembrosCD": {}},
-                        {"MembrosCD": {}},
-                        {"MembrosCD": {}},
-                        {"MembrosCD": {}},
-                        {"MembrosCD": {}},
-                        {"MembrosCD": {}},
-                        {"MembrosCD": {}},
-                        {"MembrosCD": {}},
-                        {"MembrosCD": {}},
-                        {"MembrosCD": {}},
-                    ],
-                },
-                "EventosProrrogacao": {"Prorrogacao": [{"Leitura": "26/12/2006"}]},
-                "ObservacoesVaga": {},
-                "ObservacoesComissao": {},
+                "Cargos": [],
+                "Eventos": [],
+                "MembrosBlocoSF": [{"PartidosBloco": [], "MembrosSF": []}] * 5,
+                "MembrosBlocoCD": [{"MembrosCD": []}] * 11,
+                "EventosProrrogacao": [{"Leitura": "26/12/2006", "Eventos": []}],
+                "ObservacoesVaga": [],
+                "ObservacoesComissao": [],
                 "TipoColegiado": {
                     "TipoColegiado": "Relatores Setoriais do PLOA",
                     "SiglaCasa": "CN",
@@ -229,12 +208,15 @@ class OutputSenadoComissoesDetalhes(_PorColegiado):
         ]],
     )
     membros_bloco_sf: list[dict[str, Any]] = Field(
-        description="Senadores membros, agrupados por bloco ou partido, como a API os aninha.",
-        examples=[[{"PartidosBloco": {}, "MembrosSF": {}}]],
+        description=(
+            "Senadores membros, agrupados por bloco ou partido, com os partidos do bloco (`PartidosBloco`) e os "
+            "membros (`MembrosSF`) em listas."
+        ),
+        examples=[[{"PartidosBloco": [], "MembrosSF": []}]],
     )
     membros_bloco_cd: list[dict[str, Any]] = Field(
-        description="Deputados membros (comissões do Congresso), agrupados por partido.",
-        examples=[[{"MembrosCD": {}}]],
+        description="Deputados membros (comissões do Congresso), agrupados por partido, com os membros em `MembrosCD`.",
+        examples=[[{"MembrosCD": []}]],
     )
 
 

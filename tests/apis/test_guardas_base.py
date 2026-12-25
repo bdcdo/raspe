@@ -6,12 +6,24 @@ As tabelas da Câmara herdam a raiz de ``CamaraAPIScraper``, a ordenação está
 ordenação, de ``ORDEM_POR_ID``. Os testes abaixo reprovam a cópia local de qualquer um deles.
 """
 
+import json
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from raspe.api_scraper import API_CAMARA, FILTROS_DE_DATA, ORDEM_POR_ID, APIScraper, CamaraAPIScraper
+from raspe.api_scraper import (
+    AAAAMMDD,
+    API_CAMARA,
+    FILTROS_DE_DATA,
+    ORDEM_POR_ID,
+    APIScraper,
+    CamaraAPIScraper,
+    SenadoAPIScraper,
+    achatar,
+)
+from raspe.exceptions import APIError
 from raspe.schemas.documentacao import descobrir_raspadores
 
 _RAIZ = Path(__file__).resolve().parents[2]
@@ -35,6 +47,7 @@ def test_constantes_da_base():
     assert ORDEM_POR_ID == {"ordenarPor": "id", "ordem": "ASC"}
     assert FILTROS_DE_DATA == {"data_inicio": "dataInicio", "data_fim": "dataFim"}
     assert API_CAMARA == "https://dadosabertos.camara.leg.br/api/v2"
+    assert AAAAMMDD == "%Y%m%d"
 
 
 @pytest.mark.parametrize(
@@ -44,6 +57,7 @@ def test_constantes_da_base():
         (r"""['"]data_inicio['"]: ['"]dataInicio['"]""", "FILTROS_DE_DATA"),
         # Valor que é o endereço (a prosa das docstrings e descrições pode citá-lo).
         ("['\"]" + re.escape(API_CAMARA), "raspe.utils.API_CAMARA"),
+        (r"""['"]%Y%m%d['"]""", "raspe.api_scraper.AAAAMMDD"),
     ],
 )
 def test_codigo_nao_repete_o_que_a_base_declara(padrao, onde_fica):
@@ -70,3 +84,42 @@ def test_toda_tabela_da_camara_herda_a_raiz_de_camara_api_scraper():
         and (not issubclass(classe, CamaraAPIScraper) or 'api_raiz' in vars(classe))
     ]
     assert soltas == []
+
+
+def _listas_embrulhadas(valor: Any, caminho: str) -> list[str]:
+    """Caminhos, dentro de ``valor``, de um objeto cuja única chave guarda uma lista: o embrulho do XML convertido."""
+    if isinstance(valor, list):
+        return [achado for item in valor for achado in _listas_embrulhadas(item, caminho + "[]")]
+    if not isinstance(valor, dict):
+        return []
+    achados = []
+    for chave, dentro in valor.items():
+        if isinstance(dentro, dict) and len(dentro) == 1 and isinstance(next(iter(dentro.values())), list):
+            achados.append(f"{caminho}.{chave} > {next(iter(dentro))}")
+        achados.extend(_listas_embrulhadas(dentro, f"{caminho}.{chave}"))
+    return achados
+
+
+@pytest.mark.parametrize(
+    "classe",
+    [classe for classe in descobrir_raspadores() if issubclass(classe, SenadoAPIScraper)],
+    ids=lambda classe: classe.__name__,
+)
+def test_colunas_de_lista_do_senado_nao_trazem_lista_embrulhada(classe):
+    """A lista que o XML embrulha dentro dos itens de uma coluna de lista também é desembrulhada (``listas``).
+
+    Embrulhada, ela chega como objeto quando tem um item só, e quem lê a coluna tem de tratar os dois casos.
+    """
+    raspador = classe(debug=False)
+    raspador._url = "amostra"
+    achados = set()
+    for amostra in sorted(_RAIZ.glob(f"tests/*/samples/{classe.nome.lower()}/**/*.json")):
+        try:
+            itens = raspador._itens(json.loads(amostra.read_text(encoding="utf-8")))
+        except (APIError, ValueError):
+            continue  # amostra de erro ou de corpo vazio
+        for item in itens:
+            for coluna, valor in achatar(item).items():
+                if coluna in classe.colunas and isinstance(valor, list):
+                    achados.update(_listas_embrulhadas(valor, coluna))
+    assert not achados, f"declare em 'listas' de {classe.__name__}: {sorted(achados)}"

@@ -17,7 +17,7 @@ Exemplo:
 
 from typing import Any
 
-from ..api_scraper import FILTROS_DE_DATA, Rota, SenadoAPIScraper
+from ..api_scraper import AAAAMMDD, FILTROS_DE_DATA, Rota, SenadoAPIScraper
 from ..schemas.senado_votacoes import (
     InputSenadoOrientacoes,
     InputSenadoVotacoes,
@@ -39,7 +39,7 @@ _FILTROS_VOTACAO = {
 
 # As três rotas de votação em comissão: datas em AAAAMMDD, corte pelo início da reunião.
 _COMISSAO: dict[str, Any] = {
-    'filtros': FILTROS_DE_DATA, 'formato_data': "%Y%m%d", 'coluna_data': 'data_hora_inicio_reuniao',
+    'filtros': FILTROS_DE_DATA, 'formato_data': AAAAMMDD, 'coluna_data': 'data_hora_inicio_reuniao',
 }
 
 
@@ -136,7 +136,7 @@ class ScraperSenadoOrientacoes(SenadoAPIScraper):
     registros = ("votacoes",)
     rotas = {
         None: Rota(
-            "/plenario/votacao/orientacaoBancada/{data_inicio}/{data_fim}", formato_data="%Y%m%d",
+            "/plenario/votacao/orientacaoBancada/{data_inicio}/{data_fim}", formato_data=AAAAMMDD,
             coluna_data='data_inicio_votacao',
         ),
     }

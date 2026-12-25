@@ -44,7 +44,7 @@ from typing import Any, Literal
 import pandas as pd
 import requests
 
-from ..api_scraper import FILTROS_DE_DATA, Rota, SenadoAPIScraper
+from ..api_scraper import AAAAMMDD, FILTROS_DE_DATA, Rota, SenadoAPIScraper
 from ..corpo_json import TRECHO
 from ..exceptions import APIError
 from ..schemas.senado_discursos import (
@@ -57,7 +57,6 @@ from ..schemas.senado_discursos import (
     OutputSenadoSenadoresDiscursos,
 )
 
-_AAAAMMDD = "%Y%m%d"
 _PUBLICACOES = {"Publicacoes": "Publicacao"}
 _FILTROS_SESSAO = {'tipo_sessao': 'tipoSessao', 'numero_sessao': 'numeroSessao'}
 _FILTROS_SENADOR = {**FILTROS_DE_DATA, **_FILTROS_SESSAO, 'casa': 'casa'}
@@ -81,7 +80,7 @@ class ScraperSenadoDiscursos(SenadoAPIScraper):
         None: Rota(
             "/plenario/lista/discursos/{data_inicio}/{data_fim}",
             filtros={**_FILTROS_SESSAO, 'sigla_casa': 'siglaCasa'}, meses_por_consulta=1, exige_periodo=True,
-            formato_data=_AAAAMMDD,
+            formato_data=AAAAMMDD,
         ),
     }
 
@@ -98,7 +97,7 @@ class ScraperSenadoSenadoresDiscursos(SenadoAPIScraper):
     rotas = {
         'id_senador': Rota(
             "/senador/{id}/discursos", filtros=_FILTROS_SENADOR, meses_por_consulta=12, exige_periodo=True,
-            formato_data=_AAAAMMDD,
+            formato_data=AAAAMMDD,
         ),
     }
 
@@ -112,7 +111,7 @@ class ScraperSenadoSenadoresApartes(SenadoAPIScraper):
     registros = ("*", "Parlamentar", "Apartes", "Aparte")
     sem_prefixo = ("SessaoPlenaria",)
     listas = _PUBLICACOES
-    rotas = {'id_senador': Rota("/senador/{id}/apartes", filtros=_FILTROS_SENADOR, formato_data=_AAAAMMDD)}
+    rotas = {'id_senador': Rota("/senador/{id}/apartes", filtros=_FILTROS_SENADOR, formato_data=AAAAMMDD)}
 
 
 class ScraperSenadoDiscursosTexto(SenadoAPIScraper):

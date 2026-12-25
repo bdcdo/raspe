@@ -51,7 +51,7 @@ Exemplo:
     >>> raspe.senado_sessoes_resultados().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
 """
 
-from ..api_scraper import Rota, SenadoAPIScraper
+from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper
 from ..schemas.senado_sessoes import (
     InputSenadoPorSessao,
     InputSenadoSessoes,
@@ -68,8 +68,7 @@ class ScraperSenadoSessoes(SenadoAPIScraper):
 
     O evento da sessão especial e da do Congresso (a convocação) vira colunas com prefixo
     ``evento_``; os oradores (por tipo), as matérias e os requerimentos que pediram a
-    sessão ficam em listas. As coleções de dentro delas (os oradores de cada tipo) vêm como
-    a API as manda: objeto quando há um só.
+    sessão ficam em listas, sempre listas, também os oradores de cada tipo (``OradorSessao``).
     """
 
     nome = "SENADO_SESSOES"
@@ -78,11 +77,14 @@ class ScraperSenadoSessoes(SenadoAPIScraper):
     # A sessão que passa da meia-noite vem uma vez por dia: só a mesma sessão no mesmo dia é repetida.
     coluna_id = ("codigo_sessao", "data")
     registros = ("*", "Sessoes", "Sessao")
-    listas = {"Oradores": "TipoOrador", "Materias": "Materia", "Evento.OrigemAutor.Requerimento": None}
+    listas = {
+        "Oradores": "TipoOrador", "Oradores.OradorSessao": "Orador", "Materias": "Materia",
+        "Evento.OrigemAutor.Requerimento": None,
+    }
     rotas = {
         None: Rota(
             "/plenario/agenda/mes/{data_inicio}", calendario="mes", coluna_data="data", exige_periodo=True,
-            formato_data="%Y%m%d",
+            formato_data=AAAAMMDD,
         ),
     }
 
@@ -143,6 +145,6 @@ class ScraperSenadoSessoesResultados(SenadoAPIScraper):
     rotas = {
         None: Rota(
             "/plenario/resultado/mes/{data_inicio}", calendario="mes", coluna_data="data_sessao", exige_periodo=True,
-            formato_data="%Y%m%d",
+            formato_data=AAAAMMDD,
         ),
     }

@@ -133,11 +133,13 @@ class OutputSenadoBlocosDetalhes(OutputRaiz):
     )
     unidades_lideranca_bloco: list[dict[str, Any]] = Field(
         description=(
-            "Unidades de liderança do bloco, cada uma com as lideranças, as encerradas também, como a API as "
-            "aninha (`liderancas` > `lideranca`, objeto quando há uma só; ausente sem nenhuma). Em linhas, use "
+            "Unidades de liderança do bloco, cada uma com as lideranças em `liderancas`, as encerradas também "
+            "(sempre lista; vazia sem nenhuma). Em linhas, use "
             "`raspe.senado_liderancas(codigo_bloco=...)`."
         ),
-        examples=[[{"id": "673", "idUnidadeLideranca": "673", "idBloco": "239", "sequenciaOrdem": "99"}]],
+        examples=[[
+            {"id": "673", "idUnidadeLideranca": "673", "idBloco": "239", "sequenciaOrdem": "99", "liderancas": []},
+        ]],
     )
 
 

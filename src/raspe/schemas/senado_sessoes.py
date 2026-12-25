@@ -93,17 +93,16 @@ class OutputSenadoSessoes(OutputRaiz):
     )
     descricao_tipo_presenca: str | None = Field(default=None, description="Tipo de presença.", examples=["Presencial"])
     oradores: list[dict[str, Any]] = Field(
-        description="Oradores, por tipo (inscritos, comunicações...); vazia sem.",
+        description="Oradores, por tipo (inscritos, comunicações...), com os de cada tipo em `OradorSessao` "
+        "(sempre lista); vazia sem.",
         examples=[
             [
                 {
                     "DescricaoTipoOrador": "Oradores Inscritos",
                     "CodigoTipoOrador": "13",
-                    "OradorSessao": {
-                        "Orador": [
-                            {"Ordem": "4", "Parlamentar": "Deputado Lindbergh Farias", "IndicadorCancelado": "N"}
-                        ]
-                    },
+                    "OradorSessao": [
+                        {"Ordem": "4", "Parlamentar": "Deputado Lindbergh Farias", "IndicadorCancelado": "N"}
+                    ],
                 }
             ]
         ],
