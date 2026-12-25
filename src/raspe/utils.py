@@ -422,7 +422,7 @@ def texto_exibido(elemento: Tag) -> str:
 def _quebras_como_lf(valor: Any) -> Any:
     r"""Troca ``\r\n`` e ``\r`` por ``\n`` num texto, também dentro de listas e dicionários."""
     if isinstance(valor, str):
-        return valor.replace('\r\n', '\n').replace('\r', '\n')
+        return valor.replace('\r\n', '\n').replace('\r', '\n') if '\r' in valor else valor
     if isinstance(valor, list):
         return [_quebras_como_lf(item) for item in valor]
     if isinstance(valor, dict):
@@ -447,7 +447,12 @@ def normalizar_quebras_de_linha(df: pd.DataFrame) -> pd.DataFrame:
     # Por posição: com nome repetido, df[coluna] daria um DataFrame, e o erro de colunas
     # fora do schema, que conferir_saida dá, viraria um AttributeError daqui.
     for posicao, dtype in enumerate(df.dtypes):
-        if dtype == object or isinstance(dtype, pd.StringDtype):
-            valores = [_quebras_como_lf(valor) for valor in df.iloc[:, posicao]]
-            df.isetitem(posicao, pd.Series(valores, index=df.index, dtype=dtype))
+        coluna = df.iloc[:, posicao]
+        if isinstance(dtype, pd.StringDtype):
+            # Só texto: vetorizado, e só reescreve a coluna que tem \r.
+            if coluna.str.contains('\r', regex=False, na=False).any():
+                df.isetitem(posicao, coluna.str.replace('\r\n', '\n', regex=False).str.replace('\r', '\n', regex=False))
+        elif dtype == object:
+            # Pode ter listas e dicionários, que o acessor .str poria como nulo.
+            df.isetitem(posicao, pd.Series([_quebras_como_lf(valor) for valor in coluna], index=df.index, dtype=dtype))
     return df

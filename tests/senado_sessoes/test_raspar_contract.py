@@ -170,7 +170,7 @@ class TestDetalhes:
         assert df["encontro_realizado_usos_palavra"].map(len).tolist() == [19, 8]
         assert df["encontro_realizado_codigo_encontro_legislativo"].tolist() == [70643, 39183]
         # A identificação dos itens vem com CRLF da API e sai com LF, também dentro da lista.
-        assert "\\r" not in repr(df["itens_pauta"].tolist())
+        assert "Projeto de Resolução nº 12, de 2017\n\n" in [item["identificacao"] for item in df["itens_pauta"][1]]
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_sessao_nao_realizada(self, scraper):

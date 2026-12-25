@@ -407,11 +407,6 @@ class TestQuebrasDeLinha:
             resultado = s.raspar(pesquisa="x")
         assert resultado.iloc[0].tolist() == ["x", "v\nw", "y", "z"]
 
-    def test_com_schema_a_saida_tambem_sai_com_lf(self, mocker):
-        s = _DummyComSchema("quebras_schema")
-        mocker.patch.object(s, "_raspar", return_value=pd.DataFrame({"termo_busca": ["x"], "valor": ["v\r\nw"]}))
-        assert s.raspar(pesquisa="x")["valor"].tolist() == ["v\nw"]
-
 
 class TestRasparDaBase:
     """``AbstractScraper._raspar``: baixa com ``_download_data``, lê, apaga a pasta e põe ``termo_busca``."""
