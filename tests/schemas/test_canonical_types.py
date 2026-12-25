@@ -9,6 +9,7 @@ um sinônimo no lugar do nome canônico. Confere também a forma dos nomes, o
 linhas das amostras passam no schema de saída.
 """
 
+import inspect
 import itertools
 import math
 import re
@@ -222,8 +223,10 @@ COPIAS_SEM_BASE = {
 
 def _campos_copiados(primeiro, segundo) -> list[str]:
     """Campos que os dois schemas declaram no próprio corpo com o mesmo nome, tipo e descrição."""
-    proprios = [{nome: schema.model_fields[nome] for nome in vars(schema).get("__annotations__", {})}
-                for schema in (primeiro, segundo)]
+    proprios = [
+        {nome: schema.model_fields[nome] for nome in inspect.get_annotations(schema) if nome in schema.model_fields}
+        for schema in (primeiro, segundo)
+    ]
     return [
         nome for nome, campo in proprios[0].items()
         if nome in proprios[1] and (campo.annotation, campo.description) == (

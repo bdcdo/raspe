@@ -59,7 +59,7 @@ Schema: `OutputCamaraDeputados`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `id` | inteiro | Identificador do deputado, o `id_deputado` das tabelas por deputado. | 74041 |
+| `id` | inteiro | Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -285,7 +285,7 @@ Schema: `OutputCamaraEventosDeputados`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_evento` | inteiro | Evento pedido em `id_evento`. | 72163 |
-| `id` | inteiro | Identificador do deputado, o `id_deputado` das tabelas por deputado. | 74041 |
+| `id` | inteiro | Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -426,7 +426,7 @@ Schema: `OutputCamaraFrentesMembros`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_frente` | inteiro | Frente pedida em `id_frente`. | 55703 |
-| `id` | inteiro | Identificador do deputado, o `id_deputado` das tabelas por deputado. | 74041 |
+| `id` | inteiro | Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -633,7 +633,7 @@ Schema: `OutputCamaraOrgaosMembros`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_orgao` | inteiro | Órgão pedido em `id_orgao`. | 2003 |
-| `id` | inteiro | Identificador do deputado, o `id_deputado` das tabelas por deputado. | 74041 |
+| `id` | inteiro | Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -728,7 +728,7 @@ Schema: `OutputCamaraPartidosMembros`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_partido` | inteiro | Partido pedido em `id_partido`. | 36898 |
-| `id` | inteiro | Identificador do deputado, o `id_deputado` das tabelas por deputado. | 74041 |
+| `id` | inteiro | Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -1428,7 +1428,7 @@ Schema: `OutputSenadoNormas`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `id` | inteiro | Código da norma, o `codigo` de `raspe.senado_normas_detalhes()`. | 33382036 |
+| `id` | inteiro | Código da norma; é o que `raspe.senado_normas_detalhes()` recebe em `codigo`. | 33382036 |
 | `tipo` | texto | Tipo da norma, com o sufixo da numeração quando há (`LEI-n`, `MPV-ss`; `AILEI` sem). | LEI-n |
 | `descricao` | texto | Nome do tipo. | Lei Numerada |
 | `numero` | inteiro ou nulo | Número; nulo na norma sem número. | 14133 |
@@ -1438,7 +1438,7 @@ Schema: `OutputSenadoNormas`.
 | `ementa` | texto ou nulo | Ementa. | Lei de Licitações e Contratos Administrativos. |
 | `dataassinatura` | texto | Dia da assinatura (DD/MM/AAAA). | 01/04/2021 |
 | `apelido` | texto ou nulo | Identificação seguida dos apelidos da norma, separados por vírgula. | LEI-14133-2021-04-01 , Lei de Licitações e Contratos (2021) |
-| `anoassinatura` | inteiro | Ano da assinatura. | 2024 |
+| `anoassinatura` | inteiro | Ano da assinatura. | 2021 |
 
 ## `raspe.senado_normas_detalhes()`
 
@@ -1449,7 +1449,7 @@ Schema: `OutputSenadoNormasDetalhes`.
 | `codigo` | inteiro ou nulo | Código pedido em `codigo`, ou nulo. | 35577651 |
 | `urn` | texto ou nulo | URN pedida em `urn`, ou nula. | urn:lex:br:federal:lei:2024-12-30;15082 |
 | `identificacao` | texto ou nulo | Identificação pedida em `identificacao`, ou nula. | LEI/14133/2021 |
-| `id` | inteiro | Código da norma, o `codigo` de `raspe.senado_normas_detalhes()`. | 33382036 |
+| `id` | inteiro | Código da norma; é o que `raspe.senado_normas_detalhes()` recebe em `codigo`. | 33382036 |
 | `tipo` | texto | Tipo da norma, com o sufixo da numeração quando há (`LEI-n`, `MPV-ss`; `AILEI` sem). | LEI-n |
 | `descricao` | texto | Nome do tipo. | Lei Numerada |
 | `numero` | inteiro ou nulo | Número; nulo na norma sem número. | 14133 |

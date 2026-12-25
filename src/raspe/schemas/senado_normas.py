@@ -92,7 +92,9 @@ class InputSenadoTermos(PesquisaOpcionalMixin):
 class _Norma(OutputRaiz):
     """Campos de uma norma comuns à pesquisa e ao detalhe."""
 
-    id: int = Field(description="Código da norma, o `codigo` de `raspe.senado_normas_detalhes()`.", examples=[33382036])
+    id: int = Field(
+        description="Código da norma; é o que `raspe.senado_normas_detalhes()` recebe em `codigo`.", examples=[33382036]
+    )
     tipo: str = Field(
         description="Tipo da norma, com o sufixo da numeração quando há (`LEI-n`, `MPV-ss`; `AILEI` sem).",
         examples=["LEI-n"],
@@ -120,7 +122,7 @@ class _Norma(OutputRaiz):
 class OutputSenadoNormas(_Norma):
     """Normas da pesquisa (``/legislacao/lista``), uma por linha."""
 
-    anoassinatura: int = Field(description="Ano da assinatura.", examples=[2024])
+    anoassinatura: int = Field(description="Ano da assinatura.", examples=[2021])
 
 
 class _NormaPedida(OutputRaiz):

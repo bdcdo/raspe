@@ -126,7 +126,9 @@ class OutputCamaraDeputados(OutputRaiz):
     """
 
     id: int = Field(
-        description="Identificador do deputado, o `id_deputado` das tabelas por deputado.", examples=[74041]
+        description="Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por "
+        "deputado.",
+        examples=[74041],
     )
     uri: str = Field(description="Endereço do deputado na API.", examples=[_URI_DEPUTADO])
     nome: str = Field(description="Nome parlamentar.", examples=["Luiz Couto"])
