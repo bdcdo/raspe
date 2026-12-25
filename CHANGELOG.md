@@ -8,6 +8,13 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionado o cadastro de servidores do Senado pela API de Dados Abertos Administrativos:
+  `raspe.senado_servidores()` (inteiro, com filtros ou por recorte, em JSON ou CSV),
+  `raspe.senado_servidores_ativos()` (com a jornada e a lotação na hierarquia),
+  `raspe.senado_servidores_aposentados()`, `raspe.senado_servidores_cedidos_ao_senado()`,
+  `raspe.senado_servidores_cedidos_pelo_senado()`, `raspe.senado_servidores_exonerados()`,
+  `raspe.senado_servidores_pensionistas()` (em JSON ou CSV), `raspe.senado_servidores_referencias()` (os cargos e as
+  lotações) e `raspe.senado_estagiarios()` (#29).
 - Adicionado `raspe.camara_arquivos()`, que lê como DataFrame os 33 arquivos de dados abertos da Câmara, um por
   chamada: os anuais (votações, votos, orientações, proposições, eventos, licitações e a cota parlamentar de todos os
   deputados num ano), o de órgãos por legislatura e os únicos (deputados, frentes, grupos, órgãos, funcionários). Sem
