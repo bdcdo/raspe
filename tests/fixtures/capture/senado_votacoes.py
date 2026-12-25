@@ -39,9 +39,7 @@ from raspe.scrapers.senado_votacoes import (
     ScraperSenadoVotacoes,
     ScraperSenadoVotacoesComissao,
 )
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__)
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 DEZ_2024 = {"data_inicio": "2024-12-17", "data_fim": "2024-12-18"}
 
@@ -68,7 +66,7 @@ ORIENTACOES = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperSenadoVotacoes, VOTACOES, saida)
     capturar_tabela(ScraperSenadoVotacoesComissao, COMISSAO, saida)
     capturar_tabela(ScraperSenadoOrientacoes, ORIENTACOES, saida)

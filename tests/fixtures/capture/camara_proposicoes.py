@@ -33,9 +33,7 @@ Cenários capturados (contagens de 16/11/2026):
 
 
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__) / "raspar"
+from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
 
 TERMO_PAGINADO = "doença rara"
 
@@ -50,7 +48,7 @@ CENARIOS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__, "raspar")
     capturar_cenarios(ScraperCamaraProposicoes(debug=False), CENARIOS, saida)
 
 

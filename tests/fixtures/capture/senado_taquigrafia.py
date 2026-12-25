@@ -18,9 +18,8 @@ O encontro sem notas ou sem vídeo responde 404, que o teste de contrato simula.
 
 
 from raspe.scrapers.senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos
-from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida, pasta_samples
+from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida
 
-SAMPLES_DIR = pasta_samples(__file__)
 QUARTOS = 3
 FALAS_POR_QUARTO = 3
 LETRAS_DO_TEXTO = 300
@@ -62,7 +61,7 @@ def _videos_enxutos(trechos: list) -> list:
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     for classe, cenarios, enxugar in (
         (ScraperSenadoNotasTaquigraficas, NOTAS, _notas_enxutas),
         (ScraperSenadoVideos, VIDEOS, _videos_enxutos),

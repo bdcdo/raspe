@@ -19,9 +19,8 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
 
 
 from raspe.scrapers.senado_reunioes import ScraperSenadoReunioes
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
-SAMPLES_DIR = pasta_samples(__file__)
 CODIGOS = (12437, 13159, 8508, 8524, 10815, 14601, 4050, 4100)
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -36,7 +35,7 @@ CENARIOS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperSenadoReunioes, CENARIOS, saida)
 
 

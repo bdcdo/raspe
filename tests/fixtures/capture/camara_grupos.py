@@ -31,9 +31,7 @@ from raspe.scrapers.camara_grupos import (
     ScraperCamaraGruposHistorico,
     ScraperCamaraGruposMembros,
 )
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__)
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 GRUPOS = (("page_01.json", {}, 1), ("page_02.json", {}, 2))
 DETALHES = (("grupo_01.json", {"id_grupo": 4}, 1), ("grupo_02.json", {"id_grupo": 12}, 1))
@@ -46,7 +44,7 @@ MEMBROS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperCamaraGrupos, GRUPOS, saida)
     capturar_tabela(ScraperCamaraGruposDetalhes, DETALHES, saida)
     capturar_tabela(ScraperCamaraGruposHistorico, HISTORICO, saida)

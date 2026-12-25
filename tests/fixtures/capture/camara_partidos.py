@@ -41,9 +41,7 @@ from raspe.scrapers.camara_partidos import (
     ScraperCamaraPartidosLideres,
     ScraperCamaraPartidosMembros,
 )
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__)
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 PARTIDOS = (
     ("single_page.json", {"data_inicio": "1990-01-01"}, 1),
@@ -68,7 +66,7 @@ BLOCOS_PARTIDOS = (("bloco.json", {"id_bloco": 589}, 1), ("no_results.json", {"i
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperCamaraPartidos, PARTIDOS, saida)
     capturar_tabela(ScraperCamaraPartidosDetalhes, DETALHES, saida)
     capturar_tabela(ScraperCamaraPartidosMembros, MEMBROS, saida)

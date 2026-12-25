@@ -45,10 +45,7 @@ from raspe.scrapers.camara_deputados import (
     ScraperCamaraDespesas,
     ScraperCamaraListaDeputados,
 )
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples, sem_cpf
-
-SAMPLES_DIR = pasta_samples(__file__)
-
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, sem_cpf
 
 DEPUTADOS = (
     ("page_01.json", {"id_legislatura": 57, "sigla_uf": "SP"}, 1),
@@ -77,7 +74,7 @@ SEM_MANDATOS = (("no_results.json", {"id_deputado": 221328}, 1),)
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperCamaraListaDeputados, DEPUTADOS, saida)
     capturar_tabela(ScraperCamaraDeputadosDetalhes, POR_DEPUTADO, saida, sem_cpf)
     capturar_tabela(ScraperCamaraDespesas, DESPESAS, saida, sem_cpf)

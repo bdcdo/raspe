@@ -30,9 +30,7 @@ chega ao servidor: a linha de requisição HTTP leva só o caminho e a query.
 
 
 from raspe.scrapers.cfm import ScraperCFM
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__) / "raspar"
+from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
 
 # (arquivo de saída, parâmetros de raspar, página do raspe). A busca
 # typical precisa de pelo menos duas páginas; a single_page, de uma só; a
@@ -46,7 +44,7 @@ CENARIOS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__, "raspar")
     scraper = ScraperCFM(debug=False)
     scraper.timeout = (20, 120)
     capturar_cenarios(scraper, CENARIOS, saida)

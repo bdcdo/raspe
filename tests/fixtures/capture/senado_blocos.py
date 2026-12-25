@@ -17,9 +17,7 @@ Cenários (capturados em 2026-12-24):
 
 
 from raspe.scrapers.senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__)
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 # Raspador -> (arquivo de saída, parâmetros de raspar, página do raspe)
 CENARIOS = {
@@ -39,7 +37,7 @@ CENARIOS = {
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     for classe, cenarios in CENARIOS.items():
         capturar_tabela(classe, cenarios, saida)
 

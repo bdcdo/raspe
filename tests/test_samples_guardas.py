@@ -81,8 +81,7 @@ def test_script_de_captura_usa_o_codigo_do_raspador(script):
 def test_script_de_captura_usa_os_helpers_de_util(script):
     texto = script.read_text(encoding="utf-8")
     copias = {
-        "pasta dos samples": (r"""["']samples["']""", "pasta_samples(__file__)"),
-        "subpasta da tabela": (r"""saida / ["']\w+["']\s*[,)]""", "capturar_tabela"),
+        "pasta dos samples": (r"""["']samples["']""", "pasta_saida(__file__, __doc__)"),
         "JSON gravado à mão": (r"json\.dumps\(", "json_compacto ou enxugar_json"),
     }
     achadas = [f"{nome}: use {helper}" for nome, (padrao, helper) in copias.items() if re.search(padrao, texto)]

@@ -17,9 +17,7 @@ As páginas passam por ``enxugar_html``.
 
 
 from raspe.scrapers.camara import ScraperCamaraDeputados
-from tests.fixtures.capture._util import capturar_cenarios, enxugar_html, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__) / "raspar"
+from tests.fixtures.capture._util import capturar_cenarios, enxugar_html, pasta_saida
 
 # (arquivo de saída, parâmetros de raspar, página do raspe).
 CENARIOS = (
@@ -31,7 +29,7 @@ CENARIOS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__, "raspar")
     capturar_cenarios(ScraperCamaraDeputados(debug=False), CENARIOS, saida, enxugar=enxugar_html)
 
 

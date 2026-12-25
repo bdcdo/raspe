@@ -41,9 +41,7 @@ from raspe.scrapers.camara_eventos import (
     ScraperCamaraEventosOrgaos,
     ScraperCamaraEventosPauta,
 )
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__)
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 COMISSOES_JUNHO = {"cod_tipo_orgao": 2, "data_inicio": "2024-06-01", "data_fim": "2024-06-15"}
 JUNHO = {"data_inicio": "2024-06-01", "data_fim": "2024-06-30"}
@@ -61,7 +59,7 @@ PAUTA = (("evento.json", {"id_evento": 72163}, 1), ("no_results.json", {"id_even
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperCamaraEventos, EVENTOS, saida)
     capturar_tabela(ScraperCamaraEventosDetalhes, DETALHES, saida)
     capturar_tabela(ScraperCamaraEventosDeputados, DEPUTADOS, saida)

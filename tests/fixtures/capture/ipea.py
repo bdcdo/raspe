@@ -29,9 +29,7 @@ Notas operacionais:
 import re
 
 from raspe.scrapers.ipea import ScraperIpea
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__) / "raspar"
+from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
 
 # (arquivo de saída, parâmetros de raspar, página do raspe). A busca
 # typical precisa de pelo menos duas páginas de 10; a single_page, de uma
@@ -63,7 +61,7 @@ def _esvaziar_selects(html: bytes) -> bytes:
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__, "raspar")
     capturar_cenarios(ScraperIpea(), CENARIOS, saida, enxugar=_esvaziar_selects)
 
 

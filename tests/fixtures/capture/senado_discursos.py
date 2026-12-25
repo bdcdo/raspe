@@ -35,9 +35,8 @@ from raspe.scrapers.senado_discursos import (
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
 )
-from tests.fixtures.capture._util import capturar_tabela, dump_response, pasta_saida, pasta_samples
+from tests.fixtures.capture._util import capturar_tabela, dump_response, pasta_saida
 
-SAMPLES_DIR = pasta_samples(__file__)
 PAIM, ALAN_RICK = 825, 5672
 SEM_TEXTO = 511915
 _1990 = {"data_inicio": "1990-01-01", "data_fim": "1990-12-31"}
@@ -70,7 +69,7 @@ CENARIOS = {
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     for classe, cenarios in CENARIOS.items():
         capturar_tabela(classe, cenarios, saida)
     # O 404 não passa por capturar_cenarios, que só grava resposta 2xx.

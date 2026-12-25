@@ -76,7 +76,7 @@ tests/<scraper>/samples/<endpoint>/
 
 ## Helper compartilhado
 
-`_util.py` fornece `capturar_cenarios(scraper, cenarios, saida)`, que baixa cada cenário com a query e o método HTTP do próprio scraper, `pasta_samples(__file__)`, a pasta `tests/<nome do script>/samples`, e `pasta_saida(padrao, descricao)`, que lê o `--saida` dos scripts. Fornece também `enxugar_html(html)`, para passar como `enxugar` a `capturar_cenarios`, e `dump_response(resp, path)`, para a resposta que não sai de `raspar` (o 401 do NYT).
+`_util.py` fornece `capturar_cenarios(scraper, cenarios, saida)`, que baixa cada cenário com a query e o método HTTP do próprio scraper, e `pasta_saida(__file__, __doc__)`, que lê o `--saida` dos scripts e, sem ele, devolve a pasta `tests/<nome do script>/samples` (mais as subpastas pedidas, como `"raspar"`). Fornece também `enxugar_html(html)`, para passar como `enxugar` a `capturar_cenarios`, e `dump_response(resp, path)`, para a resposta que não sai de `raspar` (o 401 do NYT).
 
 Para as tabelas das APIs de Dados Abertos:
 
@@ -85,4 +85,4 @@ Para as tabelas das APIs de Dados Abertos:
 - `cortar_lista(objeto, *chaves, itens=n)` corta a lista num caminho de chaves, e `primeiros_e(itens, *casos)` guarda os primeiros itens e um de cada caso raro;
 - `sem_cpf(corpo)` troca por `CPF_FICTICIO` os CPFs que a guarda dos samples acusa.
 
-O `tests/test_samples_guardas.py` reprova o script que repete à mão a pasta dos samples, a subpasta da tabela ou o `json.dumps`.
+O `tests/test_samples_guardas.py` reprova o script que repete à mão a pasta dos samples ou o `json.dumps`.

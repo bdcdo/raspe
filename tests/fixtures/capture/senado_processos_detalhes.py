@@ -37,9 +37,8 @@ from raspe.scrapers.senado_processos_detalhes import (
     ScraperSenadoProcessosDetalhes,
     ScraperSenadoRelatorias,
 )
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
-SAMPLES_DIR = pasta_samples(__file__)
 PL_2253 = 8294609
 # Processos dos detalhes: os de cima e os que trazem os campos raros (ver o docstring).
 DETALHES = (
@@ -81,7 +80,7 @@ CENARIOS = {
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     for classe, cenarios in CENARIOS.items():
         capturar_tabela(classe, cenarios, saida)
 

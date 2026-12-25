@@ -18,7 +18,7 @@ from tests.fixtures.capture._util import (
     capturar_tabela,
     cortar_lista,
     enxugar_json,
-    pasta_samples,
+    pasta_saida,
     sem_cpf,
 )
 from tests.test_samples_guardas import CPF_FICTICIO
@@ -89,9 +89,12 @@ def test_cenario_que_nao_bate_falha_sem_gravar(paginas, linhas, erro, espera, me
     assert not list(tmp_path.iterdir())
 
 
-def test_pasta_samples_sai_do_nome_do_script():
-    script = Path(_util.__file__).with_name("senado_adm.py")
-    assert pasta_samples(str(script)) == Path(__file__).parent / "senado_adm" / "samples"
+def test_pasta_saida_sai_do_nome_do_script(monkeypatch):
+    monkeypatch.setattr("sys.argv", ["senado_adm"])
+    samples = Path(__file__).resolve().parent / "ipea" / "samples"
+    assert pasta_saida("tests/fixtures/capture/ipea.py", "Captura.", "raspar") == samples / "raspar"
+    monkeypatch.setattr("sys.argv", ["senado_adm", "--saida", "/tmp/x"])
+    assert pasta_saida("ipea.py", None) == Path("/tmp/x")
 
 
 def test_capturar_tabela_grava_na_pasta_do_nome_da_tabela(mocker, tmp_path):
@@ -115,6 +118,7 @@ def test_cortar_lista_corta_so_a_lista_que_existe():
     cortar_lista(resposta, "Unico", "Item", itens=2)
     cortar_lista(resposta, "Falta", "Item", itens=2)
     assert resposta == {"Vetos": {"Veto": [1, 2]}, "Unico": {"Item": {"a": 1}}}
+
 
 
 def test_sem_cpf_troca_o_cpf_e_deixa_o_cnpj():

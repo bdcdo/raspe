@@ -28,9 +28,8 @@ from raspe.scrapers.senado_adm import (
     ScraperSenadoEscritoriosApoio,
     ScraperSenadoRecursosUtilizados,
 )
-from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida, pasta_samples, primeiros_e
+from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida, primeiros_e
 
-SAMPLES_DIR = pasta_samples(__file__)
 _CNPJ = re.compile(r"\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}")
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -81,7 +80,7 @@ def _lista_enxuta(caso: Callable[[dict], bool]) -> Callable[[bytes], bytes]:
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     for classe, cenarios, enxugar in (
         (ScraperSenadoCeaps, CEAPS, _ceaps_enxuta),
         (ScraperSenadoRecursosUtilizados, RECURSOS, None),

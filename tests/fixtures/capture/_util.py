@@ -12,15 +12,13 @@ lugar da raiz, e o import de ``tests`` falha.
 
 Uso típico em um script de captura:
 
-    from pathlib import Path
-
     from raspe.scrapers.presidencia import ScraperPresidencia
-    from tests.fixtures.capture._util import capturar_cenarios
+    from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
 
     capturar_cenarios(
         ScraperPresidencia(),
         [("page_01.html", {"pesquisa": "saúde"}, 1)],
-        pasta_samples(__file__) / "raspar",
+        pasta_saida(__file__, __doc__, "raspar"),  # tests/presidencia/samples/raspar
     )
 """
 
@@ -37,7 +35,6 @@ from raspe.api_scraper import APIScraper
 from raspe.base_scraper import BaseScraper
 from raspe.exceptions import ScraperError
 from raspe.playwright_scraper import PlaywrightScraper
-from tests.test_samples_guardas import trocar_cpfs
 
 _TESTS = Path(__file__).resolve().parents[2]
 
@@ -59,29 +56,23 @@ def dump_response(resp: requests.Response, path: Path) -> None:
     path.write_bytes(resp.content)
 
 
-def pasta_samples(script: str) -> Path:
-    """A pasta dos samples do script de captura: ``tests/<nome do script>/samples``.
+def pasta_saida(script: str, doc: str | None, *subpastas: str) -> Path:
+    """Lê ``--saida`` da linha de comando, a pasta onde o script grava os samples.
 
-    O teste de proveniência (``tests/test_samples_guardas.py``) exige que a pasta tenha o
-    nome do script, e por isso ela sai de ``__file__``, sem repetir o nome no script.
+    Sem ``--saida``, a pasta é a dos samples commitados, ``tests/<nome do script>/samples``
+    mais ``subpastas``. O teste de proveniência (``tests/test_samples_guardas.py``) exige que a
+    pasta tenha o nome do script, e por isso ela sai de ``__file__``.
 
     Args:
         script: O ``__file__`` do script de captura.
-    """
-    return _TESTS / Path(script).stem / "samples"
-
-
-def pasta_saida(padrao: Path, descricao: str) -> Path:
-    """Lê ``--saida`` da linha de comando, a pasta onde o script grava os samples.
-
-    Args:
-        padrao: Pasta usada sem ``--saida``, em geral a dos samples commitados.
-        descricao: Descrição do script na ajuda do ``argparse``.
+        doc: O ``__doc__`` do script; a primeira linha descreve o script na ajuda do ``argparse``.
+        *subpastas: Subpastas dentro de ``samples`` (``"raspar"`` nos raspadores de busca).
 
     Returns:
         A pasta de saída.
     """
-    parser = argparse.ArgumentParser(description=descricao)
+    padrao = (_TESTS / Path(script).stem / "samples").joinpath(*subpastas)
+    parser = argparse.ArgumentParser(description=(doc or script).splitlines()[0])
     parser.add_argument("--saida", type=Path, default=padrao, help=f"pasta de saída (padrão: {padrao})")
     saida: Path = parser.parse_args().saida
     return saida
@@ -214,20 +205,25 @@ def enxugar_json(cortar: Callable[[Any], Any]) -> Callable[[bytes], bytes]:
     return enxugar
 
 
-def cortar_lista(objeto: Any, *chaves: str, itens: int) -> None:
+def cortar_lista(objeto: Any, *caminho: str, itens: int) -> None:
     """Corta nos primeiros ``itens`` a lista em ``objeto[chave_1][chave_2]...``, se houver.
 
     Caminho que falta e valor que não é lista (o item único, que o XML convertido manda como
     objeto) ficam como vieram.
+
     """
-    for chave in chaves[:-1]:
+    *antes, ultima = caminho
+    for chave in antes:
         objeto = objeto.get(chave) if isinstance(objeto, dict) else None
-    if isinstance(objeto, dict) and isinstance(objeto.get(chaves[-1]), list):
-        objeto[chaves[-1]] = objeto[chaves[-1]][:itens]
+    if isinstance(objeto, dict) and isinstance(objeto.get(ultima), list):
+        objeto[ultima] = objeto[ultima][:itens]
 
 
 def sem_cpf(corpo: bytes) -> bytes:
-    """Troca por ``CPF_FICTICIO`` os CPFs que a guarda dos samples acusa (:func:`trocar_cpfs`)."""
+    """Troca por ``CPF_FICTICIO`` os CPFs que a guarda dos samples acusa (``trocar_cpfs``)."""
+    # Import aqui: a guarda é módulo de teste (importa o pytest), e só as tabelas com CPF precisam dela.
+    from tests.test_samples_guardas import trocar_cpfs
+
     return trocar_cpfs(corpo.decode("utf-8")).encode("utf-8")
 
 

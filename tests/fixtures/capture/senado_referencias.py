@@ -17,9 +17,8 @@ Não há vazio: toda lista tem itens, e lista fora das 26 é recusada antes de p
 
 
 from raspe.scrapers.senado_referencias import ScraperSenadoReferencias
-from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida, pasta_samples
+from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida
 
-SAMPLES_DIR = pasta_samples(__file__)
 ENTES = 5
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -50,7 +49,7 @@ def _primeiros_entes(entes: list[dict]) -> list[dict]:
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperSenadoReferencias, LISTAS, saida)
     capturar_tabela(ScraperSenadoReferencias, (("entes.json", {"tabela": "processo/entes"}, 1),), saida,
                     _primeiros_entes)

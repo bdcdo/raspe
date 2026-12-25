@@ -20,9 +20,7 @@ Não há vazio: toda tabela tem linhas, e tabela fora da lista é recusada antes
 
 
 from raspe.scrapers.camara_referencias import ScraperCamaraReferencias
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__)
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 REFERENCIAS = (
     ("tipos_evento.json", {"tabela": "eventos/codTipoEvento"}, 1),
@@ -31,7 +29,7 @@ REFERENCIAS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperCamaraReferencias, REFERENCIAS, saida)
 
 

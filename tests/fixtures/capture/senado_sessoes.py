@@ -35,9 +35,8 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
-SAMPLES_DIR = pasta_samples(__file__)
 PAUTAS = (273718, 162023, 151303, 3869, 166454)
 DETALHES = (83239, 69472, 3469, 585268, 465190, 550528, 70961, 273718, 550743, 39183, 70643)
 
@@ -64,7 +63,7 @@ DETALHE = tuple((f"{codigo}.json", {"id_sessao": codigo}, 1) for codigo in DETAL
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     for classe, cenarios in (
         (ScraperSenadoSessoes, AGENDA), (ScraperSenadoSessoesPauta, PAUTA), (ScraperSenadoSessoesDetalhes, DETALHE),
         (ScraperSenadoSessoesResultados, RESULTADOS),

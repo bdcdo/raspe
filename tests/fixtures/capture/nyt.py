@@ -39,9 +39,7 @@ Notas operacionais:
 import time
 
 from raspe.scrapers.nyt import ScraperNYT
-from tests.fixtures.capture._util import capturar_cenarios, dump_response, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__) / "raspar"
+from tests.fixtures.capture._util import capturar_cenarios, dump_response, pasta_saida
 
 # (arquivo de saída, parâmetros de raspar, página do raspe). A busca
 # typical precisa de pelo menos duas páginas de 10; a single_page, de uma
@@ -59,7 +57,7 @@ CENARIOS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__, "raspar")
     scraper = ScraperNYT()
     capturar_cenarios(scraper, CENARIOS, saida)
 

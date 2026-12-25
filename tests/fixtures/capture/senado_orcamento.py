@@ -22,9 +22,8 @@ trocado por ``CPF_FICTICIO`` (``trocar_cpfs``, da guarda de samples).
 from typing import Any
 
 from raspe.scrapers.senado_orcamento import ScraperSenadoOrcamentoLotes, ScraperSenadoOrcamentoOficios
-from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida, pasta_samples, primeiros_e, sem_cpf
+from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida, primeiros_e, sem_cpf
 
-SAMPLES_DIR = pasta_samples(__file__)
 EMENDAS_POR_OFICIO = 3
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -87,13 +86,10 @@ def _oficios_enxutos(resposta: Any) -> Any:
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    for classe, cenarios, enxugar in (
-        (ScraperSenadoOrcamentoLotes, LOTES, _lotes_enxutos),
-        (ScraperSenadoOrcamentoOficios, OFICIOS, _oficios_enxutos),
-    ):
-        # Os ofícios trazem o CPF do favorecido pessoa física no campo do CNPJ.
-        capturar_tabela(classe, cenarios, saida, lambda corpo, enxugar=enxugar: sem_cpf(enxugar(corpo)))
+    saida = pasta_saida(__file__, __doc__)
+    capturar_tabela(ScraperSenadoOrcamentoLotes, LOTES, saida, _lotes_enxutos)
+    # Os ofícios trazem o CPF do favorecido pessoa física no campo do CNPJ.
+    capturar_tabela(ScraperSenadoOrcamentoOficios, OFICIOS, saida, lambda corpo: sem_cpf(_oficios_enxutos(corpo)))
 
 
 if __name__ == "__main__":

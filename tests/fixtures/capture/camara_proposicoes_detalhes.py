@@ -30,9 +30,7 @@ from raspe.scrapers.camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesTemas,
     ScraperCamaraProposicoesTramitacoes,
 )
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__)
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 POR_PROPOSICAO = (
     ("proposicao_01.json", {"id_proposicao": 2239462}, 1),
@@ -45,7 +43,7 @@ TRAMITACOES_POR_PERIODO = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     for classe, vazio in (
         (ScraperCamaraProposicoesDetalhes, ()),
         (ScraperCamaraProposicoesAutores, ()),

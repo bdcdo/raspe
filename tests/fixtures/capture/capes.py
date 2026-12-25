@@ -29,9 +29,7 @@ Cenários capturados:
 
 
 from raspe.scrapers.capes import ScraperCapes
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__) / "raspar"
+from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
 
 TERMO_PAGINADO = "natjus OR nat-jus"
 
@@ -45,7 +43,7 @@ CENARIOS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__, "raspar")
     capturar_cenarios(ScraperCapes(debug=False), CENARIOS, saida)
 
 

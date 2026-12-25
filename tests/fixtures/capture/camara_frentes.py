@@ -27,9 +27,7 @@ from raspe.scrapers.camara_frentes import (
     ScraperCamaraFrentesDetalhes,
     ScraperCamaraFrentesMembros,
 )
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__)
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 FRENTES = (
     ("page_01.json", {"id_legislatura": 52}, 1),
@@ -42,7 +40,7 @@ MEMBROS = (("frente_01.json", {"id_frente": 55703}, 1), ("frente_02.json", {"id_
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperCamaraFrentes, FRENTES, saida)
     capturar_tabela(ScraperCamaraFrentesDetalhes, DETALHES, saida)
     capturar_tabela(ScraperCamaraFrentesMembros, MEMBROS, saida)

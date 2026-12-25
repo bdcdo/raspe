@@ -21,13 +21,11 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   ``aborto`` (um termo só); ``no_results``, um termo inexistente.
 """
 
-from collections.abc import Callable
 from typing import Any
 
 from raspe.scrapers.senado_normas import ScraperSenadoNormas, ScraperSenadoNormasDetalhes, ScraperSenadoTermos
-from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida, pasta_samples
+from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida
 
-SAMPLES_DIR = pasta_samples(__file__)
 ITENS_POR_LISTA = 3
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -65,25 +63,16 @@ def _cortar(objeto: Any, *chaves: str) -> None:
     cortar_lista(objeto, *chaves, itens=ITENS_POR_LISTA)
 
 
-def _na_raiz(cortar: Callable[[dict], None]) -> Callable[[bytes], bytes]:
-    """O ``enxugar`` que aplica ``cortar`` ao objeto da chave única da resposta."""
-
-    @enxugar_json
-    def enxugar(resposta: dict) -> dict:
-        (raiz,) = resposta.values()
-        cortar(raiz)
-        return resposta
-
-    return enxugar
-
-
-@_na_raiz
-def _primeiras_normas(raiz: dict) -> None:
+@enxugar_json
+def _primeiras_normas(resposta: dict) -> dict:
+    (raiz,) = resposta.values()
     _cortar(raiz, "documentos", "documento")
+    return resposta
 
 
-@_na_raiz
-def _detalhe_enxuto(raiz: dict) -> None:
+@enxugar_json
+def _detalhe_enxuto(resposta: dict) -> dict:
+    (raiz,) = resposta.values()
     for documento in _como_lista((raiz.get("documentos") or {}).get("documento")):
         for lista, item in (
             ("publicacoes", "publicacao"), ("vides", "vide"), ("edivs", "ediv"), ("disps", "disp"),
@@ -97,16 +86,19 @@ def _detalhe_enxuto(raiz: dict) -> None:
         ):
             for registro in _como_lista((documento.get(lista) or {}).get(item)):
                 _cortar(registro, *dentro)
+    return resposta
 
 
-@_na_raiz
-def _primeiros_termos(raiz: dict) -> None:
+@enxugar_json
+def _primeiros_termos(resposta: dict) -> dict:
+    (raiz,) = resposta.values()
     for tipo in _como_lista((raiz.get("TiposTermo") or {}).get("TipoTermo")):
         _cortar(tipo, "Termos", "Termo")
+    return resposta
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     for classe, cenarios, enxugar in (
         (ScraperSenadoNormas, NORMAS, _primeiras_normas),
         (ScraperSenadoNormasDetalhes, DETALHES, _detalhe_enxuto),

@@ -25,9 +25,7 @@ O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12
 
 
 from raspe.scrapers.camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__)
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 CPIS_DESDE_1900 = {"cod_tipo_orgao": 4, "data_inicio": "1900-01-01", "data_fim": "2026-12-23"}
 ORGAOS = (
@@ -47,7 +45,7 @@ MEMBROS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperCamaraOrgaos, ORGAOS, saida)
     capturar_tabela(ScraperCamaraOrgaosDetalhes, DETALHES, saida)
     capturar_tabela(ScraperCamaraOrgaosMembros, MEMBROS, saida)

@@ -38,9 +38,7 @@ from raspe.scrapers.camara_votacoes import (
     ScraperCamaraVotacoesDetalhes,
     ScraperCamaraVotos,
 )
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__)
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 CCJC_MAIO_2023 = {"id_orgao": 2003, "data_inicio": "2023-05-01", "data_fim": "2023-05-31"}
 NOMINAIS = (("votacao_01.json", "1713431-120"), ("votacao_02.json", "1713431-127"))
@@ -65,7 +63,7 @@ SEM_VOTOS_REGISTRADOS = (("no_results.json", {"id_votacao": SEM_VOTOS}, 1),)
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperCamaraVotacoes, VOTACOES, saida)
     capturar_tabela(ScraperCamaraVotacoesDetalhes, DETALHES, saida)
     capturar_tabela(ScraperCamaraVotos, POR_VOTACAO + SEM_VOTOS_REGISTRADOS, saida)

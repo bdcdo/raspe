@@ -22,9 +22,8 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
 
 
 from raspe.scrapers.senado_vetos import ScraperSenadoVetos, ScraperSenadoVetosDispositivos, ScraperSenadoVetosVotacoes
-from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida, pasta_samples
+from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida
 
-SAMPLES_DIR = pasta_samples(__file__)
 VETOS_POR_SAMPLE = 6
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -56,7 +55,7 @@ def _primeiros_vetos(resposta: dict) -> dict:
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperSenadoVetos, VETOS, saida, _primeiros_vetos)
     for classe, cenarios in ((ScraperSenadoVetosDispositivos, DISPOSITIVOS), (ScraperSenadoVetosVotacoes, VOTACOES)):
         capturar_tabela(classe, cenarios, saida)

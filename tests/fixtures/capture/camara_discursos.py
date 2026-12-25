@@ -21,9 +21,8 @@ O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12
 
 
 from raspe.scrapers.camara_discursos import ScraperCamaraDiscursos
-from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida, pasta_samples
+from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida
 
-SAMPLES_DIR = pasta_samples(__file__)
 TRANSCRICAO_MAX = 200
 
 
@@ -46,7 +45,7 @@ DISCURSOS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperCamaraDiscursos, DISCURSOS, saida, transcricao_curta)
 
 

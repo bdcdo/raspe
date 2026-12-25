@@ -24,9 +24,7 @@ Cenários capturados (contagens de 23/12/2026):
 
 
 from raspe.scrapers.receita import ScraperReceita
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida, pasta_samples
-
-SAMPLES_DIR = pasta_samples(__file__) / "raspar"
+from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
 
 BUSCA_PAGINADA = {"pesquisa": "repetro", "data_inicio": "2018-01-01", "data_fim": "2019-06-30"}
 
@@ -40,7 +38,7 @@ CENARIOS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__, "raspar")
     capturar_cenarios(ScraperReceita(debug=False), CENARIOS, saida)
 
 

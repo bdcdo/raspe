@@ -26,9 +26,8 @@ from raspe.scrapers.senado_tramitacao import (
     ScraperSenadoDistribuicaoRelatoria,
     ScraperSenadoProcessosEmTramitacao,
 )
-from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida, pasta_samples
+from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida
 
-SAMPLES_DIR = pasta_samples(__file__)
 AUTORES = 8
 REPETIDO = "5672"
 
@@ -62,7 +61,7 @@ def _primeiros_autores(resposta: dict) -> dict:
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperSenadoAutores, (("typical.json", {}, 1),), saida, _primeiros_autores)
     for classe, cenarios in (
         (ScraperSenadoProcessosEmTramitacao, TRAMITACAO),
