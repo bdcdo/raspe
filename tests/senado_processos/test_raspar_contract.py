@@ -9,6 +9,7 @@ uma por janela de um ano.
 
 import json
 
+import pandas as pd
 import pytest
 import responses
 from responses import matchers
@@ -83,7 +84,7 @@ class TestRasparContract:
         assert primeira["tramitando"] == "Não"
         assert primeira["norma_gerada"] == "Lei nº 13.989 de 15/04/2020"
         # Campo que a API só manda para parte dos processos: nulo, não erro.
-        assert primeira["apelido"] is None
+        assert pd.isna(primeira["apelido"])
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self, scraper):

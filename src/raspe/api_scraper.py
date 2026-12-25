@@ -38,13 +38,12 @@ import csv
 import glob
 import os
 import re
-import types
 import warnings
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from functools import cache, cached_property
-from typing import Any, ClassVar, Literal, NoReturn, Union, get_args, get_origin
+from typing import Any, ClassVar, Literal, NoReturn
 from urllib.parse import quote
 
 import pandas as pd
@@ -53,7 +52,7 @@ import requests
 from .base_scraper import BaseScraper
 from .corpo_json import TRECHO, exigir_csv, exigir_json, ler_json
 from .exceptions import APIError, ValidationError
-from .schemas.base import campos_de_dia
+from .schemas.base import _aceita_nulo, _tipos, campos_de_dia
 from .utils import API_CAMARA, API_SENADO, API_SENADO_ADM, nivel_de_pilha_fora_do_pacote
 
 #: Filtro de período mais comum das duas APIs: ``data_inicio`` -> ``dataInicio``, ``data_fim`` -> ``dataFim``.
@@ -395,15 +394,6 @@ def achatar(objeto: dict[str, Any], prefixo: str = "") -> dict[str, Any]:
         else:
             linha[nome] = valor
     return linha
-
-
-def _aceita_nulo(anotacao: Any) -> bool:
-    return get_origin(anotacao) in (Union, types.UnionType) and type(None) in get_args(anotacao)
-
-
-def _tipos(anotacao: Any) -> set[Any]:
-    """Os tipos que a anotação aceita, fora o ``None``: ``int | None`` -> ``{int}``."""
-    return set(get_args(anotacao)) - {type(None)} if _aceita_nulo(anotacao) else {anotacao}
 
 
 # Booleano dos CSVs da API administrativa do Senado: S/N nos de pessoal, true/false nos de contratações.
@@ -1022,8 +1012,8 @@ class APIScraper(BaseScraper):
         O valor vazio vira nulo, como o que falta no fim da linha mais curta que o cabeçalho, e o
         ``S`` ou ``N`` da coluna booleana, booleano, para :meth:`_tipar` ler. A coluna do CSV fora
         de ``colunas_csv`` fica de fora, como o campo do JSON fora do schema, e a coluna do schema
-        que o CSV não traz sai nula: como texto, se o schema a declara ``str``, e ``object`` nas
-        demais, não o ``float64`` de NaN do ``reindex``.
+        que o CSV não traz sai nula e ``object``, não o ``float64`` de NaN do ``reindex`` (a de texto
+        ganha o dtype de texto em :func:`~raspe.schemas.base.conferir_saida`).
 
         Args:
             path: Página gravada.
@@ -1031,7 +1021,7 @@ class APIScraper(BaseScraper):
 
         Returns:
             pd.DataFrame: As colunas de ``self.colunas``, ainda sem os dtypes do schema, que
-            :meth:`_tipar` põe (salvo o texto da coluna que o CSV não traz).
+            :meth:`_tipar` põe.
 
         Raises:
             APIError: Se o cabeçalho não trouxer uma coluna de ``colunas_csv``, ou se uma linha
@@ -1044,8 +1034,7 @@ class APIScraper(BaseScraper):
                 tabela[coluna] = tabela[coluna].map(lambda valor: _BOOLEANO_CSV.get(valor, valor))
         lida: pd.DataFrame = tabela.where(tabela.ne(""), None).reindex(columns=self.colunas)
         for coluna in set(self.colunas) - set(tabela.columns):
-            texto = _tipos(campos[coluna].annotation) == {str}
-            lida[coluna] = pd.Series(None, index=lida.index, dtype=str if texto else object)
+            lida[coluna] = pd.Series(None, index=lida.index, dtype=object)
         return lida
 
     def _ler_csv(self, path: str, esperadas: Collection[str]) -> pd.DataFrame:

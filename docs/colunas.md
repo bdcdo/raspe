@@ -426,8 +426,8 @@ Schema: `OutputCamaraFrentesMembros`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_frente` | inteiro | Frente pedida em `id_frente`. | 55703 |
-| `id` | inteiro | Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
-| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `id` | inteiro ou nulo | Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por deputado. A API manda nulo nas frentes das legislaturas 52 e 53, que só listam o coordenador, e em alguns membros da 56. | 74041 |
+| `uri` | texto ou nulo | Endereço do deputado na API, ou nulo, como o `id`. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
 | `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
@@ -1103,8 +1103,8 @@ Schema: `OutputSenadoAtasNotas`.
 | `empresa_cpf_cnpj` | texto ou nulo | CNPJ do fornecedor, ou o CPF com os dígitos do meio ocultos pela API (`123.***.***-45`). O estrangeiro vem com outro número ou sem nenhum. Nulo no CSV. | 03.359.898/0001-87 |
 | `objeto` | texto ou nulo | Objeto. | Contratação  de  empresa especializada  para  o  fornecimento  de  medicamentos  para  uso  no  Serviço  Médico  de Emergência do Senado Federal. |
 | `licitacao_numero` | texto ou nulo | Número da licitação, com o ano no fim e sem a barra. | 0000012017 |
-| `licitacao_modalidade` | texto | Modalidade da licitação. Nulo no CSV. | Pregão SRP - SF |
-| `sub_especie_sigla` | texto | Sigla da subespécie. Nulo no CSV. | RP |
+| `licitacao_modalidade` | texto ou nulo | Modalidade da licitação. Nulo no CSV. | Pregão SRP - SF |
+| `sub_especie_sigla` | texto ou nulo | Sigla da subespécie. Nulo no CSV. | RP |
 | `sub_especie_nome` | texto | Nome da subespécie. | Ata de Registro de Preços |
 | `data_assinatura` | texto ou nulo | Dia da assinatura (AAAA-MM-DD). | 2017-03-09 |
 | `data_publicacao` | texto ou nulo | Dia da publicação. | 2017-03-13 |
@@ -1114,7 +1114,7 @@ Schema: `OutputSenadoAtasNotas`.
 | `processo_principal` | texto ou nulo | Número do processo administrativo, sem pontuação. Nulo no CSV. | 002000033642016 |
 | `ind_mao_de_obra` | booleano | Se contrata mão de obra terceirizada. | False |
 | `data_ultima_atualizacao` | texto | Dia da última atualização do registro. | 2017-03-10 |
-| `orgaos_gestores` | lista de objetos | Órgãos gestores (`sigla`, `nome`, `tipo_gestao`). Nulo no CSV, que traz só as siglas, em texto. | [{'id': 120, 'sigla': 'COPEGE', 'nome': 'COMISSÃO PERMANENTE DE GESTÃO DE CONTRATOS - SECOM', 'tipo_gestao': 'Comissão'}] |
+| `orgaos_gestores` | lista de objetos ou nulo | Órgãos gestores (`sigla`, `nome`, `tipo_gestao`). Nulo no CSV, que traz só as siglas, em texto. | [{'id': 120, 'sigla': 'COPEGE', 'nome': 'COMISSÃO PERMANENTE DE GESTÃO DE CONTRATOS - SECOM', 'tipo_gestao': 'Comissão'}] |
 
 ## `raspe.senado_autores()`
 
@@ -1378,8 +1378,8 @@ Schema: `OutputSenadoContratos`.
 | `empresa_cpf_cnpj` | texto ou nulo | CNPJ do fornecedor, ou o CPF com os dígitos do meio ocultos pela API (`123.***.***-45`). O estrangeiro vem com outro número ou sem nenhum. Nulo no CSV. | 03.359.898/0001-87 |
 | `objeto` | texto ou nulo | Objeto. | Contratação  de  empresa especializada  para  o  fornecimento  de  medicamentos  para  uso  no  Serviço  Médico  de Emergência do Senado Federal. |
 | `licitacao_numero` | texto ou nulo | Número da licitação, com o ano no fim e sem a barra. | 0000012017 |
-| `licitacao_modalidade` | texto | Modalidade da licitação. Nulo no CSV. | Pregão SRP - SF |
-| `sub_especie_sigla` | texto | Sigla da subespécie. Nulo no CSV. | RP |
+| `licitacao_modalidade` | texto ou nulo | Modalidade da licitação. Nulo no CSV. | Pregão SRP - SF |
+| `sub_especie_sigla` | texto ou nulo | Sigla da subespécie. Nulo no CSV. | RP |
 | `sub_especie_nome` | texto | Nome da subespécie. | Ata de Registro de Preços |
 | `data_assinatura` | texto ou nulo | Dia da assinatura (AAAA-MM-DD). | 2017-03-09 |
 | `data_publicacao` | texto ou nulo | Dia da publicação. | 2017-03-13 |
@@ -1390,9 +1390,9 @@ Schema: `OutputSenadoContratos`.
 | `ind_mao_de_obra` | booleano | Se contrata mão de obra terceirizada. | False |
 | `data_ultima_atualizacao` | texto | Dia da última atualização do registro. | 2017-03-10 |
 | `numero_formatado` | texto | Número com as siglas da espécie e da subespécie; ainda repete em alguns contratos (use o `id`). | CT-CT/20210108 |
-| `unidade_gestora_sigla` | texto | Sigla da unidade gestora. Nulo no CSV. | SF |
+| `unidade_gestora_sigla` | texto ou nulo | Sigla da unidade gestora. Nulo no CSV. | SF |
 | `unidade_gestora_nome` | texto | Nome da unidade gestora. | Senado Federal |
-| `orgaos_gestores` | lista de objetos | Órgãos gestores (`sigla`, `nome`, `tipo_gestao`); o `id` de cada um repete o do contrato. Nulo no CSV. | [{'id': 541, 'sigla': 'COPEGE', 'nome': 'COMISSÃO PERMANENTE DE GESTÃO DE CONTRATOS - SECOM', 'tipo_gestao': 'Comissão'}] |
+| `orgaos_gestores` | lista de objetos ou nulo | Órgãos gestores (`sigla`, `nome`, `tipo_gestao`); o `id` de cada um repete o do contrato. Nulo no CSV. | [{'id': 541, 'sigla': 'COPEGE', 'nome': 'COMISSÃO PERMANENTE DE GESTÃO DE CONTRATOS - SECOM', 'tipo_gestao': 'Comissão'}] |
 
 ## `raspe.senado_contratos_aditivos()`
 
@@ -1578,7 +1578,7 @@ Schema: `OutputSenadoEmpresasContratadas`.
 | `id` | inteiro | Código da empresa. | 1401 |
 | `nome` | texto | Nome da empresa. | ZURICH MINAS BRASIL S.A. |
 | `cpf_cnpj` | texto ou nulo | CNPJ da empresa, ou o CPF com os dígitos do meio ocultos pela API (`123.***.***-45`). A empresa estrangeira pode não ter. | 17.197.385/0001-21 |
-| `contratos` | lista de objetos | Contratos e atas da empresa, de qualquer situação, com os campos de `senado_contratos` e o mesmo `id`; as notas de `senado_notas_empenho` ficam de fora. Nulo no CSV. | [] |
+| `contratos` | lista de objetos ou nulo | Contratos e atas da empresa, de qualquer situação, com os campos de `senado_contratos` e o mesmo `id`; as notas de `senado_notas_empenho` ficam de fora. Nulo no CSV. | [] |
 
 ## `raspe.senado_escritorios_apoio()`
 
@@ -1670,7 +1670,7 @@ Schema: `OutputSenadoLicitacoes`.
 | `abertura` | texto | Dia da abertura (AAAA-MM-DD). | 2018-03-06 |
 | `situacao` | texto ou nulo | Situação; nula em mais da metade das licitações. | HOMOLOGADA |
 | `edital` | texto | Endereço do edital. | https://www6g.senado.gov.br/transparencia/licitacoes-e-contratos/licitacoes/202/edital |
-| `detalhamentos` | lista de objetos | Avisos e documentos da licitação (`tipo`, `criacao`, `descricao`, `link`), cada um com uma cópia da licitação em `licitacao`. Nulo no CSV. | [] |
+| `detalhamentos` | lista de objetos ou nulo | Avisos e documentos da licitação (`tipo`, `criacao`, `descricao`, `link`), cada um com uma cópia da licitação em `licitacao`. Nulo no CSV. | [] |
 | `modalidade` | texto | Modalidade. | Pregão |
 | `registro_preco` | booleano | Se é para registro de preços. | True |
 | `orgao_origem` | texto | Órgão que licitou. | Senado Federal |

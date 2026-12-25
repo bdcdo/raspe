@@ -3,6 +3,7 @@
 Samples reais de ``tests/fixtures/capture/camara_frentes.py``.
 """
 
+import pandas as pd
 import pytest
 import responses
 
@@ -90,6 +91,11 @@ class TestFrentesMembros:
         assert list(df.columns) == ScraperCamaraFrentesMembros.schema_saida.colunas()
         assert df["id_frente"].value_counts().to_dict() == {55703: 197, 52171: 1}
         assert df.loc[0, "titulo"] == "Coordenador"
+        # A frente da legislatura 52 só lista o coordenador, e a API o manda sem id e sem uri.
+        antiga = df[df["id_frente"] == 52171].iloc[0]
+        assert pd.isna(antiga["id"]) and pd.isna(antiga["uri"]) and antiga["nome"] == "Alexandre Cardoso"
+        # A frente sem uri, juntada à com uri, não tira da coluna o dtype de texto.
+        assert df["uri"].dtype == pd.Series(["texto"]).dtype
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):

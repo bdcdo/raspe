@@ -82,6 +82,18 @@ class OutputCamaraFrentesDetalhes(OutputCamaraFrentes, _PorFrente):
 class OutputCamaraFrentesMembros(OutputCamaraDeputados, _PorFrente):
     """Deputados de uma frente (``/frentes/{id}/membros``): as colunas de ``raspe.camara_deputados()`` e o papel."""
 
+    # O pydantic aceita alargar o campo herdado; o ty, que o lê como atributo, não.
+    id: int | None = Field(  # ty: ignore[incompatible-attribute-override]
+        default=None,
+        description="Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas "
+        "por deputado. A API manda nulo nas frentes das legislaturas 52 e 53, que só listam o coordenador, e em "
+        "alguns membros da 56.",
+        examples=[74041],
+    )
+    uri: str | None = Field(  # ty: ignore[incompatible-attribute-override]
+        default=None, description="Endereço do deputado na API, ou nulo, como o `id`.",
+        examples=[f"{API_CAMARA}/deputados/74041"],
+    )
     titulo: str = Field(description="Papel na frente.", examples=["Coordenador", "Membro"])
     cod_titulo: int = Field(description="Código do papel.", examples=[14])
     data_inicio: str | None = Field(description="Início (a API manda nulo).", examples=[None])

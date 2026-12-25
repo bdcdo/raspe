@@ -326,6 +326,15 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigidas as colunas de texto que saíam `object` (no resultado vazio, quando vêm todas nulas e na busca por lista
+  que junta uma dessas a uma com texto), em todas as fontes: saem com o dtype de texto do pandas (`str` no pandas 3),
+  como as demais; o nulo delas passa a ser `nan`, como nas outras colunas de texto (#29).
+- Corrigido o tipo declarado das colunas que a fonte manda nulas, que o schema e `docs/colunas.md` davam como sem nulo:
+  `id` e `uri` de `raspe.camara_frentes_membros()` (a API não os manda para o coordenador das frentes das legislaturas
+  52 e 53 e para alguns membros da 56) e as colunas que o CSV não traz em `raspe.senado_contratos()`,
+  `raspe.senado_atas_registro_preco()`, `raspe.senado_notas_empenho()`, `raspe.senado_empresas_contratadas()` e
+  `raspe.senado_licitacoes()`. Os valores não mudam; no JSON dessas tabelas, o registro que vier sem um desses campos
+  sai com ele nulo, em vez de sair do resultado com aviso (#29).
 - Corrigido o resultado vazio das tabelas das APIs de Dados Abertos (a busca sem resultados e a lista vazia, como
   `raspar(id_votacao=[])`), que saía com todas as colunas `object`: as inteiras, numéricas e booleanas saem `Int64`,
   `float64` e `boolean`, como no resultado com linhas, inclusive a coluna do id na lista vazia (#29).

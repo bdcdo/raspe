@@ -24,6 +24,7 @@ from datetime import date
 from typing import Annotated, Any, ClassVar, Literal, Union, get_args, get_origin
 
 import pandas as pd
+from pandas.api.types import infer_dtype
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 from pydantic import ValidationError as PydanticValidationError
 from pydantic import field_validator
@@ -601,13 +602,54 @@ def validar_entrada(schema: type[InputBase], parametros: dict[str, Any], metodo:
     return modelo.model_dump()
 
 
+def _aceita_nulo(anotacao: Any) -> bool:
+    """Diz se a anotação é uma união com ``None`` (``int | None``)."""
+    return get_origin(anotacao) in (Union, types.UnionType) and type(None) in get_args(anotacao)
+
+
+def _tipos(anotacao: Any) -> set[Any]:
+    """Os tipos que a anotação aceita, fora o ``None``: ``int | None`` -> ``{int}``."""
+    return set(get_args(anotacao)) - {type(None)} if _aceita_nulo(anotacao) else {anotacao}
+
+
+def _so_texto(serie: pd.Series) -> bool:
+    """Diz se a coluna só traz texto ou nulo: ``object`` de texto e nulo, ou toda nula (também ``float64`` de NaN)."""
+    return serie.isna().all() or (serie.dtype == object and infer_dtype(serie, skipna=True) == "string")
+
+
+def _com_dtype_de_texto(df: pd.DataFrame, schema: type[OutputRaiz]) -> pd.DataFrame:
+    """Dá o dtype de texto à coluna ``str`` que o pandas deixou sem ele, se ela só traz texto ou nulo.
+
+    O pandas só infere o dtype de texto de valores: a coluna sem nenhum (o resultado vazio, a coluna
+    toda nula) fica ``object`` ou ``float64``, e a busca por lista que junta uma dessas a uma de texto
+    também sai ``object``. A coluna com valor de outro tipo fica como veio. No pandas 2, o dtype de
+    texto é ``object``, e só a coluna ``float64`` toda nula muda.
+
+    Args:
+        df: DataFrame com as colunas do schema.
+        schema: Schema de saída.
+
+    Returns:
+        pd.DataFrame: O DataFrame, com o dtype de texto nessas colunas.
+    """
+    texto = pd.Series(["texto"]).dtype
+    colunas = [
+        coluna for coluna, campo in schema.model_fields.items()
+        if _tipos(campo.annotation) == {str} and df[coluna].dtype != texto and _so_texto(df[coluna])
+    ]
+    return df.astype(dict.fromkeys(colunas, texto)) if colunas else df
+
+
 def conferir_saida(df: pd.DataFrame, schema: type[OutputRaiz], metodo: str) -> pd.DataFrame:
     """Confere as colunas do DataFrame de ``raspar()`` contra o schema de saída.
 
     - Sem linhas: devolve um DataFrame vazio com as colunas do schema, para que
       a busca sem resultado tenha a mesma forma da busca com resultado. A coluna que
-      já veio guarda o dtype (o ``Int64`` das tabelas das APIs); a que falta sai ``object``.
+      já veio guarda o dtype (o ``Int64`` das tabelas das APIs); a que falta sai ``object``, ou
+      com o dtype de texto, se for ``str``.
     - Com linhas e as colunas do schema: devolve as colunas na ordem do schema.
+    - Com ou sem linhas, a coluna de texto sai com o dtype de texto, também a toda nula
+      (ver :func:`_com_dtype_de_texto`).
     - Com linhas e colunas divergentes: emite ``UserWarning`` e devolve os dados
       como vieram. A divergência é defeito do raspe, que a suíte anti-drift
       (``tests/schemas/``) existe para pegar antes do merge; levantar exceção
@@ -623,12 +665,14 @@ def conferir_saida(df: pd.DataFrame, schema: type[OutputRaiz], metodo: str) -> p
     """
     colunas = schema.colunas()
     if len(df) == 0:
-        novas = {coluna: object for coluna in colunas if coluna not in df.columns}
-        return df.reindex(columns=colunas).astype(novas).reset_index(drop=True)
+        # Sem linhas, a coluna repetida não tem dado a perder; o reindex recusaria o nome repetido.
+        unicas: pd.DataFrame = df.loc[:, ~df.columns.duplicated()]
+        novas = {coluna: object for coluna in colunas if coluna not in unicas.columns}
+        df = unicas.reindex(columns=colunas).astype(novas).reset_index(drop=True)
+    elif list(df.columns) != colunas and set(df.columns) == set(colunas) and df.columns.is_unique:
+        df = df.reindex(columns=colunas)
     if list(df.columns) == colunas:
-        return df
-    if set(df.columns) == set(colunas):
-        return df.reindex(columns=colunas)
+        return _com_dtype_de_texto(df, schema)
     faltando = [coluna for coluna in colunas if coluna not in df.columns]
     sobrando = [coluna for coluna in df.columns if coluna not in colunas]
     warnings.warn(
