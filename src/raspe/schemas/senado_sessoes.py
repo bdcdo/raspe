@@ -87,7 +87,7 @@ class _AgendaPlenario(OutputRaiz):
 
     dia_util: int | None = Field(default=None, description="Dia do mês da sessão.", examples=[19])
     data: str = Field(description="Dia da sessão (AAAA-MM-DD).", examples=["2024-12-19"])
-    dia_semana: str | None = Field(default=None, description="Dia da semana.", examples=["sexta-feira"])
+    dia_semana: str | None = Field(default=None, description="Dia da semana.", examples=["quinta-feira"])
     mes: str | None = Field(default=None, description="Mês, por extenso.", examples=["Dezembro"])
     horario: str | None = Field(default=None, description="Horário, como a agenda o escreve.", examples=["10 horas "])
     hora: str | None = Field(default=None, description="Horário (H:MM).", examples=["10:00"])
@@ -104,7 +104,7 @@ class _AgendaPlenario(OutputRaiz):
     sessao_legislativa: int | None = Field(
         default=None, description="Sessão legislativa (o ano da legislatura).", examples=[2]
     )
-    legislatura: int | None = Field(default=None, description="Número da legislatura.", examples=[55])
+    legislatura: int | None = Field(default=None, description="Número da legislatura.", examples=[57])
     codigo_situacao_sessao: int | None = Field(default=None, description="Código da situação.", examples=[40])
     situacao_sessao: str | None = Field(
         default=None, description="Situação da sessão (Encerrada, Cancelada, Agendada...).", examples=["Encerrada"]
@@ -1208,8 +1208,8 @@ class OutputSenadoSessoesResultados(OutputRaiz):
 class OutputSenadoSessoesResultadosCongresso(OutputRaiz):
     """Saída de ``ScraperSenadoSessoesResultadosCongresso.raspar()``: uma sessão do Congresso por linha.
 
-    O formato mudou com os anos: até 2017 a sessão vem sem código, de 2015 a 2016 os
-    itens vêm por parte da sessão (``pautas``), e desde 2014 em ``itens``. Os itens e as
+    O formato mudou com os anos: até 2017 a sessão vem quase sempre sem código; os itens
+    vêm em ``itens`` em 2014 e desde 2020, e em 2015 e 2016, por parte da sessão (``pautas``). Os itens e as
     coleções de dentro deles (avulsos, vetos, resultados) vêm como a API os manda.
     """
 
@@ -1217,24 +1217,24 @@ class OutputSenadoSessoesResultadosCongresso(OutputRaiz):
         default=None,
         description="Código da sessão: desde 15/08/2024, o `codigo_sessao` de `raspe.senado_sessoes_congresso()`; "
         "antes, o do sistema do Congresso, que não cruza com a agenda; nulo até 2017, salvo em duas sessões.",
-        examples=[444467],
+        examples=[25283],
     )
     num_sessao: str | None = Field(
         default=None, description="Número da sessão no ano, como o texto o escreve.", examples=["28ª"]
     )
     numero_sessao: int | None = Field(default=None, description="Número da sessão no ano.", examples=[28])
-    tipo_sessao: str | None = Field(default=None, description="Tipo da sessão.", examples=["Sessão Conjunta"])
+    tipo_sessao: str | None = Field(default=None, description="Tipo da sessão.", examples=["Sessão Solene"])
     sigla_tipo_sessao: str | None = Field(
         default=None,
         description="SOL (solene), CNJ (conjunta), SDR (deliberativa remota) ou EIS (evento independente de sessão).",
-        examples=["CNJ"],
+        examples=["SOL"],
     )
     casa: str | None = Field(default=None, description="Sempre CN (Congresso).", examples=["CN"])
-    dia_semana: str | None = Field(default=None, description="Dia da semana.", examples=["quinta-feira "])
+    dia_semana: str | None = Field(default=None, description="Dia da semana.", examples=["segunda-feira"])
     data: str | None = Field(
-        default=None, description="Dia da sessão, por extenso.", examples=["19 de dezembro  de 2024"]
+        default=None, description="Dia da sessão, por extenso.", examples=["28 de novembro  de 2022"]
     )
-    horario: str | None = Field(default=None, description="Horário marcado.", examples=["às 10:00 horas"])
+    horario: str | None = Field(default=None, description="Horário marcado.", examples=["às 09:00 horas"])
     duracao: str | None = Field(
         default=None, description="Horário ou duração da sessão.", examples=["das 09:00 às 09:12 horas"]
     )
@@ -1333,7 +1333,7 @@ class OutputSenadoSessoesResultadosCongresso(OutputRaiz):
         examples=[[{"Data": "Realizada em 28 de maio de 2024 - 6ª Sessão Conjunta (Primeira parte)"}]],
     )
     data_sessao: str | None = Field(
-        default=None, description="Dia pedido em `data_sessao` (AAAA-MM-DD).", examples=["2024-12-19"]
+        default=None, description="Dia pedido em `data_sessao` (AAAA-MM-DD).", examples=["2022-11-28"]
     )
 
 

@@ -467,10 +467,12 @@ class TestResultadosCongresso:
         assert len(df["continuacao_datas"].iloc[1]) == 2
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_no_results_dia_que_a_api_nao_traz(self, scraper):
+    def test_no_results_dia_na_lacuna_avisa(self, scraper):
+        """02/05/2018 teve sessão (65620), mas a API não traz o resultado: sai sem linhas, com aviso."""
         _registrar("resultado/cn/20180502", "senado_sessoes_resultados_congresso/no_results")
 
-        df = scraper.raspar(data_sessao="2018-05-02")
+        with pytest.warns(UserWarning, match=r"\['2018-05-02'\] cai nessa lacuna"):
+            df = scraper.raspar(data_sessao="2018-05-02")
 
         assert df.empty
         assert list(df.columns) == OutputSenadoSessoesResultadosCongresso.colunas()
@@ -484,6 +486,22 @@ class TestLegislaturas:
     @pytest.fixture
     def scraper(self):
         return ScraperSenadoLegislaturas(debug=False)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_single_page_um_dia(self, scraper):
+        """O dia em DD/MM/AAAA vai à rota em AAAAMMDD e volta em AAAA-MM-DD na coluna ``data``."""
+        _registrar("legislatura/20241219", "senado_legislaturas/atual")
+
+        df = scraper.raspar(data="19/12/2024")
+
+        assert list(df.columns) == OutputSenadoLegislaturas.colunas()
+        assert df[["data", "numero_legislatura", "data_fim", "data_eleicao"]].values.tolist() == [
+            ["2024-12-19", 57, "2027-01-31", "2022-10-02"]
+        ]
+        assert df["sessoes_legislativas"].iloc[0][0] == {
+            "NumeroSessaoLegislativa": "1", "TipoSessaoLegislativa": "Preparatória", "DataInicio": "2023-02-01",
+            "DataFim": "2023-02-01",
+        }
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_dias(self, scraper, mocker):

@@ -2969,7 +2969,8 @@ def senado_sessoes_resultados_congresso(**kwargs: Any) -> ScraperSenadoSessoesRe
     Uma sessão do Congresso por linha, com a legislatura e, em listas, os itens com a apreciação, os vetos e as
     votações. ``raspar()`` pede ``data_sessao`` (um dia ou uma lista, como ``data`` de
     ``senado_sessoes_congresso()``). O dia sem sessão sai sem linhas, também o que a API não traz: de abril de
-    2017 a 2019, nenhum, e de 2020 a 2022, boa parte. O código da sessão só cruza com o da agenda desde 15/08/2024.
+    2017 a 2019, nenhum, e de 2020 a 2022, boa parte; o dia pedido nesse período avisa com ``UserWarning``. O código
+    da sessão só cruza com o da agenda desde 15/08/2024.
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).

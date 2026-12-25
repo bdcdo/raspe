@@ -2857,7 +2857,7 @@ Schema: `OutputSenadoSessoes`.
 | --- | --- | --- | --- |
 | `dia_util` | inteiro ou nulo | Dia do mês da sessão. | 19 |
 | `data` | texto | Dia da sessão (AAAA-MM-DD). | 2024-12-19 |
-| `dia_semana` | texto ou nulo | Dia da semana. | sexta-feira |
+| `dia_semana` | texto ou nulo | Dia da semana. | quinta-feira |
 | `mes` | texto ou nulo | Mês, por extenso. | Dezembro |
 | `horario` | texto ou nulo | Horário, como a agenda o escreve. | 10 horas  |
 | `hora` | texto ou nulo | Horário (H:MM). | 10:00 |
@@ -2865,7 +2865,7 @@ Schema: `OutputSenadoSessoes`.
 | `codigo_sessao` | inteiro | Código da sessão, o `id_sessao` da pauta e do detalhe; repete na sessão de mais de um dia. | 444467 |
 | `casa` | texto ou nulo | SF (Senado) ou CN (Congresso). | CN |
 | `sessao_legislativa` | inteiro ou nulo | Sessão legislativa (o ano da legislatura). | 2 |
-| `legislatura` | inteiro ou nulo | Número da legislatura. | 55 |
+| `legislatura` | inteiro ou nulo | Número da legislatura. | 57 |
 | `codigo_situacao_sessao` | inteiro ou nulo | Código da situação. | 40 |
 | `situacao_sessao` | texto ou nulo | Situação da sessão (Encerrada, Cancelada, Agendada...). | Encerrada |
 | `realizada_status` | texto ou nulo | Sim ou Não. | Sim |
@@ -2895,7 +2895,7 @@ Schema: `OutputSenadoSessoesCongresso`.
 | --- | --- | --- | --- |
 | `dia_util` | inteiro ou nulo | Dia do mês da sessão. | 19 |
 | `data` | texto | Dia da sessão (AAAA-MM-DD). | 2024-12-19 |
-| `dia_semana` | texto ou nulo | Dia da semana. | sexta-feira |
+| `dia_semana` | texto ou nulo | Dia da semana. | quinta-feira |
 | `mes` | texto ou nulo | Mês, por extenso. | Dezembro |
 | `horario` | texto ou nulo | Horário, como a agenda o escreve. | 10 horas  |
 | `hora` | texto ou nulo | Horário (H:MM). | 10:00 |
@@ -2903,7 +2903,7 @@ Schema: `OutputSenadoSessoesCongresso`.
 | `codigo_sessao` | inteiro | Código da sessão, o `id_sessao` da pauta e do detalhe; repete na sessão de mais de um dia. | 444467 |
 | `casa` | texto ou nulo | SF (Senado) ou CN (Congresso). | CN |
 | `sessao_legislativa` | inteiro ou nulo | Sessão legislativa (o ano da legislatura). | 2 |
-| `legislatura` | inteiro ou nulo | Número da legislatura. | 55 |
+| `legislatura` | inteiro ou nulo | Número da legislatura. | 57 |
 | `codigo_situacao_sessao` | inteiro ou nulo | Código da situação. | 40 |
 | `situacao_sessao` | texto ou nulo | Situação da sessão (Encerrada, Cancelada, Agendada...). | Encerrada |
 | `realizada_status` | texto ou nulo | Sim ou Não. | Sim |
@@ -3140,15 +3140,15 @@ Schema: `OutputSenadoSessoesResultadosCongresso`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `codigo_sessao` | inteiro ou nulo | Código da sessão: desde 15/08/2024, o `codigo_sessao` de `raspe.senado_sessoes_congresso()`; antes, o do sistema do Congresso, que não cruza com a agenda; nulo até 2017, salvo em duas sessões. | 444467 |
+| `codigo_sessao` | inteiro ou nulo | Código da sessão: desde 15/08/2024, o `codigo_sessao` de `raspe.senado_sessoes_congresso()`; antes, o do sistema do Congresso, que não cruza com a agenda; nulo até 2017, salvo em duas sessões. | 25283 |
 | `num_sessao` | texto ou nulo | Número da sessão no ano, como o texto o escreve. | 28ª |
 | `numero_sessao` | inteiro ou nulo | Número da sessão no ano. | 28 |
-| `tipo_sessao` | texto ou nulo | Tipo da sessão. | Sessão Conjunta |
-| `sigla_tipo_sessao` | texto ou nulo | SOL (solene), CNJ (conjunta), SDR (deliberativa remota) ou EIS (evento independente de sessão). | CNJ |
+| `tipo_sessao` | texto ou nulo | Tipo da sessão. | Sessão Solene |
+| `sigla_tipo_sessao` | texto ou nulo | SOL (solene), CNJ (conjunta), SDR (deliberativa remota) ou EIS (evento independente de sessão). | SOL |
 | `casa` | texto ou nulo | Sempre CN (Congresso). | CN |
-| `dia_semana` | texto ou nulo | Dia da semana. | quinta-feira  |
-| `data` | texto ou nulo | Dia da sessão, por extenso. | 19 de dezembro  de 2024 |
-| `horario` | texto ou nulo | Horário marcado. | às 10:00 horas |
+| `dia_semana` | texto ou nulo | Dia da semana. | segunda-feira |
+| `data` | texto ou nulo | Dia da sessão, por extenso. | 28 de novembro  de 2022 |
+| `horario` | texto ou nulo | Horário marcado. | às 09:00 horas |
 | `duracao` | texto ou nulo | Horário ou duração da sessão. | das 09:00 às 09:12 horas |
 | `ordem_do_dia` | texto ou nulo | Número da sessão na Ordem do Dia. | 28ª |
 | `legislatura_codigo` | inteiro ou nulo | Código da sessão legislativa. | 866 |
@@ -3165,7 +3165,7 @@ Schema: `OutputSenadoSessoesResultadosCongresso`.
 | `cedulas` | lista de objetos | Cédulas de votação da sessão; vazia sem. | [{'Codigo': '446', 'CodigoSessao': '25465', 'Titulo': 'Sessão 26-04-2023'}] |
 | `lista_presenca` | lista de objetos | Endereço da lista de presença no sistema do Congresso; vazia sem. | [{'CodigoSessao': '25465', 'urlServico': 'http://legis.senado.leg.br/siscon/api/portalcn/listaPresenca/25465'}] |
 | `continuacao_datas` | lista de objetos ou nulo | Dias da sessão em mais de uma parte; nula na sessão de uma parte. | [{'Data': 'Realizada em 28 de maio de 2024 - 6ª Sessão Conjunta (Primeira parte)'}] |
-| `data_sessao` | texto ou nulo | Dia pedido em `data_sessao` (AAAA-MM-DD). | 2024-12-19 |
+| `data_sessao` | texto ou nulo | Dia pedido em `data_sessao` (AAAA-MM-DD). | 2022-11-28 |
 
 ## `raspe.senado_supridos()`
 
