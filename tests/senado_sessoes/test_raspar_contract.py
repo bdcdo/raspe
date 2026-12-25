@@ -632,7 +632,8 @@ class TestRealizadas:
         df = scraper.raspar(id_sessao=[83239, 70961])
 
         assert df["usos_palavra"].map(len).tolist() == [0, 2]
-        assert df["evento_inicio_ind_verificado"].tolist() == [None, "S"]
+        assert df["evento_inicio_ind_verificado"].isna().tolist() == [True, False]
+        assert df.loc[1, "evento_inicio_ind_verificado"] == "S"
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_sessao_nao_realizada(self, scraper):
