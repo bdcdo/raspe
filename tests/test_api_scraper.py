@@ -1109,6 +1109,11 @@ class TestFormatoCsv:
 
         assert _AdmCsv(debug=False).raspar().loc[0, "valor"] == numero
 
+    def test_coluna_object_so_de_numeros_passa(self):
+        df = _AdmCsv(debug=False)._tipar(pd.DataFrame({"valor": pd.Series([1.5, None], dtype=object)}))
+
+        assert str(df["valor"].dtype) == "float64" and df.loc[0, "valor"] == 1.5
+
     def test_numero_mal_formado_continua_erro(self):
         with pytest.raises(APIError, match="não são números"):
             _AdmCsv(debug=False)._tipar(pd.DataFrame({"valor": ["1,234.50"]}))

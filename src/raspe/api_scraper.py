@@ -394,11 +394,13 @@ def _ponto_decimal(serie: pd.Series) -> pd.Series:
     """
     if pd.api.types.is_numeric_dtype(serie):
         return serie
-    virgula = serie.str.fullmatch(_NUMERO_COM_VIRGULA).fillna(False).astype(bool)
+    # Sem o acessor .str, que recusa a coluna object só de números: a coluna pode vir assim do JSON.
+    virgula = serie.map(lambda valor: isinstance(valor, str) and re.fullmatch(_NUMERO_COM_VIRGULA, valor) is not None)
+    virgula = virgula.astype(bool)
     if not virgula.any():
         return serie
     serie = serie.copy()
-    serie[virgula] = serie[virgula].str.replace(".", "", regex=False).str.replace(",", ".", regex=False)
+    serie[virgula] = [valor.replace(".", "").replace(",", ".") for valor in serie[virgula]]
     return serie
 
 
