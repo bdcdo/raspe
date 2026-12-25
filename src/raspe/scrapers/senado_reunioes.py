@@ -32,7 +32,7 @@ Exemplo:
 
 from typing import Any
 
-from ..api_scraper import Rota, SenadoAPIScraper
+from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper
 from ..schemas.senado_reunioes import InputSenadoReunioes, OutputSenadoReunioes
 
 
@@ -60,7 +60,7 @@ class ScraperSenadoReunioes(SenadoAPIScraper):
     rotas = {
         None: Rota(
             "/comissao/agenda/{data_inicio}/{data_fim}", meses_por_consulta=1, exige_periodo=True,
-            formato_data="%Y%m%d",
+            formato_data=AAAAMMDD,
         ),
         'id_reuniao': Rota("/comissao/reuniao/{id}", corpo_vazio_sem_registros=True),
     }

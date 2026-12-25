@@ -141,11 +141,13 @@ class ScraperCamaraDespesas(CamaraAPIScraper):
                 'ano': 'ano', 'mes': 'mes', 'id_legislatura': 'idLegislatura',
                 'cnpj_cpf_fornecedor': 'cnpjCpfFornecedor',
             },
+            # Sem eles, a API devolve só os últimos meses.
+            exige_um_de=('ano', 'id_legislatura'),
         ),
     }
 
     def _validar_parametros(self, **kwargs) -> dict[str, Any]:
-        """Valida os parâmetros e exige ``ano`` ou ``id_legislatura``.
+        """Valida os parâmetros e recusa ``ano`` anterior a 1951 sem ``id_legislatura``.
 
         Args:
             **kwargs: Parâmetros de ``raspar()``.
@@ -154,16 +156,11 @@ class ScraperCamaraDespesas(CamaraAPIScraper):
             dict: Parâmetros validados.
 
         Raises:
-            ValidationError: Se algum parâmetro for inválido; se faltarem ``ano`` e
-                ``id_legislatura`` (a API devolveria só os últimos meses, sem avisar); ou se
-                ``ano`` for anterior a 1951 sem ``id_legislatura``.
+            ValidationError: Se algum parâmetro for inválido (também a falta de ``ano`` e
+                ``id_legislatura``, que ``exige_um_de`` recusa); ou se ``ano`` for anterior a
+                1951 sem ``id_legislatura``.
         """
         kwargs = super()._validar_parametros(**kwargs)
-        if kwargs.get('ano') is None and kwargs.get('id_legislatura') is None:
-            raise ValidationError(
-                f"{type(self).__name__}.raspar() precisa de 'ano' ou 'id_legislatura': sem eles, a API devolve só "
-                "os últimos meses, sem avisar que cortou o resultado."
-            )
         if kwargs.get('ano') is not None and kwargs.get('id_legislatura') is None and kwargs['ano'] < 1951:
             raise ValidationError(
                 f"{type(self).__name__}.raspar(): para 'ano' anterior a 1951, passe também 'id_legislatura' (o "

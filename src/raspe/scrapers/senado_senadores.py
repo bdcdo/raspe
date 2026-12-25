@@ -22,7 +22,7 @@ Exemplo:
     >>> mandatos = raspe.senado_senadores_mandatos().raspar(id_senador=list(senadores["codigo_parlamentar"]))
 """
 
-from ..api_scraper import FILTROS_DE_DATA, Rota, SenadoAPIScraper
+from ..api_scraper import AAAAMMDD, FILTROS_DE_DATA, Rota, SenadoAPIScraper
 from ..schemas.senado_senadores import (
     InputSenadoPorSenador,
     InputSenadoSenadores,
@@ -104,7 +104,7 @@ class ScraperSenadoSenadoresLegislatura(SenadoAPIScraper):
     schema_saida = OutputSenadoSenadoresLegislatura
     registros = _LISTA
     sem_prefixo = _PARLAMENTAR
-    listas = {"Mandatos": "Mandato"}
+    listas = {"Mandatos": "Mandato", "Mandatos.Suplentes": "Suplente", "Mandatos.Exercicios": "Exercicio"}
     rotas = {
         'legislatura': Rota(
             "/senador/lista/legislatura/{id}", filtros={**_FILTROS_LISTA, 'exercicio': 'exercicio'}
@@ -164,7 +164,7 @@ class ScraperSenadoSenadoresLicencas(SenadoAPIScraper):
     rotas = {
         'id_senador': Rota(
             "/senador/{id}/licencas", filtros=FILTROS_DE_DATA,
-            formato_data="%Y%m%d",
+            formato_data=AAAAMMDD,
         ),
     }
 

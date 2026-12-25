@@ -58,6 +58,9 @@ from .utils import API_CAMARA, API_SENADO, API_SENADO_ADM, nivel_de_pilha_fora_d
 #: Filtro de período mais comum das duas APIs: ``data_inicio`` -> ``dataInicio``, ``data_fim`` -> ``dataFim``.
 FILTROS_DE_DATA = {'data_inicio': 'dataInicio', 'data_fim': 'dataFim'}
 
+#: Formato de data (de ``strftime``) de boa parte das rotas do Senado, em ``Rota.formato_data``: ``20241231``.
+AAAAMMDD = "%Y%m%d"
+
 #: Ordenação por ``id`` crescente, que mantém estável a paginação das listas da Câmara (em ``Rota.fixos``).
 #: Só nas listas que a aceitam: boa parte dos sub-recursos responde 400 a ``ordenarPor``.
 ORDEM_POR_ID = {'ordenarPor': 'id', 'ordem': 'ASC'}
@@ -107,18 +110,24 @@ class Rota:
             ``data_fim`` sem ``data_inicio``).
         formato_data: Formato (de ``strftime``) em que as datas vão à API, na query
             e no caminho: as do período e todo filtro que o schema de entrada declara
-            :data:`~raspe.schemas.base.Dia`. O Senado usa ``%Y%m%d`` em boa parte das rotas.
+            :data:`~raspe.schemas.base.Dia`. O Senado usa :data:`AAAAMMDD` em boa parte das rotas.
         dispensam_periodo: Filtros com que a API deixa de limitar o período: com
             um deles, a rota não exige ``data_inicio`` nem divide o período. O id
             que vai na query (em ``filtros``, sem ``{id}`` no caminho) e dispensa o
             período entra aqui também, e a mesma rota serve à chave do id e à
             ``None``: ``rotas = {None: rota, 'id_senador': rota}``.
+        exige_um_de: Filtros dos quais a consulta precisa de ao menos um: sem nenhum, a
+            API devolve só uma janela padrão (o ano corrente, os últimos meses), sem
+            avisar, e ``raspar()`` recusa a busca. Cada um tem de estar em ``filtros`` ou
+            no caminho.
         corpo_vazio_sem_registros: A API responde 200 sem corpo quando não há
             registro (reunião de comissão inexistente, sessão plenária sem pauta):
             a consulta sai sem linhas. Nas demais rotas, o corpo vazio é erro.
         padrao_id: Expressão regular que o id da rota tem de casar inteiro, com
             grupos nomeados que preenchem o caminho (``PEC 45/2019`` em
-            ``/materia/{sigla}/{numero}/{ano}``). A barra que um grupo casa fica
+            ``/materia/{sigla}/{numero}/{ano}``), no lugar de ``{id}``. Todo grupo
+            nomeado vai no caminho e tem de casar: o id que deixa um grupo opcional
+            de fora está fora do formato. A barra que um grupo casa fica
             no caminho: ``(?P<lista>[a-z]+/[A-Za-z]+)`` atende ``/{lista}``. Esse
             grupo não deve casar o ponto, que formaria ``..`` e mudaria a rota.
 
@@ -138,14 +147,17 @@ class Rota:
     coluna_data: str | None = None
     formato_data: str = "%Y-%m-%d"
     dispensam_periodo: tuple[str, ...] = ()
+    exige_um_de: tuple[str, ...] = ()
     corpo_vazio_sem_registros: bool = False
     padrao_id: str | None = None
 
     def __post_init__(self) -> None:
-        """Confere as combinações que ``calendario`` e ``corpo_vazio_sem_registros`` supõem.
+        """Confere as combinações que ``exige_um_de``, ``padrao_id``, ``calendario`` e o corpo vazio pedem.
 
         Raises:
-            TypeError: Se ``calendario`` não for ``'ano'``, ``'mes'`` nem ``None``; se a rota
+            TypeError: Se ``exige_um_de`` tiver parâmetro fora de ``filtros`` e do caminho;
+                se ``padrao_id`` não tiver grupo nomeado, tiver grupo fora do caminho ou
+                vier com ``{id}`` no caminho; se ``calendario`` não for ``'ano'``, ``'mes'`` nem ``None``; se a rota
                 ``calendario`` também declarar ``meses_por_consulta``; se não mandar ``data_fim`` à
                 API sem declarar ``coluna_data`` para o corte; se mandar ``data_fim`` com
                 ``coluna_data`` fora da query da rota ``'ano'`` (o dia seguinte ao fim da janela
@@ -154,6 +166,15 @@ class Rota:
         """
         if self.calendario is not None:
             self._conferir_calendario()
+        if fora := sorted(set(self.exige_um_de) - set(self.filtros) - set(self.no_caminho)):
+            raise TypeError(f"Rota {self.caminho}: 'exige_um_de' com parâmetros que a rota não manda à API: {fora}.")
+        if self.padrao_id is not None:
+            grupos_fora = sorted(set(self.grupos_do_id) - set(_CAMPO_DO_CAMINHO.findall(self.caminho)))
+            if '{id}' in self.caminho or not self.grupos_do_id or grupos_fora:
+                raise TypeError(
+                    f"Rota {self.caminho}: com 'padrao_id', os grupos nomeados preenchem o caminho no lugar de "
+                    f"'{{id}}', e todos vão nele (fora do caminho: {grupos_fora})."
+                )
         if self.corpo_vazio_sem_registros and self.paginada:
             # Na paginada, o corpo vazio sem X-Total-Count é falha, e não busca vazia.
             raise TypeError(f"Rota {self.caminho}: 'corpo_vazio_sem_registros' não vale na rota paginada.")
@@ -190,7 +211,26 @@ class Rota:
     @cached_property
     def grupos_do_id(self) -> tuple[str, ...]:
         """Os grupos nomeados de ``padrao_id``, que vão no caminho no lugar do id."""
-        return tuple(re.compile(self.padrao_id).groupindex) if self.padrao_id else ()
+        return tuple(self._regex_id.groupindex) if self._regex_id else ()
+
+    @cached_property
+    def _regex_id(self) -> re.Pattern[str] | None:
+        """``padrao_id`` compilado, uma vez por rota."""
+        return re.compile(self.padrao_id) if self.padrao_id else None
+
+    def casar_id(self, valor: Any) -> dict[str, Any] | None:
+        """Os grupos de ``padrao_id`` que um id preenche.
+
+        Args:
+            valor: O id pedido.
+
+        Returns:
+            dict | None: Grupo -> trecho do id; ``None`` se o id não casa inteiro ou deixa um grupo de fora
+            (ou se a rota não tem ``padrao_id``).
+        """
+        casou = self._regex_id.fullmatch(str(valor)) if self._regex_id else None
+        grupos = casou.groupdict() if casou else None
+        return None if grupos is None or None in grupos.values() else grupos
 
     @cached_property
     def no_caminho(self) -> tuple[str, ...]:
@@ -513,11 +553,18 @@ class APIScraper(BaseScraper):
             )
         if chave is not None and rota.padrao_id is not None:
             valores = kwargs[chave] if isinstance(kwargs[chave], list) else [kwargs[chave]]
-            fora = [valor for valor in valores if not re.fullmatch(rota.padrao_id, str(valor))]
+            fora = [valor for valor in valores if rota.casar_id(valor) is None]
             if fora:
                 campo = self.schema_entrada.model_fields.get(chave) if self.schema_entrada else None
                 exemplo = f" (como {campo.examples[0]!r})" if campo and campo.examples else ""
                 raise ValidationError(f"{metodo}: '{chave}' fora do formato esperado{exemplo}: {fora}.")
+        if rota.exige_um_de and not any(_tem_valor(kwargs.get(nome)) for nome in rota.exige_um_de):
+            *outros, ultimo = [f"'{nome}'" for nome in rota.exige_um_de]
+            nomes = f"{', '.join(outros)} ou {ultimo}" if outros else ultimo
+            raise ValidationError(
+                f"{metodo} precisa de {nomes} {onde}: sem nenhum deles, a API devolve só uma janela padrão, sem "
+                "avisar que cortou o resultado."
+            )
         if rota.exige_periodo and not rota.periodo_livre(kwargs) and not kwargs.get('data_inicio'):
             livres = f" ou um destes filtros: {list(rota.dispensam_periodo)}" if rota.dispensam_periodo else ""
             raise ValidationError(
@@ -641,9 +688,11 @@ class APIScraper(BaseScraper):
         no_caminho = {nome: valores[nome] for nome in rota.no_caminho}
         grupos: dict[str, Any] = {}
         if chave is not None and rota.padrao_id is not None:
-            # _validar_parametros já conferiu que o id casa com padrao_id.
-            casou = re.fullmatch(rota.padrao_id, str(valores[chave]))
-            grupos = casou.groupdict() if casou else {}
+            casados = rota.casar_id(valores[chave])
+            if casados is None:
+                raise ValidationError(f"{type(self).__name__}.raspar(): '{chave}' fora do formato esperado: "
+                                      f"{valores[chave]!r}.")
+            grupos = casados
             no_caminho.update(grupos)
         elif chave is not None:
             no_caminho['id'] = valores[chave]
@@ -918,9 +967,12 @@ class SenadoAPIScraper(APIScraper):
             que o XML embrulha (``{"Votos": {"Voto": [...]}}``). O campo vira a
             lista (``votos``), sempre lista, vazia se faltar. Chave ``None`` é o item
             repetido sem embrulho (``{"partes": {...}}`` com um, ``{"partes": [...]}``
-            com vários). O campo pode ser um caminho de objetos (``"presidente.liderancas"``):
-            a lista fica no objeto de fora, que o achatamento depois vira colunas com
-            prefixo; sem o objeto de fora, nada muda.
+            com vários). O campo pode ser um caminho (``"presidente.liderancas"``): a lista
+            fica no objeto de fora, que o achatamento depois vira colunas com prefixo; sem
+            o objeto de fora, nada muda. O caminho atravessa também os itens de uma lista
+            (``"Mandatos.Suplentes"`` desembrulha os suplentes de cada mandato), e a lista de
+            fora, também em ``listas``, é desembrulhada antes, qualquer que seja a ordem da
+            declaração.
         listas_de_texto: Campos de ``listas`` cujos itens são texto
             (``{"Classes": {"Classe": "Saúde"}}``): o texto único, que o XML manda sem a
             lista, vira lista de um (``["Saúde"]``), e o texto vazio, lista vazia. Nas
@@ -959,9 +1011,12 @@ class SenadoAPIScraper(APIScraper):
         super().__init_subclass__(**kwargs)
         if fora := sorted(cls.listas_de_texto - cls.listas.keys()):
             raise TypeError(f"{cls.__name__}: 'listas_de_texto' com campos fora de 'listas': {fora}.")
-        cls._listas_divididas = tuple(
-            (tuple(caminho.split(".")), chave, caminho in cls.listas_de_texto) for caminho, chave in cls.listas.items()
-        )
+        # Do caminho mais curto ao mais longo: a lista de fora vira lista antes que o caminho de dentro a atravesse.
+        cls._listas_divididas = tuple(sorted(
+            ((tuple(caminho.split(".")), chave, caminho in cls.listas_de_texto)
+             for caminho, chave in cls.listas.items()),
+            key=lambda dividida: len(dividida[0]),
+        ))
         malformados = [".".join(chaves) for chaves, _, _ in cls._listas_divididas if "" in chaves]
         if malformados:
             raise TypeError(f"{cls.__name__}: caminho de 'listas' com trecho vazio: {malformados}.")
@@ -1112,39 +1167,44 @@ class SenadoAPIScraper(APIScraper):
                     "do registro, e a coleta parou."
                 )
             item.update(campos)
-        for (*fora, campo), chave, texto in self._listas_divididas:
-            alvo = self._objeto_de_fora(item, fora, campo)
-            if alvo is not None:
-                alvo[campo] = self._lista_embrulhada(alvo, campo, chave, texto)
+        for caminho, chave, texto in self._listas_divididas:
+            for alvo in self._objetos_de_fora(item, caminho):
+                alvo[caminho[-1]] = self._lista_embrulhada(alvo, caminho[-1], chave, texto)
         return item
 
-    def _objeto_de_fora(self, item: dict[str, Any], fora: list[str], campo: str) -> dict[str, Any] | None:
-        """O objeto que guarda a lista de um caminho de ``listas``, copiado da resposta, que não muda.
+    def _objetos_de_fora(self, item: dict[str, Any], caminho: tuple[str, ...]) -> list[dict[str, Any]]:
+        """Os objetos que guardam a lista de um caminho de ``listas``, copiados da resposta, que não muda.
 
         Args:
             item: Registro (já uma cópia).
-            fora: Chaves dos objetos de fora, do registro para dentro; vazia na lista do próprio registro.
-            campo: Último trecho do caminho, só para a mensagem de erro.
+            caminho: O caminho dividido em chaves; o último trecho é a lista.
 
         Returns:
-            dict | None: O objeto de fora; ``None`` se algum objeto do caminho faltar ou vier vazio.
+            list[dict]: Os objetos de fora: o registro, na lista do próprio registro; um por item, onde o
+            caminho atravessa uma lista (o item vazio, nulo ou texto vazio, fica de fora); nenhum se algum
+            trecho do caminho faltar ou vier vazio.
 
         Raises:
-            APIError: Se um objeto do caminho vier com outro tipo (lista, texto).
+            APIError: Se um trecho do caminho, ou um item da lista atravessada, vier com outro tipo (texto).
         """
-        alvo = item
-        for nome in fora:
-            dentro = alvo.get(nome)
-            if _vazio(dentro):
-                return None
-            if not isinstance(dentro, dict):
-                raise APIError(
-                    f"{self.nome_buscador}: {nome!r} de um registro de {self._url} não é um objeto, e a lista "
-                    f"{'.'.join([*fora, campo])!r} não pôde ser lida. Valor: {str(dentro)[:TRECHO]}"
-                )
-            alvo[nome] = dict(dentro)
-            alvo = alvo[nome]
-        return alvo
+        alvos = [item]
+        for nome in caminho[:-1]:
+            proximos: list[dict[str, Any]] = []
+            for alvo in alvos:
+                dentro = alvo.get(nome)
+                if _vazio(dentro):
+                    continue
+                objetos = dentro if isinstance(dentro, list) else [dentro]
+                if not all(isinstance(objeto, dict) or _vazio(objeto) for objeto in objetos):
+                    raise APIError(
+                        f"{self.nome_buscador}: {nome!r} de um registro de {self._url} não é um objeto nem uma lista "
+                        f"de objetos, e a lista {'.'.join(caminho)!r} não pôde ser lida. Valor: {str(dentro)[:TRECHO]}"
+                    )
+                copias = [dict(objeto) if isinstance(objeto, dict) else objeto for objeto in objetos]
+                alvo[nome] = copias if isinstance(dentro, list) else copias[0]
+                proximos.extend(objeto for objeto in copias if isinstance(objeto, dict))
+            alvos = proximos
+        return alvos
 
     def _lista_embrulhada(self, item: dict[str, Any], campo: str, chave: str | None, texto: bool = False) -> list[Any]:
         """A lista que o XML embrulha em ``item[campo][chave]`` (em ``item[campo]``, sem chave); vazia se faltar.

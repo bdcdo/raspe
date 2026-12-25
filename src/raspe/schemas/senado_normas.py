@@ -28,8 +28,8 @@ from .base import (
 )
 
 _ITENS_DAS_LISTAS = (
-    "Os itens trazem os campos como a API os escreve, e as listas de dentro (`itens`, `refs`) "
-    'ficam embrulhadas (`{"item": [...]}`).'
+    "Os itens trazem os campos como a API os escreve, e as listas de dentro (`itens`, `refs`) são sempre "
+    "listas."
 )
 
 # ---------------------------------------------------------------- entradas
@@ -195,7 +195,7 @@ class OutputSenadoNormasDetalhes(OutputRaiz):
                     "datapub": "10/05/1941",
                     "nomePub": "Publicação Original   [Diário Oficial da União  de 10/05/1941] (p. 9160, col. 1)",
                     "comentario": "Declaração de Legislação Correlata",
-                    "itens": {"item": [{"dispositivo": "Art. 312 ", "comentario": "Dispositivo Correlato"}]},
+                    "itens": [{"dispositivo": "Art. 312 ", "comentario": "Dispositivo Correlato"}],
                 }
             ]
         ],
@@ -209,7 +209,7 @@ class OutputSenadoNormasDetalhes(OutputRaiz):
                     "datAssinatura": "07/12/1976",
                     "nomeNormaAnterior": "Lei nº 6.383 de 07/12/1976",
                     "comentario": "Declaração de Legislação Correlata",
-                    "itens": {"item": [{"dispositivo": "Art. 29 ", "comentario": "Dispositivo Correlato"}]},
+                    "itens": [{"dispositivo": "Art. 29 ", "comentario": "Dispositivo Correlato"}],
                 }
             ]
         ],
@@ -217,7 +217,7 @@ class OutputSenadoNormasDetalhes(OutputRaiz):
     disps: list[dict[str, Any]] = Field(
         description=f"Dispositivos desta norma que outras normas citam ou alteram. {_ITENS_DAS_LISTAS}",
         examples=[
-            [{"nomeDispositivo": "Art. 7 [Lei nº 14.133 de 01/04/2021]", "codItemDocumento": "41718355", "refs": None}]
+            [{"nomeDispositivo": "Art. 7 [Lei nº 14.133 de 01/04/2021]", "codItemDocumento": "41718355", "refs": []}]
         ],
     )
     catalogo: list[str] = Field(

@@ -155,12 +155,14 @@ rota que divide o período sem `exige_periodo`, a base recusa `data_fim` sem `da
 recebe o início e vai até o fim do mês não manda `data_fim` e corta pela `coluna_data`),
 `exige_periodo`, `ate_hoje` (sem `data_fim`, a API filtra pelo início do
 registro: a base manda a de hoje), `coluna_data` (em YYYY-MM-DD, com ou sem hora, ou DD/MM/YYYY),
-`formato_data` (`%Y%m%d` em boa parte do Senado; vale para o período e para todo filtro `Dia`),
+`formato_data` (`AAAAMMDD`, o `%Y%m%d`, em boa parte do Senado; vale para o período e para todo filtro `Dia`),
 `dispensam_periodo` (filtros com que a API deixa de limitar o período; o id que vai na query e dispensa o
-período entra aqui, e a mesma rota serve à chave do id e à `None`), `corpo_vazio_sem_registros`
-(a API responde 200 sem corpo quando não há registro) e `padrao_id` (regex com
-grupos nomeados que dividem o id no caminho: `PEC 45/2019` em `/materia/{sigla}/{numero}/{ano}`;
-a barra que um grupo casa fica no caminho, para listas de dois ou três trechos num `/{lista}`).
+período entra aqui, e a mesma rota serve à chave do id e à `None`), `exige_um_de` (filtros dos quais a
+consulta precisa de ao menos um, quando sem nenhum a API devolve só uma janela padrão),
+`corpo_vazio_sem_registros` (a API responde 200 sem corpo quando não há registro) e `padrao_id` (regex com
+grupos nomeados que dividem o id no caminho, no lugar de `{id}`: `PEC 45/2019` em
+`/materia/{sigla}/{numero}/{ano}`; todo grupo vai no caminho e tem de casar; a barra que um grupo casa
+fica no caminho, para listas de dois ou três trechos num `/{lista}`).
 O caminho também aceita `{<parâmetro>}`, como `/agenda/{data_inicio}/{data_fim}`: o parâmetro
 vai no caminho e fica obrigatório na rota. Declare `coluna_id` quando o período for dividido, para
 tirar as linhas repetidas entre janelas; uma tupla de colunas faz a chave composta, quando o código
@@ -173,7 +175,9 @@ os registros: `registros` é o caminho de chaves até a lista (vazio se a respos
 `"*"` casa a chave única, como a raiz, cujo nome muda de rota para rota) e `listas` desembrulha as listas do XML
 convertido (`{"Votos": {"Voto": [...]}}` vira a coluna `votos`; chave `None` para o item repetido
 sem embrulho, que chega objeto quando é um só; o campo pode ser um caminho, como
-`"presidente.liderancas"`). A lista de textos (`{"Classes": {"Classe": "Saúde"}}`) entra também em
+`"presidente.liderancas"`, que atravessa também os itens de uma lista: `"Mandatos.Suplentes"` desembrulha
+os suplentes de cada mandato; a lista que o XML embrulha dentro dos itens de uma coluna de lista também
+entra em `listas`, e `tests/apis/test_guardas_base.py` reprova a que ficar embrulhada nas amostras). A lista de textos (`{"Classes": {"Classe": "Saúde"}}`) entra também em
 `listas_de_texto`, que faz do texto único uma lista de um. `sem_prefixo` sobe os campos de
 um objeto para o registro (`IdentificacaoParlamentar` > `CodigoParlamentar` vira `codigo_parlamentar`).
 `explodir` faz de cada item de uma lista do registro um registro, com os campos de fora

@@ -6,12 +6,24 @@ As tabelas da Câmara herdam a raiz de ``CamaraAPIScraper``, a ordenação está
 ordenação, de ``ORDEM_POR_ID``. Os testes abaixo reprovam a cópia local de qualquer um deles.
 """
 
+import json
+import os
 import re
 from pathlib import Path
+from typing import Any
 
 import pytest
 
-from raspe.api_scraper import API_CAMARA, FILTROS_DE_DATA, ORDEM_POR_ID, APIScraper, CamaraAPIScraper
+from raspe.api_scraper import (
+    AAAAMMDD,
+    API_CAMARA,
+    FILTROS_DE_DATA,
+    ORDEM_POR_ID,
+    APIScraper,
+    CamaraAPIScraper,
+    SenadoAPIScraper,
+    achatar,
+)
 from raspe.schemas.documentacao import descobrir_raspadores
 
 _RAIZ = Path(__file__).resolve().parents[2]
@@ -35,6 +47,7 @@ def test_constantes_da_base():
     assert ORDEM_POR_ID == {"ordenarPor": "id", "ordem": "ASC"}
     assert FILTROS_DE_DATA == {"data_inicio": "dataInicio", "data_fim": "dataFim"}
     assert API_CAMARA == "https://dadosabertos.camara.leg.br/api/v2"
+    assert AAAAMMDD == "%Y%m%d"
 
 
 @pytest.mark.parametrize(
@@ -44,6 +57,7 @@ def test_constantes_da_base():
         (r"""['"]data_inicio['"]: ['"]dataInicio['"]""", "FILTROS_DE_DATA"),
         # Valor que é o endereço (a prosa das docstrings e descrições pode citá-lo).
         ("['\"]" + re.escape(API_CAMARA), "raspe.utils.API_CAMARA"),
+        (r"""['"]%Y%m%d['"]""", "raspe.api_scraper.AAAAMMDD"),
     ],
 )
 def test_codigo_nao_repete_o_que_a_base_declara(padrao, onde_fica):
@@ -70,3 +84,63 @@ def test_toda_tabela_da_camara_herda_a_raiz_de_camara_api_scraper():
         and (not issubclass(classe, CamaraAPIScraper) or 'api_raiz' in vars(classe))
     ]
     assert soltas == []
+
+
+_SENADO = [classe for classe in descobrir_raspadores() if issubclass(classe, SenadoAPIScraper)]
+
+# Os pares (campo, item) de embrulho que as tabelas do Senado declaram em ``listas`` e ``explodir``.
+_EMBRULHOS_DECLARADOS = frozenset(
+    (campo.rsplit(".", 1)[-1], item)
+    for classe in _SENADO
+    for campo, item in [*classe.listas.items(), *([classe.explodir] if classe.explodir else [])]
+    if item is not None
+)
+
+
+def _embrulho(chave: str, dentro: Any) -> str | None:
+    """A chave do item, se ``dentro`` é o embrulho de lista do XML convertido (``{"Suplente": ...}`` em ``Suplentes``).
+
+    É o objeto de uma chave só que guarda uma lista; ou que guarda um objeto (o item único chega sem a lista), quando
+    o par já está declarado em alguma tabela ou a chave do item tem a raiz do campo. ``encontroLegislativo`` >
+    ``colegiado`` é objeto de verdade.
+    """
+    if not isinstance(dentro, dict) or len(dentro) != 1:
+        return None
+    item, valor = next(iter(dentro.items()))
+    raiz_comum = len(os.path.commonprefix([chave.lower(), item.lower()])) >= 3
+    declarado = (chave, item) in _EMBRULHOS_DECLARADOS
+    return item if isinstance(valor, list) or (isinstance(valor, dict) and (raiz_comum or declarado)) else None
+
+
+def _listas_embrulhadas(valor: Any, caminho: str) -> list[str]:
+    """Caminhos, dentro de ``valor``, de cada embrulho de lista do XML convertido (ver :func:`_embrulho`)."""
+    if isinstance(valor, list):
+        return [achado for item in valor for achado in _listas_embrulhadas(item, caminho + "[]")]
+    if not isinstance(valor, dict):
+        return []
+    achados = []
+    for chave, dentro in valor.items():
+        if (item := _embrulho(chave, dentro)) is not None:
+            achados.append(f"{caminho}.{chave} > {item}")
+        achados.extend(_listas_embrulhadas(dentro, f"{caminho}.{chave}"))
+    return achados
+
+
+@pytest.mark.parametrize("classe", _SENADO, ids=lambda classe: classe.__name__)
+def test_colunas_de_lista_do_senado_nao_trazem_lista_embrulhada(classe):
+    """A lista que o XML embrulha dentro dos itens de uma coluna de lista também é desembrulhada (``listas``).
+
+    Embrulhada, ela chega como objeto quando tem um item só, e quem lê a coluna tem de tratar os dois casos.
+    """
+    raspador = classe(debug=False)
+    raspador._url = "amostra"
+    achados = set()
+    for amostra in sorted(_RAIZ.glob(f"tests/*/samples/{classe.nome.lower()}/**/*.json")):
+        texto = amostra.read_text(encoding="utf-8")
+        if not texto.strip():
+            continue  # a amostra do corpo vazio, sem registros
+        for item in raspador._itens(json.loads(texto)):
+            for coluna, valor in achatar(item).items():
+                if coluna in classe.colunas and isinstance(valor, list):
+                    achados.update(_listas_embrulhadas(valor, coluna))
+    assert not achados, f"declare em 'listas' de {classe.__name__}: {sorted(achados)}"
