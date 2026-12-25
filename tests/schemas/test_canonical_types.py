@@ -115,8 +115,6 @@ ESCRITOS_COMO_VIERAM = {
     "InputSenadoDocumentos.sigla_colegiado": "a API tem Mesa e CEsp, e a rota diferencia a caixa",
     "InputSenadoNormas.tipo": "a API tem ADCon",
     "InputSenadoAtasNotas.fornecedor": "a API diferencia a caixa, e 12 nomes das notas têm minúsculas",
-    "InputCFM.uf": "portal do CFM, fora das APIs de Dados Abertos; a caixa não foi sondada",
-    "InputCFM.revogada": "portal do CFM, fora das APIs de Dados Abertos; a caixa não foi sondada",
 }
 
 

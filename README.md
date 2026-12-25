@@ -1076,7 +1076,8 @@ df = raspe.cfm().raspar(pesquisa="doença rara", uf="SP")
 df.to_excel("normas_cfm.xlsx", index=False)
 ```
 
-Além de `pesquisa`, o CFM aceita `uf` (UF do CRM; vazio busca em todos), `revogada`, `numero` e `ano`.
+Além de `pesquisa`, o CFM aceita `uf` (UF do CRM, ou `BR` para o próprio CFM; vazio busca em todos), `revogada` (`S` revogada, `N` em
+vigor, `U` suspensa; vazio não filtra), `numero` e `ano`.
 
 ---
 

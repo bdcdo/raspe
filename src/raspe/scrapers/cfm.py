@@ -96,8 +96,8 @@ class ScraperCFM(BaseScraper, HTMLScraper):
 
         Args:
             pesquisa: Termo de busca a ser pesquisado
-            uf: UF do CRM (opcional, vazio = todos)
-            revogada: Filtrar normas revogadas (opcional)
+            uf: UF do CRM, ou BR para o próprio CFM (opcional, vazio = todos)
+            revogada: S (revogada), N (em vigor) ou U (suspensa) (opcional, vazio = todas)
             numero: Número da norma (opcional)
             ano: Ano da norma (opcional)
 
