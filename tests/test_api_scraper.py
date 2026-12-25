@@ -250,6 +250,19 @@ class TestAPIAdministrativa:
         assert df["codigo"].tolist() == [1] and len(responses.calls) == 2
 
     @responses.activate(assert_all_requests_are_fired=True)
+    def test_csv_com_status_5xx_no_corpo_e_repetido(self, mocker):
+        """O erro da rota CSV vem em JSON; o CSV que veio certo não passa pela leitura do JSON."""
+        mocker.patch("time.sleep")
+        ler_json = mocker.spy(api_scraper, "exigir_json")
+        _registrar_csv('{"statusCode": 500, "msg": "Erro ao gerar dados"}', tipo="application/json")
+        _registrar_csv('"CODIGO";"VALOR";"NOME";"ATIVO"\n"1";"2";"A";"S"\n')
+
+        df = _AdmCsv(debug=False).raspar(formato="csv")
+
+        assert df["codigo"].tolist() == [1] and len(responses.calls) == 2
+        assert ler_json.call_count == 1
+
+    @responses.activate(assert_all_requests_are_fired=True)
     def test_status_4xx_no_corpo_nao_e_repetido(self):
         responses.add(responses.GET, API_SENADO_ADM + "/v1/senadores/5012",
                       json={"statusCode": 404, "msg": "Senador não encontrado", "data": []})

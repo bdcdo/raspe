@@ -1401,7 +1401,7 @@ class SenadoAPIScraper(APIScraper):
 def _status_de(corpo: Any) -> int | None:
     """O ``statusCode`` que a API administrativa do Senado põe no corpo, se ele o trouxer como inteiro."""
     status = corpo.get("statusCode") if isinstance(corpo, dict) else None
-    return status if isinstance(status, int) and not isinstance(status, bool) else None
+    return status if isinstance(status, int) else None
 
 
 class SenadoAdmAPIScraper(SenadoAPIScraper):
@@ -1441,6 +1441,10 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
 
         Returns:
             requests.Response: Resposta da requisição.
+
+        Raises:
+            ScraperError: Os erros de :meth:`BaseScraper._com_retry`.
+            requests.RequestException: Idem.
         """
         tentativas = max_retries if max_retries is not None else self.max_retries
         feitas = 0
@@ -1449,10 +1453,11 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
             nonlocal feitas
             feitas += 1
             r = enviar()
-            if r.status_code < 400 and feitas < tentativas:
+            # Só o corpo de objeto JSON traz o statusCode: o CSV, também o da rota que se rotula JSON, nem é lido.
+            if r.status_code < 400 and feitas < tentativas and r.content.lstrip()[:1] == b"{":
                 try:
                     status = _status_de(exigir_json(r, self.nome_buscador))
-                except APIError:  # o corpo que não é JSON (o CSV) segue para a leitura de sempre
+                except APIError:
                     status = None
                 if status is not None and status >= 500:
                     r.status_code = status  # a base repete a resposta com status de servidor
