@@ -969,7 +969,7 @@ class APIScraper(BaseScraper):
                 f"{self.nome_buscador}: o CSV de {self._url} {problema}, e a coleta parou. Cabeçalho: {cabecalhos}"
             )
         tabela = pd.DataFrame([linha + [""] * (len(cabecalhos) - len(linha)) for linha in linhas],
-                              columns=cabecalhos, dtype=object)
+                              columns=cabecalhos, dtype=str)
         tabela = tabela[list(self.colunas_csv)].rename(columns=self.colunas_csv)
         for coluna in tabela.columns:
             if _dtype(campos[coluna].annotation) == "boolean":

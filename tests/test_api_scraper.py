@@ -990,6 +990,8 @@ class TestFormatoCsv:
         assert df.loc[1, "valor"] == 8692.98 and pd.isna(df.loc[1, "nome"])
         assert df["so_no_json"].isna().all() and str(df["valor"].dtype) == "float64"
         assert df["ativo"].tolist() == [True, False] and str(df["ativo"].dtype) == "boolean"
+        # O texto sai com o dtype do texto do JSON.
+        assert df["nome"].dtype == pd.Series(["x"]).dtype
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_csv_so_com_cabecalho_sai_vazio(self):
