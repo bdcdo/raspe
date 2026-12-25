@@ -108,6 +108,16 @@ from .scrapers.senado_discursos import (
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
 )
+from .scrapers.senado_gestao import (
+    ScraperSenadoDiretoresCoordenadores,
+    ScraperSenadoPrevisaoAposentadoria,
+    ScraperSenadoQuadroCargosEfetivos,
+    ScraperSenadoQuadroCargosEfetivosCategorias,
+    ScraperSenadoQuadroEstabilidade,
+    ScraperSenadoQuadroFuncoesComissionadas,
+    ScraperSenadoQuantitativosCargosFuncoes,
+    ScraperSenadoQuantitativosPessoal,
+)
 from .scrapers.senado_normas import ScraperSenadoNormas, ScraperSenadoNormasDetalhes, ScraperSenadoTermos
 from .scrapers.senado_orcamento import ScraperSenadoOrcamentoLotes, ScraperSenadoOrcamentoOficios
 from .scrapers.senado_processos import ScraperSenadoProcessos
@@ -119,6 +129,7 @@ from .scrapers.senado_processos_detalhes import (
     ScraperSenadoRelatorias,
 )
 from .scrapers.senado_referencias import ScraperSenadoReferencias
+from .scrapers.senado_remuneracoes import ScraperSenadoHorasExtras, ScraperSenadoRemuneracoes
 from .scrapers.senado_reunioes import ScraperSenadoReunioes
 from .scrapers.senado_senadores import (
     ScraperSenadoSenadores,
@@ -236,6 +247,16 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "SENADO_SUPRIDOS_EMPENHOS": ScraperSenadoSupridosEmpenhos,
     "SENADO_SUPRIDOS_TRANSACOES": ScraperSenadoSupridosTransacoes,
     "SENADO_SUPRIDOS_MOVIMENTACOES": ScraperSenadoSupridosMovimentacoes,
+    "SENADO_REMUNERACOES": ScraperSenadoRemuneracoes,
+    "SENADO_HORAS_EXTRAS": ScraperSenadoHorasExtras,
+    "SENADO_QUANTITATIVOS_PESSOAL": ScraperSenadoQuantitativosPessoal,
+    "SENADO_QUANTITATIVOS_CARGOS_FUNCOES": ScraperSenadoQuantitativosCargosFuncoes,
+    "SENADO_PREVISAO_APOSENTADORIA": ScraperSenadoPrevisaoAposentadoria,
+    "SENADO_QUADRO_ESTABILIDADE": ScraperSenadoQuadroEstabilidade,
+    "SENADO_DIRETORES_COORDENADORES": ScraperSenadoDiretoresCoordenadores,
+    "SENADO_QUADRO_CARGOS_EFETIVOS": ScraperSenadoQuadroCargosEfetivos,
+    "SENADO_QUADRO_CARGOS_EFETIVOS_CATEGORIAS": ScraperSenadoQuadroCargosEfetivosCategorias,
+    "SENADO_QUADRO_FUNCOES_COMISSIONADAS": ScraperSenadoQuadroFuncoesComissionadas,
     "SENADO_AUTORES": ScraperSenadoAutores,
     "SENADO_PROCESSOS_EM_TRAMITACAO": ScraperSenadoProcessosEmTramitacao,
     "SENADO_DISTRIBUICAO_AUTORIA": ScraperSenadoDistribuicaoAutoria,

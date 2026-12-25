@@ -40,7 +40,7 @@ import os
 import re
 import types
 import warnings
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 from datetime import date, timedelta
 from functools import cache, cached_property
@@ -1008,14 +1008,35 @@ class APIScraper(BaseScraper):
             APIError: Se o cabeçalho não trouxer uma coluna de ``colunas_csv``, ou se uma linha
                 tiver mais valores que ele: a API mudou o CSV, e as colunas sairiam trocadas.
         """
+        tabela = self._ler_csv(path, self.colunas_csv).rename(columns=self.colunas_csv)
+        for coluna in tabela.columns:
+            if _dtype(campos[coluna].annotation) == "boolean":
+                # Outro valor fica como veio, para _tipar recusar.
+                tabela[coluna] = tabela[coluna].map(lambda valor: _BOOLEANO_CSV.get(valor, valor))
+        lida: pd.DataFrame = tabela.where(tabela.ne(""), None)
+        return lida.reindex(columns=self.colunas)
+
+    def _ler_csv(self, path: str, esperadas: Collection[str]) -> pd.DataFrame:
+        """Lê do CSV as colunas de cabeçalho ``esperadas``, como texto; o que falta no fim da linha curta sai vazio.
+
+        Args:
+            path: Página gravada.
+            esperadas: Os cabeçalhos a ler; ``""`` lê o valor sem nome, além do cabeçalho.
+
+        Returns:
+            pd.DataFrame: As colunas ``esperadas``, com o nome do CSV.
+
+        Raises:
+            APIError: Como em :meth:`_tabela_csv`.
+        """
         # Com um valor a mais que o cabeçalho, o pandas tomaria a primeira coluna por índice e deslocaria
         # as outras sem avisar: a leitura é do módulo csv.
         with open(path, encoding="utf-8-sig", newline="") as arquivo:
             cabecalhos, *linhas = [linha for linha in csv.reader(arquivo, delimiter=";") if linha]
         largura = max(map(len, linhas), default=0)
-        if "" in self.colunas_csv and largura > len(cabecalhos):
+        if "" in esperadas and largura > len(cabecalhos):
             cabecalhos.append("")
-        faltando = [cabecalho for cabecalho in self.colunas_csv if cabecalho not in cabecalhos]
+        faltando = [cabecalho for cabecalho in esperadas if cabecalho not in cabecalhos]
         if faltando or largura > len(cabecalhos):
             problema = f"não traz as colunas {faltando}" if faltando else f"traz linha com {largura} valores"
             raise APIError(
@@ -1023,13 +1044,8 @@ class APIScraper(BaseScraper):
             )
         tabela = pd.DataFrame([linha + [""] * (len(cabecalhos) - len(linha)) for linha in linhas],
                               columns=cabecalhos, dtype=str)
-        tabela = tabela[list(self.colunas_csv)].rename(columns=self.colunas_csv)
-        for coluna in tabela.columns:
-            if _dtype(campos[coluna].annotation) == "boolean":
-                # Outro valor fica como veio, para _tipar recusar.
-                tabela[coluna] = tabela[coluna].map(lambda valor: _BOOLEANO_CSV.get(valor, valor))
-        lida: pd.DataFrame = tabela.where(tabela.ne(""), None)
-        return lida.reindex(columns=self.colunas)
+        lidas: pd.DataFrame = tabela[list(esperadas)]
+        return lidas
 
     def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
         """Põe o dtype que guarda o tipo do schema: inteiro com nulo vira ``Int64``, e não float.
