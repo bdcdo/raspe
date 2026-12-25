@@ -25,7 +25,7 @@ import pandas as pd
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 from pydantic import ValidationError as PydanticValidationError
 from pydantic import field_validator
-from pydantic_core import PydanticUndefined
+from pydantic_core import ErrorDetails, PydanticUndefined
 
 from raspe.exceptions import ValidationError
 from raspe.utils import ler_dia, nivel_de_pilha_fora_do_pacote
@@ -462,15 +462,25 @@ def _sugestao(nome: str, schema: type[InputBase]) -> str:
     return f" (você quis dizer '{candidatos[parecidos[0]]}'?)" if parecidos else ""
 
 
+def _motivo_do_validador(erro: ErrorDetails) -> str:
+    """O texto do ``ValueError`` de um validador, sem o ``Value error,`` que o pydantic põe na frente."""
+    return str(erro["ctx"]["error"]) if erro["type"] == "value_error" else erro["msg"]
+
+
 def _mensagem_de_erro(exc: PydanticValidationError, schema: type[InputBase], metodo: str) -> str:
     """Traduz os erros do pydantic para uma mensagem em português, um parâmetro por linha.
 
     Um campo com união de tipos (``str | list[str]``) gera um erro por variante;
-    as linhas se agrupam pelo nome do parâmetro para que ele apareça uma vez.
+    as linhas se agrupam pelo nome do parâmetro para que ele apareça uma vez. O erro
+    do validador do modelo inteiro, que não tem campo, vem por último, só com o motivo.
     """
-    por_campo: dict[str, list[Any]] = {}
+    por_campo: dict[str, list[ErrorDetails]] = {}
+    do_modelo = []
     for erro in exc.errors():
-        por_campo.setdefault(str(erro["loc"][0]), []).append(erro)
+        if erro["loc"]:
+            por_campo.setdefault(str(erro["loc"][0]), []).append(erro)
+        else:
+            do_modelo.append(f"  - {_motivo_do_validador(erro)}")
 
     linhas = []
     for campo, erros in por_campo.items():
@@ -480,12 +490,12 @@ def _mensagem_de_erro(exc: PydanticValidationError, schema: type[InputBase], met
         elif "missing" in tipos:
             motivo = "parâmetro obrigatório ausente"
         elif "value_error" in tipos:
-            erro = next(erro for erro in erros if erro["type"] == "value_error")
-            motivo = str(erro["ctx"]["error"])
+            motivo = _motivo_do_validador(next(erro for erro in erros if erro["type"] == "value_error"))
         else:
             esperado = descrever_tipo(schema.model_fields[campo].annotation)
             motivo = f"valor {erros[0]['input']!r} inválido; esperado {esperado}"
         linhas.append(f"  - '{campo}': {motivo}")
+    linhas += do_modelo
 
     aceitos = ", ".join(schema.model_fields)
     return f"{metodo} recebeu parâmetros inválidos:\n" + "\n".join(linhas) + f"\nParâmetros aceitos: {aceitos}."
