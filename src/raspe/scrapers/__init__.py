@@ -118,6 +118,17 @@ from .senado_senadores import (
     ScraperSenadoSenadoresMandatos,
     ScraperSenadoSenadoresProfissoes,
 )
+from .senado_servidores import (
+    ScraperSenadoEstagiarios,
+    ScraperSenadoServidores,
+    ScraperSenadoServidoresAposentados,
+    ScraperSenadoServidoresAtivos,
+    ScraperSenadoServidoresCedidosAoSenado,
+    ScraperSenadoServidoresCedidosPeloSenado,
+    ScraperSenadoServidoresExonerados,
+    ScraperSenadoServidoresPensionistas,
+    ScraperSenadoServidoresReferencias,
+)
 from .senado_sessoes import (
     ScraperSenadoSessoes,
     ScraperSenadoSessoesDetalhes,
@@ -222,6 +233,15 @@ __all__ = [
     "ScraperSenadoRecursosUtilizados",
     "ScraperSenadoAuxilioMoradia",
     "ScraperSenadoEscritoriosApoio",
+    "ScraperSenadoServidores",
+    "ScraperSenadoServidoresAtivos",
+    "ScraperSenadoServidoresAposentados",
+    "ScraperSenadoServidoresCedidosAoSenado",
+    "ScraperSenadoServidoresCedidosPeloSenado",
+    "ScraperSenadoServidoresExonerados",
+    "ScraperSenadoServidoresPensionistas",
+    "ScraperSenadoServidoresReferencias",
+    "ScraperSenadoEstagiarios",
     "ScraperSenadoAutores",
     "ScraperSenadoDistribuicaoAutoria",
     "ScraperSenadoDistribuicaoRelatoria",

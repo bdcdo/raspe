@@ -43,7 +43,7 @@ class InputSenadoRecursosUtilizados(AnoMixin):
 
 
 class InputSenadoAdmSemFiltro(InputBase):
-    """Parâmetros de ``raspar()`` no auxílio-moradia e nos escritórios de apoio: nenhum, a lista é a completa."""
+    """Parâmetros de ``raspar()`` nas tabelas da API administrativa sem filtro: nenhum, a lista é a completa."""
 
 
 # ---------------------------------------------------------------- saídas

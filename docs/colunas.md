@@ -1390,6 +1390,17 @@ Schema: `OutputSenadoEscritoriosApoio`.
 | `setor_endereco` | texto ou nulo | Endereço do escritório. | RIO BRANCO. |
 | `setor_telefone` | texto ou nulo | Telefone do escritório. | (79) 3303-4349 |
 
+## `raspe.senado_estagiarios()`
+
+Schema: `OutputSenadoEstagiarios`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `nome` | texto | Nome, como a API o publica. | PESSOA FICTÍCIA 1 |
+| `curso` | texto | Curso. | Processos Gerenciais |
+| `sigla_orgao` | texto | Sigla da unidade do estágio. | NGCTI |
+| `nome_orgao` | texto | Unidade do estágio. | NÚCLEO DE GESTÃO DE CONTRATOS DE TECNOLOGIA DA INFORMAÇÃO |
+
 ## `raspe.senado_liderancas()`
 
 Schema: `OutputSenadoLiderancas`.
@@ -2190,6 +2201,131 @@ Schema: `OutputSenadoSenadoresProfissoes`.
 | `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
 | `nome_profissao` | texto | Profissão. | Empresário |
 | `indicador_atividade_principal` | texto | Se é a atividade principal (Sim ou Não). | Não |
+
+## `raspe.senado_servidores()`
+
+Schema: `OutputSenadoServidores`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `recorte` | texto ou nulo | Recorte pedido em `recorte`, ou nulo. | ativos |
+| `sequencial` | inteiro | Código no cadastro da API, que não é a matrícula. | 3016498 |
+| `nome` | texto | Nome, como a API o publica. | PESSOA FICTÍCIA 1 |
+| `vinculo` | texto | Vínculo: EFETIVO, COMISSIONADO, REQUISITADO, PARLAMENTAR ou EXERCICIO_PROVISORIO. | COMISSIONADO |
+| `situacao` | texto ou nulo | Situação: ATIVO, APOSENTADO ou DESLIGADO. | DESLIGADO |
+| `cargo_nome` | texto ou nulo | Cargo. | TÉCNICO DE PROCESSO INDUSTRIAL GRÁFICO |
+| `padrao` | texto ou nulo | Padrão do cargo efetivo. | M36 |
+| `especialidade` | texto ou nulo | Especialidade (igual ao cargo em todos os registros vistos). | TÉCNICO DE PROCESSO INDUSTRIAL GRÁFICO |
+| `funcao_codigo` | inteiro ou nulo | Código da função. Nulo com `formato="csv"`, que não o traz. | 96 |
+| `funcao_nome` | texto ou nulo | Função comissionada. | AJUDANTE PARLAMENTAR JÚNIOR |
+| `lotacao_sigla` | texto ou nulo | Sigla da lotação. | NAPOSE |
+| `lotacao_nome` | texto ou nulo | Lotação. | Aposentados - SEEP |
+| `categoria_codigo` | texto | Código da categoria. | TL |
+| `categoria_nome` | texto | Categoria. | TECNICO LEGISLATIVO |
+| `cedido_tipo_cessao` | texto ou nulo | Sentido da cessão: `para SF` ou `pelo SF`. | pelo SF |
+| `cedido_orgao_origem` | texto ou nulo | Órgão de origem do cedido ao Senado. | CÂMARA DOS DEPUTADOS |
+| `cedido_orgao_destino` | texto ou nulo | Órgão de destino do cedido pelo Senado. | STF |
+| `ano_admissao` | inteiro | Ano da admissão. | 2011 |
+
+## `raspe.senado_servidores_aposentados()`
+
+Schema: `OutputSenadoServidoresAposentados`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `vinculo` | texto ou nulo | Vínculo pedido em `vinculo`, ou nulo. | efetivos |
+| `matricula_efetivo` | inteiro ou nulo | Matrícula pedida em `matricula_efetivo`, ou nulo. | 38511 |
+| `matricula_comissionado` | inteiro ou nulo | Matrícula pedida em `matricula_comissionado`, ou nulo. | 141796 |
+| `nome` | texto | Nome, como a API o publica. | PESSOA FICTÍCIA 1 |
+| `matricula` | inteiro | Matrícula no Senado. | 38511 |
+| `categoria` | texto | Categoria. | TÉCNICO |
+| `cargo` | texto ou nulo | Cargo. | TÉCNICO DE PROCESSO INDUSTRIAL GRÁFICO |
+| `data_aposentadoria` | texto | Dia da aposentadoria (DD/MM/AAAA). | 20/12/2016 |
+| `tipo_aposentadoria` | texto ou nulo | Tipo; a API escreve a voluntária com e sem acento. | VOLUNTARIA |
+
+## `raspe.senado_servidores_ativos()`
+
+Schema: `OutputSenadoServidoresAtivos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `nome` | texto | Nome, como a API o publica. | PESSOA FICTÍCIA 1 |
+| `tipo_vinculo` | texto | Vínculo: EFETIVO, COMISSIONADO ou REQUISITADO. | EFETIVO |
+| `data_admissao` | texto | Dia da admissão (DD/MM/AAAA). | 02/12/2019 |
+| `cargo` | texto ou nulo | Cargo; só o efetivo o tem. | TÉCNICO DE PROCESSO INDUSTRIAL GRÁFICO |
+| `categoria` | texto ou nulo | Categoria; só o efetivo a tem. | TECNICO LEGISLATIVO |
+| `funcao` | texto ou nulo | Função comissionada. | CHEFE DE SERVIÇO |
+| `afastamento` | texto ou nulo | Afastamento em curso (férias, licença, cessão). | SERVIDOR EM FÉRIAS |
+| `isencao_ponto` | texto ou nulo | Regime especial de frequência, com o ato que o concedeu. | Servidor sob regime especial de frequência |
+| `jornada_semanal` | texto | Jornada semanal. | 35 Horas |
+| `hierarquia_completa` | lista de objetos | Lotação, do Senado até a unidade: `nome` (sigla e nome), `prefixo` e `nivel` de cada degrau. | [{'nome': 'SF - Senado Federal', 'prefixo': '1.', 'nivel': 1}] |
+
+## `raspe.senado_servidores_cedidos_ao_senado()`
+
+Schema: `OutputSenadoServidoresCedidosAoSenado`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `grupo` | texto | Grupo pedido em `grupo`. | cedidos/para-senado |
+| `nome` | texto | Nome, como a API o publica. | PESSOA FICTÍCIA 1 |
+| `matricula` | inteiro | Matrícula no Senado. | 348603 |
+| `data_exercicio` | texto | Dia do início do exercício (DD/MM/AAAA). | 15/02/2019 |
+| `lotacao` | texto | Lotação no Senado. | Secretaria de Relações Internacionais |
+| `orgao_origem` | texto ou nulo | Órgão de origem; só `cedidos/para-senado` o traz. | TRIBUNAL REGIONAL FEDERAL DA 1ª REGIÃO |
+
+## `raspe.senado_servidores_cedidos_pelo_senado()`
+
+Schema: `OutputSenadoServidoresCedidosPeloSenado`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `nome` | texto | Nome, como a API o publica. | PESSOA FICTÍCIA 1 |
+| `matricula` | inteiro | Matrícula no Senado. | 105081 |
+| `cargo` | texto | Cargo no Senado. | ANALISTA DE TECNOLOGIA DA INFORMAÇÃO |
+| `categoria` | texto | Categoria. | ANALISTA LEGISLATIVO |
+| `orgao` | texto | Órgão de destino, pelo nome ou pela sigla. | CÂMARA DOS DEPUTADOS |
+
+## `raspe.senado_servidores_exonerados()`
+
+Schema: `OutputSenadoServidoresExonerados`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `matricula` | inteiro | Matrícula no Senado. | 407681 |
+| `nome` | texto | Nome, como a API o publica. | PESSOA FICTÍCIA 1 |
+| `forma_vacancia` | texto | EXONERAÇÃO ou EXONERAÇÃO A PEDIDO. | EXONERAÇÃO |
+| `data_exercicio` | texto | Dia do início do exercício (DD/MM/AAAA). | 27/03/2023 |
+| `data_vacancia` | texto | Dia da exoneração (DD/MM/AAAA). | 23/12/2026 |
+
+## `raspe.senado_servidores_pensionistas()`
+
+Schema: `OutputSenadoServidoresPensionistas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `sequencial` | inteiro | Código no cadastro da API, que não é a matrícula. | 4221494 |
+| `nome` | texto | Nome, como a API o publica. | PESSOA FICTÍCIA 1 |
+| `vinculo` | texto | Vínculo do instituidor: EFETIVO, COMISSIONADO ou PARLAMENTAR. | EFETIVO |
+| `fundamento` | texto | Fundamento legal da pensão. | L 8112/90-VITALICIA Art. 217, I, "c" |
+| `categoria_codigo` | texto | Código da categoria do instituidor. | TL |
+| `categoria_nome` | texto | Categoria do instituidor. | TECNICO LEGISLATIVO |
+| `cargo_nome` | texto ou nulo | Cargo do instituidor. | ASSISTENTE DE PLENÁRIOS E PORTARIA |
+| `funcao_codigo` | inteiro ou nulo | Código da função do instituidor. | 10018 |
+| `funcao_nome` | texto ou nulo | Função do instituidor. | CHEFE DE SEÇÃO (APOSENTADO) |
+| `nome_instituidor` | texto | Nome de quem instituiu a pensão, como a API o publica. | PESSOA FICTÍCIA 2 |
+| `ano_exercicio` | inteiro | Ano em que o instituidor entrou em exercício. | 1974 |
+| `data_obito` | texto ou nulo | Dia do óbito do instituidor (AAAA-MM-DD). | 2014-08-22 |
+| `data_inicio_pensao` | texto | Dia do início da pensão (AAAA-MM-DD). | 2014-08-22 |
+
+## `raspe.senado_servidores_referencias()`
+
+Schema: `OutputSenadoServidoresReferencias`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `tabela` | texto | Lista pedida em `tabela`. | lotacoes |
+| `sigla` | texto ou nulo | Sigla da lotação; nula nos cargos, que só têm nome. | ASCONT |
+| `nome` | texto | Nome. Nas lotações, vem com espaços à esquerda, como a API os escreve. | ASSESSORIA AO COMITÊ DE CONTRATAÇÕES |
 
 ## `raspe.senado_sessoes()`
 

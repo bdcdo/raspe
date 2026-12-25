@@ -221,6 +221,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (orçamento) | `raspe.senado_orcamento_lotes()`, `senado_orcamento_oficios()` | Lotes de emendas ao orçamento por autor e projeto de lei orçamentária, e os ofícios de apoio às emendas, com as emendas apoiadas, pela API oficial de Dados Abertos |
 | Senado (notas taquigráficas e vídeos) | `raspe.senado_notas_taquigraficas()`, `senado_videos()`, `senado_reunioes_notas()` | O texto das notas taquigráficas e os trechos de vídeo das sessões plenárias e das reuniões de comissão, e se a reunião tem notas, pela API oficial de Dados Abertos |
 | Senado (gastos dos senadores) | `raspe.senado_ceaps()`, `senado_recursos_utilizados()`, `senado_auxilio_moradia()`, `senado_escritorios_apoio()` | As despesas da cota parlamentar (CEAPS), o resumo anual dos recursos de cada senador em exercício, o auxílio-moradia e os imóveis funcionais e os escritórios de apoio, pela API de Dados Abertos Administrativos |
+| Senado (servidores) | `raspe.senado_servidores()`, `senado_servidores_ativos()`, `senado_servidores_aposentados()`, `senado_servidores_cedidos_ao_senado()`, `senado_servidores_cedidos_pelo_senado()`, `senado_servidores_exonerados()`, `senado_servidores_pensionistas()`, `senado_servidores_referencias()`, `senado_estagiarios()` | O cadastro de servidores, os ativos com jornada e lotação, os aposentados, os cedidos, as exonerações, os pensionistas, as listas de cargos e lotações e os estagiários, pela API de Dados Abertos Administrativos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -793,6 +794,49 @@ Regras da API (vistas em 24/12/2026):
 - O fornecedor pessoa física vem com o CPF mascarado pela API (`123.***.***-45`) e com o nome. O `detalhamento` às vezes nomeia passageiros e servidores.
 - Os recursos utilizados só valem para senador em exercício. O código de outro senador responde 404 ("Senador não encontrado"), e o raspe levanta `APIError`; numa lista, o que falta fica de fora, com um aviso. As despesas da cota, os benefícios e o pessoal ficam em listas de objetos, como a API os escreve.
 - O auxílio-moradia e os escritórios de apoio vêm inteiros e sem o código do senador: cruzam com as outras tabelas pelo nome.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: cadastro de servidores
+
+Nove tabelas da API de Dados Abertos Administrativos do Senado (`adm.senado.gov.br`):
+
+```python
+import raspe
+
+# O cadastro de quem tem ou teve vínculo com o Senado: inteiro, filtrado ou por recorte
+raspe.senado_servidores().raspar()
+raspe.senado_servidores().raspar(situacao="ATIVO", vinculo="EFETIVO", cargo="ADVOGADO")
+raspe.senado_servidores().raspar(recorte="ativos", formato="csv")
+
+# Os ativos, com o dia da admissão, a jornada, o afastamento e a lotação na hierarquia
+raspe.senado_servidores_ativos().raspar()
+
+# Os aposentados, por vínculo ou por matrícula
+raspe.senado_servidores_aposentados().raspar(vinculo=["efetivos", "comissionados"])
+raspe.senado_servidores_aposentados().raspar(matricula_efetivo=38511)
+
+# Os cedidos ao Senado e pelo Senado
+raspe.senado_servidores_cedidos_ao_senado().raspar(grupo=["cedidos/para-senado", "cedidos/infraero-para-senado"])
+raspe.senado_servidores_cedidos_pelo_senado().raspar()
+
+# As exonerações, os pensionistas, as listas de cargos e lotações e os estagiários
+raspe.senado_servidores_exonerados().raspar()
+raspe.senado_servidores_pensionistas().raspar()
+raspe.senado_servidores_referencias().raspar(tabela="lotacoes")
+raspe.senado_estagiarios().raspar()
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- Cada lista vem inteira, sem paginação. O cadastro tem 23.129 registros (9,8 MB em JSON, 4,2 MB em CSV), entre ativos, aposentados e desligados, e inclui os parlamentares.
+- Os recortes `ativos`, `inativos`, `comissionados` e `efetivos` são filtros prontos do cadastro. A API ignora os outros filtros neles, e o raspe recusa a combinação. `inativos` são os aposentados; `comissionados` e `efetivos` incluem os desligados. Um recorte de situação e um de vínculo na mesma lista repetem registros: tire a repetição por `sequencial`.
+- `cargo` casa o nome inteiro, e `lotacao`, a sigla. O filtro que não acha nada sai vazio.
+- `formato="csv"` vale no cadastro e nos pensionistas, com os mesmos registros e valores do JSON. No cadastro, falta só o código da função.
+- `senado_servidores_ativos()` não traz os parlamentares: são 6.613, contra 6.697 no recorte `ativos`.
+- `cedidos/para-senado` (175) não inclui os da Infraero (53). `exercicio-provisorio` veio vazio, e o Swagger não descreve os campos dele: as colunas são as do cabeçalho do CSV que a API publica.
+- As exonerações começam em 2022, e a mesma pessoa pode ter várias. A lista de cargos repete nomes, e a de lotações só tem parte das siglas do cadastro.
+- As datas vêm em AAAA-MM-DD nos pensionistas e em DD/MM/AAAA nas demais tabelas.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
