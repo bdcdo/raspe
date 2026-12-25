@@ -32,9 +32,11 @@ from raspe.schemas.base import (
     OutputBase,
     OutputRaiz,
     PesquisaOpcionalMixin,
+    _aceita_nulo,
     campos_de_dia,
     validar_entrada,
 )
+from raspe.schemas.documentacao import descobrir_raspadores
 from raspe.scrapers.camara_votacoes import ScraperCamaraOrientacoes, ScraperCamaraVotos
 from tests._helpers import amostra_api, registrar_404_senado_adm
 
@@ -1085,6 +1087,37 @@ class TestResultadoVazio:
         for vazio in (sem_resultado, lista_vazia):
             assert vazio.empty and list(vazio.columns) == _OutputCsv.colunas()
             assert vazio[tipadas].dtypes.astype(str).tolist() == ["Int64", "Int64", "float64", "boolean"]
+
+
+# Colunas fora de ``colunas_csv`` que a tabela monta das linhas do próprio CSV, e que por isso não saem nulas.
+_MONTADAS_DO_CSV = {"ScraperSenadoHorasExtras": {"horas_extras"}}
+
+
+@pytest.mark.parametrize(
+    "classe",
+    [c for c in descobrir_raspadores() if issubclass(c, APIScraper) and c.colunas_csv],
+    ids=lambda classe: classe.__name__,
+)
+def test_coluna_que_o_csv_nao_traz_aceita_nulo_no_schema(classe):
+    """No CSV, a coluna fora de ``colunas_csv`` sai nula: o schema que a declara sem nulo promete o que não entrega."""
+    montadas = _MONTADAS_DO_CSV.get(classe.__name__, set())
+    sem_nulo = [
+        coluna for coluna in classe.colunas
+        if coluna not in classe.colunas_csv.values() and coluna not in montadas
+        and not _aceita_nulo(classe.schema_saida.model_fields[coluna].annotation)
+    ]
+    assert not sem_nulo, f"declare com '| None' (e 'Nulo no CSV.' na descrição): {sem_nulo}"
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_nulo_em_coluna_que_o_schema_declara_sem_nulo_sai_nulo():
+    """O nulo que a API manda fica nulo, sem aviso: tirar a linha ou levantar perderia o resto do registro."""
+    responses.add(responses.GET, API_SENADO_ADM + "/v1/senadores/5012",
+                  json={"statusCode": 200, "data": [{"codigo": None, "data": "2024-12-10", "votos": []}]})
+
+    df = _Adm(debug=False).raspar(id_senador=5012)
+
+    assert df["codigo"].isna().tolist() == [True] and df["data"].tolist() == ["2024-12-10"]
 
 
 class TestFormatoCsv:

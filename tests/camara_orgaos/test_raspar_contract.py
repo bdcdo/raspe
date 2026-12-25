@@ -83,7 +83,7 @@ class TestDetalhes:
 
         assert list(df.columns) == ScraperCamaraOrgaosDetalhes.schema_saida.colunas()
         assert df["id_orgao"].tolist() == df["id"].tolist() == [2003, 535409]
-        assert df["data_fim"].tolist() == [None, "2001-06-13T00:00"]
+        assert df["data_fim"].isna().tolist() == [True, False] and df.loc[1, "data_fim"] == "2001-06-13T00:00"
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):

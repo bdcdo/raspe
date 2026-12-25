@@ -213,10 +213,12 @@ class _Contratacao(OutputRaiz):
     licitacao_numero: str | None = Field(
         default=None, description="Número da licitação, com o ano no fim e sem a barra.", examples=["0000012017"]
     )
-    licitacao_modalidade: str = Field(
-        description="Modalidade da licitação. Nulo no CSV.", examples=["Pregão SRP - SF"]
+    licitacao_modalidade: str | None = Field(
+        default=None, description="Modalidade da licitação. Nulo no CSV.", examples=["Pregão SRP - SF"]
     )
-    sub_especie_sigla: str = Field(description="Sigla da subespécie. Nulo no CSV.", examples=["RP"])
+    sub_especie_sigla: str | None = Field(
+        default=None, description="Sigla da subespécie. Nulo no CSV.", examples=["RP"]
+    )
     sub_especie_nome: str = Field(description="Nome da subespécie.", examples=["Ata de Registro de Preços"])
     data_assinatura: str | None = Field(
         default=None, description="Dia da assinatura (AAAA-MM-DD).", examples=["2017-03-09"]
@@ -261,9 +263,12 @@ class OutputSenadoContratos(_Contratacao):
         description="Número com as siglas da espécie e da subespécie; ainda repete em alguns contratos (use o `id`).",
         examples=["CT-CT/20210108"],
     )
-    unidade_gestora_sigla: str = Field(description="Sigla da unidade gestora. Nulo no CSV.", examples=["SF"])
+    unidade_gestora_sigla: str | None = Field(
+        default=None, description="Sigla da unidade gestora. Nulo no CSV.", examples=["SF"]
+    )
     unidade_gestora_nome: str = Field(description="Nome da unidade gestora.", examples=["Senado Federal"])
-    orgaos_gestores: list[dict[str, Any]] = Field(
+    orgaos_gestores: list[dict[str, Any]] | None = Field(
+        default=None,
         description=(
             "Órgãos gestores (`sigla`, `nome`, `tipo_gestao`); o `id` de cada um repete o do contrato. Nulo no CSV."
         ),
@@ -286,7 +291,8 @@ class OutputSenadoAtasNotas(_Contratacao):
     As notas vêm sem data de publicação e raramente com o fim da vigência.
     """
 
-    orgaos_gestores: list[dict[str, Any]] = Field(
+    orgaos_gestores: list[dict[str, Any]] | None = Field(
+        default=None,
         description=(
             "Órgãos gestores (`sigla`, `nome`, `tipo_gestao`). Nulo no CSV, que traz só as siglas, em texto."
         ),
@@ -313,7 +319,8 @@ class OutputSenadoEmpresasContratadas(OutputRaiz):
         description=f"CNPJ da empresa, {_CPF_MASCARADO}. A empresa estrangeira pode não ter.",
         examples=["17.197.385/0001-21"],
     )
-    contratos: list[dict[str, Any]] = Field(
+    contratos: list[dict[str, Any]] | None = Field(
+        default=None,
         description=(
             "Contratos e atas da empresa, de qualquer situação, com os campos de `senado_contratos` e o mesmo `id`; "
             "as notas de `senado_notas_empenho` ficam de fora. Nulo no CSV."
@@ -339,7 +346,8 @@ class OutputSenadoLicitacoes(OutputRaiz):
         description="Endereço do edital.",
         examples=["https://www6g.senado.gov.br/transparencia/licitacoes-e-contratos/licitacoes/202/edital"],
     )
-    detalhamentos: list[dict[str, Any]] = Field(
+    detalhamentos: list[dict[str, Any]] | None = Field(
+        default=None,
         description=(
             "Avisos e documentos da licitação (`tipo`, `criacao`, `descricao`, `link`), cada um com uma cópia da "
             "licitação em `licitacao`. Nulo no CSV."
