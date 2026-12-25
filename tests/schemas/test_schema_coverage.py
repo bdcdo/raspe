@@ -68,6 +68,7 @@ from raspe.schemas import (
     InputSenadoComissoesMistasMembros,
     InputSenadoContratacoesDiretas,
     InputSenadoContratos,
+    InputSenadoDiretoresCoordenadores,
     InputSenadoDiscursos,
     InputSenadoDiscursosTexto,
     InputSenadoDistribuicaoAutoria,
@@ -76,6 +77,7 @@ from raspe.schemas import (
     InputSenadoEmendas,
     InputSenadoEmpresasContratadas,
     InputSenadoGabinetes,
+    InputSenadoHorasExtras,
     InputSenadoLicitacoes,
     InputSenadoLiderancas,
     InputSenadoNormas,
@@ -90,9 +92,11 @@ from raspe.schemas import (
     InputSenadoProcessos,
     InputSenadoProcessosDetalhes,
     InputSenadoProcessosEmTramitacao,
+    InputSenadoQuantitativos,
     InputSenadoRecursosUtilizados,
     InputSenadoReferencias,
     InputSenadoRelatorias,
+    InputSenadoRemuneracoes,
     InputSenadoReunioes,
     InputSenadoReunioesNotas,
     InputSenadoSenadores,
@@ -188,6 +192,7 @@ from raspe.schemas import (
     OutputSenadoComissoesMistasMembros,
     OutputSenadoContratacoesDiretas,
     OutputSenadoContratos,
+    OutputSenadoDiretoresCoordenadores,
     OutputSenadoDiscursos,
     OutputSenadoDiscursosTexto,
     OutputSenadoDistribuicaoAutoria,
@@ -198,6 +203,7 @@ from raspe.schemas import (
     OutputSenadoEscritoriosApoio,
     OutputSenadoEstagiarios,
     OutputSenadoGabinetes,
+    OutputSenadoHorasExtras,
     OutputSenadoLicitacoes,
     OutputSenadoLicitacoesConvocacoes,
     OutputSenadoLicitacoesCredenciamentos,
@@ -209,13 +215,21 @@ from raspe.schemas import (
     OutputSenadoOrcamentoOficios,
     OutputSenadoOrientacoes,
     OutputSenadoPrazos,
+    OutputSenadoPrevisaoAposentadoria,
     OutputSenadoProcessos,
     OutputSenadoProcessosDetalhes,
     OutputSenadoProcessosEmTramitacao,
+    OutputSenadoQuadroCargosEfetivos,
+    OutputSenadoQuadroCargosEfetivosCategorias,
+    OutputSenadoQuadroEstabilidade,
+    OutputSenadoQuadroFuncoesComissionadas,
+    OutputSenadoQuantitativosCargosFuncoes,
+    OutputSenadoQuantitativosPessoal,
     OutputSenadoQuantitativosSenadores,
     OutputSenadoRecursosUtilizados,
     OutputSenadoReferencias,
     OutputSenadoRelatorias,
+    OutputSenadoRemuneracoes,
     OutputSenadoReunioes,
     OutputSenadoReunioesNotas,
     OutputSenadoSenadores,
@@ -364,6 +378,16 @@ from raspe.scrapers.senado_discursos import (
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
 )
+from raspe.scrapers.senado_gestao import (
+    ScraperSenadoDiretoresCoordenadores,
+    ScraperSenadoPrevisaoAposentadoria,
+    ScraperSenadoQuadroCargosEfetivos,
+    ScraperSenadoQuadroCargosEfetivosCategorias,
+    ScraperSenadoQuadroEstabilidade,
+    ScraperSenadoQuadroFuncoesComissionadas,
+    ScraperSenadoQuantitativosCargosFuncoes,
+    ScraperSenadoQuantitativosPessoal,
+)
 from raspe.scrapers.senado_normas import ScraperSenadoNormas, ScraperSenadoNormasDetalhes, ScraperSenadoTermos
 from raspe.scrapers.senado_orcamento import ScraperSenadoOrcamentoLotes, ScraperSenadoOrcamentoOficios
 from raspe.scrapers.senado_processos import ScraperSenadoProcessos
@@ -375,6 +399,7 @@ from raspe.scrapers.senado_processos_detalhes import (
     ScraperSenadoRelatorias,
 )
 from raspe.scrapers.senado_referencias import ScraperSenadoReferencias
+from raspe.scrapers.senado_remuneracoes import ScraperSenadoHorasExtras, ScraperSenadoRemuneracoes
 from raspe.scrapers.senado_reunioes import ScraperSenadoReunioes
 from raspe.scrapers.senado_senadores import (
     ScraperSenadoSenadores,
@@ -772,6 +797,48 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoLicitacoesCredenciamentos: Registro(
         InputSenadoAdmSemFiltro, OutputSenadoLicitacoesCredenciamentos, ScraperSenadoLicitacoesCredenciamentos,
         "senado_contratacoes", _amostras("senado_licitacoes_credenciamentos", "typical"),
+    ),
+    ScraperSenadoRemuneracoes: Registro(
+        InputSenadoRemuneracoes, OutputSenadoRemuneracoes, ScraperSenadoRemuneracoes,
+        "senado_remuneracoes", _amostras("senado_remuneracoes", "typical", "single_page", "pensionistas"),
+    ),
+    ScraperSenadoHorasExtras: Registro(
+        InputSenadoHorasExtras, OutputSenadoHorasExtras, ScraperSenadoHorasExtras,
+        "senado_remuneracoes", _amostras("senado_horas_extras", "typical", "single_page"),
+    ),
+    ScraperSenadoQuantitativosPessoal: Registro(
+        InputSenadoQuantitativos, OutputSenadoQuantitativosPessoal, ScraperSenadoQuantitativosPessoal,
+        "senado_gestao", _amostras("senado_quantitativos_pessoal", "typical"),
+    ),
+    ScraperSenadoQuantitativosCargosFuncoes: Registro(
+        InputSenadoQuantitativos, OutputSenadoQuantitativosCargosFuncoes, ScraperSenadoQuantitativosCargosFuncoes,
+        "senado_gestao", _amostras("senado_quantitativos_cargos_funcoes", "typical"),
+    ),
+    ScraperSenadoPrevisaoAposentadoria: Registro(
+        InputSenadoAdmSemFiltro, OutputSenadoPrevisaoAposentadoria, ScraperSenadoPrevisaoAposentadoria,
+        "senado_gestao", _amostras("senado_previsao_aposentadoria", "typical"),
+    ),
+    ScraperSenadoQuadroEstabilidade: Registro(
+        InputSenadoAdmSemFiltro, OutputSenadoQuadroEstabilidade, ScraperSenadoQuadroEstabilidade,
+        "senado_gestao", _amostras("senado_quadro_estabilidade", "typical"),
+    ),
+    ScraperSenadoDiretoresCoordenadores: Registro(
+        InputSenadoDiretoresCoordenadores, OutputSenadoDiretoresCoordenadores,
+        ScraperSenadoDiretoresCoordenadores, "senado_gestao",
+        _amostras("senado_diretores_coordenadores", "typical", "agrupado"),
+    ),
+    ScraperSenadoQuadroCargosEfetivos: Registro(
+        InputSenadoAdmSemFiltro, OutputSenadoQuadroCargosEfetivos, ScraperSenadoQuadroCargosEfetivos,
+        "senado_gestao", _amostras("senado_quadro_cargos_efetivos", "typical"),
+    ),
+    ScraperSenadoQuadroCargosEfetivosCategorias: Registro(
+        InputSenadoAdmSemFiltro, OutputSenadoQuadroCargosEfetivosCategorias,
+        ScraperSenadoQuadroCargosEfetivosCategorias, "senado_gestao",
+        _amostras("senado_quadro_cargos_efetivos_categorias", "typical"),
+    ),
+    ScraperSenadoQuadroFuncoesComissionadas: Registro(
+        InputSenadoAdmSemFiltro, OutputSenadoQuadroFuncoesComissionadas, ScraperSenadoQuadroFuncoesComissionadas,
+        "senado_gestao", _amostras("senado_quadro_funcoes_comissionadas", "typical"),
     ),
     ScraperSenadoDiscursos: Registro(
         InputSenadoDiscursos, OutputSenadoDiscursos, ScraperSenadoDiscursos, "senado_discursos",

@@ -72,25 +72,6 @@ _ADM_CSV = (
     "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/csv",
     "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/documentos_fiscais/csv",
     "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/empenhos/csv",
-    "/v1/servidores/horas-extras/{ano}/{mes}/csv",
-    "/v1/servidores/pensionistas/remuneracoes/{ano}/{mes}/csv",
-    "/v1/servidores/quantitativos/cargos-funcoes/csv",
-    "/v1/servidores/quantitativos/pessoal/csv",
-    "/v1/servidores/remuneracoes/{ano}/{mes}/csv",
-)
-_ADM_SERVIDORES = (
-    "/v1/gestao/diretores-e-coordenadores",
-    "/v1/gestao/diretores-e-coordenadores/agrupado",
-    "/v1/gestao/quadro-cargos-efetivos",
-    "/v1/gestao/quadro-cargos-efetivos/agrupado",
-    "/v1/gestao/quadro-funcoes-comissionadas",
-    "/v1/servidores/horas-extras/{ano}/{mes}",
-    "/v1/servidores/pensionistas/remuneracoes/{ano}/{mes}",
-    "/v1/servidores/previsao-aposentadoria",
-    "/v1/servidores/quadro-servidores-estaveis-e-nao-estaveis",
-    "/v1/servidores/quantitativos/cargos-funcoes",
-    "/v1/servidores/quantitativos/pessoal",
-    "/v1/servidores/remuneracoes/{ano}/{mes}",
 )
 _ADM_CONTRATACOES = (
     "/v1/contratacoes/atas_registro_preco/{id}/acionamentos",
@@ -205,13 +186,6 @@ EXCLUIDOS = {
     },
     **{
         ("senado_adm", caminho): (
-            "servidores, aposentados e pensionistas do quadro, estagiários e gestão: entram no PR dos servidores da "
-            "série de #29"
-        )
-        for caminho in _ADM_SERVIDORES
-    },
-    **{
-        ("senado_adm", caminho): (
             "contratos, licitações, empresas e empenhos do Senado: entram no PR das contratações da série de #29"
         )
         for caminho in _ADM_CONTRATACOES
@@ -272,8 +246,11 @@ def _caminhos(classe: type[APIScraper], chave: str | None, rota: Rota) -> list[s
     if not rota.padrao_id:
         return caminhos
     valores = _literais(classe.schema_entrada.model_fields[chave].annotation)
+    # Os demais parâmetros do caminho ({ano}, {mes}) ficam como estão.
+    outros = {nome: f"{{{nome}}}" for nome in rota.no_caminho}
     por_valor = [
-        caminho.format(**re.fullmatch(rota.padrao_id, valor).groupdict()) for caminho in caminhos for valor in valores
+        caminho.format(**outros, **re.fullmatch(rota.padrao_id, valor).groupdict())
+        for caminho in caminhos for valor in valores
     ]
     return por_valor or caminhos
 

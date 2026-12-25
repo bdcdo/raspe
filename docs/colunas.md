@@ -1318,6 +1318,31 @@ Schema: `OutputSenadoContratos`.
 | `unidade_gestora_nome` | texto | Nome da unidade gestora. | Senado Federal |
 | `orgaos_gestores` | lista de objetos | Órgãos gestores (`sigla`, `nome`, `tipo_gestao`); o `id` de cada um repete o do contrato. Nulo no CSV. | [{'id': 541, 'sigla': 'COPEGE', 'nome': 'COMISSÃO PERMANENTE DE GESTÃO DE CONTRATOS - SECOM', 'tipo_gestao': 'Comissão'}] |
 
+## `raspe.senado_diretores_coordenadores()`
+
+Schema: `OutputSenadoDiretoresCoordenadores`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `sequencia` | inteiro | Ordem do setor na lista. | 1 |
+| `sequencia_grupo` | inteiro | Ordem do setor superior na lista. | 1 |
+| `setor_sigla_setor_superior` | texto ou nulo | Sigla do setor superior, que agrupa a lista. | SF |
+| `setor_nome_setor_superior` | texto ou nulo | Nome do setor superior. | SENADO FEDERAL |
+| `setor_sigla` | texto | Sigla do setor. | TRSECR |
+| `setor_nome` | texto | Nome do setor. | TERCEIRA SECRETARIA |
+| `setor_telefone` | texto ou nulo | Telefone do setor. | (61)3303-1874 |
+| `setor_endereco` | texto ou nulo | Endereço do setor. | SENADO FEDERAL BLOCO 02  2º PAVIMENTO   |
+| `setor_codigo` | inteiro ou nulo | Código do setor (0 em todos em 24/12/2026). | 0 |
+| `titular_matricula` | inteiro ou nulo | Matrícula do titular. | 400583 |
+| `titular_nome` | texto ou nulo | Nome do titular. | ANA PAULA DIAS LOBATO NOVA ALVES |
+| `titular_cargo` | texto ou nulo | Cargo do titular no setor. | TERCEIRO SECRETÁRIO |
+| `titular_email` | texto ou nulo | E-mail do titular. | sen.anapaulalobato@senado.leg.br |
+| `titular_referencia_chefia` | texto ou nulo | Nível da função de chefia. | SN01 |
+| `substituto_matricula` | inteiro ou nulo | Matrícula do substituto (nula sem substituição em curso). | 225700 |
+| `substituto_nome` | texto ou nulo | Nome do substituto. | ANTONIO LISBOA DE QUEIROZ |
+| `substituto_data_inicio` | texto ou nulo | Início da substituição (DD/MM/AAAA). | 14/12/2026 |
+| `substituto_data_fim` | texto ou nulo | Fim da substituição (DD/MM/AAAA). | 31/12/2026 |
+
 ## `raspe.senado_discursos()`
 
 Schema: `OutputSenadoDiscursos`.
@@ -1516,6 +1541,19 @@ Schema: `OutputSenadoGabinetes`.
 | `link_mandatos` | texto ou nulo | Endereço dos mandatos na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/mandatos |
 | `link_filiacoes` | texto ou nulo | Endereço das filiações partidárias na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/filiacoes |
 | `link_cargos` | texto ou nulo | Endereço dos cargos na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/cargos |
+
+## `raspe.senado_horas_extras()`
+
+Schema: `OutputSenadoHorasExtras`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `sequencial` | inteiro | Código do servidor, o `sequencial` do cadastro de servidores (e não o da folha). | 3633225 |
+| `nome` | texto | Nome do servidor. | SERVIDOR 1 |
+| `valor_total` | número ou nulo | Valor pago pelas horas do mês de prestação, em reais; negativo quando é acerto. | 1331.12 |
+| `mes_ano_prestacao` | texto | Mês em que as horas foram feitas (MM/AAAA). | 10/2026 |
+| `mes_ano_pagamento` | texto | Mês do pagamento, o pedido (MM/AAAA). | 11/2026 |
+| `horas_extras` | lista de objetos | As horas de cada dia: `dia` (DD/MM/AAAA), `quantidade` (`02h00`) e `setor_prestacao` (`sigla`, `nome`). | [{'dia': '15/10/2026', 'quantidade': '02h00', 'setor_prestacao': {'sigla': 'GSVENEZI', 'nome': 'Gabinete do Senador Veneziano Vital do Rêgo'}}] |
 
 ## `raspe.senado_licitacoes()`
 
@@ -1765,6 +1803,18 @@ Schema: `OutputSenadoPrazos`.
 | `sigla_colegiado` | texto ou nulo | Sigla do colegiado. | CE |
 | `nome_colegiado` | texto ou nulo | Colegiado. | Comissão de Direitos Humanos e Legislação Participativa |
 
+## `raspe.senado_previsao_aposentadoria()`
+
+Schema: `OutputSenadoPrevisaoAposentadoria`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `cargo` | texto | Cargo (a especialidade). | ADVOGADO |
+| `categoria` | texto | Categoria do cargo. | ADVOGADO |
+| `ano_direito` | inteiro | Ano em que o direito é adquirido; pode ser passado. | 2014 |
+| `mes_direito` | inteiro | Mês em que o direito é adquirido. | 2 |
+| `quantidade` | inteiro | Quantidade de servidores. | 1 |
+
 ## `raspe.senado_processos()`
 
 Schema: `OutputSenadoProcessos`.
@@ -1902,6 +1952,101 @@ Schema: `OutputSenadoProcessosEmTramitacao`.
 | `ano` | inteiro | Ano dos processos. | 2023 |
 | `quantidade` | inteiro | Processos do tipo e do ano no colegiado. | 23 |
 
+## `raspe.senado_quadro_cargos_efetivos()`
+
+Schema: `OutputSenadoQuadroCargosEfetivos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `categoria` | texto | Categoria do cargo. | ADVOGADO |
+| `nivel` | texto | Nível do cargo. | III |
+| `especialidade` | texto | Especialidade. | ADVOGADO |
+| `total_cargos_hoje` | inteiro | Total de cargos hoje. | 49 |
+| `total_ocupados_ant` | inteiro | Ocupados na data anterior. | 44 |
+| `total_ocupados_hoje` | inteiro | Ocupados hoje. | 48 |
+| `total_vagos_ant` | inteiro | Vagos na data anterior. | 5 |
+| `total_vagos_hoje` | inteiro | Vagos hoje. | 1 |
+| `variacao_ocupados` | número | Variação dos ocupados, em % (0 quando não havia nenhum). | 9.1 |
+| `variacao_vagos` | número | Variação dos vagos, em % (0 quando não havia nenhum). | -80.0 |
+
+## `raspe.senado_quadro_cargos_efetivos_categorias()`
+
+Schema: `OutputSenadoQuadroCargosEfetivosCategorias`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `categoria` | texto ou nulo | Categoria do cargo; nula na linha do total geral. | ADVOGADO |
+| `total_cargos_hoje` | inteiro | Total de cargos hoje. | 49 |
+| `total_ocupados_ant` | inteiro | Ocupados na data anterior. | 44 |
+| `total_ocupados_hoje` | inteiro | Ocupados hoje. | 48 |
+| `total_vagos_ant` | inteiro | Vagos na data anterior. | 5 |
+| `total_vagos_hoje` | inteiro | Vagos hoje. | 1 |
+| `variacao_ocupados` | número | Variação dos ocupados, em % (0 quando não havia nenhum). | 9.1 |
+| `variacao_vagos` | número | Variação dos vagos, em % (0 quando não havia nenhum). | -80.0 |
+| `cargos` | lista de objetos | As especialidades da categoria, com os campos de `senado_quadro_cargos_efetivos` como a API os escreve; vazia no total geral. | [{'categoria': 'ADVOGADO', 'nivel': 'III', 'especialidade': 'ADVOGADO', 'totalCargosHoje': 49, 'totalOcupadosAnt': 44, 'totalOcupadosHoje': 48, 'totalVagosAnt': 5, 'totalVagosHoje': 1, 'variacaoOcupados': 9.1, 'variacaoVagos': -80}] |
+
+## `raspe.senado_quadro_estabilidade()`
+
+Schema: `OutputSenadoQuadroEstabilidade`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `cargo` | texto | Cargo. | ANALISTA LEGISLATIVO |
+| `qtd_estaveis_ant` | inteiro | Estáveis na data anterior. | 717 |
+| `qtd_estaveis_hoje` | inteiro | Estáveis hoje. | 846 |
+| `variacao_estaveis` | número | Variação dos estáveis, em %. | 18.0 |
+| `qtd_nao_estaveis_ant` | inteiro | Não estáveis na data anterior. | 528 |
+| `qtd_nao_estaveis_hoje` | inteiro | Não estáveis hoje. | 452 |
+| `variacao_nao_estaveis` | número | Variação dos não estáveis, em %. | -14.4 |
+
+## `raspe.senado_quadro_funcoes_comissionadas()`
+
+Schema: `OutputSenadoQuadroFuncoesComissionadas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `referencia` | texto | Referência da função. | FC-1 |
+| `total_ano_anterior` | inteiro | Total de funções no ano anterior. | 638 |
+| `total_hoje` | inteiro | Total de funções hoje. | 563 |
+| `ocupadas_e_bloqueadas_hoje` | inteiro | Ocupadas e bloqueadas hoje. | 359 |
+| `livre_hoje` | inteiro | Livres hoje. | 204 |
+
+## `raspe.senado_quantitativos_cargos_funcoes()`
+
+Schema: `OutputSenadoQuantitativosCargosFuncoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `nivel` | texto | Nível da função ou do cargo. | FC-5 |
+| `tab_venc` | texto | Tabela de vencimento: funções comissionadas ou cargos em comissão. | FUNCAO COMISSIONADA |
+| `com_opcao` | inteiro | Ocupados com opção (a API não diz qual). | 2 |
+| `sem_opcao` | inteiro | Ocupados sem opção. | 0 |
+| `sem_vinculo` | inteiro | Ocupados por quem não tem vínculo. | 0 |
+| `subtotal` | inteiro | Total de ocupados. | 2 |
+| `vago` | inteiro | Vagos. | 0 |
+| `total` | inteiro | Ocupados e vagos. | 2 |
+
+## `raspe.senado_quantitativos_pessoal()`
+
+Schema: `OutputSenadoQuantitativosPessoal`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `grupo` | texto | Letra do plano de carreira. | A |
+| `plano_carreira` | texto | Cargos do plano de carreira. | Cargos: Consultor Legislativo, Advogado do Senado Federal |
+| `padrao_nivel_referencia` | texto | Padrão, nível ou referência. | S45 |
+| `nivel_escolaridade` | texto | Nível de escolaridade do cargo. | Nível III |
+| `classe` | texto | Classe da carreira (`--` onde não há). | ESPECIAL |
+| `estaveis` | inteiro | Servidores estáveis no padrão. | 253 |
+| `nao_estaveis` | inteiro | Servidores não estáveis no padrão. | 1 |
+| `subtotal` | inteiro | Servidores ativos no padrão. | 254 |
+| `vagos` | inteiro | Cargos vagos do `grupo` inteiro, repetidos em cada linha dele: não some entre as linhas. | 61 |
+| `total_ativo` | inteiro | Total de cargos, ocupados e vagos, do `grupo` inteiro, repetido em cada linha dele: não some entre as linhas. | 317 |
+| `aposentados` | inteiro | Aposentados no padrão. | 165 |
+| `instituidores_pensao` | inteiro | Instituidores de pensão no padrão. | 31 |
+| `total_inativo` | inteiro | Aposentados e instituidores de pensão no padrão. | 196 |
+| `beneficiarios_pensao` | inteiro | Beneficiários de pensão no padrão. | 40 |
+
 ## `raspe.senado_quantitativos_senadores()`
 
 Schema: `OutputSenadoQuantitativosSenadores`.
@@ -2014,6 +2159,34 @@ Schema: `OutputSenadoRelatorias`.
 | `nome_colegiado` | texto | Colegiado. | Comissão de Segurança Pública |
 | `sigla_casa` | texto | Casa do colegiado. | SF |
 | `data_fim_colegiado` | texto ou nulo | Fim do colegiado, se extinto. | 2024-05-23 00:00:00 |
+
+## `raspe.senado_remuneracoes()`
+
+Schema: `OutputSenadoRemuneracoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `grupo` | texto | Rota pedida em `grupo`. | servidores |
+| `sequencial` | inteiro | Código da pessoa na folha, o mesmo de um mês para outro. Não é o `sequencial` do cadastro de servidores nem o das horas extras: a folha só cruza com eles pelo nome. | 2240769 |
+| `nome` | texto | Nome da pessoa. | SERVIDOR 1 |
+| `mes` | inteiro | Mês da folha. | 11 |
+| `ano` | inteiro | Ano da folha. | 2026 |
+| `tipo_folha` | texto | Tipo da folha: Normal ou Suplementar. | Suplementar |
+| `remuneracao_basica` | número ou nulo | Remuneração básica, em reais. | 11018.24 |
+| `vantagens_pessoais` | número ou nulo | Vantagens pessoais, em reais. | 269.83 |
+| `funcao_comissionada` | número ou nulo | Função ou cargo em comissão, em reais. | 0.0 |
+| `gratificacao_natalina` | número ou nulo | Gratificação natalina (13º salário), em reais. | 5937.09 |
+| `horas_extras` | número ou nulo | Horas extras, em reais. | 0.0 |
+| `outras_eventuais` | número ou nulo | Outras remunerações eventuais, em reais. | 0.0 |
+| `abono_permanencia` | número ou nulo | Abono de permanência, em reais. | 0.0 |
+| `reversao_teto_constitucional` | número ou nulo | Desconto do que passa do teto constitucional, em reais. | 0.0 |
+| `imposto_renda` | número ou nulo | Desconto do imposto de renda, em reais. | 0.0 |
+| `previdencia` | número ou nulo | Desconto da previdência, em reais. | -407.83 |
+| `faltas` | número ou nulo | Desconto de faltas, em reais. | 0.0 |
+| `remuneracao_liquida` | número ou nulo | Remuneração líquida, em reais, sem as diárias, os auxílios e as vantagens indenizatórias. | 16817.33 |
+| `diarias` | número ou nulo | Diárias, em reais. | 0.0 |
+| `auxilios` | número ou nulo | Auxílios, em reais. | 0.0 |
+| `vantagens_indenizatorias` | número ou nulo | Vantagens indenizatórias, em reais. | 0.0 |
 
 ## `raspe.senado_reunioes()`
 

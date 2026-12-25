@@ -39,6 +39,14 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   aviso das empresas que a API omite) e `raspe.senado_licitacoes()`, as cinco também com
   `formato="csv"`; `raspe.senado_contratacoes_diretas()`, `raspe.senado_licitacoes_convocacoes()` e
   `raspe.senado_licitacoes_credenciamentos()` (#29).
+- Adicionadas a folha de pagamento e as horas extras do Senado pela API de Dados Abertos Administrativos:
+  `raspe.senado_remuneracoes()` (cada parcela da remuneração, por pessoa e tipo de folha) e
+  `raspe.senado_horas_extras()` (o valor pago e os dias), por `ano` e `mes`, em JSON ou CSV (#29).
+- Adicionados os quadros de pessoal e a gestão do Senado pela API de Dados Abertos Administrativos:
+  `raspe.senado_quantitativos_pessoal()`, `raspe.senado_quantitativos_cargos_funcoes()`,
+  `raspe.senado_previsao_aposentadoria()`, `raspe.senado_quadro_estabilidade()`,
+  `raspe.senado_diretores_coordenadores()`, `raspe.senado_quadro_cargos_efetivos()`,
+  `raspe.senado_quadro_cargos_efetivos_categorias()` e `raspe.senado_quadro_funcoes_comissionadas()` (#29).
 - Adicionado o parâmetro `formato` em `raspe.senado_ceaps()`: `formato="csv"` traz as mesmas despesas pelo CSV que
   a API publica (#29).
 - Adicionado o notebook `14_cruzando_tabelas.ipynb`, que cruza as tabelas das APIs da Câmara e do Senado (#29).

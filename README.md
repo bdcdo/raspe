@@ -227,6 +227,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (ex-senadores aposentados) | `raspe.senado_senadores_aposentados()`, `senado_senadores_aposentados_regime()`, `senado_senadores_pensionistas()` | Os ex-senadores aposentados com a remuneração, os de cada regime (IPC, PSSC) com a data da aposentadoria e os pensionistas pelo IPC, pela API de Dados Abertos Administrativos |
 | Senado (servidores) | `raspe.senado_servidores()`, `senado_servidores_ativos()`, `senado_servidores_aposentados()`, `senado_servidores_cedidos_ao_senado()`, `senado_servidores_cedidos_pelo_senado()`, `senado_servidores_exonerados()`, `senado_servidores_pensionistas()`, `senado_servidores_referencias()`, `senado_estagiarios()` | O cadastro de servidores, os ativos com jornada e lotação, os aposentados, os cedidos, as exonerações, os pensionistas, as listas de cargos e lotações e os estagiários, pela API de Dados Abertos Administrativos |
 | Senado (suprimento de fundos) | `raspe.senado_supridos()`, `senado_supridos_atos()`, `senado_supridos_empenhos()`, `senado_supridos_transacoes()`, `senado_supridos_movimentacoes()` | Os adiantamentos a servidores para despesas: quem recebeu, os atos de concessão, os empenhos e as compras, pela API de Dados Abertos Administrativos |
+| Senado (quadros e gestão) | `raspe.senado_quantitativos_pessoal()`, `senado_quantitativos_cargos_funcoes()`, `senado_previsao_aposentadoria()`, `senado_quadro_estabilidade()`, `senado_diretores_coordenadores()`, `senado_quadro_cargos_efetivos()`, `senado_quadro_cargos_efetivos_categorias()`, `senado_quadro_funcoes_comissionadas()` | Contagens de servidores, cargos e funções, a previsão de aposentadoria e os titulares de cada setor, pela API de Dados Abertos Administrativos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -959,6 +960,57 @@ Regras da API (vistas em 24/12/2026):
 - Em 141 atos (140 de 2026), `empenhos` vem nulo mesmo com `valor_total_empenhos` maior que zero, e o ato também falta em `senado_supridos_empenhos()`. Quais são muda de um dia para o outro.
 - O CSV traz as mesmas linhas, com menos colunas nas três primeiras tabelas: faltam o ato (nos supridos), as listas e a publicação no boletim (nos atos) e as datas (nos empenhos), que saem nulos.
 - A API publica o CPF do fornecedor pessoa física sem máscara (em `inscricao` e, às vezes, no nome do microempreendedor), e o raspe não o altera.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: folha de pagamento e horas extras
+
+```python
+import raspe
+
+# A folha de um mês, uma linha por pessoa e tipo de folha (Normal ou Suplementar)
+raspe.senado_remuneracoes().raspar(ano=2026, mes=11)
+raspe.senado_remuneracoes().raspar(ano=2025, mes=list(range(1, 13)))  # o ano inteiro, uma consulta por mês
+raspe.senado_remuneracoes().raspar(ano=2026, mes=11, formato="csv")   # as mesmas linhas, pelo CSV da API
+
+# As horas extras pagas num mês, uma linha por servidor e mês de prestação, com os dias em lista
+raspe.senado_horas_extras().raspar(ano=2026, mes=11)
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- As duas séries começam em janeiro de 2013. O mês sem dados sai vazio. `ano` e `mes` são obrigatórios, e só `mes` aceita lista.
+- **A API não entrega a remuneração dos pensionistas.** A rota deles (`grupo="servidores/pensionistas"`) devolveu a folha dos servidores, idêntica, nos seis meses conferidos entre 2013 e 2026. O raspe devolve o que a API manda, com um aviso (`UserWarning`) enquanto a rota trouxer os campos que a documentação só prevê para os servidores.
+- O `sequencial` da folha é estável de um mês para outro, mas não é o do cadastro de servidores: os dois só cruzam pelo nome. O `sequencial` das horas extras é o do cadastro.
+- Os valores vêm como texto (`"11.018,24"`) e saem como número, com os descontos negativos. A `remuneracao_liquida` não inclui diárias, auxílios nem vantagens indenizatórias. Uma pessoa pode sair em mais de uma linha no mês, e a própria API repete uma linha.
+- Nas horas extras, o CSV da API tem uma linha por dia; o raspe junta os dias de cada pagamento em `horas_extras`, e os dois formatos dão as mesmas linhas. O pagamento pode ser de horas de meses ou anos anteriores (`mes_ano_prestacao`).
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: quadros de pessoal e gestão
+
+Oito tabelas com a situação do dia, sem filtro:
+
+```python
+import raspe
+
+raspe.senado_quantitativos_pessoal().raspar()              # efetivos, aposentados e pensões por padrão da carreira
+raspe.senado_quantitativos_cargos_funcoes().raspar()       # cargos em comissão e funções por nível
+raspe.senado_previsao_aposentadoria().raspar()             # servidores por mês em que adquirem o direito
+raspe.senado_quadro_estabilidade().raspar()                # estáveis e não estáveis por cargo
+raspe.senado_diretores_coordenadores().raspar()            # titular e substituto de cada setor
+raspe.senado_quadro_cargos_efetivos().raspar()             # cargos ocupados e vagos por especialidade
+raspe.senado_quadro_cargos_efetivos_categorias().raspar()  # os totais por categoria e o geral
+raspe.senado_quadro_funcoes_comissionadas().raspar()       # funções ocupadas e livres por referência
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- Os dois quantitativos aceitam `formato="csv"`, com as mesmas linhas.
+- Em `senado_quantitativos_pessoal()`, `vagos` e `total_ativo` são do `grupo` inteiro e se repetem em cada linha dele: não os some entre as linhas.
+- Nos quadros que comparam duas datas (`_ant` e `_hoje`), a API não diz qual é a data anterior.
+- Os diretores e coordenadores têm também a rota agrupada por setor superior, que `formato="agrupado"` escolhe: as linhas são as mesmas.
+- Em `senado_quadro_cargos_efetivos_categorias()`, a última linha é o total geral, com `categoria` nula: tire-a antes de somar.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

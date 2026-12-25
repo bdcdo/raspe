@@ -110,6 +110,16 @@ from .senado_discursos import (
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
 )
+from .senado_gestao import (
+    ScraperSenadoDiretoresCoordenadores,
+    ScraperSenadoPrevisaoAposentadoria,
+    ScraperSenadoQuadroCargosEfetivos,
+    ScraperSenadoQuadroCargosEfetivosCategorias,
+    ScraperSenadoQuadroEstabilidade,
+    ScraperSenadoQuadroFuncoesComissionadas,
+    ScraperSenadoQuantitativosCargosFuncoes,
+    ScraperSenadoQuantitativosPessoal,
+)
 from .senado_normas import ScraperSenadoNormas, ScraperSenadoNormasDetalhes, ScraperSenadoTermos
 from .senado_orcamento import ScraperSenadoOrcamentoLotes, ScraperSenadoOrcamentoOficios
 from .senado_processos import ScraperSenadoProcessos
@@ -121,6 +131,7 @@ from .senado_processos_detalhes import (
     ScraperSenadoRelatorias,
 )
 from .senado_referencias import ScraperSenadoReferencias
+from .senado_remuneracoes import ScraperSenadoHorasExtras, ScraperSenadoRemuneracoes
 from .senado_reunioes import ScraperSenadoReunioes
 from .senado_senadores import (
     ScraperSenadoSenadores,
@@ -225,12 +236,21 @@ __all__ = [
     "ScraperNYT",
     "ScraperPresidencia",
     "ScraperReceita",
+    "ScraperSenadoDiretoresCoordenadores",
     "ScraperSenadoFederal",
+    "ScraperSenadoHorasExtras",
+    "ScraperSenadoPrevisaoAposentadoria",
     "ScraperSenadoProcessos",
     "ScraperSenadoDocumentos",
     "ScraperSenadoEmendas",
     "ScraperSenadoPrazos",
     "ScraperSenadoProcessosDetalhes",
+    "ScraperSenadoQuadroCargosEfetivos",
+    "ScraperSenadoQuadroCargosEfetivosCategorias",
+    "ScraperSenadoQuadroEstabilidade",
+    "ScraperSenadoQuadroFuncoesComissionadas",
+    "ScraperSenadoQuantitativosCargosFuncoes",
+    "ScraperSenadoQuantitativosPessoal",
     "ScraperSenadoRelatorias",
     "ScraperSenadoBlocos",
     "ScraperSenadoBlocosDetalhes",
@@ -239,6 +259,7 @@ __all__ = [
     "ScraperSenadoComissoesDetalhes",
     "ScraperSenadoComissoesMembros",
     "ScraperSenadoComissoesMistasMembros",
+    "ScraperSenadoRemuneracoes",
     "ScraperSenadoReunioes",
     "ScraperSenadoReferencias",
     "ScraperSenadoSessoes",
