@@ -58,6 +58,7 @@ from raspe.schemas import (
     InputSaudeLegis,
     InputSenado,
     InputSenadoAdmSemFiltro,
+    InputSenadoAdmSoFormato,
     InputSenadoAutores,
     InputSenadoBlocos,
     InputSenadoBlocosDetalhes,
@@ -70,6 +71,7 @@ from raspe.schemas import (
     InputSenadoDistribuicaoRelatoria,
     InputSenadoDocumentos,
     InputSenadoEmendas,
+    InputSenadoGabinetes,
     InputSenadoLiderancas,
     InputSenadoNormas,
     InputSenadoNormasDetalhes,
@@ -183,6 +185,7 @@ from raspe.schemas import (
     OutputSenadoEmendas,
     OutputSenadoEscritoriosApoio,
     OutputSenadoEstagiarios,
+    OutputSenadoGabinetes,
     OutputSenadoLiderancas,
     OutputSenadoNormas,
     OutputSenadoNormasDetalhes,
@@ -194,6 +197,7 @@ from raspe.schemas import (
     OutputSenadoProcessos,
     OutputSenadoProcessosDetalhes,
     OutputSenadoProcessosEmTramitacao,
+    OutputSenadoQuantitativosSenadores,
     OutputSenadoRecursosUtilizados,
     OutputSenadoReferencias,
     OutputSenadoRelatorias,
@@ -305,6 +309,8 @@ from raspe.scrapers.senado_adm import (
     ScraperSenadoAuxilioMoradia,
     ScraperSenadoCeaps,
     ScraperSenadoEscritoriosApoio,
+    ScraperSenadoGabinetes,
+    ScraperSenadoQuantitativosSenadores,
     ScraperSenadoRecursosUtilizados,
 )
 from raspe.scrapers.senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
@@ -648,6 +654,14 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoEstagiarios: Registro(
         InputSenadoAdmSemFiltro, OutputSenadoEstagiarios, ScraperSenadoEstagiarios, "senado_servidores",
         _amostras("senado_estagiarios", "typical"),
+    ),
+    ScraperSenadoGabinetes: Registro(
+        InputSenadoGabinetes, OutputSenadoGabinetes, ScraperSenadoGabinetes, "senado_adm",
+        _amostras("senado_gabinetes", "typical", "single_page", "hal"),
+    ),
+    ScraperSenadoQuantitativosSenadores: Registro(
+        InputSenadoAdmSoFormato, OutputSenadoQuantitativosSenadores, ScraperSenadoQuantitativosSenadores,
+        "senado_adm", _amostras("senado_quantitativos_senadores", "typical"),
     ),
     ScraperSenadoDiscursos: Registro(
         InputSenadoDiscursos, OutputSenadoDiscursos, ScraperSenadoDiscursos, "senado_discursos",
