@@ -997,6 +997,8 @@ class _OutputCsv(OutputRaiz):
     valor: float | None = Field(description="Valor.", examples=[1.5])
     nome: str | None = Field(description="Nome.", examples=["ALAN RICK"])
     so_no_json: str | None = Field(description="Campo que o CSV não traz.", examples=["x"])
+    inteiro_so_no_json: int | None = Field(description="Inteiro que o CSV não traz.", examples=[3])
+    lista_so_no_json: list[str] | None = Field(description="Lista que o CSV não traz.", examples=[["x"]])
     ativo: bool | None = Field(description="Booleano, S ou N no CSV.", examples=[True])
 
 
@@ -1081,8 +1083,10 @@ class TestFormatoCsv:
         assert df["ativo"].tolist() == [True, False] and str(df["ativo"].dtype) == "boolean"
         # O texto sai com o dtype do texto do JSON.
         assert df["nome"].dtype == pd.Series(["x"]).dtype
-        # A coluna que o CSV não traz sai como a coluna nula do JSON, e não float64.
+        # A coluna que o CSV não traz sai nula, e não float64: a de texto, como texto; a lista, object; o
+        # inteiro, Int64 (pelo _tipar).
         assert df["so_no_json"].dtype == df["nome"].dtype and df["so_no_json"].isna().all()
+        assert df["lista_so_no_json"].dtype == object and str(df["inteiro_so_no_json"].dtype) == "Int64"
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_csv_so_com_cabecalho_sai_vazio(self):
