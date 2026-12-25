@@ -80,7 +80,7 @@ def test_pesquisa_na_entrada_se_e_so_se_termo_busca_na_saida(classe):
     As tabelas das APIs sem busca por termo (schema de saída direto de ``OutputRaiz``)
     não têm nenhuma das duas: a coluna do id pedido diz de onde veio cada linha.
     """
-    com_termo = classe.schema_saida is None or "termo_busca" in classe.schema_saida.model_fields
+    com_termo = classe._com_termo_busca()
     assert ("pesquisa" in ENTRADAS[classe].model_fields) == com_termo
 
 
@@ -102,6 +102,54 @@ def test_id_que_aceita_lista_sai_de_campo_de_ids(schema):
             and campo.examples == [exemplo, [exemplo]]
             and (campo.is_required() or (campo.default is None and campo.default_factory is None))
         ), f"{schema.__name__}.{nome} montado sem campo_de_ids"
+
+
+# Campos com exemplo em maiúsculas que vão à fonte como o usuário os escreve, e o motivo.
+ESCRITOS_COMO_VIERAM = {
+    "InputCamaraDeputados.sigla_partido": "a API tem PCdoB",
+    "InputCamaraProposicoes.sigla_partido_autor": "a API tem PCdoB",
+    "InputCamaraOrgaos.sigla": "a API tem CN-Covid19 e Corpi-CeDI",
+    "InputCamaraPartidos.sigla": "a API tem PCdoB",
+    "InputSenadoDocumentos.sigla_colegiado": "a API tem Mesa e CEsp, e a rota diferencia a caixa",
+    "InputSenadoNormas.tipo": "a API tem ADCon",
+    "InputCFM.uf": "portal do CFM, fora das APIs de Dados Abertos; a caixa não foi sondada",
+    "InputCFM.revogada": "portal do CFM, fora das APIs de Dados Abertos; a caixa não foi sondada",
+}
+
+
+def _texto_em_maiusculas(campo) -> bool:
+    """Diz se os exemplos do campo são todos texto em maiúsculas, com alguma letra (``PEC``, ``PEC 45/2019``)."""
+    exemplos = [
+        item for exemplo in campo.examples or [] for item in (exemplo if isinstance(exemplo, list) else [exemplo])
+    ]
+    return bool(exemplos) and all(
+        isinstance(item, str) and item == item.upper() and any(letra.isalpha() for letra in item) for item in exemplos
+    )
+
+
+@pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)
+def test_codigo_em_maiusculas_vai_maiusculo_a_fonte(schema):
+    """Parte das rotas do Senado diferencia a caixa: ``sigla=pec`` volta vazia, sem aviso.
+
+    O campo cujos exemplos são códigos em maiúsculas usa ``TextoMaiusculo``, salvo em
+    ``ESCRITOS_COMO_VIERAM``; ``Literal`` já fixa a caixa.
+    """
+    for nome, campo in schema.model_fields.items():
+        if nome == "pesquisa" or f"{schema.__name__}.{nome}" in ESCRITOS_COMO_VIERAM:
+            continue
+        if not _texto_em_maiusculas(campo):
+            continue
+        if any(get_origin(parte) is Literal for parte in (campo.annotation, *get_args(campo.annotation))):
+            continue
+        adaptador = TypeAdapter(campo.rebuild_annotation())
+        assert adaptador.validate_python(" pec ") == "PEC", f"{schema.__name__}.{nome} sem TextoMaiusculo"
+
+
+@pytest.mark.parametrize("chave", ESCRITOS_COMO_VIERAM)
+def test_excecao_de_maiusculas_aponta_para_campo(chave):
+    nome_schema, nome = chave.split(".")
+    schema = next(schema for schema in _ENTRADAS if schema.__name__ == nome_schema)
+    assert _texto_em_maiusculas(schema.model_fields[nome]), f"{chave} não precisa mais da exceção"
 
 
 @pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)

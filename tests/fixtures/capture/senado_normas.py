@@ -21,15 +21,11 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   ``aborto`` (um termo só); ``no_results``, um termo inexistente.
 """
 
-import json
-from collections.abc import Callable
-from pathlib import Path
 from typing import Any
 
 from raspe.scrapers.senado_normas import ScraperSenadoNormas, ScraperSenadoNormasDetalhes, ScraperSenadoTermos
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_normas" / "samples"
 ITENS_POR_LISTA = 3
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -64,60 +60,51 @@ def _como_lista(no: Any) -> list:
 
 
 def _cortar(objeto: Any, *chaves: str) -> None:
-    """Corta nos primeiros itens a lista em ``objeto[chave_1][chave_2]...``, se houver."""
-    for chave in chaves[:-1]:
-        objeto = objeto.get(chave) if isinstance(objeto, dict) else None
-    if isinstance(objeto, dict) and isinstance(objeto.get(chaves[-1]), list):
-        objeto[chaves[-1]] = objeto[chaves[-1]][:ITENS_POR_LISTA]
+    cortar_lista(objeto, *chaves, itens=ITENS_POR_LISTA)
 
 
-def _enxugar(corpo: bytes, cortar: Callable[[dict], None]) -> bytes:
-    resposta = json.loads(corpo)
+@enxugar_json
+def _primeiras_normas(resposta: dict) -> dict:
     (raiz,) = resposta.values()
-    cortar(raiz)
-    return json.dumps(resposta, ensure_ascii=False, separators=(",", ":")).encode()
+    _cortar(raiz, "documentos", "documento")
+    return resposta
 
 
-def _primeiras_normas(corpo: bytes) -> bytes:
-    return _enxugar(corpo, lambda raiz: _cortar(raiz, "documentos", "documento"))
+@enxugar_json
+def _detalhe_enxuto(resposta: dict) -> dict:
+    (raiz,) = resposta.values()
+    for documento in _como_lista((raiz.get("documentos") or {}).get("documento")):
+        for lista, item in (
+            ("publicacoes", "publicacao"), ("vides", "vide"), ("edivs", "ediv"), ("disps", "disp"),
+            ("indexacao", "frase"),
+        ):
+            _cortar(documento, lista, item)
+        for lista, item, *dentro in (
+            ("vides", "vide", "itens", "item"),
+            ("edivs", "ediv", "itens", "item"),
+            ("disps", "disp", "refs", "ref"),
+        ):
+            for registro in _como_lista((documento.get(lista) or {}).get(item)):
+                _cortar(registro, *dentro)
+    return resposta
 
 
-def _detalhe_enxuto(corpo: bytes) -> bytes:
-    def cortar(raiz: dict) -> None:
-        for documento in _como_lista((raiz.get("documentos") or {}).get("documento")):
-            for lista, item in (
-                ("publicacoes", "publicacao"), ("vides", "vide"), ("edivs", "ediv"), ("disps", "disp"),
-                ("indexacao", "frase"),
-            ):
-                _cortar(documento, lista, item)
-            for lista, item, *dentro in (
-                ("vides", "vide", "itens", "item"),
-                ("edivs", "ediv", "itens", "item"),
-                ("disps", "disp", "refs", "ref"),
-            ):
-                for registro in _como_lista((documento.get(lista) or {}).get(item)):
-                    _cortar(registro, *dentro)
-
-    return _enxugar(corpo, cortar)
-
-
-def _primeiros_termos(corpo: bytes) -> bytes:
-    def cortar(raiz: dict) -> None:
-        for tipo in _como_lista((raiz.get("TiposTermo") or {}).get("TipoTermo")):
-            _cortar(tipo, "Termos", "Termo")
-
-    return _enxugar(corpo, cortar)
+@enxugar_json
+def _primeiros_termos(resposta: dict) -> dict:
+    (raiz,) = resposta.values()
+    for tipo in _como_lista((raiz.get("TiposTermo") or {}).get("TipoTermo")):
+        _cortar(tipo, "Termos", "Termo")
+    return resposta
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     for classe, cenarios, enxugar in (
         (ScraperSenadoNormas, NORMAS, _primeiras_normas),
         (ScraperSenadoNormasDetalhes, DETALHES, _detalhe_enxuto),
         (ScraperSenadoTermos, TERMOS, _primeiros_termos),
     ):
-        raspador = classe(debug=False)
-        capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower(), enxugar=enxugar)
+        capturar_tabela(classe, cenarios, saida, enxugar)
 
 
 if __name__ == "__main__":

@@ -147,7 +147,7 @@ class ScraperSenadoDiscursosTexto(SenadoAPIScraper):
                 inexistente, que traz ``detail``), ou se a resposta 200 não for texto puro
                 (página de manutenção, por exemplo).
         """
-        if r0.status_code == 404 and self._sem_texto(r0):
+        if r0.status_code == 404 and self._404_do_registro(r0):
             return 0
         self._levantar_se_recusada(r0)
         tipo = r0.headers.get('Content-Type', '')
@@ -159,15 +159,6 @@ class ScraperSenadoDiscursosTexto(SenadoAPIScraper):
                 response_text=r0.text,
             )
         return 1
-
-    def _sem_texto(self, r0: requests.Response) -> bool:
-        """Diz se o 404 é o da API para este pronunciamento, sem ``detail`` (o de rota inexistente o traz)."""
-        try:
-            corpo = r0.json()
-        except ValueError:
-            return False
-        instancia = corpo.get('instance') if isinstance(corpo, dict) else None
-        return bool(instancia) and self._url.endswith(instancia) and 'detail' not in corpo
 
     def _parse_page(self, path: str) -> pd.DataFrame:
         """O texto da página inteiro, com as quebras de linha como LF (a página foi gravada no formato do sistema)."""

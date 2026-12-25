@@ -30,6 +30,7 @@ from .exceptions import (
 from .scrapers.ans import ScraperANS
 from .scrapers.anvisa import ScraperANVISA
 from .scrapers.camara import ScraperCamaraDeputados
+from .scrapers.camara_arquivos import ScraperCamaraArquivos
 from .scrapers.camara_deputados import (
     ScraperCamaraDeputadosDetalhes,
     ScraperCamaraDeputadosFrentes,
@@ -140,7 +141,11 @@ from .scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
-from .scrapers.senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos
+from .scrapers.senado_taquigrafia import (
+    ScraperSenadoNotasTaquigraficas,
+    ScraperSenadoReunioesNotas,
+    ScraperSenadoVideos,
+)
 from .scrapers.senado_tramitacao import (
     ScraperSenadoAutores,
     ScraperSenadoDistribuicaoAutoria,
@@ -224,6 +229,31 @@ def camara_proposicoes(**kwargs: Any) -> ScraperCamaraProposicoes:
         >>> df = raspe.camara_proposicoes().raspar(pesquisa="telemedicina", ano=2020)
     """
     return ScraperCamaraProposicoes(**kwargs)
+
+
+def camara_arquivos(**kwargs: Any) -> ScraperCamaraArquivos:
+    """
+    Cria um raspador para os arquivos de dados abertos da Câmara (por ano, por legislatura ou únicos).
+
+    ``raspar(arquivo=..., ano=...)`` baixa um arquivo inteiro num pedido só: todos os votos de um ano
+    (``votacoesVotos``), as proposições apresentadas num ano (``proposicoes``), as despesas da cota
+    parlamentar de todos os deputados (``cotas``). ``orgaosDeputados`` pede ``legislatura``; os arquivos
+    únicos (``deputados``, ``frentes``...) não pedem nada. As colunas são as do CSV, em snake_case e como
+    texto, sem schema de saída; nos arquivos separados por ano ou legislatura, ``ano_arquivo`` ou
+    ``legislatura_arquivo`` vem na frente. Ano sem arquivo levanta ``ScraperError``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraArquivos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> votos = raspe.camara_arquivos().raspar(arquivo="votacoesVotos", ano=2024)
+        >>> deputados = raspe.camara_arquivos().raspar(arquivo="deputados")
+    """
+    return ScraperCamaraArquivos(**kwargs)
 
 
 def camara_votacoes(**kwargs: Any) -> ScraperCamaraVotacoes:
@@ -1756,6 +1786,27 @@ def senado_videos(**kwargs: Any) -> ScraperSenadoVideos:
     return ScraperSenadoVideos(**kwargs)
 
 
+def senado_reunioes_notas(**kwargs: Any) -> ScraperSenadoReunioesNotas:
+    """
+    Cria um raspador para o indicador de notas taquigráficas das reuniões de comissão (API de Dados Abertos do Senado).
+
+    Uma linha por reunião: se ela tem notas taquigráficas (S ou N) e o endereço da página delas no portal. O texto
+    das notas está em :func:`senado_notas_taquigraficas`. ``raspar()`` pede ``id_reuniao`` (o ``codigo`` de
+    :func:`senado_reunioes`), valor ou lista; a reunião inexistente sai sem linhas.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoReunioesNotas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_reunioes_notas().raspar(id_reuniao=[15061, 15032])
+    """
+    return ScraperSenadoReunioesNotas(**kwargs)
+
+
 def senado_ceaps(**kwargs: Any) -> ScraperSenadoCeaps:
     """
     Cria um raspador para as despesas da cota parlamentar dos senadores (CEAPS)
@@ -2404,6 +2455,7 @@ __all__ = [
     "senado_orcamento_oficios",
     "senado_notas_taquigraficas",
     "senado_videos",
+    "senado_reunioes_notas",
     "senado_ceaps",
     "senado_recursos_utilizados",
     "senado_auxilio_moradia",
@@ -2444,6 +2496,7 @@ __all__ = [
     "camara_frentes_detalhes",
     "camara_frentes_membros",
     "camara_legislaturas",
+    "camara_arquivos",
     "camara_lideres",
     "camara_mesa",
     "camara_partidos",

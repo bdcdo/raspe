@@ -81,3 +81,8 @@ class TestFiltros:
     def test_data_referencia_com_periodo_e_recusada(self, scraper, datas):
         with pytest.raises(ValidationError, match="data_referencia"):
             scraper.raspar(data_referencia="2010-03-15", **datas)
+
+    def test_data_referencia_em_branco_e_recusada_como_filtro_vazio(self, scraper):
+        """O dia em branco não passa por combinação com o período: é filtro vazio, que a base recusa."""
+        with pytest.raises(ValidationError, match="'data_referencia' não pode ser vazio"):
+            scraper.raspar(data_referencia=" ", data_inicio="2010-03-12")

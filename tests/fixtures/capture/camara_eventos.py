@@ -33,7 +33,6 @@ evento e órgão) são de 23/12/2026:
 - ``camara_eventos_pauta/no_results.json`` — 73020 (audiência pública, sem pauta): 0.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.camara_eventos import (
     ScraperCamaraEventos,
@@ -42,9 +41,7 @@ from raspe.scrapers.camara_eventos import (
     ScraperCamaraEventosOrgaos,
     ScraperCamaraEventosPauta,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
-
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_eventos" / "samples"
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 COMISSOES_JUNHO = {"cod_tipo_orgao": 2, "data_inicio": "2024-06-01", "data_fim": "2024-06-15"}
 JUNHO = {"data_inicio": "2024-06-01", "data_fim": "2024-06-30"}
@@ -62,12 +59,12 @@ PAUTA = (("evento.json", {"id_evento": 72163}, 1), ("no_results.json", {"id_even
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    capturar_cenarios(ScraperCamaraEventos(debug=False), EVENTOS, saida / "camara_eventos")
-    capturar_cenarios(ScraperCamaraEventosDetalhes(debug=False), DETALHES, saida / "camara_eventos_detalhes")
-    capturar_cenarios(ScraperCamaraEventosDeputados(debug=False), DEPUTADOS, saida / "camara_eventos_deputados")
-    capturar_cenarios(ScraperCamaraEventosOrgaos(debug=False), ORGAOS, saida / "camara_eventos_orgaos")
-    capturar_cenarios(ScraperCamaraEventosPauta(debug=False), PAUTA, saida / "camara_eventos_pauta")
+    saida = pasta_saida(__file__, __doc__)
+    capturar_tabela(ScraperCamaraEventos, EVENTOS, saida)
+    capturar_tabela(ScraperCamaraEventosDetalhes, DETALHES, saida)
+    capturar_tabela(ScraperCamaraEventosDeputados, DEPUTADOS, saida)
+    capturar_tabela(ScraperCamaraEventosOrgaos, ORGAOS, saida)
+    capturar_tabela(ScraperCamaraEventosPauta, PAUTA, saida)
 
 
 if __name__ == "__main__":

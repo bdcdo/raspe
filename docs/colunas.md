@@ -1533,7 +1533,7 @@ Schema: `OutputSenadoOrcamentoOficios`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `protocolo` | texto ou nulo | Protocolo pedido em `protocolo`, ou nulo. | CD261249149000 |
+| `protocolo` | texto ou nulo | Protocolo pedido em `protocolo`, em maiúsculas, ou nulo. | CD261249149000 |
 | `codigo` | inteiro ou nulo | Código pedido em `codigo`, ou nulo. | 1322 |
 | `id` | inteiro | Código do ofício. | 9085 |
 | `tratamento` | texto | Cargo de quem assina, como escrito no ofício (Deputado(a), Senador(a), Prefeito...). | Deputado(a) |
@@ -1923,6 +1923,16 @@ Schema: `OutputSenadoReunioes`.
 | `motivo_ultima_data_reuniao` | texto ou nulo | Motivo da última mudança de data. | . |
 | `num_reuniao_conjunta` | inteiro ou nulo | Número da reunião conjunta. | 16 |
 | `id_reuniao` | inteiro ou nulo | Reunião pedida em `id_reuniao`, igual a `codigo`; nula na busca por período. | 12437 |
+
+## `raspe.senado_reunioes_notas()`
+
+Schema: `OutputSenadoReunioesNotas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_reuniao` | inteiro | Reunião pedida em `id_reuniao`. | 15061 |
+| `indicador_notas_taquigraficas` | texto | Se a reunião tem notas taquigráficas: S ou N. | S |
+| `url_notas_taquigraficas` | texto ou nulo | Endereço da página das notas no portal do Senado; nulo sem notas. | https://www25.senado.leg.br/web/atividade/notas-taquigraficas/-/notas/r/15061 |
 
 ## `raspe.senado_senadores()` e `raspe.senado_senadores_afastados()`
 
@@ -2602,8 +2612,8 @@ Schema: `OutputSenadoVotacoesComissao`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_senador` | inteiro ou nulo | Senador pedido em `id_senador`, ou nulo. | 5672 |
-| `sigla_comissao` | texto ou nulo | Comissão pedida em `sigla_comissao`, ou nulo. | CCJ |
-| `materia` | texto ou nulo | Matéria pedida em `materia`, ou nulo. | PEC 45/2019 |
+| `sigla_comissao` | texto ou nulo | Comissão pedida em `sigla_comissao`, em maiúsculas, ou nulo. | CCJ |
+| `materia` | texto ou nulo | Matéria pedida em `materia`, em maiúsculas, ou nulo. | PEC 45/2019 |
 | `codigo_votacao` | inteiro | Código da votação. | 42401 |
 | `sigla_casa_colegiado` | texto | Casa da comissão: `SF` ou `CN`. | SF |
 | `codigo_reuniao` | inteiro | Código da reunião da comissão. | 15077 |

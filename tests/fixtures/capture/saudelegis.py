@@ -13,12 +13,9 @@ página que a contagem lê. O HTML passa por ``enxugar_html`` (sem
 ``<script>`` e ``<style>``).
 """
 
-from pathlib import Path
 
 from raspe.scrapers.saudelegis import ScraperSaudeLegis
 from tests.fixtures.capture._util import Espera, capturar_paginas_lidas, pasta_saida
-
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "saudelegis" / "samples" / "raspar"
 
 # (pesquisa, arquivos, o que a busca tem de dar): um arquivo por página. A typical tem
 # duas páginas; a single_page, uma; a no_results, nenhuma.
@@ -30,7 +27,7 @@ CENARIOS: tuple[tuple[str, tuple[str, ...], Espera], ...] = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__, "raspar")
     saida.mkdir(parents=True, exist_ok=True)
     for pesquisa, arquivos, espera in CENARIOS:
         capturar_paginas_lidas(ScraperSaudeLegis(debug=False), pesquisa, arquivos, saida, espera)

@@ -87,6 +87,7 @@ from raspe.schemas import (
     InputSenadoReferencias,
     InputSenadoRelatorias,
     InputSenadoReunioes,
+    InputSenadoReunioesNotas,
     InputSenadoSenadores,
     InputSenadoSenadoresAfastados,
     InputSenadoSenadoresComissoes,
@@ -191,6 +192,7 @@ from raspe.schemas import (
     OutputSenadoReferencias,
     OutputSenadoRelatorias,
     OutputSenadoReunioes,
+    OutputSenadoReunioesNotas,
     OutputSenadoSenadores,
     OutputSenadoSenadoresApartes,
     OutputSenadoSenadoresCargos,
@@ -219,6 +221,7 @@ from raspe.schemas.documentacao import descobrir_raspadores, fabricas_por_raspad
 from raspe.scrapers.ans import ScraperANS
 from raspe.scrapers.anvisa import ScraperANVISA
 from raspe.scrapers.camara import ScraperCamaraDeputados
+from raspe.scrapers.camara_arquivos import ScraperCamaraArquivos
 from raspe.scrapers.camara_deputados import (
     ScraperCamaraDeputadosDetalhes,
     ScraperCamaraDeputadosFrentes,
@@ -334,7 +337,11 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
-from raspe.scrapers.senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos
+from raspe.scrapers.senado_taquigrafia import (
+    ScraperSenadoNotasTaquigraficas,
+    ScraperSenadoReunioesNotas,
+    ScraperSenadoVideos,
+)
 from raspe.scrapers.senado_tramitacao import (
     ScraperSenadoAutores,
     ScraperSenadoDistribuicaoAutoria,
@@ -551,6 +558,10 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoVideos: Registro(
         InputSenadoTaquigrafia, OutputSenadoVideos, ScraperSenadoVideos, "senado_taquigrafia",
         _amostras("senado_videos", "sessao", "reuniao"),
+    ),
+    ScraperSenadoReunioesNotas: Registro(
+        InputSenadoReunioesNotas, OutputSenadoReunioesNotas, ScraperSenadoReunioesNotas, "senado_taquigrafia",
+        _amostras("senado_reunioes_notas", "com_notas", "sem_notas"),
     ),
     ScraperSenadoCeaps: Registro(
         InputSenadoCeaps, OutputSenadoCeaps, ScraperSenadoCeaps, "senado_adm",
@@ -827,6 +838,15 @@ ENTRADAS: dict[type[AbstractScraper], type[InputBase]] = {
     classe: classe.schema_entrada for classe in descobrir_raspadores() if classe.schema_entrada is not None
 }
 
+# Raspadores sem schema de saída -> motivo e onde fica a guarda equivalente. Só a exceção aprovada na #29.
+SEM_SCHEMA_DE_SAIDA: dict[type[AbstractScraper], str] = {
+    ScraperCamaraArquivos: (
+        "Cada arquivo da Câmara tem colunas próprias, que ela muda sem aviso. As colunas saem do cabeçalho do "
+        "CSV; os contratos de tests/camara_arquivos/ as conferem por igualdade, e o catálogo de arquivos "
+        "(raspe.schemas.camara_arquivos.ARQUIVOS) é conferido contra a página da Câmara no teste integration."
+    ),
+}
+
 BASES_INTERMEDIARIAS: dict[type[AbstractScraper], str] = {
     ScraperDatalegis: "Base de ScraperANS e ScraperANVISA, sem fábrica pública; os schemas são os das filhas.",
 }
@@ -843,7 +863,7 @@ def test_todo_raspador_esta_registrado():
     fora = [
         f"{classe.__name__} (fábricas: {_fabricas(classe) or 'nenhuma'})"
         for classe in descobrir_raspadores()
-        if classe not in ESPERADOS and classe not in BASES_INTERMEDIARIAS
+        if classe not in ESPERADOS and classe not in BASES_INTERMEDIARIAS and classe not in SEM_SCHEMA_DE_SAIDA
     ]
     assert not fora, (
         "Raspadores sem schema registrado em tests/schemas/test_schema_coverage.py: "
@@ -856,7 +876,16 @@ def test_listas_apontam_para_raspadores_que_existem():
     descobertos = set(descobrir_raspadores())
     assert set(ESPERADOS) <= descobertos
     assert set(BASES_INTERMEDIARIAS) <= descobertos
+    assert set(SEM_SCHEMA_DE_SAIDA) <= descobertos
     assert not set(ESPERADOS) & set(BASES_INTERMEDIARIAS)
+    assert not set(SEM_SCHEMA_DE_SAIDA) & (set(ESPERADOS) | set(BASES_INTERMEDIARIAS))
+
+
+@pytest.mark.parametrize("classe", list(SEM_SCHEMA_DE_SAIDA), ids=lambda classe: classe.__name__)
+def test_sem_schema_de_saida_tem_entrada_e_fabrica(classe):
+    """A exceção é só a saída: a entrada continua validada, e a fábrica pública existe."""
+    assert classe.schema_saida is None and classe.schema_entrada is not None
+    assert _fabricas(classe), f"{classe.__name__} não tem fábrica pública"
 
 
 def test_toda_fabrica_publica_devolve_raspador_descoberto():

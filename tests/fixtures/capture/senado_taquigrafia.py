@@ -12,17 +12,20 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   texto cortado e as primeiras falas.
 - Vídeos (``senado_videos``): ``sessao``, os primeiros trechos da sessão 594169;
   ``reuniao``, os dois trechos da reunião 15014.
+- Indicador de notas (``senado_reunioes_notas``): ``com_notas``, a reunião 15061;
+  ``sem_notas``, a reunião 15032; ``no_results``, a reunião inexistente 99999999 (200 sem corpo).
 
-O encontro sem notas ou sem vídeo responde 404, que o teste de contrato simula.
+O 404 do encontro sem notas ou sem vídeo, que o teste de contrato simula, está descrito no
+módulo do raspador.
 """
 
-import json
-from pathlib import Path
+from raspe.scrapers.senado_taquigrafia import (
+    ScraperSenadoNotasTaquigraficas,
+    ScraperSenadoReunioesNotas,
+    ScraperSenadoVideos,
+)
+from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida
 
-from raspe.scrapers.senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos
-from tests.fixtures.capture._util import capturar_cenarios, json_compacto, pasta_saida
-
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_taquigrafia" / "samples"
 QUARTOS = 3
 FALAS_POR_QUARTO = 3
 LETRAS_DO_TEXTO = 300
@@ -38,40 +41,44 @@ VIDEOS = (
     ("sessao.json", {"id_sessao": 594169}, 1),
     ("reuniao.json", {"id_reuniao": 15014}, 1),
 )
+INDICADOR = (
+    ("com_notas.json", {"id_reuniao": 15061}, 1),
+    ("sem_notas.json", {"id_reuniao": 15032}, 1),
+    ("no_results.json", {"id_reuniao": 99999999}, 1),
+)
 
 
 def _quarto_enxuto(quarto: dict) -> dict:
     if quarto.get("texto"):
         quarto["texto"] = quarto["texto"][:LETRAS_DO_TEXTO]
-    # A fala única vem como objeto, que fica como veio.
-    if isinstance(quarto.get("itens"), list):
-        quarto["itens"] = quarto["itens"][:FALAS_POR_QUARTO]
+    cortar_lista(quarto, "itens", itens=FALAS_POR_QUARTO)
     return quarto
 
 
-def _notas_enxutas(corpo: bytes) -> bytes:
-    resposta = json.loads(corpo)
+@enxugar_json
+def _notas_enxutas(resposta: dict) -> dict:
     notas = resposta["notasTaquigraficas"]
     quartos = notas["quartos"]
     # O quarto único vem como objeto, que fica como veio.
     notas["quartos"] = (
         [_quarto_enxuto(q) for q in quartos[:QUARTOS]] if isinstance(quartos, list) else _quarto_enxuto(quartos)
     )
-    return json_compacto(resposta)
+    return resposta
 
 
-def _videos_enxutos(corpo: bytes) -> bytes:
-    return json_compacto(json.loads(corpo)[:TRECHOS])
+@enxugar_json
+def _videos_enxutos(trechos: list) -> list:
+    return trechos[:TRECHOS]
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     for classe, cenarios, enxugar in (
         (ScraperSenadoNotasTaquigraficas, NOTAS, _notas_enxutas),
         (ScraperSenadoVideos, VIDEOS, _videos_enxutos),
+        (ScraperSenadoReunioesNotas, INDICADOR, None),
     ):
-        raspador = classe(debug=False)
-        capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower(), enxugar=enxugar)
+        capturar_tabela(classe, cenarios, saida, enxugar)
 
 
 if __name__ == "__main__":

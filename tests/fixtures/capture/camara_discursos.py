@@ -19,23 +19,20 @@ O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12
 - ``no_results.json`` — 74041 na 56ª legislatura (fora da Câmara): 0.
 """
 
-import json
-from pathlib import Path
 
 from raspe.scrapers.camara_discursos import ScraperCamaraDiscursos
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_discursos" / "samples"
 TRANSCRICAO_MAX = 200
 
 
-def transcricao_curta(corpo: bytes) -> bytes:
+@enxugar_json
+def transcricao_curta(dados: dict) -> dict:
     """Corta a transcrição de cada discurso em ``TRANSCRICAO_MAX`` caracteres."""
-    dados = json.loads(corpo)
     for discurso in dados["dados"]:
         if discurso.get("transcricao"):
             discurso["transcricao"] = discurso["transcricao"][:TRANSCRICAO_MAX]
-    return json.dumps(dados, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    return dados
 
 
 LEGISLATURA_56 = {"data_inicio": "2019-02-01", "data_fim": "2023-01-31"}
@@ -48,8 +45,8 @@ DISCURSOS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    capturar_cenarios(ScraperCamaraDiscursos(debug=False), DISCURSOS, saida / "camara_discursos", transcricao_curta)
+    saida = pasta_saida(__file__, __doc__)
+    capturar_tabela(ScraperCamaraDiscursos, DISCURSOS, saida, transcricao_curta)
 
 
 if __name__ == "__main__":

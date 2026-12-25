@@ -9,7 +9,7 @@ from typing import Any
 
 from pydantic import Field
 
-from .base import AnoMixin, IntervaloDatasMixin, OutputRaiz, TextoAparado, campo_de_ids
+from .base import AnoMixin, IntervaloDatasMixin, OutputRaiz, TextoMaiusculo, campo_de_ids
 
 _VOTO_ALAN_RICK = {
     "codigoParlamentar": 5672, "descricaoVotoParlamentar": None, "nomeParlamentar": "Alan Rick",
@@ -38,8 +38,8 @@ class InputSenadoVotacoes(AnoMixin, IntervaloDatasMixin):
     codigo_materia: int | None = Field(
         default=None, description="Código da matéria votada no sistema anterior do Senado (MATE).", examples=[136886]
     )
-    sigla_tipo: TextoAparado | None = Field(
-        default=None, description="Sigla do tipo da proposição votada, como o Senado a escreve.", examples=["PEC"]
+    sigla_tipo: TextoMaiusculo | None = Field(
+        default=None, description="Sigla do tipo da proposição votada, sem diferenciar maiúsculas.", examples=["PEC"]
     )
     numero: int | None = Field(
         default=None, ge=1, description="Número da proposição votada (o 45 de PEC 45/2019).", examples=[45]
@@ -59,8 +59,10 @@ class InputSenadoVotacoesComissao(IntervaloDatasMixin):
     """
 
     id_senador: int | list[int] | None = campo_de_ids("Código do senador votante.", 5672)
-    sigla_comissao: str | list[str] | None = campo_de_ids("Sigla da comissão (CCJ, CAE, CAS...).", "CCJ")
-    materia: str | list[str] | None = campo_de_ids(
+    sigla_comissao: TextoMaiusculo | list[TextoMaiusculo] | None = campo_de_ids(
+        "Sigla da comissão (CCJ, CAE, CAS...).", "CCJ"
+    )
+    materia: TextoMaiusculo | list[TextoMaiusculo] | None = campo_de_ids(
         "Matéria votada, como `SIGLA NÚMERO/ANO` (a `identificacao` de `raspe.senado_processos()`).", "PEC 45/2019"
     )
 
@@ -168,9 +170,11 @@ class OutputSenadoVotacoesComissao(OutputRaiz):
     """
 
     id_senador: int | None = Field(description="Senador pedido em `id_senador`, ou nulo.", examples=[5672])
-    sigla_comissao: str | None = Field(description="Comissão pedida em `sigla_comissao`, ou nulo.",
+    sigla_comissao: str | None = Field(description="Comissão pedida em `sigla_comissao`, em maiúsculas, ou nulo.",
                                        examples=["CCJ"])
-    materia: str | None = Field(description="Matéria pedida em `materia`, ou nulo.", examples=["PEC 45/2019"])
+    materia: str | None = Field(
+        description="Matéria pedida em `materia`, em maiúsculas, ou nulo.", examples=["PEC 45/2019"]
+    )
     codigo_votacao: int = Field(description="Código da votação.", examples=[42401])
     sigla_casa_colegiado: str = Field(description="Casa da comissão: `SF` ou `CN`.", examples=["SF"])
     codigo_reuniao: int = Field(description="Código da reunião da comissão.", examples=[15077])

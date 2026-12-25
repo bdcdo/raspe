@@ -15,7 +15,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, campo_de_ids
+from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoMaiusculo, campo_de_ids
 from .senado_senadores import InputSenadoPorSenador, _PorSenador
 
 _RESUMO = "Resumo do pronunciamento."
@@ -37,7 +37,7 @@ def _url_diario(dia: str, pagina: str) -> str:
 class _FiltrosSessao(InputBase):
     """Filtros de sessão, comuns às listas por período e por senador."""
 
-    tipo_sessao: TextoAparado | None = Field(
+    tipo_sessao: TextoMaiusculo | None = Field(
         default=None,
         description="Sigla do tipo de sessão (DOR é a deliberativa ordinária; a lista está em /plenario/tiposSessao).",
         examples=["DOR"],

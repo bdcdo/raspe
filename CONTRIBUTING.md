@@ -22,7 +22,7 @@ imóveis funcionais, escritórios de apoio.
 - `raspe.camara()` e `raspe.senado()` ficam como estão (HTML): as APIs não buscam normas por
   palavra-chave.
 - Os arquivos anuais da Câmara entram em `camara_arquivos(...)`, exceção à regra do schema de
-  saída (as colunas variam por arquivo).
+  saída (as colunas variam por arquivo; ver [a exceção](#a-exceção-camara_arquivos)).
 - Fora do escopo: cache, rate limit configurável, async, helpers de join e CLI.
 
 ## A série de PRs
@@ -71,6 +71,26 @@ atualize a branch com a `main` antes de cada merge.
 5. **Sem repetir a base.** A tabela e os contratos usam o que a base e os helpers já declaram
    (passos 3 e 5); o `tests/apis/test_guardas_base.py` reprova a cópia local.
 
+### A exceção: `camara_arquivos`
+
+`raspe.camara_arquivos()` não declara `schema_saida`, nem passa pela base declarativa. Os 33
+arquivos têm colunas próprias, que a Câmara muda sem aviso, e um schema por arquivo repetiria em
+Python 33 cabeçalhos que o próprio CSV já traz. O raspador devolve as colunas do cabeçalho, em
+snake_case e como texto. O que faz as vezes do schema:
+
+- **Entrada.** O `schema_entrada` (`InputCamaraArquivos`) existe e confere o nome do arquivo contra
+  o catálogo (`raspe.schemas.camara_arquivos.ARQUIVOS`), e o raspador exige o ano ou a legislatura
+  que cada arquivo pede.
+- **Colunas.** Os contratos de `tests/camara_arquivos/` conferem as colunas por igualdade, contra o
+  cabeçalho dos samples, e a busca vazia (arquivo só com cabeçalho) mantém as colunas.
+- **Catálogo.** O teste `integration` de `tests/camara_arquivos/test_catalogo.py` compara o catálogo
+  com a página de arquivos da Câmara e pede cada arquivo; é o equivalente ao teste de cobertura dos
+  Swaggers. O registro fica em `SEM_SCHEMA_DE_SAIDA`, em `tests/schemas/test_schema_coverage.py`,
+  com o motivo.
+
+Por não ter schema de saída, a tabela não aparece em [`docs/colunas.md`](docs/colunas.md); o
+README descreve as colunas e as regras dos arquivos.
+
 ## Como acrescentar uma tabela
 
 A base declarativa ([`src/raspe/api_scraper.py`](src/raspe/api_scraper.py)) faz a paginação, a
@@ -86,8 +106,8 @@ O Swagger não conta os cortes silenciosos. Para cada endpoint, confira com `cur
   a rota exige `data_inicio` (`exige_periodo=True`). Compare também só `dataInicio` com `dataInicio`
   mais `dataFim` de hoje: se der menos, a API filtra pelo início do registro (`ate_hoje=True`).
 - **Com as duas datas**, qual a maior distância aceita (a API responde 400 além dela) e se as
-  datas precisam cair no mesmo ano. Isso vira `meses_por_consulta` ou `mesmo_ano`. A rota que só
-  recebe o início e vai até o fim do mês dele vira `mesmo_mes` com `coluna_data`.
+  datas precisam cair no mesmo ano. Isso vira `meses_por_consulta` ou `calendario="ano"`. A rota que
+  só recebe o início e vai até o fim do mês dele vira `calendario="mes"` com `coluna_data`.
 - **Dia a dia**: a soma de `dataInicio=dataFim=D` e `dataInicio=dataFim=D+1` deve bater com
   `dataInicio=D&dataFim=D+1`. Nas votações da Câmara não bate: o filtro deixa de fora quase todo
   o último dia. Onde isso acontecer, declare `coluna_data` na rota.
@@ -104,7 +124,8 @@ Escreva o que achou, com data e números, na docstring da classe.
 - Entrada: herda de `InputBase` (ou de `IntervaloDatasMixin`, se tiver `data_inicio` e
   `data_fim`), com cada `id_*` como `int | list[int] | None` (ou `str`, se o id for texto), montado
   com `campo_de_ids(...)` (`obrigatorio=True` quando `rotas` não tem a chave `None`, a rota sem
-  id), e os filtros que as rotas aceitam.
+  id), e os filtros que as rotas aceitam. Filtro de um dia só usa o tipo `Dia` de `schemas/base.py`,
+  que aceita os três formatos e `date` e vai à API no `formato_data` da rota.
 - Saída: herda de `OutputRaiz` (sem `termo_busca`: quem diz de onde veio a linha é a coluna de
   id). Primeiro as colunas de id, com o nome do parâmetro, e depois os campos do item na ordem da
   API, já achatados e em snake_case (`deputado_sigla_partido`). Campo que pode faltar ou vir
@@ -129,12 +150,14 @@ A tabela da Câmara herda de `CamaraAPIScraper`, que já traz a raiz (`API_CAMAR
 [`Rota`](src/raspe/api_scraper.py): `paginada`, `filtros` (parâmetro de `raspar()` -> da API;
 `FILTROS_DE_DATA` para `data_inicio` e `data_fim`), `fixos` (ordenação estável: `ORDEM_POR_ID` nas
 listas paginadas da Câmara que a aceitam; os sub-recursos costumam responder 400),
-`meses_por_consulta`, `mesmo_ano` (na rota que divide o período sem `exige_periodo`, a base
-recusa `data_fim` sem `data_inicio`), `mesmo_mes` (rota que só recebe o início e vai até o fim do mês),
+`meses_por_consulta` e `calendario` (`"ano"` ou `"mes"`: uma consulta por ano ou mês do calendário; na
+rota que divide o período sem `exige_periodo`, a base recusa `data_fim` sem `data_inicio`; a rota que só
+recebe o início e vai até o fim do mês não manda `data_fim` e corta pela `coluna_data`),
 `exige_periodo`, `ate_hoje` (sem `data_fim`, a API filtra pelo início do
 registro: a base manda a de hoje), `coluna_data` (em YYYY-MM-DD, com ou sem hora, ou DD/MM/YYYY),
-`formato_data` (`%Y%m%d` em boa parte do Senado),
-`dispensam_periodo` (filtros com que a API deixa de limitar o período), `corpo_vazio_sem_registros`
+`formato_data` (`%Y%m%d` em boa parte do Senado; vale para o período e para todo filtro `Dia`),
+`dispensam_periodo` (filtros com que a API deixa de limitar o período; o id que vai na query e dispensa o
+período entra aqui, e a mesma rota serve à chave do id e à `None`), `corpo_vazio_sem_registros`
 (a API responde 200 sem corpo quando não há registro) e `padrao_id` (regex com
 grupos nomeados que dividem o id no caminho: `PEC 45/2019` em `/materia/{sigla}/{numero}/{ano}`;
 a barra que um grupo casa fica no caminho, para listas de dois ou três trechos num `/{lista}`).
@@ -171,10 +194,13 @@ inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagi
 ### 5. Samples e contratos
 
 - Script de captura por área, `tests/fixtures/capture/<area>.py`, que usa as classes do raspe
-  (o teste de proveniência confere) e grava em `tests/<area>/samples/<fabrica>/`. Escreva na
-  docstring do script o total de cada cenário e a data da captura.
-- Nenhum CPF real nos samples: troque o CPF de deputado e o de fornecedor pessoa física por
-  `CPF_FICTICIO` (`tests/test_samples_guardas.py`).
+  (o teste de proveniência confere) e grava em `tests/<area>/samples/<fabrica>/` com
+  `capturar_tabela` e os helpers de `tests/fixtures/capture/_util.py` (ver o README da pasta).
+  Escreva na docstring do script o total de cada cenário e a data da captura.
+- Nenhum CPF real nos samples: troque por `CPF_FICTICIO`, com o `sem_cpf` de `_util.py`, o CPF de
+  deputado, o de fornecedor pessoa física e o login de servidor que é CPF. A guarda
+  (`tests/test_samples_guardas.py`) acusa também qualquer número de 11 dígitos com dígito
+  verificador de CPF válido fora de `CAMPOS_SEM_CPF`. A saída dos raspadores não mascara nada.
 - Contratos em `tests/<area>/test_raspar_contract.py` (e `test_raspar_<grupo>_contract.py`, quando a
   área tem várias tabelas), com `responses` e `query_param_matcher` na query exata: use, de
   `tests/_helpers.py`, `registrar_api` (rota sem paginação) e `registrar_pagina_api` (página com

@@ -22,6 +22,7 @@ from .base import (
     validar_entrada,
 )
 from .camara import InputCamara, OutputCamara
+from .camara_arquivos import InputCamaraArquivos
 from .camara_deputados import (
     InputCamaraDeputados,
     InputCamaraDeputadosOrgaos,
@@ -210,7 +211,13 @@ from .senado_sessoes import (
     OutputSenadoSessoesPauta,
     OutputSenadoSessoesResultados,
 )
-from .senado_taquigrafia import InputSenadoTaquigrafia, OutputSenadoNotasTaquigraficas, OutputSenadoVideos
+from .senado_taquigrafia import (
+    InputSenadoReunioesNotas,
+    InputSenadoTaquigrafia,
+    OutputSenadoNotasTaquigraficas,
+    OutputSenadoReunioesNotas,
+    OutputSenadoVideos,
+)
 from .senado_tramitacao import (
     InputSenadoAutores,
     InputSenadoDistribuicaoAutoria,
@@ -243,6 +250,7 @@ __all__ = [
     "InputBase",
     "InputCFM",
     "InputCamara",
+    "InputCamaraArquivos",
     "InputCamaraReferencias",
     "InputCamaraGrupos",
     "InputCamaraGruposMembros",
@@ -303,6 +311,7 @@ __all__ = [
     "InputSenadoOrcamentoLotes",
     "InputSenadoOrcamentoOficios",
     "InputSenadoTaquigrafia",
+    "InputSenadoReunioesNotas",
     "InputSenadoCeaps",
     "InputSenadoRecursosUtilizados",
     "InputSenadoAdmSemFiltro",
@@ -409,6 +418,7 @@ __all__ = [
     "OutputSenadoOrcamentoOficios",
     "OutputSenadoNotasTaquigraficas",
     "OutputSenadoVideos",
+    "OutputSenadoReunioesNotas",
     "OutputSenadoCeaps",
     "OutputSenadoRecursosUtilizados",
     "OutputSenadoAuxilioMoradia",

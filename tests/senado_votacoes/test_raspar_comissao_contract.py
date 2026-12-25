@@ -51,6 +51,15 @@ class TestRasparContract:
         assert (df["identificacao_materia"] == "PEC 45/2019").all()
 
     @responses.activate(assert_all_requests_are_fired=True)
+    def test_materia_em_minusculas_vai_em_maiusculas(self, scraper):
+        """A rota diferencia a caixa: ``/materia/pec/45/2019`` volta vazia (visto ao vivo em 2026-12-24)."""
+        _registrar("/materia/PEC/45/2019", "materia")
+
+        df = scraper.raspar(materia="pec 45/2019")
+
+        assert (df["materia"] == "PEC 45/2019").all() and len(df) == 5
+
+    @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self, scraper):
         _registrar("/materia/PL/2253/2022", "no_results")
 

@@ -31,7 +31,6 @@ O sample guarda só o corpo. O total do header ``X-Total-Count`` (impresso como
   ``2196833-397``, votação sem votos nem orientações registrados.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.camara_votacoes import (
     ScraperCamaraOrientacoes,
@@ -39,9 +38,7 @@ from raspe.scrapers.camara_votacoes import (
     ScraperCamaraVotacoesDetalhes,
     ScraperCamaraVotos,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
-
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_votacoes" / "samples"
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 CCJC_MAIO_2023 = {"id_orgao": 2003, "data_inicio": "2023-05-01", "data_fim": "2023-05-31"}
 NOMINAIS = (("votacao_01.json", "1713431-120"), ("votacao_02.json", "1713431-127"))
@@ -66,13 +63,11 @@ SEM_VOTOS_REGISTRADOS = (("no_results.json", {"id_votacao": SEM_VOTOS}, 1),)
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    capturar_cenarios(ScraperCamaraVotacoes(debug=False), VOTACOES, saida / "camara_votacoes")
-    capturar_cenarios(ScraperCamaraVotacoesDetalhes(debug=False), DETALHES, saida / "camara_votacoes_detalhes")
-    capturar_cenarios(ScraperCamaraVotos(debug=False), POR_VOTACAO + SEM_VOTOS_REGISTRADOS, saida / "camara_votos")
-    capturar_cenarios(
-        ScraperCamaraOrientacoes(debug=False), POR_VOTACAO + SEM_VOTOS_REGISTRADOS, saida / "camara_orientacoes"
-    )
+    saida = pasta_saida(__file__, __doc__)
+    capturar_tabela(ScraperCamaraVotacoes, VOTACOES, saida)
+    capturar_tabela(ScraperCamaraVotacoesDetalhes, DETALHES, saida)
+    capturar_tabela(ScraperCamaraVotos, POR_VOTACAO + SEM_VOTOS_REGISTRADOS, saida)
+    capturar_tabela(ScraperCamaraOrientacoes, POR_VOTACAO + SEM_VOTOS_REGISTRADOS, saida)
 
 
 if __name__ == "__main__":

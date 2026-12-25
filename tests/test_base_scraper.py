@@ -506,6 +506,17 @@ class TestRequestWithRetry:
         assert _DummyHTTPScraper()._request_with_retry({"q": "x"}).status_code == 200
 
     @responses.activate(registry=registries.OrderedRegistry)
+    def test_corpo_cortado_e_retentado(self, mocker):
+        mocker.patch("time.sleep")
+        responses.add(
+            responses.GET, "http://example.com/api",
+            body=requests.exceptions.ChunkedEncodingError("Connection broken: IncompleteRead"),
+        )
+        responses.add(responses.GET, "http://example.com/api", status=200, body="ok")
+
+        assert _DummyHTTPScraper()._request_with_retry({"q": "x"}).text == "ok"
+
+    @responses.activate(registry=registries.OrderedRegistry)
     def test_read_timeout_nao_e_retentado(self, mocker):
         mocker.patch("time.sleep")
         responses.add(responses.GET, "http://example.com/api", body=requests.ReadTimeout("travou"))

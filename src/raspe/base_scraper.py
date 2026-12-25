@@ -107,7 +107,7 @@ class BaseScraper(AbstractScraper):
 
     @property
     @abstractmethod
-    def type(self) -> Literal['JSON', 'HTML']:
+    def type(self) -> Literal['JSON', 'HTML', 'CSV']:
         ...
 
     @property
@@ -447,8 +447,8 @@ class BaseScraper(AbstractScraper):
     def _com_retry(self, enviar: Callable[[], requests.Response], max_retries: int | None = None) -> requests.Response:
         """Faz uma requisição com retry automático para rate limit e erros de servidor.
 
-        Implementa exponential backoff para erros 429 (rate limit), 5xx (servidor)
-        e falhas de conexão. Para 429, tenta usar o header Retry-After
+        Implementa exponential backoff para erros 429 (rate limit), 5xx (servidor),
+        falhas de conexão e corpo cortado no meio (``ChunkedEncodingError``). Para 429, tenta usar o header Retry-After
         se disponível, limitado a ``self.max_retry_after`` segundos.
 
         Args:
@@ -462,6 +462,7 @@ class BaseScraper(AbstractScraper):
             RateLimitError: Se o rate limit persistir após todas as tentativas.
             APIError: Se ocorrer erro de servidor após todas as tentativas.
             requests.ConnectionError: Se a conexão falhar em todas as tentativas.
+            requests.exceptions.ChunkedEncodingError: Se o corpo vier cortado em todas as tentativas.
             requests.ReadTimeout: Se o servidor não responder dentro de ``self.timeout``.
         """
         retries = max_retries if max_retries is not None else self.max_retries
@@ -471,9 +472,9 @@ class BaseScraper(AbstractScraper):
                 # Só a primeira tentativa espera o intervalo; entre as demais vale o backoff.
                 with self._intervalo.pedido(self.sleep_time if attempt == 0 else 0):
                     r = enviar()
-            except requests.ConnectionError as e:
-                # Inclui ConnectTimeout. O ReadTimeout sobe direto: o servidor recebeu o
-                # pedido e travou, e repetir só multiplicaria a espera.
+            except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError) as e:
+                # Inclui ConnectTimeout e o corpo que a conexão cortou no meio. O ReadTimeout sobe
+                # direto: o servidor recebeu o pedido e travou, e repetir só multiplicaria a espera.
                 if attempt == retries - 1:
                     raise
                 self.logger.warning(

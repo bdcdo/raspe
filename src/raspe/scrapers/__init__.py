@@ -12,6 +12,7 @@ efetivamente aberto.
 from .ans import ScraperANS
 from .anvisa import ScraperANVISA
 from .camara import ScraperCamaraDeputados
+from .camara_arquivos import ScraperCamaraArquivos
 from .camara_deputados import (
     ScraperCamaraDeputadosDetalhes,
     ScraperCamaraDeputadosFrentes,
@@ -123,7 +124,7 @@ from .senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
-from .senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos
+from .senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoReunioesNotas, ScraperSenadoVideos
 from .senado_tramitacao import (
     ScraperSenadoAutores,
     ScraperSenadoDistribuicaoAutoria,
@@ -145,6 +146,7 @@ __all__ = [
     "ScraperCamaraFrentesDetalhes",
     "ScraperCamaraFrentesMembros",
     "ScraperCamaraLegislaturas",
+    "ScraperCamaraArquivos",
     "ScraperCamaraLideres",
     "ScraperCamaraMesa",
     "ScraperCamaraBlocos",
@@ -215,6 +217,7 @@ __all__ = [
     "ScraperSenadoOrcamentoOficios",
     "ScraperSenadoNotasTaquigraficas",
     "ScraperSenadoVideos",
+    "ScraperSenadoReunioesNotas",
     "ScraperSenadoCeaps",
     "ScraperSenadoRecursosUtilizados",
     "ScraperSenadoAuxilioMoradia",

@@ -14,7 +14,7 @@ escreve.
 
 from pydantic import Field
 
-from .base import AnoMixin, InputBase, OutputRaiz, TextoAparado, TextoMaiusculo, campo_de_ids
+from .base import AnoMixin, InputBase, OutputRaiz, TextoMaiusculo, campo_de_ids
 
 _SIGLA_COMISSAO = "Sigla da comissão (CCJ, CAE, CAS...); não diferencia maiúsculas."
 _URL_PAGINA = "Página do parlamentar no portal do Senado."
@@ -30,7 +30,7 @@ class InputSenadoAutores(InputBase):
 class InputSenadoProcessosEmTramitacao(AnoMixin):
     """Parâmetros de ``ScraperSenadoProcessosEmTramitacao.raspar()``: filtros opcionais."""
 
-    sigla_tipo: TextoAparado | None = Field(
+    sigla_tipo: TextoMaiusculo | None = Field(
         default=None, description="Sigla do tipo de processo (PL, PEC, REQ...).", examples=["PEC"]
     )
     ano: int | None = Field(default=None, description="Ano do processo.", examples=[2023])

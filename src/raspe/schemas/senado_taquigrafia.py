@@ -1,7 +1,8 @@
 """Schemas das notas taquigráficas e dos vídeos das sessões e reuniões na API de Dados Abertos do Senado.
 
-Servem a ``raspe.senado_notas_taquigraficas()`` (o texto das notas, um quarto por linha) e a
-``raspe.senado_videos()`` (os trechos de vídeo, um por fala). As duas tabelas vão pela sessão
+Servem a ``raspe.senado_notas_taquigraficas()`` (o texto das notas, um quarto por linha), a
+``raspe.senado_videos()`` (os trechos de vídeo, um por fala) e a ``raspe.senado_reunioes_notas()``
+(se a reunião tem notas). As duas primeiras vão pela sessão
 plenária (``id_sessao``, o ``codigo_sessao`` de ``raspe.senado_sessoes()``) ou pela reunião de
 comissão (``id_reuniao``, o ``codigo`` de ``raspe.senado_reunioes()``).
 
@@ -26,6 +27,17 @@ class InputSenadoTaquigrafia(InputBase):
     )
     id_reuniao: int | list[int] | None = campo_de_ids(
         "Código da reunião de comissão, como `codigo` de `raspe.senado_reunioes()`.", 15066
+    )
+
+
+class InputSenadoReunioesNotas(InputBase):
+    """Parâmetros de ``ScraperSenadoReunioesNotas.raspar()``: a reunião, obrigatória."""
+
+    id_reuniao: int | list[int] = campo_de_ids(
+        "Código da reunião de comissão, como `codigo` de `raspe.senado_reunioes()`. A reunião inexistente sai sem "
+        "linhas.",
+        15061,
+        obrigatorio=True,
     )
 
 
@@ -196,4 +208,18 @@ class OutputSenadoVideos(OutputRaiz):
         default=None,
         description="Endereço da miniatura.",
         examples=["https://www12.senado.leg.br/portalcedoc/pcedoc/ThumbDb/000003/916/3916415u.jpg"],
+    )
+
+
+class OutputSenadoReunioesNotas(OutputRaiz):
+    """Indicador de notas taquigráficas da reunião (``/comissao/reuniao/notas/{id}``), uma linha por reunião."""
+
+    id_reuniao: int = Field(description="Reunião pedida em `id_reuniao`.", examples=[15061])
+    indicador_notas_taquigraficas: str = Field(
+        description="Se a reunião tem notas taquigráficas: S ou N.", examples=["S"]
+    )
+    url_notas_taquigraficas: str | None = Field(
+        default=None,
+        description="Endereço da página das notas no portal do Senado; nulo sem notas.",
+        examples=["https://www25.senado.leg.br/web/atividade/notas-taquigraficas/-/notas/r/15061"],
     )

@@ -11,6 +11,7 @@ from .abstract_scraper import AbstractScraper
 from .scrapers.ans import ScraperANS
 from .scrapers.anvisa import ScraperANVISA
 from .scrapers.camara import ScraperCamaraDeputados
+from .scrapers.camara_arquivos import ScraperCamaraArquivos
 from .scrapers.camara_deputados import (
     ScraperCamaraDeputadosDetalhes,
     ScraperCamaraDeputadosFrentes,
@@ -121,7 +122,11 @@ from .scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
-from .scrapers.senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos
+from .scrapers.senado_taquigrafia import (
+    ScraperSenadoNotasTaquigraficas,
+    ScraperSenadoReunioesNotas,
+    ScraperSenadoVideos,
+)
 from .scrapers.senado_tramitacao import (
     ScraperSenadoAutores,
     ScraperSenadoDistribuicaoAutoria,
@@ -164,6 +169,7 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "SENADO_ORCAMENTO_OFICIOS": ScraperSenadoOrcamentoOficios,
     "SENADO_NOTAS_TAQUIGRAFICAS": ScraperSenadoNotasTaquigraficas,
     "SENADO_VIDEOS": ScraperSenadoVideos,
+    "SENADO_REUNIOES_NOTAS": ScraperSenadoReunioesNotas,
     "SENADO_CEAPS": ScraperSenadoCeaps,
     "SENADO_RECURSOS_UTILIZADOS": ScraperSenadoRecursosUtilizados,
     "SENADO_AUXILIO_MORADIA": ScraperSenadoAuxilioMoradia,
@@ -208,6 +214,7 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "CAMARA_FRENTES_DETALHES": ScraperCamaraFrentesDetalhes,
     "CAMARA_FRENTES_MEMBROS": ScraperCamaraFrentesMembros,
     "CAMARA_LEGISLATURAS": ScraperCamaraLegislaturas,
+    "CAMARA_ARQUIVOS": ScraperCamaraArquivos,
     "CAMARA_LIDERES": ScraperCamaraLideres,
     "CAMARA_MESA": ScraperCamaraMesa,
     "CAMARA_PARTIDOS": ScraperCamaraPartidos,

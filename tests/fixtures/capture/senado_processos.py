@@ -28,12 +28,9 @@ Cenários capturados (contagens de 16/11/2026):
   23/12/2026).
 """
 
-from pathlib import Path
 
 from raspe.scrapers.senado_processos import ScraperSenadoProcessos
 from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
-
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_processos" / "samples" / "raspar"
 
 TERMO_DIVIDIDO = "inteligência artificial"
 
@@ -49,7 +46,7 @@ CENARIOS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__, "raspar")
     capturar_cenarios(ScraperSenadoProcessos(debug=False), CENARIOS, saida)
 
 
