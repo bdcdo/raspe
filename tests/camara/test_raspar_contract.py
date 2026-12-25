@@ -180,6 +180,7 @@ class TestTipoMateria:
         with pytest.raises(ValidationError, match="tipo_materia"):
             scraper.raspar(pesquisa="doenças raras", tipo_materia=tipo_materia)
 
+    @responses.activate
     def test_erro_sugere_o_tipo_parecido(self, scraper):
         with pytest.raises(ValidationError, match="Você quis dizer 'Lei Ordinária'"):
             scraper.raspar(pesquisa="doenças raras", tipo_materia="Lei Ordinaira")
