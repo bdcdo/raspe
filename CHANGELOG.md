@@ -23,6 +23,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   senadores em exercício, com os links de cada um em `formato="hal"`) e `raspe.senado_quantitativos_senadores()`
   (os senadores, os aposentados e as pensões na folha de pagamento, de 2017 a 2021, em JSON ou CSV), pela API de
   Dados Abertos Administrativos do Senado (#29).
+- Adicionado o suprimento de fundos do Senado pela API de Dados Abertos Administrativos, por ano, em JSON ou em CSV
+  (`formato="csv"`): `raspe.senado_supridos()` (quem recebeu), `raspe.senado_supridos_atos()` (os atos de concessão),
+  `raspe.senado_supridos_empenhos()`, `raspe.senado_supridos_transacoes()` (as compras desde 2020, um objeto por
+  linha) e `raspe.senado_supridos_movimentacoes()` (as compras até 2019, um subtipo de despesa por linha) (#29).
 - Adicionado `raspe.camara_arquivos()`, que lê como DataFrame os 33 arquivos de dados abertos da Câmara, um por
   chamada: os anuais (votações, votos, orientações, proposições, eventos, licitações e a cota parlamentar de todos os
   deputados num ano), o de órgãos por legislatura e os únicos (deputados, frentes, grupos, órgãos, funcionários). Sem

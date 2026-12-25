@@ -159,6 +159,13 @@ from .scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
+from .scrapers.senado_supridos import (
+    ScraperSenadoSupridos,
+    ScraperSenadoSupridosAtos,
+    ScraperSenadoSupridosEmpenhos,
+    ScraperSenadoSupridosMovimentacoes,
+    ScraperSenadoSupridosTransacoes,
+)
 from .scrapers.senado_taquigrafia import (
     ScraperSenadoNotasTaquigraficas,
     ScraperSenadoReunioesNotas,
@@ -2748,6 +2755,118 @@ def anvisa(**kwargs):
     return ScraperANVISA(**kwargs)
 
 
+def senado_supridos(**kwargs: Any) -> ScraperSenadoSupridos:
+    """
+    Cria um raspador para os servidores que receberam suprimento de fundos num ano
+    (API de Dados Abertos Administrativos do Senado).
+
+    Uma linha por ato de concessão, com o suprido, o órgão dele e o ato numa lista de um: quem recebeu vários atos se
+    repete. O suprimento de fundos é o adiantamento a um servidor para despesas que não esperam a contratação normal.
+    ``raspar()`` pede ``ano``, um por vez (a série começa em 2013).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSupridos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_supridos().raspar(ano=2025)
+        >>> df = raspe.senado_supridos().raspar(ano=2025, formato="csv")  # pelo CSV da API
+    """
+    return ScraperSenadoSupridos(**kwargs)
+
+
+def senado_supridos_atos(**kwargs: Any) -> ScraperSenadoSupridosAtos:
+    """
+    Cria um raspador para os atos de concessão de suprimento de fundos de um ano
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um ato por linha: o suprido, o processo, os totais, os prazos e, em listas, os empenhos e as compras.
+    ``raspar()`` pede ``ano``, um por vez (a série começa em 2013).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSupridosAtos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_supridos_atos().raspar(ano=2025)
+        >>> df = raspe.senado_supridos_atos().raspar(ano=2025, formato="csv")  # pelo CSV da API
+    """
+    return ScraperSenadoSupridosAtos(**kwargs)
+
+
+def senado_supridos_empenhos(**kwargs: Any) -> ScraperSenadoSupridosEmpenhos:
+    """
+    Cria um raspador para os empenhos dos atos de concessão de suprimento de fundos de um ano
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um empenho por linha, com a natureza da despesa e os valores concedido e executado. ``raspar()`` pede ``ano``,
+    um por vez (a série começa em 2013).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSupridosEmpenhos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_supridos_empenhos().raspar(ano=2025)
+        >>> df = raspe.senado_supridos_empenhos().raspar(ano=2025, formato="csv")  # pelo CSV da API
+    """
+    return ScraperSenadoSupridosEmpenhos(**kwargs)
+
+
+def senado_supridos_transacoes(**kwargs: Any) -> ScraperSenadoSupridosTransacoes:
+    """
+    Cria um raspador para as compras feitas com suprimento de fundos, desde 2020
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um objeto comprado por linha, com o fornecedor, o comprovante e o valor da transação, que se repetem em cada objeto
+    dela. ``raspar()`` pede ``ano``, um por vez. Até 2019, use ``senado_supridos_movimentacoes()``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSupridosTransacoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_supridos_transacoes().raspar(ano=2025)
+        >>> df = raspe.senado_supridos_transacoes().raspar(ano=2025, formato="csv")  # pelo CSV da API
+    """
+    return ScraperSenadoSupridosTransacoes(**kwargs)
+
+
+def senado_supridos_movimentacoes(**kwargs: Any) -> ScraperSenadoSupridosMovimentacoes:
+    """
+    Cria um raspador para as compras feitas com suprimento de fundos, até 2019
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um subtipo de despesa por linha, com o fornecedor, o comprovante e o valor da movimentação, que se repetem em cada
+    subtipo dela. Os subtipos podem ser também de outra movimentação: ver a coluna ``id``. ``raspar()`` pede ``ano``,
+    um por vez, de 2013 a 2019. De 2020 em diante, use ``senado_supridos_transacoes()``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSupridosMovimentacoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_supridos_movimentacoes().raspar(ano=2018)
+        >>> df = raspe.senado_supridos_movimentacoes().raspar(ano=2018, formato="csv")  # pelo CSV da API
+    """
+    return ScraperSenadoSupridosMovimentacoes(**kwargs)
+
+
 __all__ = [
     # Scrapers HTTP
     "presidencia",
@@ -2895,4 +3014,9 @@ __all__ = [
     "BrowserError",
     "SeleniumError",  # Alias para compatibilidade
     "DriverNotInstalledError",
+    "senado_supridos",
+    "senado_supridos_atos",
+    "senado_supridos_empenhos",
+    "senado_supridos_transacoes",
+    "senado_supridos_movimentacoes",
 ]

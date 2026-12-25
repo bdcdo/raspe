@@ -140,6 +140,13 @@ from .scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
+from .scrapers.senado_supridos import (
+    ScraperSenadoSupridos,
+    ScraperSenadoSupridosAtos,
+    ScraperSenadoSupridosEmpenhos,
+    ScraperSenadoSupridosMovimentacoes,
+    ScraperSenadoSupridosTransacoes,
+)
 from .scrapers.senado_taquigrafia import (
     ScraperSenadoNotasTaquigraficas,
     ScraperSenadoReunioesNotas,
@@ -206,6 +213,11 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "SENADO_ESTAGIARIOS": ScraperSenadoEstagiarios,
     "SENADO_GABINETES": ScraperSenadoGabinetes,
     "SENADO_QUANTITATIVOS_SENADORES": ScraperSenadoQuantitativosSenadores,
+    "SENADO_SUPRIDOS": ScraperSenadoSupridos,
+    "SENADO_SUPRIDOS_ATOS": ScraperSenadoSupridosAtos,
+    "SENADO_SUPRIDOS_EMPENHOS": ScraperSenadoSupridosEmpenhos,
+    "SENADO_SUPRIDOS_TRANSACOES": ScraperSenadoSupridosTransacoes,
+    "SENADO_SUPRIDOS_MOVIMENTACOES": ScraperSenadoSupridosMovimentacoes,
     "SENADO_AUTORES": ScraperSenadoAutores,
     "SENADO_PROCESSOS_EM_TRAMITACAO": ScraperSenadoProcessosEmTramitacao,
     "SENADO_DISTRIBUICAO_AUTORIA": ScraperSenadoDistribuicaoAutoria,

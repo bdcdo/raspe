@@ -218,6 +218,10 @@ COPIAS_SEM_BASE = {
     ("OutputCamaraMesa", "OutputCamaraPartidosLideres"): (
         "`cod_titulo` e `data_fim` não têm valor comum nas amostras das duas tabelas para servir de exemplo"
     ),
+    ("OutputSenadoSupridosMovimentacoes", "OutputSenadoSupridosTransacoes"): (
+        "as transações intercalam `tipo_inscricao_temp` e trocam a ordem de `valor`, `numero` e `rubricas`: a base "
+        "mudaria a ordem da API"
+    ),
 }
 
 

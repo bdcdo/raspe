@@ -238,6 +238,14 @@ from .senado_sessoes import (
     OutputSenadoSessoesPauta,
     OutputSenadoSessoesResultados,
 )
+from .senado_supridos import (
+    InputSenadoSupridos,
+    OutputSenadoSupridos,
+    OutputSenadoSupridosAtos,
+    OutputSenadoSupridosEmpenhos,
+    OutputSenadoSupridosMovimentacoes,
+    OutputSenadoSupridosTransacoes,
+)
 from .senado_taquigrafia import (
     InputSenadoReunioesNotas,
     InputSenadoTaquigrafia,
@@ -340,6 +348,7 @@ __all__ = [
     "InputSenadoTaquigrafia",
     "InputSenadoReunioesNotas",
     "InputSenadoCeaps",
+    "InputSenadoSupridos",
     "InputSenadoRecursosUtilizados",
     "InputSenadoAdmSemFiltro",
     "InputSenadoGabinetes",
@@ -473,6 +482,11 @@ __all__ = [
     "OutputSenadoEstagiarios",
     "OutputSenadoGabinetes",
     "OutputSenadoQuantitativosSenadores",
+    "OutputSenadoSupridos",
+    "OutputSenadoSupridosAtos",
+    "OutputSenadoSupridosEmpenhos",
+    "OutputSenadoSupridosTransacoes",
+    "OutputSenadoSupridosMovimentacoes",
     "OutputSenadoAutores",
     "OutputSenadoDistribuicaoAutoria",
     "OutputSenadoDistribuicaoRelatoria",

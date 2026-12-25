@@ -1011,6 +1011,52 @@ class _AdmCsv(SenadoAdmAPIScraper):
     colunas_csv = {"CODIGO": "codigo", "VALOR": "valor", "NOME": "nome", "ATIVO": "ativo"}
 
 
+class _OutputComPrefixo(OutputRaiz):
+    """Saída sintética com os campos do item sob um prefixo."""
+
+    codigo: int = Field(description="Código do registro.", examples=[7])
+    parte_codigo: int | None = Field(description="Código da parte.", examples=[1])
+
+
+class _AdmComPrefixo(SenadoAdmAPIScraper):
+    nome = "SENADO_ADM_PREFIXO"
+    schema_entrada = _InputComFormato
+    schema_saida = _OutputComPrefixo
+    explodir = ("partes", None)
+    prefixo_do_item = "parte"
+    rotas = {None: Rota("/v1/partes")}
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_explodir_com_prefixo_guarda_o_registro_sem_itens():
+    """O item que repete um campo do registro entra com prefixo, e o registro sem itens dá uma linha."""
+    responses.add(responses.GET, API_SENADO_ADM + "/v1/partes", json={"data": [
+        {"codigo": 7, "partes": [{"codigo": 1}, {"codigo": 2}]}, {"codigo": 8, "partes": []},
+    ]})
+
+    df = _AdmComPrefixo(debug=False).raspar()
+
+    assert df.values.tolist() == [[7, 1], [7, 2], [8, pd.NA]]
+
+
+@pytest.mark.parametrize(
+    ("registro", "mensagem"),
+    [
+        ({"codigo": 7, "partes": ["texto"]}, "um item de 'partes' .* não é um objeto"),
+        ({"codigo": 7, "pedacos": [{"codigo": 1}]}, "não traz a lista 'partes'"),
+        ({"codigo": 7, "partes": [{"codigo": 1}, {"cod": 2}]}, r"não traz os campos das colunas \['parte_codigo'\]"),
+        ({"codigo": 7, "partes": [{}]}, r"não traz os campos das colunas \['parte_codigo'\]"),
+        ({"codigo": 7, "parte": "x", "partes": [{"codigo": 1}]}, r"repete os campos \['parte'\]"),
+    ],
+)
+@responses.activate(assert_all_requests_are_fired=True)
+def test_explodir_com_prefixo_recusa_registro_fora_do_formato(registro, mensagem):
+    responses.add(responses.GET, API_SENADO_ADM + "/v1/partes", json={"data": [registro]})
+
+    with pytest.raises(APIError, match=mensagem):
+        _AdmComPrefixo(debug=False).raspar()
+
+
 def _registrar_csv(texto: str, tipo: str = "text/csv;charset=UTF-8") -> None:
     responses.add(responses.GET, API_SENADO_ADM + "/v1/valores/csv", body=texto.encode("utf-8"), content_type=tipo,
                   match=[matchers.header_matcher({"Accept": "text/csv, application/json"})])
