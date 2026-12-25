@@ -1416,10 +1416,48 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
     (``"1.915,00"``, no CSV e em parte do JSON) vira número nas colunas ``float``. A consulta
     sem registros (o ano sem despesas, o senador sem dados) responde 404 sem corpo e sai sem
     linhas; o 404 com corpo (rota inexistente) continua erro.
+
+    Atributos de classe (a subclasse declara, além dos de :class:`SenadoAPIScraper`):
+        prefixo_do_item: Nome sob o qual os campos do item de ``explodir`` entram no
+            registro, para o item que repete nomes do registro de fora: com ``"objeto"``,
+            o ``id`` de cada objeto da transação vira ``objeto_id``. Com ele, o registro
+            sem itens dá uma linha, com as colunas do item nulas, como no CSV da API. O item
+            tem de trazer todo campo que o schema declara sob o prefixo.
     """
 
     api_raiz = API_SENADO_ADM
     registros = ("data",)
+    prefixo_do_item: ClassVar[str | None] = None
+
+    def _explodido(self, item: dict[str, Any], campo: str, chave: str | None) -> list[dict[str, Any]]:
+        """Explode como :class:`SenadoAPIScraper`, com os campos do item sob ``prefixo_do_item``, se declarado.
+
+        Raises:
+            APIError: Também se o registro não trouxer a lista ``campo``, ou se um item não trouxer
+                um dos campos dele que o schema declara: a coluna, que aceita nulo por causa do
+                registro sem itens, sairia nula sem aviso.
+        """
+        prefixo = self.prefixo_do_item
+        if prefixo is None:
+            return super()._explodido(item, campo, chave)
+        if campo not in item:
+            raise APIError(
+                f"{self.nome_buscador}: um registro de {self._url} não traz a lista {campo!r}, e a coleta parou. "
+                f"Campos: {sorted(item)}"
+            )
+        itens = self._lista_embrulhada(item, campo, chave)
+        if not itens:
+            return [item]
+        com_prefixo = [{prefixo: dentro} if isinstance(dentro, dict) else dentro for dentro in itens]
+        linhas = super()._explodido({**item, campo: com_prefixo}, campo, None)
+        do_item = {coluna for coluna in self.colunas if coluna.startswith(f"{prefixo}_")}
+        for linha in linhas:
+            if faltando := do_item - achatar(linha).keys():
+                raise APIError(
+                    f"{self.nome_buscador}: um item de {campo!r} de um registro de {self._url} não traz os campos das "
+                    f"colunas {sorted(faltando)}, e a coleta parou. Campos: {sorted(linha[prefixo])}"
+                )
+        return linhas
 
     def _find_n_pags(self, r0: requests.Response) -> int:
         """Conta as páginas como :class:`APIScraper`, com o 404 sem corpo como consulta sem registros."""

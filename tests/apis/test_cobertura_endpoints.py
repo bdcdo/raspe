@@ -82,11 +82,6 @@ _ADM_CSV = (
     "/v1/servidores/quantitativos/cargos-funcoes/csv",
     "/v1/servidores/quantitativos/pessoal/csv",
     "/v1/servidores/remuneracoes/{ano}/{mes}/csv",
-    "/v1/supridos/atosConcessao/{ano}/csv",
-    "/v1/supridos/empenhos/{ano}/csv",
-    "/v1/supridos/movimentacoes/{ano}/csv",
-    "/v1/supridos/transacoes/{ano}/csv",
-    "/v1/supridos/{ano}/csv",
 )
 _ADM_SERVIDORES = (
     "/v1/gestao/diretores-e-coordenadores",
@@ -101,11 +96,6 @@ _ADM_SERVIDORES = (
     "/v1/servidores/quantitativos/cargos-funcoes",
     "/v1/servidores/quantitativos/pessoal",
     "/v1/servidores/remuneracoes/{ano}/{mes}",
-    "/v1/supridos/atosConcessao/{ano}",
-    "/v1/supridos/empenhos/{ano}",
-    "/v1/supridos/movimentacoes/{ano}",
-    "/v1/supridos/transacoes/{ano}",
-    "/v1/supridos/{ano}",
 )
 _ADM_CONTRATACOES = (
     "/v1/contratacoes/atas_registro_preco",
@@ -240,8 +230,8 @@ EXCLUIDOS = {
     },
     **{
         ("senado_adm", caminho): (
-            "servidores, aposentados e pensionistas do quadro, estagiários, gestão e suprimento de fundos: entram no "
-            "PR dos servidores da série de #29"
+            "servidores, aposentados e pensionistas do quadro, estagiários e gestão: entram no PR dos servidores da "
+            "série de #29"
         )
         for caminho in _ADM_SERVIDORES
     },

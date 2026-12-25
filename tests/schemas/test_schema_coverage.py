@@ -105,6 +105,7 @@ from raspe.schemas import (
     InputSenadoServidoresReferencias,
     InputSenadoSessoes,
     InputSenadoSessoesResultados,
+    InputSenadoSupridos,
     InputSenadoTaquigrafia,
     InputSenadoTermos,
     InputSenadoVetos,
@@ -232,6 +233,11 @@ from raspe.schemas import (
     OutputSenadoSessoesDetalhes,
     OutputSenadoSessoesPauta,
     OutputSenadoSessoesResultados,
+    OutputSenadoSupridos,
+    OutputSenadoSupridosAtos,
+    OutputSenadoSupridosEmpenhos,
+    OutputSenadoSupridosMovimentacoes,
+    OutputSenadoSupridosTransacoes,
     OutputSenadoTermos,
     OutputSenadoVetos,
     OutputSenadoVetosDispositivos,
@@ -377,6 +383,13 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesDetalhes,
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
+)
+from raspe.scrapers.senado_supridos import (
+    ScraperSenadoSupridos,
+    ScraperSenadoSupridosAtos,
+    ScraperSenadoSupridosEmpenhos,
+    ScraperSenadoSupridosMovimentacoes,
+    ScraperSenadoSupridosTransacoes,
 )
 from raspe.scrapers.senado_taquigrafia import (
     ScraperSenadoNotasTaquigraficas,
@@ -685,6 +698,26 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoQuantitativosSenadores: Registro(
         InputSenadoAdmSoFormato, OutputSenadoQuantitativosSenadores, ScraperSenadoQuantitativosSenadores,
         "senado_adm", _amostras("senado_quantitativos_senadores", "typical"),
+    ),
+    ScraperSenadoSupridos: Registro(
+        InputSenadoSupridos, OutputSenadoSupridos, ScraperSenadoSupridos, "senado_supridos",
+        _amostras("senado_supridos", "typical", "antigo"),
+    ),
+    ScraperSenadoSupridosAtos: Registro(
+        InputSenadoSupridos, OutputSenadoSupridosAtos, ScraperSenadoSupridosAtos, "senado_supridos",
+        _amostras("senado_supridos_atos", "typical", "antigo", "sem_empenhos"),
+    ),
+    ScraperSenadoSupridosEmpenhos: Registro(
+        InputSenadoSupridos, OutputSenadoSupridosEmpenhos, ScraperSenadoSupridosEmpenhos, "senado_supridos",
+        _amostras("senado_supridos_empenhos", "typical", "antigo"),
+    ),
+    ScraperSenadoSupridosTransacoes: Registro(
+        InputSenadoSupridos, OutputSenadoSupridosTransacoes, ScraperSenadoSupridosTransacoes, "senado_supridos",
+        _amostras("senado_supridos_transacoes", "typical", "sem_objetos"),
+    ),
+    ScraperSenadoSupridosMovimentacoes: Registro(
+        InputSenadoSupridos, OutputSenadoSupridosMovimentacoes, ScraperSenadoSupridosMovimentacoes, "senado_supridos",
+        _amostras("senado_supridos_movimentacoes", "typical", "antigo"),
     ),
     ScraperSenadoDiscursos: Registro(
         InputSenadoDiscursos, OutputSenadoDiscursos, ScraperSenadoDiscursos, "senado_discursos",

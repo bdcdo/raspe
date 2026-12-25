@@ -225,6 +225,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (gastos e gabinetes dos senadores) | `raspe.senado_ceaps()`, `senado_recursos_utilizados()`, `senado_auxilio_moradia()`, `senado_escritorios_apoio()`, `senado_gabinetes()`, `senado_quantitativos_senadores()` | As despesas da cota parlamentar (CEAPS), o resumo anual dos recursos de cada senador em exercício, o auxílio-moradia e os imóveis funcionais, os escritórios de apoio, o contato dos gabinetes e a contagem de senadores e ex-senadores na folha, pela API de Dados Abertos Administrativos |
 | Senado (ex-senadores aposentados) | `raspe.senado_senadores_aposentados()`, `senado_senadores_aposentados_regime()`, `senado_senadores_pensionistas()` | Os ex-senadores aposentados com a remuneração, os de cada regime (IPC, PSSC) com a data da aposentadoria e os pensionistas pelo IPC, pela API de Dados Abertos Administrativos |
 | Senado (servidores) | `raspe.senado_servidores()`, `senado_servidores_ativos()`, `senado_servidores_aposentados()`, `senado_servidores_cedidos_ao_senado()`, `senado_servidores_cedidos_pelo_senado()`, `senado_servidores_exonerados()`, `senado_servidores_pensionistas()`, `senado_servidores_referencias()`, `senado_estagiarios()` | O cadastro de servidores, os ativos com jornada e lotação, os aposentados, os cedidos, as exonerações, os pensionistas, as listas de cargos e lotações e os estagiários, pela API de Dados Abertos Administrativos |
+| Senado (suprimento de fundos) | `raspe.senado_supridos()`, `senado_supridos_atos()`, `senado_supridos_empenhos()`, `senado_supridos_transacoes()`, `senado_supridos_movimentacoes()` | Os adiantamentos a servidores para despesas: quem recebeu, os atos de concessão, os empenhos e as compras, pela API de Dados Abertos Administrativos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -880,6 +881,42 @@ Regras da API (vistas em 24/12/2026):
 - `cedidos/para-senado` (175) não inclui os da Infraero (53). `exercicio-provisorio` veio vazio, e o Swagger não descreve os campos dele: as colunas são as do cabeçalho do CSV que a API publica.
 - As exonerações começam em 2022, e a mesma pessoa pode ter várias. A lista de cargos repete nomes, e a de lotações só tem parte das siglas do cadastro.
 - As datas vêm em AAAA-MM-DD nos pensionistas e em DD/MM/AAAA nas demais tabelas.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: suprimento de fundos
+
+Cinco tabelas da API de Dados Abertos Administrativos do Senado sobre o suprimento de fundos, o adiantamento a um servidor para despesas que não esperam a contratação normal. Todas pedem `ano`, um por vez:
+
+```python
+import raspe
+
+# Quem recebeu suprimento de fundos e os atos de concessão
+raspe.senado_supridos().raspar(ano=2025)
+raspe.senado_supridos_atos().raspar(ano=2025)
+
+# Os empenhos dos atos
+raspe.senado_supridos_empenhos().raspar(ano=2025)
+
+# As compras: transações desde 2020, movimentações até 2019
+compras = raspe.senado_supridos_transacoes().raspar(ano=2025)
+total = compras.drop_duplicates("id")["valor"].sum()  # o valor se repete em cada objeto da transação
+antigas = raspe.senado_supridos_movimentacoes().raspar(ano=2018)
+total = antigas.drop_duplicates(["ano", "id"])["valor"].sum()  # o id se repete entre os anos
+
+# Qualquer uma delas, pelo CSV da API
+raspe.senado_supridos_transacoes().raspar(ano=2025, formato="csv")
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- A série começa em 2013. O ano fora dela sai vazio, como as transações até 2019 e as movimentações de 2020 em diante.
+- `codigo_ato_concessao` liga as tabelas; `codigo_suprido`, nos atos, é o `codigo` dos supridos. `senado_supridos()` traz uma linha por ato, e quem recebeu vários se repete (198 linhas e 60 pessoas em 2025).
+- As transações saem com uma linha por objeto comprado, e as movimentações, com uma por subtipo de despesa, como no CSV da API. Os campos da compra, inclusive o `valor`, se repetem nessas linhas. A transação sem objetos (três na série) fica com uma linha.
+- **Subtipos trocados nas movimentações.** A API usa o mesmo código para movimentações diferentes (532 códigos, sempre com uma de 2018 e outra de 2014 a 2018) e dá às duas os subtipos de ambas: são 1.064 das 3.230 movimentações. O `valor` da movimentação não é afetado; as colunas `subtipo_*` são. Em três códigos, as duas são de 2018, e a API traz uma delas duas vezes e deixa a outra de fora: o total certo do ato é o `valor_total_movimentacoes` de `senado_supridos_atos()`. Para achar os códigos repetidos, baixe os anos de 2014 a 2018.
+- Em 141 atos (140 de 2026), `empenhos` vem nulo mesmo com `valor_total_empenhos` maior que zero, e o ato também falta em `senado_supridos_empenhos()`. Quais são muda de um dia para o outro.
+- O CSV traz as mesmas linhas, com menos colunas nas três primeiras tabelas: faltam o ato (nos supridos), as listas e a publicação no boletim (nos atos) e as datas (nos empenhos), que saem nulos.
+- A API publica o CPF do fornecedor pessoa física sem máscara (em `inscricao` e, às vezes, no nome do microempreendedor), e o raspe não o altera.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
