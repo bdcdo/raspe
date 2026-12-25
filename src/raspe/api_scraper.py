@@ -152,7 +152,7 @@ class Rota:
     padrao_id: str | None = None
 
     def __post_init__(self) -> None:
-        """Confere as combinações que ``calendario`` e ``corpo_vazio_sem_registros`` supõem.
+        """Confere as combinações que ``exige_um_de``, ``padrao_id``, ``calendario`` e o corpo vazio pedem.
 
         Raises:
             TypeError: Se ``exige_um_de`` tiver parâmetro fora de ``filtros`` e do caminho;
@@ -1170,10 +1170,11 @@ class SenadoAPIScraper(APIScraper):
 
         Returns:
             list[dict]: Os objetos de fora: o registro, na lista do próprio registro; um por item, onde o
-            caminho atravessa uma lista; nenhum se algum trecho do caminho faltar ou vier vazio.
+            caminho atravessa uma lista (o item vazio, nulo ou texto vazio, fica de fora); nenhum se algum
+            trecho do caminho faltar ou vier vazio.
 
         Raises:
-            APIError: Se um trecho do caminho vier com outro tipo (texto, lista de textos).
+            APIError: Se um trecho do caminho, ou um item da lista atravessada, vier com outro tipo (texto).
         """
         alvos = [item]
         for nome in caminho[:-1]:
@@ -1182,9 +1183,9 @@ class SenadoAPIScraper(APIScraper):
                 dentro = alvo.get(nome)
                 if _vazio(dentro):
                     continue
-                if isinstance(dentro, list) and all(isinstance(objeto, dict) for objeto in dentro):
-                    alvo[nome] = [dict(objeto) for objeto in dentro]
-                    proximos.extend(alvo[nome])
+                if isinstance(dentro, list) and all(isinstance(objeto, dict) or _vazio(objeto) for objeto in dentro):
+                    alvo[nome] = [dict(objeto) if isinstance(objeto, dict) else objeto for objeto in dentro]
+                    proximos.extend(objeto for objeto in alvo[nome] if isinstance(objeto, dict))
                 elif isinstance(dentro, dict):
                     alvo[nome] = dict(dentro)
                     proximos.append(alvo[nome])

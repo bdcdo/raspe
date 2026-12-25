@@ -185,7 +185,10 @@ class OutputSenadoComissoesDetalhes(_PorColegiado):
         ]],
     )
     sub_comissao: list[dict[str, Any]] = Field(
-        description="Subcomissões, com as mesmas coleções do colegiado, sempre listas.",
+        description=(
+            "Subcomissões, com as mesmas coleções do colegiado, sempre listas. `Requerimentos` fica como a API "
+            "o manda (vazio em todos os colegiados vistos)."
+        ),
         examples=[[
             {
                 "CodigoColegiado": "1664",

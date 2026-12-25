@@ -7,6 +7,7 @@ ordenação, de ``ORDEM_POR_ID``. Os testes abaixo reprovam a cópia local de qu
 """
 
 import json
+import os
 import re
 from pathlib import Path
 from typing import Any
@@ -23,7 +24,6 @@ from raspe.api_scraper import (
     SenadoAPIScraper,
     achatar,
 )
-from raspe.exceptions import APIError
 from raspe.schemas.documentacao import descobrir_raspadores
 
 _RAIZ = Path(__file__).resolve().parents[2]
@@ -86,16 +86,29 @@ def test_toda_tabela_da_camara_herda_a_raiz_de_camara_api_scraper():
     assert soltas == []
 
 
+def _embrulho(chave: str, dentro: Any) -> str | None:
+    """A chave do item, se ``dentro`` é o embrulho de lista do XML convertido (``{"Suplente": ...}`` em ``Suplentes``).
+
+    É o objeto de uma chave só que guarda uma lista, ou um objeto, quando a chave do item tem a raiz do campo (o
+    item único chega sem a lista): ``encontroLegislativo`` > ``colegiado`` é objeto de verdade.
+    """
+    if not isinstance(dentro, dict) or len(dentro) != 1:
+        return None
+    item, valor = next(iter(dentro.items()))
+    raiz_comum = len(os.path.commonprefix([chave.lower(), item.lower()])) >= 3
+    return item if isinstance(valor, list) or (isinstance(valor, dict) and raiz_comum) else None
+
+
 def _listas_embrulhadas(valor: Any, caminho: str) -> list[str]:
-    """Caminhos, dentro de ``valor``, de um objeto cuja única chave guarda uma lista: o embrulho do XML convertido."""
+    """Caminhos, dentro de ``valor``, de cada embrulho de lista do XML convertido (ver :func:`_embrulho`)."""
     if isinstance(valor, list):
         return [achado for item in valor for achado in _listas_embrulhadas(item, caminho + "[]")]
     if not isinstance(valor, dict):
         return []
     achados = []
     for chave, dentro in valor.items():
-        if isinstance(dentro, dict) and len(dentro) == 1 and isinstance(next(iter(dentro.values())), list):
-            achados.append(f"{caminho}.{chave} > {next(iter(dentro))}")
+        if (item := _embrulho(chave, dentro)) is not None:
+            achados.append(f"{caminho}.{chave} > {item}")
         achados.extend(_listas_embrulhadas(dentro, f"{caminho}.{chave}"))
     return achados
 
@@ -114,11 +127,10 @@ def test_colunas_de_lista_do_senado_nao_trazem_lista_embrulhada(classe):
     raspador._url = "amostra"
     achados = set()
     for amostra in sorted(_RAIZ.glob(f"tests/*/samples/{classe.nome.lower()}/**/*.json")):
-        try:
-            itens = raspador._itens(json.loads(amostra.read_text(encoding="utf-8")))
-        except (APIError, ValueError):
-            continue  # amostra de erro ou de corpo vazio
-        for item in itens:
+        texto = amostra.read_text(encoding="utf-8")
+        if not texto.strip():
+            continue  # a amostra do corpo vazio, sem registros
+        for item in raspador._itens(json.loads(texto)):
             for coluna, valor in achatar(item).items():
                 if coluna in classe.colunas and isinstance(valor, list):
                     achados.update(_listas_embrulhadas(valor, coluna))

@@ -643,6 +643,12 @@ class TestSenado:
         assert dois["Mandatos"] == [{"Codigo": "d", "Suplentes": [{"s": 4}]}]
         assert tres["Mandatos"] == []
         assert varios["Mandato"][0]["Suplentes"] == {"Suplente": {"s": 1}}  # a resposta não muda
+        # O item vazio da lista atravessada (o <Mandato/> sem nada) fica como veio; o texto é resposta fora do formato.
+        mandatos = {"Mandato": [{"Suplentes": {"Suplente": {}}}, None]}
+        vazio, = scraper._itens(_corpo({"Codigo": "4", "Mandatos": mandatos}))
+        assert vazio["Mandatos"] == [{"Suplentes": [{}]}, None]
+        with pytest.raises(APIError, match="'Mandatos' de um registro de /x não é um objeto nem uma lista de objetos"):
+            scraper._itens(_corpo({"Codigo": "5", "Mandatos": {"Mandato": [{"Codigo": "a"}, "texto"]}}))
 
     def test_lista_de_textos_com_um_item_vira_lista(self):
         """O XML convertido manda o texto único sem a lista; só ``listas_de_texto`` o aceita."""
