@@ -344,7 +344,7 @@ class TestAgendaCongresso:
         assert df["sigla_tipo_sessao"].tolist() == ["CNJ", "CNJ", "CNJ", "SOL"]
         assert df["codigo_tipo_sessao"].tolist() == [45, 45, 45, 44]
         assert str(df["codigo_tipo_sessao"].dtype) == "Int64"
-        assert df["materias"].map(len).tolist() == [25, 20, 1, 0]
+        assert df["materias"].map(len).tolist() == [2, 2, 1, 0]
         assert df["feriado"].isna().all()
 
     @responses.activate(assert_all_requests_are_fired=True)

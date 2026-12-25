@@ -32,7 +32,8 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
 
 Capturados em 2026-12-25:
 
-- Agenda do Congresso (``senado_sessoes_congresso``): ``typical``, dezembro de 2024 (4 sessões);
+- Agenda do Congresso (``senado_sessoes_congresso``), com as matérias de cada sessão cortadas nas
+  2 primeiras: ``typical``, dezembro de 2024 (4 sessões);
   pela rota de um dia, ``single_page``, 18/12/2024, ``oradores``, 25/08/2015, ``requerimentos``,
   21/05/2026 (a sessão pedida por requerimento), ``feriado``, 01/01/2023, e ``sem_evento``,
   06/08/2013 (sem o evento e o local); ``no_results``, janeiro de 2025 (recesso).
@@ -57,7 +58,7 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesResultados,
     ScraperSenadoSessoesResultadosCongresso,
 )
-from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, como_lista, cortar_lista, enxugar_json, pasta_saida
 
 PAUTAS = (273718, 162023, 151303, 3869, 166454)
 DETALHES = (83239, 69472, 3469, 585268, 465190, 550528, 70961, 273718, 550743, 39183, 70643)
@@ -121,12 +122,18 @@ def _dois_itens(resposta: dict) -> dict:
 @enxugar_json
 def _dois_itens_do_congresso(resposta: dict) -> dict:
     """Corta os itens de cada sessão do Congresso nos 2 primeiros, e os de cada parte da sessão no primeiro."""
-    sessoes = resposta["ResultadoPlenarioCN"].get("Sessoes", {}).get("Sessao", [])
-    for sessao in sessoes if isinstance(sessoes, list) else [sessoes]:
+    for sessao in como_lista(resposta["ResultadoPlenarioCN"].get("Sessoes", {}).get("Sessao")):
         cortar_lista(sessao, "Itens", "Item", itens=2)
-        partes = sessao.get("Pautas", {}).get("Pauta", [])
-        for parte in partes if isinstance(partes, list) else [partes]:
+        for parte in como_lista(sessao.get("Pautas", {}).get("Pauta")):
             cortar_lista(parte, "Itens", "Item", itens=1)
+    return resposta
+
+
+@enxugar_json
+def _duas_materias(resposta: dict) -> dict:
+    """Corta as matérias de cada sessão da agenda do Congresso nas 2 primeiras."""
+    for sessao in como_lista(resposta["AgendaPlenarioCN"].get("Sessoes", {}).get("Sessao")):
+        cortar_lista(sessao, "Materias", "Materia", itens=2)
     return resposta
 
 
@@ -134,10 +141,10 @@ def main() -> None:
     saida = pasta_saida(__file__, __doc__)
     for classe, cenarios in (
         (ScraperSenadoSessoes, AGENDA), (ScraperSenadoSessoesPauta, PAUTA), (ScraperSenadoSessoesDetalhes, DETALHE),
-        (ScraperSenadoSessoesResultados, RESULTADOS), (ScraperSenadoSessoesCongresso, AGENDA_CONGRESSO),
-        (ScraperSenadoLegislaturas, LEGISLATURAS),
+        (ScraperSenadoSessoesResultados, RESULTADOS), (ScraperSenadoLegislaturas, LEGISLATURAS),
     ):
         capturar_tabela(classe, cenarios, saida)
+    capturar_tabela(ScraperSenadoSessoesCongresso, AGENDA_CONGRESSO, saida, _duas_materias)
     capturar_tabela(ScraperSenadoSessoesResultados, RESULTADOS_CORTE, saida, _dois_itens)
     capturar_tabela(ScraperSenadoSessoesResultadosCongresso, RESULTADOS_CONGRESSO, saida, _dois_itens_do_congresso)
 

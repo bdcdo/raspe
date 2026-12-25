@@ -93,10 +93,27 @@ from ..schemas.senado_sessoes import (
 )
 from ..utils import nivel_de_pilha_fora_do_pacote
 
-# Meses sem resultados em /plenario/resultado/mes (vistos em 2026-12-24). Os dias sem resultado do Congresso
-# (/plenario/resultado/cn, de 17/04/2017 a 18/10/2022, vistos em 2026-12-25) caem dentro deles.
+# Meses sem resultados em /plenario/resultado/mes (vistos em 2026-12-24).
 _INICIO_DA_LACUNA = "2017-04-01"
 _FIM_DA_LACUNA = "2022-10-31"
+# Primeiro e último dia de sessão sem resultado em /plenario/resultado/cn (vistos em 2026-12-25).
+_INICIO_DA_LACUNA_DO_CONGRESSO = "2017-04-17"
+_FIM_DA_LACUNA_DO_CONGRESSO = "2022-10-18"
+
+
+def _avisar_lacuna(raspador: SenadoAPIScraper, lacuna: str, agenda: str) -> None:
+    """Avisa que a consulta toca a lacuna da API e indica o resultado na pauta.
+
+    Args:
+        raspador: A tabela de resultados.
+        lacuna: O que falta e o que foi pedido nela.
+        agenda: A tabela que dá os códigos das sessões do período.
+    """
+    warnings.warn(
+        f"{raspador.nome_buscador}: {lacuna} Para ela, pegue os códigos das sessões em {agenda}() no mesmo período e "
+        "o resultado em itens_resultado de senado_sessoes_pauta(id_sessao=...).",
+        stacklevel=nivel_de_pilha_fora_do_pacote(),
+    )
 
 
 class ScraperSenadoSessoes(SenadoAPIScraper):
@@ -196,12 +213,9 @@ class ScraperSenadoSessoesResultados(SenadoAPIScraper):
         kwargs = super()._validar_parametros(**kwargs)
         # A rota exige data_inicio, e a base preenche data_fim com hoje quando falta.
         if kwargs["data_inicio"] <= _FIM_DA_LACUNA and kwargs["data_fim"] >= _INICIO_DA_LACUNA:
-            warnings.warn(
-                f"{self.nome_buscador}: a API não traz resultados de abril de 2017 a outubro de 2022 (salvo uma "
-                "sessão de julho de 2018), e o período pedido toca essa lacuna. Para ela, pegue os códigos das "
-                "sessões em senado_sessoes() no mesmo período e o resultado em itens_resultado de "
-                "senado_sessoes_pauta(id_sessao=...).",
-                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            _avisar_lacuna(
+                self, "a API não traz resultados de abril de 2017 a outubro de 2022 (salvo uma sessão de julho de "
+                "2018), e o período pedido toca essa lacuna.", "senado_sessoes",
             )
         return kwargs
 
@@ -229,8 +243,8 @@ class ScraperSenadoSessoesResultadosCongresso(SenadoAPIScraper):
 
     A sessão legislativa vira colunas com prefixo ``legislatura_``; os itens, as partes da
     sessão (``pautas``), as cédulas e a lista de presença ficam em listas, sempre listas, e
-    dentro dos itens também os avulsos, o veto e as votações. O dia de abril de 2017 a
-    outubro de 2022, que a API não traz ou traz só em parte, avisa com ``UserWarning``.
+    dentro dos itens também os avulsos, o veto e as votações. O dia na lacuna da API avisa
+    com ``UserWarning``.
     """
 
     nome = "SENADO_SESSOES_RESULTADOS_CONGRESSO"
@@ -247,23 +261,19 @@ class ScraperSenadoSessoesResultadosCongresso(SenadoAPIScraper):
     rotas = {'data_sessao': Rota("/plenario/resultado/cn/{id}", formato_data=AAAAMMDD)}
 
     def _validar_parametros(self, **kwargs: Any) -> dict[str, Any]:
-        """Valida como a base e avisa quando algum dia pedido cai na lacuna da API.
+        """Valida como a base e avisa quando algum dia pedido cai na lacuna da API (ver o docstring do módulo).
 
         Warns:
-            UserWarning: Se algum dia de ``data_sessao`` cai de abril de 2017 a outubro de
-                2022, quando a rota não traz nada (até 2019) ou só parte dos dias (54 de 80
-                dias de sessão faltam de 2020 a 2022): o dia sem linhas pode ter tido sessão.
+            UserWarning: Se algum dia de ``data_sessao`` cai na lacuna.
         """
         kwargs = super()._validar_parametros(**kwargs)
         dias = kwargs["data_sessao"] if isinstance(kwargs["data_sessao"], list) else [kwargs["data_sessao"]]
-        na_lacuna = [dia for dia in dias if _INICIO_DA_LACUNA <= dia <= _FIM_DA_LACUNA]
+        na_lacuna = [dia for dia in dias if _INICIO_DA_LACUNA_DO_CONGRESSO <= dia <= _FIM_DA_LACUNA_DO_CONGRESSO]
         if na_lacuna:
-            warnings.warn(
-                f"{self.nome_buscador}: a API não traz o resultado do Congresso de abril de 2017 a 2019, e de 2020 a "
-                f"outubro de 2022 falta boa parte dos dias; {na_lacuna} cai nessa lacuna, e o dia sem linhas pode "
-                "ter tido sessão. Para ela, pegue os códigos das sessões em senado_sessoes_congresso() e o "
-                "resultado em itens_resultado de senado_sessoes_pauta(id_sessao=...).",
-                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            _avisar_lacuna(
+                self, "a API não traz o resultado do Congresso de abril de 2017 a 2019, e de 2020 a outubro de 2022 "
+                f"falta boa parte dos dias; {na_lacuna} cai nessa lacuna, e o dia sem linhas pode ter tido sessão.",
+                "senado_sessoes_congresso",
             )
         return kwargs
 
@@ -271,7 +281,9 @@ class ScraperSenadoSessoesResultadosCongresso(SenadoAPIScraper):
 class ScraperSenadoLegislaturas(SenadoAPIScraper):
     """Legislatura de um dia (``/plenario/legislatura/{data}``): uma linha por dia pedido.
 
-    As sessões legislativas da legislatura ficam em lista, sempre lista.
+    As sessões legislativas da legislatura ficam em lista, sempre lista. Cada dia é uma
+    consulta: para muitos dias, ``senado_referencias(tabela="plenario/lista/legislaturas")``
+    traz todas as legislaturas numa consulta só.
     """
 
     nome = "SENADO_LEGISLATURAS"

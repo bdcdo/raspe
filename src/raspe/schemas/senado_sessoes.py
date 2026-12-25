@@ -213,7 +213,8 @@ class OutputSenadoSessoesCongresso(_AgendaPlenario):
     """Saída de ``ScraperSenadoSessoesCongresso.raspar()``: uma sessão do Congresso por linha, em cada dia."""
 
     oradores: list[dict[str, Any]] = Field(
-        description="Oradores, por tipo, com os de cada tipo em `OradorSessao` (sempre lista); vazia sem.",
+        description="Oradores, por tipo (inscritos, comunicações...), com os de cada tipo em `OradorSessao` "
+        "(sempre lista); vazia sem.",
         examples=[[{
             "DescricaoTipoOrador": "Oradores Inscritos",
             "CodigoTipoOrador": "13",
@@ -1208,9 +1209,8 @@ class OutputSenadoSessoesResultados(OutputRaiz):
 class OutputSenadoSessoesResultadosCongresso(OutputRaiz):
     """Saída de ``ScraperSenadoSessoesResultadosCongresso.raspar()``: uma sessão do Congresso por linha.
 
-    O formato mudou com os anos: até 2017 a sessão vem quase sempre sem código; os itens
-    vêm em ``itens`` em 2014 e desde 2020, e em 2015 e 2016, por parte da sessão (``pautas``). Os itens e as
-    coleções de dentro deles (avulsos, vetos, resultados) vêm como a API os manda.
+    Os itens vêm em ``itens`` em 2014 e desde 2020, e em 2015 e 2016, por parte da sessão
+    (``pautas``).
     """
 
     codigo_sessao: int | None = Field(

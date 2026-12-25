@@ -248,6 +248,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Modificada a ordem de duas colunas das normas do Senado, que passaram a sair de uma base comum: em
   `raspe.senado_normas()`, `anoassinatura` vem depois de `apelido`; em `raspe.senado_normas_detalhes()`, `ementa` vem
   antes de `dataassinatura` (#29).
+- Modificada a ordem das colunas de `raspe.senado_sessoes()`: `comunicado`, `pauta_confirmada`, `tipo_presenca` e
+  `descricao_tipo_presenca`, que a agenda do Congresso não traz, passam ao fim (#29).
 - Modificado `raspe.senado_sessoes_resultados()`: o período que toca abril de 2017 a outubro de 2022, meses que a API
   não traz, emite `UserWarning`, que indica `itens_resultado` de `raspe.senado_sessoes_pauta()` (#29).
 - Modificado o filtro de um dia em branco (`data` de `raspe.camara_legislaturas()` e `raspe.senado_normas()`,
