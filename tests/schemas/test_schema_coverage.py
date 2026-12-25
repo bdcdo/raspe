@@ -87,6 +87,7 @@ from raspe.schemas import (
     InputSenadoReferencias,
     InputSenadoRelatorias,
     InputSenadoReunioes,
+    InputSenadoReunioesNotas,
     InputSenadoSenadores,
     InputSenadoSenadoresAfastados,
     InputSenadoSenadoresComissoes,
@@ -191,6 +192,7 @@ from raspe.schemas import (
     OutputSenadoReferencias,
     OutputSenadoRelatorias,
     OutputSenadoReunioes,
+    OutputSenadoReunioesNotas,
     OutputSenadoSenadores,
     OutputSenadoSenadoresApartes,
     OutputSenadoSenadoresCargos,
@@ -335,7 +337,11 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
-from raspe.scrapers.senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos
+from raspe.scrapers.senado_taquigrafia import (
+    ScraperSenadoNotasTaquigraficas,
+    ScraperSenadoReunioesNotas,
+    ScraperSenadoVideos,
+)
 from raspe.scrapers.senado_tramitacao import (
     ScraperSenadoAutores,
     ScraperSenadoDistribuicaoAutoria,
@@ -552,6 +558,10 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoVideos: Registro(
         InputSenadoTaquigrafia, OutputSenadoVideos, ScraperSenadoVideos, "senado_taquigrafia",
         _amostras("senado_videos", "sessao", "reuniao"),
+    ),
+    ScraperSenadoReunioesNotas: Registro(
+        InputSenadoReunioesNotas, OutputSenadoReunioesNotas, ScraperSenadoReunioesNotas, "senado_taquigrafia",
+        _amostras("senado_reunioes_notas", "com_notas", "sem_notas"),
     ),
     ScraperSenadoCeaps: Registro(
         InputSenadoCeaps, OutputSenadoCeaps, ScraperSenadoCeaps, "senado_adm",

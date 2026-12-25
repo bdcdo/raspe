@@ -12,6 +12,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   chamada: os anuais (votações, votos, orientações, proposições, eventos, licitações e a cota parlamentar de todos os
   deputados num ano), o de órgãos por legislatura e os únicos (deputados, frentes, grupos, órgãos, funcionários). Sem
   schema de saída: as colunas são as do arquivo, em snake_case e como texto (#29).
+- Adicionado `raspe.senado_reunioes_notas()`, pela API oficial de Dados Abertos do Senado: se a reunião de comissão
+  tem notas taquigráficas (S ou N) e o endereço da página delas (#29).
 - Adicionados os gastos e benefícios dos senadores pela API de Dados Abertos Administrativos do Senado:
   `raspe.senado_ceaps()` (as despesas da cota parlamentar de um ano), `raspe.senado_recursos_utilizados()` (o resumo
   anual dos recursos de um senador em exercício), `raspe.senado_auxilio_moradia()` (auxílio-moradia e imóveis
@@ -176,6 +178,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Modificado o filtro de um dia em branco (`data` de `raspe.camara_legislaturas()` e `raspe.senado_normas()`,
   `data_referencia` de `raspe.senado_relatorias()` e `raspe.senado_prazos()`): passa a ser recusado com
   `ValidationError`, como os demais filtros das APIs de Dados Abertos, em vez de valer como ausente (#29).
+- Modificados `raspe.senado_notas_taquigraficas()` e `raspe.senado_videos()` no encontro sem notas ou sem vídeo: em
+  vez de `APIError`, saem sem linhas. A API responde 404 nos dois casos, e o raspe confere se a sessão ou a reunião
+  existe; o código inexistente continua levantando `APIError` (#29).
 - Modificada a lista vazia num id ou filtro das APIs de Dados Abertos (`raspar(id_votacao=[])`): devolve um DataFrame
   vazio, sem requisição, em vez de `ValidationError` (#29).
 - Modificada a lista com item repetido nas APIs de Dados Abertos: cada item é consultado uma vez só (#29).

@@ -141,7 +141,11 @@ from .scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
-from .scrapers.senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoVideos
+from .scrapers.senado_taquigrafia import (
+    ScraperSenadoNotasTaquigraficas,
+    ScraperSenadoReunioesNotas,
+    ScraperSenadoVideos,
+)
 from .scrapers.senado_tramitacao import (
     ScraperSenadoAutores,
     ScraperSenadoDistribuicaoAutoria,
@@ -1782,6 +1786,27 @@ def senado_videos(**kwargs: Any) -> ScraperSenadoVideos:
     return ScraperSenadoVideos(**kwargs)
 
 
+def senado_reunioes_notas(**kwargs: Any) -> ScraperSenadoReunioesNotas:
+    """
+    Cria um raspador para o indicador de notas taquigráficas das reuniões de comissão (API de Dados Abertos do Senado).
+
+    Uma linha por reunião: se ela tem notas taquigráficas (S ou N) e o endereço da página delas no portal. O texto
+    das notas está em :func:`senado_notas_taquigraficas`. ``raspar()`` pede ``id_reuniao`` (o ``codigo`` de
+    :func:`senado_reunioes`), valor ou lista; a reunião inexistente sai sem linhas.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoReunioesNotas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_reunioes_notas().raspar(id_reuniao=[15061, 15032])
+    """
+    return ScraperSenadoReunioesNotas(**kwargs)
+
+
 def senado_ceaps(**kwargs: Any) -> ScraperSenadoCeaps:
     """
     Cria um raspador para as despesas da cota parlamentar dos senadores (CEAPS)
@@ -2430,6 +2455,7 @@ __all__ = [
     "senado_orcamento_oficios",
     "senado_notas_taquigraficas",
     "senado_videos",
+    "senado_reunioes_notas",
     "senado_ceaps",
     "senado_recursos_utilizados",
     "senado_auxilio_moradia",

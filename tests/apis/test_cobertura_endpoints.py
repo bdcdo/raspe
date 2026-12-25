@@ -160,10 +160,6 @@ _ADM_CONTRATACOES = (
 
 EXCLUIDOS = {
     ("senado", "/plenario/agenda/atual/iCal"): "calendário iCal, não é tabela",
-    ("senado", "/comissao/reuniao/notas/{codigoReuniao}"): (
-        "só diz se a reunião tem notas taquigráficas (S/N) e dá o endereço da página; o texto das notas está em "
-        "senado_notas_taquigraficas (/taquigrafia/notas/reuniao)"
-    ),
     ("senado", "/comissao/lista/{tipo}"): (
         "subconjunto de senado_comissoes, com menos campos (visto em 2026-12-24: os 16, 2 e 3 colegiados de "
         "permanente, cpi e temporaria estão todos entre os 219 de /comissao/lista/colegiados; orgaos vem vazio)"
