@@ -198,10 +198,13 @@ def json_compacto(resposta: Any) -> bytes:
 def enxugar_json(cortar: Callable[[Any], Any]) -> Callable[[bytes], bytes]:
     """Faz de ``cortar``, que recebe a resposta lida e devolve o que fica, o ``enxugar`` de :func:`capturar_cenarios`.
 
-    Lê o corpo como JSON, aplica ``cortar`` e grava com :func:`json_compacto`. Serve de decorador.
+    Lê o corpo como JSON, aplica ``cortar`` e grava com :func:`json_compacto`. O corpo vazio (a
+    busca sem registros de ``Rota(corpo_vazio_sem_registros=True)``) passa como veio. Serve de decorador.
     """
 
     def enxugar(corpo: bytes) -> bytes:
+        if not corpo.strip():
+            return corpo
         return json_compacto(cortar(json.loads(corpo)))
 
     return enxugar

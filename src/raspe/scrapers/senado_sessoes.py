@@ -1,7 +1,7 @@
 """Sessões plenárias do Senado e do Congresso e legislaturas pela API oficial de Dados Abertos.
 
-Seis tabelas de sessões, que cruzam pelo código da sessão (``codigo_sessao`` nas agendas e nos
-resultados, ``id_sessao`` na pauta e no detalhe), e a das legislaturas:
+Oito tabelas de sessões, que cruzam pelo código da sessão (``codigo_sessao`` nas agendas e nos
+resultados, ``id_sessao`` nas tabelas por sessão), e a das legislaturas:
 
 - ``raspe.senado_sessoes()``: a agenda do plenário num período (``data_inicio``,
   ``data_fim``), uma sessão por dia em que ela acontece, do Senado (SF) e do Congresso (CN);
@@ -9,6 +9,10 @@ resultados, ``id_sessao`` na pauta e no detalhe), e a das legislaturas:
   um por linha;
 - ``raspe.senado_sessoes_detalhes()``: o registro de sessões dadas (``id_sessao``), com
   o tipo, a situação, a pauta, os oradores e, na realizada, os usos da palavra;
+- ``raspe.senado_sessoes_resumo()``: o resumo de sessões dadas (``id_sessao``), com quem
+  abriu e encerrou a sessão no painel, as partes e a Mesa;
+- ``raspe.senado_sessoes_realizadas()``: o registro de sessões realizadas dadas (``id_sessao``),
+  com os usos da palavra e os itens apreciados;
 - ``raspe.senado_sessoes_resultados()``: o resultado dos itens apreciados nas sessões de um
   período, um item por linha, com os campos da sessão;
 - ``raspe.senado_sessoes_congresso()``: a agenda do Congresso num período, uma sessão por dia
@@ -54,9 +58,13 @@ Regras da API, vistas ao vivo em 2026-12-24:
   dos dias de sessão (54 de 80).
 - ``/plenario/legislatura/{data}`` traz a legislatura do dia, também a futura já marcada (a 58ª
   em 2030); antes da primeira, nada.
-- O resumo da sessão (``/plenario/encontro/{codigo}/resumo``) e o resultado de uma sessão
-  (``/plenario/encontro/{codigo}/resultado``) ainda ficam de fora (ver ``EXCLUIDOS`` no teste de
-  cobertura).
+- O resumo da sessão (``/plenario/encontro/{codigo}/resumo``) traz, em outro formato e com
+  as datas em DD/MM/AAAA HH:MM:SS, parte do detalhe e, a mais, o login e o nome de quem
+  registrou a abertura, o encerramento, cada parte e cada membro da Mesa no painel, como a
+  API os publica (o login, em parte, é o CPF: 13 de 81 vistos).
+- O resultado de uma sessão (``/plenario/encontro/{codigo}/resultado``) é o
+  ``encontroRealizado`` do detalhe (igual campo a campo nas sessões vistas, salvo os usos da
+  palavra de um item, que só ele trouxe); a sessão não realizada responde 200 sem corpo.
 - Os campos nulos em todas as sessões vistas ficam fora das colunas, como, no detalhe, a Mesa
   (``mesaSessao``), a sessão transformada, as quantidades de parlamentares, o período de
   eleição e preparo da sessão legislativa; na pauta, o histórico e os itens relacionados.
@@ -66,6 +74,8 @@ Exemplo:
     >>> sessoes = raspe.senado_sessoes().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
     >>> raspe.senado_sessoes_pauta().raspar(id_sessao=sessoes["codigo_sessao"].tolist())
     >>> raspe.senado_sessoes_detalhes().raspar(id_sessao=448189)
+    >>> raspe.senado_sessoes_resumo().raspar(id_sessao=448189)
+    >>> raspe.senado_sessoes_realizadas().raspar(id_sessao=448189)
     >>> raspe.senado_sessoes_resultados().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
     >>> raspe.senado_sessoes_congresso().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
     >>> raspe.senado_sessoes_resultados_congresso().raspar(data_sessao="2024-12-19")
@@ -88,8 +98,10 @@ from ..schemas.senado_sessoes import (
     OutputSenadoSessoesCongresso,
     OutputSenadoSessoesDetalhes,
     OutputSenadoSessoesPauta,
+    OutputSenadoSessoesRealizadas,
     OutputSenadoSessoesResultados,
     OutputSenadoSessoesResultadosCongresso,
+    OutputSenadoSessoesResumo,
 )
 from ..utils import nivel_de_pilha_fora_do_pacote
 
@@ -162,8 +174,10 @@ class ScraperSenadoSessoesDetalhes(SenadoAPIScraper):
 
     A sessão legislativa, o tipo, a situação e o registro da sessão realizada
     (``encontro_realizado_``) viram colunas com prefixo; as coleções (a pauta, os
-    oradores, as leituras, os usos da palavra) ficam em listas, sempre listas. As
-    coleções de dentro delas vêm como a API as manda.
+    oradores, as leituras, os usos da palavra) ficam em listas, sempre listas. Nos itens
+    da pauta, os resultados, os usos da palavra e as discussões também, como em
+    ``senado_sessoes_pauta()`` e ``senado_sessoes_realizadas()``; as demais coleções de
+    dentro delas vêm como a API as manda.
     """
 
     nome = "SENADO_SESSOES_DETALHES"
@@ -174,8 +188,47 @@ class ScraperSenadoSessoesDetalhes(SenadoAPIScraper):
         "itensPauta": "itemPauta", "oradores": "orador", "leiturasMateria": "leituraMateria",
         "numeracoesIniciais": "numeracaoInicial", "segmentos": "segmento",
         "encontroRealizado.usosPalavra": "usoPalavra", "encontroRealizado.itensPauta": "itemPauta",
+        "itensPauta.itensResultado": "itemResultado",
+        "encontroRealizado.itensPauta.itensResultado": "itemResultado",
+        "encontroRealizado.itensPauta.usosPalavra": "usoPalavra",
+        "encontroRealizado.itensPauta.itensDiscussao": "itemDiscussao",
     }
     rotas = {'id_sessao': Rota("/plenario/encontro/{id}")}
+
+
+class ScraperSenadoSessoesResumo(SenadoAPIScraper):
+    """Resumo de sessões dadas (``/plenario/encontro/{codigo}/resumo``): uma sessão por linha.
+
+    A sessão legislativa, o tipo, a situação, a Casa e a abertura e o encerramento da
+    sessão realizada viram colunas com prefixo, com o login e o nome de quem os registrou
+    no painel; as partes e a Mesa da sessão realizada ficam em listas.
+    """
+
+    nome = "SENADO_SESSOES_RESUMO"
+    schema_entrada = InputSenadoPorSessao
+    schema_saida = OutputSenadoSessoesResumo
+    registros = ("*", "encontros", "encontro")
+    listas = {"encontroRealizado.partes": "parte", "encontroRealizado.membrosMesa": "membroMesa"}
+    rotas = {'id_sessao': Rota("/plenario/encontro/{id}/resumo")}
+
+
+class ScraperSenadoSessoesRealizadas(SenadoAPIScraper):
+    """Registro de sessões realizadas (``/plenario/encontro/{codigo}/resultado``): uma sessão por linha.
+
+    O ``encontro_realizado_*`` de ``senado_sessoes_detalhes()`` sem o prefixo: a abertura e o
+    encerramento viram colunas com prefixo; os usos da palavra e os itens apreciados ficam em
+    listas, e dentro dos itens também os resultados, os usos da palavra e as discussões.
+    """
+
+    nome = "SENADO_SESSOES_REALIZADAS"
+    schema_entrada = InputSenadoPorSessao
+    schema_saida = OutputSenadoSessoesRealizadas
+    registros = ("*", "encontros", "encontro")
+    listas = {
+        "usosPalavra": "usoPalavra", "itensPauta": "itemPauta", "itensPauta.itensResultado": "itemResultado",
+        "itensPauta.usosPalavra": "usoPalavra", "itensPauta.itensDiscussao": "itemDiscussao",
+    }
+    rotas = {'id_sessao': Rota("/plenario/encontro/{id}/resultado", corpo_vazio_sem_registros=True)}
 
 
 class ScraperSenadoSessoesResultados(SenadoAPIScraper):

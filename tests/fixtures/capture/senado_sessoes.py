@@ -46,6 +46,15 @@ Capturados em 2026-12-25:
   dia de sessão que a API não traz.
 - Legislaturas (``senado_legislaturas``): ``atual``, 19/12/2024 (a 57ª); ``antiga``, 01/01/1950 (a
   38ª); ``no_results``, 01/01/1800, antes da primeira.
+- Resumo (``senado_sessoes_resumo``), com o login que é CPF trocado pelo fictício: ``449578``
+  (sessão solene do Congresso), ``550743`` (com as partes, a Mesa e logins que são CPF),
+  ``83239`` (realizada, sem Mesa) e ``69472`` (não realizada). O resumo não tem resposta vazia:
+  o código inexistente responde 404, que o teste de contrato simula.
+- Sessão realizada (``senado_sessoes_realizadas``), com os usos da palavra e os itens cortados nos 2
+  primeiros, também dentro de cada item: ``449578`` (sem itens), ``83239`` (sem usos da palavra),
+  ``448189`` (itens com resultados, usos da palavra e discussões), ``70961`` (com a verificação dos
+  eventos) e ``no_results``, a 69472, não realizada, que a API responde com 200 e corpo vazio; o
+  código inexistente responde 404, que o teste de contrato simula.
 """
 
 
@@ -55,10 +64,12 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesCongresso,
     ScraperSenadoSessoesDetalhes,
     ScraperSenadoSessoesPauta,
+    ScraperSenadoSessoesRealizadas,
     ScraperSenadoSessoesResultados,
     ScraperSenadoSessoesResultadosCongresso,
+    ScraperSenadoSessoesResumo,
 )
-from tests.fixtures.capture._util import capturar_tabela, como_lista, cortar_lista, enxugar_json, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, como_lista, cortar_lista, enxugar_json, pasta_saida, sem_cpf
 
 PAUTAS = (273718, 162023, 151303, 3869, 166454)
 DETALHES = (83239, 69472, 3469, 585268, 465190, 550528, 70961, 273718, 550743, 39183, 70643)
@@ -105,6 +116,11 @@ RESULTADOS_CONGRESSO = tuple(
         ("sem_codigo", "2016-03-17"), ("no_results", "2018-05-02"),
     )
 )
+RESUMO = tuple((f"{codigo}.json", {"id_sessao": codigo}, 1) for codigo in (449578, 550743, 83239, 69472))
+REALIZADAS = (
+    *((f"{codigo}.json", {"id_sessao": codigo}, 1) for codigo in (449578, 83239, 448189, 70961)),
+    ("no_results.json", {"id_sessao": 69472}, 1),
+)
 LEGISLATURAS = tuple(
     (f"{cenario}.json", {"data": dia}, 1)
     for cenario, dia in (("atual", "2024-12-19"), ("antiga", "1950-01-01"), ("no_results", "1800-01-01"))
@@ -137,6 +153,19 @@ def _duas_materias(resposta: dict) -> dict:
     return resposta
 
 
+@enxugar_json
+def _realizada_enxuta(resposta: dict) -> dict:
+    """Corta os usos da palavra e os itens da sessão nos 2 primeiros, e as listas de cada item também."""
+    for sessao in como_lista(resposta["ServicoPlenario"]["encontros"]["encontro"]):
+        cortar_lista(sessao, "usosPalavra", "usoPalavra", itens=2)
+        cortar_lista(sessao, "itensPauta", "itemPauta", itens=2)
+        for item in como_lista((sessao.get("itensPauta") or {}).get("itemPauta")):
+            for lista, chave in (("itensResultado", "itemResultado"), ("usosPalavra", "usoPalavra"),
+                                 ("itensDiscussao", "itemDiscussao")):
+                cortar_lista(item, lista, chave, itens=2)
+    return resposta
+
+
 def main() -> None:
     saida = pasta_saida(__file__, __doc__)
     for classe, cenarios in (
@@ -147,6 +176,8 @@ def main() -> None:
     capturar_tabela(ScraperSenadoSessoesCongresso, AGENDA_CONGRESSO, saida, _duas_materias)
     capturar_tabela(ScraperSenadoSessoesResultados, RESULTADOS_CORTE, saida, _dois_itens)
     capturar_tabela(ScraperSenadoSessoesResultadosCongresso, RESULTADOS_CONGRESSO, saida, _dois_itens_do_congresso)
+    capturar_tabela(ScraperSenadoSessoesResumo, RESUMO, saida, sem_cpf)
+    capturar_tabela(ScraperSenadoSessoesRealizadas, REALIZADAS, saida, _realizada_enxuta)
 
 
 if __name__ == "__main__":

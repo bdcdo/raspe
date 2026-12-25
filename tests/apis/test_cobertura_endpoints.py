@@ -106,13 +106,6 @@ EXCLUIDOS = {
         "repete composicao/lista/partidos de senado_referencias (os 108 partidos, iguais campo a campo, visto em "
         "2026-12-24)"
     ),
-    ("senado", "/plenario/encontro/{codigo}/resultado"): (
-        "igual ao encontroRealizado de senado_sessoes_detalhes (a sessão 449578 campo a campo, visto em 2026-12-24)"
-    ),
-    ("senado", "/plenario/encontro/{codigo}/resumo"): (
-        "repete o registro de senado_sessoes_detalhes e traz o login dos operadores do painel (loginOperador, "
-        "em parte com 11 dígitos, como CPF; visto em 2026-12-24)"
-    ),
     ("senado", "/comissao/cpi/{comissao}/requerimentos"): (
         "sem dados: 200 com corpo vazio nas duas CPIs em atividade (CPIPED, CPIVD) e 400 \"colegiado não "
         "encontrado\" nas encerradas (visto em 2026-12-24)"

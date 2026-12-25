@@ -14,8 +14,10 @@ from raspe.schemas import (
     OutputSenadoSessoesCongresso,
     OutputSenadoSessoesDetalhes,
     OutputSenadoSessoesPauta,
+    OutputSenadoSessoesRealizadas,
     OutputSenadoSessoesResultados,
     OutputSenadoSessoesResultadosCongresso,
+    OutputSenadoSessoesResumo,
 )
 from raspe.scrapers.senado_sessoes import (
     ScraperSenadoLegislaturas,
@@ -23,8 +25,10 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesCongresso,
     ScraperSenadoSessoesDetalhes,
     ScraperSenadoSessoesPauta,
+    ScraperSenadoSessoesRealizadas,
     ScraperSenadoSessoesResultados,
     ScraperSenadoSessoesResultadosCongresso,
+    ScraperSenadoSessoesResumo,
 )
 from tests._helpers import registrar_api, registrar_erro_senado
 
@@ -203,13 +207,6 @@ class TestDetalhes:
 
         assert df["codigo"].tolist() == [273718]
 
-    def test_no_results_lista_vazia(self, scraper):
-        """O detalhe não tem resposta vazia (o código inexistente responde 404): a lista vazia não consulta."""
-        df = scraper.raspar(id_sessao=[])
-
-        assert df.empty
-        assert list(df.columns) == OutputSenadoSessoesDetalhes.colunas()
-
 
 class TestResultados:
     @pytest.fixture
@@ -316,6 +313,8 @@ class TestResultados:
 
 @pytest.mark.parametrize(("classe", "caminho"), [
     (ScraperSenadoSessoesPauta, "encontro/99999999/pauta"), (ScraperSenadoSessoesDetalhes, "encontro/99999999"),
+    (ScraperSenadoSessoesResumo, "encontro/99999999/resumo"),
+    (ScraperSenadoSessoesRealizadas, "encontro/99999999/resultado"),
 ])
 @responses.activate(assert_all_requests_are_fired=True)
 def test_sessao_inexistente_levanta_erro(classe, caminho):
@@ -324,6 +323,16 @@ def test_sessao_inexistente_levanta_erro(classe, caminho):
 
     with pytest.raises(APIError, match="HTTP 404"):
         classe(debug=False).raspar(id_sessao=99999999)
+
+
+@pytest.mark.parametrize("classe", [ScraperSenadoSessoesDetalhes, ScraperSenadoSessoesResumo])
+@responses.activate
+def test_no_results_lista_vazia(classe):
+    """O detalhe e o resumo não têm resposta vazia (o código inexistente responde 404): a lista vazia não consulta."""
+    df = classe(debug=False).raspar(id_sessao=[])
+
+    assert df.empty
+    assert list(df.columns) == classe.schema_saida.colunas()
 
 
 class TestAgendaCongresso:
@@ -529,3 +538,109 @@ class TestLegislaturas:
     def test_sem_dia_e_recusado(self, scraper):
         with pytest.raises(ValidationError, match="data"):
             scraper.raspar()
+
+
+class TestResumo:
+    @pytest.fixture
+    def scraper(self):
+        return ScraperSenadoSessoesResumo(debug=False)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_lista_de_sessoes(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        for codigo in (449578, 550743):
+            _registrar(f"encontro/{codigo}/resumo", f"senado_sessoes_resumo/{codigo}")
+
+        df = scraper.raspar(id_sessao=[449578, 550743])
+
+        assert list(df.columns) == OutputSenadoSessoesResumo.colunas()
+        assert df["id_sessao"].tolist() == df["codigo"].tolist() == [449578, 550743]
+        assert df["casa_legislativa_sigla"].tolist() == ["CN", "SF"]
+        assert df["encontro_realizado_partes"].map(len).tolist() == [0, 1]
+        assert df["encontro_realizado_membros_mesa"].map(len).tolist() == [1, 2]
+        assert str(df["encontro_realizado_evento_inicio_codigo_operador"].dtype) == "Int64"
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_login_do_operador_como_a_api_manda(self, scraper):
+        """O login vem como a API o publica; no sample, o que é CPF foi trocado pelo fictício."""
+        _registrar("encontro/550743/resumo", "senado_sessoes_resumo/550743")
+
+        df = scraper.raspar(id_sessao=550743)
+
+        sessao = df.iloc[0]
+        assert sessao["encontro_realizado_evento_inicio_login_operador"] == "00000000000"
+        assert sessao["encontro_realizado_evento_inicio_nome_operador"] == "Luana Santos de Oliveira"
+        (membro, _) = sessao["encontro_realizado_membros_mesa"]
+        assert membro["tipoCargo"]["descricao"] == "PRESIDENTE"
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_realizada_sem_mesa(self, scraper):
+        _registrar("encontro/83239/resumo", "senado_sessoes_resumo/83239")
+
+        df = scraper.raspar(id_sessao=83239)
+
+        assert df["encontro_realizado_membros_mesa"].tolist() == [[]]
+        assert df["encontro_realizado_evento_inicio_login_operador"].tolist() == ["gsdourado"]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_nao_realizada_sem_o_registro_da_realizada(self, scraper):
+        _registrar("encontro/69472/resumo", "senado_sessoes_resumo/69472")
+
+        df = scraper.raspar(id_sessao=69472)
+
+        assert df["realizado"].tolist() == ["false"]
+        colunas = ["encontro_realizado_codigo", "encontro_realizado_partes", "encontro_realizado_membros_mesa"]
+        assert df[colunas].isna().all().all()
+
+
+class TestRealizadas:
+    @pytest.fixture
+    def scraper(self):
+        return ScraperSenadoSessoesRealizadas(debug=False)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_lista_de_sessoes(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        for codigo in (449578, 448189):
+            _registrar(f"encontro/{codigo}/resultado", f"senado_sessoes_realizadas/{codigo}")
+
+        df = scraper.raspar(id_sessao=[449578, 448189])
+
+        assert list(df.columns) == OutputSenadoSessoesRealizadas.colunas()
+        assert df["id_sessao"].tolist() == df["codigo_encontro_legislativo"].tolist() == [449578, 448189]
+        assert df["num_encontro"].tolist() == [17, 187]
+        assert df["usos_palavra"].map(len).tolist() == [2, 2]
+        assert df["itens_pauta"].map(len).tolist() == [0, 2]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_listas_de_cada_item_sempre_listas(self, scraper):
+        _registrar("encontro/448189/resultado", "senado_sessoes_realizadas/448189")
+
+        df = scraper.raspar(id_sessao=448189)
+
+        itens = df["itens_pauta"].iloc[0]
+        assert [(len(i["itensResultado"]), len(i["usosPalavra"]), len(i["itensDiscussao"])) for i in itens] == [
+            (2, 2, 1), (2, 2, 2)
+        ]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_sem_usos_da_palavra_e_eventos_verificados(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        _registrar("encontro/83239/resultado", "senado_sessoes_realizadas/83239")
+        _registrar("encontro/70961/resultado", "senado_sessoes_realizadas/70961")
+
+        df = scraper.raspar(id_sessao=[83239, 70961])
+
+        assert df["usos_palavra"].map(len).tolist() == [0, 2]
+        assert df["evento_inicio_ind_verificado"].isna().tolist() == [True, False]
+        assert df.loc[1, "evento_inicio_ind_verificado"] == "S"
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_no_results_sessao_nao_realizada(self, scraper):
+        """A sessão não realizada: a API responde 200 sem corpo."""
+        _registrar("encontro/69472/resultado", "senado_sessoes_realizadas/no_results")
+
+        df = scraper.raspar(id_sessao=69472)
+
+        assert df.empty
+        assert list(df.columns) == OutputSenadoSessoesRealizadas.colunas()
