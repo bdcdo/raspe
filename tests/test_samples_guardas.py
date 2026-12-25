@@ -13,11 +13,11 @@ Adaptadas de ``juscraper/tests/`` (``test_samples_proveniencia.py``,
   de fornecedor pessoa física (despesas), o de favorecido pessoa física (ofícios do
   orçamento do Senado) e o login que é CPF (``loginOperador`` e o "enviado por" dos
   documentos de reunião, no Senado) entram trocados por ``CPF_FICTICIO``. A guarda acusa o
-  CPF com máscara, os 11 dígitos de campo com "cpf", "cnpj", "login" ou "usuario" no nome e
-  qualquer número de 11 dígitos com dígito verificador de CPF válido fora de
-  ``CAMPOS_SEM_CPF``. Nos CSVs (arquivos da Câmara), as colunas são as mesmas; o zip é lido
-  por dentro. A saída dos raspadores não mascara nada: a regra vale só para os samples
-  commitados.
+  CPF com máscara, os 11 dígitos de campo com "cpf" ou "cnpj" no nome (no CSV, de coluna), o
+  campo de login ou usuário com CPF válido e qualquer texto de 11 dígitos com dígito
+  verificador de CPF válido fora de ``CAMPOS_SEM_CPF`` (número JSON não conta: o CPF perderia
+  o zero à esquerda). O zip é lido por dentro. A saída dos raspadores não mascara nada: a
+  regra vale só para os samples commitados.
 """
 
 import ast
@@ -38,19 +38,23 @@ SEM_SCRIPT: dict[str, str] = {}
 
 #: O único CPF que pode aparecer num sample, com e sem máscara.
 CPF_FICTICIO = "00000000000"
-#: Campos JSON cujo número de 11 dígitos com dígito verificador válido não é CPF -> motivo.
+#: Campos JSON cujo texto de 11 dígitos com dígito verificador válido não é CPF -> motivo. Só vale para
+#: campo JSON: em CSV, HTML ou texto, o número fica sem chave, e o script de captura o troca.
 CAMPOS_SEM_CPF: dict[str, str] = {}
 _CPF_COM_MASCARA = re.compile(r"(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)")
-# Nome de campo que pode trazer CPF: "cpf" ou "cnpj" (cpf, cnpjCpfFornecedor, cnpjFavorecido...), porque há API
-# que põe o CPF do favorecido pessoa física no campo do CNPJ, completado com espaços até os 14 caracteres do CNPJ;
-# "login" ou "usuario" (loginOperador), porque o login de parte dos servidores do Senado é o CPF.
-_NOME_DE_CAMPO_DE_CPF = "cpf|cnpj|login|usuario"
-# Campo JSON desses com 11 dígitos, com ou sem máscara nem espaços em volta.
-_CAMPO_CPF = re.compile(
-    rf'"[a-z_]*(?:{_NOME_DE_CAMPO_DE_CPF})[a-z_]*"\s*:\s*"\s*([\d.\-]+)\s*"', re.IGNORECASE
-)
-_ONZE_DIGITOS = re.compile(r"(?<!\d)\d{11}(?!\d)")
-_CHAVE_JSON = re.compile(r'"(\w+)"\s*:')
+# Campo JSON cujo nome tem "cpf" ou "cnpj" (cpf, cnpjCpfFornecedor, cnpjFavorecido...) com 11 dígitos, com ou sem
+# máscara nem espaços em volta: há API que põe o CPF do favorecido pessoa física no campo do CNPJ, completado com
+# espaços até os 14 caracteres do CNPJ.
+_CAMPO_CPF = re.compile(r'"[a-z_]*(?:cpf|cnpj)[a-z_]*"\s*:\s*"\s*([\d.\-]+)\s*"', re.IGNORECASE)
+# Campo JSON de login ou usuário (loginOperador): o login de parte dos servidores do Senado é o CPF. Aqui o valor
+# conta como CPF se fecha o dígito verificador, para não trocar o id numérico (idUsuario).
+_CAMPO_LOGIN = re.compile(r'"[a-z_]*(?:login|usuario)[a-z_]*"\s*:\s*"\s*(\d{11})\s*"', re.IGNORECASE)
+# 11 dígitos soltos, fora de um número maior (decimal incluído).
+_ONZE_DIGITOS = re.compile(r"(?<![\d.])\d{11}(?![\d.])")
+# Número JSON (valor fora de aspas), que não leva CPF: este perderia o zero à esquerda.
+_NUMERO_JSON = re.compile(r"[:\[,]\s*$")
+_FIM_DE_NUMERO_JSON = re.compile(r"\s*[,\]}]")
+_CHAVE_JSON = re.compile(r'"([^"]+)"\s*:')
 
 
 def pastas_sem_script(raiz: Path = TESTS) -> list[str]:
@@ -127,15 +131,32 @@ def _chave(texto: str, posicao: int) -> str | None:
     return chaves[-1] if chaves else None
 
 
+def _numero_json(texto: str, inicio: int, fim: int) -> bool:
+    """Diz se ``texto[inicio:fim]`` é um número JSON, valor fora de aspas."""
+    return bool(_NUMERO_JSON.search(texto, max(0, inicio - 8), inicio) and _FIM_DE_NUMERO_JSON.match(texto, fim))
+
+
 def _trechos_de_cpf(texto: str) -> list[tuple[int, int]]:
-    """Início e fim de cada CPF de ``texto`` que não é o fictício (ver a docstring do módulo)."""
+    """Início e fim de cada CPF de ``texto`` que não é o fictício (ver a docstring do módulo).
+
+    O trecho dentro de outro (a máscara no valor do campo) sai: fica o de fora.
+    """
     trechos = {casamento.span() for casamento in _CPF_COM_MASCARA.finditer(texto)}
     trechos |= {casamento.span(1) for casamento in _CAMPO_CPF.finditer(texto) if e_cpf(casamento[1])}
     trechos |= {
-        casamento.span() for casamento in _ONZE_DIGITOS.finditer(texto)
-        if _digito_verificador_valido(casamento[0]) and _chave(texto, casamento.start()) not in CAMPOS_SEM_CPF
+        casamento.span(1) for casamento in _CAMPO_LOGIN.finditer(texto) if _digito_verificador_valido(casamento[1])
     }
-    return sorted(trecho for trecho in trechos if re.sub(r"\D", "", texto[slice(*trecho)]) != CPF_FICTICIO)
+    trechos |= {
+        casamento.span() for casamento in _ONZE_DIGITOS.finditer(texto)
+        if _digito_verificador_valido(casamento[0])
+        and not _numero_json(texto, *casamento.span())
+        and _chave(texto, casamento.start()) not in CAMPOS_SEM_CPF
+    }
+    reais = [trecho for trecho in sorted(trechos) if re.sub(r"\D", "", texto[slice(*trecho)]) != CPF_FICTICIO]
+    return [
+        (inicio, fim) for inicio, fim in reais
+        if not any(a <= inicio and fim <= b and (a, b) != (inicio, fim) for a, b in reais)
+    ]
 
 
 def cpfs_reais(texto: str) -> list[str]:
@@ -144,15 +165,15 @@ def cpfs_reais(texto: str) -> list[str]:
 
 
 def trocar_cpfs(texto: str) -> str:
-    """Troca por ``CPF_FICTICIO`` cada CPF que :func:`cpfs_reais` acusa, para os scripts de captura."""
+    """Troca cada CPF que :func:`cpfs_reais` acusa pelo fictício, na mesma forma, para os scripts de captura."""
     for inicio, fim in reversed(_trechos_de_cpf(texto)):
-        texto = texto[:inicio] + CPF_FICTICIO + texto[fim:]
+        texto = texto[:inicio] + trocar_cpf(texto[inicio:fim]) + texto[fim:]
     return texto
 
 
 def colunas_de_cpf(cabecalho: list[str]) -> list[str]:
-    """As colunas de CSV que podem trazer CPF: as com "cpf", "cnpj", "login" ou "usuario" no nome."""
-    return [nome for nome in cabecalho if re.search(_NOME_DE_CAMPO_DE_CPF, nome, re.IGNORECASE)]
+    """As colunas de CSV que podem trazer CPF: as com "cpf" ou "cnpj" no nome."""
+    return [nome for nome in cabecalho if re.search("cpf|cnpj", nome, re.IGNORECASE)]
 
 
 def trocar_cpf(valor: str) -> str:
@@ -219,34 +240,36 @@ def test_guarda_de_cpf_le_o_zip_por_dentro(tmp_path):
 
 
 def test_guarda_de_cpf_acha_o_login_com_cara_de_cpf():
-    # No campo de login, 11 dígitos bastam, mesmo com dígito verificador que não fecha.
-    assert cpfs_reais('{"loginOperador":"12345678900"}') == ["12345678900"]
-    assert cpfs_reais('{"usuarioCadastro":"12345678900"}') == ["12345678900"]
-    assert not cpfs_reais('{"loginOperador":"jsilva","codOperador":"16433"}')
-    assert cpfs_em_csv('"loginOperador";"nome"\n"12345678900";"A"\n') == ["12345678900"]
+    # No campo de login, o valor conta se fecha o dígito verificador; o id numérico (idUsuario) fica.
+    assert cpfs_reais('{"loginOperador":"12345678909"}') == ["12345678909"]
+    assert cpfs_reais('{"usuarioCadastro":"12345678909"}') == ["12345678909"]
+    assert not cpfs_reais('{"loginOperador":"jsilva","codOperador":"16433","idUsuario":"10000000001"}')
+    assert cpfs_reais('"loginOperador";"nome"\n"12345678909";"A"\n') == ["12345678909"]
 
 
 def test_guarda_de_cpf_acha_o_cpf_valido_fora_dos_campos_de_cpf(monkeypatch):
     descricao = '{"descricao":"Emenda (enviado por 12345678909 em 18-06-2024 10:31)"}'
     assert cpfs_reais(descricao) == ["12345678909"]
-    assert cpfs_reais('{"codigo":12345678909}') == ["12345678909"]
-    # Dígito verificador que não fecha, 12 dígitos e dígitos repetidos não são CPF.
-    assert not cpfs_reais('{"codigo":12345678900,"id":"123456789091","outro":"11111111111"}')
-    monkeypatch.setitem(CAMPOS_SEM_CPF, "codigo", "código da API, não CPF")
-    assert not cpfs_reais('{"codigo":12345678909}')
+    assert cpfs_reais('{"codigo":"12345678909"}') == ["12345678909"]
+    # Dígito verificador que não fecha, 12 dígitos, dígitos repetidos, número JSON e decimal não são CPF.
+    assert not cpfs_reais(
+        '{"codigo":"12345678900","id":"123456789091","outro":"11111111111","n":12345678909,"v":[12345678909.5]}'
+    )
+    monkeypatch.setitem(CAMPOS_SEM_CPF, "dc:codigo", "código da API, não CPF")
+    assert not cpfs_reais('{"dc:codigo":"12345678909"}')
     assert cpfs_reais(descricao) == ["12345678909"]
 
 
 def test_trocar_cpfs_troca_o_que_a_guarda_acusa():
     texto = (
-        '{"cnpjFavorecido":"12345678909   ","cpf":"123.456.789-09","loginOperador":"12345678900",'
-        '"descricao":"enviado por 12345678909 em 18-06-2024"}'
+        '{"cnpjFavorecido":"12345678909   ","cpf":"123.456.789-09","loginOperador":"12345678909",'
+        '"cnpj":"-123.456.789-09","descricao":"enviado por 12345678909 em 18-06-2024"}'
     )
     trocado = trocar_cpfs(texto)
     assert not cpfs_reais(trocado)
     assert trocado == (
-        f'{{"cnpjFavorecido":"{CPF_FICTICIO}   ","cpf":"{CPF_FICTICIO}","loginOperador":"{CPF_FICTICIO}",'
-        f'"descricao":"enviado por {CPF_FICTICIO} em 18-06-2024"}}'
+        f'{{"cnpjFavorecido":"{CPF_FICTICIO}   ","cpf":"000.000.000-00","loginOperador":"{CPF_FICTICIO}",'
+        f'"cnpj":"000.000.000-00","descricao":"enviado por {CPF_FICTICIO} em 18-06-2024"}}'
     )
     cnpj = '{"cnpjFavorecido":"12345678000199"}'
     assert trocar_cpfs(cnpj) == cnpj

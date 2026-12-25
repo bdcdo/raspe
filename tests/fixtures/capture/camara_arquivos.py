@@ -31,7 +31,7 @@ from typing import Any
 
 from raspe.scrapers.camara_arquivos import ScraperCamaraArquivos
 from tests.fixtures.capture._util import dump_response, pasta_saida, primeiros_e
-from tests.test_samples_guardas import colunas_de_cpf, e_cpf, trocar_cpf
+from tests.test_samples_guardas import colunas_de_cpf, e_cpf, trocar_cpf, trocar_cpfs
 
 REGISTROS = 5
 
@@ -59,7 +59,8 @@ def _primeiros(texto: str, n: int | None, *casos: Callable[[dict], bool]) -> str
     escritor = csv.DictWriter(saida, cabecalho, delimiter=";", quoting=csv.QUOTE_ALL, lineterminator="\r\n")
     escritor.writeheader()
     escritor.writerows(registros)
-    return "\ufeff" + saida.getvalue()
+    # O CPF fora das colunas de CPF (com máscara ou solto num texto) que a guarda acusa.
+    return "\ufeff" + trocar_cpfs(saida.getvalue())
 
 
 def _pessoa_fisica(linha: dict) -> bool:
