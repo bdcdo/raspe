@@ -187,6 +187,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Modificada a ordem de duas colunas das normas do Senado, que passaram a sair de uma base comum: em
   `raspe.senado_normas()`, `anoassinatura` vem depois de `apelido`; em `raspe.senado_normas_detalhes()`, `ementa` vem
   antes de `dataassinatura` (#29).
+- Modificado `raspe.senado_sessoes_resultados()`: o período que toca abril de 2017 a outubro de 2022, meses que a API
+  não traz, emite `UserWarning`, que indica `itens_resultado` de `raspe.senado_sessoes_pauta()` (#29).
 - Modificado o filtro de um dia em branco (`data` de `raspe.camara_legislaturas()` e `raspe.senado_normas()`,
   `data_referencia` de `raspe.senado_relatorias()` e `raspe.senado_prazos()`): passa a ser recusado com
   `ValidationError`, como os demais filtros das APIs de Dados Abertos, em vez de valer como ausente (#29).

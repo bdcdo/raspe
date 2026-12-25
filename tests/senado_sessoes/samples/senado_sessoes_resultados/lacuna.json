@@ -1,0 +1,11 @@
+{
+    "ResultadoPlenario": {
+        "Metadados": {
+    "Versao": "25/12/2026 02:01:32",
+    "VersaoServico": "2",
+    "DataVersaoServico": "2019-10-15",
+ "DescricaoDataSet": "Retorna o resultado do mês das Sessões Plenárias a partir da data informada até o último dia do mês."
+}
+
+    }
+}

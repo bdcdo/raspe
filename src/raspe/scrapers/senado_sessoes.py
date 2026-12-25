@@ -51,6 +51,9 @@ Exemplo:
     >>> raspe.senado_sessoes_resultados().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
 """
 
+import warnings
+from typing import Any
+
 from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper
 from ..schemas.senado_sessoes import (
     InputSenadoPorSessao,
@@ -61,6 +64,11 @@ from ..schemas.senado_sessoes import (
     OutputSenadoSessoesPauta,
     OutputSenadoSessoesResultados,
 )
+from ..utils import nivel_de_pilha_fora_do_pacote
+
+# Meses sem resultados em /plenario/resultado/mes (vistos em 2026-12-24).
+_INICIO_DA_LACUNA = "2017-04-01"
+_FIM_DA_LACUNA = "2022-10-31"
 
 
 class ScraperSenadoSessoes(SenadoAPIScraper):
@@ -131,7 +139,8 @@ class ScraperSenadoSessoesResultados(SenadoAPIScraper):
     Cada linha traz os campos da sessão (``codigo_sessao``, ``data_sessao``...) e os do
     item: a matéria, a apreciação e a deliberação. A sessão de mais de um dia repete os
     itens em cada dia: para contar deliberações, tire as repetidas por ``codigo_sessao`` e
-    ``codigo_item``.
+    ``codigo_item``. A consulta que toca abril de 2017 a outubro de 2022, meses que a API
+    não traz, avisa com ``UserWarning``.
     """
 
     nome = "SENADO_SESSOES_RESULTADOS"
@@ -148,3 +157,22 @@ class ScraperSenadoSessoesResultados(SenadoAPIScraper):
             formato_data=AAAAMMDD,
         ),
     }
+
+    def _validar_parametros(self, **kwargs: Any) -> dict[str, Any]:
+        """Valida como a base e avisa quando o período toca a lacuna da API.
+
+        Warns:
+            UserWarning: Se o período pedido toca abril de 2017 a outubro de 2022, que a
+                rota não traz (salvo uma sessão de julho de 2018).
+        """
+        kwargs = super()._validar_parametros(**kwargs)
+        # A rota exige data_inicio, e a base preenche data_fim com hoje quando falta.
+        if kwargs["data_inicio"] <= _FIM_DA_LACUNA and kwargs["data_fim"] >= _INICIO_DA_LACUNA:
+            warnings.warn(
+                f"{self.nome_buscador}: a API não traz resultados de abril de 2017 a outubro de 2022 (salvo uma "
+                "sessão de julho de 2018), e o período pedido toca essa lacuna. Para ela, pegue os códigos das "
+                "sessões em senado_sessoes() no mesmo período e o resultado em itens_resultado de "
+                "senado_sessoes_pauta(id_sessao=...).",
+                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            )
+        return kwargs

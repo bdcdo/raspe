@@ -2428,9 +2428,9 @@ Schema: `OutputSenadoSessoesResultados`.
 | `descricao_objetivo_processo` | texto ou nulo | Papel da Casa (Iniciadora, Revisora). | Revisora |
 | `descricao_identificacao_materia` | texto ou nulo | Matéria (sigla número/ano). | PLC 52/2008 |
 | `origem_materia` | texto ou nulo | Número da matéria na Casa de origem. | nº 2374 de 2003, na Casa de origem |
-| `texto_resultado` | texto ou nulo | Resultado, com o placar da votação nominal; nulo até 2018. | Resultado da matéria: Aprovado o Projeto.  A matéria vai à promulgação.    |
-| `indicador_deliberacao` | texto ou nulo | Código da deliberação: S (apreciado), N (não apreciado), R (retirado), A (adiado), C (apreciação não concluída) ou P (prejudicado); sempre 0 até 2018, quando a API não traz o resultado. | 0 |
-| `descricao_deliberacao` | texto ou nulo | Deliberação, por extenso; sempre "Não" até 2018. | Não apreciado |
+| `texto_resultado` | texto ou nulo | Resultado, com o placar da votação nominal; nulo até março de 2017 e na única sessão de 2018. De abril de 2017 a outubro de 2022 a API não traz resultados (use `itens_resultado` de `raspe.senado_sessoes_pauta()`). | Resultado da matéria: Aprovado o Projeto.  A matéria vai à promulgação.    |
+| `indicador_deliberacao` | texto ou nulo | Código da deliberação: S (apreciado), N (não apreciado), R (retirado), A (adiado), C (apreciação não concluída) ou P (prejudicado); sempre 0 até março de 2017 e na única sessão de 2018, sem o resultado. | 0 |
+| `descricao_deliberacao` | texto ou nulo | Deliberação, por extenso; sempre "Não" até março de 2017 e na única sessão de 2018. | Não apreciado |
 | `sequencial_item` | inteiro ou nulo | Ordem do item na pauta. | 2 |
 | `tipo_pauta` | texto ou nulo | O (Ordem do Dia) ou outra parte. | O |
 | `descricao_tipo_pauta` | texto ou nulo | Parte da sessão. | ORDEM DO DIA |
