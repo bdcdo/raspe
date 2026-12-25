@@ -19,7 +19,7 @@ import difflib
 import types
 import unicodedata
 import warnings
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Mapping
 from datetime import date
 from typing import Annotated, Any, ClassVar, Literal, Union, get_args, get_origin
 
@@ -57,6 +57,32 @@ def sem_caixa_nem_acento(texto: str) -> str:
     return "".join(c for c in decomposto if not unicodedata.combining(c))
 
 
+def grafias_do_portal(opcoes: Iterable[str]) -> dict[str, str]:
+    """Liga cada opção de um filtro de portal, sem caixa nem acentos, à grafia do portal.
+
+    Args:
+        opcoes: As opções do filtro, na grafia do portal.
+
+    Returns:
+        dict[str, str]: A opção em :func:`sem_caixa_nem_acento` para a opção na grafia do portal.
+    """
+    return {sem_caixa_nem_acento(opcao): opcao for opcao in opcoes}
+
+
+def sugestao_parecida(nome: str, candidatos: Mapping[str, str]) -> str:
+    """Sugere o candidato mais parecido com um valor desconhecido, para a mensagem de erro.
+
+    Args:
+        nome: O valor desconhecido, como as chaves de ``candidatos``.
+        candidatos: A chave comparada para o valor a sugerir.
+
+    Returns:
+        str: `` (você quis dizer '...'?)``, ou vazio se nenhum candidato é parecido.
+    """
+    parecidos = difflib.get_close_matches(nome, list(candidatos), n=1, cutoff=0.7)
+    return f" (você quis dizer '{candidatos[parecidos[0]]}'?)" if parecidos else ""
+
+
 def na_grafia_do_portal(opcoes: Any) -> Callable[[object], object]:
     """Validador que troca o texto pela opção do ``Literal`` de mesma grafia, sem contar caixa e acentos.
 
@@ -75,7 +101,7 @@ def na_grafia_do_portal(opcoes: Any) -> Callable[[object], object]:
         >>> na_grafia_do_portal(Literal["", "Lei Ordinária"])(" lei ordinaria ")
         'Lei Ordinária'
     """
-    canonicas = {sem_caixa_nem_acento(opcao): opcao for opcao in get_args(opcoes)}
+    canonicas = grafias_do_portal(get_args(opcoes))
 
     def validar(valor: object) -> object:
         if isinstance(valor, str):
@@ -505,8 +531,7 @@ def _sugestao(nome: str, schema: type[InputBase]) -> str:
     """Sugere o parâmetro válido mais parecido com um nome desconhecido."""
     candidatos = {campo: campo for campo in schema.model_fields}
     candidatos.update(schema.aliases_deprecados)
-    parecidos = difflib.get_close_matches(nome, list(candidatos), n=1, cutoff=0.7)
-    return f" (você quis dizer '{candidatos[parecidos[0]]}'?)" if parecidos else ""
+    return sugestao_parecida(nome, candidatos)
 
 
 def _motivo_do_validador(erro: ErrorDetails) -> str:

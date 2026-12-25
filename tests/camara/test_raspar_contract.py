@@ -185,5 +185,5 @@ class TestTipoMateria:
         ("tipo_materia", "parecido"), [("Lei Ordinaira", "Lei Ordinária"), ("LEI COMPLEMENTA", "Lei Complementar")]
     )
     def test_erro_sugere_o_tipo_parecido(self, scraper, tipo_materia, parecido):
-        with pytest.raises(ValidationError, match=f"Você quis dizer '{parecido}'"):
+        with pytest.raises(ValidationError, match=f"você quis dizer '{parecido}'"):
             scraper.raspar(pesquisa="doenças raras", tipo_materia=tipo_materia)

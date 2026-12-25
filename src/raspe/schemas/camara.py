@@ -1,16 +1,18 @@
 """Schemas de ``raspe.camara().raspar()``: legislação federal na busca da Câmara."""
 
-import difflib
-from typing import Annotated, Literal, get_args
+from typing import Annotated
 
 from pydantic import BeforeValidator, Field
 
-from .base import AnoMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin, sem_caixa_nem_acento
+from .base import (
+    AnoMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin, grafias_do_portal, sem_caixa_nem_acento,
+    sugestao_parecida,
+)
 
 # Os tipos de norma do filtro de legislação federal do formulário da busca (https://www.camara.leg.br/legislacao),
 # na ordem e na grafia dele, levantados em 2026-12-25. O portal diferencia a caixa e não avisa do tipo que não
 # conhece: tipo=lei ordinária e tipo=PL voltam a busca vazia. Aceita vários, separados por vírgula.
-OpcoesTipoNorma = Literal[
+_TIPOS_DE_NORMA = (
     "Decreto",
     "Decreto Legislativo",
     "Decreto-Lei",
@@ -70,9 +72,8 @@ OpcoesTipoNorma = Literal[
     "Resolução da Mesa Sem Número",
     "Resolução do Congresso Nacional",
     "Resolução do Senado Federal",
-]
-_TIPOS_DE_NORMA: tuple[str, ...] = get_args(OpcoesTipoNorma)
-_TIPO_POR_GRAFIA = {sem_caixa_nem_acento(tipo): tipo for tipo in _TIPOS_DE_NORMA}
+)
+_TIPO_POR_GRAFIA = grafias_do_portal(_TIPOS_DE_NORMA)
 
 
 def _tipos_na_grafia_do_portal(valor: object) -> object:
@@ -97,11 +98,9 @@ def _tipos_na_grafia_do_portal(valor: object) -> object:
     for parte in partes:
         grafia = sem_caixa_nem_acento(parte)
         if grafia not in _TIPO_POR_GRAFIA:
-            parecidos = difflib.get_close_matches(grafia, _TIPO_POR_GRAFIA, n=1)
-            dica = f" Você quis dizer {_TIPO_POR_GRAFIA[parecidos[0]]!r}?" if parecidos else ""
             raise ValueError(
-                f"tipo de norma {parte.strip()!r} fora das opções do filtro da Câmara.{dica} "
-                f"Opções: {'; '.join(_TIPOS_DE_NORMA)}."
+                f"tipo de norma {parte.strip()!r} fora das opções do filtro da Câmara"
+                f"{sugestao_parecida(grafia, _TIPO_POR_GRAFIA)}. Opções: {'; '.join(_TIPOS_DE_NORMA)}."
             )
         tipos.append(_TIPO_POR_GRAFIA[grafia])
     return ",".join(tipos)
