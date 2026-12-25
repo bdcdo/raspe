@@ -49,7 +49,9 @@ Da API de Dados Abertos Administrativos do Senado (`SenadoAdmAPIScraper`), os ga
 dos senadores vieram primeiro (CEAPS, auxílio-moradia e imóveis funcionais, escritórios de apoio,
 recursos utilizados), e depois o cadastro de servidores, os gabinetes e os quantitativos deles e os
 ex-senadores aposentados e pensionistas. A remuneração dos servidores e as contratações vieram em seguida,
-cada grupo num PR. A API está coberta inteira, e nenhuma rota dela pode ir para `EXCLUIDOS`.
+cada grupo num PR. A API está coberta inteira, e nenhuma rota dela pode ir para `EXCLUIDOS`. Os defeitos
+que a API mostrou na cobertura, e como o raspe lida com cada um, estão em
+[`docs/defeitos_api_senado_adm.md`](docs/defeitos_api_senado_adm.md).
 
 A Câmara e o Senado podem andar em paralelo. Os dois lados mexem nos mesmos arquivos
 compartilhados (`src/raspe/__init__.py`, README, CHANGELOG, `docs/colunas.md`, `PENDENTES`):
