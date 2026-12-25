@@ -716,6 +716,16 @@ class APIScraper(BaseScraper):
             for comeco, final in (_meses(inicio, fim) if rota.calendario == 'mes' else _anos(inicio, fim))
         ]
 
+    def _resultado_da_lista_vazia(self) -> pd.DataFrame:
+        """A lista vazia sai com as colunas de id e os dtypes do resultado com linhas.
+
+        Ela não passa por :meth:`_coletar`, que põe as colunas de id e tipa cada coleta.
+
+        Returns:
+            pd.DataFrame: Vazio, com as colunas do parser e as de id, tipadas por :meth:`_tipar`.
+        """
+        return self._com_ids(super()._resultado_da_lista_vazia(), {})
+
     def _coletar(self, **kwargs) -> pd.DataFrame:
         """Coleta a busca (com as janelas de :meth:`_dividir_busca`) e põe as colunas de id.
 
@@ -741,8 +751,20 @@ class APIScraper(BaseScraper):
             if kwargs.get('data_inicio'):
                 dentro &= dias >= kwargs['data_inicio']
             df = df[dentro.fillna(False)].reset_index(drop=True)
+        return self._com_ids(df, kwargs)
+
+    def _com_ids(self, df: pd.DataFrame, ids: dict[str, Any]) -> pd.DataFrame:
+        """Põe as colunas de id (nulo no id não pedido) e tipa: o último passo de toda coleta, também da lista vazia.
+
+        Args:
+            df: Linhas coletadas.
+            ids: Os parâmetros da coleta, com um valor só em cada id.
+
+        Returns:
+            pd.DataFrame: As linhas, com as colunas de id e os dtypes do schema (ver :meth:`_tipar`).
+        """
         for nome in self.parametros_de_id():
-            df[nome] = kwargs.get(nome)
+            df[nome] = ids.get(nome)
         return self._tipar(df)
 
     def _dias(self, coluna: pd.Series) -> pd.Series:

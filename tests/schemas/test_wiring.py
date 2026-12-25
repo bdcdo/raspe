@@ -227,6 +227,16 @@ class TestConferirSaida:
         assert df.empty
         assert list(df.columns) == OutputPresidencia.colunas()
 
+    def test_sem_linhas_guarda_o_dtype_da_coluna_que_veio(self):
+        """Antes, o resultado vazio era refeito do zero, e o ``Int64`` das tabelas das APIs virava ``object``."""
+        colunas = OutputPresidencia.colunas()
+        df = pd.DataFrame({colunas[1]: pd.Series(dtype="Int64"), colunas[0]: pd.Series(dtype="float64")})
+
+        devolvido = conferir_saida(df, OutputPresidencia, metodo="m()")
+
+        assert list(devolvido.columns) == colunas
+        assert devolvido.dtypes.astype(str).tolist() == ["float64", "Int64", *["object"] * (len(colunas) - 2)]
+
     def test_colunas_divergentes_avisam_e_mantem_os_dados(self):
         colunas = [coluna for coluna in OutputPresidencia.colunas() if coluna != "link"] + ["extra"]
         df = self._df(colunas)

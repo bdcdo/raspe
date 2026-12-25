@@ -312,6 +312,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigido o resultado vazio das tabelas das APIs de Dados Abertos (a busca sem resultados e a lista vazia, como
+  `raspar(id_votacao=[])`), que saía com todas as colunas `object`: as inteiras, numéricas e booleanas saem `Int64`,
+  `float64` e `boolean`, como no resultado com linhas, inclusive a coluna do id na lista vazia (#29).
 - Corrigidos os filtros `uf` e `revogada` de `raspe.cfm()` escritos em minúsculas: o portal diferencia a caixa, e
   `uf="df"` voltava vazio e `revogada="n"`, sem filtro, sem aviso. Agora vão em maiúsculas (#29).
 - Corrigido o tipo da coluna que o CSV da API administrativa do Senado não traz, em `formato="csv"`: saía como
