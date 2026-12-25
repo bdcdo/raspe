@@ -775,6 +775,7 @@ import raspe
 
 # As despesas da cota parlamentar (CEAPS) de um ano, uma por linha
 ceaps = raspe.senado_ceaps().raspar(ano=2025)
+ceaps = raspe.senado_ceaps().raspar(ano=2025, formato="csv")  # as mesmas despesas, pelo CSV da API
 
 # O resumo anual dos recursos de um senador em exercício: cota, gastos fora dela, benefícios e pessoal
 raspe.senado_recursos_utilizados().raspar(id_senador=5012, ano=2024)
@@ -788,6 +789,7 @@ raspe.senado_escritorios_apoio().raspar()
 Regras da API (vistas em 24/12/2026):
 
 - A CEAPS vem por ano, inteira: cerca de 24 mil despesas e 10 MB por ano recente. A série começa em 2008, que só traz o tipo de despesa e o valor. O ano sem despesas responde 404 sem corpo e sai vazio.
+- A API publica a mesma consulta também em CSV, que `formato="csv"` escolhe. Na CEAPS, o CSV traz as mesmas despesas e os mesmos campos (as 23.937 de 2025) em 6,5 MB, com o valor em vírgula decimal, que o raspe converte. Nenhum CSV da API visto até aqui traz campo ou linha que o JSON não tenha: onde ele tem menos campos, as colunas que faltam saem nulas.
 - O fornecedor pessoa física vem com o CPF mascarado pela API (`123.***.***-45`) e com o nome. O `detalhamento` às vezes nomeia passageiros e servidores.
 - Os recursos utilizados só valem para senador em exercício. O código de outro senador responde 404 ("Senador não encontrado"), e o raspe levanta `APIError`; numa lista, o que falta fica de fora, com um aviso. As despesas da cota, os benefícios e o pessoal ficam em listas de objetos, como a API os escreve.
 - O auxílio-moradia e os escritórios de apoio vêm inteiros e sem o código do senador: cruzam com as outras tabelas pelo nome.

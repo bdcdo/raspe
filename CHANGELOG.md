@@ -14,6 +14,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   schema de saída: as colunas são as do arquivo, em snake_case e como texto (#29).
 - Adicionado `raspe.senado_reunioes_notas()`, pela API oficial de Dados Abertos do Senado: se a reunião de comissão
   tem notas taquigráficas (S ou N) e o endereço da página delas (#29).
+- Adicionado o parâmetro `formato` em `raspe.senado_ceaps()`: `formato="csv"` traz as mesmas despesas pelo CSV que
+  a API publica (#29).
 - Adicionados os gastos e benefícios dos senadores pela API de Dados Abertos Administrativos do Senado:
   `raspe.senado_ceaps()` (as despesas da cota parlamentar de um ano), `raspe.senado_recursos_utilizados()` (o resumo
   anual dos recursos de um senador em exercício), `raspe.senado_auxilio_moradia()` (auxílio-moradia e imóveis

@@ -1813,7 +1813,8 @@ def senado_ceaps(**kwargs: Any) -> ScraperSenadoCeaps:
     (API de Dados Abertos Administrativos do Senado).
 
     Uma despesa reembolsada por linha: o senador, o tipo de despesa, o fornecedor, o comprovante e o valor.
-    ``raspar()`` pede ``ano``, um por vez (a série começa em 2008).
+    ``raspar()`` pede ``ano``, um por vez (a série começa em 2008), e aceita ``formato="csv"``, que traz as
+    mesmas despesas pelo CSV que a API publica.
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
@@ -1824,6 +1825,7 @@ def senado_ceaps(**kwargs: Any) -> ScraperSenadoCeaps:
     Exemplo:
         >>> import raspe
         >>> df = raspe.senado_ceaps().raspar(ano=2025)
+        >>> df = raspe.senado_ceaps().raspar(ano=2025, formato="csv")
     """
     return ScraperSenadoCeaps(**kwargs)
 

@@ -39,7 +39,7 @@ SWAGGERS = {
     "senado": (API_SENADO, "swagger-senado.json", "https://legis.senado.leg.br/dadosabertos/v3/api-docs",
                "/dadosabertos"),
     "senado_adm": (API_SENADO_ADM, "swagger-senado-adm.json", "https://adm.senado.gov.br/adm-dadosabertos/v3/api-docs",
-                   "/api/v1"),
+                   "/api"),
 }
 
 #: Endereços curtos de /referencias que repetem uma tabela de /referencias/<area>/<tabela>.
@@ -57,105 +57,104 @@ _APELIDOS_DE_REFERENCIA = {
 }
 
 # Endpoints GET não descontinuados que ficam fora do raspe, com o motivo.
-# API administrativa: o recorte de #29 são os gastos e benefícios dos senadores (CEAPS, auxílio-moradia e
-# imóveis funcionais, escritórios de apoio, recursos utilizados por ano). Cada rota JSON tem uma gêmea em CSV,
-# com o mesmo dado.
+# API administrativa: entra inteira (decisão de 24/12/2026), um grupo por PR da série de #29. Até lá, as rotas
+# que faltam ficam aqui. Cada rota JSON tem uma gêmea em CSV, que entra como formato="csv" da tabela JSON (a da
+# CEAPS já é a de senado_ceaps).
 _ADM_CSV = (
-    "/contratacoes/atas_registro_preco/csv",
-    "/contratacoes/atas_registro_preco/{id}/acionamentos/csv",
-    "/contratacoes/contratos/csv",
-    "/contratacoes/contratos/terceirizados/{id}/csv",
-    "/contratacoes/contratos/{id}/aditivos/csv",
-    "/contratacoes/empresas/csv",
-    "/contratacoes/licitacoes/csv",
-    "/contratacoes/licitacoes/{id}/detalhamentos/csv",
-    "/contratacoes/menores_aprendizes/csv",
-    "/contratacoes/notas_empenho/csv",
-    "/contratacoes/terceirizados/csv",
-    "/contratacoes/{tipoContratacao}/{id}/garantias/csv",
-    "/contratacoes/{tipoContratacao}/{id}/itens/csv",
-    "/contratacoes/{tipoContratacao}/{id}/pagamentos/csv",
-    "/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/documentos_fiscais/csv",
-    "/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/empenhos/csv",
-    "/senadores/aposentados/csv",
-    "/senadores/despesas_ceaps/{ano}/csv",
-    "/senadores/quantitativos/senadores/csv",
-    "/servidores/horas-extras/{ano}/{mes}/csv",
-    "/servidores/pensionistas/csv",
-    "/servidores/pensionistas/remuneracoes/{ano}/{mes}/csv",
-    "/servidores/quantitativos/cargos-funcoes/csv",
-    "/servidores/quantitativos/pessoal/csv",
-    "/servidores/remuneracoes/{ano}/{mes}/csv",
-    "/servidores/servidores/ativos/csv",
-    "/servidores/servidores/comissionados/csv",
-    "/servidores/servidores/csv",
-    "/servidores/servidores/efetivos/csv",
-    "/servidores/servidores/inativos/csv",
-    "/supridos/atosConcessao/{ano}/csv",
-    "/supridos/empenhos/{ano}/csv",
-    "/supridos/movimentacoes/{ano}/csv",
-    "/supridos/transacoes/{ano}/csv",
-    "/supridos/{ano}/csv",
+    "/v1/contratacoes/atas_registro_preco/csv",
+    "/v1/contratacoes/atas_registro_preco/{id}/acionamentos/csv",
+    "/v1/contratacoes/contratos/csv",
+    "/v1/contratacoes/contratos/terceirizados/{id}/csv",
+    "/v1/contratacoes/contratos/{id}/aditivos/csv",
+    "/v1/contratacoes/empresas/csv",
+    "/v1/contratacoes/licitacoes/csv",
+    "/v1/contratacoes/licitacoes/{id}/detalhamentos/csv",
+    "/v1/contratacoes/menores_aprendizes/csv",
+    "/v1/contratacoes/notas_empenho/csv",
+    "/v1/contratacoes/terceirizados/csv",
+    "/v1/contratacoes/{tipoContratacao}/{id}/garantias/csv",
+    "/v1/contratacoes/{tipoContratacao}/{id}/itens/csv",
+    "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/csv",
+    "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/documentos_fiscais/csv",
+    "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/empenhos/csv",
+    "/v1/senadores/aposentados/csv",
+    "/v1/senadores/quantitativos/senadores/csv",
+    "/v1/servidores/horas-extras/{ano}/{mes}/csv",
+    "/v1/servidores/pensionistas/csv",
+    "/v1/servidores/pensionistas/remuneracoes/{ano}/{mes}/csv",
+    "/v1/servidores/quantitativos/cargos-funcoes/csv",
+    "/v1/servidores/quantitativos/pessoal/csv",
+    "/v1/servidores/remuneracoes/{ano}/{mes}/csv",
+    "/v1/servidores/servidores/ativos/csv",
+    "/v1/servidores/servidores/comissionados/csv",
+    "/v1/servidores/servidores/csv",
+    "/v1/servidores/servidores/efetivos/csv",
+    "/v1/servidores/servidores/inativos/csv",
+    "/v1/supridos/atosConcessao/{ano}/csv",
+    "/v1/supridos/empenhos/{ano}/csv",
+    "/v1/supridos/movimentacoes/{ano}/csv",
+    "/v1/supridos/transacoes/{ano}/csv",
+    "/v1/supridos/{ano}/csv",
 )
 _ADM_SERVIDORES = (
-    "/colaboradores/estagiarios",
-    "/gestao/diretores-e-coordenadores",
-    "/gestao/diretores-e-coordenadores/agrupado",
-    "/gestao/quadro-cargos-efetivos",
-    "/gestao/quadro-cargos-efetivos/agrupado",
-    "/gestao/quadro-funcoes-comissionadas",
-    "/servidores",
-    "/servidores/aposentados-comissionados",
-    "/servidores/aposentados-comissionados/{matricula}",
-    "/servidores/aposentados-efetivos",
-    "/servidores/aposentados-efetivos/{matricula}",
-    "/servidores/cargos",
-    "/servidores/cedidos/infraero-para-senado",
-    "/servidores/cedidos/para-senado",
-    "/servidores/cedidos/pelo-senado",
-    "/servidores/exercicio-provisorio",
-    "/servidores/exonerados",
-    "/servidores/horas-extras/{ano}/{mes}",
-    "/servidores/lotacoes",
-    "/servidores/pensionistas",
-    "/servidores/pensionistas/remuneracoes/{ano}/{mes}",
-    "/servidores/previsao-aposentadoria",
-    "/servidores/quadro-servidores-estaveis-e-nao-estaveis",
-    "/servidores/quantitativos/cargos-funcoes",
-    "/servidores/quantitativos/pessoal",
-    "/servidores/remuneracoes/{ano}/{mes}",
-    "/servidores/servidores",
-    "/servidores/servidores/ativos",
-    "/servidores/servidores/comissionados",
-    "/servidores/servidores/efetivos",
-    "/servidores/servidores/inativos",
-    "/supridos/atosConcessao/{ano}",
-    "/supridos/empenhos/{ano}",
-    "/supridos/movimentacoes/{ano}",
-    "/supridos/transacoes/{ano}",
-    "/supridos/{ano}",
+    "/v1/colaboradores/estagiarios",
+    "/v1/gestao/diretores-e-coordenadores",
+    "/v1/gestao/diretores-e-coordenadores/agrupado",
+    "/v1/gestao/quadro-cargos-efetivos",
+    "/v1/gestao/quadro-cargos-efetivos/agrupado",
+    "/v1/gestao/quadro-funcoes-comissionadas",
+    "/v1/servidores",
+    "/v1/servidores/aposentados-comissionados",
+    "/v1/servidores/aposentados-comissionados/{matricula}",
+    "/v1/servidores/aposentados-efetivos",
+    "/v1/servidores/aposentados-efetivos/{matricula}",
+    "/v1/servidores/cargos",
+    "/v1/servidores/cedidos/infraero-para-senado",
+    "/v1/servidores/cedidos/para-senado",
+    "/v1/servidores/cedidos/pelo-senado",
+    "/v1/servidores/exercicio-provisorio",
+    "/v1/servidores/exonerados",
+    "/v1/servidores/horas-extras/{ano}/{mes}",
+    "/v1/servidores/lotacoes",
+    "/v1/servidores/pensionistas",
+    "/v1/servidores/pensionistas/remuneracoes/{ano}/{mes}",
+    "/v1/servidores/previsao-aposentadoria",
+    "/v1/servidores/quadro-servidores-estaveis-e-nao-estaveis",
+    "/v1/servidores/quantitativos/cargos-funcoes",
+    "/v1/servidores/quantitativos/pessoal",
+    "/v1/servidores/remuneracoes/{ano}/{mes}",
+    "/v1/servidores/servidores",
+    "/v1/servidores/servidores/ativos",
+    "/v1/servidores/servidores/comissionados",
+    "/v1/servidores/servidores/efetivos",
+    "/v1/servidores/servidores/inativos",
+    "/v1/supridos/atosConcessao/{ano}",
+    "/v1/supridos/empenhos/{ano}",
+    "/v1/supridos/movimentacoes/{ano}",
+    "/v1/supridos/transacoes/{ano}",
+    "/v1/supridos/{ano}",
 )
 _ADM_CONTRATACOES = (
-    "/contratacoes/atas_registro_preco",
-    "/contratacoes/atas_registro_preco/{id}/acionamentos",
-    "/contratacoes/contratacoes-diretas",
-    "/contratacoes/contratos",
-    "/contratacoes/contratos/terceirizados/{id}",
-    "/contratacoes/contratos/{id}/aditivos",
-    "/contratacoes/empresas",
-    "/contratacoes/licitacoes",
-    "/contratacoes/licitacoes/{id}/detalhamentos",
-    "/contratacoes/licitacoes/{id}/detalhamentos/{id_detalhamento}",
-    "/contratacoes/menores_aprendizes",
-    "/contratacoes/notas_empenho",
-    "/contratacoes/terceirizados",
-    "/contratacoes/{tipoContratacao}/{id}/garantias",
-    "/contratacoes/{tipoContratacao}/{id}/itens",
-    "/contratacoes/{tipoContratacao}/{id}/pagamentos",
-    "/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/documentos_fiscais",
-    "/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/empenhos",
-    "/licitacoes/convocacoes",
-    "/licitacoes/credenciamentos",
+    "/v1/contratacoes/atas_registro_preco",
+    "/v1/contratacoes/atas_registro_preco/{id}/acionamentos",
+    "/v1/contratacoes/contratacoes-diretas",
+    "/v1/contratacoes/contratos",
+    "/v1/contratacoes/contratos/terceirizados/{id}",
+    "/v1/contratacoes/contratos/{id}/aditivos",
+    "/v1/contratacoes/empresas",
+    "/v1/contratacoes/licitacoes",
+    "/v1/contratacoes/licitacoes/{id}/detalhamentos",
+    "/v1/contratacoes/licitacoes/{id}/detalhamentos/{id_detalhamento}",
+    "/v1/contratacoes/menores_aprendizes",
+    "/v1/contratacoes/notas_empenho",
+    "/v1/contratacoes/terceirizados",
+    "/v1/contratacoes/{tipoContratacao}/{id}/garantias",
+    "/v1/contratacoes/{tipoContratacao}/{id}/itens",
+    "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos",
+    "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/documentos_fiscais",
+    "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/empenhos",
+    "/v1/licitacoes/convocacoes",
+    "/v1/licitacoes/credenciamentos",
 )
 
 EXCLUIDOS = {
@@ -260,33 +259,39 @@ EXCLUIDOS = {
         )
         for apelido, tabela in _APELIDOS_DE_REFERENCIA.items()
     },
-    **{("senado_adm", caminho): "o mesmo dado da rota JSON gêmea, em CSV" for caminho in _ADM_CSV},
     **{
         ("senado_adm", caminho): (
-            "servidores, aposentados e pensionistas do quadro, estagiários, gestão e suprimento de fundos: dados "
-            "administrativos que não são dos senadores, fora do recorte de #29"
+            "o mesmo dado da rota JSON gêmea, em CSV; entra como formato='csv' da tabela no PR do grupo"
+        )
+        for caminho in _ADM_CSV
+    },
+    **{
+        ("senado_adm", caminho): (
+            "servidores, aposentados e pensionistas do quadro, estagiários, gestão e suprimento de fundos: entram no "
+            "PR dos servidores da série de #29"
         )
         for caminho in _ADM_SERVIDORES
     },
     **{
-        ("senado_adm", caminho): "contratos, licitações, empresas e empenhos do Senado, fora do recorte de #29"
+        ("senado_adm", caminho): (
+            "contratos, licitações, empresas e empenhos do Senado: entram no PR das contratações da série de #29"
+        )
         for caminho in _ADM_CONTRATACOES
     },
-    ("senado_adm", "/senadores"): (
-        "senadores em exercício, que senado_senadores já traz da API legislativa; esta só acrescenta o contato do "
-        "gabinete e o nome do chefe de gabinete"
+    ("senado_adm", "/v1/senadores"): (
+        "senadores em exercício com o contato do gabinete e o chefe de gabinete: entra no PR dos senadores da série "
+        "de #29"
     ),
-    ("senado_adm", "/api/v2/senadores"): "a mesma lista de /senadores, com links HATEOAS",
-    ("senado_adm", "/senadores/{codigoParlamentar}"): "um senador da lista de /senadores",
-    ("senado_adm", "/senadores/quantitativos/senadores"): "contagem dos senadores, não é dado por senador",
+    ("senado_adm", "/v2/senadores"): "a mesma lista de /senadores, com links HATEOAS: entra no PR dos senadores",
+    ("senado_adm", "/v1/senadores/{codigoParlamentar}"): "um senador da lista de /senadores: entra no PR dos senadores",
+    ("senado_adm", "/v1/senadores/quantitativos/senadores"): "contagem dos senadores: entra no PR dos senadores",
     **{
         ("senado_adm", caminho): (
-            "ex-senadores aposentados e pensionistas: benefício de quem não exerce mandato, com dados pessoais, fora "
-            "do recorte de #29"
+            "ex-senadores aposentados e pensionistas: entram no PR dos aposentados da série de #29"
         )
         for caminho in (
-            "/senadores/aposentados", "/senadores/aposentados-ipc", "/senadores/aposentados-pssc",
-            "/senadores/pensionistas-ipc",
+            "/v1/senadores/aposentados", "/v1/senadores/aposentados-ipc", "/v1/senadores/aposentados-pssc",
+            "/v1/senadores/pensionistas-ipc",
         )
     },
 }
@@ -339,13 +344,16 @@ def _literais(anotacao: Any) -> list[str]:
 
 
 def _caminhos(classe: type[APIScraper], chave: str | None, rota: Rota) -> list[str]:
-    """Os caminhos que uma rota atende: o dela, ou um por valor do id, quando o id é um ``Literal`` que
-    preenche o caminho por ``padrao_id`` (as tabelas de ``camara_referencias``)."""
+    """Os caminhos que uma rota atende: o dela e os de ``formatos``, ou um por valor do id em cada, quando o id
+    é um ``Literal`` que preenche o caminho por ``padrao_id`` (as tabelas de ``camara_referencias``)."""
+    caminhos = [rota.caminho, *rota.formatos.values()]
     if not rota.padrao_id:
-        return [rota.caminho]
+        return caminhos
     valores = _literais(classe.schema_entrada.model_fields[chave].annotation)
-    caminhos = [rota.caminho.format(**re.fullmatch(rota.padrao_id, valor).groupdict()) for valor in valores]
-    return caminhos or [rota.caminho]
+    por_valor = [
+        caminho.format(**re.fullmatch(rota.padrao_id, valor).groupdict()) for caminho in caminhos for valor in valores
+    ]
+    return por_valor or caminhos
 
 
 def das_rotas() -> dict[tuple[str, str], str]:

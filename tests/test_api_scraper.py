@@ -24,6 +24,7 @@ from raspe.api_scraper import (
 from raspe.exceptions import APIError, ScraperError, ValidationError
 from raspe.schemas.base import (
     Dia,
+    FormatoCsvMixin,
     InputBase,
     IntervaloDatasMixin,
     OutputBase,
@@ -205,7 +206,7 @@ class _Adm(SenadoAdmAPIScraper):
     nome = "SENADO_ADM_SINTETICO"
     schema_entrada = _InputSintetico
     schema_saida = _OutputSintetico
-    rotas = {"id_senador": Rota("/senadores/{id}")}
+    rotas = {"id_senador": Rota("/v1/senadores/{id}")}
 
 
 class TestAPIAdministrativa:
@@ -213,7 +214,7 @@ class TestAPIAdministrativa:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_le_os_registros_de_data(self):
-        responses.add(responses.GET, API_SENADO_ADM + "/senadores/5012",
+        responses.add(responses.GET, API_SENADO_ADM + "/v1/senadores/5012",
                       json={"statusCode": 200, "msg": "OK", "data": [{"codigo": 1, "data": "2024-12-10", "votos": []}]})
 
         df = _Adm(debug=False).raspar(id_senador=5012)
@@ -222,7 +223,7 @@ class TestAPIAdministrativa:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_status_de_erro_na_resposta_levanta(self):
-        responses.add(responses.GET, API_SENADO_ADM + "/senadores/5012",
+        responses.add(responses.GET, API_SENADO_ADM + "/v1/senadores/5012",
                       json={"statusCode": 500, "msg": "Erro ao gerar dados", "data": None})
 
         with pytest.raises(APIError, match="statusCode 500: Erro ao gerar dados"):
@@ -231,8 +232,8 @@ class TestAPIAdministrativa:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_404_sem_corpo_e_consulta_sem_registros_e_com_corpo_e_erro(self):
         """O ano sem despesas responde 404 sem corpo; a rota inexistente, 404 com a explicação."""
-        responses.add(responses.GET, API_SENADO_ADM + "/senadores/1", status=404, body=b"")
-        responses.add(responses.GET, API_SENADO_ADM + "/senadores/2", status=404,
+        responses.add(responses.GET, API_SENADO_ADM + "/v1/senadores/1", status=404, body=b"")
+        responses.add(responses.GET, API_SENADO_ADM + "/v1/senadores/2", status=404,
                       json={"title": "Not Found", "status": 404, "detail": "No static resource."})
         scraper = _Adm(debug=False)
         scraper._total_esperado = 50  # o total da consulta anterior não vaza para esta
@@ -937,3 +938,201 @@ class TestPadraoId:
         # Sem a validação, _set_query_base também recusa, em vez de levar None ao caminho (ou KeyError).
         with pytest.raises(ValidationError, match="fora do formato esperado"):
             scraper._set_query_base(materia="PEC")
+
+
+class _InputComFormato(FormatoCsvMixin):
+    """Entrada sintética com o formato e um id."""
+
+    id_senador: int | None = Field(default=None, description="Senador.", examples=[5672])
+
+
+class _OutputCsv(OutputRaiz):
+    """Saída sintética lida do JSON e do CSV."""
+
+    id_senador: int | None = Field(description="Senador pedido.", examples=[5672])
+    codigo: int = Field(description="Código.", examples=[1])
+    valor: float | None = Field(description="Valor.", examples=[1.5])
+    nome: str | None = Field(description="Nome.", examples=["ALAN RICK"])
+    so_no_json: str | None = Field(description="Campo que o CSV não traz.", examples=["x"])
+    ativo: bool | None = Field(description="Booleano, S ou N no CSV.", examples=[True])
+
+
+class _AdmCsv(SenadoAdmAPIScraper):
+    nome = "SENADO_ADM_CSV"
+    schema_entrada = _InputComFormato
+    schema_saida = _OutputCsv
+    rotas = {
+        None: Rota("/v1/valores", formatos={"csv": "/v1/valores/csv"}),
+        "id_senador": Rota("/v1/valores/{id}"),
+    }
+    colunas_csv = {"CODIGO": "codigo", "VALOR": "valor", "NOME": "nome", "ATIVO": "ativo"}
+
+
+def _registrar_csv(texto: str, tipo: str = "text/csv;charset=UTF-8") -> None:
+    responses.add(responses.GET, API_SENADO_ADM + "/v1/valores/csv", body=texto.encode("utf-8"), content_type=tipo,
+                  match=[matchers.header_matcher({"Accept": "text/csv, application/json"})])
+
+
+class TestFormatoCsv:
+    """``Rota.formatos`` leva a consulta ao CSV da API, lido por ``colunas_csv``."""
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_le_o_csv_com_virgula_decimal_e_vazio_nulo(self):
+        _registrar_csv(
+            '\ufeff"CODIGO";"VALOR";"NOME";"ATIVO";"OUTRA"\n"1";"1.331,12";"ALAN ""RICK""";"S";"x"\n'
+            '"2";"8692.98";;"N";"y"\n'
+        )
+
+        df = _AdmCsv(debug=False).raspar(formato="csv")
+
+        assert list(df.columns) == _OutputCsv.colunas()
+        assert df[["codigo", "valor", "nome"]].values.tolist()[0] == [1, 1331.12, 'ALAN "RICK"']
+        assert df.loc[1, "valor"] == 8692.98 and pd.isna(df.loc[1, "nome"])
+        assert df["so_no_json"].isna().all() and str(df["valor"].dtype) == "float64"
+        assert df["ativo"].tolist() == [True, False] and str(df["ativo"].dtype) == "boolean"
+        # O texto sai com o dtype do texto do JSON.
+        assert df["nome"].dtype == pd.Series(["x"]).dtype
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_csv_so_com_cabecalho_sai_vazio(self):
+        _registrar_csv('"CODIGO";"VALOR";"NOME";"ATIVO"\n')
+
+        df = _AdmCsv(debug=False).raspar(formato="csv")
+
+        assert df.empty and list(df.columns) == _OutputCsv.colunas()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_o_padrao_e_o_json_tambem_depois_do_csv(self):
+        """O Accept volta ao JSON na consulta seguinte do mesmo raspador (a API responde 406 ao Accept errado)."""
+        _registrar_csv('"CODIGO";"VALOR";"NOME";"ATIVO"\n')
+        responses.add(responses.GET, API_SENADO_ADM + "/v1/valores",
+                      json={"statusCode": 200, "data": [{"codigo": 1, "valor": 2, "soNoJson": "x"}]},
+                      match=[matchers.header_matcher({"Accept": "application/json"})])
+        scraper = _AdmCsv(debug=False)
+        scraper.raspar(formato="csv")
+
+        df = scraper.raspar()
+
+        assert df[["codigo", "valor", "so_no_json"]].values.tolist() == [[1, 2.0, "x"]]
+
+    @pytest.mark.parametrize(("corpo", "tipo"), [("<html>manutenção</html>", "text/html"), ("", "text/csv")])
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_resposta_que_nao_e_csv_ou_sem_cabecalho_levanta(self, corpo, tipo):
+        _registrar_csv(corpo, tipo=tipo)
+
+        with pytest.raises(APIError, match=r"\(HTTP 200\) não é CSV"):
+            _AdmCsv(debug=False).raspar(formato="csv")
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_csv_sem_coluna_declarada_levanta(self):
+        _registrar_csv('"CODIGO";"NOME";"ATIVO"\n"1";"A";"S"\n')
+
+        with pytest.raises(ScraperError, match=r"não traz as colunas \['VALOR'\]"):
+            _AdmCsv(debug=False).raspar(formato="csv")
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_o_padrao_vale_na_rota_sem_outro_formato(self):
+        responses.add(responses.GET, API_SENADO_ADM + "/v1/valores/5", json={"statusCode": 200, "data": []})
+
+        assert _AdmCsv(debug=False).raspar(id_senador=5, formato="json").empty
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_rota_sem_formatos_depois_do_csv_pede_json(self):
+        _registrar_csv('"CODIGO";"VALOR";"NOME";"ATIVO"\n')
+        responses.add(responses.GET, API_SENADO_ADM + "/v1/valores/5", json={"statusCode": 200, "data": []},
+                      match=[matchers.header_matcher({"Accept": "application/json"})])
+        scraper = _AdmCsv(debug=False)
+        scraper.raspar(formato="csv")
+
+        assert scraper.raspar(id_senador=5).empty
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_csv_sem_charset_e_lido_em_utf8_e_ignora_o_total(self):
+        corpo = '"CODIGO";"VALOR";"NOME";"ATIVO"\n"1";"2";"JOSÉ";"S"\n'.encode("utf-8")
+        responses.add(responses.GET, API_SENADO_ADM + "/v1/valores/csv", body=corpo, content_type="text/csv",
+                      headers={"X-Total-Count": "50"})
+
+        df = _AdmCsv(debug=False).raspar(formato="csv")
+
+        assert df["nome"].tolist() == ["JOSÉ"]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_linha_curta_do_csv_sai_nula(self):
+        _registrar_csv('"CODIGO";"VALOR";"NOME";"ATIVO"\n"1";"2,5"\n')
+
+        df = _AdmCsv(debug=False).raspar(formato="csv")
+
+        assert df.loc[0, "valor"] == 2.5 and pd.isna(df.loc[0, "nome"])
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_csv_rotulado_como_json_se_reconhece_pelo_anexo(self):
+        """O CSV de /contratacoes/empresas vem com Content-Type de JSON e o nome do anexo em .csv."""
+        responses.add(responses.GET, API_SENADO_ADM + "/v1/valores/csv",
+                      body='"CODIGO";"VALOR";"NOME";"ATIVO"\n"1";"2";"A";"true"\n"2";"3";"B";"false"\n',
+                      content_type="application/json",
+                      headers={"Content-Disposition": "attachment; filename=dados.csv"})
+
+        df = _AdmCsv(debug=False).raspar(formato="csv")
+
+        assert df["ativo"].tolist() == [True, False]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_booleano_fora_de_s_ou_n_levanta(self):
+        _registrar_csv('"CODIGO";"VALOR";"NOME";"ATIVO"\n"1";"2";"A";"talvez"\n')
+
+        with pytest.raises(ScraperError, match=r"declara booleana.*\['talvez'\]"):
+            _AdmCsv(debug=False).raspar(formato="csv")
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_linha_mais_longa_que_o_cabecalho_levanta(self):
+        _registrar_csv('"CODIGO";"VALOR";"NOME";"ATIVO"\n"1";"2";"A";"S";"sobra"\n')
+
+        with pytest.raises(ScraperError, match="traz linha com 5 valores"):
+            _AdmCsv(debug=False).raspar(formato="csv")
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_cabecalho_vazio_le_o_valor_sem_nome(self):
+        """A API às vezes esquece o nome da última coluna: ``""`` em ``colunas_csv`` lê o valor a mais."""
+        _registrar_csv('"CODIGO";"VALOR";"ATIVO"\n"1";"2";"S";"ALAN"\n')
+        colunas_csv = {"CODIGO": "codigo", "VALOR": "valor", "ATIVO": "ativo", "": "nome"}
+        classe = type("_SemNome", (_AdmCsv,), {"colunas_csv": colunas_csv})
+
+        df = classe(debug=False).raspar(formato="csv")
+
+        assert df.loc[0, "nome"] == "ALAN"
+
+    @pytest.mark.parametrize(("valor", "numero"), [("1.915,00", 1915.0), ("-0,5", -0.5), ("8692.98", 8692.98)])
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_valor_em_texto_com_virgula_no_json_vira_numero(self, valor, numero):
+        responses.add(responses.GET, API_SENADO_ADM + "/v1/valores",
+                      json={"statusCode": 200, "data": [{"codigo": 1, "valor": valor}]})
+
+        assert _AdmCsv(debug=False).raspar().loc[0, "valor"] == numero
+
+    def test_coluna_object_so_de_numeros_passa(self):
+        df = _AdmCsv(debug=False)._tipar(pd.DataFrame({"valor": pd.Series([1.5, None], dtype=object)}))
+
+        assert str(df["valor"].dtype) == "float64" and df.loc[0, "valor"] == 1.5
+
+    def test_numero_mal_formado_continua_erro(self):
+        with pytest.raises(APIError, match="não são números"):
+            _AdmCsv(debug=False)._tipar(pd.DataFrame({"valor": ["1,234.50"]}))
+
+    def test_formato_que_a_rota_nao_tem_levanta_antes_da_coleta(self):
+        with pytest.raises(ValidationError, match="não tem o formato 'csv' com 'id_senador'"):
+            _AdmCsv(debug=False).raspar(id_senador=5, formato="csv")
+
+    def test_rota_com_csv_exige_colunas_csv_do_schema(self):
+        with pytest.raises(TypeError, match="colunas_csv"):
+            type("_SemColunas", (_AdmCsv,), {"colunas_csv": {}})
+        with pytest.raises(TypeError, match=r"fora: \['id_senador'\]"):
+            type("_ColunaDeId", (_AdmCsv,), {"colunas_csv": {"ID": "id_senador"}})
+
+    @pytest.mark.parametrize("formatos", [{"csv": "/v1/valores/csv"}, {"json": "/v1/valores/{id}/json"}])
+    def test_formato_com_outros_campos_ou_o_padrao_levanta(self, formatos):
+        with pytest.raises(TypeError, match="formatos"):
+            Rota("/v1/valores/{id}", formatos=formatos)
+
+    def test_formatos_em_rota_paginada_levanta(self):
+        with pytest.raises(TypeError, match="paginada"):
+            Rota("/v1/valores", paginada=True, formatos={"csv": "/v1/valores/csv"})

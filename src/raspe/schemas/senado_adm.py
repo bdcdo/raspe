@@ -12,13 +12,13 @@ from typing import Any
 
 from pydantic import Field
 
-from .base import AnoMixin, InputBase, OutputRaiz, campo_de_ids
+from .base import AnoMixin, FormatoCsvMixin, InputBase, OutputRaiz, campo_de_ids
 
 # ---------------------------------------------------------------- entradas
 
 
-class InputSenadoCeaps(AnoMixin):
-    """Parâmetros de ``ScraperSenadoCeaps.raspar()``: o ano, obrigatório."""
+class InputSenadoCeaps(AnoMixin, FormatoCsvMixin):
+    """Parâmetros de ``ScraperSenadoCeaps.raspar()``: o ano, obrigatório, e o formato."""
 
     ano: int | None = Field(
         default=None,

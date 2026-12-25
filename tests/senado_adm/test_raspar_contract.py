@@ -22,11 +22,11 @@ from raspe.scrapers.senado_adm import (
     ScraperSenadoEscritoriosApoio,
     ScraperSenadoRecursosUtilizados,
 )
-from tests._helpers import registrar_api
+from tests._helpers import registrar_api, registrar_csv_api
 
 
 def _registrar(caminho: str, tabela: str, amostra: str, **params: str) -> None:
-    registrar_api(f"{API_SENADO_ADM}/{caminho}", "senado_adm", f"{tabela}/{amostra}", **params)
+    registrar_api(f"{API_SENADO_ADM}/v1/{caminho}", "senado_adm", f"{tabela}/{amostra}", **params)
 
 
 class TestCeaps:
@@ -62,9 +62,32 @@ class TestCeaps:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_ano_sem_despesas(self, scraper):
         """O ano sem despesas responde 404 sem corpo."""
-        responses.add(responses.GET, f"{API_SENADO_ADM}/senadores/despesas_ceaps/2007", status=404, body=b"")
+        responses.add(responses.GET, f"{API_SENADO_ADM}/v1/senadores/despesas_ceaps/2007", status=404, body=b"")
 
         df = scraper.raspar(ano=2007)
+
+        assert df.empty and list(df.columns) == OutputSenadoCeaps.colunas()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_csv_tem_as_colunas_e_os_tipos_do_json(self, scraper):
+        """O CSV traz os mesmos campos, com o valor em vírgula decimal e o vazio no lugar do nulo."""
+        registrar_csv_api(f"{API_SENADO_ADM}/v1/senadores/despesas_ceaps/2025/csv", "senado_adm",
+                          "senado_ceaps/typical")
+
+        df = scraper.raspar(ano=2025, formato="csv")
+
+        assert list(df.columns) == OutputSenadoCeaps.colunas()
+        assert (df["ano"] == 2025).all() and df["id"].is_unique and len(df) == 5
+        assert str(df["valor_reembolsado"].dtype) == "float64" and str(df["mes"].dtype) == "Int64"
+        assert df["cpf_cnpj"].str.fullmatch(r"\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}").all()
+        assert df["detalhamento"].notna().sum() == 1
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_no_results_csv_ano_sem_despesas(self, scraper):
+        """No CSV, o ano sem despesas também responde 404 sem corpo."""
+        responses.add(responses.GET, f"{API_SENADO_ADM}/v1/senadores/despesas_ceaps/2007/csv", status=404, body=b"")
+
+        df = scraper.raspar(ano=2007, formato="csv")
 
         assert df.empty and list(df.columns) == OutputSenadoCeaps.colunas()
 
@@ -103,7 +126,7 @@ class TestRecursosUtilizados:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_senador_fora_de_exercicio_levanta_erro(self, scraper):
         responses.add(
-            responses.GET, f"{API_SENADO_ADM}/senadores/4981/recursos-utilizados", status=404,
+            responses.GET, f"{API_SENADO_ADM}/v1/senadores/4981/recursos-utilizados", status=404,
             body='{"statusCode":404,"msg":"Senador não encontrado para o código: 4981","data":[]}'.encode(),
             content_type="application/json",
         )
@@ -145,7 +168,7 @@ def test_escritorios_apoio_typical():
 @responses.activate(assert_all_requests_are_fired=True)
 def test_lista_sem_filtro_vazia(scraper_cls, caminho, saida):
     """A lista sem nenhum senador sai vazia, com as colunas do schema."""
-    responses.add(responses.GET, f"{API_SENADO_ADM}/senadores/{caminho}", json={"statusCode": 200, "data": []})
+    responses.add(responses.GET, f"{API_SENADO_ADM}/v1/senadores/{caminho}", json={"statusCode": 200, "data": []})
 
     df = scraper_cls(debug=False).raspar()
 
