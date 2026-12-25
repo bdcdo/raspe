@@ -109,7 +109,7 @@ class InputCamaraDespesas(AnoMixin):
         return digitos
 
 
-def coluna_uri_partido(exemplo: str) -> Any:
+def _coluna_uri_partido(exemplo: str) -> Any:
     """Coluna ``uri_partido`` da lista de deputados, com o exemplo que aparece nas amostras de cada tabela."""
     return Field(
         description="Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas "
@@ -133,7 +133,7 @@ class OutputCamaraDeputados(OutputRaiz):
     uri: str = Field(description="Endereço do deputado na API.", examples=[_URI_DEPUTADO])
     nome: str = Field(description="Nome parlamentar.", examples=["Luiz Couto"])
     sigla_partido: str | None = Field(description="Sigla do partido, ou nulo.", examples=["PT"])
-    uri_partido: str | None = coluna_uri_partido(_URI_PT)
+    uri_partido: str | None = _coluna_uri_partido(_URI_PT)
     sigla_uf: str | None = Field(description="Unidade da federação do mandato, ou nulo.", examples=["PB"])
     id_legislatura: int = Field(description="Legislatura.", examples=[57])
     url_foto: str | None = Field(description="Endereço da foto, ou nulo.", examples=[_FOTO])

@@ -29,11 +29,6 @@ def _id_proposicao() -> Any:
     )
 
 
-def _coluna_id_proposicao() -> Any:
-    """Coluna ``id_proposicao`` das tabelas por proposição."""
-    return Field(description="Proposição pedida em `id_proposicao`.", examples=[2239462])
-
-
 class InputCamaraPorProposicao(InputBase):
     """Parâmetros de ``raspar()`` nas tabelas de uma proposição sem filtro (detalhes, autores, temas...)."""
 
@@ -49,13 +44,13 @@ class InputCamaraTramitacoes(IntervaloDatasMixin):
     id_proposicao: int | list[int] = _id_proposicao()
 
 
-class _ProposicaoPedida(OutputRaiz):
-    """Coluna ``id_proposicao``; vem antes das de ``_Proposicao`` por estar à direita na lista de bases."""
+class _PorProposicao(OutputRaiz):
+    """Coluna ``id_proposicao``; vem antes das demais nas tabelas que a põem à direita na lista de bases."""
 
-    id_proposicao: int = _coluna_id_proposicao()
+    id_proposicao: int = Field(description="Proposição pedida em `id_proposicao`.", examples=[2239462])
 
 
-class OutputCamaraProposicoesDetalhes(_Proposicao, _ProposicaoPedida):
+class OutputCamaraProposicoesDetalhes(_Proposicao, _PorProposicao):
     """Detalhes de uma proposição da Câmara (``/proposicoes/{id}``), com o status atual."""
 
     uri_orgao_numerador: str | None = Field(
@@ -120,10 +115,9 @@ class OutputCamaraProposicoesDetalhes(_Proposicao, _ProposicaoPedida):
     justificativa: str | None = Field(description="Justificativa; a API a deixa nula.", examples=[None])
 
 
-class OutputCamaraProposicoesAutores(OutputRaiz):
+class OutputCamaraProposicoesAutores(_PorProposicao):
     """Autores de uma proposição da Câmara (``/proposicoes/{id}/autores``)."""
 
-    id_proposicao: int = _coluna_id_proposicao()
     uri: str | None = Field(
         description="Endereço do autor na API (o deputado, o órgão...), ou nulo.",
         examples=[f"{API_CAMARA}/deputados/204528"],
@@ -135,13 +129,12 @@ class OutputCamaraProposicoesAutores(OutputRaiz):
     proponente: int = Field(description="1 se é proponente, 0 se só apoiou.", examples=[1])
 
 
-class OutputCamaraProposicoesRelacionadas(OutputRaiz):
+class OutputCamaraProposicoesRelacionadas(_PorProposicao):
     """Proposições relacionadas a uma proposição da Câmara (``/proposicoes/{id}/relacionadas``).
 
     A API manda ``cod_tipo``, ``numero`` e ``ano`` como texto nesta rota; o raspador os mantém assim.
     """
 
-    id_proposicao: int = _coluna_id_proposicao()
     id: int = Field(description="Identificador da proposição relacionada.", examples=[2241901])
     uri: str = Field(
         description="Endereço da proposição relacionada na API.", examples=[f"{API_CAMARA}/proposicoes/2241901"]
@@ -156,10 +149,9 @@ class OutputCamaraProposicoesRelacionadas(OutputRaiz):
     )
 
 
-class OutputCamaraProposicoesTemas(OutputRaiz):
+class OutputCamaraProposicoesTemas(_PorProposicao):
     """Áreas temáticas de uma proposição da Câmara (``/proposicoes/{id}/temas``)."""
 
-    id_proposicao: int = _coluna_id_proposicao()
     cod_tema: int = Field(
         description="Código do tema (ver `/referencias/proposicoes/codTema`).", examples=[56]
     )
@@ -167,10 +159,9 @@ class OutputCamaraProposicoesTemas(OutputRaiz):
     relevancia: int | None = Field(description="Relevância do tema, como a API a registra, ou nulo.", examples=[0])
 
 
-class OutputCamaraProposicoesTramitacoes(OutputRaiz):
+class OutputCamaraProposicoesTramitacoes(_PorProposicao):
     """Tramitações de uma proposição da Câmara (``/proposicoes/{id}/tramitacoes``)."""
 
-    id_proposicao: int = _coluna_id_proposicao()
     data_hora: str = Field(
         description="Data e hora da tramitação, em ISO 8601 sem fuso.", examples=["2020-03-18T10:54"]
     )

@@ -221,26 +221,22 @@ COPIAS_SEM_BASE = {
 }
 
 
-def _campos_copiados(primeiro, segundo) -> list[str]:
-    """Campos que os dois schemas declaram no próprio corpo com o mesmo nome, tipo e descrição."""
-    proprios = [
-        {nome: schema.model_fields[nome] for nome in inspect.get_annotations(schema) if nome in schema.model_fields}
-        for schema in (primeiro, segundo)
-    ]
-    return [
-        nome for nome, campo in proprios[0].items()
-        if nome in proprios[1] and (campo.annotation, campo.description) == (
-            proprios[1][nome].annotation, proprios[1][nome].description
-        )
-    ]
+def _proprios(schema) -> dict[str, tuple]:
+    """Campos que o schema declara no próprio corpo, sem os herdados: nome -> (tipo, descrição)."""
+    return {
+        nome: (schema.model_fields[nome].annotation, schema.model_fields[nome].description)
+        for nome in inspect.get_annotations(schema)
+        if nome in schema.model_fields
+    }
 
 
 def test_schemas_de_saida_tiram_os_campos_repetidos_de_uma_base():
-    copias = {
-        (primeiro.__name__, segundo.__name__): _campos_copiados(primeiro, segundo)
-        for primeiro, segundo in itertools.combinations(_SAIDAS, 2)
-    }
-    acima = {par: campos for par, campos in copias.items() if len(campos) > LIMITE_DE_CAMPOS_COPIADOS}
+    proprios = {schema: _proprios(schema) for schema in _SAIDAS}
+    acima = {}
+    for primeiro, segundo in itertools.combinations(_SAIDAS, 2):
+        copiados = [nome for nome, campo in proprios[primeiro].items() if proprios[segundo].get(nome) == campo]
+        if len(copiados) > LIMITE_DE_CAMPOS_COPIADOS:
+            acima[primeiro.__name__, segundo.__name__] = copiados
     assert set(acima) == set(COPIAS_SEM_BASE), {par: acima.get(par) for par in set(acima) ^ set(COPIAS_SEM_BASE)}
 
 

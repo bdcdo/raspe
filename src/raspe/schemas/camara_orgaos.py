@@ -12,7 +12,7 @@ from pydantic import Field
 from raspe.utils import API_CAMARA
 
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
-from .camara_deputados import OutputCamaraDeputados, coluna_uri_partido
+from .camara_deputados import OutputCamaraDeputados, _coluna_uri_partido
 
 _CCJC = "Comissão de Constituição e Justiça e de Cidadania"
 _URI_CCJC = f"{API_CAMARA}/orgaos/2003"
@@ -110,7 +110,7 @@ class OutputCamaraOrgaosDetalhes(OutputCamaraOrgaos, _PorOrgao):
 class OutputCamaraOrgaosMembros(OutputCamaraDeputados, _PorOrgao):
     """Membros de um órgão da Câmara (``/orgaos/{id}/membros``), um por cargo e período."""
 
-    uri_partido: str | None = coluna_uri_partido(f"{API_CAMARA}/partidos/134")
+    uri_partido: str | None = _coluna_uri_partido(f"{API_CAMARA}/partidos/134")
     titulo: str = Field(description="Cargo no órgão.", examples=["Presidente", "Titular"])
     cod_titulo: int = Field(description="Código do cargo.", examples=[1])
     data_inicio: str = Field(description="Início no cargo, AAAA-MM-DD.", examples=["2023-03-15"])
