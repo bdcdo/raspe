@@ -1,6 +1,7 @@
 """Base declarativa das tabelas das APIs (:mod:`raspe.api_scraper`), fora dos contratos por tabela."""
 
 import json
+from datetime import date
 from typing import Any
 
 import pandas as pd
@@ -21,7 +22,16 @@ from raspe.api_scraper import (
     nome_de_coluna,
 )
 from raspe.exceptions import APIError, ScraperError, ValidationError
-from raspe.schemas.base import IntervaloDatasMixin, OutputBase, OutputRaiz, PesquisaOpcionalMixin
+from raspe.schemas.base import (
+    Dia,
+    InputBase,
+    IntervaloDatasMixin,
+    OutputBase,
+    OutputRaiz,
+    PesquisaOpcionalMixin,
+    campos_de_dia,
+    validar_entrada,
+)
 from raspe.scrapers.camara_votacoes import ScraperCamaraOrientacoes, ScraperCamaraVotos
 from tests._helpers import load_sample
 
@@ -94,11 +104,11 @@ def test_colunas_do_parser_sao_as_do_schema_sem_as_de_id():
     assert ScraperCamaraOrientacoes.parametros_lidos() == {"id_votacao"}
 
 
-def test_mesmo_ano_com_filtro_que_dispensa_o_periodo_nao_tira_data_fim_de_outro_ano():
+def test_calendario_ano_com_filtro_que_dispensa_o_periodo_nao_tira_data_fim_de_outro_ano():
     """Sem janelas (o filtro dispensa o período), a consulta de 2015 a 2024 não pode ir sem ``dataFim``."""
     classe = type("MesmoAnoLivre", (APIScraper,), {
         "nome": "X", "api_raiz": API_CAMARA, "coluna_id": "id", "schema_entrada": _InputSintetico,
-        "rotas": {"id_senador": Rota("/x/{id}", filtros={"data_inicio": "di", "data_fim": "df"}, mesmo_ano=True,
+        "rotas": {"id_senador": Rota("/x/{id}", filtros={"data_inicio": "di", "data_fim": "df"}, calendario="ano",
                                      coluna_data="data", dispensam_periodo=("id_senador",))},
     })
     scraper = classe(debug=False)
@@ -261,7 +271,7 @@ class TestSenado:
         assert list(df.columns) == _OutputSintetico.colunas()
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_mesmo_mes_uma_consulta_por_mes_cortada_em_data_fim(self, mocker):
+    def test_calendario_mes_uma_consulta_por_mes_cortada_em_data_fim(self, mocker):
         """A rota só recebe o início e vai até o fim do mês dele: uma consulta por mês do calendário.
 
         ``data_fim`` não vai à API: o corte pela coluna tira o que passa dela, e ``coluna_id``, a repetição.
@@ -270,7 +280,7 @@ class TestSenado:
 
         class _PorMes(_Senado):
             rotas = {None: Rota(
-                "/agenda/mes/{data_inicio}", formato_data="%Y%m%d", mesmo_mes=True, coluna_data="data",
+                "/agenda/mes/{data_inicio}", formato_data="%Y%m%d", calendario="mes", coluna_data="data",
                 exige_periodo=True,
             )}
 
@@ -293,7 +303,9 @@ class TestSenado:
         """A mesma coluna do Senado traz YYYY-MM-DD e DD/MM/YYYY; vazia, a linha sai; outro formato para a coleta."""
 
         class _PorDia(_Senado):
-            rotas = {None: Rota("/agenda/mes/{data_inicio}", formato_data="%Y%m%d", mesmo_mes=True, coluna_data="data")}
+            rotas = {None: Rota(
+                "/agenda/mes/{data_inicio}", formato_data="%Y%m%d", calendario="mes", coluna_data="data",
+            )}
 
         responses.add(responses.GET, SENADO + "/agenda/mes/20241110", json=_corpo(
             {"Codigo": "1", "Data": "09/11/2024"}, {"Codigo": "2", "Data": "10/11/2024"},
@@ -323,7 +335,9 @@ class TestSenado:
 
         class _PorDia(_Senado):
             coluna_id = ("codigo", "data")
-            rotas = {None: Rota("/agenda/mes/{data_inicio}", formato_data="%Y%m%d", mesmo_mes=True, coluna_data="data")}
+            rotas = {None: Rota(
+                "/agenda/mes/{data_inicio}", formato_data="%Y%m%d", calendario="mes", coluna_data="data",
+            )}
 
         responses.add(responses.GET, SENADO + "/agenda/mes/20241130", json=_corpo(
             {"Codigo": "1", "Data": "2024-11-30"},
@@ -360,16 +374,36 @@ class TestSenado:
         with pytest.raises(TypeError, match="não vale na rota paginada"):
             Rota("/x", paginada=True, corpo_vazio_sem_registros=True)
 
-    def test_data_fim_que_nao_vai_a_api_fora_de_mesmo_mes_e_recusada(self):
+    def test_data_fim_que_nao_vai_a_api_fora_de_calendario_e_recusada(self):
         with pytest.raises(ValidationError, match=r"não aceita \['data_fim'\]"):
             _Senado(debug=False).raspar(materia="PEC 45/2019", data_fim="2024-12-10")
 
-    @pytest.mark.parametrize("extra", [
-        {"coluna_data": None}, {"filtros": {"data_fim": "df"}}, {"mesmo_ano": True}, {"meses_por_consulta": 1},
-    ], ids=["sem_coluna_data", "manda_data_fim", "com_mesmo_ano", "com_meses_por_consulta"])
-    def test_mesmo_mes_fora_da_combinacao_e_recusado(self, extra):
-        with pytest.raises(TypeError, match="'mesmo_mes' é para a rota que só recebe o início"):
-            Rota("/agenda/mes/{data_inicio}", mesmo_mes=True, **{"coluna_data": "data", **extra})
+    def test_calendario_sem_data_fim_na_api_exige_coluna_data(self):
+        with pytest.raises(TypeError, match="não manda 'data_fim' à API precisa de 'coluna_data'"):
+            Rota("/agenda/mes/{data_inicio}", calendario="mes")
+        # Mandando data_fim à API, o corte local não é preciso.
+        assert not Rota("/x/{data_inicio}/{data_fim}", calendario="mes").corta_data_fim
+
+    def test_calendario_com_meses_por_consulta_e_recusado(self):
+        with pytest.raises(TypeError, match="declare só um"):
+            Rota("/x", filtros={"data_inicio": "di", "data_fim": "df"}, calendario="ano", meses_por_consulta=1)
+
+    @pytest.mark.parametrize("rota", [
+        {"caminho": "/x/{data_inicio}/{data_fim}", "calendario": "ano"},
+        {"caminho": "/x", "filtros": {"data_inicio": "di", "data_fim": "df"}, "calendario": "mes"},
+    ], ids=["ano_no_caminho", "mes_na_query"])
+    def test_calendario_com_coluna_data_que_manda_data_fim_fora_da_query_anual_e_recusado(self, rota):
+        """O dia seguinte ao fim da janela (01/01 do ano seguinte, 01 do mês seguinte) sairia da janela do calendário.
+
+        Só a query anual pode ir sem data_fim na janela de 31/12; no caminho, ia ``None``.
+        """
+        with pytest.raises(TypeError, match="'data_fim' só vai à API na query da rota 'ano'"):
+            Rota(coluna_data="data", **rota)
+
+    @pytest.mark.parametrize("valor", [True, "mês", "dia"])
+    def test_calendario_com_outro_valor_e_recusado(self, valor):
+        with pytest.raises(TypeError, match="'calendario' é 'ano', 'mes' ou None"):
+            Rota("/x", calendario=valor)
 
     def test_meses_do_calendario_sem_limite_do_pandas(self):
         assert _meses("2024-11-15", "2025-02-03") == [
@@ -778,3 +812,40 @@ def test_float_invalido_levanta_com_a_tabela_e_a_coluna(valor):
 def test_inteiro_em_texto_vazio_vira_nulo():
     df = _Senado(debug=False)._tipar(pd.DataFrame({"id_senador": ["5672", "", None]}))
     assert df["id_senador"].tolist() == [5672, pd.NA, pd.NA]
+
+
+class _InputComDia(_InputSintetico):
+    dia: Dia | None = Field(default=None, description="Dia de referência.", examples=["2024-11-12"])
+
+
+@pytest.mark.parametrize("dia", ["2024-11-12", "12/11/2024", "20241112", date(2024, 11, 12)])
+def test_filtro_dia_vai_no_formato_de_data_da_rota(dia):
+    """O campo ``Dia`` aceita os três formatos e ``date``, e vai à API como a rota pede, igual às datas do período."""
+    class _ComDia(_Senado):
+        schema_entrada = _InputComDia
+        rotas = {None: Rota("/x", filtros={"dia": "dataReferencia", "data_inicio": "di"}, formato_data="%Y%m%d")}
+
+    scraper = _ComDia(debug=False)
+
+    query = scraper._set_query_base(**scraper._validar_parametros(dia=dia, data_inicio="2024-01-31"))
+
+    assert query == {"dataReferencia": "20241112", "di": "20240131"}
+
+
+def test_campos_de_dia_acha_o_dia_com_e_sem_none():
+    class _DiaObrigatorio(InputBase):
+        dia: Dia = Field(description="Dia.", examples=["2024-11-12"])
+
+    assert campos_de_dia(_InputComDia) == {"data_inicio", "data_fim", "dia"}
+    assert campos_de_dia(_DiaObrigatorio) == {"dia"}
+
+
+@pytest.mark.parametrize(("dia", "erro"), [("2024-02-30", "data impossível"), ("12-11-2024", "formato inválido")])
+def test_filtro_dia_invalido_e_recusado_pelo_schema(dia, erro):
+    with pytest.raises(ValidationError, match=rf"- 'dia': (contém uma|está em) {erro}"):
+        validar_entrada(_InputComDia, {"dia": dia}, "X.raspar()")
+
+
+def test_dia_em_branco_passa_como_veio():
+    """O texto em branco não vira ausente no schema: a base das APIs o recusa como os demais filtros vazios."""
+    assert validar_entrada(_InputComDia, {"dia": " "}, "X.raspar()")["dia"] == " "

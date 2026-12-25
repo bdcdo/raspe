@@ -16,7 +16,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado
+from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, campo_de_ids
 
 _FOTO = "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg"
 _PAGINA = "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672"
@@ -55,10 +55,7 @@ class InputSenadoSenadoresLegislatura(InputSenadoSenadores):
     aparece uma vez em cada, e a coluna ``legislatura`` diz de qual veio.
     """
 
-    legislatura: int | list[int] = Field(
-        description="Número da legislatura (57 é a de 2023 a 2027). Uma lista faz uma consulta por item.",
-        examples=[57, [56, 57]],
-    )
+    legislatura: int | list[int] = campo_de_ids("Número da legislatura (57 é a de 2023 a 2027).", 57, obrigatorio=True)
     exercicio: Literal["S", "N"] | None = Field(
         default=None,
         description="S para só os que entraram em exercício na legislatura, N para só os que não entraram.",
@@ -69,12 +66,8 @@ class InputSenadoSenadoresLegislatura(InputSenadoSenadores):
 class InputSenadoPorSenador(InputBase):
     """Parâmetros de ``raspar()`` nas tabelas de um senador sem filtro (detalhes, profissões, mandatos...)."""
 
-    id_senador: int | list[int] = Field(
-        description=(
-            "Código do senador, como o `codigo_parlamentar` das listas de senadores. Uma lista faz uma consulta "
-            "por item."
-        ),
-        examples=[5672, [5672, 5012]],
+    id_senador: int | list[int] = campo_de_ids(
+        "Código do senador, como o `codigo_parlamentar` das listas de senadores.", 5672, obrigatorio=True
     )
 
 

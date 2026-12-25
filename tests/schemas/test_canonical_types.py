@@ -11,6 +11,7 @@ linhas das amostras passam no schema de saída.
 
 import math
 import re
+from typing import Literal, get_args, get_origin
 
 import pandas as pd
 import pytest
@@ -25,6 +26,7 @@ from raspe.schemas import (
     PesquisaObrigatoriaMixin,
     PesquisaOpcionalMixin,
 )
+from raspe.schemas.base import FRASE_DA_LISTA_DE_IDS
 from tests.schemas.test_output_parity import acrescentadas, extrair
 from tests.schemas.test_schema_coverage import ENTRADAS, ESPERADOS
 
@@ -78,8 +80,28 @@ def test_pesquisa_na_entrada_se_e_so_se_termo_busca_na_saida(classe):
     As tabelas das APIs sem busca por termo (schema de saída direto de ``OutputRaiz``)
     não têm nenhuma das duas: a coluna do id pedido diz de onde veio cada linha.
     """
-    com_termo = classe.schema_saida is None or "termo_busca" in classe.schema_saida.model_fields
+    com_termo = classe._com_termo_busca()
     assert ("pesquisa" in ENTRADAS[classe].model_fields) == com_termo
+
+
+def _lista_de_ids(anotacao) -> bool:
+    """Diz se o campo aceita lista de ids: ``X | list[X]``, com ``X`` que não é ``Literal`` (opção, e não id)."""
+    listas = [parte for parte in get_args(anotacao) if get_origin(parte) is list]
+    return any(get_origin(get_args(lista)[0]) is not Literal for lista in listas)
+
+
+@pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)
+def test_id_que_aceita_lista_sai_de_campo_de_ids(schema):
+    """O id montado à mão diverge na frase sobre a lista, nos exemplos e no default; ``campo_de_ids`` os fixa."""
+    for nome, campo in schema.model_fields.items():
+        if nome == "pesquisa" or not _lista_de_ids(campo.annotation):
+            continue
+        exemplo = campo.examples[0] if campo.examples else None
+        assert (
+            (campo.description or "").endswith(FRASE_DA_LISTA_DE_IDS)
+            and campo.examples == [exemplo, [exemplo]]
+            and (campo.is_required() or (campo.default is None and campo.default_factory is None))
+        ), f"{schema.__name__}.{nome} montado sem campo_de_ids"
 
 
 @pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)

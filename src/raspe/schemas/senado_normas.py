@@ -11,16 +11,13 @@ raspador converte nas colunas declaradas ``int``. Os demais valores vêm como a 
 escreve, inclusive as datas de assinatura em DD/MM/AAAA.
 """
 
-from datetime import date
 from typing import Any
 
-from pydantic import Field, field_validator
-
-from raspe.exceptions import ValidationError as ScraperValidationError
-from raspe.utils import validar_data
+from pydantic import Field
 
 from .base import (
     AnoMixin,
+    Dia,
     InputBase,
     OutputBase,
     OutputRaiz,
@@ -51,21 +48,11 @@ class InputSenadoNormas(AnoMixin):
     )
     numero: int | None = Field(default=None, ge=1, description="Número da norma, de qualquer ano.", examples=[14133])
     ano: int | None = Field(default=None, description="Ano da assinatura.", examples=[2024])
-    data: str | date | None = Field(
+    data: Dia | None = Field(
         default=None,
         description="Dia da assinatura, em YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD.",
         examples=["2024-12-30"],
     )
-
-    @field_validator("data")
-    @classmethod
-    def _data_da_api(cls, data: str | date | None) -> str | None:
-        """Põe o dia em ``YYYYMMDD``, o único formato que a API aceita, e recusa dia impossível."""
-        try:
-            dia = validar_data(str(data) if isinstance(data, date) else data, "data")
-        except ScraperValidationError as erro:
-            raise ValueError(str(erro)) from erro
-        return dia.replace("-", "") if dia else None
 
 
 class InputSenadoNormasDetalhes(InputBase):

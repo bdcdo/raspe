@@ -16,6 +16,8 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
+from raspe.api_scraper import APIScraper, achatar
+from raspe.corpo_json import ler_json
 from tests.schemas.test_schema_coverage import ESPERADOS, Registro
 
 _TESTES = Path(__file__).resolve().parents[1]
@@ -26,10 +28,14 @@ def extrair(registro: Registro, amostra: str) -> pd.DataFrame:
     return _extrair(registro, amostra).copy()
 
 
+def _caminho(registro: Registro, amostra: str) -> str:
+    """Caminho de uma amostra versionada do raspador."""
+    return str(_TESTES / registro.pasta / "samples" / amostra)
+
+
 @functools.cache
 def _extrair(registro: Registro, amostra: str) -> pd.DataFrame:
-    caminho = _TESTES / registro.pasta / "samples" / amostra
-    return registro.construir()._parse_page(str(caminho))  # pylint: disable=protected-access
+    return registro.construir()._parse_page(_caminho(registro, amostra))  # pylint: disable=protected-access
 
 
 def acrescentadas(registro: Registro) -> list[str]:
@@ -81,3 +87,23 @@ def test_exemplos_do_schema_saem_das_amostras(schema):
         valores = [valor for valor in df[coluna].tolist() if valor is not pd.NA]
         ausentes.extend(f"{coluna}={exemplo!r}" for exemplo in campo.examples if not _aparece(exemplo, valores))
     assert not ausentes, f"exemplos de {schema.__name__} que nenhuma amostra contém: {ausentes}"
+
+
+_APIS = [classe for classe, registro in ESPERADOS.items() if issubclass(classe, APIScraper)]
+
+
+@pytest.mark.parametrize("classe", _APIS, ids=lambda classe: classe.__name__)
+def test_coluna_de_id_que_a_api_tambem_manda_so_em_tabela_de_uma_rota(classe):
+    """A coluna de id ecoa o valor pedido no lugar do campo da API de mesmo nome.
+
+    Na tabela de uma rota só, o eco é o valor que a API mandaria (``ano`` do CEAPS,
+    ``id_legislatura`` da mesa). Com outra rota, as linhas dela teriam a coluna nula, e
+    o valor que a API manda se perderia em silêncio.
+    """
+    registro = ESPERADOS[classe]
+    raspador = registro.construir()
+    corpos = [ler_json(_caminho(registro, amostra)) for amostra in registro.amostras if amostra.endswith(".json")]
+    itens = [item for corpo in corpos for item in raspador._itens(corpo)]  # pylint: disable=protected-access
+    chaves = {chave for item in itens for chave in achatar(item)}
+    ecoadas = set(classe.parametros_de_id()) & chaves
+    assert not ecoadas or classe.rotas.keys() == ecoadas, f"{sorted(ecoadas)} vem da API e de outra rota"

@@ -38,11 +38,8 @@ class InputCamaraVotacoes(IntervaloDatasMixin):
 class InputCamaraPorVotacao(InputBase):
     """Parâmetros de ``raspar()`` nos detalhes, votos e orientações de uma votação."""
 
-    id_votacao: str | list[str] = Field(
-        description=(
-            "Identificador da votação, como o `id` de `raspe.camara_votacoes()`. Uma lista faz uma consulta por item."
-        ),
-        examples=["1713431-120", ["1713431-120", "1713431-127"]],
+    id_votacao: str | list[str] = campo_de_ids(
+        "Identificador da votação, como o `id` de `raspe.camara_votacoes()`.", "1713431-120", obrigatorio=True
     )
 
 
