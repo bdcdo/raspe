@@ -9,10 +9,11 @@ Congresso) e a ``raspe.senado_sessoes_resultados_congresso()``, que cruzam pelo 
 o ``codigo_encontro_legislativo`` da pauta e da realizada) nas tabelas por sessão. Também a
 ``raspe.senado_legislaturas()``.
 
-A agenda e os resultados são XML convertido, e a pauta e o detalhe, JSON do sistema do
-plenário: as quatro mandam os números como texto (``"448189"``), e o raspador os converte
-nas colunas declaradas ``int``. Os demais valores vêm como a API os escreve, inclusive
-``"S"``/``"N"`` e as datas (AAAA-MM-DD na agenda, AAAA-MM-DD HH:MM:SS no detalhe e, nos
+As agendas, os resultados e a legislatura são XML convertido, e a pauta, o detalhe, o
+resumo e a realizada, JSON do sistema do plenário: todas mandam os números como texto
+(``"448189"``), e o raspador os converte nas colunas declaradas ``int``. Os demais valores
+vêm como a API os escreve, inclusive ``"S"``/``"N"`` e as datas (AAAA-MM-DD na agenda,
+AAAA-MM-DD HH:MM:SS no detalhe e na realizada, DD/MM/AAAA HH:MM:SS no resumo e, nos
 resultados, AAAA-MM-DD até 2018 e DD/MM/AAAA depois).
 """
 
@@ -1475,13 +1476,13 @@ class OutputSenadoSessoesResumo(OutputRaiz):
         default=None, description="Evento de encerramento.", examples=[449936]
     )
     encontro_realizado_evento_termino_codigo_operador: int | None = Field(
-        default=None, description="Código interno de quem registrou a encerramento.", examples=[22482]
+        default=None, description="Código interno de quem registrou o encerramento.", examples=[22482]
     )
     encontro_realizado_evento_termino_data_evento: str | None = Field(
-        default=None, description="Hora da encerramento (DD/MM/AAAA HH:MM:SS).", examples=["20/12/2024 13:54:01"]
+        default=None, description="Hora do encerramento (DD/MM/AAAA HH:MM:SS).", examples=["20/12/2024 13:54:01"]
     )
     encontro_realizado_evento_termino_data_registro: str | None = Field(
-        default=None, description="Hora em que a encerramento foi registrada.", examples=["20/12/2024 14:04:09"]
+        default=None, description="Hora em que o encerramento foi registrado.", examples=["20/12/2024 14:04:09"]
     )
     encontro_realizado_evento_termino_tipo_evento_codigo: int | None = Field(
         default=None, description="Código do tipo de evento.", examples=[3199]
@@ -1499,11 +1500,11 @@ class OutputSenadoSessoesResumo(OutputRaiz):
     )
     encontro_realizado_evento_termino_login_operador: str | None = Field(
         default=None,
-        description="Login de quem registrou a encerramento no painel, como a API o manda (em parte, o CPF).",
+        description="Login de quem registrou o encerramento no painel, como a API o manda (em parte, o CPF).",
         examples=["claracva"],
     )
     encontro_realizado_evento_termino_nome_operador: str | None = Field(
-        default=None, description="Nome de quem registrou a encerramento.", examples=["Clara Caroline Vieira de Araújo"]
+        default=None, description="Nome de quem registrou o encerramento.", examples=["Clara Caroline Vieira de Araújo"]
     )
     encontro_realizado_partes: list[dict[str, Any]] | None = Field(
         default=None,

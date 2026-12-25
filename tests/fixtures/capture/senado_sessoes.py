@@ -48,11 +48,13 @@ Capturados em 2026-12-25:
   38ª); ``no_results``, 01/01/1800, antes da primeira.
 - Resumo (``senado_sessoes_resumo``), com o login que é CPF trocado pelo fictício: ``449578``
   (sessão solene do Congresso), ``550743`` (com as partes, a Mesa e logins que são CPF),
-  ``83239`` (realizada, sem Mesa) e ``69472`` (não realizada).
+  ``83239`` (realizada, sem Mesa) e ``69472`` (não realizada). O resumo não tem resposta vazia:
+  o código inexistente responde 404, que o teste de contrato simula.
 - Sessão realizada (``senado_sessoes_realizadas``), com os usos da palavra e os itens cortados nos 2
   primeiros, também dentro de cada item: ``449578`` (sem itens), ``83239`` (sem usos da palavra),
   ``448189`` (itens com resultados, usos da palavra e discussões), ``70961`` (com a verificação dos
-  eventos) e ``no_results``, a 69472, não realizada, que a API responde com 200 e corpo vazio.
+  eventos) e ``no_results``, a 69472, não realizada, que a API responde com 200 e corpo vazio; o
+  código inexistente responde 404, que o teste de contrato simula.
 """
 
 

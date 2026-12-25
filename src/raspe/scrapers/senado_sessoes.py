@@ -211,7 +211,8 @@ class ScraperSenadoSessoesRealizadas(SenadoAPIScraper):
 
     O ``encontro_realizado_*`` de ``senado_sessoes_detalhes()`` sem o prefixo: a abertura e o
     encerramento viram colunas com prefixo; os usos da palavra e os itens apreciados ficam em
-    listas, e dentro dos itens também os resultados, os usos da palavra e as discussões.
+    listas, e dentro dos itens também os resultados, os usos da palavra e as discussões, que
+    no detalhe vêm embrulhados como a API os manda (``{"itemResultado": [...]}``).
     """
 
     nome = "SENADO_SESSOES_REALIZADAS"

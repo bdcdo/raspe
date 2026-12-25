@@ -3036,8 +3036,9 @@ def senado_sessoes_realizadas(**kwargs: Any) -> ScraperSenadoSessoesRealizadas:
 
     Uma sessão realizada por linha, com a abertura e o encerramento e, em listas, os usos da palavra e os itens
     apreciados, cada um com os resultados, os usos da palavra e as discussões. São as colunas ``encontro_realizado_*``
-    de ``senado_sessoes_detalhes()``, sem o prefixo. ``raspar()`` pede ``id_sessao``; a sessão não realizada sai sem
-    linhas, e a inexistente levanta ``APIError`` (numa lista, fica de fora, com um aviso).
+    de ``senado_sessoes_detalhes()``, sem o prefixo e com as listas de dentro dos itens desembrulhadas. ``raspar()``
+    pede ``id_sessao``; a sessão não realizada sai sem linhas, e a inexistente levanta ``APIError`` (numa lista, fica
+    de fora, com um aviso).
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
