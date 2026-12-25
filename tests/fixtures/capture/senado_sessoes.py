@@ -6,7 +6,8 @@ Roda como módulo, da raiz do repositório:
 Sem ``--saida``, os samples vão para ``tests/senado_sessoes/samples/<tabela>/`` e
 sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
 
-- Agenda (``senado_sessoes``), cada sample do dia pedido ao fim do mês: ``janela_01``,
+- Agenda (``senado_sessoes``), cada sample do dia pedido ao fim do mês, salvo os de um dia só,
+  que vêm da rota de um dia (capturados em 2026-12-25): ``janela_01``,
   de 19/12/2024 ao fim do mês (a 448189 em 19 e 20/12); ``single_page``, 31/10/2024 (uma sessão especial, com o
   requerimento que a pediu); ``oradores``, de 28/03/2018 ao fim do mês (uma sessão, com
   oradores e matérias); ``comunicado``, 30/09/2016; ``requerimentos``,
@@ -26,7 +27,8 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   ``janela_01``, de 19/12/2024 (a 448189 em 19 e 20/12); ``single_page``, de 10/01/2023
   (com o placar); ``datas_iso``, de 28/04/2011 (data em AAAA-MM-DD, com cabeçalho e
   origem); ``no_results``, janeiro de 2025 (recesso); ``lacuna``, outubro de 2022, um dos meses
-  que a API não traz.
+  que a API não traz; ``dia``, 19/12/2024 pela rota de um dia, e ``corte``, de 18/12/2024 ao fim do
+  mês, com os itens de cada sessão cortados nos 2 primeiros (os dois capturados em 2026-12-25).
 """
 
 
@@ -36,7 +38,7 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesPauta,
     ScraperSenadoSessoesResultados,
 )
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida
 
 PAUTAS = (273718, 162023, 151303, 3869, 166454)
 DETALHES = (83239, 69472, 3469, 585268, 465190, 550528, 70961, 273718, 550743, 39183, 70643)
@@ -60,8 +62,18 @@ RESULTADOS = (
     ("datas_iso.json", {"data_inicio": "2011-04-28", "data_fim": "2011-04-30"}, 1),
     ("no_results.json", {"data_inicio": "2025-01-01", "data_fim": "2025-01-31"}, 1),
     ("lacuna.json", {"data_inicio": "2022-10-01", "data_fim": "2022-10-31"}, 1),
+    ("dia.json", {"data_inicio": "2024-12-19", "data_fim": "2024-12-19"}, 1),
 )
+RESULTADOS_CORTE = (("corte.json", {"data_inicio": "2024-12-18", "data_fim": "2024-12-19"}, 1),)
 DETALHE = tuple((f"{codigo}.json", {"id_sessao": codigo}, 1) for codigo in DETALHES)
+
+
+@enxugar_json
+def _dois_itens(resposta: dict) -> dict:
+    """Corta os itens de cada sessão nos 2 primeiros: o corte por data só lê a sessão."""
+    for sessao in resposta["ResultadoPlenario"]["Sessoes"]["Sessao"]:
+        cortar_lista(sessao, "Itens", "Item", itens=2)
+    return resposta
 
 
 def main() -> None:
@@ -71,6 +83,7 @@ def main() -> None:
         (ScraperSenadoSessoesResultados, RESULTADOS),
     ):
         capturar_tabela(classe, cenarios, saida)
+    capturar_tabela(ScraperSenadoSessoesResultados, RESULTADOS_CORTE, saida, _dois_itens)
 
 
 if __name__ == "__main__":

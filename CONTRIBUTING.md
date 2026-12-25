@@ -164,7 +164,9 @@ registro: a base manda a de hoje), `coluna_data` (em YYYY-MM-DD, com ou sem hora
 `dispensam_periodo` (filtros com que a API deixa de limitar o período; o id que vai na query e dispensa o
 período entra aqui, e a mesma rota serve à chave do id e à `None`), `exige_um_de` (filtros dos quais a
 consulta precisa de ao menos um, quando sem nenhum a API devolve só uma janela padrão),
-`corpo_vazio_sem_registros` (a API responde 200 sem corpo quando não há registro) e `padrao_id` (regex com
+`corpo_vazio_sem_registros` (a API responde 200 sem corpo quando não há registro), `caminho_do_dia` (o recorte
+de um dia que a API oferece ao lado da rota de período, com os mesmos campos: a consulta com `data_inicio`
+igual a `data_fim` vai a ele; a regra está no docstring de `Rota`) e `padrao_id` (regex com
 grupos nomeados que dividem o id no caminho, no lugar de `{id}`: `PEC 45/2019` em
 `/materia/{sigla}/{numero}/{ano}`; todo grupo vai no caminho e tem de casar; a barra que um grupo casa
 fica no caminho, para listas de dois ou três trechos num `/{lista}`).
