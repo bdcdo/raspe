@@ -1013,8 +1013,13 @@ class APIScraper(BaseScraper):
             if _dtype(campos[coluna].annotation) == "boolean":
                 # Outro valor fica como veio, para _tipar recusar.
                 tabela[coluna] = tabela[coluna].map(lambda valor: _BOOLEANO_CSV.get(valor, valor))
-        lida: pd.DataFrame = tabela.where(tabela.ne(""), None)
-        return lida.reindex(columns=self.colunas)
+        lida: pd.DataFrame = tabela.where(tabela.ne(""), None).reindex(columns=self.colunas)
+        # A coluna que o CSV não traz sai com o dtype da coluna do JSON, e não float64 de NaN: a de texto,
+        # como texto; as outras, object. As numéricas e booleanas o _tipar acerta depois.
+        for coluna in set(self.colunas) - set(tabela.columns):
+            texto = str in (campos[coluna].annotation, *get_args(campos[coluna].annotation))
+            lida[coluna] = pd.Series(None, index=lida.index, dtype=str if texto else object)
+        return lida
 
     def _ler_csv(self, path: str, esperadas: Collection[str]) -> pd.DataFrame:
         """Lê do CSV as colunas de cabeçalho ``esperadas``, como texto; o que falta no fim da linha curta sai vazio.

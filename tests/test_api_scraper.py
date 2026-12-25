@@ -1081,6 +1081,8 @@ class TestFormatoCsv:
         assert df["ativo"].tolist() == [True, False] and str(df["ativo"].dtype) == "boolean"
         # O texto sai com o dtype do texto do JSON.
         assert df["nome"].dtype == pd.Series(["x"]).dtype
+        # A coluna que o CSV não traz sai como a coluna nula do JSON, e não float64.
+        assert df["so_no_json"].dtype == df["nome"].dtype and df["so_no_json"].isna().all()
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_csv_so_com_cabecalho_sai_vazio(self):
