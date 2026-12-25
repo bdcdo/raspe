@@ -15,11 +15,14 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   motivo da mudança de data), ``10815`` (de subcomissão), ``14601`` (com parte
   secreta), ``4050`` (com observação de horário), ``4100`` (conjunta) e
   ``nao_existe``, código inexistente, que a API responde com 200 e corpo vazio.
+
+O documento da reunião traz quem o enviou ("enviado por <login> em <data>"), e o login de
+parte dos servidores é o CPF: ele entra trocado por ``CPF_FICTICIO`` (``sem_cpf``).
 """
 
 
 from raspe.scrapers.senado_reunioes import ScraperSenadoReunioes
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, sem_cpf
 
 CODIGOS = (12437, 13159, 8508, 8524, 10815, 14601, 4050, 4100)
 
@@ -36,7 +39,7 @@ CENARIOS = (
 
 def main() -> None:
     saida = pasta_saida(__file__, __doc__)
-    capturar_tabela(ScraperSenadoReunioes, CENARIOS, saida)
+    capturar_tabela(ScraperSenadoReunioes, CENARIOS, saida, sem_cpf)
 
 
 if __name__ == "__main__":
