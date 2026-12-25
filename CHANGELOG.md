@@ -33,6 +33,12 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   schema de saída: as colunas são as do arquivo, em snake_case e como texto (#29).
 - Adicionado `raspe.senado_reunioes_notas()`, pela API oficial de Dados Abertos do Senado: se a reunião de comissão
   tem notas taquigráficas (S ou N) e o endereço da página delas (#29).
+- Adicionadas as listas de contratações do Senado pela API de Dados Abertos Administrativos:
+  `raspe.senado_contratos()` (de todas as situações, também os encerrados, que a API omite sem o filtro),
+  `raspe.senado_atas_registro_preco()`, `raspe.senado_notas_empenho()`, `raspe.senado_empresas_contratadas()` (com
+  aviso das empresas que a API omite) e `raspe.senado_licitacoes()`, as cinco também com
+  `formato="csv"`; `raspe.senado_contratacoes_diretas()`, `raspe.senado_licitacoes_convocacoes()` e
+  `raspe.senado_licitacoes_credenciamentos()` (#29).
 - Adicionado o parâmetro `formato` em `raspe.senado_ceaps()`: `formato="csv"` traz as mesmas despesas pelo CSV que
   a API publica (#29).
 - Adicionado o notebook `14_cruzando_tabelas.ipynb`, que cruza as tabelas das APIs da Câmara e do Senado (#29).

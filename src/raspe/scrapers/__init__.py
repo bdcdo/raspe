@@ -94,6 +94,16 @@ from .senado_comissoes import (
     ScraperSenadoComissoesMembros,
     ScraperSenadoComissoesMistasMembros,
 )
+from .senado_contratacoes import (
+    ScraperSenadoAtasRegistroPreco,
+    ScraperSenadoContratacoesDiretas,
+    ScraperSenadoContratos,
+    ScraperSenadoEmpresasContratadas,
+    ScraperSenadoLicitacoes,
+    ScraperSenadoLicitacoesConvocacoes,
+    ScraperSenadoLicitacoesCredenciamentos,
+    ScraperSenadoNotasEmpenho,
+)
 from .senado_discursos import (
     ScraperSenadoDiscursos,
     ScraperSenadoDiscursosTexto,
@@ -247,6 +257,14 @@ __all__ = [
     "ScraperSenadoRecursosUtilizados",
     "ScraperSenadoAuxilioMoradia",
     "ScraperSenadoEscritoriosApoio",
+    "ScraperSenadoContratos",
+    "ScraperSenadoAtasRegistroPreco",
+    "ScraperSenadoNotasEmpenho",
+    "ScraperSenadoEmpresasContratadas",
+    "ScraperSenadoLicitacoes",
+    "ScraperSenadoContratacoesDiretas",
+    "ScraperSenadoLicitacoesConvocacoes",
+    "ScraperSenadoLicitacoesCredenciamentos",
     "ScraperSenadoSenadoresAposentados",
     "ScraperSenadoSenadoresAposentadosRegime",
     "ScraperSenadoSenadoresPensionistas",

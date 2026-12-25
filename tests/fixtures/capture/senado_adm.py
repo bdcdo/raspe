@@ -25,8 +25,6 @@ os commitados. Cenários (capturados em 2026-12-24):
   série inteira (13 datas).
 """
 
-import csv
-import io
 import re
 from collections.abc import Callable
 
@@ -38,7 +36,7 @@ from raspe.scrapers.senado_adm import (
     ScraperSenadoQuantitativosSenadores,
     ScraperSenadoRecursosUtilizados,
 )
-from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida, primeiros_e
+from tests.fixtures.capture._util import capturar_tabela, csv_enxuto, enxugar_json, pasta_saida, primeiros_e
 
 _CNPJ = re.compile(r"\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}")
 
@@ -80,17 +78,13 @@ def _ceaps_enxuta(resposta: list[dict]) -> list[dict]:
 
 def _ceaps_csv_enxuta(corpo: bytes) -> bytes:
     """As mesmas despesas que :func:`_ceaps_enxuta` escolheria, no CSV (o vazio do CSV é o nulo do JSON)."""
-    leitor = csv.DictReader(io.StringIO(corpo.decode("utf-8-sig")), delimiter=";")
-    linhas = list(leitor)
-    for linha in linhas:
-        linha.update({chave: linha[cabecalho] or None for cabecalho, chave in _CEAPS_CSV_JSON.items()})
-    despesas = [linha for linha in linhas if _pessoa_juridica_ou_sem_fornecedor(linha)]
-    saida = io.StringIO()
-    escritor = csv.DictWriter(saida, fieldnames=leitor.fieldnames or [], delimiter=";", quoting=csv.QUOTE_ALL,
-                              extrasaction="ignore", lineterminator="\n")
-    escritor.writeheader()
-    escritor.writerows(primeiros_e(despesas, _passagem_do_senador))
-    return saida.getvalue().encode()
+
+    def escolher(linhas: list[dict]) -> list[dict]:
+        for linha in linhas:
+            linha.update({chave: linha[cabecalho] or None for cabecalho, chave in _CEAPS_CSV_JSON.items()})
+        return primeiros_e(list(filter(_pessoa_juridica_ou_sem_fornecedor, linhas)), _passagem_do_senador)
+
+    return csv_enxuto(corpo, escolher)
 
 
 def _com_auxilio(senador: dict) -> bool:

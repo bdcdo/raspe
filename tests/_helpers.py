@@ -131,7 +131,9 @@ def registrar_api(url: str, amostra: str, **params: str) -> None:
     _registrar_amostra(url, f"{amostra}.json", "application/json", params)
 
 
-def registrar_csv_api(url: str, amostra: str, **params: str) -> None:
+def registrar_csv_api(
+    url: str, amostra: str, *, tipo: str = "text/csv;charset=UTF-8", **params: str
+) -> None:
     """Como :func:`registrar_api`, para a resposta em CSV (o ``formato="csv"`` da tabela).
 
     Exige o Accept do CSV: só com o do JSON, a API administrativa do Senado responde 406.
@@ -139,19 +141,24 @@ def registrar_csv_api(url: str, amostra: str, **params: str) -> None:
     Args:
         url: Endereço da rota, sem a query.
         amostra: ``<tabela>/<cenário>``, sem ``.csv`` (ver :func:`amostra_api`).
+        tipo: O ``Content-Type``. Uma rota da API rotula o CSV como JSON: o que não diz CSV vem com o nome do
+            anexo, que diz o que ele é.
         **params: A query, que tem de ser exatamente esta.
     """
-    _registrar_amostra(url, f"{amostra}.csv", "text/csv;charset=UTF-8", params,
-                       matchers.header_matcher({"Accept": "text/csv, application/json"}))
+    _registrar_amostra(url, f"{amostra}.csv", tipo, params,
+                       matchers.header_matcher({"Accept": "text/csv, application/json"}),
+                       headers=None if "csv" in tipo else {"Content-Disposition": "attachment; filename=dados.csv"})
 
 
 def _registrar_amostra(
-    url: str, arquivo: str, tipo: str, params: dict[str, str], *extras: Any
+    url: str, arquivo: str, tipo: str, params: dict[str, str], *extras: Any,
+    headers: dict[str, str] | None = None,
 ) -> None:
     responses.add(
         responses.GET, url,
         body=amostra_api(arquivo),
         content_type=tipo,
+        headers=headers,
         match=[matchers.query_param_matcher(params), *extras],
     )
 
@@ -186,19 +193,22 @@ def registrar_erro_senado(url: str, status: int = 404, **campos: str) -> None:
     )
 
 
-def registrar_404_senado_adm(url: str, msg: str | None = None) -> None:
+def registrar_404_senado_adm(url: str, msg: str | None = None, **params: str) -> None:
     """Registra no ``responses`` o 404 da API administrativa do Senado (``adm.senado.gov.br``).
 
     Args:
         url: Endereço da rota, sem a query.
         msg: A explicação, que a API manda em ``msg`` (senador fora de exercício). Sem ela, o 404
             vem sem corpo, como no ano sem despesas.
+        **params: A query, que, se informada, tem de ser exatamente esta.
     """
+    match = [matchers.query_param_matcher(params)] if params else []
     if msg is None:
-        responses.add(responses.GET, url, status=404, body=b"")
+        responses.add(responses.GET, url, status=404, body=b"", match=match)
     else:
         corpo = json.dumps({"statusCode": 404, "msg": msg, "data": []}, ensure_ascii=False)
-        responses.add(responses.GET, url, status=404, body=corpo.encode(), content_type="application/json")
+        responses.add(responses.GET, url, status=404, body=corpo.encode(), content_type="application/json",
+                      match=match)
 
 
 def registrar_pagina_api(
