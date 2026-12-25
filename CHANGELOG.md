@@ -8,6 +8,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionados os ex-senadores aposentados e os pensionistas pela API de Dados Abertos Administrativos do Senado:
+  `raspe.senado_senadores_aposentados()` (com a remuneração, também por `formato="csv"`),
+  `raspe.senado_senadores_aposentados_regime()` (os do IPC ou do PSSC, com a data da aposentadoria) e
+  `raspe.senado_senadores_pensionistas()` (os pensionistas pelo IPC) (#29).
 - Adicionado o cadastro de servidores do Senado pela API de Dados Abertos Administrativos:
   `raspe.senado_servidores()` (inteiro, com filtros ou por recorte, em JSON ou CSV),
   `raspe.senado_servidores_ativos()` (com a jornada e a lotação na hierarquia),
