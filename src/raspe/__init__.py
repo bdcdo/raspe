@@ -192,8 +192,10 @@ from .scrapers.senado_sessoes import (
     ScraperSenadoSessoesCongresso,
     ScraperSenadoSessoesDetalhes,
     ScraperSenadoSessoesPauta,
+    ScraperSenadoSessoesRealizadas,
     ScraperSenadoSessoesResultados,
     ScraperSenadoSessoesResultadosCongresso,
+    ScraperSenadoSessoesResumo,
 )
 from .scrapers.senado_supridos import (
     ScraperSenadoSupridos,
@@ -3006,6 +3008,50 @@ def senado_legislaturas(**kwargs: Any) -> ScraperSenadoLegislaturas:
     return ScraperSenadoLegislaturas(**kwargs)
 
 
+def senado_sessoes_resumo(**kwargs: Any) -> ScraperSenadoSessoesResumo:
+    """
+    Cria um raspador para o resumo das sessões plenárias do Senado e do Congresso (API de Dados Abertos).
+
+    Uma sessão por linha, com a sessão legislativa, o tipo, a situação e, na realizada, a abertura e o encerramento
+    com o login e o nome de quem os registrou no painel, como a API os publica, e em listas as partes e a Mesa.
+    ``raspar()`` pede ``id_sessao`` (o ``codigo_sessao`` de ``senado_sessoes()``); a inexistente levanta ``APIError``
+    (numa lista, fica de fora, com um aviso).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSessoesResumo: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_sessoes_resumo().raspar(id_sessao=449578)
+    """
+    return ScraperSenadoSessoesResumo(**kwargs)
+
+
+def senado_sessoes_realizadas(**kwargs: Any) -> ScraperSenadoSessoesRealizadas:
+    """
+    Cria um raspador para o registro das sessões plenárias realizadas do Senado e do Congresso (API de Dados Abertos).
+
+    Uma sessão realizada por linha, com a abertura e o encerramento e, em listas, os usos da palavra e os itens
+    apreciados, cada um com os resultados, os usos da palavra e as discussões. São as colunas ``encontro_realizado_*``
+    de ``senado_sessoes_detalhes()``, sem o prefixo. ``raspar()`` pede ``id_sessao``; a sessão não realizada sai sem
+    linhas, e a inexistente levanta ``APIError`` (numa lista, fica de fora, com um aviso).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSessoesRealizadas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_sessoes_realizadas().raspar(id_sessao=448189)
+    """
+    return ScraperSenadoSessoesRealizadas(**kwargs)
+
+
 def senado_senadores(**kwargs: Any) -> ScraperSenadoSenadores:
     """
     Cria um raspador para os senadores em exercício hoje (API de Dados Abertos do Senado).
@@ -3652,6 +3698,8 @@ __all__ = [
     "senado_sessoes_congresso",
     "senado_sessoes_resultados_congresso",
     "senado_legislaturas",
+    "senado_sessoes_resumo",
+    "senado_sessoes_realizadas",
     "senado_senadores",
     "senado_senadores_afastados",
     "senado_senadores_legislatura",

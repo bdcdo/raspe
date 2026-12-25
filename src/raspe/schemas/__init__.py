@@ -292,8 +292,10 @@ from .senado_sessoes import (
     OutputSenadoSessoesCongresso,
     OutputSenadoSessoesDetalhes,
     OutputSenadoSessoesPauta,
+    OutputSenadoSessoesRealizadas,
     OutputSenadoSessoesResultados,
     OutputSenadoSessoesResultadosCongresso,
+    OutputSenadoSessoesResumo,
 )
 from .senado_supridos import (
     InputSenadoSupridos,
@@ -600,6 +602,8 @@ __all__ = [
     "OutputSenadoSessoesCongresso",
     "OutputSenadoSessoesResultadosCongresso",
     "OutputSenadoLegislaturas",
+    "OutputSenadoSessoesResumo",
+    "OutputSenadoSessoesRealizadas",
     "OutputSenadoDiscursos",
     "OutputSenadoDiscursosTexto",
     "OutputSenadoSenadoresApartes",

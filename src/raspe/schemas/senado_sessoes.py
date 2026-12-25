@@ -2,10 +2,12 @@
 
 Servem a ``raspe.senado_sessoes()`` (a agenda do plenário), a
 ``raspe.senado_sessoes_pauta()``, a ``raspe.senado_sessoes_detalhes()``, a
+``raspe.senado_sessoes_resumo()``, a ``raspe.senado_sessoes_realizadas()``, a
 ``raspe.senado_sessoes_resultados()``, a ``raspe.senado_sessoes_congresso()`` (a agenda do
 Congresso) e a ``raspe.senado_sessoes_resultados_congresso()``, que cruzam pelo código da sessão:
-``codigo_sessao`` nas agendas e nos resultados, ``id_sessao`` (o ``codigo`` do detalhe, o
-``codigo_encontro_legislativo`` da pauta) nas outras duas. Também a ``raspe.senado_legislaturas()``.
+``codigo_sessao`` nas agendas e nos resultados, ``id_sessao`` (o ``codigo`` do detalhe e do resumo,
+o ``codigo_encontro_legislativo`` da pauta e da realizada) nas tabelas por sessão. Também a
+``raspe.senado_legislaturas()``.
 
 A agenda e os resultados são XML convertido, e a pauta e o detalhe, JSON do sistema do
 plenário: as quatro mandam os números como texto (``"448189"``), e o raspador os converte
@@ -74,7 +76,7 @@ class InputSenadoLegislaturas(InputBase):
 
 
 class InputSenadoPorSessao(InputBase):
-    """Parâmetros de ``ScraperSenadoSessoesPauta`` e ``ScraperSenadoSessoesDetalhes``: as sessões, por código."""
+    """Parâmetros das tabelas por sessão (pauta, detalhes, resumo, realizadas): as sessões, por código."""
 
     id_sessao: int | list[int] = campo_de_ids(_SESSAO, 273718, obrigatorio=True)
 
@@ -1353,3 +1355,658 @@ class OutputSenadoLegislaturas(OutputRaiz):
         }]],
     )
     data: str | None = Field(default=None, description="Dia pedido em `data` (AAAA-MM-DD).", examples=["2024-12-19"])
+
+
+class OutputSenadoSessoesResumo(OutputRaiz):
+    """Saída de ``ScraperSenadoSessoesResumo.raspar()``: uma sessão por linha."""
+
+    codigo: int = Field(description="Código da sessão, o `id_sessao` pedido.", examples=[449578])
+    data_prevista: str = Field(description="Início previsto (DD/MM/AAAA HH:MM:SS).", examples=["20/12/2024 12:00:00"])
+    local: str | None = Field(default=None, description="Local da sessão.", examples=["Plenário do Senado Federal"])
+    sessao_legislativa_codigo: int | None = Field(
+        default=None, description="Código da sessão legislativa.", examples=[871]
+    )
+    sessao_legislativa_numero_legislatura: int | None = Field(
+        default=None, description="Número da legislatura.", examples=[57]
+    )
+    sessao_legislativa_numero_sessao: int | None = Field(
+        default=None, description="Sessão legislativa (o ano da legislatura).", examples=[2]
+    )
+    sessao_legislativa_tipo_sessao: str | None = Field(
+        default=None, description="Tipo da sessão legislativa: O (ordinária) ou outro.", examples=["O"]
+    )
+    sessao_legislativa_descricao: str | None = Field(
+        default=None, description="Tipo da sessão legislativa, por extenso.", examples=["Ordinária"]
+    )
+    sessao_legislativa_data_inicio: str | None = Field(
+        default=None,
+        description="Início da sessão legislativa (DD/MM/AAAA HH:MM:SS).",
+        examples=["02/02/2024 00:00:00"],
+    )
+    sessao_legislativa_data_fim: str | None = Field(
+        default=None, description="Fim da sessão legislativa (DD/MM/AAAA HH:MM:SS).", examples=["23/12/2024 00:00:00"]
+    )
+    sessao_legislativa_data_inicio_intervalo: str | None = Field(
+        default=None, description="Início do recesso do meio do ano; nulo sem.", examples=["18/07/2018 00:00:00"]
+    )
+    sessao_legislativa_data_fim_intervalo: str | None = Field(
+        default=None, description="Fim do recesso do meio do ano; nulo sem.", examples=["31/07/2018 00:00:00"]
+    )
+    tipo_sessao_codigo: int | None = Field(default=None, description="Código do tipo de sessão.", examples=[44])
+    tipo_sessao_descricao: str | None = Field(default=None, description="Tipo de sessão.", examples=["Sessão Solene"])
+    tipo_sessao_ativo: str | None = Field(default=None, description="true ou false.", examples=["true"])
+    tipo_sessao_iri: str | None = Field(
+        default=None,
+        description="Identificador do tipo de sessão na ontologia do plenário.",
+        examples=["http://www.senado.leg.br/eplenario#tipo-sessao-cn-sessao-solene"],
+    )
+    tipo_sessao_tipo_deliberativa: str | None = Field(default=None, description="S ou N.", examples=["N"])
+    tipo_sessao_sigla: str | None = Field(default=None, description="Sigla do tipo de sessão.", examples=["SOL"])
+    tipo_sessao_casa_legislativa_sigla: str | None = Field(
+        default=None, description="Casa do tipo de sessão.", examples=["CN"]
+    )
+    tipo_sessao_casa_legislativa_nome: str | None = Field(
+        default=None, description="Casa do tipo de sessão, por extenso.", examples=["Congresso Nacional"]
+    )
+    tipo_sessao_nome: str | None = Field(
+        default=None, description="Nome do tipo de sessão.", examples=["Sessão Solene"]
+    )
+    tipo_situacao_codigo: int | None = Field(default=None, description="Código da situação.", examples=[40])
+    tipo_situacao_descricao: str | None = Field(default=None, description="Situação da sessão.", examples=["Encerrada"])
+    tipo_situacao_ativo: str | None = Field(default=None, description="true ou false.", examples=["true"])
+    tipo_situacao_realizada: str | None = Field(
+        default=None, description="Se a situação é de sessão realizada: true ou false.", examples=["true"]
+    )
+    tipo_situacao_definitiva: str | None = Field(
+        default=None, description="Se a situação é definitiva: true ou false.", examples=["true"]
+    )
+    tipo_situacao_iri: str | None = Field(
+        default=None,
+        description="Identificador da situação na ontologia do plenário.",
+        examples=["http://www.senado.leg.br/eplenario#tipo-situacao-sessao-encerrada"],
+    )
+    casa_legislativa_sigla: str | None = Field(
+        default=None, description="SF (Senado) ou CN (Congresso).", examples=["CN"]
+    )
+    casa_legislativa_nome: str | None = Field(
+        default=None, description="Casa, por extenso.", examples=["Congresso Nacional"]
+    )
+    encontro_realizado_codigo: int | None = Field(
+        default=None, description="Sessão realizada, igual a `codigo`; nula na não realizada.", examples=[449578]
+    )
+    encontro_realizado_numero_encontro: int | None = Field(
+        default=None, description="Número da sessão realizada.", examples=[17]
+    )
+    encontro_realizado_evento_inicio_codigo: int | None = Field(
+        default=None, description="Evento de abertura.", examples=[449902]
+    )
+    encontro_realizado_evento_inicio_codigo_operador: int | None = Field(
+        default=None, description="Código interno de quem registrou a abertura.", examples=[22482]
+    )
+    encontro_realizado_evento_inicio_data_evento: str | None = Field(
+        default=None, description="Hora da abertura (DD/MM/AAAA HH:MM:SS).", examples=["20/12/2024 13:43:42"]
+    )
+    encontro_realizado_evento_inicio_data_registro: str | None = Field(
+        default=None, description="Hora em que a abertura foi registrada.", examples=["20/12/2024 13:58:17"]
+    )
+    encontro_realizado_evento_inicio_tipo_evento_codigo: int | None = Field(
+        default=None, description="Código do tipo de evento.", examples=[23]
+    )
+    encontro_realizado_evento_inicio_tipo_evento_ativo: str | None = Field(
+        default=None, description="true ou false.", examples=["true"]
+    )
+    encontro_realizado_evento_inicio_tipo_evento_nome: str | None = Field(
+        default=None, description="Tipo de evento.", examples=["Início da Sessão"]
+    )
+    encontro_realizado_evento_inicio_tipo_evento_iri: str | None = Field(
+        default=None,
+        description="Identificador do tipo de evento na ontologia do plenário.",
+        examples=["http://www.senado.leg.br/eplenario#tipo-evento-inicio-da-sessao"],
+    )
+    encontro_realizado_evento_inicio_login_operador: str | None = Field(
+        default=None,
+        description="Login de quem registrou a abertura no painel, como a API o manda (em parte, o CPF).",
+        examples=["claracva"],
+    )
+    encontro_realizado_evento_inicio_nome_operador: str | None = Field(
+        default=None, description="Nome de quem registrou a abertura.", examples=["Clara Caroline Vieira de Araújo"]
+    )
+    encontro_realizado_evento_termino_codigo: int | None = Field(
+        default=None, description="Evento de encerramento.", examples=[449936]
+    )
+    encontro_realizado_evento_termino_codigo_operador: int | None = Field(
+        default=None, description="Código interno de quem registrou a encerramento.", examples=[22482]
+    )
+    encontro_realizado_evento_termino_data_evento: str | None = Field(
+        default=None, description="Hora da encerramento (DD/MM/AAAA HH:MM:SS).", examples=["20/12/2024 13:54:01"]
+    )
+    encontro_realizado_evento_termino_data_registro: str | None = Field(
+        default=None, description="Hora em que a encerramento foi registrada.", examples=["20/12/2024 14:04:09"]
+    )
+    encontro_realizado_evento_termino_tipo_evento_codigo: int | None = Field(
+        default=None, description="Código do tipo de evento.", examples=[3199]
+    )
+    encontro_realizado_evento_termino_tipo_evento_ativo: str | None = Field(
+        default=None, description="true ou false.", examples=["true"]
+    )
+    encontro_realizado_evento_termino_tipo_evento_nome: str | None = Field(
+        default=None, description="Tipo de evento.", examples=["Término da Sessão"]
+    )
+    encontro_realizado_evento_termino_tipo_evento_iri: str | None = Field(
+        default=None,
+        description="Identificador do tipo de evento na ontologia do plenário.",
+        examples=["http://www.senado.leg.br/eplenario#tipo-evento-termino-da-sessao"],
+    )
+    encontro_realizado_evento_termino_login_operador: str | None = Field(
+        default=None,
+        description="Login de quem registrou a encerramento no painel, como a API o manda (em parte, o CPF).",
+        examples=["claracva"],
+    )
+    encontro_realizado_evento_termino_nome_operador: str | None = Field(
+        default=None, description="Nome de quem registrou a encerramento.", examples=["Clara Caroline Vieira de Araújo"]
+    )
+    encontro_realizado_partes: list[dict[str, Any]] | None = Field(
+        default=None,
+        description=(
+            "Partes da sessão realizada (expediente, ordem do dia...), com a abertura e o encerramento de cada uma "
+            "e quem os registrou; nula na não realizada, vazia sem."
+        ),
+        examples=[[
+            {
+                "codigo": "562807",
+                "tipoParte": {
+                    "codigo": "6",
+                    "descricao": "Período do Expediente",
+                    "ativo": "true",
+                    "sequencial": "1",
+                    "iri": "http://www.senado.leg.br/eplenario#tipo-parte-periodo-do-expediente",
+                    "nome": "Período do Expediente",
+                },
+                "eventoInicio": {
+                    "codigo": "562806",
+                    "codigoOperador": "53669",
+                    "dataEvento": "17/04/2026 10:11:28",
+                    "dataRegistro": "17/04/2026 10:11:34",
+                    "tipoEvento": {
+                        "codigo": "24",
+                        "ativo": "true",
+                        "nome": "Início do Período do Expediente",
+                        "iri": (
+                            "http://www.senado.leg.br/eplenario#tipo-evento-inicio-do-periodo-do-expediente"
+                        ),
+                    },
+                    "loginOperador": "00000000000",
+                    "nomeOperador": "Luana Santos de Oliveira",
+                    "instancias": None,
+                },
+                "eventoTermino": {
+                    "codigo": "562823",
+                    "codigoOperador": "53669",
+                    "dataEvento": "17/04/2026 11:49:40",
+                    "dataRegistro": "17/04/2026 11:49:41",
+                    "tipoEvento": {
+                        "codigo": "3199",
+                        "ativo": "true",
+                        "nome": "Término da Sessão",
+                        "iri": "http://www.senado.leg.br/eplenario#tipo-evento-termino-da-sessao",
+                    },
+                    "loginOperador": "00000000000",
+                    "nomeOperador": "Luana Santos de Oliveira",
+                    "instancias": None,
+                },
+            },
+        ]],
+    )
+    encontro_realizado_membros_mesa: list[dict[str, Any]] | None = Field(
+        default=None,
+        description=(
+            "Membros da Mesa na sessão realizada, com o cargo e o evento que os registrou; nula na não realizada, "
+            "vazia sem."
+        ),
+        examples=[[
+            {
+                "codigo": "449905",
+                "encontroRealizado": None,
+                "agente": {
+                    "codigo": "75612",
+                    "parlamentar": {
+                        "codigo": "5732",
+                        "nome": "Rodrigo Pacheco",
+                        "siglaCasa": None,
+                        "siglaUf": None,
+                        "siglaPartido": None,
+                        "sexo": "M",
+                        "ramal": None,
+                        "mnemonico": "RPA",
+                        "urlFoto": None,
+                        "nomeCompleto": "Senador Rodrigo Pacheco",
+                    },
+                },
+                "tipoCargo": {
+                    "codigo": "1",
+                    "descricao": "PRESIDENTE",
+                    "ativo": "true",
+                },
+                "evento": {
+                    "codigo": "449904",
+                    "codigoOperador": "22482",
+                    "dataEvento": "20/12/2024 13:43:42",
+                    "dataRegistro": "20/12/2024 13:58:18",
+                    "tipoEvento": {
+                        "codigo": "4114",
+                        "ativo": "true",
+                        "nome": "Composição inicial da Mesa",
+                        "iri": (
+                            "http://www.senado.leg.br/eplenario#tipo-evento-composicao-inicial-da-mesa"
+                        ),
+                    },
+                    "loginOperador": "claracva",
+                    "nomeOperador": "Clara Caroline Vieira de Araújo",
+                    "instancias": None,
+                },
+                "sequencial": "1",
+                "descricaoAgente": "Senador Rodrigo Pacheco",
+            },
+        ]],
+    )
+    numero_encontro: int | None = Field(
+        default=None, description="Número da sessão; nulo na não realizada.", examples=[17]
+    )
+    realizado: str | None = Field(
+        default=None, description="Se a sessão foi realizada: true ou false.", examples=["true"]
+    )
+    codigo_sessao_ordia: int | None = Field(
+        default=None, description="Código da sessão na Ordem do Dia.", examples=[449578]
+    )
+    finalidade: str | None = Field(
+        default=None,
+        description="Finalidade da sessão; nula na maioria das deliberativas.",
+        examples=[(
+            "Sessão Solene destinada a promulgação da Emenda Constitucional nº 135, de 2024, referente à Proposta "
+            "de Emenda à Constituição nº 54, de 2024."
+        )],
+    )
+    tipo_presenca: str | None = Field(
+        default=None, description="P (presencial), R (remota) ou S (semipresencial).", examples=["S"]
+    )
+    descricao_tipo_presenca: str | None = Field(
+        default=None, description="Tipo de presença.", examples=["Semipresencial"]
+    )
+    permite_presenca: str | None = Field(default=None, description="S ou N.", examples=["N"])
+    permite_voto: str | None = Field(default=None, description="S ou N.", examples=["N"])
+    contem_votacao_secreta: str | None = Field(default=None, description="S ou N.", examples=["N"])
+    numero_encontro_reuniao: int | None = Field(
+        default=None,
+        description="Número da sessão (o mesmo de `numero_encontro` nas vistas); nulo na não realizada.",
+        examples=[17],
+    )
+    id_sessao: int | None = Field(
+        default=None, description="Sessão pedida em `id_sessao`, igual a `codigo`.", examples=[449578]
+    )
+
+
+class OutputSenadoSessoesRealizadas(OutputRaiz):
+    """Saída de ``ScraperSenadoSessoesRealizadas.raspar()``: uma sessão realizada por linha."""
+
+    codigo_encontro_legislativo: int = Field(description="Sessão realizada, o `id_sessao` pedido.", examples=[449578])
+    num_encontro: int | None = Field(default=None, description="Número da sessão realizada.", examples=[17])
+    dth_termino_prevista: str | None = Field(
+        default=None, description="Término previsto (AAAA-MM-DD HH:MM:SS).", examples=["2024-12-20 13:57:42"]
+    )
+    codigo_evento_inicio: int | None = Field(default=None, description="Evento de abertura.", examples=[449902])
+    evento_inicio_cod_evento: int | None = Field(default=None, description="Evento de abertura.", examples=[449902])
+    evento_inicio_dth_evento: str | None = Field(
+        default=None, description="Abertura da sessão (AAAA-MM-DD HH:MM:SS).", examples=["2024-12-20 13:43:42"]
+    )
+    evento_inicio_dth_registro: str | None = Field(
+        default=None, description="Registro da abertura.", examples=["2024-12-20 13:58:17"]
+    )
+    evento_inicio_cod_operador: int | None = Field(
+        default=None, description="Código interno de quem registrou a abertura.", examples=[22482]
+    )
+    evento_inicio_ind_verificado: str | None = Field(default=None, description="S ou N.", examples=["S"])
+    codigo_evento_termino: int | None = Field(default=None, description="Evento de encerramento.", examples=[449936])
+    evento_termino_cod_evento: int | None = Field(
+        default=None, description="Evento de encerramento.", examples=[449936]
+    )
+    evento_termino_dth_evento: str | None = Field(
+        default=None, description="Encerramento da sessão (AAAA-MM-DD HH:MM:SS).", examples=["2024-12-20 13:54:01"]
+    )
+    evento_termino_dth_registro: str | None = Field(
+        default=None, description="Registro do encerramento.", examples=["2024-12-20 14:04:09"]
+    )
+    evento_termino_cod_operador: int | None = Field(
+        default=None, description="Código interno de quem registrou o encerramento.", examples=[22482]
+    )
+    evento_termino_ind_verificado: str | None = Field(default=None, description="S ou N.", examples=["S"])
+    usos_palavra: list[dict[str, Any]] = Field(
+        description="Usos da palavra na sessão; vazia sem.",
+        examples=[[
+            {
+                "codigo": "449907",
+                "resumo": None,
+                "idIdentificacao": None,
+                "txtMateria": None,
+                "codMateria": None,
+                "indApareceAta": None,
+                "codAgente": "75612",
+                "agente": {
+                    "codigo": "75612",
+                    "codigoParlamentar": "5732",
+                    "parlamentar": None,
+                    "codigoConvidado": None,
+                    "convidado": None,
+                },
+                "codigoEncontroLegislativo": "449578",
+                "codEvento": "449906",
+                "evento": {
+                    "codEvento": "449906",
+                    "dthEvento": "2024-12-20 13:43:42",
+                    "dthRegistro": "2024-12-20 13:58:18",
+                    "codOperador": "22482",
+                    "indRevisado": None,
+                    "indVerificado": None,
+                },
+                "codItemPauta": None,
+                "codParteSessao": None,
+                "parte": None,
+                "codTipoUsoPalavra": "4824",
+                "tipoUsoPalavra": {
+                    "codigo": "4824",
+                    "ativo": "S",
+                    "sequencial": "8",
+                    "iri": "http://www.senado.leg.br/eplenario#tipo-uso-palavra-fala-presidencia",
+                    "codigoEscriba": "16",
+                    "descricao": "Fala da Presidência",
+                    "apreciacao": "N",
+                    "mnemonico": "FP",
+                    "palavraAta": "S",
+                    "fundamentacao": (
+                        "Presidente comunica ao Plenário, a qualquer tempo, assunto de interesse do Senado e do "
+                        "País. (art. 48, VII)"
+                    ),
+                    "descricaoTipoUsoPalavra": "Fala da Presidência",
+                },
+            },
+        ]],
+    )
+    itens_pauta: list[dict[str, Any]] = Field(
+        description=(
+            "Itens apreciados na sessão, com os resultados (`itensResultado`), os usos da palavra (`usosPalavra`) e "
+            "as discussões (`itensDiscussao`), estes sempre listas; vazia sem."
+        ),
+        examples=[[
+            {
+                "codigo": "448458",
+                "codigoEncontroLegislativo": "448189",
+                "codigoOrdia": "69017",
+                "idIdentificacao": "8780978",
+                "seqOrdem": "1",
+                "codTipoApreciacao": "38",
+                "txtIdentificacao": "PROPOSTA DE EMENDA À CONSTITUIÇÃO Nº 54, DE 2024",
+                "txtCabecalho": None,
+                "txtApreciacao": (
+                    "Proposta de Emenda à Constituição nº 54, de 2024 (nº 31, de 2007, na Casa de origem), do "
+                    "Deputado Virgílio Guimarães e outros Deputados, que"
+                ),
+                "txtEmenta": (
+                    "altera os arts. 37, 163, 165, 212, 212-A e 239 da Constituição Federal e o Ato das Disposições "
+                    "Constitucionais Transitórias (ADCT)."
+                ),
+                "txtRodape": (
+                    "Parecer nº 260, de 2024, de Plenário, Relator: Senador Marcelo Castro, favorável à proposta.\n"
+                ),
+                "txtHistorico": None,
+                "codMateria": "166889",
+                "indPauta": "S",
+                "indTemporario": "N",
+                "indRetirado": "N",
+                "codTipoItemAnterior": "12081",
+                "indAdiado": "N",
+                "itensRelacionado": None,
+                "itensDiscussao": [
+                    {
+                        "codItemPauta": "448458",
+                        "codEventoInicio": "449015",
+                        "seqItemDiscussao": "1",
+                        "codEventoTermino": "449150",
+                    },
+                    {
+                        "codItemPauta": "448458",
+                        "codEventoInicio": "449015",
+                        "seqItemDiscussao": "1",
+                        "codEventoTermino": "449150",
+                    },
+                ],
+                "tipoItemPauta": {
+                    "codigo": "12078",
+                    "descricao": "Extrapauta",
+                    "iri": "http://www.senado.leg.br/eplenario#tipo-item_pauta-extra-pauta",
+                    "ativo": "S",
+                    "iriTipoParte": "http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia",
+                    "tipoPautaOrdia": "E",
+                    "seqTipoItemPauta": "2",
+                    "temporario": "N",
+                },
+                "usosPalavra": [
+                    {
+                        "codigo": "449008",
+                        "resumo": None,
+                        "idIdentificacao": None,
+                        "txtMateria": None,
+                        "codMateria": None,
+                        "indApareceAta": None,
+                        "codAgente": "3705",
+                        "agente": {
+                            "codigo": "3705",
+                            "codigoParlamentar": "742",
+                            "parlamentar": {
+                                "codigo": "742",
+                                "siglaCasa": "SF",
+                                "nome": "Marcelo Castro",
+                                "siglaUf": "PI",
+                                "siglaPartido": "MDB",
+                                "sexo": "M",
+                                "ramais": "6130 / 4078",
+                                "mnemonico": None,
+                            },
+                            "codigoConvidado": None,
+                            "convidado": None,
+                        },
+                        "codigoEncontroLegislativo": "448189",
+                        "codEvento": "449006",
+                        "evento": {
+                            "codEvento": "449006",
+                            "dthEvento": "2024-12-19 21:03:58",
+                            "dthRegistro": "2024-12-19 21:04:14",
+                            "codOperador": "57730",
+                            "indRevisado": None,
+                            "indVerificado": None,
+                        },
+                        "codItemPauta": "448458",
+                        "codParteSessao": "448293",
+                        "parte": {
+                            "codigo": "448293",
+                            "codigoEncontroLegislativo": "448189",
+                            "codEventoInicio": {
+                                "codEvento": "448292",
+                                "dthEvento": "2024-12-19 18:27:09",
+                                "dthRegistro": "2024-12-19 18:27:11",
+                                "codOperador": "57730",
+                                "indRevisado": None,
+                                "indVerificado": None,
+                            },
+                            "codEventoTermino": {
+                                "codEvento": "449528",
+                                "dthEvento": "2024-12-19 23:54:24",
+                                "dthRegistro": "2024-12-20 00:04:03",
+                                "codOperador": "26453",
+                                "indRevisado": None,
+                                "indVerificado": None,
+                            },
+                            "codTipoParte": "7",
+                            "tipoParte": {
+                                "codigo": "7",
+                                "descricao": "Ordem do Dia",
+                                "ativo": "S",
+                                "sequencial": "2",
+                                "iri": (
+                                    "http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia"
+                                ),
+                            },
+                        },
+                        "codTipoUsoPalavra": "11339",
+                        "tipoUsoPalavra": {
+                            "codigo": "11339",
+                            "ativo": "S",
+                            "sequencial": "40",
+                            "iri": (
+                                "http://www.senado.leg.br/eplenario#tipo-uso-palavra-para-proferir-parecer"
+                            ),
+                            "codigoEscriba": "3",
+                            "descricao": "Como Relator - Para proferir parecer",
+                            "apreciacao": "S",
+                            "mnemonico": "PPP",
+                            "palavraAta": "S",
+                            "fundamentacao": "Para proferir parecer em Plenário (art. 140)",
+                            "descricaoTipoUsoPalavra": "Para proferir parecer",
+                        },
+                    },
+                    {
+                        "codigo": "449020",
+                        "resumo": None,
+                        "idIdentificacao": None,
+                        "txtMateria": None,
+                        "codMateria": None,
+                        "indApareceAta": None,
+                        "codAgente": "3328",
+                        "agente": {
+                            "codigo": "3328",
+                            "codigoParlamentar": "5386",
+                            "parlamentar": {
+                                "codigo": "5386",
+                                "siglaCasa": "SF",
+                                "nome": "Professora Dorinha Seabra",
+                                "siglaUf": "TO",
+                                "siglaPartido": "UNIÃO",
+                                "sexo": "F",
+                                "ramais": "5990 / 5900",
+                                "mnemonico": None,
+                            },
+                            "codigoConvidado": None,
+                            "convidado": None,
+                        },
+                        "codigoEncontroLegislativo": "448189",
+                        "codEvento": "449018",
+                        "evento": {
+                            "codEvento": "449018",
+                            "dthEvento": "2024-12-19 21:14:14",
+                            "dthRegistro": "2024-12-19 21:14:23",
+                            "codOperador": "53669",
+                            "indRevisado": None,
+                            "indVerificado": None,
+                        },
+                        "codItemPauta": "448458",
+                        "codParteSessao": "448293",
+                        "parte": {
+                            "codigo": "448293",
+                            "codigoEncontroLegislativo": "448189",
+                            "codEventoInicio": {
+                                "codEvento": "448292",
+                                "dthEvento": "2024-12-19 18:27:09",
+                                "dthRegistro": "2024-12-19 18:27:11",
+                                "codOperador": "57730",
+                                "indRevisado": None,
+                                "indVerificado": None,
+                            },
+                            "codEventoTermino": {
+                                "codEvento": "449528",
+                                "dthEvento": "2024-12-19 23:54:24",
+                                "dthRegistro": "2024-12-20 00:04:03",
+                                "codOperador": "26453",
+                                "indRevisado": None,
+                                "indVerificado": None,
+                            },
+                            "codTipoParte": "7",
+                            "tipoParte": {
+                                "codigo": "7",
+                                "descricao": "Ordem do Dia",
+                                "ativo": "S",
+                                "sequencial": "2",
+                                "iri": (
+                                    "http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia"
+                                ),
+                            },
+                        },
+                        "codTipoUsoPalavra": "11336",
+                        "tipoUsoPalavra": {
+                            "codigo": "11336",
+                            "ativo": "S",
+                            "sequencial": "10",
+                            "iri": (
+                                "http://www.senado.leg.br/eplenario#tipo-uso-palavra-para-discutir"
+                            ),
+                            "codigoEscriba": "4",
+                            "descricao": "Discussão",
+                            "apreciacao": "S",
+                            "mnemonico": "PDI",
+                            "palavraAta": "S",
+                            "fundamentacao": (
+                                "Discussão de qualquer proposição (art. 14,III); de proposição em regime de "
+                                "urgência (art. 14, IV) e de redação final (art. 14,V)"
+                            ),
+                            "descricaoTipoUsoPalavra": "Para discutir",
+                        },
+                    },
+                ],
+                "itensResultado": [
+                    {
+                        "codItemResultado": "449004",
+                        "codItemPauta": "448458",
+                        "seqItemDeliberado": "10",
+                        "txtTituloResultado": "-",
+                        "desItemResultado": "PEC 54/2024",
+                        "indNominal": "N",
+                        "qtdSim": "0",
+                        "qtdNao": "0",
+                        "qtdAbstencao": "0",
+                        "qtdQuorum": "0",
+                        "txtResultado": (
+                            "Requerimento nº 975, de 2024, de autoria de Líderes, que solicita calendário especial "
+                            "para a Proposta."
+                        ),
+                        "txtEncaminhamento": None,
+                        "txtDecisao": "Aprovado o requerimento. \n",
+                        "txtDestino": None,
+                        "indItemPrincipal": "N",
+                    },
+                    {
+                        "codItemResultado": "449318",
+                        "codItemPauta": "448458",
+                        "seqItemDeliberado": "11",
+                        "txtTituloResultado": "-",
+                        "desItemResultado": "PEC 54/2024",
+                        "indNominal": "S",
+                        "qtdSim": "53",
+                        "qtdNao": "21",
+                        "qtdAbstencao": "0",
+                        "qtdQuorum": "75",
+                        "txtResultado": None,
+                        "txtEncaminhamento": None,
+                        "txtDecisao": (
+                            "Aprovada a proposta, em primeiro turno, com a supressão do § 4º do art. 212 e do § 4º "
+                            "do art. 212-A da Constituição, constantes do art. 1º da proposta, ressalvado o "
+                            "destaque."
+                        ),
+                        "txtDestino": None,
+                        "indItemPrincipal": "S",
+                    },
+                ],
+            },
+        ]],
+    )
+    id_sessao: int | None = Field(
+        default=None,
+        description="Sessão pedida em `id_sessao`, igual a `codigo_encontro_legislativo`.",
+        examples=[449578],
+    )

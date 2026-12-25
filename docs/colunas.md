@@ -3094,6 +3094,31 @@ Schema: `OutputSenadoSessoesPauta`.
 | `itens_resultado` | lista de objetos | Resultados do item (a votação, o encaminhamento); vazia sem. | [{'codItemResultado': '162293', 'codItemPauta': '162026', 'seqItemDeliberado': '2', 'txtTituloResultado': '-', 'desItemResultado': 'Projeto de Decreto Legislativo nº 88, de 2020, da Câmara dos Deputados, que', 'indNominal': 'S', 'qtdSim': '75', 'qtdNao': '0', 'qtdAbstencao': '0', 'qtdQuorum': '75', 'txtResultado': None, 'txtEncaminhamento': None, 'txtDecisao': 'Aprovado. A Presidência assina e promulga e encaminha à publicação. Será feita a comunicação à Câmara dos Deputados.', 'txtDestino': None, 'indItemPrincipal': 'S'}] |
 | `id_sessao` | inteiro ou nulo | Sessão pedida em `id_sessao`, igual a `codigo_encontro_legislativo`. | 273718 |
 
+## `raspe.senado_sessoes_realizadas()`
+
+Schema: `OutputSenadoSessoesRealizadas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_encontro_legislativo` | inteiro | Sessão realizada, o `id_sessao` pedido. | 449578 |
+| `num_encontro` | inteiro ou nulo | Número da sessão realizada. | 17 |
+| `dth_termino_prevista` | texto ou nulo | Término previsto (AAAA-MM-DD HH:MM:SS). | 2024-12-20 13:57:42 |
+| `codigo_evento_inicio` | inteiro ou nulo | Evento de abertura. | 449902 |
+| `evento_inicio_cod_evento` | inteiro ou nulo | Evento de abertura. | 449902 |
+| `evento_inicio_dth_evento` | texto ou nulo | Abertura da sessão (AAAA-MM-DD HH:MM:SS). | 2024-12-20 13:43:42 |
+| `evento_inicio_dth_registro` | texto ou nulo | Registro da abertura. | 2024-12-20 13:58:17 |
+| `evento_inicio_cod_operador` | inteiro ou nulo | Código interno de quem registrou a abertura. | 22482 |
+| `evento_inicio_ind_verificado` | texto ou nulo | S ou N. | S |
+| `codigo_evento_termino` | inteiro ou nulo | Evento de encerramento. | 449936 |
+| `evento_termino_cod_evento` | inteiro ou nulo | Evento de encerramento. | 449936 |
+| `evento_termino_dth_evento` | texto ou nulo | Encerramento da sessão (AAAA-MM-DD HH:MM:SS). | 2024-12-20 13:54:01 |
+| `evento_termino_dth_registro` | texto ou nulo | Registro do encerramento. | 2024-12-20 14:04:09 |
+| `evento_termino_cod_operador` | inteiro ou nulo | Código interno de quem registrou o encerramento. | 22482 |
+| `evento_termino_ind_verificado` | texto ou nulo | S ou N. | S |
+| `usos_palavra` | lista de objetos | Usos da palavra na sessão; vazia sem. | [{'codigo': '449907', 'resumo': None, 'idIdentificacao': None, 'txtMateria': None, 'codMateria': None, 'indApareceAta': None, 'codAgente': '75612', 'agente': {'codigo': '75612', 'codigoParlamentar': '5732', 'parlamentar': None, 'codigoConvidado': None, 'convidado': None}, 'codigoEncontroLegislativo': '449578', 'codEvento': '449906', 'evento': {'codEvento': '449906', 'dthEvento': '2024-12-20 13:43:42', 'dthRegistro': '2024-12-20 13:58:18', 'codOperador': '22482', 'indRevisado': None, 'indVerificado': None}, 'codItemPauta': None, 'codParteSessao': None, 'parte': None, 'codTipoUsoPalavra': '4824', 'tipoUsoPalavra': {'codigo': '4824', 'ativo': 'S', 'sequencial': '8', 'iri': 'http://www.senado.leg.br/eplenario#tipo-uso-palavra-fala-presidencia', 'codigoEscriba': '16', 'descricao': 'Fala da Presidência', 'apreciacao': 'N', 'mnemonico': 'FP', 'palavraAta': 'S', 'fundamentacao': 'Presidente comunica ao Plenário, a qualquer tempo, assunto de interesse do Senado e do País. (art. 48, VII)', 'descricaoTipoUsoPalavra': 'Fala da Presidência'}}] |
+| `itens_pauta` | lista de objetos | Itens apreciados na sessão, com os resultados (`itensResultado`), os usos da palavra (`usosPalavra`) e as discussões (`itensDiscussao`), estes sempre listas; vazia sem. | [{'codigo': '448458', 'codigoEncontroLegislativo': '448189', 'codigoOrdia': '69017', 'idIdentificacao': '8780978', 'seqOrdem': '1', 'codTipoApreciacao': '38', 'txtIdentificacao': 'PROPOSTA DE EMENDA À CONSTITUIÇÃO Nº 54, DE 2024', 'txtCabecalho': None, 'txtApreciacao': 'Proposta de Emenda à Constituição nº 54, de 2024 (nº 31, de 2007, na Casa de origem), do Deputado Virgílio Guimarães e outros Deputados, que', 'txtEmenta': 'altera os arts. 37, 163, 165, 212, 212-A e 239 da Constituição Federal e o Ato das Disposições Constitucionais Transitórias (ADCT).', 'txtRodape': 'Parecer nº 260, de 2024, de Plenário, Relator: Senador Marcelo Castro, favorável à proposta.\n', 'txtHistorico': None, 'codMateria': '166889', 'indPauta': 'S', 'indTemporario': 'N', 'indRetirado': 'N', 'codTipoItemAnterior': '12081', 'indAdiado': 'N', 'itensRelacionado': None, 'itensDiscussao': [{'codItemPauta': '448458', 'codEventoInicio': '449015', 'seqItemDiscussao': '1', 'codEventoTermino': '449150'}, {'codItemPauta': '448458', 'codEventoInicio': '449015', 'seqItemDiscussao': '1', 'codEventoTermino': '449150'}], 'tipoItemPauta': {'codigo': '12078', 'descricao': 'Extrapauta', 'iri': 'http://www.senado.leg.br/eplenario#tipo-item_pauta-extra-pauta', 'ativo': 'S', 'iriTipoParte': 'http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia', 'tipoPautaOrdia': 'E', 'seqTipoItemPauta': '2', 'temporario': 'N'}, 'usosPalavra': [{'codigo': '449008', 'resumo': None, 'idIdentificacao': None, 'txtMateria': None, 'codMateria': None, 'indApareceAta': None, 'codAgente': '3705', 'agente': {'codigo': '3705', 'codigoParlamentar': '742', 'parlamentar': {'codigo': '742', 'siglaCasa': 'SF', 'nome': 'Marcelo Castro', 'siglaUf': 'PI', 'siglaPartido': 'MDB', 'sexo': 'M', 'ramais': '6130 / 4078', 'mnemonico': None}, 'codigoConvidado': None, 'convidado': None}, 'codigoEncontroLegislativo': '448189', 'codEvento': '449006', 'evento': {'codEvento': '449006', 'dthEvento': '2024-12-19 21:03:58', 'dthRegistro': '2024-12-19 21:04:14', 'codOperador': '57730', 'indRevisado': None, 'indVerificado': None}, 'codItemPauta': '448458', 'codParteSessao': '448293', 'parte': {'codigo': '448293', 'codigoEncontroLegislativo': '448189', 'codEventoInicio': {'codEvento': '448292', 'dthEvento': '2024-12-19 18:27:09', 'dthRegistro': '2024-12-19 18:27:11', 'codOperador': '57730', 'indRevisado': None, 'indVerificado': None}, 'codEventoTermino': {'codEvento': '449528', 'dthEvento': '2024-12-19 23:54:24', 'dthRegistro': '2024-12-20 00:04:03', 'codOperador': '26453', 'indRevisado': None, 'indVerificado': None}, 'codTipoParte': '7', 'tipoParte': {'codigo': '7', 'descricao': 'Ordem do Dia', 'ativo': 'S', 'sequencial': '2', 'iri': 'http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia'}}, 'codTipoUsoPalavra': '11339', 'tipoUsoPalavra': {'codigo': '11339', 'ativo': 'S', 'sequencial': '40', 'iri': 'http://www.senado.leg.br/eplenario#tipo-uso-palavra-para-proferir-parecer', 'codigoEscriba': '3', 'descricao': 'Como Relator - Para proferir parecer', 'apreciacao': 'S', 'mnemonico': 'PPP', 'palavraAta': 'S', 'fundamentacao': 'Para proferir parecer em Plenário (art. 140)', 'descricaoTipoUsoPalavra': 'Para proferir parecer'}}, {'codigo': '449020', 'resumo': None, 'idIdentificacao': None, 'txtMateria': None, 'codMateria': None, 'indApareceAta': None, 'codAgente': '3328', 'agente': {'codigo': '3328', 'codigoParlamentar': '5386', 'parlamentar': {'codigo': '5386', 'siglaCasa': 'SF', 'nome': 'Professora Dorinha Seabra', 'siglaUf': 'TO', 'siglaPartido': 'UNIÃO', 'sexo': 'F', 'ramais': '5990 / 5900', 'mnemonico': None}, 'codigoConvidado': None, 'convidado': None}, 'codigoEncontroLegislativo': '448189', 'codEvento': '449018', 'evento': {'codEvento': '449018', 'dthEvento': '2024-12-19 21:14:14', 'dthRegistro': '2024-12-19 21:14:23', 'codOperador': '53669', 'indRevisado': None, 'indVerificado': None}, 'codItemPauta': '448458', 'codParteSessao': '448293', 'parte': {'codigo': '448293', 'codigoEncontroLegislativo': '448189', 'codEventoInicio': {'codEvento': '448292', 'dthEvento': '2024-12-19 18:27:09', 'dthRegistro': '2024-12-19 18:27:11', 'codOperador': '57730', 'indRevisado': None, 'indVerificado': None}, 'codEventoTermino': {'codEvento': '449528', 'dthEvento': '2024-12-19 23:54:24', 'dthRegistro': '2024-12-20 00:04:03', 'codOperador': '26453', 'indRevisado': None, 'indVerificado': None}, 'codTipoParte': '7', 'tipoParte': {'codigo': '7', 'descricao': 'Ordem do Dia', 'ativo': 'S', 'sequencial': '2', 'iri': 'http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia'}}, 'codTipoUsoPalavra': '11336', 'tipoUsoPalavra': {'codigo': '11336', 'ativo': 'S', 'sequencial': '10', 'iri': 'http://www.senado.leg.br/eplenario#tipo-uso-palavra-para-discutir', 'codigoEscriba': '4', 'descricao': 'Discussão', 'apreciacao': 'S', 'mnemonico': 'PDI', 'palavraAta': 'S', 'fundamentacao': 'Discussão de qualquer proposição (art. 14,III); de proposição em regime de urgência (art. 14, IV) e de redação final (art. 14,V)', 'descricaoTipoUsoPalavra': 'Para discutir'}}], 'itensResultado': [{'codItemResultado': '449004', 'codItemPauta': '448458', 'seqItemDeliberado': '10', 'txtTituloResultado': '-', 'desItemResultado': 'PEC 54/2024', 'indNominal': 'N', 'qtdSim': '0', 'qtdNao': '0', 'qtdAbstencao': '0', 'qtdQuorum': '0', 'txtResultado': 'Requerimento nº 975, de 2024, de autoria de Líderes, que solicita calendário especial para a Proposta.', 'txtEncaminhamento': None, 'txtDecisao': 'Aprovado o requerimento. \n', 'txtDestino': None, 'indItemPrincipal': 'N'}, {'codItemResultado': '449318', 'codItemPauta': '448458', 'seqItemDeliberado': '11', 'txtTituloResultado': '-', 'desItemResultado': 'PEC 54/2024', 'indNominal': 'S', 'qtdSim': '53', 'qtdNao': '21', 'qtdAbstencao': '0', 'qtdQuorum': '75', 'txtResultado': None, 'txtEncaminhamento': None, 'txtDecisao': 'Aprovada a proposta, em primeiro turno, com a supressão do § 4º do art. 212 e do § 4º do art. 212-A da Constituição, constantes do art. 1º da proposta, ressalvado o destaque.', 'txtDestino': None, 'indItemPrincipal': 'S'}]}] |
+| `id_sessao` | inteiro ou nulo | Sessão pedida em `id_sessao`, igual a `codigo_encontro_legislativo`. | 449578 |
+
 ## `raspe.senado_sessoes_resultados()`
 
 Schema: `OutputSenadoSessoesResultados`.
@@ -3166,6 +3191,77 @@ Schema: `OutputSenadoSessoesResultadosCongresso`.
 | `lista_presenca` | lista de objetos | Endereço da lista de presença no sistema do Congresso; vazia sem. | [{'CodigoSessao': '25465', 'urlServico': 'http://legis.senado.leg.br/siscon/api/portalcn/listaPresenca/25465'}] |
 | `continuacao_datas` | lista de objetos ou nulo | Dias da sessão em mais de uma parte; nula na sessão de uma parte. | [{'Data': 'Realizada em 28 de maio de 2024 - 6ª Sessão Conjunta (Primeira parte)'}] |
 | `data_sessao` | texto ou nulo | Dia pedido em `data_sessao` (AAAA-MM-DD). | 2022-11-28 |
+
+## `raspe.senado_sessoes_resumo()`
+
+Schema: `OutputSenadoSessoesResumo`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo` | inteiro | Código da sessão, o `id_sessao` pedido. | 449578 |
+| `data_prevista` | texto | Início previsto (DD/MM/AAAA HH:MM:SS). | 20/12/2024 12:00:00 |
+| `local` | texto ou nulo | Local da sessão. | Plenário do Senado Federal |
+| `sessao_legislativa_codigo` | inteiro ou nulo | Código da sessão legislativa. | 871 |
+| `sessao_legislativa_numero_legislatura` | inteiro ou nulo | Número da legislatura. | 57 |
+| `sessao_legislativa_numero_sessao` | inteiro ou nulo | Sessão legislativa (o ano da legislatura). | 2 |
+| `sessao_legislativa_tipo_sessao` | texto ou nulo | Tipo da sessão legislativa: O (ordinária) ou outro. | O |
+| `sessao_legislativa_descricao` | texto ou nulo | Tipo da sessão legislativa, por extenso. | Ordinária |
+| `sessao_legislativa_data_inicio` | texto ou nulo | Início da sessão legislativa (DD/MM/AAAA HH:MM:SS). | 02/02/2024 00:00:00 |
+| `sessao_legislativa_data_fim` | texto ou nulo | Fim da sessão legislativa (DD/MM/AAAA HH:MM:SS). | 23/12/2024 00:00:00 |
+| `sessao_legislativa_data_inicio_intervalo` | texto ou nulo | Início do recesso do meio do ano; nulo sem. | 18/07/2018 00:00:00 |
+| `sessao_legislativa_data_fim_intervalo` | texto ou nulo | Fim do recesso do meio do ano; nulo sem. | 31/07/2018 00:00:00 |
+| `tipo_sessao_codigo` | inteiro ou nulo | Código do tipo de sessão. | 44 |
+| `tipo_sessao_descricao` | texto ou nulo | Tipo de sessão. | Sessão Solene |
+| `tipo_sessao_ativo` | texto ou nulo | true ou false. | true |
+| `tipo_sessao_iri` | texto ou nulo | Identificador do tipo de sessão na ontologia do plenário. | http://www.senado.leg.br/eplenario#tipo-sessao-cn-sessao-solene |
+| `tipo_sessao_tipo_deliberativa` | texto ou nulo | S ou N. | N |
+| `tipo_sessao_sigla` | texto ou nulo | Sigla do tipo de sessão. | SOL |
+| `tipo_sessao_casa_legislativa_sigla` | texto ou nulo | Casa do tipo de sessão. | CN |
+| `tipo_sessao_casa_legislativa_nome` | texto ou nulo | Casa do tipo de sessão, por extenso. | Congresso Nacional |
+| `tipo_sessao_nome` | texto ou nulo | Nome do tipo de sessão. | Sessão Solene |
+| `tipo_situacao_codigo` | inteiro ou nulo | Código da situação. | 40 |
+| `tipo_situacao_descricao` | texto ou nulo | Situação da sessão. | Encerrada |
+| `tipo_situacao_ativo` | texto ou nulo | true ou false. | true |
+| `tipo_situacao_realizada` | texto ou nulo | Se a situação é de sessão realizada: true ou false. | true |
+| `tipo_situacao_definitiva` | texto ou nulo | Se a situação é definitiva: true ou false. | true |
+| `tipo_situacao_iri` | texto ou nulo | Identificador da situação na ontologia do plenário. | http://www.senado.leg.br/eplenario#tipo-situacao-sessao-encerrada |
+| `casa_legislativa_sigla` | texto ou nulo | SF (Senado) ou CN (Congresso). | CN |
+| `casa_legislativa_nome` | texto ou nulo | Casa, por extenso. | Congresso Nacional |
+| `encontro_realizado_codigo` | inteiro ou nulo | Sessão realizada, igual a `codigo`; nula na não realizada. | 449578 |
+| `encontro_realizado_numero_encontro` | inteiro ou nulo | Número da sessão realizada. | 17 |
+| `encontro_realizado_evento_inicio_codigo` | inteiro ou nulo | Evento de abertura. | 449902 |
+| `encontro_realizado_evento_inicio_codigo_operador` | inteiro ou nulo | Código interno de quem registrou a abertura. | 22482 |
+| `encontro_realizado_evento_inicio_data_evento` | texto ou nulo | Hora da abertura (DD/MM/AAAA HH:MM:SS). | 20/12/2024 13:43:42 |
+| `encontro_realizado_evento_inicio_data_registro` | texto ou nulo | Hora em que a abertura foi registrada. | 20/12/2024 13:58:17 |
+| `encontro_realizado_evento_inicio_tipo_evento_codigo` | inteiro ou nulo | Código do tipo de evento. | 23 |
+| `encontro_realizado_evento_inicio_tipo_evento_ativo` | texto ou nulo | true ou false. | true |
+| `encontro_realizado_evento_inicio_tipo_evento_nome` | texto ou nulo | Tipo de evento. | Início da Sessão |
+| `encontro_realizado_evento_inicio_tipo_evento_iri` | texto ou nulo | Identificador do tipo de evento na ontologia do plenário. | http://www.senado.leg.br/eplenario#tipo-evento-inicio-da-sessao |
+| `encontro_realizado_evento_inicio_login_operador` | texto ou nulo | Login de quem registrou a abertura no painel, como a API o manda (em parte, o CPF). | claracva |
+| `encontro_realizado_evento_inicio_nome_operador` | texto ou nulo | Nome de quem registrou a abertura. | Clara Caroline Vieira de Araújo |
+| `encontro_realizado_evento_termino_codigo` | inteiro ou nulo | Evento de encerramento. | 449936 |
+| `encontro_realizado_evento_termino_codigo_operador` | inteiro ou nulo | Código interno de quem registrou a encerramento. | 22482 |
+| `encontro_realizado_evento_termino_data_evento` | texto ou nulo | Hora da encerramento (DD/MM/AAAA HH:MM:SS). | 20/12/2024 13:54:01 |
+| `encontro_realizado_evento_termino_data_registro` | texto ou nulo | Hora em que a encerramento foi registrada. | 20/12/2024 14:04:09 |
+| `encontro_realizado_evento_termino_tipo_evento_codigo` | inteiro ou nulo | Código do tipo de evento. | 3199 |
+| `encontro_realizado_evento_termino_tipo_evento_ativo` | texto ou nulo | true ou false. | true |
+| `encontro_realizado_evento_termino_tipo_evento_nome` | texto ou nulo | Tipo de evento. | Término da Sessão |
+| `encontro_realizado_evento_termino_tipo_evento_iri` | texto ou nulo | Identificador do tipo de evento na ontologia do plenário. | http://www.senado.leg.br/eplenario#tipo-evento-termino-da-sessao |
+| `encontro_realizado_evento_termino_login_operador` | texto ou nulo | Login de quem registrou a encerramento no painel, como a API o manda (em parte, o CPF). | claracva |
+| `encontro_realizado_evento_termino_nome_operador` | texto ou nulo | Nome de quem registrou a encerramento. | Clara Caroline Vieira de Araújo |
+| `encontro_realizado_partes` | lista de objetos ou nulo | Partes da sessão realizada (expediente, ordem do dia...), com a abertura e o encerramento de cada uma e quem os registrou; nula na não realizada, vazia sem. | [{'codigo': '562807', 'tipoParte': {'codigo': '6', 'descricao': 'Período do Expediente', 'ativo': 'true', 'sequencial': '1', 'iri': 'http://www.senado.leg.br/eplenario#tipo-parte-periodo-do-expediente', 'nome': 'Período do Expediente'}, 'eventoInicio': {'codigo': '562806', 'codigoOperador': '53669', 'dataEvento': '17/04/2026 10:11:28', 'dataRegistro': '17/04/2026 10:11:34', 'tipoEvento': {'codigo': '24', 'ativo': 'true', 'nome': 'Início do Período do Expediente', 'iri': 'http://www.senado.leg.br/eplenario#tipo-evento-inicio-do-periodo-do-expediente'}, 'loginOperador': '00000000000', 'nomeOperador': 'Luana Santos de Oliveira', 'instancias': None}, 'eventoTermino': {'codigo': '562823', 'codigoOperador': '53669', 'dataEvento': '17/04/2026 11:49:40', 'dataRegistro': '17/04/2026 11:49:41', 'tipoEvento': {'codigo': '3199', 'ativo': 'true', 'nome': 'Término da Sessão', 'iri': 'http://www.senado.leg.br/eplenario#tipo-evento-termino-da-sessao'}, 'loginOperador': '00000000000', 'nomeOperador': 'Luana Santos de Oliveira', 'instancias': None}}] |
+| `encontro_realizado_membros_mesa` | lista de objetos ou nulo | Membros da Mesa na sessão realizada, com o cargo e o evento que os registrou; nula na não realizada, vazia sem. | [{'codigo': '449905', 'encontroRealizado': None, 'agente': {'codigo': '75612', 'parlamentar': {'codigo': '5732', 'nome': 'Rodrigo Pacheco', 'siglaCasa': None, 'siglaUf': None, 'siglaPartido': None, 'sexo': 'M', 'ramal': None, 'mnemonico': 'RPA', 'urlFoto': None, 'nomeCompleto': 'Senador Rodrigo Pacheco'}}, 'tipoCargo': {'codigo': '1', 'descricao': 'PRESIDENTE', 'ativo': 'true'}, 'evento': {'codigo': '449904', 'codigoOperador': '22482', 'dataEvento': '20/12/2024 13:43:42', 'dataRegistro': '20/12/2024 13:58:18', 'tipoEvento': {'codigo': '4114', 'ativo': 'true', 'nome': 'Composição inicial da Mesa', 'iri': 'http://www.senado.leg.br/eplenario#tipo-evento-composicao-inicial-da-mesa'}, 'loginOperador': 'claracva', 'nomeOperador': 'Clara Caroline Vieira de Araújo', 'instancias': None}, 'sequencial': '1', 'descricaoAgente': 'Senador Rodrigo Pacheco'}] |
+| `numero_encontro` | inteiro ou nulo | Número da sessão; nulo na não realizada. | 17 |
+| `realizado` | texto ou nulo | Se a sessão foi realizada: true ou false. | true |
+| `codigo_sessao_ordia` | inteiro ou nulo | Código da sessão na Ordem do Dia. | 449578 |
+| `finalidade` | texto ou nulo | Finalidade da sessão; nula na maioria das deliberativas. | Sessão Solene destinada a promulgação da Emenda Constitucional nº 135, de 2024, referente à Proposta de Emenda à Constituição nº 54, de 2024. |
+| `tipo_presenca` | texto ou nulo | P (presencial), R (remota) ou S (semipresencial). | S |
+| `descricao_tipo_presenca` | texto ou nulo | Tipo de presença. | Semipresencial |
+| `permite_presenca` | texto ou nulo | S ou N. | N |
+| `permite_voto` | texto ou nulo | S ou N. | N |
+| `contem_votacao_secreta` | texto ou nulo | S ou N. | N |
+| `numero_encontro_reuniao` | inteiro ou nulo | Número da sessão (o mesmo de `numero_encontro` nas vistas); nulo na não realizada. | 17 |
+| `id_sessao` | inteiro ou nulo | Sessão pedida em `id_sessao`, igual a `codigo`. | 449578 |
 
 ## `raspe.senado_supridos()`
 
