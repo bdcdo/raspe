@@ -31,7 +31,6 @@ Regras da API, vistas em 2026-12-24:
   vem o catálogo inteiro (cerca de 2 MB).
 """
 
-
 from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper
 from ..schemas.senado_normas import (
     InputSenadoNormas,

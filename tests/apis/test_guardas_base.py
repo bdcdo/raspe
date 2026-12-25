@@ -86,17 +86,30 @@ def test_toda_tabela_da_camara_herda_a_raiz_de_camara_api_scraper():
     assert soltas == []
 
 
+_SENADO = [classe for classe in descobrir_raspadores() if issubclass(classe, SenadoAPIScraper)]
+
+# Os pares (campo, item) de embrulho que as tabelas do Senado declaram em ``listas`` e ``explodir``.
+_EMBRULHOS_DECLARADOS = frozenset(
+    (campo.rsplit(".", 1)[-1], item)
+    for classe in _SENADO
+    for campo, item in [*classe.listas.items(), *([classe.explodir] if classe.explodir else [])]
+    if item is not None
+)
+
+
 def _embrulho(chave: str, dentro: Any) -> str | None:
     """A chave do item, se ``dentro`` é o embrulho de lista do XML convertido (``{"Suplente": ...}`` em ``Suplentes``).
 
-    É o objeto de uma chave só que guarda uma lista, ou um objeto, quando a chave do item tem a raiz do campo (o
-    item único chega sem a lista): ``encontroLegislativo`` > ``colegiado`` é objeto de verdade.
+    É o objeto de uma chave só que guarda uma lista; ou que guarda um objeto (o item único chega sem a lista), quando
+    o par já está declarado em alguma tabela ou a chave do item tem a raiz do campo. ``encontroLegislativo`` >
+    ``colegiado`` é objeto de verdade.
     """
     if not isinstance(dentro, dict) or len(dentro) != 1:
         return None
     item, valor = next(iter(dentro.items()))
     raiz_comum = len(os.path.commonprefix([chave.lower(), item.lower()])) >= 3
-    return item if isinstance(valor, list) or (isinstance(valor, dict) and raiz_comum) else None
+    declarado = (chave, item) in _EMBRULHOS_DECLARADOS
+    return item if isinstance(valor, list) or (isinstance(valor, dict) and (raiz_comum or declarado)) else None
 
 
 def _listas_embrulhadas(valor: Any, caminho: str) -> list[str]:
@@ -113,11 +126,7 @@ def _listas_embrulhadas(valor: Any, caminho: str) -> list[str]:
     return achados
 
 
-@pytest.mark.parametrize(
-    "classe",
-    [classe for classe in descobrir_raspadores() if issubclass(classe, SenadoAPIScraper)],
-    ids=lambda classe: classe.__name__,
-)
+@pytest.mark.parametrize("classe", _SENADO, ids=lambda classe: classe.__name__)
 def test_colunas_de_lista_do_senado_nao_trazem_lista_embrulhada(classe):
     """A lista que o XML embrulha dentro dos itens de uma coluna de lista também é desembrulhada (``listas``).
 

@@ -211,7 +211,26 @@ class Rota:
     @cached_property
     def grupos_do_id(self) -> tuple[str, ...]:
         """Os grupos nomeados de ``padrao_id``, que vão no caminho no lugar do id."""
-        return tuple(re.compile(self.padrao_id).groupindex) if self.padrao_id else ()
+        return tuple(self._regex_id.groupindex) if self._regex_id else ()
+
+    @cached_property
+    def _regex_id(self) -> re.Pattern[str] | None:
+        """``padrao_id`` compilado, uma vez por rota."""
+        return re.compile(self.padrao_id) if self.padrao_id else None
+
+    def casar_id(self, valor: Any) -> dict[str, Any] | None:
+        """Os grupos de ``padrao_id`` que um id preenche.
+
+        Args:
+            valor: O id pedido.
+
+        Returns:
+            dict | None: Grupo -> trecho do id; ``None`` se o id não casa inteiro ou deixa um grupo de fora
+            (ou se a rota não tem ``padrao_id``).
+        """
+        casou = self._regex_id.fullmatch(str(valor)) if self._regex_id else None
+        grupos = casou.groupdict() if casou else None
+        return None if grupos is None or None in grupos.values() else grupos
 
     @cached_property
     def no_caminho(self) -> tuple[str, ...]:
@@ -262,14 +281,6 @@ class Rota:
 
 
 _CAMPO_DO_CAMINHO = re.compile(r"\{(\w+)\}")
-
-
-def _grupos_do_id(rota: Rota, valor: Any) -> dict[str, Any] | None:
-    """Os grupos de ``padrao_id`` que um id preenche; ``None`` se ele não casa inteiro ou deixa um grupo de fora."""
-    casou = re.fullmatch(rota.padrao_id or "", str(valor))
-    if casou is None or None in casou.groupdict().values():
-        return None
-    return casou.groupdict()
 
 
 def _tem_valor(valor: Any) -> bool:
@@ -542,7 +553,7 @@ class APIScraper(BaseScraper):
             )
         if chave is not None and rota.padrao_id is not None:
             valores = kwargs[chave] if isinstance(kwargs[chave], list) else [kwargs[chave]]
-            fora = [valor for valor in valores if _grupos_do_id(rota, valor) is None]
+            fora = [valor for valor in valores if rota.casar_id(valor) is None]
             if fora:
                 campo = self.schema_entrada.model_fields.get(chave) if self.schema_entrada else None
                 exemplo = f" (como {campo.examples[0]!r})" if campo and campo.examples else ""
@@ -677,7 +688,7 @@ class APIScraper(BaseScraper):
         no_caminho = {nome: valores[nome] for nome in rota.no_caminho}
         grupos: dict[str, Any] = {}
         if chave is not None and rota.padrao_id is not None:
-            casados = _grupos_do_id(rota, valores[chave])
+            casados = rota.casar_id(valores[chave])
             if casados is None:
                 raise ValidationError(f"{type(self).__name__}.raspar(): '{chave}' fora do formato esperado: "
                                       f"{valores[chave]!r}.")
@@ -1183,17 +1194,15 @@ class SenadoAPIScraper(APIScraper):
                 dentro = alvo.get(nome)
                 if _vazio(dentro):
                     continue
-                if isinstance(dentro, list) and all(isinstance(objeto, dict) or _vazio(objeto) for objeto in dentro):
-                    alvo[nome] = [dict(objeto) if isinstance(objeto, dict) else objeto for objeto in dentro]
-                    proximos.extend(objeto for objeto in alvo[nome] if isinstance(objeto, dict))
-                elif isinstance(dentro, dict):
-                    alvo[nome] = dict(dentro)
-                    proximos.append(alvo[nome])
-                else:
+                objetos = dentro if isinstance(dentro, list) else [dentro]
+                if not all(isinstance(objeto, dict) or _vazio(objeto) for objeto in objetos):
                     raise APIError(
                         f"{self.nome_buscador}: {nome!r} de um registro de {self._url} não é um objeto nem uma lista "
                         f"de objetos, e a lista {'.'.join(caminho)!r} não pôde ser lida. Valor: {str(dentro)[:TRECHO]}"
                     )
+                copias = [dict(objeto) if isinstance(objeto, dict) else objeto for objeto in objetos]
+                alvo[nome] = copias if isinstance(dentro, list) else copias[0]
+                proximos.extend(objeto for objeto in copias if isinstance(objeto, dict))
             alvos = proximos
         return alvos
 
