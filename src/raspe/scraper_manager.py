@@ -92,6 +92,16 @@ from .scrapers.senado_comissoes import (
     ScraperSenadoComissoesMembros,
     ScraperSenadoComissoesMistasMembros,
 )
+from .scrapers.senado_contratacoes import (
+    ScraperSenadoAtasRegistroPreco,
+    ScraperSenadoContratacoesDiretas,
+    ScraperSenadoContratos,
+    ScraperSenadoEmpresasContratadas,
+    ScraperSenadoLicitacoes,
+    ScraperSenadoLicitacoesConvocacoes,
+    ScraperSenadoLicitacoesCredenciamentos,
+    ScraperSenadoNotasEmpenho,
+)
 from .scrapers.senado_discursos import (
     ScraperSenadoDiscursos,
     ScraperSenadoDiscursosTexto,
@@ -199,6 +209,14 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "SENADO_RECURSOS_UTILIZADOS": ScraperSenadoRecursosUtilizados,
     "SENADO_AUXILIO_MORADIA": ScraperSenadoAuxilioMoradia,
     "SENADO_ESCRITORIOS_APOIO": ScraperSenadoEscritoriosApoio,
+    "SENADO_CONTRATOS": ScraperSenadoContratos,
+    "SENADO_ATAS_REGISTRO_PRECO": ScraperSenadoAtasRegistroPreco,
+    "SENADO_NOTAS_EMPENHO": ScraperSenadoNotasEmpenho,
+    "SENADO_EMPRESAS_CONTRATADAS": ScraperSenadoEmpresasContratadas,
+    "SENADO_LICITACOES": ScraperSenadoLicitacoes,
+    "SENADO_CONTRATACOES_DIRETAS": ScraperSenadoContratacoesDiretas,
+    "SENADO_LICITACOES_CONVOCACOES": ScraperSenadoLicitacoesConvocacoes,
+    "SENADO_LICITACOES_CREDENCIAMENTOS": ScraperSenadoLicitacoesCredenciamentos,
     "SENADO_SENADORES_APOSENTADOS": ScraperSenadoSenadoresAposentados,
     "SENADO_SENADORES_APOSENTADOS_REGIME": ScraperSenadoSenadoresAposentadosRegime,
     "SENADO_SENADORES_PENSIONISTAS": ScraperSenadoSenadoresPensionistas,

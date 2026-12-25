@@ -1079,6 +1079,32 @@ Schema: `OutputSenado`.
 | `trecho` | texto ou nulo | Trecho do texto da norma que a busca mostra, em geral em volta do termo pesquisado. | Institui o Comitê Interministerial de Doenças Raras. |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.senado_atas_registro_preco()` e `raspe.senado_notas_empenho()`
+
+Schema: `OutputSenadoAtasNotas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `status` | texto | Situação pedida em `status`. | VIGENTE |
+| `id` | inteiro | Código, o dos sub-recursos do mesmo tipo na API. | 423 |
+| `numero` | texto | Número da ata (ano e sequência juntos; só o código, na que não tem data de assinatura) ou da nota de empenho, que repete em algumas notas diferentes. | 20170009 |
+| `empresa_nome` | texto | Nome do fornecedor ou do parceiro. | REDE BRASIL EMPREENDIMENTOS FARMACEUTICOS LTDA - ME |
+| `empresa_cpf_cnpj` | texto ou nulo | CNPJ do fornecedor, ou o CPF com os dígitos do meio ocultos pela API (`123.***.***-45`). O estrangeiro vem com outro número ou sem nenhum. Nulo no CSV. | 03.359.898/0001-87 |
+| `objeto` | texto ou nulo | Objeto. | Contratação  de  empresa especializada  para  o  fornecimento  de  medicamentos  para  uso  no  Serviço  Médico  de Emergência do Senado Federal. |
+| `licitacao_numero` | texto ou nulo | Número da licitação, com o ano no fim e sem a barra. | 0000012017 |
+| `licitacao_modalidade` | texto | Modalidade da licitação. Nulo no CSV. | Pregão SRP - SF |
+| `sub_especie_sigla` | texto | Sigla da subespécie. Nulo no CSV. | RP |
+| `sub_especie_nome` | texto | Nome da subespécie. | Ata de Registro de Preços |
+| `data_assinatura` | texto ou nulo | Dia da assinatura (AAAA-MM-DD). | 2017-03-09 |
+| `data_publicacao` | texto ou nulo | Dia da publicação. | 2017-03-13 |
+| `data_inicio_vigencia` | texto ou nulo | Primeiro dia da vigência. | 2017-03-09 |
+| `data_fim_vigencia` | texto ou nulo | Último dia da vigência. | 2018-03-08 |
+| `fundamentacao_legal` | texto ou nulo | Fundamento legal da contratação. | Lei 10520/02, art 11º - As compras e contratações de bens e serviços comuns efetuadas pelo SRP poderão adotar a modalidade de pregão, conforme regulamento específico. |
+| `processo_principal` | texto ou nulo | Número do processo administrativo, sem pontuação. Nulo no CSV. | 002000033642016 |
+| `ind_mao_de_obra` | booleano | Se contrata mão de obra terceirizada. | False |
+| `data_ultima_atualizacao` | texto | Dia da última atualização do registro. | 2017-03-10 |
+| `orgaos_gestores` | lista de objetos | Órgãos gestores (`sigla`, `nome`, `tipo_gestao`). Nulo no CSV, que traz só as siglas, em texto. | [{'id': 120, 'sigla': 'COPEGE', 'nome': 'COMISSÃO PERMANENTE DE GESTÃO DE CONTRATOS - SECOM', 'tipo_gestao': 'Comissão'}] |
+
 ## `raspe.senado_autores()`
 
 Schema: `OutputSenadoAutores`.
@@ -1242,6 +1268,56 @@ Schema: `OutputSenadoComissoesMistasMembros`.
 | `data_inicio_membro_vaga` | texto | Início do membro na vaga (YYYY-MM-DD). | 2024-04-17 |
 | `data_fim_membro_vaga` | texto ou nulo | Fim do membro na vaga (YYYY-MM-DD); nulo se continua. | 2024-04-18 |
 
+## `raspe.senado_contratacoes_diretas()`
+
+Schema: `OutputSenadoContratacoesDiretas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_contratacao` | inteiro | Código da contratação: o `id` de `senado_contratos` ou o de `senado_notas_empenho`, conforme o endereço em `links` (`/contratos/` ou `/notas-de-empenho/`). | 7985 |
+| `numero_contratacao` | texto | Subespécie, número e ano. | TA 0017/2024 |
+| `status` | texto | Situação (`Vigente`, `Em Renovação`, `Encerrado`). | Vigente |
+| `cnpj_cpf_fornecedor` | texto ou nulo | CNPJ do fornecedor, ou o CPF com os dígitos do meio ocultos pela API (`123.***.***-45`). | 33.683.111/0002-80 |
+| `nome_fornecedor` | texto | Nome do fornecedor. | SERVIÇO FEDERAL DE PROCESSAMENTO DE DADOS - SERPRO. |
+| `inicio_vigencia` | texto ou nulo | Primeiro dia da vigência (DD/MM/AAAA). | 14/11/2025 |
+| `termino_vigencia` | texto ou nulo | Último dia da vigência (DD/MM/AAAA). | 13/11/2027 |
+| `modalidade` | texto | Dispensa ou inexigibilidade de licitação. | Dispensa de Licitação |
+| `fundamentacao_legal` | texto ou nulo | Fundamento legal da contratação. | Lei nº 14.133/2021 |
+| `especie_valor` | texto ou nulo | O que o valor é (`Total`, `Global`, `Estimado`, `Unitário`). | Global |
+| `valor` | número ou nulo | Valor na moeda de `moeda`: em reais, salvo raras contratações. Nulo na que não o informa. | 16277.1 |
+| `moeda` | texto ou nulo | Moeda de `valor` (`BRL`, `USD` ou `EUR`). | BRL |
+| `objeto` | texto | Objeto. | certificados digitais ICP-Brasil |
+| `links` | lista de objetos | Endereços no portal da transparência (`rel`, o que é, e `href`): a página da contratação. | [{'rel': 'detalhes', 'href': 'https://www6g.senado.leg.br/transparencia/licitacoes-e-contratos/contratos/7985'}] |
+
+## `raspe.senado_contratos()`
+
+Schema: `OutputSenadoContratos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `status` | texto | Situação pedida em `status`. | VIGENTE |
+| `id` | inteiro | Código do contrato, o dos sub-recursos de `contratos` na API. Na ata que também está em `senado_atas_registro_preco`, é o `id` de lá mais 10.000.000. | 5826 |
+| `numero` | texto | Ano e sequência juntos; repete entre as subespécies (ver `numero_formatado`). | 20210108 |
+| `empresa_nome` | texto | Nome do fornecedor ou do parceiro. | REDE BRASIL EMPREENDIMENTOS FARMACEUTICOS LTDA - ME |
+| `empresa_cpf_cnpj` | texto ou nulo | CNPJ do fornecedor, ou o CPF com os dígitos do meio ocultos pela API (`123.***.***-45`). O estrangeiro vem com outro número ou sem nenhum. Nulo no CSV. | 03.359.898/0001-87 |
+| `objeto` | texto ou nulo | Objeto. | Contratação  de  empresa especializada  para  o  fornecimento  de  medicamentos  para  uso  no  Serviço  Médico  de Emergência do Senado Federal. |
+| `licitacao_numero` | texto ou nulo | Número da licitação, com o ano no fim e sem a barra. | 0000012017 |
+| `licitacao_modalidade` | texto | Modalidade da licitação. Nulo no CSV. | Pregão SRP - SF |
+| `sub_especie_sigla` | texto | Sigla da subespécie. Nulo no CSV. | RP |
+| `sub_especie_nome` | texto | Nome da subespécie. | Ata de Registro de Preços |
+| `data_assinatura` | texto ou nulo | Dia da assinatura (AAAA-MM-DD). | 2017-03-09 |
+| `data_publicacao` | texto ou nulo | Dia da publicação. | 2017-03-13 |
+| `data_inicio_vigencia` | texto ou nulo | Primeiro dia da vigência. | 2017-03-09 |
+| `data_fim_vigencia` | texto ou nulo | Último dia da vigência. | 2018-03-08 |
+| `fundamentacao_legal` | texto ou nulo | Fundamento legal da contratação. | Lei 10520/02, art 11º - As compras e contratações de bens e serviços comuns efetuadas pelo SRP poderão adotar a modalidade de pregão, conforme regulamento específico. |
+| `processo_principal` | texto ou nulo | Número do processo administrativo, sem pontuação. Nulo no CSV. | 002000033642016 |
+| `ind_mao_de_obra` | booleano | Se contrata mão de obra terceirizada. | False |
+| `data_ultima_atualizacao` | texto | Dia da última atualização do registro. | 2017-03-10 |
+| `numero_formatado` | texto | Número com as siglas da espécie e da subespécie; ainda repete em alguns contratos (use o `id`). | CT-CT/20210108 |
+| `unidade_gestora_sigla` | texto | Sigla da unidade gestora. Nulo no CSV. | SF |
+| `unidade_gestora_nome` | texto | Nome da unidade gestora. | Senado Federal |
+| `orgaos_gestores` | lista de objetos | Órgãos gestores (`sigla`, `nome`, `tipo_gestao`); o `id` de cada um repete o do contrato. Nulo no CSV. | [{'id': 541, 'sigla': 'COPEGE', 'nome': 'COMISSÃO PERMANENTE DE GESTÃO DE CONTRATOS - SECOM', 'tipo_gestao': 'Comissão'}] |
+
 ## `raspe.senado_discursos()`
 
 Schema: `OutputSenadoDiscursos`.
@@ -1378,6 +1454,17 @@ Schema: `OutputSenadoEmendas`.
 | `decisoes` | lista de objetos ou nulo | Decisões sobre a emenda. | [{'casa': 'SF', 'codigoColegiado': 40, 'data': '2025-10-29', 'descricaoTipo': 'Aprovada', 'idTipo': 1, 'nomeColegiado': 'Comissão de Assuntos Sociais', 'siglaColegiado': 'CAS'}] |
 | `subemendas` | lista de objetos ou nulo | Subemendas. | [{'autoria': 'Comissão de Assuntos Sociais, Senadora Leila Barros (PDT/DF)', 'casa': 'SF', 'codigoColegiado': 40, 'dataApresentacao': '2025-10-29', 'decisoes': [{'casa': 'SF', 'codigoColegiado': 40, 'data': '2025-10-29', 'descricaoTipo': 'Aprovada', 'idTipo': 1, 'nomeColegiado': 'Comissão de Assuntos Sociais', 'siglaColegiado': 'CAS'}], 'descricaoDocumentoEmenda': None, 'id': 10088672, 'idCiEmenda': 7633398, 'idCiEmendado': 7587791, 'idDocumentoEmenda': 10088507, 'idProcesso': 8565454, 'identificacao': 'SUBEMENDA 1 / CAS - EMENDA 2 / CDH - PL 4974/2023', 'nomeColegiado': 'Comissão de Assuntos Sociais', 'numero': '1', 'siglaColegiado': 'CAS', 'subemendas': None, 'tipo': 'SUBEMENDA', 'turnoApresentacao': 'NORMAL', 'urlDocumentoEmenda': None}] |
 
+## `raspe.senado_empresas_contratadas()`
+
+Schema: `OutputSenadoEmpresasContratadas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Código da empresa. | 1401 |
+| `nome` | texto | Nome da empresa. | ZURICH MINAS BRASIL S.A. |
+| `cpf_cnpj` | texto ou nulo | CNPJ da empresa, ou o CPF com os dígitos do meio ocultos pela API (`123.***.***-45`). A empresa estrangeira pode não ter. | 17.197.385/0001-21 |
+| `contratos` | lista de objetos | Contratos e atas da empresa, de qualquer situação, com os campos de `senado_contratos` e o mesmo `id`; as notas de `senado_notas_empenho` ficam de fora. Nulo no CSV. | [] |
+
 ## `raspe.senado_escritorios_apoio()`
 
 Schema: `OutputSenadoEscritoriosApoio`.
@@ -1429,6 +1516,50 @@ Schema: `OutputSenadoGabinetes`.
 | `link_mandatos` | texto ou nulo | Endereço dos mandatos na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/mandatos |
 | `link_filiacoes` | texto ou nulo | Endereço das filiações partidárias na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/filiacoes |
 | `link_cargos` | texto ou nulo | Endereço dos cargos na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/cargos |
+
+## `raspe.senado_licitacoes()`
+
+Schema: `OutputSenadoLicitacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Código da licitação. | 202 |
+| `numero` | texto | Número e ano, por modalidade. | 16/2018 |
+| `objeto` | texto | Objeto. | Contratação de empresa especializada para prestação de serviços de instalação e reparação |
+| `abertura` | texto | Dia da abertura (AAAA-MM-DD). | 2018-03-06 |
+| `situacao` | texto ou nulo | Situação; nula em mais da metade das licitações. | HOMOLOGADA |
+| `edital` | texto | Endereço do edital. | https://www6g.senado.gov.br/transparencia/licitacoes-e-contratos/licitacoes/202/edital |
+| `detalhamentos` | lista de objetos | Avisos e documentos da licitação (`tipo`, `criacao`, `descricao`, `link`), cada um com uma cópia da licitação em `licitacao`. Nulo no CSV. | [] |
+| `modalidade` | texto | Modalidade. | Pregão |
+| `registro_preco` | booleano | Se é para registro de preços. | True |
+| `orgao_origem` | texto | Órgão que licitou. | Senado Federal |
+
+## `raspe.senado_licitacoes_convocacoes()`
+
+Schema: `OutputSenadoLicitacoesConvocacoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Código da convocação. | 7 |
+| `tipo` | texto | Tipo de convocação. | Chamamento Público |
+| `numero` | texto | Número e ano. | 4/2025 |
+| `objeto` | texto | Objeto. | REFORMAS PREDIAIS no Senado Federal. |
+| `data_convocacao` | texto | Dia da convocação (DD/MM/AAAA). | 03/12/2025 |
+| `links` | lista de objetos | Endereços no portal da transparência (`rel`, o que é, e `href`): a página e o edital. | [{'rel': 'edital', 'href': 'https://www6g.senado.leg.br/transparencia/licitacoes-e-contratos/sadcon/convocacoes-publicas/7/edital'}] |
+
+## `raspe.senado_licitacoes_credenciamentos()`
+
+Schema: `OutputSenadoLicitacoesCredenciamentos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Código do credenciamento. | 41 |
+| `numero` | texto | Número e ano. | 0001/2026 |
+| `situacao` | texto | Situação. | EM ANDAMENTO |
+| `objeto` | texto | Objeto. | Credenciamento, a qualquer tempo |
+| `data_credenciamento` | texto | Dia do credenciamento (DD/MM/AAAA). | 24/06/2026 |
+| `retificado` | booleano | Se o edital foi retificado. | False |
+| `links` | lista de objetos | Endereços no portal da transparência (`rel`, o que é, e `href`): a página e o edital. | [{'rel': 'edital', 'href': 'https://www6g.senado.leg.br/transparencia/licitacoes-e-contratos/sadcon/credenciamentos/41/edital'}] |
 
 ## `raspe.senado_liderancas()`
 

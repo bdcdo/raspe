@@ -61,16 +61,11 @@ _APELIDOS_DE_REFERENCIA = {
 # que faltam ficam aqui. Cada rota JSON tem uma gêmea em CSV, que entra como formato="csv" da tabela JSON (a da
 # CEAPS já é a de senado_ceaps).
 _ADM_CSV = (
-    "/v1/contratacoes/atas_registro_preco/csv",
     "/v1/contratacoes/atas_registro_preco/{id}/acionamentos/csv",
-    "/v1/contratacoes/contratos/csv",
     "/v1/contratacoes/contratos/terceirizados/{id}/csv",
     "/v1/contratacoes/contratos/{id}/aditivos/csv",
-    "/v1/contratacoes/empresas/csv",
-    "/v1/contratacoes/licitacoes/csv",
     "/v1/contratacoes/licitacoes/{id}/detalhamentos/csv",
     "/v1/contratacoes/menores_aprendizes/csv",
-    "/v1/contratacoes/notas_empenho/csv",
     "/v1/contratacoes/terceirizados/csv",
     "/v1/contratacoes/{tipoContratacao}/{id}/garantias/csv",
     "/v1/contratacoes/{tipoContratacao}/{id}/itens/csv",
@@ -98,26 +93,18 @@ _ADM_SERVIDORES = (
     "/v1/servidores/remuneracoes/{ano}/{mes}",
 )
 _ADM_CONTRATACOES = (
-    "/v1/contratacoes/atas_registro_preco",
     "/v1/contratacoes/atas_registro_preco/{id}/acionamentos",
-    "/v1/contratacoes/contratacoes-diretas",
-    "/v1/contratacoes/contratos",
     "/v1/contratacoes/contratos/terceirizados/{id}",
     "/v1/contratacoes/contratos/{id}/aditivos",
-    "/v1/contratacoes/empresas",
-    "/v1/contratacoes/licitacoes",
     "/v1/contratacoes/licitacoes/{id}/detalhamentos",
     "/v1/contratacoes/licitacoes/{id}/detalhamentos/{id_detalhamento}",
     "/v1/contratacoes/menores_aprendizes",
-    "/v1/contratacoes/notas_empenho",
     "/v1/contratacoes/terceirizados",
     "/v1/contratacoes/{tipoContratacao}/{id}/garantias",
     "/v1/contratacoes/{tipoContratacao}/{id}/itens",
     "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos",
     "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/documentos_fiscais",
     "/v1/contratacoes/{tipoContratacao}/{id}/pagamentos/{id_pagamento}/empenhos",
-    "/v1/licitacoes/convocacoes",
-    "/v1/licitacoes/credenciamentos",
 )
 
 EXCLUIDOS = {

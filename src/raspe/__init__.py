@@ -111,6 +111,16 @@ from .scrapers.senado_comissoes import (
     ScraperSenadoComissoesMembros,
     ScraperSenadoComissoesMistasMembros,
 )
+from .scrapers.senado_contratacoes import (
+    ScraperSenadoAtasRegistroPreco,
+    ScraperSenadoContratacoesDiretas,
+    ScraperSenadoContratos,
+    ScraperSenadoEmpresasContratadas,
+    ScraperSenadoLicitacoes,
+    ScraperSenadoLicitacoesConvocacoes,
+    ScraperSenadoLicitacoesCredenciamentos,
+    ScraperSenadoNotasEmpenho,
+)
 from .scrapers.senado_discursos import (
     ScraperSenadoDiscursos,
     ScraperSenadoDiscursosTexto,
@@ -1919,6 +1929,177 @@ def senado_escritorios_apoio(**kwargs: Any) -> ScraperSenadoEscritoriosApoio:
     return ScraperSenadoEscritoriosApoio(**kwargs)
 
 
+def senado_contratos(**kwargs: Any) -> ScraperSenadoContratos:
+    """
+    Cria um raspador para os contratos do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um contrato, acordo, credenciamento ou ata por linha: o fornecedor, o objeto, a licitação, as datas e os órgãos
+    gestores. ``raspar()`` aceita ``status`` (valor ou lista; o padrão traz também os encerrados, que a API omite),
+    ``ano``, ``numero``, ``fornecedor`` (não acha os poucos nomes cadastrados com minúsculas), ``cnpj_cpf``,
+    ``sub_especie``, ``objeto``, ``mao_de_obra``, ``obra_engenharia`` e ``formato``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoContratos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_contratos().raspar(status="VIGENTE", sub_especie="CT")
+    """
+    return ScraperSenadoContratos(**kwargs)
+
+
+def senado_atas_registro_preco(**kwargs: Any) -> ScraperSenadoAtasRegistroPreco:
+    """
+    Cria um raspador para as atas de registro de preços do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Uma ata por linha, desde 2017 (as anteriores estão em ``raspe.senado_contratos()``, com ``sub_especie="RP"``).
+    ``raspar()`` aceita ``status`` (valor ou lista), ``ano``, ``numero``, ``fornecedor``, ``cnpj_cpf``, ``objeto``,
+    ``obra_engenharia`` e ``formato``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoAtasRegistroPreco: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_atas_registro_preco().raspar(ano=2024)
+    """
+    return ScraperSenadoAtasRegistroPreco(**kwargs)
+
+
+def senado_notas_empenho(**kwargs: Any) -> ScraperSenadoNotasEmpenho:
+    """
+    Cria um raspador para as notas de empenho do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Uma nota de empenho por linha, com as colunas das atas. ``raspar()`` aceita ``status`` (valor ou lista), ``ano``,
+    ``numero``, ``fornecedor``, ``cnpj_cpf``, ``objeto``, ``obra_engenharia`` e ``formato``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoNotasEmpenho: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_notas_empenho().raspar(ano=2024)
+    """
+    return ScraperSenadoNotasEmpenho(**kwargs)
+
+
+def senado_empresas_contratadas(**kwargs: Any) -> ScraperSenadoEmpresasContratadas:
+    """
+    Cria um raspador para as empresas contratadas pelo Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Uma empresa por linha, com a lista dos contratos e das atas dela. ``raspar()`` aceita ``nome``, ``cnpj_cpf``,
+    ``status``, ``mao_de_obra`` e ``formato``. A API omite algumas empresas da lista, e o raspador avisa disso
+    em toda busca, salvo a que acha a empresa pelo CNPJ.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoEmpresasContratadas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_empresas_contratadas().raspar(nome="dell")
+    """
+    return ScraperSenadoEmpresasContratadas(**kwargs)
+
+
+def senado_licitacoes(**kwargs: Any) -> ScraperSenadoLicitacoes:
+    """
+    Cria um raspador para as licitações do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Uma licitação por linha, desde 2006, com os avisos e documentos em lista. ``raspar()`` aceita ``numero``,
+    ``objeto`` e ``formato``; o filtro de data da API não funciona, e o corte por período é na coluna ``abertura``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoLicitacoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_licitacoes().raspar(numero="16/2018")
+    """
+    return ScraperSenadoLicitacoes(**kwargs)
+
+
+def senado_contratacoes_diretas(**kwargs: Any) -> ScraperSenadoContratacoesDiretas:
+    """
+    Cria um raspador para as contratações do Senado sem licitação
+    (API de Dados Abertos Administrativos do Senado).
+
+    Uma dispensa ou inexigibilidade por linha, com o valor. ``raspar()`` aceita ``ano`` e ``vigentes``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoContratacoesDiretas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_contratacoes_diretas().raspar(ano=2024)
+    """
+    return ScraperSenadoContratacoesDiretas(**kwargs)
+
+
+def senado_licitacoes_convocacoes(**kwargs: Any) -> ScraperSenadoLicitacoesConvocacoes:
+    """
+    Cria um raspador para as convocações públicas do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um chamamento, audiência pública ou procedimento de manifestação de interesse por linha. ``raspar()`` não tem
+    parâmetros: a API devolve a lista completa.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoLicitacoesConvocacoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_licitacoes_convocacoes().raspar()
+    """
+    return ScraperSenadoLicitacoesConvocacoes(**kwargs)
+
+
+def senado_licitacoes_credenciamentos(**kwargs: Any) -> ScraperSenadoLicitacoesCredenciamentos:
+    """
+    Cria um raspador para os editais de credenciamento do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um edital por linha, com a situação e os endereços. ``raspar()`` não tem parâmetros: a API devolve a lista
+    completa.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoLicitacoesCredenciamentos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_licitacoes_credenciamentos().raspar()
+    """
+    return ScraperSenadoLicitacoesCredenciamentos(**kwargs)
+
+
 def senado_senadores_aposentados(**kwargs: Any) -> ScraperSenadoSenadoresAposentados:
     """
     Cria um raspador para os ex-senadores aposentados, com a remuneração
@@ -2907,6 +3088,14 @@ __all__ = [
     "senado_recursos_utilizados",
     "senado_auxilio_moradia",
     "senado_escritorios_apoio",
+    "senado_contratos",
+    "senado_atas_registro_preco",
+    "senado_notas_empenho",
+    "senado_empresas_contratadas",
+    "senado_licitacoes",
+    "senado_contratacoes_diretas",
+    "senado_licitacoes_convocacoes",
+    "senado_licitacoes_credenciamentos",
     "senado_senadores_aposentados",
     "senado_senadores_aposentados_regime",
     "senado_senadores_pensionistas",

@@ -223,6 +223,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (orçamento) | `raspe.senado_orcamento_lotes()`, `senado_orcamento_oficios()` | Lotes de emendas ao orçamento por autor e projeto de lei orçamentária, e os ofícios de apoio às emendas, com as emendas apoiadas, pela API oficial de Dados Abertos |
 | Senado (notas taquigráficas e vídeos) | `raspe.senado_notas_taquigraficas()`, `senado_videos()`, `senado_reunioes_notas()` | O texto das notas taquigráficas e os trechos de vídeo das sessões plenárias e das reuniões de comissão, e se a reunião tem notas, pela API oficial de Dados Abertos |
 | Senado (gastos e gabinetes dos senadores) | `raspe.senado_ceaps()`, `senado_recursos_utilizados()`, `senado_auxilio_moradia()`, `senado_escritorios_apoio()`, `senado_gabinetes()`, `senado_quantitativos_senadores()` | As despesas da cota parlamentar (CEAPS), o resumo anual dos recursos de cada senador em exercício, o auxílio-moradia e os imóveis funcionais, os escritórios de apoio, o contato dos gabinetes e a contagem de senadores e ex-senadores na folha, pela API de Dados Abertos Administrativos |
+| Senado (contratações) | `raspe.senado_contratos()`, `senado_atas_registro_preco()`, `senado_notas_empenho()`, `senado_empresas_contratadas()`, `senado_licitacoes()`, `senado_contratacoes_diretas()`, `senado_licitacoes_convocacoes()`, `senado_licitacoes_credenciamentos()` | Contratos, atas, notas de empenho, empresas, licitações, contratações diretas, convocações e credenciamentos do Senado, pela API de Dados Abertos Administrativos |
 | Senado (ex-senadores aposentados) | `raspe.senado_senadores_aposentados()`, `senado_senadores_aposentados_regime()`, `senado_senadores_pensionistas()` | Os ex-senadores aposentados com a remuneração, os de cada regime (IPC, PSSC) com a data da aposentadoria e os pensionistas pelo IPC, pela API de Dados Abertos Administrativos |
 | Senado (servidores) | `raspe.senado_servidores()`, `senado_servidores_ativos()`, `senado_servidores_aposentados()`, `senado_servidores_cedidos_ao_senado()`, `senado_servidores_cedidos_pelo_senado()`, `senado_servidores_exonerados()`, `senado_servidores_pensionistas()`, `senado_servidores_referencias()`, `senado_estagiarios()` | O cadastro de servidores, os ativos com jornada e lotação, os aposentados, os cedidos, as exonerações, os pensionistas, as listas de cargos e lotações e os estagiários, pela API de Dados Abertos Administrativos |
 | Senado (suprimento de fundos) | `raspe.senado_supridos()`, `senado_supridos_atos()`, `senado_supridos_empenhos()`, `senado_supridos_transacoes()`, `senado_supridos_movimentacoes()` | Os adiantamentos a servidores para despesas: quem recebeu, os atos de concessão, os empenhos e as compras, pela API de Dados Abertos Administrativos |
@@ -808,6 +809,46 @@ Regras da API (vistas em 24/12/2026):
 - O auxílio-moradia e os escritórios de apoio vêm inteiros e sem o código do senador: cruzam com as outras tabelas pelo nome.
 - Os gabinetes são os dos 81 senadores em exercício. `formato="hal"` traz os mesmos senadores e campos e preenche as colunas `link_*`, com os endereços de cada um nesta API e na legislativa; só vale na lista completa. O código de quem não está em exercício responde 404 sem corpo, como o inexistente, e sai vazio, sem aviso.
 - Os quantitativos vêm inteiros, com 13 datas, de quatro em quatro meses, de dezembro de 2017 a dezembro de 2021: a API não traz nada depois. Contam quem consta da folha, e não as cadeiras, e por isso os ocupados chegam a 90. O CSV (`formato="csv"`) é igual ao JSON.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: contratos, licitações e fornecedores
+
+As listas de contratações da API de Dados Abertos Administrativos do Senado (`adm.senado.gov.br`):
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.senado_contratos()` | contrato, acordo, credenciamento ou ata | `status`, `ano`, `numero`, `fornecedor`, `cnpj_cpf`, `sub_especie`, `objeto`, `mao_de_obra`, `obra_engenharia` |
+| `raspe.senado_atas_registro_preco()` | ata de registro de preços | `status`, `ano`, `numero`, `fornecedor`, `cnpj_cpf`, `objeto`, `obra_engenharia` |
+| `raspe.senado_notas_empenho()` | nota de empenho | os mesmos das atas |
+| `raspe.senado_empresas_contratadas()` | empresa, com os contratos e as atas dela em lista | `nome`, `cnpj_cpf`, `status`, `mao_de_obra` |
+| `raspe.senado_licitacoes()` | licitação, com os avisos e documentos em lista | `numero`, `objeto` |
+| `raspe.senado_contratacoes_diretas()` | dispensa ou inexigibilidade, com o valor | `ano`, `vigentes` |
+| `raspe.senado_licitacoes_convocacoes()` | chamamento, audiência pública ou manifestação de interesse | nenhum |
+| `raspe.senado_licitacoes_credenciamentos()` | edital de credenciamento | nenhum |
+
+```python
+import raspe
+
+contratos = raspe.senado_contratos().raspar()  # de todas as situações, na coluna status
+vigentes = raspe.senado_contratos().raspar(status="VIGENTE", sub_especie="CT")
+notas = raspe.senado_notas_empenho().raspar(ano=2024, formato="csv")  # pelo CSV da API, com menos colunas
+diretas = raspe.senado_contratacoes_diretas().raspar(ano=2024)
+
+licitacoes = raspe.senado_licitacoes().raspar()
+de_2024 = licitacoes[licitacoes["abertura"].str.startswith("2024")]
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- Sem situação, a API devolve só os 2.421 contratos vigentes e em renovação e omite os 6.109 encerrados. O raspe pede as três situações por padrão, uma consulta cada, e põe a situação na coluna `status`, que a API não traz na linha. Nas atas e notas de empenho, `status` é `VIGENTE` ou `ENCERRADO`, e o padrão pede as duas.
+- Cada lista tem a sua numeração: o `id` 6433 é um acordo em `senado_contratos()` e uma ata de outra empresa em `senado_atas_registro_preco()`. As 713 atas estão também nos contratos (`sub_especie="RP"`), com o `id` mais 10.000.000: ao juntar as duas tabelas, tire a repetição. Quatro notas de empenho de 2008 e 2009 só estão nos contratos (`sub_especie="NE"`).
+- O objeto diferencia maiúsculas, minúsculas e acentos (`medicamentos` acha, `MEDICAMENTOS` não). Nas atas e notas, escreva o `fornecedor` em maiúsculas; nos contratos e nas empresas, a API passa o termo para maiúsculas, e não acha os fornecedores cadastrados com minúsculas (80 dos 8.530 contratos, como os da UpToDate, Inc.): para não perdê-los, busque por `cnpj_cpf` ou filtre a tabela inteira. O `cnpj_cpf` vale com ou sem pontuação. O `ano` é o da numeração, e não o da assinatura.
+- `senado_empresas_contratadas()` traz os fornecedores de contratos, cartas-contrato, atas e notas de empenho. Quem só tem acordo, convênio ou credenciamento não está na lista da API. A lista também omite algumas empresas, sem dizer quais (5 de 3.000, quase todas estrangeiras sem CNPJ), que às vezes aparecem numa busca por `nome`. O raspe avisa disso em toda busca, salvo a que acha a empresa pelo `cnpj_cpf`; confira a que faltar em `senado_contratos()`.
+- O filtro de data das licitações não funciona na API (responde 404 a qualquer período), e o raspe não o oferece: as 2.786 licitações vêm inteiras, e o corte é pela coluna `abertura`.
+- Em `senado_contratacoes_diretas()`, `id_contratacao` é o `id` do contrato ou o da nota de empenho, conforme o endereço em `links`. O raspe separa o valor, que a API manda em texto (`16.277,10 BRL`), em `valor` (número) e `moeda`: três das 2.129 contratações estão em dólar ou euro.
+- `formato="csv"` vale nas cinco primeiras tabelas. As linhas são as mesmas; faltam colunas como o CNPJ, o processo e a modalidade nos contratos, atas e notas, e as listas nas empresas e licitações, que saem nulas.
+- O fornecedor pessoa física vem com o CPF mascarado pela API (`123.***.***-45`) e com o nome.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

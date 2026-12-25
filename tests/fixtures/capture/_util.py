@@ -23,6 +23,8 @@ Uso típico em um script de captura:
 """
 
 import argparse
+import csv
+import io
 import json
 import time
 from collections.abc import Iterable
@@ -203,6 +205,24 @@ def enxugar_json(cortar: Callable[[Any], Any]) -> Callable[[bytes], bytes]:
         return json_compacto(cortar(json.loads(corpo)))
 
     return enxugar
+
+
+def csv_enxuto(corpo: bytes, escolher: Callable[[list[dict]], list[dict]]) -> bytes:
+    """O CSV (``;``, com aspas) só com as linhas que ``escolher`` devolve, em UTF-8 sem BOM.
+
+    Args:
+        corpo: Body cru da resposta.
+        escolher: Recebe as linhas, um dicionário por cabeçalho, e devolve as que ficam. As chaves
+            que ela acrescentar não vão para o arquivo.
+    """
+    leitor = csv.DictReader(io.StringIO(corpo.decode("utf-8-sig"), newline=""), delimiter=";")
+    linhas = list(leitor)
+    saida = io.StringIO()
+    escritor = csv.DictWriter(saida, fieldnames=leitor.fieldnames or [], delimiter=";", quoting=csv.QUOTE_ALL,
+                              extrasaction="ignore", lineterminator="\n")
+    escritor.writeheader()
+    escritor.writerows(escolher(linhas))
+    return saida.getvalue().encode()
 
 
 def cortar_lista(objeto: Any, *caminho: str, itens: int) -> None:
