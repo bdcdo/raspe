@@ -20,7 +20,7 @@ Novos scrapers devem:
 1. Herdar de `BaseScraper` (e `HTMLScraper` se necessário)
 2. Implementar as propriedades abstratas: `api_base`, `type`, `query_page_name`, `api_method`
 3. Implementar os métodos: `_set_query_base()`, `_find_n_pags()`, `_parse_page()`
-4. Declarar `schema_entrada` e `schema_saida` (em `src/raspe/schemas/`), registrar em `tests/schemas/test_schema_coverage.py` e regerar `docs/colunas.md` com `python -m raspe.schemas.documentacao`
+4. Declarar `schema_entrada` e `schema_saida` (em `src/raspe/schemas/`), registrar em `tests/schemas/test_schema_coverage.py` e regerar `docs/colunas.md` com `python -m raspe.schemas.documentacao`. A única exceção é `camara_arquivos`, sem schema de saída (ver "A exceção: `camara_arquivos`" no `CONTRIBUTING.md`)
 5. Não declarar `colunas`: a base as tira do schema de saída. Usar `self.colunas` no
    `_parse_page()`; a busca sem resultados devolve um `DataFrame` vazio com essas colunas
 6. No `_find_n_pags()`, quando a página não traz o marcador de contagem, devolver

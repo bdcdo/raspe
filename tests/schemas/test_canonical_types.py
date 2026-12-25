@@ -80,7 +80,7 @@ def test_pesquisa_na_entrada_se_e_so_se_termo_busca_na_saida(classe):
     As tabelas das APIs sem busca por termo (schema de saída direto de ``OutputRaiz``)
     não têm nenhuma das duas: a coluna do id pedido diz de onde veio cada linha.
     """
-    com_termo = classe.schema_saida is None or "termo_busca" in classe.schema_saida.model_fields
+    com_termo = classe._com_termo_busca()
     assert ("pesquisa" in ENTRADAS[classe].model_fields) == com_termo
 
 
