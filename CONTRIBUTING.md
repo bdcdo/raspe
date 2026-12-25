@@ -86,8 +86,8 @@ O Swagger não conta os cortes silenciosos. Para cada endpoint, confira com `cur
   a rota exige `data_inicio` (`exige_periodo=True`). Compare também só `dataInicio` com `dataInicio`
   mais `dataFim` de hoje: se der menos, a API filtra pelo início do registro (`ate_hoje=True`).
 - **Com as duas datas**, qual a maior distância aceita (a API responde 400 além dela) e se as
-  datas precisam cair no mesmo ano. Isso vira `meses_por_consulta` ou `mesmo_ano`. A rota que só
-  recebe o início e vai até o fim do mês dele vira `mesmo_mes` com `coluna_data`.
+  datas precisam cair no mesmo ano. Isso vira `meses_por_consulta` ou `calendario="ano"`. A rota que
+  só recebe o início e vai até o fim do mês dele vira `calendario="mes"` com `coluna_data`.
 - **Dia a dia**: a soma de `dataInicio=dataFim=D` e `dataInicio=dataFim=D+1` deve bater com
   `dataInicio=D&dataFim=D+1`. Nas votações da Câmara não bate: o filtro deixa de fora quase todo
   o último dia. Onde isso acontecer, declare `coluna_data` na rota.
@@ -104,7 +104,8 @@ Escreva o que achou, com data e números, na docstring da classe.
 - Entrada: herda de `InputBase` (ou de `IntervaloDatasMixin`, se tiver `data_inicio` e
   `data_fim`), com cada `id_*` como `int | list[int] | None` (ou `str`, se o id for texto), montado
   com `campo_de_ids(...)` (`obrigatorio=True` quando `rotas` não tem a chave `None`, a rota sem
-  id), e os filtros que as rotas aceitam.
+  id), e os filtros que as rotas aceitam. Filtro de um dia só usa o tipo `Dia` de `schemas/base.py`,
+  que aceita os três formatos e `date` e vai à API no `formato_data` da rota.
 - Saída: herda de `OutputRaiz` (sem `termo_busca`: quem diz de onde veio a linha é a coluna de
   id). Primeiro as colunas de id, com o nome do parâmetro, e depois os campos do item na ordem da
   API, já achatados e em snake_case (`deputado_sigla_partido`). Campo que pode faltar ou vir
@@ -129,12 +130,14 @@ A tabela da Câmara herda de `CamaraAPIScraper`, que já traz a raiz (`API_CAMAR
 [`Rota`](src/raspe/api_scraper.py): `paginada`, `filtros` (parâmetro de `raspar()` -> da API;
 `FILTROS_DE_DATA` para `data_inicio` e `data_fim`), `fixos` (ordenação estável: `ORDEM_POR_ID` nas
 listas paginadas da Câmara que a aceitam; os sub-recursos costumam responder 400),
-`meses_por_consulta`, `mesmo_ano` (na rota que divide o período sem `exige_periodo`, a base
-recusa `data_fim` sem `data_inicio`), `mesmo_mes` (rota que só recebe o início e vai até o fim do mês),
+`meses_por_consulta` e `calendario` (`"ano"` ou `"mes"`: uma consulta por ano ou mês do calendário; na
+rota que divide o período sem `exige_periodo`, a base recusa `data_fim` sem `data_inicio`; a rota que só
+recebe o início e vai até o fim do mês não manda `data_fim` e corta pela `coluna_data`),
 `exige_periodo`, `ate_hoje` (sem `data_fim`, a API filtra pelo início do
 registro: a base manda a de hoje), `coluna_data` (em YYYY-MM-DD, com ou sem hora, ou DD/MM/YYYY),
-`formato_data` (`%Y%m%d` em boa parte do Senado),
-`dispensam_periodo` (filtros com que a API deixa de limitar o período), `corpo_vazio_sem_registros`
+`formato_data` (`%Y%m%d` em boa parte do Senado; vale para o período e para todo filtro `Dia`),
+`dispensam_periodo` (filtros com que a API deixa de limitar o período; o id que vai na query e dispensa o
+período entra aqui, e a mesma rota serve à chave do id e à `None`), `corpo_vazio_sem_registros`
 (a API responde 200 sem corpo quando não há registro) e `padrao_id` (regex com
 grupos nomeados que dividem o id no caminho: `PEC 45/2019` em `/materia/{sigla}/{numero}/{ano}`;
 a barra que um grupo casa fica no caminho, para listas de dois ou três trechos num `/{lista}`).

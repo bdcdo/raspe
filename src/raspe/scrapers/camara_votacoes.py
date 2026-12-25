@@ -66,7 +66,7 @@ class ScraperCamaraVotacoes(CamaraAPIScraper):
         ),
         'id_proposicao': Rota("/proposicoes/{id}/votacoes"),
         'id_orgao': Rota(
-            "/orgaos/{id}/votacoes", paginada=True, filtros=FILTROS_DE_DATA, fixos=ORDEM_POR_ID, mesmo_ano=True,
+            "/orgaos/{id}/votacoes", paginada=True, filtros=FILTROS_DE_DATA, fixos=ORDEM_POR_ID, calendario='ano',
             exige_periodo=True, coluna_data='data',
         ),
         'id_evento': Rota("/eventos/{id}/votacoes"),

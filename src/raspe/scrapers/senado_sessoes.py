@@ -81,7 +81,7 @@ class ScraperSenadoSessoes(SenadoAPIScraper):
     listas = {"Oradores": "TipoOrador", "Materias": "Materia", "Evento.OrigemAutor.Requerimento": None}
     rotas = {
         None: Rota(
-            "/plenario/agenda/mes/{data_inicio}", mesmo_mes=True, coluna_data="data", exige_periodo=True,
+            "/plenario/agenda/mes/{data_inicio}", calendario="mes", coluna_data="data", exige_periodo=True,
             formato_data="%Y%m%d",
         ),
     }
@@ -142,7 +142,7 @@ class ScraperSenadoSessoesResultados(SenadoAPIScraper):
     explodir = ("Itens", "Item")
     rotas = {
         None: Rota(
-            "/plenario/resultado/mes/{data_inicio}", mesmo_mes=True, coluna_data="data_sessao", exige_periodo=True,
+            "/plenario/resultado/mes/{data_inicio}", calendario="mes", coluna_data="data_sessao", exige_periodo=True,
             formato_data="%Y%m%d",
         ),
     }

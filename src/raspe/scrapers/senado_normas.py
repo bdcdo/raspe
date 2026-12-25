@@ -55,7 +55,8 @@ class ScraperSenadoNormas(SenadoAPIScraper):
     coluna_id = "id"
     rotas = {
         None: Rota(
-            "/legislacao/lista", filtros={"tipo": "tipo", "numero": "numero", "ano": "ano", "data": "data"}
+            "/legislacao/lista", filtros={"tipo": "tipo", "numero": "numero", "ano": "ano", "data": "data"},
+            formato_data="%Y%m%d",
         )
     }
 

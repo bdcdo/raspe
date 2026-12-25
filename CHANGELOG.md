@@ -169,6 +169,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
+- Modificado o filtro de um dia em branco (`data` de `raspe.camara_legislaturas()` e `raspe.senado_normas()`,
+  `data_referencia` de `raspe.senado_relatorias()` e `raspe.senado_prazos()`): passa a ser recusado com
+  `ValidationError`, como os demais filtros das APIs de Dados Abertos, em vez de valer como ausente (#29).
 - Modificada a lista vazia num id ou filtro das APIs de Dados Abertos (`raspar(id_votacao=[])`): devolve um DataFrame
   vazio, sem requisição, em vez de `ValidationError` (#29).
 - Modificada a lista com item repetido nas APIs de Dados Abertos: cada item é consultado uma vez só (#29).
