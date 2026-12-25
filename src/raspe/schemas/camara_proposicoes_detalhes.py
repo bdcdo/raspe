@@ -15,6 +15,7 @@ from pydantic import Field
 from raspe.utils import API_CAMARA
 
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
+from .camara_proposicoes import _Proposicao
 
 _URI_PL_696 = f"{API_CAMARA}/proposicoes/2239462"
 _URI_PLEN = f"{API_CAMARA}/orgaos/180"
@@ -48,24 +49,15 @@ class InputCamaraTramitacoes(IntervaloDatasMixin):
     id_proposicao: int | list[int] = _id_proposicao()
 
 
-class OutputCamaraProposicoesDetalhes(OutputRaiz):
-    """Detalhes de uma proposição da Câmara (``/proposicoes/{id}``), com o status atual."""
+class _ProposicaoPedida(OutputRaiz):
+    """Coluna ``id_proposicao``; vem antes das de ``_Proposicao`` por estar à direita na lista de bases."""
 
     id_proposicao: int = _coluna_id_proposicao()
-    id: int = Field(description="Identificador da proposição na Câmara.", examples=[2239462])
-    uri: str = Field(description="Endereço da proposição na API.", examples=[_URI_PL_696])
-    sigla_tipo: str = Field(description="Sigla do tipo de proposição.", examples=["PL"])
-    cod_tipo: int = Field(description="Código numérico do tipo de proposição.", examples=[139])
-    numero: int = Field(description="Número da proposição.", examples=[696])
-    ano: int = Field(
-        description="Ano da identificação da proposição, que pode diferir do ano de `data_apresentacao`.",
-        examples=[2020],
-    )
-    ementa: str = Field(description="Ementa da proposição.", examples=["Dispõe sobre o uso da telemedicina"])
-    data_apresentacao: str = Field(
-        description="Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve.",
-        examples=["2020-03-18T10:54"],
-    )
+
+
+class OutputCamaraProposicoesDetalhes(_Proposicao, _ProposicaoPedida):
+    """Detalhes de uma proposição da Câmara (``/proposicoes/{id}``), com o status atual."""
+
     uri_orgao_numerador: str | None = Field(
         description="Endereço do órgão que numerou a proposição, ou nulo.", examples=[_URI_PLEN]
     )

@@ -59,7 +59,7 @@ Schema: `OutputCamaraDeputados`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `id` | inteiro | Identificador do deputado. | 74041 |
+| `id` | inteiro | Identificador do deputado, o `id_deputado` das tabelas por deputado. | 74041 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -285,7 +285,7 @@ Schema: `OutputCamaraEventosDeputados`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_evento` | inteiro | Evento pedido em `id_evento`. | 72163 |
-| `id` | inteiro | Identificador do deputado. | 74041 |
+| `id` | inteiro | Identificador do deputado, o `id_deputado` das tabelas por deputado. | 74041 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -426,7 +426,7 @@ Schema: `OutputCamaraFrentesMembros`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_frente` | inteiro | Frente pedida em `id_frente`. | 55703 |
-| `id` | inteiro | Identificador do deputado. | 74041 |
+| `id` | inteiro | Identificador do deputado, o `id_deputado` das tabelas por deputado. | 74041 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -633,15 +633,15 @@ Schema: `OutputCamaraOrgaosMembros`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_orgao` | inteiro | Órgão pedido em `id_orgao`. | 2003 |
-| `id` | inteiro | Identificador do deputado, o `id` de `raspe.camara_deputados()`. | 73604 |
-| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/73604 |
-| `nome` | texto | Nome parlamentar. | Rui Falcão |
+| `id` | inteiro | Identificador do deputado, o `id_deputado` das tabelas por deputado. | 74041 |
+| `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
+| `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
 | `uri_partido` | texto ou nulo | Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas diferentes do mesmo deputado. | https://dadosabertos.camara.leg.br/api/v2/partidos/134 |
-| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | SP |
+| `sigla_uf` | texto ou nulo | Unidade da federação do mandato, ou nulo. | PB |
 | `id_legislatura` | inteiro | Legislatura. | 57 |
-| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/73604.jpg |
-| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.ruifalcao@camara.leg.br |
+| `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
+| `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
 | `titulo` | texto | Cargo no órgão. | Presidente |
 | `cod_titulo` | inteiro | Código do cargo. | 1 |
 | `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2023-03-15 |
@@ -728,7 +728,7 @@ Schema: `OutputCamaraPartidosMembros`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_partido` | inteiro | Partido pedido em `id_partido`. | 36898 |
-| `id` | inteiro | Identificador do deputado. | 74041 |
+| `id` | inteiro | Identificador do deputado, o `id_deputado` das tabelas por deputado. | 74041 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -776,12 +776,12 @@ Schema: `OutputCamaraProposicoesDetalhes`.
 | --- | --- | --- | --- |
 | `id_proposicao` | inteiro | Proposição pedida em `id_proposicao`. | 2239462 |
 | `id` | inteiro | Identificador da proposição na Câmara. | 2239462 |
-| `uri` | texto | Endereço da proposição na API. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2239462 |
+| `uri` | texto | Endereço da proposição na API, que devolve os detalhes dela. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2239462 |
 | `sigla_tipo` | texto | Sigla do tipo de proposição. | PL |
 | `cod_tipo` | inteiro | Código numérico do tipo de proposição. | 139 |
 | `numero` | inteiro | Número da proposição. | 696 |
 | `ano` | inteiro | Ano da identificação da proposição, que pode diferir do ano de `data_apresentacao`. | 2020 |
-| `ementa` | texto | Ementa da proposição. | Dispõe sobre o uso da telemedicina |
+| `ementa` | texto | Ementa da proposição. | Dispõe sobre o uso da telemedicina durante a crise causada pelo coronavírus |
 | `data_apresentacao` | texto | Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve. | 2020-03-18T10:54 |
 | `uri_orgao_numerador` | texto ou nulo | Endereço do órgão que numerou a proposição, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/orgaos/180 |
 | `status_proposicao_data_hora` | texto ou nulo | Data e hora da última tramitação, ou nulo. | 2020-08-18T00:00 |
@@ -1428,17 +1428,17 @@ Schema: `OutputSenadoNormas`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `id` | inteiro | Código da norma, o `codigo` de `raspe.senado_normas_detalhes()`. | 40035558 |
-| `tipo` | texto | Tipo da norma, com o sufixo da numeração quando há (`LEI-n`, `MPV-ss`; `AILEI` sem). | DEC-n |
-| `descricao` | texto | Nome do tipo. | Decreto Numerado |
-| `numero` | inteiro ou nulo | Número; nulo na norma sem número. | 12344 |
+| `id` | inteiro | Código da norma, o `codigo` de `raspe.senado_normas_detalhes()`. | 33382036 |
+| `tipo` | texto | Tipo da norma, com o sufixo da numeração quando há (`LEI-n`, `MPV-ss`; `AILEI` sem). | LEI-n |
+| `descricao` | texto | Nome do tipo. | Lei Numerada |
+| `numero` | inteiro ou nulo | Número; nulo na norma sem número. | 14133 |
 | `sequencia` | inteiro ou nulo | Sequencial da assinatura no dia, na norma sem número. | 0 |
-| `norma` | texto | Identificação: tipo, número e dia da assinatura. | DEC-12344-2024-12-30 |
-| `norma_nome` | texto | Nome da norma. | Decreto nº 12.344 de 30/12/2024 |
-| `ementa` | texto ou nulo | Ementa. | Atualiza os valores estabelecidos na Lei nº 14.133, de 1º de abril de 2021. |
-| `dataassinatura` | texto | Dia da assinatura (DD/MM/AAAA). | 30/12/2024 |
+| `norma` | texto | Identificação: tipo, número e dia da assinatura. | LEI-14133-2021-04-01 |
+| `norma_nome` | texto | Nome da norma. | Lei nº 14.133 de 01/04/2021 |
+| `ementa` | texto ou nulo | Ementa. | Lei de Licitações e Contratos Administrativos. |
+| `dataassinatura` | texto | Dia da assinatura (DD/MM/AAAA). | 01/04/2021 |
+| `apelido` | texto ou nulo | Identificação seguida dos apelidos da norma, separados por vírgula. | LEI-14133-2021-04-01 , Lei de Licitações e Contratos (2021) |
 | `anoassinatura` | inteiro | Ano da assinatura. | 2024 |
-| `apelido` | texto ou nulo | Identificação seguida dos apelidos da norma, separados por vírgula. | DEC-12344-2024-12-30 |
 
 ## `raspe.senado_normas_detalhes()`
 
@@ -1449,17 +1449,17 @@ Schema: `OutputSenadoNormasDetalhes`.
 | `codigo` | inteiro ou nulo | Código pedido em `codigo`, ou nulo. | 35577651 |
 | `urn` | texto ou nulo | URN pedida em `urn`, ou nula. | urn:lex:br:federal:lei:2024-12-30;15082 |
 | `identificacao` | texto ou nulo | Identificação pedida em `identificacao`, ou nula. | LEI/14133/2021 |
-| `id` | inteiro | Código da norma. | 33382036 |
-| `tipo` | texto | Tipo da norma, com o sufixo da numeração quando há (`LEI-n`; `AILEI` sem). | LEI-n |
+| `id` | inteiro | Código da norma, o `codigo` de `raspe.senado_normas_detalhes()`. | 33382036 |
+| `tipo` | texto | Tipo da norma, com o sufixo da numeração quando há (`LEI-n`, `MPV-ss`; `AILEI` sem). | LEI-n |
 | `descricao` | texto | Nome do tipo. | Lei Numerada |
 | `numero` | inteiro ou nulo | Número; nulo na norma sem número. | 14133 |
 | `sequencia` | inteiro ou nulo | Sequencial da assinatura no dia, na norma sem número. | 0 |
 | `norma` | texto | Identificação: tipo, número e dia da assinatura. | LEI-14133-2021-04-01 |
 | `norma_nome` | texto | Nome da norma. | Lei nº 14.133 de 01/04/2021 |
+| `ementa` | texto ou nulo | Ementa. | Lei de Licitações e Contratos Administrativos. |
 | `dataassinatura` | texto | Dia da assinatura (DD/MM/AAAA). | 01/04/2021 |
 | `apelido` | texto ou nulo | Identificação seguida dos apelidos da norma, separados por vírgula. | LEI-14133-2021-04-01 , Lei de Licitações e Contratos (2021) |
 | `url_documento` | texto ou nulo | Página da norma no normas.leg.br; na norma sem URN (os atos internacionais), termina em `urn=`. | https://normas.leg.br/?urn=urn:lex:br:federal:lei:2021-04-01;14133 |
-| `ementa` | texto ou nulo | Ementa. | Lei de Licitações e Contratos Administrativos. |
 | `observacao` | texto ou nulo | Observação sobre a norma. | 1 - A LEI 7209, DOU DE 13/07/84, ALTERA, RENUMERA E DÁ NOVA |
 | `publicacoes` | lista de objetos | Publicações da norma (original, retificação, veto), com fonte, página e link. | [{'id': '39869806', 'tipo': 'ATMVACD', 'dispositivo': 'Compilação Monovigente na CD  ', 'idBinario': '39870011', 'mime': 'application/msword', 'temTexto': 'S', 'dataAtualizacao': '2026-09-25T11:32:08Z'}] |
 | `vides` | lista de objetos | Normas posteriores que alteram, regulamentam ou vetam esta, com os dispositivos. Os itens trazem os campos como a API os escreve, e as listas de dentro (`itens`, `refs`) são sempre listas. | [{'codnormaposterior': '528327', 'datAssinatura': '08/05/1941', 'nomeNormaPosterior': 'Decreto-Lei nº 3.240 de 08/05/1941', 'pagina': '9160', 'coluna': '1', 'edicao': '36414254', 'tipoEdicao': '750', 'datapub': '10/05/1941', 'nomePub': 'Publicação Original   [Diário Oficial da União  de 10/05/1941] (p. 9160, col. 1)', 'comentario': 'Declaração de Legislação Correlata', 'itens': [{'dispositivo': 'Art. 312 ', 'comentario': 'Dispositivo Correlato'}]}] |

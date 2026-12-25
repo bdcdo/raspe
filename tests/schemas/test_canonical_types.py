@@ -9,6 +9,7 @@ um sinônimo no lugar do nome canônico. Confere também a forma dos nomes, o
 linhas das amostras passam no schema de saída.
 """
 
+import itertools
 import math
 import re
 from typing import Literal, get_args, get_origin
@@ -203,6 +204,41 @@ def test_linhas_da_amostra_passam_no_schema_de_saida(classe):
             for coluna, valor in linha.items()
         }
         registro.saida.model_validate(normalizada, strict=True)
+
+
+# Campos iguais (nome, tipo e descrição) que dois schemas de saída podem declarar cada um no próprio corpo.
+# Acima disso, a repetição sai de uma base comum (``_Norma``, ``_Votacao``, ``_Proposicao``...).
+LIMITE_DE_CAMPOS_COPIADOS = 4
+# Pares acima do limite que não cabem numa base, e o motivo.
+COPIAS_SEM_BASE = {
+    ("OutputCamaraDeputados", "OutputCamaraDeputadosHistorico"): (
+        "o histórico intercala `nome_eleitoral` e troca a ordem de `email` e `url_foto`: a base mudaria a ordem da API"
+    ),
+    ("OutputCamaraMesa", "OutputCamaraPartidosLideres"): (
+        "`cod_titulo` e `data_fim` não têm valor comum nas amostras das duas tabelas para servir de exemplo"
+    ),
+}
+
+
+def _campos_copiados(primeiro, segundo) -> list[str]:
+    """Campos que os dois schemas declaram no próprio corpo com o mesmo nome, tipo e descrição."""
+    proprios = [{nome: schema.model_fields[nome] for nome in vars(schema).get("__annotations__", {})}
+                for schema in (primeiro, segundo)]
+    return [
+        nome for nome, campo in proprios[0].items()
+        if nome in proprios[1] and (campo.annotation, campo.description) == (
+            proprios[1][nome].annotation, proprios[1][nome].description
+        )
+    ]
+
+
+def test_schemas_de_saida_tiram_os_campos_repetidos_de_uma_base():
+    copias = {
+        (primeiro.__name__, segundo.__name__): _campos_copiados(primeiro, segundo)
+        for primeiro, segundo in itertools.combinations(_SAIDAS, 2)
+    }
+    acima = {par: campos for par, campos in copias.items() if len(campos) > LIMITE_DE_CAMPOS_COPIADOS}
+    assert set(acima) == set(COPIAS_SEM_BASE), {par: acima.get(par) for par in set(acima) ^ set(COPIAS_SEM_BASE)}
 
 
 def test_colunas_poe_termo_busca_por_ultimo():
