@@ -566,9 +566,21 @@ class AbstractScraper(ABC):
         """
         kwargs = self._validar_parametros(**kwargs)
         resultado = self._raspar(**kwargs)
-        if self.schema_saida is None:
-            return resultado
-        return conferir_saida(resultado, self.schema_saida, metodo=f"{type(self).__name__}.raspar()")
+        if self.schema_saida is not None:
+            resultado = conferir_saida(resultado, self.schema_saida, metodo=f"{type(self).__name__}.raspar()")
+        self._avisar_sobre(resultado, kwargs)
+        return resultado
+
+    def _avisar_sobre(self, resultado: pd.DataFrame, parametros: dict[str, Any]) -> None:
+        """Avisa sobre o resultado inteiro, uma vez por busca, também na busca por lista. Aqui, nada.
+
+        O raspador sobrescreve para o que só se vê no fim (a API repetiu registros, o formato veio
+        sem linhas). Não muda o resultado.
+
+        Args:
+            resultado: O que :meth:`raspar` vai devolver, já conferido.
+            parametros: Os parâmetros validados; o que veio como lista continua lista.
+        """
 
     @classmethod
     def _com_termo_busca(cls) -> bool:

@@ -47,6 +47,16 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `raspe.senado_previsao_aposentadoria()`, `raspe.senado_quadro_estabilidade()`,
   `raspe.senado_diretores_coordenadores()`, `raspe.senado_quadro_cargos_efetivos()`,
   `raspe.senado_quadro_cargos_efetivos_categorias()` e `raspe.senado_quadro_funcoes_comissionadas()` (#29).
+- Adicionados os detalhes das contratações do Senado pela API de Dados Abertos Administrativos:
+  `raspe.senado_contratacoes_itens()`, `raspe.senado_contratacoes_garantias()` e
+  `raspe.senado_contratacoes_pagamentos()` (por contrato, ata de registro de preços ou nota de empenho),
+  `raspe.senado_contratacoes_pagamentos_documentos()` e `raspe.senado_contratacoes_pagamentos_empenhos()` (por
+  pagamento), `raspe.senado_contratos_aditivos()`, `raspe.senado_atas_acionamentos()` e
+  `raspe.senado_licitacoes_detalhamentos()`. O `formato="csv"` dos pagamentos avisa quando vem sem linhas (a API só
+  devolve o cabeçalho), os aditivos avisam quando a API repete registros, e o id que a lista de contratos dá a uma
+  ata é recusado com o id da ata na mensagem (#29).
+- Adicionados o pessoal terceirizado e os menores aprendizes do Senado: `raspe.senado_terceirizados()` (todos ou por
+  contrato) e `raspe.senado_menores_aprendizes()` (#29).
 - Adicionado o parâmetro `formato` em `raspe.senado_ceaps()`: `formato="csv"` traz as mesmas despesas pelo CSV que
   a API publica (#29).
 - Adicionado o notebook `14_cruzando_tabelas.ipynb`, que cruza as tabelas das APIs da Câmara e do Senado (#29).

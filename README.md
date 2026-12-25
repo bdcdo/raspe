@@ -228,6 +228,8 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (servidores) | `raspe.senado_servidores()`, `senado_servidores_ativos()`, `senado_servidores_aposentados()`, `senado_servidores_cedidos_ao_senado()`, `senado_servidores_cedidos_pelo_senado()`, `senado_servidores_exonerados()`, `senado_servidores_pensionistas()`, `senado_servidores_referencias()`, `senado_estagiarios()` | O cadastro de servidores, os ativos com jornada e lotação, os aposentados, os cedidos, as exonerações, os pensionistas, as listas de cargos e lotações e os estagiários, pela API de Dados Abertos Administrativos |
 | Senado (suprimento de fundos) | `raspe.senado_supridos()`, `senado_supridos_atos()`, `senado_supridos_empenhos()`, `senado_supridos_transacoes()`, `senado_supridos_movimentacoes()` | Os adiantamentos a servidores para despesas: quem recebeu, os atos de concessão, os empenhos e as compras, pela API de Dados Abertos Administrativos |
 | Senado (quadros e gestão) | `raspe.senado_quantitativos_pessoal()`, `senado_quantitativos_cargos_funcoes()`, `senado_previsao_aposentadoria()`, `senado_quadro_estabilidade()`, `senado_diretores_coordenadores()`, `senado_quadro_cargos_efetivos()`, `senado_quadro_cargos_efetivos_categorias()`, `senado_quadro_funcoes_comissionadas()` | Contagens de servidores, cargos e funções, a previsão de aposentadoria e os titulares de cada setor, pela API de Dados Abertos Administrativos |
+| Senado (detalhes das contratações) | `raspe.senado_contratacoes_itens()`, `senado_contratacoes_garantias()`, `senado_contratacoes_pagamentos()`, `senado_contratacoes_pagamentos_documentos()`, `senado_contratacoes_pagamentos_empenhos()`, `senado_contratos_aditivos()`, `senado_atas_acionamentos()`, `senado_licitacoes_detalhamentos()` | O que cada contrato, ata de registro de preços, nota de empenho ou licitação traz: itens, garantias, pagamentos, aditivos, acionamentos e documentos publicados, pela API de Dados Abertos Administrativos |
+| Senado (terceirizados e aprendizes) | `raspe.senado_terceirizados()`, `senado_menores_aprendizes()` | Os terceirizados, todos ou por contrato, e os menores aprendizes do Senado, pela API de Dados Abertos Administrativos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -1011,6 +1013,46 @@ Regras da API (vistas em 24/12/2026):
 - Nos quadros que comparam duas datas (`_ant` e `_hoje`), a API não diz qual é a data anterior.
 - Os diretores e coordenadores têm também a rota agrupada por setor superior, que `formato="agrupado"` escolhe: as linhas são as mesmas.
 - Em `senado_quadro_cargos_efetivos_categorias()`, a última linha é o total geral, com `categoria` nula: tire-a antes de somar.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: detalhes das contratações, terceirizados e aprendizes
+
+Dez tabelas da API de Dados Abertos Administrativos do Senado (`adm.senado.gov.br`):
+
+```python
+import raspe
+
+# Por contratação: o tipo (contratos, atas_registro_preco ou notas_empenho) e o id, valor ou lista
+raspe.senado_contratacoes_itens().raspar(id_contratacao=["contratos/9373", "notas_empenho/7593"])
+raspe.senado_contratacoes_garantias().raspar(id_contratacao="contratos/9373")
+pagamentos = raspe.senado_contratacoes_pagamentos().raspar(id_contratacao="contratos/3931")
+
+# Por pagamento: a contratação e o id do pagamento
+ids = (pagamentos["id_contratacao"] + "/" + pagamentos["id"].astype(str)).tolist()
+raspe.senado_contratacoes_pagamentos_documentos().raspar(id_pagamento=ids[:3])
+raspe.senado_contratacoes_pagamentos_empenhos().raspar(id_pagamento="contratos/3931/3862")
+
+# Por contrato, ata e licitação
+raspe.senado_contratos_aditivos().raspar(id_contrato=9373)
+raspe.senado_atas_acionamentos().raspar(id_ata=423)
+raspe.senado_licitacoes_detalhamentos().raspar(id_licitacao=202)
+raspe.senado_licitacoes_detalhamentos().raspar(id_detalhamento="202/322")  # um só, com a licitação dele
+
+# Terceirizados (todos ou de um contrato) e menores aprendizes
+raspe.senado_terceirizados().raspar()
+raspe.senado_terceirizados().raspar(id_contrato=9373, situacao="ATIVO", formato="csv")
+raspe.senado_menores_aprendizes().raspar()
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- Contratos, atas e notas de empenho repetem números entre si, e por isso `id_contratacao` leva o tipo na frente. A lista de contratos da API inclui 114 atas com o id somado a 10.000.000: com esse id nada é encontrado, e o raspe levanta `ValidationError` com o id da ata, que se usa como `atas_registro_preco/<id>`.
+- A contratação sem registros sai vazia, como o id inexistente: a API não distingue os dois.
+- Só seis contratos têm pagamentos (2412, 3729, 3734, 3740, 3842 e 3931). O campo `documentos_fiscais` de cada pagamento traz os documentos da contratação inteira, iguais em todos; os de cada pagamento estão em `senado_contratacoes_pagamentos_documentos()`.
+- `formato="csv"` traz as mesmas linhas. O CSV dos itens não tem a data de atualização, e o dos detalhamentos só traz o número da licitação. O CSV dos pagamentos vem só com o cabeçalho, mesmo nos seis contratos que os têm (visto em 25/12/2026): `senado_contratacoes_pagamentos()` sai vazio com um `UserWarning`, e o JSON, o padrão, traz os pagamentos.
+- Em sete contratos (6244, 6245, 6246, 6446, 6447, 6448 e 7251), parte dos aditivos sai em duas linhas iguais, como a API as manda, com um `UserWarning` que cita os contratos. Tire a repetição com `drop_duplicates()` antes de somar, mas confira esses contratos em outra fonte: em seis deles a API tem dois registros do mesmo aditivo, com `id` e valor diferentes, e mostra um só, que muda de um dia para o outro (o aditivo 2 do 6245 veio com 57.240,00 em 24/12/2026 e sem valor em 25/12/2026).
+- Os 3.278 terceirizados têm o CPF mascarado pela API, como os 89 aprendizes. O `id` do terceirizado é o do item do contrato, e se repete: não identifica a pessoa. `situacao` só vale com `id_contrato`, e todos vistos estão `Ativo`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

@@ -1190,6 +1190,15 @@ class TestFormatoCsv:
 
         assert df.loc[0, "nome"] == "ALAN"
 
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_cabecalho_vazio_que_o_csv_nao_traz_mais_levanta(self):
+        """A API que passa a nomear a coluna não a deixa nula em silêncio."""
+        _registrar_csv('"CODIGO";"VALOR";"NOME"\n"1";"2";"ALAN"\n')
+        classe = type("_SemNome", (_AdmCsv,), {"colunas_csv": {"CODIGO": "codigo", "": "nome"}})
+
+        with pytest.raises(ScraperError, match=r"não traz as colunas \[''\]"):
+            classe(debug=False).raspar(formato="csv")
+
     @pytest.mark.parametrize(("valor", "numero"), [("1.915,00", 1915.0), ("-0,5", -0.5), ("8692.98", 8692.98)])
     @responses.activate(assert_all_requests_are_fired=True)
     def test_valor_em_texto_com_virgula_no_json_vira_numero(self, valor, numero):

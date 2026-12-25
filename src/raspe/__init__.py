@@ -121,6 +121,18 @@ from .scrapers.senado_contratacoes import (
     ScraperSenadoLicitacoesCredenciamentos,
     ScraperSenadoNotasEmpenho,
 )
+from .scrapers.senado_contratacoes_detalhes import (
+    ScraperSenadoAtasAcionamentos,
+    ScraperSenadoContratacoesGarantias,
+    ScraperSenadoContratacoesItens,
+    ScraperSenadoContratacoesPagamentos,
+    ScraperSenadoContratacoesPagamentosDocumentos,
+    ScraperSenadoContratacoesPagamentosEmpenhos,
+    ScraperSenadoContratosAditivos,
+    ScraperSenadoLicitacoesDetalhamentos,
+    ScraperSenadoMenoresAprendizes,
+    ScraperSenadoTerceirizados,
+)
 from .scrapers.senado_discursos import (
     ScraperSenadoDiscursos,
     ScraperSenadoDiscursosTexto,
@@ -2629,6 +2641,217 @@ def senado_quadro_funcoes_comissionadas(**kwargs: Any) -> ScraperSenadoQuadroFun
     return ScraperSenadoQuadroFuncoesComissionadas(**kwargs)
 
 
+def senado_contratacoes_itens(**kwargs: Any) -> ScraperSenadoContratacoesItens:
+    """
+    Cria um raspador para os itens de uma contratação do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um item por linha, com a descrição e a quantidade. ``raspar()`` pede ``id_contratacao``, valor ou lista, com o tipo
+    na frente do id: ``contratos/9373``, ``atas_registro_preco/423`` ou ``notas_empenho/7593``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoContratacoesItens: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_contratacoes_itens().raspar(id_contratacao=["contratos/9373", "notas_empenho/7593"])
+    """
+    return ScraperSenadoContratacoesItens(**kwargs)
+
+
+def senado_contratacoes_garantias(**kwargs: Any) -> ScraperSenadoContratacoesGarantias:
+    """
+    Cria um raspador para as garantias de uma contratação do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Uma garantia por linha, com o tipo, o valor e o vencimento. ``raspar()`` pede ``id_contratacao``, valor ou lista,
+    com o tipo na frente do id (``contratos/9373``). Só contratos apareceram com garantias.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoContratacoesGarantias: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_contratacoes_garantias().raspar(id_contratacao="contratos/9373")
+    """
+    return ScraperSenadoContratacoesGarantias(**kwargs)
+
+
+def senado_contratacoes_pagamentos(**kwargs: Any) -> ScraperSenadoContratacoesPagamentos:
+    """
+    Cria um raspador para os pagamentos de uma contratação do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um pagamento por linha, com o valor cobrado, a multa, a glosa e os documentos fiscais da contratação inteira.
+    ``raspar()`` pede ``id_contratacao``, valor ou lista, com o tipo na frente do id (``contratos/2412``). A API só tem
+    os pagamentos de seis contratos (visto em 24/12/2026). Com ``formato="csv"``, ela só devolve o cabeçalho, mesmo
+    nesses contratos, e o raspador avisa que o resultado saiu vazio.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoContratacoesPagamentos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_contratacoes_pagamentos().raspar(id_contratacao="contratos/2412")
+    """
+    return ScraperSenadoContratacoesPagamentos(**kwargs)
+
+
+def senado_contratacoes_pagamentos_documentos(**kwargs: Any) -> ScraperSenadoContratacoesPagamentosDocumentos:
+    """
+    Cria um raspador para os documentos fiscais de um pagamento do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um documento por linha. ``raspar()`` pede ``id_pagamento``, valor ou lista: o ``id_contratacao`` e o ``id`` de
+    ``raspe.senado_contratacoes_pagamentos()``, separados por barra (``contratos/3931/3862``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoContratacoesPagamentosDocumentos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_contratacoes_pagamentos_documentos().raspar(id_pagamento="contratos/3931/3862")
+    """
+    return ScraperSenadoContratacoesPagamentosDocumentos(**kwargs)
+
+
+def senado_contratacoes_pagamentos_empenhos(**kwargs: Any) -> ScraperSenadoContratacoesPagamentosEmpenhos:
+    """
+    Cria um raspador para os empenhos de um pagamento do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um empenho por linha, com a natureza da despesa e os valores. ``raspar()`` pede ``id_pagamento``, valor ou lista: o
+    ``id_contratacao`` e o ``id`` de ``raspe.senado_contratacoes_pagamentos()``, separados por barra
+    (``contratos/3931/3862``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoContratacoesPagamentosEmpenhos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_contratacoes_pagamentos_empenhos().raspar(id_pagamento="contratos/3931/3862")
+    """
+    return ScraperSenadoContratacoesPagamentosEmpenhos(**kwargs)
+
+
+def senado_contratos_aditivos(**kwargs: Any) -> ScraperSenadoContratosAditivos:
+    """
+    Cria um raspador para os termos aditivos de um contrato do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um aditivo por linha, com o valor (negativo na supressão) e as datas. ``raspar()`` pede ``id_contrato``, valor ou
+    lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoContratosAditivos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_contratos_aditivos().raspar(id_contrato=9373)
+    """
+    return ScraperSenadoContratosAditivos(**kwargs)
+
+
+def senado_atas_acionamentos(**kwargs: Any) -> ScraperSenadoAtasAcionamentos:
+    """
+    Cria um raspador para os acionamentos de uma ata de registro de preços do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Uma contratação feita com base na ata por linha. ``raspar()`` pede ``id_ata``, valor ou lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoAtasAcionamentos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_atas_acionamentos().raspar(id_ata=423)
+    """
+    return ScraperSenadoAtasAcionamentos(**kwargs)
+
+
+def senado_licitacoes_detalhamentos(**kwargs: Any) -> ScraperSenadoLicitacoesDetalhamentos:
+    """
+    Cria um raspador para os documentos publicados de uma licitação do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um comunicado, ata ou esclarecimento por linha, com os dados da licitação. ``raspar()`` pede ``id_licitacao`` ou
+    ``id_detalhamento`` (``202/322``, a licitação e o detalhamento), valor ou lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoLicitacoesDetalhamentos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_licitacoes_detalhamentos().raspar(id_licitacao=202)
+    """
+    return ScraperSenadoLicitacoesDetalhamentos(**kwargs)
+
+
+def senado_terceirizados(**kwargs: Any) -> ScraperSenadoTerceirizados:
+    """
+    Cria um raspador para os terceirizados do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um terceirizado por linha, com a empresa, a lotação e o contrato. Sem parâmetros, ``raspar()`` traz os de todos os
+    contratos; aceita ``id_contrato``, valor ou lista, e com ele ``situacao``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoTerceirizados: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_terceirizados().raspar(id_contrato=9373)
+    """
+    return ScraperSenadoTerceirizados(**kwargs)
+
+
+def senado_menores_aprendizes(**kwargs: Any) -> ScraperSenadoMenoresAprendizes:
+    """
+    Cria um raspador para os menores aprendizes do Senado
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um aprendiz por linha, com o setor em que trabalha. ``raspar()`` traz a lista completa.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoMenoresAprendizes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_menores_aprendizes().raspar()
+    """
+    return ScraperSenadoMenoresAprendizes(**kwargs)
+
+
 def senado_sessoes(**kwargs: Any) -> ScraperSenadoSessoes:
     """
     Cria um raspador para a agenda do plenário do Senado e do Congresso (API de Dados Abertos).
@@ -3341,6 +3564,16 @@ __all__ = [
     "senado_quadro_cargos_efetivos",
     "senado_quadro_cargos_efetivos_categorias",
     "senado_quadro_funcoes_comissionadas",
+    "senado_contratacoes_itens",
+    "senado_contratacoes_garantias",
+    "senado_contratacoes_pagamentos",
+    "senado_contratacoes_pagamentos_documentos",
+    "senado_contratacoes_pagamentos_empenhos",
+    "senado_contratos_aditivos",
+    "senado_atas_acionamentos",
+    "senado_licitacoes_detalhamentos",
+    "senado_terceirizados",
+    "senado_menores_aprendizes",
     "senado_autores",
     "senado_processos_em_tramitacao",
     "senado_distribuicao_autoria",

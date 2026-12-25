@@ -1079,6 +1079,17 @@ Schema: `OutputSenado`.
 | `trecho` | texto ou nulo | Trecho do texto da norma que a busca mostra, em geral em volta do termo pesquisado. | Institui o Comitê Interministerial de Doenças Raras. |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.senado_atas_acionamentos()`
+
+Schema: `OutputSenadoAtasAcionamentos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_ata` | inteiro | Ata pedida em `id_ata`. | 423 |
+| `id` | inteiro | Código da contratação que acionou a ata. | 510 |
+| `numero` | texto | Número da contratação: da nota de empenho, na maior parte, ou do contrato. | 020001000012017NE800475 |
+| `objeto` | texto ou nulo | Objeto da contratação. | fornecimento  de  medicamentos  para  uso  no  Serviço |
+
 ## `raspe.senado_atas_registro_preco()` e `raspe.senado_notas_empenho()`
 
 Schema: `OutputSenadoAtasNotas`.
@@ -1289,6 +1300,71 @@ Schema: `OutputSenadoContratacoesDiretas`.
 | `objeto` | texto | Objeto. | certificados digitais ICP-Brasil |
 | `links` | lista de objetos | Endereços no portal da transparência (`rel`, o que é, e `href`): a página da contratação. | [{'rel': 'detalhes', 'href': 'https://www6g.senado.leg.br/transparencia/licitacoes-e-contratos/contratos/7985'}] |
 
+## `raspe.senado_contratacoes_garantias()`
+
+Schema: `OutputSenadoContratacoesGarantias`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_contratacao` | texto | Contratação pedida em `id_contratacao`, como `<tipo>/<id>`. | contratos/9373 |
+| `id` | inteiro | Código da garantia. | 2724 |
+| `tipo` | texto | Tipo da garantia. | Seguro garantia |
+| `valor` | número ou nulo | Valor da garantia, em reais. | 795722.11 |
+| `data_vencimento` | texto ou nulo | Data de vencimento, em YYYY-MM-DD; nula em parte das garantias. | 2029-05-14 |
+
+## `raspe.senado_contratacoes_itens()`
+
+Schema: `OutputSenadoContratacoesItens`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_contratacao` | texto | Contratação pedida em `id_contratacao`, como `<tipo>/<id>`. | contratos/9373 |
+| `id` | inteiro | Código do item. | 53444 |
+| `numero` | inteiro | Número do item na contratação; pode se repetir nela. | 1 |
+| `descricao` | texto | Descrição do item, com as quebras de linha da API. | Supervisor Técnico – Sistema Elétrico |
+| `quantidade` | número | Quantidade contratada, que pode ser fracionada. | 2.0 |
+| `data_atualizacao` | texto ou nulo | Data de atualização, em YYYY-MM-DD: em todos os itens vistos, o dia da consulta. O CSV não a traz. | 2026-12-24 |
+
+## `raspe.senado_contratacoes_pagamentos()`
+
+Schema: `OutputSenadoContratacoesPagamentos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_contratacao` | texto | Contratação pedida em `id_contratacao`, como `<tipo>/<id>`. | contratos/9373 |
+| `id` | inteiro | Código do pagamento. | 835 |
+| `observacao` | texto ou nulo | Observação do pagamento. | se refere à contribuição de iluminação pública |
+| `multa` | número ou nulo | Multa, em reais. | 0.0 |
+| `glosa` | número ou nulo | Glosa (valor recusado), em reais. | 0.0 |
+| `descricao_despesa` | texto ou nulo | Descrição da despesa. | Pagamento da COSERN, referente ao fornecimento de Energia |
+| `valor_cobrado` | número ou nulo | Valor cobrado, em reais. | 19187.39 |
+| `documentos_fiscais` | lista de objetos ou nulo | Documentos fiscais da contratação inteira (`id`, `numero`, `data_emissao`, `data_vencimento`), que a API repete iguais em todos os pagamentos dela. Os de cada pagamento estão em `raspe.senado_contratacoes_pagamentos_documentos()`. O CSV não os traz. | [{'id': 730, 'numero': '0001196936', 'data_emissao': None, 'data_vencimento': '2015-12-21'}] |
+
+## `raspe.senado_contratacoes_pagamentos_documentos()`
+
+Schema: `OutputSenadoContratacoesPagamentosDocumentos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_pagamento` | texto | Pagamento pedido em `id_pagamento`, como `<tipo>/<id>/<pagamento>`. | contratos/3931/3862 |
+| `id` | inteiro | Código do documento fiscal. | 4933 |
+| `numero` | texto ou nulo | Número do documento, como a API o escreve. | 10601 (dez) |
+| `data_emissao` | texto ou nulo | Data de emissão, em YYYY-MM-DD. | 2017-01-03 |
+| `data_vencimento` | texto ou nulo | Data de vencimento, em YYYY-MM-DD. | 2017-02-08 |
+
+## `raspe.senado_contratacoes_pagamentos_empenhos()`
+
+Schema: `OutputSenadoContratacoesPagamentosEmpenhos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_pagamento` | texto | Pagamento pedido em `id_pagamento`, como `<tipo>/<id>/<pagamento>`. | contratos/3931/3862 |
+| `id` | texto | Número da nota de empenho. | 2016NE001170 |
+| `saldo` | número ou nulo | Saldo do empenho, em reais. | 0.0 |
+| `natureza_despesa` | texto ou nulo | Natureza da despesa. | OUTROS SERVICOS DE TERCEIROS - PESSOA JURIDICA |
+| `valor_empenhado` | número ou nulo | Valor empenhado, em reais. | 2632069.51 |
+| `valor_liquidado` | número ou nulo | Valor liquidado, em reais. | 2632069.51 |
+
 ## `raspe.senado_contratos()`
 
 Schema: `OutputSenadoContratos`.
@@ -1317,6 +1393,20 @@ Schema: `OutputSenadoContratos`.
 | `unidade_gestora_sigla` | texto | Sigla da unidade gestora. Nulo no CSV. | SF |
 | `unidade_gestora_nome` | texto | Nome da unidade gestora. | Senado Federal |
 | `orgaos_gestores` | lista de objetos | Órgãos gestores (`sigla`, `nome`, `tipo_gestao`); o `id` de cada um repete o do contrato. Nulo no CSV. | [{'id': 541, 'sigla': 'COPEGE', 'nome': 'COMISSÃO PERMANENTE DE GESTÃO DE CONTRATOS - SECOM', 'tipo_gestao': 'Comissão'}] |
+
+## `raspe.senado_contratos_aditivos()`
+
+Schema: `OutputSenadoContratosAditivos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_contrato` | inteiro | Contrato pedido em `id_contrato`. | 9373 |
+| `id` | inteiro | Código do aditivo. Em sete contratos, a API repete a linha inteira, e em seis deles o código e o valor do mesmo aditivo mudam de um dia para o outro; a busca avisa. | 7545 |
+| `numero` | inteiro | Número do aditivo no contrato. | 1 |
+| `valor` | número ou nulo | Valor do aditivo, em reais: negativo na supressão, nulo no aditivo sem valor. | -12333.74 |
+| `data_assinatura` | texto ou nulo | Data da assinatura, em YYYY-MM-DD. | 2023-05-18 |
+| `data_publicacao` | texto ou nulo | Data da publicação, em YYYY-MM-DD; a API usa `9999-09-09` em alguns. | 2023-05-23 |
+| `data_atualizacao` | texto ou nulo | Data da atualização, em YYYY-MM-DD. | 2024-05-15 |
 
 ## `raspe.senado_diretores_coordenadores()`
 
@@ -1599,6 +1689,29 @@ Schema: `OutputSenadoLicitacoesCredenciamentos`.
 | `retificado` | booleano | Se o edital foi retificado. | False |
 | `links` | lista de objetos | Endereços no portal da transparência (`rel`, o que é, e `href`): a página e o edital. | [{'rel': 'edital', 'href': 'https://www6g.senado.leg.br/transparencia/licitacoes-e-contratos/sadcon/credenciamentos/41/edital'}] |
 
+## `raspe.senado_licitacoes_detalhamentos()`
+
+Schema: `OutputSenadoLicitacoesDetalhamentos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_licitacao` | inteiro ou nulo | Licitação pedida em `id_licitacao`. | 202 |
+| `id_detalhamento` | texto ou nulo | Detalhamento pedido em `id_detalhamento`, como `<licitação>/<detalhamento>`. | 202/322 |
+| `id` | inteiro | Código do detalhamento. | 322 |
+| `licitacao_id` | inteiro ou nulo | Código da licitação. O CSV não o traz. | 202 |
+| `licitacao_numero` | texto | Número e ano da licitação. | 16/2018 |
+| `licitacao_objeto` | texto ou nulo | Objeto da licitação. O CSV não o traz. | serviços de instalação e reparação de redes telefônicas |
+| `licitacao_abertura` | texto ou nulo | Data de abertura, em YYYY-MM-DD. O CSV não a traz. | 2018-03-06 |
+| `licitacao_situacao` | texto ou nulo | Situação da licitação. O CSV não a traz. | HOMOLOGADA |
+| `licitacao_edital` | texto ou nulo | Endereço do edital. O CSV não o traz. | https://www6g.senado.gov.br/transparencia/licitacoes-e-contratos/licitacoes/202/edital |
+| `licitacao_modalidade` | texto ou nulo | Modalidade da licitação. O CSV não a traz. | Pregão |
+| `licitacao_registro_preco` | booleano ou nulo | Se a licitação é para registro de preços. O CSV não o diz. | False |
+| `licitacao_orgao_origem` | texto ou nulo | Órgão que fez a licitação. O CSV não o traz. | Senado Federal |
+| `tipo` | texto | Comunicado, Ata ou Esclarecimento. | Comunicado |
+| `criacao` | texto ou nulo | Data da publicação, em YYYY-MM-DD. | 2018-03-06 |
+| `descricao` | texto ou nulo | Descrição do documento; nula em parte deles. | 4ª Análise de Planilha - CONTATO ENGENHARIA |
+| `link` | texto ou nulo | Endereço do documento. | https://www6g.senado.gov.br/transparencia/licitacoes-e-contratos/licitacoes/202/detalhamento/322 |
+
 ## `raspe.senado_liderancas()`
 
 Schema: `OutputSenadoLiderancas`.
@@ -1630,6 +1743,19 @@ Schema: `OutputSenadoLiderancas`.
 | `data_designacao` | texto | Designação (YYYY-MM-DD). | 2011-12-21 |
 | `data_termino` | texto ou nulo | Fim da liderança (YYYY-MM-DD); nulo na vigente. | 2015-01-31 |
 | `observacoes` | lista de objetos ou nulo | Observações da designação; nula sem observação. | [{'codigo': 5442, 'observacao': 'Conforme Of 5/2023 LidGovCN'}] |
+
+## `raspe.senado_menores_aprendizes()`
+
+Schema: `OutputSenadoMenoresAprendizes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `nome` | texto | Nome do aprendiz. | PESSOA FICTÍCIA 1 |
+| `cpf` | texto ou nulo | CPF, com os dígitos do meio ocultos pela API. | 000******00 |
+| `situacao` | texto | Situação do aprendiz. | Ativo |
+| `fornecedor` | texto ou nulo | Entidade que contrata o aprendiz. | INSPETORIA SÃO JOÃO BOSCO - CENTRO SALESIANO DO MENOR - CESAM. |
+| `orgao_sigla` | texto ou nulo | Sigla do setor em que ele trabalha. | SEMAIN |
+| `orgao_nome` | texto ou nulo | Nome do setor em que ele trabalha. | SERVIÇO DE MANUTENÇÃO INDUSTRIAL |
 
 ## `raspe.senado_normas()`
 
@@ -3068,6 +3194,24 @@ Schema: `OutputSenadoSupridosTransacoes`.
 | `objeto_valor_unitario` | número ou nulo | Valor unitário, em reais. | 500.0 |
 | `objeto_valor_total` | número ou nulo | Valor do objeto, em reais. | 500.0 |
 | `objeto_rubrica` | texto ou nulo | Código da despesa do objeto. | 33903905 |
+
+## `raspe.senado_terceirizados()`
+
+Schema: `OutputSenadoTerceirizados`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_contrato` | inteiro ou nulo | Contrato pedido em `id_contrato`; nulo na lista completa (o contrato está em `cod_contrato`). | 9373 |
+| `id` | inteiro | O mesmo que `cod_item`: o item do contrato, que se repete entre os terceirizados, e não a pessoa. | 42448 |
+| `cpf` | texto ou nulo | CPF, com os dígitos do meio ocultos pela API. | 000.***.***-00 |
+| `nome` | texto | Nome do terceirizado. | PESSOA FICTÍCIA 1 |
+| `situacao` | texto | Situação do terceirizado. | Ativo |
+| `empresa` | texto ou nulo | Empresa contratada. | VINCORA SERVIÇOS LTDA |
+| `lotacao_sigla` | texto ou nulo | Sigla da lotação. | SECONTE |
+| `lotacao_nome` | texto ou nulo | Nome da lotação: um setor do Senado ou a própria empresa. | SERVIÇO DE CONTROLE DE EQUIPAMENTOS |
+| `cod_contrato` | inteiro | Código do contrato. | 8267 |
+| `numero_contrato` | texto ou nulo | Número do contrato. | 20250042 |
+| `cod_item` | inteiro ou nulo | Código do item do contrato que o terceirizado atende. | 42448 |
 
 ## `raspe.senado_termos()`
 

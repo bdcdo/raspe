@@ -348,6 +348,18 @@ class TestRasparUnico:
         mocker.patch.object(s, "_raspar", return_value=pd.DataFrame())
         assert list(s.raspar(pesquisa="x").columns) == ["valor", "termo_busca"]
 
+    def test_aviso_do_raspador_ve_o_resultado_conferido_e_os_parametros_uma_vez(self, mocker):
+        s = _DummyComSchema("unico_aviso")
+        mocker.patch.object(s, "_raspar", return_value=pd.DataFrame())
+        aviso = mocker.patch.object(s, "_avisar_sobre")
+
+        df = s.raspar(pesquisa=["x", "y"])
+
+        aviso.assert_called_once()
+        resultado, parametros = aviso.call_args.args
+        assert resultado is df and list(df.columns) == ["valor", "termo_busca"]
+        assert parametros == {"pesquisa": ["x", "y"]}
+
     def test_sem_schema_devolve_o_resultado_como_veio(self, mocker):
         s = _DummyScraper("unico_sem_schema")
         esperado = pd.DataFrame({"qualquer": [1]})
