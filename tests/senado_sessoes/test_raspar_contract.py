@@ -57,16 +57,16 @@ class TestAgenda:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_data_fim_corta_o_mes(self, scraper):
         """A API vai até o fim do mês; a base corta em ``data_fim``."""
-        _registrar("agenda/mes/20241219", "senado_sessoes/janela_01")
+        _registrar("agenda/mes/20161024", "senado_sessoes/requerimentos")
 
-        df = scraper.raspar(data_inicio="2024-12-19", data_fim="2024-12-19")
+        df = scraper.raspar(data_inicio="2016-10-24", data_fim="2016-10-25")
 
-        assert df["codigo_sessao"].tolist() == [444467, 448189]
-        assert df["data"].eq("2024-12-19").all()
+        assert df["data"].tolist() == ["2016-10-24", "2016-10-24", "2016-10-25"]
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_single_page_sessao_especial(self, scraper):
-        _registrar("agenda/mes/20241031", "senado_sessoes/single_page")
+    def test_um_dia_vai_a_agenda_do_dia(self, scraper):
+        """Com ``data_inicio`` igual a ``data_fim``, a consulta vai a ``/plenario/agenda/dia``, sem o mês."""
+        _registrar("agenda/dia/20241031", "senado_sessoes/single_page")
 
         df = scraper.raspar(data_inicio="2024-10-31", data_fim="2024-10-31")
 
@@ -227,10 +227,20 @@ class TestResultados:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_data_fim_corta_o_mes_com_data_dia_mes_ano(self, scraper):
         """A data vem em DD/MM/AAAA nas sessões novas, e o corte em ``data_fim`` a entende."""
-        _registrar("resultado/mes/20241219", "senado_sessoes_resultados/janela_01")
+        _registrar("resultado/mes/20241218", "senado_sessoes_resultados/corte")
+
+        df = scraper.raspar(data_inicio="2024-12-18", data_fim="2024-12-19")
+
+        assert df["data_sessao"].tolist() == ["18/12/2024"] * 4 + ["19/12/2024"] * 3
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_um_dia_vai_ao_resultado_do_dia(self, scraper):
+        """Com ``data_inicio`` igual a ``data_fim``, a consulta vai a ``/plenario/resultado/{data}``, sem o mês."""
+        _registrar("resultado/20241219", "senado_sessoes_resultados/dia")
 
         df = scraper.raspar(data_inicio="2024-12-19", data_fim="2024-12-19")
 
+        assert list(df.columns) == OutputSenadoSessoesResultados.colunas()
         assert df["data_sessao"].eq("19/12/2024").all() and len(df) == 9
 
     @responses.activate(assert_all_requests_are_fired=True)
@@ -250,7 +260,7 @@ class TestResultados:
         """Até 2018, a data vem em AAAA-MM-DD e o item, sem a deliberação."""
         _registrar("resultado/mes/20110428", "senado_sessoes_resultados/datas_iso")
 
-        df = scraper.raspar(data_inicio="2011-04-28", data_fim="2011-04-28")
+        df = scraper.raspar(data_inicio="2011-04-28", data_fim="2011-04-30")
 
         assert df["data_sessao"].tolist() == ["2011-04-28"]
         assert df["indicador_deliberacao"].tolist() == ["0"] and df["texto_resultado"].isna().all()

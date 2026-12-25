@@ -127,7 +127,7 @@ class ScraperSenadoOrientacoes(SenadoAPIScraper):
     - O período não tem limite (2016 a 2022: 610 votações); a série começa em
       outubro de 2018.
     - A rota de um dia (``/orientacaoBancada/{dataSessao}``) traz o mesmo que o
-      período de um dia, e fica fora (ver ``tests/apis``).
+      período de um dia, e a consulta de um dia só vai a ela.
     """
 
     nome = "SENADO_ORIENTACOES"
@@ -137,6 +137,6 @@ class ScraperSenadoOrientacoes(SenadoAPIScraper):
     rotas = {
         None: Rota(
             "/plenario/votacao/orientacaoBancada/{data_inicio}/{data_fim}", formato_data=AAAAMMDD,
-            coluna_data='data_inicio_votacao',
+            coluna_data='data_inicio_votacao', caminho_do_dia="/plenario/votacao/orientacaoBancada/{data_inicio}",
         ),
     }

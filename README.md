@@ -411,7 +411,7 @@ Regras da API (vistas em 23/12/2026):
 
 - `senado_votacoes()` só traz votações nominais; a secreta vem com os totais. Sem `id_senador`, `id_processo`, `codigo_sessao`, `codigo_materia`, `numero` ou `ano`, a API devolveria só os últimos 12 meses e aceita no máximo 12 meses por consulta. Por isso, sem um desses filtros, a busca exige `data_inicio` (sem `data_fim`, vai até hoje) e o raspe divide o período em janelas de 12 meses. `ano` é o da proposição votada, e não o da votação. Com `id_senador`, cada votação traz só o voto dele.
 - `senado_votacoes_comissao()` pede um de `id_senador`, `sigla_comissao` ou `materia` (`"PEC 45/2019"`), com valor ou lista. Sem datas, vem o histórico inteiro. A API ignora `data_fim` sem `data_inicio`; o raspe corta as votações posteriores a ela.
-- `senado_orientacoes()` pede `data_inicio`. A API trata a data final como exclusiva; o raspe pede até o dia seguinte e devolve só o período pedido. A série começa em outubro de 2018.
+- `senado_orientacoes()` pede `data_inicio`. A API trata a data final como exclusiva; o raspe pede até o dia seguinte e devolve só o período pedido. A consulta de um dia só vai à rota de um dia. A série começa em outubro de 2018.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
@@ -609,6 +609,7 @@ Regras da API (vistas em 24/12/2026):
 - A agenda e os resultados vêm por mês: uma consulta por mês do calendário, cortada em `data_fim`. A agenda começa em dezembro de 2014.
 - Os resultados começam em fevereiro de 2004, mas só trazem a deliberação (`indicador_deliberacao`, `texto_resultado`) desde novembro de 2022: até 2018, o item vem sem ela, e de abril de 2017 a outubro de 2022 a API não traz nada (ali, o resultado está em `itens_resultado` de `senado_sessoes_pauta()`). A consulta que toca essa lacuna avisa (`UserWarning`). A data da sessão vem em AAAA-MM-DD até 2018 e em DD/MM/AAAA depois, como a API a manda. A sessão de mais de um dia repete os itens em cada dia: para contar deliberações, tire as repetidas por `codigo_sessao` e `codigo_item`.
 - A sessão que passa da meia-noite aparece uma vez em cada dia, com o mesmo código: a linha da agenda é a sessão num dia (`codigo_sessao` e `data`).
+- A consulta de um dia só (`data_inicio` igual a `data_fim`) vai às rotas de um dia da agenda e do resultado, que trazem os mesmos campos, sem buscar o mês inteiro.
 - A sessão sem pauta (as solenes, as não deliberativas) sai sem linhas em `senado_sessoes_pauta()`, e a sessão inexistente levanta `APIError` (a API responde 404); numa lista de sessões, ela fica de fora do resultado, com um aviso.
 - No detalhe, as coleções (a pauta, os oradores, as leituras, os segmentos dos dias, os usos da palavra) ficam em listas. Sem sessão realizada, as colunas `encontro_realizado_*` ficam nulas. A coluna `informacao` às vezes traz o histórico das mudanças de situação com o usuário do servidor que as fez, como a API o publica.
 

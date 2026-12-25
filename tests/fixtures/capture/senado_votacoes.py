@@ -29,7 +29,9 @@ abaixo são as linhas de cada resposta, em 23/12/2026:
 - ``senado_votacoes_comissao/no_results.json`` — PL 2253/2022, sem votação nominal em
   comissão: 0.
 - ``senado_orientacoes/single_page.json`` — 10 a 12/12/2024 (a consulta vai até 13/12): 20.
-- ``senado_orientacoes/no_results.json`` — 11/12/2024 (sem sessão): 0.
+- ``senado_orientacoes/no_results.json`` — 11/12/2024 (sem sessão), pela rota de um dia: 0.
+- ``senado_orientacoes/dia.json`` — 10/12/2024, pela rota de um dia (capturado em 25/12/2026): 10, cortadas nas
+  2 primeiras.
 - ``senado_orientacoes/typical.json`` — 17 a 19/12/2024 (a consulta vai até 20/12): 14.
 """
 
@@ -39,7 +41,7 @@ from raspe.scrapers.senado_votacoes import (
     ScraperSenadoVotacoes,
     ScraperSenadoVotacoesComissao,
 )
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida
 
 DEZ_2024 = {"data_inicio": "2024-12-17", "data_fim": "2024-12-18"}
 
@@ -63,6 +65,14 @@ ORIENTACOES = (
     ("no_results.json", {"data_inicio": "2024-12-11", "data_fim": "2024-12-11"}, 1),
     ("typical.json", {"data_inicio": "2024-12-17", "data_fim": "2024-12-19"}, 1),
 )
+ORIENTACOES_DIA = (("dia.json", {"data_inicio": "2024-12-10", "data_fim": "2024-12-10"}, 1),)
+
+
+@enxugar_json
+def _duas_votacoes(resposta: dict) -> dict:
+    """Corta a rota de um dia nas 2 primeiras votações: as demais repetem os campos."""
+    cortar_lista(resposta, "votacoes", itens=2)
+    return resposta
 
 
 def main() -> None:
@@ -70,6 +80,7 @@ def main() -> None:
     capturar_tabela(ScraperSenadoVotacoes, VOTACOES, saida)
     capturar_tabela(ScraperSenadoVotacoesComissao, COMISSAO, saida)
     capturar_tabela(ScraperSenadoOrientacoes, ORIENTACOES, saida)
+    capturar_tabela(ScraperSenadoOrientacoes, ORIENTACOES_DIA, saida, _duas_votacoes)
 
 
 if __name__ == "__main__":

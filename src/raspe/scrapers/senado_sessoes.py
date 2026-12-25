@@ -31,14 +31,15 @@ Regras da API, vistas ao vivo em 2026-12-24:
   solenes, as não deliberativas: 17 de 30 sessões vistas), e a busca sai sem linhas.
 - Código de sessão inexistente responde 404 nas duas rotas por código: sozinho, levanta
   ``APIError``; numa lista, fica de fora do resultado, com um aviso.
-- A agenda de um dia (``/plenario/agenda/dia/{data}``) e as do Congresso
-  (``/plenario/agenda/cn/...``) são recortes da do mês, e o resumo da sessão
-  (``/plenario/encontro/{codigo}/resumo``) repete o detalhe com o login dos operadores
-  do painel; ficam de fora (ver ``EXCLUIDOS`` no teste de cobertura). Também o resultado
-  de um dia (``/plenario/resultado/{data}``), recorte do do mês, o do Congresso
-  (``/plenario/resultado/cn/{data}``), as mesmas sessões em outro formato, e o de uma
-  sessão (``/plenario/encontro/{codigo}/resultado``), igual ao ``encontroRealizado`` do
-  detalhe.
+- A agenda de um dia (``/plenario/agenda/dia/{data}``) e o resultado de um dia
+  (``/plenario/resultado/{data}``) são recortes dos do mês, com os mesmos campos: a
+  consulta de um dia só (``data_inicio`` igual a ``data_fim``) vai a eles.
+- As agendas do Congresso (``/plenario/agenda/cn/...``) são recortes da do mês, e o
+  resumo da sessão (``/plenario/encontro/{codigo}/resumo``) repete o detalhe com o login
+  dos operadores do painel; ficam de fora (ver ``EXCLUIDOS`` no teste de cobertura).
+  Também o resultado do Congresso (``/plenario/resultado/cn/{data}``), as mesmas
+  sessões em outro formato, e o de uma sessão (``/plenario/encontro/{codigo}/resultado``),
+  igual ao ``encontroRealizado`` do detalhe.
 - Os campos nulos em todas as sessões vistas ficam fora das colunas, como, no detalhe, a Mesa
   (``mesaSessao``), a sessão transformada, as quantidades de parlamentares, o período de
   eleição e preparo da sessão legislativa; na pauta, o histórico e os itens relacionados.
@@ -92,7 +93,7 @@ class ScraperSenadoSessoes(SenadoAPIScraper):
     rotas = {
         None: Rota(
             "/plenario/agenda/mes/{data_inicio}", calendario="mes", coluna_data="data", exige_periodo=True,
-            formato_data=AAAAMMDD,
+            formato_data=AAAAMMDD, caminho_do_dia="/plenario/agenda/dia/{data_inicio}",
         ),
     }
 
@@ -154,7 +155,7 @@ class ScraperSenadoSessoesResultados(SenadoAPIScraper):
     rotas = {
         None: Rota(
             "/plenario/resultado/mes/{data_inicio}", calendario="mes", coluna_data="data_sessao", exige_periodo=True,
-            formato_data=AAAAMMDD,
+            formato_data=AAAAMMDD, caminho_do_dia="/plenario/resultado/{data_inicio}",
         ),
     }
 

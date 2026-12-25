@@ -158,10 +158,6 @@ EXCLUIDOS = {
         "a legislatura de uma data, uma linha de plenario/lista/legislaturas de senado_referencias (a 57ª em "
         "19/12/2024, com as mesmas sessões legislativas, visto em 2026-12-24)"
     ),
-    ("senado", "/plenario/agenda/dia/{data}"): (
-        "recorte de um dia da agenda do mês de senado_sessoes (as 2 sessões de 19/12/2024, iguais campo a campo, "
-        "visto em 2026-12-24)"
-    ),
     ("senado", "/plenario/agenda/cn/{data}"): (
         "recorte das sessões do Congresso (casa CN) da agenda do mês de senado_sessoes; a mais, só o código e a "
         "sigla do tipo de sessão, que senado_sessoes_detalhes traz (visto em 2026-12-24)"
@@ -169,10 +165,6 @@ EXCLUIDOS = {
     ("senado", "/plenario/agenda/cn/{inicio}/{fim}"): (
         "recorte das sessões do Congresso (casa CN) da agenda do mês de senado_sessoes (as 4 de dezembro de 2024 "
         "nas duas); a mais, só o código e a sigla do tipo de sessão (visto em 2026-12-24)"
-    ),
-    ("senado", "/plenario/resultado/{data}"): (
-        "recorte de um dia do resultado do mês de senado_sessoes_resultados (as 2 sessões de 19/12/2024, iguais "
-        "campo a campo, visto em 2026-12-24)"
     ),
     ("senado", "/plenario/resultado/cn/{data}"): (
         "as sessões do Congresso do resultado do mês de senado_sessoes_resultados, em outro formato; o que traz a "
@@ -192,10 +184,6 @@ EXCLUIDOS = {
     ("senado", "/senador/lista/legislatura/{legislaturaInicio}/{legislaturaFim}"): (
         "os mesmos senadores que senado_senadores_legislatura com a lista das legislaturas, um registro por "
         "senador (visto em 2026-12-23: de 55 a 57, 474, a união exata das três)"
-    ),
-    ("senado", "/plenario/votacao/orientacaoBancada/{dataSessao}"): (
-        "o mesmo que o período de um dia de senado_orientacoes (visto em 2026-12-23: 10 votações em 10/12/2024 "
-        "nas duas rotas)"
     ),
     **{
         ("camara", f"/referencias/{area}"): (
@@ -278,9 +266,9 @@ def _literais(anotacao: Any) -> list[str]:
 
 
 def _caminhos(classe: type[APIScraper], chave: str | None, rota: Rota) -> list[str]:
-    """Os caminhos que uma rota atende: o dela e os de ``formatos``, ou um por valor do id em cada, quando o id
-    é um ``Literal`` que preenche o caminho por ``padrao_id`` (as tabelas de ``camara_referencias``)."""
-    caminhos = [rota.caminho, *rota.formatos.values()]
+    """Os caminhos que uma rota atende (:attr:`Rota.caminhos`), ou um por valor do id em cada, quando o id é um
+    ``Literal`` que preenche o caminho por ``padrao_id`` (as tabelas de ``camara_referencias``)."""
+    caminhos = list(rota.caminhos)
     if not rota.padrao_id:
         return caminhos
     valores = _literais(classe.schema_entrada.model_fields[chave].annotation)

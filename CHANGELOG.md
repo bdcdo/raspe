@@ -205,6 +205,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
+- Modificados `raspe.senado_sessoes()`, `raspe.senado_sessoes_resultados()` e `raspe.senado_orientacoes()` na
+  consulta de um dia só (`data_inicio` igual a `data_fim`): ela vai à rota de um dia da API, com os mesmos campos, em
+  vez de buscar o mês inteiro (ou o período até o dia seguinte) e cortar (#29).
 - Modificadas as listas de dentro das colunas de lista de `raspe.senado_senadores_legislatura()` (`Suplentes` e
   `Exercicios` de cada mandato), `raspe.senado_normas_detalhes()` (`itens` de `vides` e `edivs`, `refs` de
   `disps`), `raspe.senado_blocos_detalhes()` (`liderancas` de cada unidade), `raspe.senado_comissoes_detalhes()`

@@ -1227,6 +1227,56 @@ class TestFormatoCsv:
             Rota("/v1/valores", paginada=True, formatos={"csv": "/v1/valores/csv"})
 
 
+class TestCaminhoDoDia:
+    """``Rota.caminho_do_dia`` leva a consulta de um dia só ao recorte do dia, sem buscar o mês."""
+
+    class _ComDia(_Senado):
+        rotas = {None: Rota(
+            "/agenda/mes/{data_inicio}", formato_data="%Y%m%d", calendario="mes", coluna_data="data",
+            exige_periodo=True, caminho_do_dia="/agenda/dia/{data_inicio}",
+        )}
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_um_dia_vai_ao_caminho_do_dia(self):
+        responses.add(responses.GET, SENADO + "/agenda/dia/20241210", json=_corpo(
+            {"Codigo": "1", "Data": "2024-12-10"},
+        ), match=[matchers.query_param_matcher({})])
+
+        df = self._ComDia(debug=False).raspar(data_inicio="2024-12-10", data_fim="2024-12-10")
+
+        assert df["codigo"].tolist() == [1]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_periodo_de_dois_dias_fica_na_rota_do_mes(self):
+        responses.add(responses.GET, SENADO + "/agenda/mes/20241210", json=_corpo(
+            {"Codigo": "1", "Data": "2024-12-10"}, {"Codigo": "2", "Data": "2024-12-11"},
+            {"Codigo": "3", "Data": "2024-12-12"},
+        ), match=[matchers.query_param_matcher({})])
+
+        df = self._ComDia(debug=False).raspar(data_inicio="2024-12-10", data_fim="2024-12-11")
+
+        assert df["codigo"].tolist() == [1, 2]
+
+    @pytest.mark.parametrize(("caminho", "extra"), [
+        ("/agenda/{data_inicio}", {"caminho_do_dia": "/agenda/dia"}),
+        ("/agenda/{data_inicio}", {"caminho_do_dia": "/agenda/dia/{data_inicio}/{sigla}"}),
+        ("/agenda/{id}/{data_inicio}/{data_fim}", {"caminho_do_dia": "/agenda/dia/{data_inicio}"}),
+        ("/agenda", {"caminho_do_dia": "/agenda/dia/{data_inicio}", "filtros": {"data_inicio": "dataInicio"}}),
+        ("/agenda/{data_inicio}", {"caminho_do_dia": "/agenda/dia/{data_inicio}", "filtros": {"data_fim": "fim"}}),
+        ("/agenda/{data_inicio}", {
+            "caminho_do_dia": "/agenda/dia/{data_inicio}", "formatos": {"csv": "/agenda/{data_inicio}/csv"},
+        }),
+    ])
+    def test_caminho_do_dia_fora_das_combinacoes_levanta(self, caminho, extra):
+        with pytest.raises(TypeError, match="caminho_do_dia"):
+            Rota(caminho, **extra)
+
+    def test_caminho_do_dia_com_id_e_sem_data_fim_vale(self):
+        rota = Rota("/agenda/{id}/{data_inicio}/{data_fim}", caminho_do_dia="/agenda/{id}/dia/{data_inicio}")
+
+        assert rota.caminho_do_dia == "/agenda/{id}/dia/{data_inicio}"
+
+
 class TestLeitura:
     """Cada página é decodificada uma vez, e a coluna já tipada não passa de novo pela conversão."""
 
