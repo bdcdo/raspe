@@ -55,8 +55,7 @@ class TestMensagensDeErro:
 
     def test_numero_em_campo_de_texto_vira_texto(self):
         """Antes dos schemas, ``raspar(numero=2350)`` ia ao portal como texto."""
-        parametros = validar_entrada(InputCFM, {"numero": 2350, "uf": 35}, metodo="m()")
-        assert (parametros["numero"], parametros["uf"]) == ("2350", "35")
+        assert validar_entrada(InputCFM, {"numero": 2350}, metodo="m()")["numero"] == "2350"
 
     def test_ano_vazio_e_sem_filtro(self):
         """``ano=""`` era o default antigo de CFM e NYT."""

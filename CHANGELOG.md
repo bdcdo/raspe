@@ -223,9 +223,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
-- Modificado o filtro `revogada` de `raspe.cfm()`: aceita só as opções do portal, `S` (revogada), `N` (em vigor) e
-  `U` (suspensa), ou vazio. Os outros valores, inclusive em minúsculas, voltavam a busca sem filtro, sem aviso, e
-  agora levantam `ValidationError` (#29).
+- Modificados os filtros `uf` e `revogada` de `raspe.cfm()`: aceitam só as opções do formulário do portal, ou vazio.
+  `uf` aceita as 27 UFs e `BR` (o próprio CFM), e `revogada`, `S` (revogada), `N` (em vigor) e `U` (suspensa). Fora
+  delas, `uf` voltava a busca vazia e `revogada`, sem filtro, sem aviso; agora levantam `ValidationError` (#29).
 - Modificados `raspe.senado_sessoes()`, `raspe.senado_sessoes_resultados()` e `raspe.senado_orientacoes()` na
   consulta de um dia só (`data_inicio` igual a `data_fim`): ela vai à rota de um dia da API, com os mesmos campos, em
   vez de buscar o mês inteiro (ou o período até o dia seguinte) e cortar (#29).
@@ -312,8 +312,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
-- Corrigido o filtro `uf` de `raspe.cfm()` escrito em minúsculas: `uf="df"` voltava vazio, sem aviso, porque o
-  portal diferencia a caixa, e agora vai em maiúsculas (#29).
+- Corrigidos os filtros `uf` e `revogada` de `raspe.cfm()` escritos em minúsculas: o portal diferencia a caixa, e
+  `uf="df"` voltava vazio e `revogada="n"`, sem filtro, sem aviso. Agora vão em maiúsculas (#29).
 - Corrigido o tipo da coluna que o CSV da API administrativa do Senado não traz, em `formato="csv"`: saía como
   número (`float64`) mesmo sendo de texto, e agora sai nula como texto, ou como objeto, se for lista (#29).
 - Corrigida a falta de nova tentativa no erro de servidor que a API administrativa do Senado responde com HTTP
