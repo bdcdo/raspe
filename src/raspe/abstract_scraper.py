@@ -22,7 +22,7 @@ from tqdm import tqdm
 
 from raspe.exceptions import ScraperError
 from raspe.schemas.base import InputBase, OutputRaiz, conferir_saida, validar_entrada
-from raspe.utils import nivel_de_pilha_fora_do_pacote, validar_intervalo_datas
+from raspe.utils import nivel_de_pilha_fora_do_pacote, normalizar_quebras_de_linha, validar_intervalo_datas
 
 # Como dividir uma busca que passa do teto da fonte, no aviso de _avisar_teto.
 _DICA_PADRAO = "por período, por exemplo"
@@ -523,9 +523,10 @@ class AbstractScraper(ABC):
         """Método principal para executar o processo de raspagem de dados.
 
         É o caminho único de todos os raspadores: valida os parâmetros com
-        ``schema_entrada``, coleta com :meth:`_raspar` e confere o resultado
-        com ``schema_saida`` (ver :func:`raspe.schemas.base.conferir_saida` para
-        o que acontece com DataFrame vazio e com colunas divergentes).
+        ``schema_entrada``, coleta com :meth:`_raspar`, põe as quebras de linha
+        como LF (ver :func:`raspe.utils.normalizar_quebras_de_linha`) e confere
+        o resultado com ``schema_saida`` (ver :func:`raspe.schemas.base.conferir_saida`
+        para o que acontece com DataFrame vazio e com colunas divergentes).
 
         A validação roda antes de qualquer requisição ou navegador. Nos
         raspadores com Playwright, roda também antes do ``asyncio.run``, para o
@@ -565,7 +566,7 @@ class AbstractScraper(ABC):
                 o primeiro erro sobe.
         """
         kwargs = self._validar_parametros(**kwargs)
-        resultado = self._raspar(**kwargs)
+        resultado = normalizar_quebras_de_linha(self._raspar(**kwargs))
         if self.schema_saida is not None:
             resultado = conferir_saida(resultado, self.schema_saida, metodo=f"{type(self).__name__}.raspar()")
         self._avisar_sobre(resultado, kwargs)

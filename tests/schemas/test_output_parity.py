@@ -18,6 +18,7 @@ import pytest
 
 from raspe.api_scraper import APIScraper, achatar
 from raspe.corpo_json import ler_json
+from raspe.utils import normalizar_quebras_de_linha
 from tests.schemas.test_schema_coverage import ESPERADOS, Registro
 
 _TESTES = Path(__file__).resolve().parents[1]
@@ -35,7 +36,9 @@ def _caminho(registro: Registro, amostra: str) -> str:
 
 @functools.cache
 def _extrair(registro: Registro, amostra: str) -> pd.DataFrame:
-    return registro.construir()._parse_page(_caminho(registro, amostra))  # pylint: disable=protected-access
+    # Com as quebras de linha como ``raspar()`` as devolve, que é o que a documentação mostra.
+    pagina = registro.construir()._parse_page(_caminho(registro, amostra))  # pylint: disable=protected-access
+    return normalizar_quebras_de_linha(pagina)
 
 
 def acrescentadas(registro: Registro) -> list[str]:

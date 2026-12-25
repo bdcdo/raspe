@@ -4,6 +4,7 @@ import os
 import re
 import time
 from datetime import datetime
+from typing import Any
 
 import pandas as pd
 import requests
@@ -416,3 +417,42 @@ def texto_exibido(elemento: Tag) -> str:
         fronteira.insert_before(' ')
         fronteira.insert_after(' ')
     return ' '.join(copia.get_text().split())
+
+
+def _quebras_como_lf(valor: Any) -> Any:
+    r"""Troca ``\r\n`` e ``\r`` por ``\n`` num texto, também dentro de listas e dicionários."""
+    if isinstance(valor, str):
+        return valor.replace('\r\n', '\n').replace('\r', '\n') if '\r' in valor else valor
+    if isinstance(valor, list):
+        return [_quebras_como_lf(item) for item in valor]
+    if isinstance(valor, dict):
+        return {chave: _quebras_como_lf(item) for chave, item in valor.items()}
+    return valor
+
+
+def normalizar_quebras_de_linha(df: pd.DataFrame) -> pd.DataFrame:
+    r"""Põe toda quebra de linha do resultado como ``\n`` (LF).
+
+    A API da Câmara e parte das rotas do Senado mandam as quebras como ``\r\n``, e o
+    resto das fontes como ``\n``: sem isso, quem junta as tabelas ou procura ``\n``
+    recebe quebras diferentes. Vale para os textos das colunas ``object`` ou ``string``,
+    também dentro de listas e dicionários; o tipo de cada coluna fica.
+
+    Args:
+        df: DataFrame montado por ``raspar()``, alterado no lugar.
+
+    Returns:
+        pd.DataFrame: O mesmo ``df``, com as quebras de linha como ``\n``.
+    """
+    # Por posição: com nome repetido, df[coluna] daria um DataFrame, e o erro de colunas
+    # fora do schema, que conferir_saida dá, viraria um AttributeError daqui.
+    for posicao, dtype in enumerate(df.dtypes):
+        coluna = df.iloc[:, posicao]
+        if isinstance(dtype, pd.StringDtype):
+            # Só texto: vetorizado, e só reescreve a coluna que tem \r.
+            if coluna.str.contains('\r', regex=False, na=False).any():
+                df.isetitem(posicao, coluna.str.replace('\r\n', '\n', regex=False).str.replace('\r', '\n', regex=False))
+        elif dtype == object:
+            # Pode ter listas e dicionários, que o acessor .str poria como nulo.
+            df.isetitem(posicao, pd.Series([_quebras_como_lf(valor) for valor in coluna], index=df.index, dtype=dtype))
+    return df
