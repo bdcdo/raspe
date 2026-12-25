@@ -401,6 +401,11 @@ def _aceita_nulo(anotacao: Any) -> bool:
     return get_origin(anotacao) in (Union, types.UnionType) and type(None) in get_args(anotacao)
 
 
+def _tipos(anotacao: Any) -> set[Any]:
+    """Os tipos que a anotação aceita, fora o ``None``: ``int | None`` -> ``{int}``."""
+    return set(get_args(anotacao)) - {type(None)} if _aceita_nulo(anotacao) else {anotacao}
+
+
 # Booleano dos CSVs da API administrativa do Senado: S/N nos de pessoal, true/false nos de contratações.
 _BOOLEANO_CSV = {"S": True, "N": False, "true": True, "false": False}
 
@@ -438,7 +443,7 @@ def _dtype(anotacao: Any) -> str | None:
     O ``float`` vira ``float64`` mesmo quando a página só traz números redondos, que o JSON
     manda sem a parte decimal e o pandas leria como inteiros.
     """
-    tipos = set(get_args(anotacao)) - {type(None)} if _aceita_nulo(anotacao) else {anotacao}
+    tipos = _tipos(anotacao)
     if tipos == {int}:
         return "Int64"
     if tipos == {float}:
@@ -995,14 +1000,16 @@ class APIScraper(BaseScraper):
         O valor vazio vira nulo, como o que falta no fim da linha mais curta que o cabeçalho, e o
         ``S`` ou ``N`` da coluna booleana, booleano, para :meth:`_tipar` ler. A coluna do CSV fora
         de ``colunas_csv`` fica de fora, como o campo do JSON fora do schema, e a coluna do schema
-        que o CSV não traz sai nula.
+        que o CSV não traz sai nula: como texto, se o schema a declara ``str``, e ``object`` nas
+        demais, não o ``float64`` de NaN do ``reindex``.
 
         Args:
             path: Página gravada.
             campos: Os campos do schema de saída.
 
         Returns:
-            pd.DataFrame: As colunas de ``self.colunas``, ainda sem os dtypes.
+            pd.DataFrame: As colunas de ``self.colunas``, ainda sem os dtypes do schema, que
+            :meth:`_tipar` põe (salvo o texto da coluna que o CSV não traz).
 
         Raises:
             APIError: Se o cabeçalho não trouxer uma coluna de ``colunas_csv``, ou se uma linha
@@ -1013,8 +1020,11 @@ class APIScraper(BaseScraper):
             if _dtype(campos[coluna].annotation) == "boolean":
                 # Outro valor fica como veio, para _tipar recusar.
                 tabela[coluna] = tabela[coluna].map(lambda valor: _BOOLEANO_CSV.get(valor, valor))
-        lida: pd.DataFrame = tabela.where(tabela.ne(""), None)
-        return lida.reindex(columns=self.colunas)
+        lida: pd.DataFrame = tabela.where(tabela.ne(""), None).reindex(columns=self.colunas)
+        for coluna in set(self.colunas) - set(tabela.columns):
+            texto = _tipos(campos[coluna].annotation) == {str}
+            lida[coluna] = pd.Series(None, index=lida.index, dtype=str if texto else object)
+        return lida
 
     def _ler_csv(self, path: str, esperadas: Collection[str]) -> pd.DataFrame:
         """Lê do CSV as colunas de cabeçalho ``esperadas``, como texto; o que falta no fim da linha curta sai vazio.
