@@ -1089,9 +1089,7 @@ class OutputSenadoSessoesResultados(OutputRaiz):
         default=None,
         description=(
             "Código da deliberação: S (apreciado), N (não apreciado), R (retirado), A (adiado), C (apreciação não "
-            "concluída) ou P (prejudicado); sempre 0 até março de 2017 e na única sessão de 2018, sem o resultado. De "
-            "abril de 2017 a outubro de 2022 a API não traz resultados (use `itens_resultado` de "
-            "`raspe.senado_sessoes_pauta()`)."
+            "concluída) ou P (prejudicado); sempre 0 até março de 2017 e na única sessão de 2018, sem o resultado."
         ),
         examples=["0"],
     )

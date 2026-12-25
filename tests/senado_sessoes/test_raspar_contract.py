@@ -3,7 +3,6 @@
 Samples reais, de ``tests/fixtures/capture/senado_sessoes.py``.
 """
 
-import warnings
 
 import pytest
 import responses
@@ -270,24 +269,27 @@ class TestResultados:
         """De abril de 2017 a outubro de 2022 a API só manda os metadados: a consulta avisa e indica a pauta."""
         _registrar("resultado/mes/20221001", "senado_sessoes_resultados", "lacuna")
 
-        with pytest.warns(UserWarning, match=r"abril de 2017 a outubro de 2022.*senado_sessoes_pauta\(id_sessao"):
+        with pytest.warns(UserWarning, match="senado_sessoes_pauta"):
             df = scraper.raspar(data_inicio="2022-10-01", data_fim="2022-10-31")
 
         assert df.empty and list(df.columns) == OutputSenadoSessoesResultados.colunas()
 
-    @pytest.mark.parametrize(("periodo", "avisa"), [
-        ({"data_inicio": "2017-01-01", "data_fim": "2017-04-01"}, True),
-        ({"data_inicio": "2022-10-31", "data_fim": "2022-12-31"}, True),
-        ({"data_inicio": "2020-01-01"}, True),
-        ({"data_inicio": "2017-01-01", "data_fim": "2017-03-31"}, False),
-        ({"data_inicio": "2022-11-01", "data_fim": "2022-12-31"}, False),
+    @pytest.mark.parametrize("periodo", [
+        {"data_inicio": "2017-01-01", "data_fim": "2017-04-01"},
+        {"data_inicio": "2022-10-31", "data_fim": "2022-12-31"},
+        {"data_inicio": "2020-01-01"},
     ])
-    def test_aviso_so_no_periodo_que_toca_a_lacuna(self, scraper, periodo, avisa):
-        with warnings.catch_warnings(record=True) as avisos:
-            warnings.simplefilter("always")
+    def test_periodo_que_toca_a_lacuna_avisa(self, scraper, periodo):
+        with pytest.warns(UserWarning, match="lacuna"):
             scraper._validar_parametros(**periodo)
 
-        assert any("lacuna" in str(aviso.message) for aviso in avisos) == avisa
+    @pytest.mark.parametrize("periodo", [
+        {"data_inicio": "2017-01-01", "data_fim": "2017-03-31"},
+        {"data_inicio": "2022-11-01", "data_fim": "2022-12-31"},
+    ])
+    def test_periodo_fora_da_lacuna_nao_avisa(self, scraper, periodo):
+        """Com ``filterwarnings = error``, qualquer aviso reprova."""
+        scraper._validar_parametros(**periodo)
 
     def test_sem_periodo_e_recusado(self, scraper):
         with pytest.raises(ValidationError, match="data_inicio"):

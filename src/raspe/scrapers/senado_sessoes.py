@@ -24,7 +24,7 @@ Regras da API, vistas ao vivo em 2026-12-24:
   não traz nada de abril de 2017 a outubro de 2022, salvo uma sessão de julho de 2018 (ali,
   o resultado está em ``itens_resultado`` da pauta). Até 2018, o item vem sem a
   deliberação (``indicador_deliberacao`` sempre 0, sem ``texto_resultado``: 44.630 itens
-  vistos). A consulta que toca a lacuna avisa (``UserWarning``). A data da sessão vem em AAAA-MM-DD
+  vistos). A data da sessão vem em AAAA-MM-DD
   até 2018 e em DD/MM/AAAA desde novembro de 2022 (a base corta o período nos dois). A
   sessão sem item apreciado (711 de 2.754, todas depois de 2010) não dá linha.
 - ``/plenario/encontro/{codigo}/pauta`` responde 200 sem corpo na sessão sem pauta (as
@@ -55,7 +55,6 @@ import warnings
 from typing import Any
 
 from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper
-
 from ..schemas.senado_sessoes import (
     InputSenadoPorSessao,
     InputSenadoSessoes,
@@ -167,9 +166,8 @@ class ScraperSenadoSessoesResultados(SenadoAPIScraper):
                 rota não traz (salvo uma sessão de julho de 2018).
         """
         kwargs = super()._validar_parametros(**kwargs)
-        # Na rota de calendário, a base preenche data_fim com hoje quando falta.
-        inicio, fim = kwargs.get("data_inicio"), kwargs.get("data_fim")
-        if inicio and fim and inicio <= _FIM_DA_LACUNA and fim >= _INICIO_DA_LACUNA:
+        # A rota exige data_inicio, e a base preenche data_fim com hoje quando falta.
+        if kwargs["data_inicio"] <= _FIM_DA_LACUNA and kwargs["data_fim"] >= _INICIO_DA_LACUNA:
             warnings.warn(
                 f"{self.nome_buscador}: a API não traz resultados de abril de 2017 a outubro de 2022 (salvo uma "
                 "sessão de julho de 2018), e o período pedido toca essa lacuna. Para ela, pegue os códigos das "
