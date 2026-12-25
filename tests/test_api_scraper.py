@@ -33,7 +33,7 @@ from raspe.schemas.base import (
     validar_entrada,
 )
 from raspe.scrapers.camara_votacoes import ScraperCamaraOrientacoes, ScraperCamaraVotos
-from tests._helpers import load_sample
+from tests._helpers import amostra_api
 
 URL_VOTOS = "https://dadosabertos.camara.leg.br/api/v2/votacoes/1713431-120/votos"
 
@@ -62,7 +62,7 @@ def test_achatar_poe_prefixo_no_objeto_aninhado_e_deixa_a_lista():
 
 def _votos_sem(campo: str, quantos: int) -> bytes:
     """Votos de 1713431-120 com ``campo`` tirado do deputado dos ``quantos`` primeiros itens."""
-    corpo = json.loads(load_sample("camara_votacoes", "camara_votos/votacao_01.json"))
+    corpo = json.loads(amostra_api("camara_votos/votacao_01.json"))
     for item in corpo["dados"][:quantos]:
         del item["deputado_"][campo]
     return json.dumps(corpo).encode()

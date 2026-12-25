@@ -79,8 +79,9 @@ def test_contratos_da_camara_nao_repetem_o_que_os_helpers_declaram(padrao, onde_
 
 
 def test_contratos_do_senado_usam_os_helpers_de_404():
-    # O corpo do 404 (problem+json na API de Dados Abertos, statusCode e msg na administrativa) fica nos helpers.
-    padrao = r"""status=404|['"]status(Code)?['"]: 404|problem\+json"""
+    # O corpo do 404 (problem+json na API de Dados Abertos, statusCode e msg na administrativa) fica nos helpers;
+    # o de registrar_404_api é o da Câmara, que o Senado lê como rota inexistente.
+    padrao = r"""status\s*=\s*404|['"]status(Code)?['"]\s*:\s*404|problem\+json|registrar_404_api"""
     assert _ocorrencias("tests/senado_*/**/*.py", padrao) == [], (
         "use tests._helpers.registrar_erro_senado ou registrar_404_senado_adm"
     )
