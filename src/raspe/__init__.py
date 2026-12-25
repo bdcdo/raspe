@@ -95,6 +95,8 @@ from .scrapers.senado_adm import (
     ScraperSenadoAuxilioMoradia,
     ScraperSenadoCeaps,
     ScraperSenadoEscritoriosApoio,
+    ScraperSenadoGabinetes,
+    ScraperSenadoQuantitativosSenadores,
     ScraperSenadoRecursosUtilizados,
 )
 from .scrapers.senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
@@ -2103,6 +2105,51 @@ def senado_estagiarios(**kwargs: Any) -> ScraperSenadoEstagiarios:
     return ScraperSenadoEstagiarios(**kwargs)
 
 
+def senado_gabinetes(**kwargs: Any) -> ScraperSenadoGabinetes:
+    """
+    Cria um raspador para os gabinetes dos senadores em exercício
+    (API de Dados Abertos Administrativos do Senado).
+
+    Um senador por linha: o endereço, os telefones e o e-mail do gabinete, o chefe de gabinete, a data de
+    nascimento, o partido, a UF e o mandato. ``raspar()`` traz todos, ou só os de ``id_senador`` (valor ou lista);
+    ``formato="hal"`` traz a mesma lista com os links de cada senador nas duas APIs do Senado.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoGabinetes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_gabinetes().raspar()
+        >>> df = raspe.senado_gabinetes().raspar(id_senador=5012)
+    """
+    return ScraperSenadoGabinetes(**kwargs)
+
+
+def senado_quantitativos_senadores(**kwargs: Any) -> ScraperSenadoQuantitativosSenadores:
+    """
+    Cria um raspador para a contagem de senadores e ex-senadores na folha de pagamento
+    (API de Dados Abertos Administrativos do Senado).
+
+    Uma data por linha, de quatro em quatro meses, de dezembro de 2017 a dezembro de 2021: os cargos ocupados e
+    vagos, os aposentados, os instituidores e os beneficiários de pensão. ``raspar()`` só aceita ``formato``
+    (``"json"`` ou ``"csv"``): a API devolve a série completa.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoQuantitativosSenadores: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_quantitativos_senadores().raspar()
+    """
+    return ScraperSenadoQuantitativosSenadores(**kwargs)
+
+
 def senado_sessoes(**kwargs: Any) -> ScraperSenadoSessoes:
     """
     Cria um raspador para a agenda do plenário do Senado e do Congresso (API de Dados Abertos).
@@ -2680,6 +2727,8 @@ __all__ = [
     "senado_servidores_pensionistas",
     "senado_servidores_referencias",
     "senado_estagiarios",
+    "senado_gabinetes",
+    "senado_quantitativos_senadores",
     "senado_autores",
     "senado_processos_em_tramitacao",
     "senado_distribuicao_autoria",
