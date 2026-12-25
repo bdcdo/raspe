@@ -267,7 +267,7 @@ df = raspe.senado().raspar(pesquisa="reforma tributária")
 df = raspe.ipea().raspar(pesquisa="desigualdade")
 ```
 
-A Câmara e o Senado aceitam `ano`, com quatro dígitos, e `tipo_materia`, com o tipo de norma escrito como no filtro de cada site: `"Lei Ordinária"` na Câmara, `"LEI - Lei"` no Senado. Parâmetro desconhecido ou ano inválido levanta `ValidationError` antes da busca:
+A Câmara e o Senado aceitam `ano`, com quatro dígitos, e `tipo_materia`, com o tipo de norma escrito como no filtro de cada site: `"Lei Ordinária"` na Câmara, `"LEI - Lei"` no Senado. Na Câmara, o tipo vale em qualquer caixa e com ou sem acentos, e vários vão separados por vírgula (`"Lei Ordinária,Decreto"`). Parâmetro desconhecido, ano inválido ou tipo fora das opções do filtro da Câmara levanta `ValidationError` antes da busca:
 
 ```python
 df = raspe.camara().raspar(pesquisa="saúde", ano=2023, tipo_materia="Lei Ordinária")

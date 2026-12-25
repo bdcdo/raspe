@@ -11,9 +11,9 @@ Os samples são buscas reais por "doenças raras", gravadas por
 
 import pytest
 import responses
-from responses import registries
+from responses import matchers, registries
 
-from raspe.exceptions import ScraperError
+from raspe.exceptions import ScraperError, ValidationError
 from raspe.schemas import OutputCamara
 from raspe.scrapers.camara import ScraperCamaraDeputados
 from tests._helpers import load_sample_bytes
@@ -132,8 +132,54 @@ class TestConfiguracao:
             body=load_sample_bytes("camara", "raspar/no_results.html"),
             status=200, content_type="text/html; charset=utf-8",
         )
-        scraper.raspar(pesquisa="x", ano=2024, tipo_materia="PL")
+        scraper.raspar(pesquisa="x", ano=2024, tipo_materia="Decreto")
         url = responses.calls[0].request.url
         assert "ano=2024" in url
-        assert "tipo=PL" in url
+        assert "tipo=Decreto" in url
         assert "geral=x" in url
+
+
+class TestTipoMateria:
+    """O portal diferencia a caixa e não avisa do tipo que não conhece (visto ao vivo em 2026-12-25)."""
+
+    @responses.activate
+    @pytest.mark.parametrize(
+        ("tipo_materia", "no_portal"),
+        [
+            # tipo=lei ordinária, tipo=LEI ORDINÁRIA e tipo=Lei Ordinaria voltam vazias; tipo=Lei Ordinária, não.
+            (" lei ordinária ", "Lei Ordinária"),
+            ("LEI ORDINÁRIA", "Lei Ordinária"),
+            ("Lei Ordinaria", "Lei Ordinária"),
+            # O portal escreve este com minúsculas: tipo=Manifesto Sem Número volta vazia.
+            ("Manifesto Sem Número", "Manifesto sem número"),
+            # Vários tipos vão juntos, separados por vírgula, como o portal aceita.
+            ("lei ordinária, DECRETO", "Lei Ordinária,Decreto"),
+        ],
+    )
+    def test_tipo_em_outra_grafia_vai_na_grafia_do_portal(self, scraper, mocker, tipo_materia, no_portal):
+        mocker.patch("time.sleep")
+        responses.add(
+            responses.GET, API_URL,
+            body=load_sample_bytes("camara", "raspar/single_page.html"),
+            status=200, content_type="text/html; charset=utf-8",
+            match=[matchers.query_param_matcher({"tipo": no_portal}, strict_match=False)],
+        )
+
+        df = scraper.raspar(pesquisa="doenças raras", tipo_materia=tipo_materia)
+
+        assert len(df) == 4
+
+    @responses.activate
+    @pytest.mark.parametrize(
+        "tipo_materia",
+        # "Ato da Mesa" é tipo da legislação interna da Câmara, fora da federal que o raspador busca.
+        ["PL", "Tipo Inexistente", "Ato da Mesa", "Lei Ordinária,PL"],
+    )
+    def test_tipo_fora_das_opcoes_do_portal_levanta(self, scraper, tipo_materia):
+        """``tipo=PL`` e ``tipo=Tipo Inexistente`` voltam a busca vazia, sem aviso."""
+        with pytest.raises(ValidationError, match="tipo_materia"):
+            scraper.raspar(pesquisa="doenças raras", tipo_materia=tipo_materia)
+
+    def test_erro_sugere_o_tipo_parecido(self, scraper):
+        with pytest.raises(ValidationError, match="Você quis dizer 'Lei Ordinária'"):
+            scraper.raspar(pesquisa="doenças raras", tipo_materia="Lei Ordinaira")

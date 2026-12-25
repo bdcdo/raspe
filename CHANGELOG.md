@@ -231,6 +231,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   recebia quebras diferentes: a Câmara manda `\r\n` em `transcricao` e `keywords` (discursos), `descricao`
   (eventos), `situacao` (frentes), `observacoes` (grupos) e `ementa` (proposições), e o Senado, em parte dos textos
   das votações, pautas, vetos, reuniões, processos e contratações (#29).
+- Modificado o filtro `tipo_materia` de `raspe.camara()`: aceita só os tipos do filtro de legislação federal do
+  formulário da busca da Câmara, ou vazio. Um tipo fora deles, como `"PL"`, voltava a busca vazia sem aviso; agora
+  levanta `ValidationError`, com o tipo mais parecido e as opções (#29).
 - Modificados `raspe.senado_sessoes()`, `raspe.senado_sessoes_resultados()` e `raspe.senado_orientacoes()` na
   consulta de um dia só (`data_inicio` igual a `data_fim`): ela vai à rota de um dia da API, com os mesmos campos, em
   vez de buscar o mês inteiro (ou o período até o dia seguinte) e cortar (#29).
@@ -322,6 +325,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `float64` e `boolean`, como no resultado com linhas, inclusive a coluna do id na lista vazia (#29).
 - Corrigidos os filtros `uf` e `revogada` de `raspe.cfm()` escritos em minúsculas: o portal diferencia a caixa, e
   `uf="df"` voltava vazio e `revogada="n"`, sem filtro, sem aviso. Agora vão em maiúsculas (#29).
+- Corrigido o filtro `tipo_materia` de `raspe.camara()` escrito em outra caixa ou sem acentos: o portal diferencia a
+  grafia, e `"lei ordinária"` ou `"Lei Ordinaria"` voltavam a busca vazia, sem aviso. Agora vão na grafia do portal
+  (`"Lei Ordinária"`), também quando vêm vários tipos separados por vírgula (#29).
 - Corrigido o tipo da coluna que o CSV da API administrativa do Senado não traz, em `formato="csv"`: saía como
   número (`float64`) mesmo sendo de texto, e agora sai nula como texto, ou como objeto, se for lista (#29).
 - Corrigida a falta de nova tentativa no erro de servidor que a API administrativa do Senado responde com HTTP

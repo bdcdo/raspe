@@ -17,7 +17,9 @@ reprova schema concreto que declare um desses nomes com outro tipo.
 
 import difflib
 import types
+import unicodedata
 import warnings
+from collections.abc import Callable
 from datetime import date
 from typing import Annotated, Any, ClassVar, Literal, Union, get_args, get_origin
 
@@ -36,6 +38,40 @@ TextoAparado = Annotated[str, StringConstraints(strip_whitespace=True)]
 # Sigla que a API escreve em maiúsculas. Parte das rotas do Senado diferencia a caixa (`sigla=pec` volta vazia);
 # nas demais, as variações viram um valor só (uma consulta, e a coluna do id pedido sempre em maiúsculas).
 TextoMaiusculo = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)]
+
+
+def _sem_caixa_nem_acento(texto: str) -> str:
+    """Apara o texto e tira dele a caixa e os acentos, para comparar grafias."""
+    decomposto = unicodedata.normalize("NFKD", texto.strip().casefold())
+    return "".join(c for c in decomposto if not unicodedata.combining(c))
+
+
+def na_grafia_do_portal(opcoes: Any) -> Callable[[object], object]:
+    """Validador que troca o texto pela opção do ``Literal`` de mesma grafia, sem contar caixa e acentos.
+
+    Para os filtros de formulário de portal que diferenciam a caixa e não avisam do valor que não
+    conhecem. Usado como ``BeforeValidator`` diante do ``Literal`` com as opções do formulário: o texto
+    que casa com uma opção vai ao portal na grafia dela, e o que não casa passa como veio, para o
+    ``Literal`` recusá-lo com a lista. Diferente dos ``Literal`` estritos das APIs.
+
+    Args:
+        opcoes: O ``Literal`` com as opções do formulário, na grafia do portal.
+
+    Returns:
+        Callable[[object], object]: O validador.
+
+    Examples:
+        >>> na_grafia_do_portal(Literal["", "Lei Ordinária"])(" lei ordinaria ")
+        'Lei Ordinária'
+    """
+    canonicas = {_sem_caixa_nem_acento(opcao): opcao for opcao in get_args(opcoes)}
+
+    def validar(valor: object) -> object:
+        if isinstance(valor, str):
+            return canonicas.get(_sem_caixa_nem_acento(valor), valor)
+        return valor
+
+    return validar
 
 
 def _normalizar_dia(dia: str | date) -> str | date:
