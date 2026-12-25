@@ -274,6 +274,19 @@ class AnoMixin(InputBase):
         return ano
 
 
+class FormatoCsvMixin(InputBase):
+    """Escolha entre o JSON e o CSV que a API publica da mesma consulta (``Rota.formatos``)."""
+
+    formato: Literal["json", "csv"] = Field(
+        default="json",
+        description=(
+            "Formato em que a API entrega a consulta: `json` ou `csv`. As linhas são as mesmas; no CSV, as colunas "
+            "que ele não traz saem nulas."
+        ),
+        examples=["csv"],
+    )
+
+
 class AutoriaMixin(InputBase):
     """Filtros por número e autor das APIs de proposições da Câmara e de processos do Senado.
 

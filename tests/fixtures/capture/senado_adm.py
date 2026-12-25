@@ -11,6 +11,7 @@ os commitados. Cenários (capturados em 2026-12-24):
   primeiras de 2008, que só trazem o tipo de despesa e o valor. A despesa paga a pessoa
   física (CPF com os dígitos do meio ocultos pela API, e o nome dela) fica fora dos
   samples. O ano sem despesas responde 404 sem corpo, que o teste de contrato simula.
+  ``typical.csv``: o ``formato="csv"`` de 2025, com os mesmos critérios.
 - Recursos utilizados (``senado_recursos_utilizados``): ``typical``, o senador 5012 em
   2024; ``ano_corrente``, o mesmo senador sem ``ano``. O senador fora de exercício
   responde 404 com a explicação, que o teste de contrato simula.
@@ -19,6 +20,8 @@ os commitados. Cenários (capturados em 2026-12-24):
   auxílio-moradia ou com telefone.
 """
 
+import csv
+import io
 import re
 from collections.abc import Callable
 
@@ -34,6 +37,9 @@ _CNPJ = re.compile(r"\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}")
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
 CEAPS = (("typical.json", {"ano": 2025}, 1), ("antigo.json", {"ano": 2008}, 1))
+CEAPS_CSV = (("typical.csv", {"ano": 2025, "formato": "csv"}, 1),)
+# Cabeçalho do CSV da CEAPS -> chave do JSON, para os mesmos critérios de enxugamento.
+_CEAPS_CSV_JSON = {"CPF_CNPJ_FORNECEDOR": "cpfCnpj", "DETALHAMENTO": "detalhamento"}
 RECURSOS = (
     ("typical.json", {"id_senador": 5012, "ano": 2024}, 1),
     ("ano_corrente.json", {"id_senador": 5012}, 1),
@@ -62,6 +68,21 @@ def _ceaps_enxuta(resposta: list[dict]) -> list[dict]:
     return primeiros_e(despesas, *casos)
 
 
+def _ceaps_csv_enxuta(corpo: bytes) -> bytes:
+    """As mesmas despesas que :func:`_ceaps_enxuta` escolheria, no CSV (o vazio do CSV é o nulo do JSON)."""
+    leitor = csv.DictReader(io.StringIO(corpo.decode("utf-8-sig")), delimiter=";")
+    linhas = list(leitor)
+    for linha in linhas:
+        linha.update({chave: linha[cabecalho] or None for cabecalho, chave in _CEAPS_CSV_JSON.items()})
+    despesas = [linha for linha in linhas if _pessoa_juridica_ou_sem_fornecedor(linha)]
+    saida = io.StringIO()
+    escritor = csv.DictWriter(saida, fieldnames=leitor.fieldnames or [], delimiter=";", quoting=csv.QUOTE_ALL,
+                              extrasaction="ignore", lineterminator="\n")
+    escritor.writeheader()
+    escritor.writerows(primeiros_e(despesas, _passagem_do_senador))
+    return saida.getvalue().encode()
+
+
 def _com_auxilio(senador: dict) -> bool:
     return senador["auxilioMoradia"] == "S"
 
@@ -83,6 +104,7 @@ def main() -> None:
     saida = pasta_saida(__file__, __doc__)
     for classe, cenarios, enxugar in (
         (ScraperSenadoCeaps, CEAPS, _ceaps_enxuta),
+        (ScraperSenadoCeaps, CEAPS_CSV, _ceaps_csv_enxuta),
         (ScraperSenadoRecursosUtilizados, RECURSOS, None),
         (ScraperSenadoAuxilioMoradia, SEM_FILTRO, _lista_enxuta(_com_auxilio)),
         (ScraperSenadoEscritoriosApoio, SEM_FILTRO, _lista_enxuta(_com_telefone)),

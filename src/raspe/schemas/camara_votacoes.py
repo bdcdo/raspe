@@ -43,18 +43,9 @@ class InputCamaraPorVotacao(InputBase):
     )
 
 
-class OutputCamaraVotacoes(OutputRaiz):
-    """Votações da Câmara (``/votacoes`` e os sub-recursos de proposição, órgão e evento).
+class _Votacao(OutputRaiz):
+    """Campos de uma votação comuns à lista e ao detalhe."""
 
-    As três primeiras colunas trazem o id pedido no filtro de mesmo nome e
-    ficam nulas quando a busca não usou aquele filtro.
-    """
-
-    id_proposicao: int | None = Field(
-        description="Proposição pedida em `id_proposicao`, ou nulo.", examples=[2239462]
-    )
-    id_orgao: int | None = Field(description="Órgão pedido em `id_orgao`, ou nulo.", examples=[2003])
-    id_evento: int | None = Field(description="Evento pedido em `id_evento`, ou nulo.", examples=[85781])
     id: str = Field(description="Identificador da votação.", examples=["1713431-120"])
     uri: str = Field(description="Endereço da votação na API.", examples=[_URI_VOTACAO])
     data: str = Field(description="Dia da votação, em YYYY-MM-DD.", examples=["2023-05-30"])
@@ -64,6 +55,25 @@ class OutputCamaraVotacoes(OutputRaiz):
     )
     sigla_orgao: str = Field(description="Sigla do órgão em que a votação ocorreu.", examples=["CCJC"])
     uri_orgao: str = Field(description="Endereço do órgão na API.", examples=[_URI_CCJC])
+
+
+class _IdsPedidos(OutputRaiz):
+    """Colunas dos ids pedidos; vêm antes das de ``_Votacao`` por estarem à direita na lista de bases."""
+
+    id_proposicao: int | None = Field(
+        description="Proposição pedida em `id_proposicao`, ou nulo.", examples=[2239462]
+    )
+    id_orgao: int | None = Field(description="Órgão pedido em `id_orgao`, ou nulo.", examples=[2003])
+    id_evento: int | None = Field(description="Evento pedido em `id_evento`, ou nulo.", examples=[85781])
+
+
+class OutputCamaraVotacoes(_Votacao, _IdsPedidos):
+    """Votações da Câmara (``/votacoes`` e os sub-recursos de proposição, órgão e evento).
+
+    As três primeiras colunas trazem o id pedido no filtro de mesmo nome e
+    ficam nulas quando a busca não usou aquele filtro.
+    """
+
     uri_evento: str | None = Field(
         description="Endereço do evento (sessão ou reunião) na API, ou nulo.", examples=[_URI_EVENTO]
     )
@@ -84,8 +94,8 @@ class OutputCamaraVotacoes(OutputRaiz):
     )
 
 
-class OutputCamaraVotacoesDetalhes(OutputRaiz):
-    """Detalhes de uma votação da Câmara (``/votacoes/{id}``)."""
+class _InicioDoDetalhe(OutputRaiz):
+    """O id pedido e os dois campos que a API manda antes do ``id``; vêm antes das colunas de ``_Votacao``."""
 
     id_votacao: str = Field(description="Votação pedida em `id_votacao`.", examples=["1713431-120"])
     efeitos_registrados: list[dict[str, Any]] = Field(
@@ -104,15 +114,11 @@ class OutputCamaraVotacoesDetalhes(OutputRaiz):
             "dataApresentacao": "2019-04-03T21:31",
         }]],
     )
-    id: str = Field(description="Identificador da votação.", examples=["1713431-120"])
-    uri: str = Field(description="Endereço da votação na API.", examples=[_URI_VOTACAO])
-    data: str = Field(description="Dia da votação, em YYYY-MM-DD.", examples=["2023-05-30"])
-    data_hora_registro: str | None = Field(
-        description="Data e hora do registro da votação, em ISO 8601 sem fuso, ou nulo.",
-        examples=["2023-05-30T15:21:30"],
-    )
-    sigla_orgao: str = Field(description="Sigla do órgão em que a votação ocorreu.", examples=["CCJC"])
-    uri_orgao: str = Field(description="Endereço do órgão na API.", examples=[_URI_CCJC])
+
+
+class OutputCamaraVotacoesDetalhes(_Votacao, _InicioDoDetalhe):
+    """Detalhes de uma votação da Câmara (``/votacoes/{id}``)."""
+
     id_orgao: int = Field(description="Identificador do órgão.", examples=[2003])
     uri_evento: str | None = Field(description="Endereço do evento na API, ou nulo.", examples=[_URI_EVENTO])
     id_evento: int | None = Field(description="Identificador do evento, ou nulo.", examples=[68223])

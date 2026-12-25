@@ -34,6 +34,7 @@ O passo a passo para acrescentar uma tabela está no ``CONTRIBUTING.md``.
 """
 
 import calendar
+import csv
 import glob
 import os
 import re
@@ -50,7 +51,7 @@ import pandas as pd
 import requests
 
 from .base_scraper import BaseScraper
-from .corpo_json import TRECHO, exigir_json, ler_json
+from .corpo_json import TRECHO, exigir_csv, exigir_json, ler_json
 from .exceptions import APIError, ValidationError
 from .schemas.base import campos_de_dia
 from .utils import API_CAMARA, API_SENADO, API_SENADO_ADM, nivel_de_pilha_fora_do_pacote
@@ -60,6 +61,9 @@ FILTROS_DE_DATA = {'data_inicio': 'dataInicio', 'data_fim': 'dataFim'}
 
 #: Formato de data (de ``strftime``) de boa parte das rotas do Senado, em ``Rota.formato_data``: ``20241231``.
 AAAAMMDD = "%Y%m%d"
+
+#: Formato da resposta que toda rota lê: o JSON. Os demais vêm de :attr:`Rota.formatos`.
+FORMATO_PADRAO = "json"
 
 #: Ordenação por ``id`` crescente, que mantém estável a paginação das listas da Câmara (em ``Rota.fixos``).
 #: Só nas listas que a aceitam: boa parte dos sub-recursos responde 400 a ``ordenarPor``.
@@ -130,6 +134,11 @@ class Rota:
             de fora está fora do formato. A barra que um grupo casa fica
             no caminho: ``(?P<lista>[a-z]+/[A-Za-z]+)`` atende ``/{lista}``. Esse
             grupo não deve casar o ponto, que formaria ``..`` e mudaria a rota.
+        formatos: Formato -> caminho da mesma consulta em outro formato, que o
+            parâmetro ``formato`` de ``raspar()`` escolhe (o padrão,
+            :data:`FORMATO_PADRAO`, é o ``caminho``). O caminho alternativo tem os
+            mesmos campos que o ``caminho``. O formato ``csv`` é lido pelo
+            :attr:`APIScraper.colunas_csv` da tabela; os demais, como JSON.
 
     Além de ``{id}`` e dos grupos de ``padrao_id``, o caminho pode ter
     ``{<parâmetro de raspar()>}``, como ``{data_inicio}``: o parâmetro vai no
@@ -150,6 +159,7 @@ class Rota:
     exige_um_de: tuple[str, ...] = ()
     corpo_vazio_sem_registros: bool = False
     padrao_id: str | None = None
+    formatos: dict[str, str] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         """Confere as combinações que ``exige_um_de``, ``padrao_id``, ``calendario`` e o corpo vazio pedem.
@@ -162,7 +172,8 @@ class Rota:
                 API sem declarar ``coluna_data`` para o corte; se mandar ``data_fim`` com
                 ``coluna_data`` fora da query da rota ``'ano'`` (o dia seguinte ao fim da janela
                 cairia noutro ano ou mês, e só a query anual sabe ir sem ``data_fim``); ou se a
-                rota ``corpo_vazio_sem_registros`` for paginada.
+                rota ``corpo_vazio_sem_registros`` ou com ``formatos`` for paginada; ou se um caminho de
+                ``formatos`` não tiver os mesmos campos do ``caminho``, ou repetir o formato padrão.
         """
         if self.calendario is not None:
             self._conferir_calendario()
@@ -178,6 +189,18 @@ class Rota:
         if self.corpo_vazio_sem_registros and self.paginada:
             # Na paginada, o corpo vazio sem X-Total-Count é falha, e não busca vazia.
             raise TypeError(f"Rota {self.caminho}: 'corpo_vazio_sem_registros' não vale na rota paginada.")
+        if self.formatos and self.paginada:
+            # O CSV não traz o total que conta as páginas.
+            raise TypeError(f"Rota {self.caminho}: 'formatos' não vale na rota paginada.")
+        campos = sorted(_CAMPO_DO_CAMINHO.findall(self.caminho))
+        diferentes = [
+            caminho for caminho in self.formatos.values() if sorted(_CAMPO_DO_CAMINHO.findall(caminho)) != campos
+        ]
+        if diferentes or FORMATO_PADRAO in self.formatos:
+            raise TypeError(
+                f"Rota {self.caminho}: os caminhos de 'formatos' precisam dos mesmos campos do caminho, e o formato "
+                f"padrão ({FORMATO_PADRAO!r}) é o próprio caminho; vieram {self.formatos}."
+            )
 
     def _conferir_calendario(self) -> None:
         """Levanta ``TypeError`` se a rota ``calendario`` sair das combinações de :meth:`__post_init__`."""
@@ -240,11 +263,13 @@ class Rota:
 
     @cached_property
     def lidos(self) -> frozenset[str]:
-        """Os parâmetros de ``raspar()`` que a rota lê, fora o id: os filtros, os do caminho e o ``data_fim`` local.
+        """Os parâmetros de ``raspar()`` que a rota lê, fora o id: os filtros, os do caminho e os locais.
 
-        A rota de :attr:`corta_data_fim` não manda ``data_fim`` à API, mas o lê para cortar o último período.
+        A rota de :attr:`corta_data_fim` não manda ``data_fim`` à API, mas o lê para cortar o último período; a
+        rota com ``formatos`` lê ``formato`` para escolher o caminho.
         """
-        return frozenset((*self.filtros, *self.no_caminho, *(('data_fim',) if self.corta_data_fim else ())))
+        locais = (*(('data_fim',) if self.corta_data_fim else ()), *(('formato',) if self.formatos else ()))
+        return frozenset((*self.filtros, *self.no_caminho, *locais))
 
     def periodo_livre(self, kwargs: dict[str, Any]) -> bool:
         """Diz se a consulta tem um filtro de ``dispensam_periodo``, com que a API não limita o período.
@@ -352,6 +377,33 @@ def _aceita_nulo(anotacao: Any) -> bool:
     return get_origin(anotacao) in (Union, types.UnionType) and type(None) in get_args(anotacao)
 
 
+# Booleano dos CSVs da API administrativa do Senado: S/N nos de pessoal, true/false nos de contratações.
+_BOOLEANO_CSV = {"S": True, "N": False, "true": True, "false": False}
+
+# Accept da consulta em CSV.
+_ACCEPT_CSV = "text/csv, application/json"
+
+# Número escrito à brasileira, com vírgula decimal e, se houver, ponto de milhar: ``1.915,00``, ``-0,5``.
+_NUMERO_COM_VIRGULA = r"-?(?:\d{1,3}(?:\.\d{3})+|\d+),\d+"
+
+
+def _ponto_decimal(serie: pd.Series) -> pd.Series:
+    """O texto com vírgula decimal (``1.331,12``) com ponto (``1331.12``); o resto fica como veio.
+
+    O que não é número (``1,234.50``) fica como veio, para :meth:`APIScraper._tipar` recusar.
+    """
+    if pd.api.types.is_numeric_dtype(serie):
+        return serie
+    # Sem o acessor .str, que recusa a coluna object só de números: a coluna pode vir assim do JSON.
+    virgula = serie.map(lambda valor: isinstance(valor, str) and re.fullmatch(_NUMERO_COM_VIRGULA, valor) is not None)
+    virgula = virgula.astype(bool)
+    if not virgula.any():
+        return serie
+    serie = serie.copy()
+    serie[virgula] = [valor.replace(".", "").replace(",", ".") for valor in serie[virgula]]
+    return serie
+
+
 # Dtype numérico -> como a mensagem de erro chama a coluna e os valores que ela aceita.
 _ROTULO_NUMERICO = {"Int64": ("inteira", "inteiros"), "float64": ("numérica", "números")}
 
@@ -386,6 +438,10 @@ class APIScraper(BaseScraper):
         coluna_id: Coluna que identifica o registro, ou tupla de colunas (chave
             composta), para tirar repetição entre as janelas de um período dividido
             (ver :class:`BaseScraper`).
+        colunas_csv: Cabeçalho do CSV -> coluna do schema de saída, na tabela que tem
+            rota com o formato ``csv``. A coluna fora daqui sai nula no CSV. O cabeçalho
+            vazio (``""``) é o valor que cada linha traz depois da última coluna do
+            cabeçalho, quando a API esquece o nome dela.
     """
 
     nome: ClassVar[str]
@@ -393,6 +449,7 @@ class APIScraper(BaseScraper):
     rotas: ClassVar[dict[str | None, Rota]] = {}
     # Parâmetros que vão à API no formato de data da rota: o período e os campos Dia do schema de entrada.
     _campos_de_dia: ClassVar[frozenset[str]] = frozenset(FILTROS_DE_DATA)
+    colunas_csv: ClassVar[Mapping[str, str]] = {}
 
     # Máximo de itens por página que a Câmara aceita.
     ITENS_POR_PAGINA = 100
@@ -404,7 +461,8 @@ class APIScraper(BaseScraper):
             TypeError: Se uma rota com ``coluna_data`` divide o período e a tabela não
                 declara ``coluna_id``: as linhas do dia seguinte entram em duas janelas
                 vizinhas e só saem repetidas com ela. Também se ``coluna_id`` for inválida
-                (ver :meth:`_conferir_coluna_id`).
+                (ver :meth:`_conferir_coluna_id`), ou se a tabela tiver rota com o formato
+                ``csv`` e ``colunas_csv`` vazio ou com coluna que o parser não lê.
         """
         declarou = 'colunas' in cls.__dict__
         super().__init_subclass__(**kwargs)
@@ -415,6 +473,13 @@ class APIScraper(BaseScraper):
         if cls.schema_entrada is not None:
             cls._campos_de_dia = campos_de_dia(cls.schema_entrada)
         cls._conferir_coluna_id()
+        if any('csv' in rota.formatos for rota in cls.rotas.values()):
+            fora = sorted(set(cls.colunas_csv.values()) - set(cls.colunas))
+            if not cls.colunas_csv or fora:
+                raise TypeError(
+                    f"{cls.__name__}: rota com o formato 'csv' exige 'colunas_csv' com colunas do schema de saída "
+                    f"que o parser lê (fora: {fora})."
+                )
 
     @classmethod
     def _conferir_coluna_id(cls) -> None:
@@ -439,6 +504,7 @@ class APIScraper(BaseScraper):
         self.sleep_time = 0.5
         self._url = self.api_raiz
         self._rota_atual: Rota | None = None
+        self._formato = FORMATO_PADRAO
         self._total_esperado: int | None = None
 
     @property
@@ -446,8 +512,9 @@ class APIScraper(BaseScraper):
         return self._url
 
     @property
-    def type(self) -> Literal['JSON', 'HTML']:
-        return 'JSON'
+    def type(self) -> Literal['JSON', 'HTML', 'CSV']:
+        """O formato da consulta em curso: ``CSV`` quando ``formato='csv'``, ``JSON`` nas demais."""
+        return 'CSV' if self._formato == 'csv' else 'JSON'
 
     @property
     def query_page_name(self) -> str:
@@ -545,7 +612,16 @@ class APIScraper(BaseScraper):
         ids = self.parametros_de_id()
         chave, rota = self._escolher_rota(kwargs)
         onde = f"com '{chave}'" if chave else "sem id"
-        recusados = [nome for nome, valor in kwargs.items() if _tem_valor(valor) and nome not in (*ids, *rota.lidos)]
+        formato = kwargs.get('formato') or FORMATO_PADRAO
+        if formato != FORMATO_PADRAO and formato not in rota.formatos:
+            raise ValidationError(
+                f"{metodo} não tem o formato {formato!r} {onde}: {rota.caminho} só sai em "
+                f"{[FORMATO_PADRAO, *rota.formatos]}."
+            )
+        # O formato que a rota não tem já foi recusado acima; o padrão vale em toda rota.
+        recusados = [
+            nome for nome, valor in kwargs.items() if _tem_valor(valor) and nome not in (*ids, *rota.lidos, 'formato')
+        ]
         if recusados:
             raise ValidationError(
                 f"{metodo} não aceita {recusados} {onde}: a API não filtra {rota.caminho} por eles. "
@@ -674,6 +750,14 @@ class APIScraper(BaseScraper):
         """
         chave, rota = self._escolher_rota(kwargs)
         self._rota_atual = rota
+        self._formato = kwargs.get('formato') or FORMATO_PADRAO
+        # A API administrativa do Senado responde 406 ao CSV pedido só com o Accept do JSON e, na rota que
+        # rotula o CSV como JSON (/contratacoes/empresas/csv), também só com o do CSV. Depois do CSV, a
+        # consulta seguinte volta ao JSON (o Accept que a tabela pôs no __init__ fica nas demais).
+        if self.type == 'CSV':
+            self.session.headers["Accept"] = _ACCEPT_CSV
+        elif self.session.headers.get("Accept") == _ACCEPT_CSV:
+            self.session.headers["Accept"] = "application/json"
         valores = dict(kwargs)
         if rota.coluna_data is not None and valores.get('data_fim'):
             # Sem data_fim, a API vai até o fim do ano de data_inicio: só vale na janela de um ano (a dividida). A
@@ -697,7 +781,7 @@ class APIScraper(BaseScraper):
         elif chave is not None:
             no_caminho['id'] = valores[chave]
         # A barra que padrao_id deixa num grupo separa trechos do caminho.
-        self._url = self.api_raiz + rota.caminho.format(**{
+        self._url = self.api_raiz + rota.formatos.get(self._formato, rota.caminho).format(**{
             nome: quote(str(valor), safe="/" if nome in grupos else "") for nome, valor in no_caminho.items()
         })
         query: dict[str, Any] = dict(rota.fixos)
@@ -757,16 +841,20 @@ class APIScraper(BaseScraper):
         Returns:
             int: Número de páginas (0 sem registros). A rota não paginada tem uma
             página, ou nenhuma se ``dados`` vier vazio (ou o corpo, na rota
-            ``corpo_vazio_sem_registros``).
+            ``corpo_vazio_sem_registros``; no CSV, se só vier o cabeçalho).
 
         Raises:
             APIError: Se a API recusar a consulta (4xx), com a explicação que ela
-                dá, ou se a rota paginada vier sem o header ``X-Total-Count``.
+                dá; se a rota paginada vier sem o header ``X-Total-Count``; ou se a
+                consulta em CSV não vier em CSV (uma página de manutenção, por exemplo).
         """
         self._levantar_se_recusada(r0)
         self._total_esperado = None
         if self._rota_atual is not None and self._rota_atual.corpo_vazio_sem_registros and not r0.content.strip():
             return 0
+        if self.type == 'CSV':
+            # Rota com formatos não é paginada; o CSV vale uma página, ou nenhuma se só trouxer o cabeçalho.
+            return 1 if b"\n" in exigir_csv(r0, self.nome_buscador).content.strip() else 0
         total = r0.headers.get('X-Total-Count', '')
         self._total_esperado = int(total) if total.isdigit() else None
         if self._paginada:
@@ -819,25 +907,29 @@ class APIScraper(BaseScraper):
         return pasta
 
     def _parse_page(self, path: str) -> pd.DataFrame:
-        """Lê uma página JSON: um registro por linha, com as colunas do schema de saída.
+        """Lê uma página, JSON ou CSV: um registro por linha, com as colunas do schema de saída.
 
         Args:
             path: Página gravada.
 
         Returns:
-            pd.DataFrame: As colunas de ``self.colunas`` (as do schema, sem as de id).
+            pd.DataFrame: As colunas de ``self.colunas`` (as do schema, sem as de id). No CSV,
+            a coluna fora de ``colunas_csv`` sai nula.
 
         Raises:
             ScraperError: Se nenhum registro da página puder ser lido (ver
                 :meth:`AbstractScraper._conferir_itens`).
-            APIError: Se a resposta não tiver ``dados``.
+            APIError: Se a resposta não tiver ``dados``, ou se o CSV não trouxer uma coluna de ``colunas_csv``.
         """
         campos = self.schema_saida.model_fields if self.schema_saida is not None else {}
+        if self.type == 'CSV':
+            tabela = self._tabela_csv(path, campos)
+            self._conferir_itens(path, [], len(tabela))
+            return self._tipar(tabela)
         obrigatorias = [coluna for coluna in self.colunas if not _aceita_nulo(campos[coluna].annotation)]
         linhas = []
         erros: list[Exception] = []
-        for item in self._itens(ler_json(path)):
-            plano = achatar(item)
+        for plano in map(achatar, self._itens(ler_json(path))):
             faltando = [coluna for coluna in obrigatorias if coluna not in plano]
             if faltando:
                 erros.append(KeyError(f"campos obrigatórios ausentes: {faltando}"))
@@ -845,6 +937,48 @@ class APIScraper(BaseScraper):
             linhas.append({coluna: plano.get(coluna) for coluna in self.colunas})
         self._conferir_itens(path, erros, len(linhas))
         return self._tipar(pd.DataFrame(linhas, columns=self.colunas))
+
+    def _tabela_csv(self, path: str, campos: Mapping[str, Any]) -> pd.DataFrame:
+        """Lê uma página CSV (``;``, com aspas) nas colunas de ``colunas_csv``.
+
+        O valor vazio vira nulo, como o que falta no fim da linha mais curta que o cabeçalho, e o
+        ``S`` ou ``N`` da coluna booleana, booleano, para :meth:`_tipar` ler. A coluna do CSV fora
+        de ``colunas_csv`` fica de fora, como o campo do JSON fora do schema, e a coluna do schema
+        que o CSV não traz sai nula.
+
+        Args:
+            path: Página gravada.
+            campos: Os campos do schema de saída.
+
+        Returns:
+            pd.DataFrame: As colunas de ``self.colunas``, ainda sem os dtypes.
+
+        Raises:
+            APIError: Se o cabeçalho não trouxer uma coluna de ``colunas_csv``, ou se uma linha
+                tiver mais valores que ele: a API mudou o CSV, e as colunas sairiam trocadas.
+        """
+        # Com um valor a mais que o cabeçalho, o pandas tomaria a primeira coluna por índice e deslocaria
+        # as outras sem avisar: a leitura é do módulo csv.
+        with open(path, encoding="utf-8-sig", newline="") as arquivo:
+            cabecalhos, *linhas = [linha for linha in csv.reader(arquivo, delimiter=";") if linha]
+        largura = max(map(len, linhas), default=0)
+        if "" in self.colunas_csv and largura > len(cabecalhos):
+            cabecalhos.append("")
+        faltando = [cabecalho for cabecalho in self.colunas_csv if cabecalho not in cabecalhos]
+        if faltando or largura > len(cabecalhos):
+            problema = f"não traz as colunas {faltando}" if faltando else f"traz linha com {largura} valores"
+            raise APIError(
+                f"{self.nome_buscador}: o CSV de {self._url} {problema}, e a coleta parou. Cabeçalho: {cabecalhos}"
+            )
+        tabela = pd.DataFrame([linha + [""] * (len(cabecalhos) - len(linha)) for linha in linhas],
+                              columns=cabecalhos, dtype=str)
+        tabela = tabela[list(self.colunas_csv)].rename(columns=self.colunas_csv)
+        for coluna in tabela.columns:
+            if _dtype(campos[coluna].annotation) == "boolean":
+                # Outro valor fica como veio, para _tipar recusar.
+                tabela[coluna] = tabela[coluna].map(lambda valor: _BOOLEANO_CSV.get(valor, valor))
+        lida: pd.DataFrame = tabela.where(tabela.ne(""), None)
+        return lida.reindex(columns=self.colunas)
 
     def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
         """Põe o dtype que guarda o tipo do schema: inteiro com nulo vira ``Int64``, e não float.
@@ -859,7 +993,7 @@ class APIScraper(BaseScraper):
             pd.DataFrame: O mesmo DataFrame, com os dtypes ajustados.
 
         Raises:
-            APIError: Se uma coluna que o schema declara ``int`` ou ``float`` trouxer valor
+            APIError: Se uma coluna que o schema declara ``int``, ``float`` ou ``bool`` trouxer valor
                 que não é desse tipo (texto, objeto, booleano, infinito e, no inteiro, fração): a API mudou o
                 formato do campo, e convertê-lo em nulo perderia o dado.
         """
@@ -888,6 +1022,12 @@ class APIScraper(BaseScraper):
                         "A API pode ter mudado o formato do campo."
                     )
                 df[coluna] = numeros
+            elif not (fora := df[coluna][df[coluna].notna() & ~df[coluna].map(pd.api.types.is_bool)]).empty:
+                raise APIError(
+                    f"{self.nome_buscador}: a coluna {coluna!r}, que o schema declara booleana, veio de {self._url} "
+                    f"com valores que não são booleanos: {list(dict.fromkeys(map(str, fora)))[:5]}. A API pode ter "
+                    "mudado o formato do campo."
+                )
             df[coluna] = df[coluna].astype(dtype)
         return df
 
@@ -1240,9 +1380,10 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
     lista de registros dentro de ``data``, ao lado de ``statusCode`` e ``msg`` (o
     ``registros`` padrão), ou direto (``registros = ()``). É JSON nativo, sem o XML
     convertido da API legislativa. O ``statusCode`` de erro dentro da resposta levanta
-    ``APIError``, mesmo com HTTP 200. A consulta sem registros (o ano sem despesas, o
-    senador sem dados) responde 404 sem corpo e sai sem linhas; o 404 com corpo (rota
-    inexistente) continua erro.
+    ``APIError``, mesmo com HTTP 200. O valor em reais que vem como texto com vírgula decimal
+    (``"1.915,00"``, no CSV e em parte do JSON) vira número nas colunas ``float``. A consulta
+    sem registros (o ano sem despesas, o senador sem dados) responde 404 sem corpo e sai sem
+    linhas; o 404 com corpo (rota inexistente) continua erro.
     """
 
     api_raiz = API_SENADO_ADM
@@ -1268,3 +1409,14 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
                 status_code=status,
             )
         return super()._itens(corpo)
+
+    def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Põe os dtypes como :class:`APIScraper`, com o texto em vírgula decimal (``"1.915,00"``) lido como número.
+
+        A API escreve assim os valores em reais no CSV e, em parte das rotas, também no JSON.
+        """
+        campos = self.schema_saida.model_fields if self.schema_saida is not None else {}
+        for coluna, campo in campos.items():
+            if coluna in df.columns and _dtype(campo.annotation) == "float64":
+                df[coluna] = _ponto_decimal(df[coluna])
+        return super()._tipar(df)

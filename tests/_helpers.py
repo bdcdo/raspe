@@ -11,7 +11,7 @@ from contextlib import asynccontextmanager
 from functools import cache
 from http import HTTPStatus
 from pathlib import Path
-from typing import TypeVar
+from typing import Any, TypeVar
 from urllib.parse import urlsplit
 
 import pandas as pd
@@ -128,11 +128,31 @@ def registrar_api(url: str, amostra: str, **params: str) -> None:
         amostra: ``<tabela>/<cenário>``, sem ``.json`` (ver :func:`amostra_api`).
         **params: A query, que tem de ser exatamente esta.
     """
+    _registrar_amostra(url, f"{amostra}.json", "application/json", params)
+
+
+def registrar_csv_api(url: str, amostra: str, **params: str) -> None:
+    """Como :func:`registrar_api`, para a resposta em CSV (o ``formato="csv"`` da tabela).
+
+    Exige o Accept do CSV: só com o do JSON, a API administrativa do Senado responde 406.
+
+    Args:
+        url: Endereço da rota, sem a query.
+        amostra: ``<tabela>/<cenário>``, sem ``.csv`` (ver :func:`amostra_api`).
+        **params: A query, que tem de ser exatamente esta.
+    """
+    _registrar_amostra(url, f"{amostra}.csv", "text/csv;charset=UTF-8", params,
+                       matchers.header_matcher({"Accept": "text/csv, application/json"}))
+
+
+def _registrar_amostra(
+    url: str, arquivo: str, tipo: str, params: dict[str, str], *extras: Any
+) -> None:
     responses.add(
         responses.GET, url,
-        body=amostra_api(f"{amostra}.json"),
-        content_type="application/json",
-        match=[matchers.query_param_matcher(params)],
+        body=amostra_api(arquivo),
+        content_type=tipo,
+        match=[matchers.query_param_matcher(params), *extras],
     )
 
 
