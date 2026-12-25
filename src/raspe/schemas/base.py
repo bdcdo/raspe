@@ -40,8 +40,19 @@ TextoAparado = Annotated[str, StringConstraints(strip_whitespace=True)]
 TextoMaiusculo = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)]
 
 
-def _sem_caixa_nem_acento(texto: str) -> str:
-    """Apara o texto e tira dele a caixa e os acentos, para comparar grafias."""
+def sem_caixa_nem_acento(texto: str) -> str:
+    """Apara o texto e tira dele a caixa e os acentos, para comparar grafias.
+
+    Args:
+        texto: O texto a comparar.
+
+    Returns:
+        str: O texto aparado, em minúsculas e sem acentos.
+
+    Examples:
+        >>> sem_caixa_nem_acento(" Lei Ordinária ")
+        'lei ordinaria'
+    """
     decomposto = unicodedata.normalize("NFKD", texto.strip().casefold())
     return "".join(c for c in decomposto if not unicodedata.combining(c))
 
@@ -64,11 +75,11 @@ def na_grafia_do_portal(opcoes: Any) -> Callable[[object], object]:
         >>> na_grafia_do_portal(Literal["", "Lei Ordinária"])(" lei ordinaria ")
         'Lei Ordinária'
     """
-    canonicas = {_sem_caixa_nem_acento(opcao): opcao for opcao in get_args(opcoes)}
+    canonicas = {sem_caixa_nem_acento(opcao): opcao for opcao in get_args(opcoes)}
 
     def validar(valor: object) -> object:
         if isinstance(valor, str):
-            return canonicas.get(_sem_caixa_nem_acento(valor), valor)
+            return canonicas.get(sem_caixa_nem_acento(valor), valor)
         return valor
 
     return validar

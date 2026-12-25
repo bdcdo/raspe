@@ -173,7 +173,7 @@ class TestTipoMateria:
     @pytest.mark.parametrize(
         "tipo_materia",
         # "Ato da Mesa" é tipo da legislação interna da Câmara, fora da federal que o raspador busca.
-        ["PL", "Tipo Inexistente", "Ato da Mesa", "Lei Ordinária,PL"],
+        ["PL", "Tipo Inexistente", "Ato da Mesa", "Lei Ordinária,PL", " , "],
     )
     def test_tipo_fora_das_opcoes_do_portal_levanta(self, scraper, tipo_materia):
         """``tipo=PL`` e ``tipo=Tipo Inexistente`` voltam a busca vazia, sem aviso."""
@@ -181,6 +181,9 @@ class TestTipoMateria:
             scraper.raspar(pesquisa="doenças raras", tipo_materia=tipo_materia)
 
     @responses.activate
-    def test_erro_sugere_o_tipo_parecido(self, scraper):
-        with pytest.raises(ValidationError, match="Você quis dizer 'Lei Ordinária'"):
-            scraper.raspar(pesquisa="doenças raras", tipo_materia="Lei Ordinaira")
+    @pytest.mark.parametrize(
+        ("tipo_materia", "parecido"), [("Lei Ordinaira", "Lei Ordinária"), ("LEI COMPLEMENTA", "Lei Complementar")]
+    )
+    def test_erro_sugere_o_tipo_parecido(self, scraper, tipo_materia, parecido):
+        with pytest.raises(ValidationError, match=f"Você quis dizer '{parecido}'"):
+            scraper.raspar(pesquisa="doenças raras", tipo_materia=tipo_materia)
