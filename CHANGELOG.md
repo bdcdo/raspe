@@ -8,6 +8,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionado aviso em `raspe.senado_sessoes_resultados()` quando o período toca abril de 2017 a outubro de 2022,
+  meses que a API não traz; o aviso indica `itens_resultado` de `raspe.senado_sessoes_pauta()` (#29).
 - Adicionado `raspe.camara_arquivos()`, que lê como DataFrame os 33 arquivos de dados abertos da Câmara, um por
   chamada: os anuais (votações, votos, orientações, proposições, eventos, licitações e a cota parlamentar de todos os
   deputados num ano), o de órgãos por legislatura e os únicos (deputados, frentes, grupos, órgãos, funcionários). Sem

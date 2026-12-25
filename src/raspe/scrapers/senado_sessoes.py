@@ -24,7 +24,7 @@ Regras da API, vistas ao vivo em 2026-12-24:
   não traz nada de abril de 2017 a outubro de 2022, salvo uma sessão de julho de 2018 (ali,
   o resultado está em ``itens_resultado`` da pauta). Até 2018, o item vem sem a
   deliberação (``indicador_deliberacao`` sempre 0, sem ``texto_resultado``: 44.630 itens
-  vistos). A data da sessão vem em AAAA-MM-DD
+  vistos). A consulta que toca a lacuna avisa (``UserWarning``). A data da sessão vem em AAAA-MM-DD
   até 2018 e em DD/MM/AAAA desde novembro de 2022 (a base corta o período nos dois). A
   sessão sem item apreciado (711 de 2.754, todas depois de 2010) não dá linha.
 - ``/plenario/encontro/{codigo}/pauta`` responde 200 sem corpo na sessão sem pauta (as
@@ -51,7 +51,12 @@ Exemplo:
     >>> raspe.senado_sessoes_resultados().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
 """
 
+import warnings
+from datetime import date
+from typing import Any
+
 from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper
+
 from ..schemas.senado_sessoes import (
     InputSenadoPorSessao,
     InputSenadoSessoes,
@@ -61,6 +66,11 @@ from ..schemas.senado_sessoes import (
     OutputSenadoSessoesPauta,
     OutputSenadoSessoesResultados,
 )
+from ..utils import nivel_de_pilha_fora_do_pacote
+
+# Meses sem resultados em /plenario/resultado/mes (vistos em 2026-12-24).
+_INICIO_DA_LACUNA = "2017-04-01"
+_FIM_DA_LACUNA = "2022-10-31"
 
 
 class ScraperSenadoSessoes(SenadoAPIScraper):
@@ -148,3 +158,21 @@ class ScraperSenadoSessoesResultados(SenadoAPIScraper):
             formato_data=AAAAMMDD,
         ),
     }
+
+    def _validar_parametros(self, **kwargs: Any) -> dict[str, Any]:
+        """Valida como a base e avisa quando o período toca a lacuna da API.
+
+        Warns:
+            UserWarning: Se o período pedido toca abril de 2017 a outubro de 2022, que a
+                rota não traz (salvo uma sessão de julho de 2018).
+        """
+        kwargs = super()._validar_parametros(**kwargs)
+        fim = kwargs.get("data_fim") or date.today().isoformat()
+        if kwargs.get("data_inicio") and kwargs["data_inicio"] <= _FIM_DA_LACUNA and fim >= _INICIO_DA_LACUNA:
+            warnings.warn(
+                f"{self.nome_buscador}: a API não traz resultados de abril de 2017 a outubro de 2022 (salvo uma "
+                "sessão de julho de 2018), e o período pedido toca essa lacuna. Para ela, use "
+                "senado_sessoes_pauta(), que traz o resultado em itens_resultado.",
+                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            )
+        return kwargs

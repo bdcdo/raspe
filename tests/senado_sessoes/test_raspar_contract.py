@@ -263,6 +263,16 @@ class TestResultados:
         assert df.empty
         assert list(df.columns) == OutputSenadoSessoesResultados.colunas()
 
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_periodo_na_lacuna_avisa(self, scraper):
+        """De abril de 2017 a outubro de 2022 a API não traz resultados: a consulta avisa e indica a pauta."""
+        _registrar("resultado/mes/20221031", "senado_sessoes_resultados", "no_results")
+
+        with pytest.warns(UserWarning, match=r"abril de 2017 a outubro de 2022.*senado_sessoes_pauta\(\)"):
+            df = scraper.raspar(data_inicio="2022-10-31", data_fim="2022-10-31")
+
+        assert df.empty and list(df.columns) == OutputSenadoSessoesResultados.colunas()
+
     def test_sem_periodo_e_recusado(self, scraper):
         with pytest.raises(ValidationError, match="data_inicio"):
             scraper.raspar()
