@@ -6,10 +6,12 @@ from typing import Any
 
 import pandas as pd
 import pytest
+import requests
 import responses
-from pydantic import Field
+from pydantic import Field, model_validator
 from responses import matchers
 
+from raspe import api_scraper
 from raspe.api_scraper import (
     API_CAMARA,
     API_SENADO_ADM,
@@ -119,16 +121,17 @@ def test_calendario_ano_com_filtro_que_dispensa_o_periodo_nao_tira_data_fim_de_o
     assert query == {"di": "2015-01-01", "df": "2025-01-01"}
 
 
+class _SaidaCamara(OutputRaiz):
+    id: int = Field(description="Id.", examples=[1])
+    data_hora_inicio: str = Field(description="Início.", examples=["2024-01-01"])
+
+
 @responses.activate
 def test_contagem_do_total_com_coluna_id_composta_usa_as_colunas_do_schema():
     """Dois registros com o mesmo id e dias diferentes são dois, como o X-Total-Count diz: sem aviso."""
 
-    class _Saida(OutputRaiz):
-        id: int = Field(description="Id.", examples=[1])
-        data_hora_inicio: str = Field(description="Início.", examples=["2024-01-01"])
-
     classe = type("Composta", (APIScraper,), {
-        "nome": "X", "api_raiz": API_CAMARA, "coluna_id": ("id", "data_hora_inicio"), "schema_saida": _Saida,
+        "nome": "X", "api_raiz": API_CAMARA, "coluna_id": ("id", "data_hora_inicio"), "schema_saida": _SaidaCamara,
         "rotas": {None: Rota("/x", paginada=True)},
     })
     responses.add(responses.GET, API_CAMARA + "/x", headers={"X-Total-Count": "2"}, json={"dados": [
@@ -841,8 +844,9 @@ def test_float_redondo_fica_float64():
     pd.testing.assert_series_equal(df["valor"], pd.Series([102.0, 0.0, None, None, 7.5], name="valor"))
 
 
-@pytest.mark.parametrize("valor", ["sete", {"@nil": "true"}, True, "inf"])
+@pytest.mark.parametrize("valor", ["sete", {"@nil": "true"}, True, "inf", float("inf")])
 def test_float_invalido_levanta_com_a_tabela_e_a_coluna(valor):
+    """O infinito como número (o ``Infinity`` do JSON) chega numa coluna que o pandas já monta float64."""
     with pytest.raises(APIError, match=r"SENADO_SINTETICO: a coluna 'valor'.*declara numérica.*não são números: \["):
         _SenadoComValor(debug=False)._tipar(pd.DataFrame({"valor": [valor, 1.5]}))
 
@@ -1136,3 +1140,72 @@ class TestFormatoCsv:
     def test_formatos_em_rota_paginada_levanta(self):
         with pytest.raises(TypeError, match="paginada"):
             Rota("/v1/valores", paginada=True, formatos={"csv": "/v1/valores/csv"})
+
+
+class TestLeitura:
+    """Cada página é decodificada uma vez, e a coluna já tipada não passa de novo pela conversão."""
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_pagina_decodificada_uma_vez(self, mocker):
+        """Antes, a rota sem paginação decodificava a página ao contar, ao gravar, ao conferir o total e no parser."""
+        responses.add(responses.GET, API_CAMARA + "/x", headers={"X-Total-Count": "2"}, json={"dados": [
+            {"id": 1, "dataHoraInicio": "2024-01-01"}, {"id": 2, "dataHoraInicio": "2024-01-02"},
+        ]})
+        json_da_resposta = mocker.spy(requests.Response, "json")
+        ler_do_arquivo = mocker.spy(api_scraper, "ler_json")
+
+        df = _Camara(debug=False).raspar()
+
+        assert df["id"].tolist() == [1, 2]
+        assert json_da_resposta.call_count == 1
+        assert ler_do_arquivo.call_count == 0
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_coleta_que_falha_nao_deixa_registros_guardados(self):
+        """O total que não bate, com os avisos como erro, para a coleta antes da leitura das páginas."""
+        responses.add(responses.GET, API_CAMARA + "/x", headers={"X-Total-Count": "3"},
+                      json={"dados": [{"id": 1, "dataHoraInicio": "2024-01-01"}]})
+        scraper = _Camara(debug=False)
+
+        with pytest.raises(UserWarning, match="a API informou 3 registros"):
+            scraper.raspar()
+
+        assert scraper._planos == {}
+
+    def test_pagina_sem_corpo_guardado_e_lida_do_arquivo(self, tmp_path):
+        """Fora da coleta (a página gravada antes, lida depois), o parser lê o arquivo."""
+        pagina = tmp_path / "pagina.json"
+        pagina.write_text(json.dumps({"dados": [{"id": 1, "dataHoraInicio": "2024-01-01"}]}), encoding="utf-8")
+
+        assert _Camara(debug=False)._parse_page(str(pagina))["id"].tolist() == [1]
+
+    def test_tipar_pula_a_coluna_que_ja_tem_o_dtype(self, mocker):
+        """O parser tipa cada página, e a coleta tipa de novo só o que ainda não está no dtype (as colunas de id)."""
+        df = pd.DataFrame({"id_senador": pd.array([5672, None], dtype="Int64"), "codigo": ["1", "2"]})
+        convertidas = mocker.spy(pd, "to_numeric")
+
+        df = _Senado(debug=False)._tipar(df)
+
+        assert [chamada.args[0].name for chamada in convertidas.call_args_list] == ["codigo"]
+        assert df.dtypes[["id_senador", "codigo"]].tolist() == ["Int64", "Int64"]
+
+
+class _Camara(APIScraper):
+    nome = "CAMARA_SINTETICO"
+    api_raiz = API_CAMARA
+    schema_saida = _SaidaCamara
+    rotas = {None: Rota("/x")}
+
+
+class _InputComRegra(InputBase):
+    a: int | None = Field(default=None, description="A.", examples=[1])
+
+    @model_validator(mode="after")
+    def _regra(self):
+        raise ValueError("a regra do modelo falhou")
+
+
+def test_erro_do_validador_do_modelo_vai_na_mensagem_sem_campo():
+    """O erro do modelo inteiro não tem campo em ``loc``: antes, a tradução levantava IndexError."""
+    with pytest.raises(ValidationError, match=r"inválidos:\n  - a regra do modelo falhou\nParâmetros aceitos"):
+        validar_entrada(_InputComRegra, {"a": 1}, "X.raspar()")

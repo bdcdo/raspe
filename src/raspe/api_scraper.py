@@ -506,6 +506,9 @@ class APIScraper(BaseScraper):
         self._rota_atual: Rota | None = None
         self._formato = FORMATO_PADRAO
         self._total_esperado: int | None = None
+        # Registros achatados de cada página gravada na consulta em curso: a conferência do total e o parser os
+        # leem daqui, sem decodificar o arquivo de novo nem achatar duas vezes.
+        self._planos: dict[str, list[dict[str, Any]]] = {}
 
     @property
     def api_base(self) -> str:
@@ -697,7 +700,11 @@ class APIScraper(BaseScraper):
             pd.DataFrame: As linhas, com o id pedido na coluna de mesmo nome (nulo nas colunas dos ids não usados).
             Na rota com ``coluna_data``, só as linhas de ``data_inicio`` a ``data_fim``.
         """
-        df = super()._coletar(**kwargs)
+        try:
+            df = super()._coletar(**kwargs)
+        finally:
+            # O parser solta os registros de cada página; a coleta que para no meio deixaria os demais guardados.
+            self._planos = {}
         _, rota = self._escolher_rota(kwargs)
         if rota.coluna_data is not None and kwargs.get('data_fim'):
             dias = self._dias(df[rota.coluna_data])
@@ -885,18 +892,18 @@ class APIScraper(BaseScraper):
         """
         pasta = super()._download_data(**kwargs)
         if self._total_esperado is not None:
-            itens = [
-                item for arquivo in sorted(glob.glob(os.path.join(pasta, "*.json")))
-                for item in self._itens(ler_json(arquivo))
+            planos = [
+                plano for arquivo in sorted(glob.glob(os.path.join(pasta, "*.json")))
+                for plano in self._planos_da_pagina(arquivo)
             ]
             # Registro novo no meio da ordenação desloca as páginas: um item sai repetido e outro some, e
             # a contagem bruta ainda bate. Por isso conta os ids distintos, onde a tabela declara um.
             # As colunas da chave são as do schema: conta pelo registro achatado, como o parser.
             ids = self.colunas_id()
             if ids:
-                recebidos = len({tuple(str(plano.get(c)) for c in ids) for plano in map(achatar, itens)})
+                recebidos = len({tuple(str(plano.get(c)) for c in ids) for plano in planos})
             else:
-                recebidos = len(itens)
+                recebidos = len(planos)
             if recebidos != self._total_esperado:
                 warnings.warn(
                     f"{self.nome_buscador}: a API informou {self._total_esperado} registros em {self._url}, mas as "
@@ -905,6 +912,19 @@ class APIScraper(BaseScraper):
                     stacklevel=nivel_de_pilha_fora_do_pacote(),
                 )
         return pasta
+
+    def _gravar_pagina(self, r: requests.Response, arquivo: str) -> Any:
+        """Grava a página e guarda os registros dela, achatados, para :meth:`_planos_da_pagina`."""
+        corpo = super()._gravar_pagina(r, arquivo)
+        if self.type == 'JSON':
+            self._planos[arquivo] = [achatar(item) for item in self._itens(corpo)]
+        return corpo
+
+    def _planos_da_pagina(self, path: str) -> list[dict[str, Any]]:
+        """Os registros achatados de uma página: os guardados ao gravá-la ou, sem eles, os lidos do arquivo."""
+        if path in self._planos:
+            return self._planos[path]
+        return [achatar(item) for item in self._itens(ler_json(path))]
 
     def _parse_page(self, path: str) -> pd.DataFrame:
         """Lê uma página, JSON ou CSV: um registro por linha, com as colunas do schema de saída.
@@ -929,7 +949,9 @@ class APIScraper(BaseScraper):
         obrigatorias = [coluna for coluna in self.colunas if not _aceita_nulo(campos[coluna].annotation)]
         linhas = []
         erros: list[Exception] = []
-        for plano in map(achatar, self._itens(ler_json(path))):
+        planos = self._planos_da_pagina(path)
+        self._planos.pop(path, None)  # lida a página, os registros guardados não servem mais
+        for plano in planos:
             faltando = [coluna for coluna in obrigatorias if coluna not in plano]
             if faltando:
                 erros.append(KeyError(f"campos obrigatórios ausentes: {faltando}"))
@@ -1001,7 +1023,10 @@ class APIScraper(BaseScraper):
             return df
         for coluna, campo in self.schema_saida.model_fields.items():
             dtype = _dtype(campo.annotation)
-            if dtype is None or coluna not in df.columns:
+            # A coluna Int64 ou boolean já passou pela conferência: :meth:`_parse_page` tipa cada página, e
+            # :meth:`_coletar` tipa de novo só o que mudou ao juntar as páginas (as colunas de id). A float64
+            # passa de novo: o pandas já a monta assim do JSON, que pode trazer Infinity.
+            if dtype is None or coluna not in df.columns or (dtype != "float64" and str(df[coluna].dtype) == dtype):
                 continue
             if rotulo := _ROTULO_NUMERICO.get(dtype):
                 numeros = pd.to_numeric(df[coluna], errors="coerce")
