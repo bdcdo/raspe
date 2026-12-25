@@ -4,25 +4,17 @@ from typing import Annotated, ClassVar, Literal
 
 from pydantic import BeforeValidator, Field
 
-from .base import AnoMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin
-
-
-def _em_maiusculas(valor: object) -> object:
-    """Apara e passa o texto para maiúsculas antes da checagem do ``Literal``; o resto passa como veio."""
-    return valor.strip().upper() if isinstance(valor, str) else valor
-
+from .base import AnoMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin, na_grafia_do_portal
 
 # As opções dos filtros do formulário do portal. Ele diferencia a caixa e não avisa do valor que não conhece:
-# uf=df volta vazia, e revogada=n ou revogada=sim voltam sem filtro (visto ao vivo em 2026-12-25). Diferente dos
-# Literal estritos das APIs, estes passam o texto para maiúsculas antes, como o TextoMaiusculo que substituem.
-UFDoPortal = Annotated[
-    Literal[
-        "", "BR", "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE",
-        "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO",
-    ],
-    BeforeValidator(_em_maiusculas),
+# uf=df volta vazia, e revogada=n ou revogada=sim voltam sem filtro (visto ao vivo em 2026-12-25).
+OpcoesUF = Literal[
+    "", "BR", "AC", "AL", "AM", "AP", "BA", "CE", "DF", "ES", "GO", "MA", "MG", "MS", "MT", "PA", "PB", "PE",
+    "PI", "PR", "RJ", "RN", "RO", "RR", "RS", "SC", "SE", "SP", "TO",
 ]
-RevogacaoNoPortal = Annotated[Literal["", "S", "N", "U"], BeforeValidator(_em_maiusculas)]
+OpcoesRevogacao = Literal["", "S", "N", "U"]
+UFDoPortal = Annotated[OpcoesUF, BeforeValidator(na_grafia_do_portal(OpcoesUF))]
+RevogacaoNoPortal = Annotated[OpcoesRevogacao, BeforeValidator(na_grafia_do_portal(OpcoesRevogacao))]
 
 
 class InputCFM(PaginasMixin, AnoMixin, PesquisaOpcionalMixin):

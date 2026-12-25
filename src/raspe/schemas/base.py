@@ -17,7 +17,9 @@ reprova schema concreto que declare um desses nomes com outro tipo.
 
 import difflib
 import types
+import unicodedata
 import warnings
+from collections.abc import Callable, Iterable, Mapping
 from datetime import date
 from typing import Annotated, Any, ClassVar, Literal, Union, get_args, get_origin
 
@@ -36,6 +38,77 @@ TextoAparado = Annotated[str, StringConstraints(strip_whitespace=True)]
 # Sigla que a API escreve em maiúsculas. Parte das rotas do Senado diferencia a caixa (`sigla=pec` volta vazia);
 # nas demais, as variações viram um valor só (uma consulta, e a coluna do id pedido sempre em maiúsculas).
 TextoMaiusculo = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)]
+
+
+def sem_caixa_nem_acento(texto: str) -> str:
+    """Apara o texto e tira dele a caixa e os acentos, para comparar grafias.
+
+    Args:
+        texto: O texto a comparar.
+
+    Returns:
+        str: O texto aparado, em minúsculas e sem acentos.
+
+    Examples:
+        >>> sem_caixa_nem_acento(" Lei Ordinária ")
+        'lei ordinaria'
+    """
+    decomposto = unicodedata.normalize("NFKD", texto.strip().casefold())
+    return "".join(c for c in decomposto if not unicodedata.combining(c))
+
+
+def grafias_do_portal(opcoes: Iterable[str]) -> dict[str, str]:
+    """Liga cada opção de um filtro de portal, sem caixa nem acentos, à grafia do portal.
+
+    Args:
+        opcoes: As opções do filtro, na grafia do portal.
+
+    Returns:
+        dict[str, str]: A opção em :func:`sem_caixa_nem_acento` para a opção na grafia do portal.
+    """
+    return {sem_caixa_nem_acento(opcao): opcao for opcao in opcoes}
+
+
+def sugestao_parecida(nome: str, candidatos: Mapping[str, str]) -> str:
+    """Sugere o candidato mais parecido com um valor desconhecido, para a mensagem de erro.
+
+    Args:
+        nome: O valor desconhecido, como as chaves de ``candidatos``.
+        candidatos: A chave comparada para o valor a sugerir.
+
+    Returns:
+        str: `` (você quis dizer '...'?)``, ou vazio se nenhum candidato é parecido.
+    """
+    parecidos = difflib.get_close_matches(nome, list(candidatos), n=1, cutoff=0.7)
+    return f" (você quis dizer '{candidatos[parecidos[0]]}'?)" if parecidos else ""
+
+
+def na_grafia_do_portal(opcoes: Any) -> Callable[[object], object]:
+    """Validador que troca o texto pela opção do ``Literal`` de mesma grafia, sem contar caixa e acentos.
+
+    Para os filtros de formulário de portal que diferenciam a caixa e não avisam do valor que não
+    conhecem. Usado como ``BeforeValidator`` diante do ``Literal`` com as opções do formulário: o texto
+    que casa com uma opção vai ao portal na grafia dela, e o que não casa passa como veio, para o
+    ``Literal`` recusá-lo com a lista. Diferente dos ``Literal`` estritos das APIs.
+
+    Args:
+        opcoes: O ``Literal`` com as opções do formulário, na grafia do portal.
+
+    Returns:
+        Callable[[object], object]: O validador.
+
+    Examples:
+        >>> na_grafia_do_portal(Literal["", "Lei Ordinária"])(" lei ordinaria ")
+        'Lei Ordinária'
+    """
+    canonicas = grafias_do_portal(get_args(opcoes))
+
+    def validar(valor: object) -> object:
+        if isinstance(valor, str):
+            return canonicas.get(sem_caixa_nem_acento(valor), valor)
+        return valor
+
+    return validar
 
 
 def _normalizar_dia(dia: str | date) -> str | date:
@@ -458,8 +531,7 @@ def _sugestao(nome: str, schema: type[InputBase]) -> str:
     """Sugere o parâmetro válido mais parecido com um nome desconhecido."""
     candidatos = {campo: campo for campo in schema.model_fields}
     candidatos.update(schema.aliases_deprecados)
-    parecidos = difflib.get_close_matches(nome, list(candidatos), n=1, cutoff=0.7)
-    return f" (você quis dizer '{candidatos[parecidos[0]]}'?)" if parecidos else ""
+    return sugestao_parecida(nome, candidatos)
 
 
 def _motivo_do_validador(erro: ErrorDetails) -> str:
