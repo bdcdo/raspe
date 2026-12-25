@@ -40,7 +40,7 @@ Exemplo:
     >>> membros = raspe.senado_comissoes_membros().raspar(id_colegiado=[34, 38])
 """
 
-from ..api_scraper import Rota, SenadoAPIScraper
+from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper
 from ..schemas.senado_comissoes import (
     InputSenadoComissoes,
     InputSenadoComissoesMistasMembros,
@@ -64,21 +64,33 @@ class ScraperSenadoComissoes(SenadoAPIScraper):
     rotas = {None: Rota("/comissao/lista/colegiados")}
 
 
+# As coleções de um colegiado no detalhe, com as de dentro dos blocos e das prorrogações.
+_LISTAS_DO_COLEGIADO = {
+    "Cargos": "Cargo", "Eventos": "Evento", "EventosProrrogacao": "Prorrogacao",
+    "EventosProrrogacao.Eventos": "Evento", "ObservacoesVaga": "ObservacaoVaga",
+    "ObservacoesComissao": "ObservacaoComissao", "MembrosBlocoSF": "PartidoBloco",
+    "MembrosBlocoSF.MembrosSF": "Membro", "MembrosBlocoSF.PartidosBloco": "Partidos", "MembrosBlocoCD": "Membro",
+    "MembrosBlocoCD.MembrosCD": "Membro",
+}
+
+
 class ScraperSenadoComissoesDetalhes(SenadoAPIScraper):
     """Detalhes de colegiados (``/comissao/{codigo}``), uma linha por colegiado.
 
     Cargos, eventos, prorrogações, observações, subcomissões e a composição por bloco
-    (``membros_bloco_sf``, ``membros_bloco_cd``) ficam em listas, como a API as aninha.
+    (``membros_bloco_sf``, ``membros_bloco_cd``) ficam em listas, sempre listas, também as de
+    dentro delas (os membros e os partidos de cada bloco, as coleções de cada subcomissão).
     """
 
     nome = "SENADO_COMISSOES_DETALHES"
     schema_entrada = InputSenadoPorColegiado
     schema_saida = OutputSenadoComissoesDetalhes
     registros = _COLEGIADOS
+    # A subcomissão é um colegiado, com as mesmas coleções.
     listas = {
-        "Cargos": "Cargo", "Eventos": "Evento", "EventosProrrogacao": "Prorrogacao",
-        "ObservacoesVaga": "ObservacaoVaga", "ObservacoesComissao": "ObservacaoComissao",
-        "SubComissao": "Colegiado", "MembrosBlocoSF": "PartidoBloco", "MembrosBlocoCD": "Membro",
+        "SubComissao": "Colegiado",
+        **_LISTAS_DO_COLEGIADO,
+        **{f"SubComissao.{caminho}": chave for caminho, chave in _LISTAS_DO_COLEGIADO.items()},
     }
     rotas = {'id_colegiado': Rota("/comissao/{id}")}
 
@@ -103,6 +115,6 @@ class ScraperSenadoComissoesMistasMembros(SenadoAPIScraper):
     registros = ("*", "ComposiçãoComissaoMista", "Membros", "Membro")
     rotas = {
         'id_colegiado': Rota(
-            "/composicao/comissao/resumida/mista/{id}/{data_inicio}/{data_fim}", formato_data="%Y%m%d"
+            "/composicao/comissao/resumida/mista/{id}/{data_inicio}/{data_fim}", formato_data=AAAAMMDD
         ),
     }

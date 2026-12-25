@@ -175,6 +175,13 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
+- Modificadas as listas de dentro das colunas de lista de `raspe.senado_senadores_legislatura()` (`Suplentes` e
+  `Exercicios` de cada mandato), `raspe.senado_normas_detalhes()` (`itens` de `vides` e `edivs`, `refs` de
+  `disps`), `raspe.senado_blocos_detalhes()` (`liderancas` de cada unidade), `raspe.senado_comissoes_detalhes()`
+  (os membros e partidos de cada bloco, os eventos de cada prorrogação e as coleções de cada subcomissão) e
+  `raspe.senado_sessoes()` (`OradorSessao` de cada tipo de orador): saem como listas, sempre listas, vazias quando
+  faltam, em vez do embrulho do XML convertido (`{"Suplente": ...}`), que trazia um objeto quando havia um item só
+  (#29).
 - Modificado o filtro de um dia em branco (`data` de `raspe.camara_legislaturas()` e `raspe.senado_normas()`,
   `data_referencia` de `raspe.senado_relatorias()` e `raspe.senado_prazos()`): passa a ser recusado com
   `ValidationError`, como os demais filtros das APIs de Dados Abertos, em vez de valer como ausente (#29).

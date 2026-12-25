@@ -26,7 +26,8 @@ _MANDATO_SUPLENTE = {
     "SegundaLegislaturaDoMandato": {"NumeroLegislatura": "57", "DataInicio": "2023-02-01", "DataFim": "2027-01-31"},
     "DescricaoParticipacao": "1º Suplente",
     "Titular": {"DescricaoParticipacao": "Titular", "CodigoParlamentar": "5666", "NomeParlamentar": "Major Olimpio"},
-    "Exercicios": {"Exercicio": [{"CodigoExercicio": "2966", "DataInicio": "2021-03-31"}]},
+    "Exercicios": [{"CodigoExercicio": "2966", "DataInicio": "2021-03-31"}],
+    "Suplentes": [],
 }
 _TELEFONE = {"NumeroTelefone": "33036333", "OrdemPublicacao": "1", "IndicadorFax": "Não"}
 
@@ -198,8 +199,8 @@ class OutputSenadoSenadoresLegislatura(_Contato, _Identificacao, _Legislatura):
     forma_tratamento: str = Field(description="Forma de tratamento, como a API escreve.", examples=["Senador"])
     mandatos: list[dict[str, Any]] = Field(
         description=(
-            "Mandatos do senador na legislatura, quase sempre um, como a API os manda (as listas internas "
-            "ainda embrulhadas, como `Suplentes` > `Suplente`). Os mesmos dados, em colunas, estão em "
+            "Mandatos do senador na legislatura, quase sempre um, com os campos como a API os escreve; "
+            "`Suplentes` e `Exercicios` são sempre listas. Os mesmos dados, em colunas, estão em "
             "`raspe.senado_senadores_mandatos()`."
         ),
         examples=[[_MANDATO_SUPLENTE]],

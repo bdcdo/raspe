@@ -25,16 +25,13 @@ Regras da API, vistas em 2026-12-24:
   (``AILEI/20240715/0``). As três rotas trazem o mesmo detalhe. O ato internacional
   não tem URN: ``url_documento`` termina em ``urn=``.
 - As listas de dentro dos itens do detalhe (``itens`` de ``vides`` e ``edivs``,
-  ``refs`` de ``disps``) ficam como a API as manda, embrulhadas.
+  ``refs`` de ``disps``) também saem como listas, sempre listas.
 - A palavra de ``pesquisa`` é procurada inteira nos termos, sem diferenciar
   maiúsculas nem acentos. ``tipo`` filtra sozinho ou junto com ela; sem nenhum dos dois
   vem o catálogo inteiro (cerca de 2 MB).
 """
 
-from typing import Any
-
-from ..api_scraper import Rota, SenadoAPIScraper
-from ..exceptions import ValidationError
+from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper
 from ..schemas.senado_normas import (
     InputSenadoNormas,
     InputSenadoNormasDetalhes,
@@ -56,24 +53,11 @@ class ScraperSenadoNormas(SenadoAPIScraper):
     rotas = {
         None: Rota(
             "/legislacao/lista", filtros={"tipo": "tipo", "numero": "numero", "ano": "ano", "data": "data"},
-            formato_data="%Y%m%d",
+            formato_data=AAAAMMDD,
+            # Sem eles, a API devolve só as normas do ano corrente.
+            exige_um_de=("numero", "ano", "data"),
         )
     }
-
-    def _validar_parametros(self, **kwargs) -> dict[str, Any]:
-        """Valida os parâmetros e exige número, ano ou dia.
-
-        Raises:
-            ValidationError: Se faltarem os três: a API devolveria só as normas do ano
-                corrente, sem avisar que cortou o resultado.
-        """
-        kwargs = super()._validar_parametros(**kwargs)
-        if all(kwargs.get(nome) is None for nome in ("numero", "ano", "data")):
-            raise ValidationError(
-                f"{type(self).__name__}.raspar() precisa de 'numero', 'ano' ou 'data': sem nenhum deles, a API "
-                "devolve só as normas do ano corrente, sem avisar que cortou o resultado."
-            )
-        return kwargs
 
 
 class ScraperSenadoNormasDetalhes(SenadoAPIScraper):
@@ -89,6 +73,9 @@ class ScraperSenadoNormasDetalhes(SenadoAPIScraper):
         "vides": "vide",
         "edivs": "ediv",
         "disps": "disp",
+        "vides.itens": "item",
+        "edivs.itens": "item",
+        "disps.refs": "ref",
         "catalogo": "frase",
         "indexacao": "frase",
         "classes": "classe",

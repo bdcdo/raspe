@@ -610,8 +610,45 @@ class TestSenado:
         assert vazio["Partes"] == [] and vazio["Sessao"] == ""
         with pytest.raises(APIError, match="o campo 'Partes' de um registro de /x não é lista nem objeto"):
             scraper._itens(_corpo({"Codigo": "4", "Partes": "texto"}))
-        with pytest.raises(APIError, match="'Sessao' de um registro de /x não é um objeto"):
-            scraper._itens(_corpo({"Codigo": "5", "Sessao": [sessao]}))
+        with pytest.raises(APIError, match="'Sessao' de um registro de /x não é um objeto nem uma lista de objetos"):
+            scraper._itens(_corpo({"Codigo": "5", "Sessao": ["texto"]}))
+
+    def test_caminho_de_listas_atravessa_os_itens_de_uma_lista(self):
+        """``Mandatos.Suplentes`` desembrulha os suplentes de cada mandato, também o único que vem como objeto.
+
+        A lista de fora é desembrulhada antes, mesmo declarada depois.
+        """
+
+        class _Mandatos(_Senado):
+            listas = {"Mandatos.Suplentes": "Suplente", "Mandatos": "Mandato"}
+
+        scraper = _Mandatos(debug=False)
+        scraper._url = "/x"
+        varios = {"Mandato": [
+            {"Codigo": "a", "Suplentes": {"Suplente": {"s": 1}}},
+            {"Codigo": "b", "Suplentes": {"Suplente": [{"s": 2}, {"s": 3}]}},
+            {"Codigo": "c"},
+        ]}
+
+        um, dois, tres = scraper._itens(_corpo(
+            {"Codigo": "1", "Mandatos": varios},
+            {"Codigo": "2", "Mandatos": {"Mandato": {"Codigo": "d", "Suplentes": {"Suplente": {"s": 4}}}}},
+            {"Codigo": "3"},
+        ))
+
+        assert um["Mandatos"] == [
+            {"Codigo": "a", "Suplentes": [{"s": 1}]}, {"Codigo": "b", "Suplentes": [{"s": 2}, {"s": 3}]},
+            {"Codigo": "c", "Suplentes": []},
+        ]
+        assert dois["Mandatos"] == [{"Codigo": "d", "Suplentes": [{"s": 4}]}]
+        assert tres["Mandatos"] == []
+        assert varios["Mandato"][0]["Suplentes"] == {"Suplente": {"s": 1}}  # a resposta não muda
+        # O item vazio da lista atravessada (o <Mandato/> sem nada) fica como veio; o texto é resposta fora do formato.
+        mandatos = {"Mandato": [{"Suplentes": {"Suplente": {}}}, None]}
+        vazio, = scraper._itens(_corpo({"Codigo": "4", "Mandatos": mandatos}))
+        assert vazio["Mandatos"] == [{"Suplentes": [{}]}, None]
+        with pytest.raises(APIError, match="'Mandatos' de um registro de /x não é um objeto nem uma lista de objetos"):
+            scraper._itens(_corpo({"Codigo": "5", "Mandatos": {"Mandato": [{"Codigo": "a"}, "texto"]}}))
 
     def test_lista_de_textos_com_um_item_vira_lista(self):
         """O XML convertido manda o texto único sem a lista; só ``listas_de_texto`` o aceita."""
@@ -849,3 +886,54 @@ def test_filtro_dia_invalido_e_recusado_pelo_schema(dia, erro):
 def test_dia_em_branco_passa_como_veio():
     """O texto em branco não vira ausente no schema: a base das APIs o recusa como os demais filtros vazios."""
     assert validar_entrada(_InputComDia, {"dia": " "}, "X.raspar()")["dia"] == " "
+
+
+class TestExigeUmDe:
+    """``Rota.exige_um_de``: a consulta precisa de ao menos um dos filtros, ou a API devolve só uma janela padrão."""
+
+    class _Normas(_Senado):
+        rotas = {None: Rota(
+            "/x", filtros={"sigla": "sigla", "data_inicio": "di"}, exige_um_de=("sigla", "data_inicio"),
+        )}
+
+    def test_sem_nenhum_dos_filtros_e_recusada(self):
+        with pytest.raises(ValidationError, match=r"precisa de 'sigla' ou 'data_inicio' sem id: sem nenhum deles"):
+            self._Normas(debug=False).raspar()
+
+    @pytest.mark.parametrize("filtro", [{"sigla": "PEC"}, {"data_inicio": "2024-01-01"}])
+    def test_com_um_dos_filtros_passa(self, filtro):
+        assert self._Normas(debug=False)._validar_parametros(**filtro)
+
+    def test_parametro_que_a_rota_nao_manda_e_recusado_na_declaracao(self):
+        with pytest.raises(TypeError, match=r"'exige_um_de' com parâmetros que a rota não manda à API: \['ano'\]"):
+            Rota("/x", filtros={"sigla": "sigla"}, exige_um_de=("sigla", "ano"))
+
+
+class TestPadraoId:
+    """Os grupos de ``padrao_id`` preenchem o caminho: todos vão nele, e todos têm de casar."""
+
+    @pytest.mark.parametrize("rota", [
+        {"caminho": "/materia/{id}", "padrao_id": r"(?P<sigla>[A-Z]+)"},
+        {"caminho": "/materia/{sigla}", "padrao_id": r"(?P<sigla>[A-Z]+)/(?P<ano>\d{4})"},
+        {"caminho": "/materia/{id}", "padrao_id": r"[A-Z]+"},
+    ], ids=["com_id_no_caminho", "grupo_fora_do_caminho", "sem_grupo"])
+    def test_declaracao_que_nao_preenche_o_caminho_e_recusada(self, rota):
+        with pytest.raises(TypeError, match="os grupos nomeados preenchem o caminho"):
+            Rota(**rota)
+
+    def test_id_que_deixa_grupo_opcional_de_fora_esta_fora_do_formato(self):
+        """Antes, o grupo de fora ia ao caminho como ``None``."""
+
+        class _Opcional(_Senado):
+            rotas = {"materia": Rota(
+                "/materia/{sigla}/{ano}", padrao_id=r"(?P<sigla>[A-Z]+)(?: (?P<ano>\d{4}))?",
+            )}
+
+        scraper = _Opcional(debug=False)
+        with pytest.raises(ValidationError, match=r"'materia' fora do formato esperado.*\['PEC'\]"):
+            scraper.raspar(materia="PEC")
+        scraper._set_query_base(**scraper._validar_parametros(materia="PEC 2019"))
+        assert scraper._url == SENADO + "/materia/PEC/2019"
+        # Sem a validação, _set_query_base também recusa, em vez de levar None ao caminho (ou KeyError).
+        with pytest.raises(ValidationError, match="fora do formato esperado"):
+            scraper._set_query_base(materia="PEC")

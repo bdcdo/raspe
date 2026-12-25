@@ -65,14 +65,17 @@ class ScraperSenadoBlocosDetalhes(SenadoAPIScraper):
     """Detalhes de blocos parlamentares (``/composicao/bloco/{codigo}``), um por linha.
 
     A composição (``composicao_bloco``) e as unidades de liderança, com as lideranças
-    de cada uma (``unidades_lideranca_bloco``), ficam em listas, como a API as aninha.
+    de cada uma (``unidades_lideranca_bloco``), ficam em listas, sempre listas.
     """
 
     nome = "SENADO_BLOCOS_DETALHES"
     schema_entrada = InputSenadoBlocosDetalhes
     schema_saida = OutputSenadoBlocosDetalhes
     registros = ("blocos", "bloco")
-    listas = {"composicaoBloco": "composicao_bloco", "unidadesLiderancaBloco": "unidadeLideranca"}
+    listas = {
+        "composicaoBloco": "composicao_bloco", "unidadesLiderancaBloco": "unidadeLideranca",
+        "unidadesLiderancaBloco.liderancas": "lideranca",
+    }
     rotas = {'codigo_bloco': Rota("/composicao/bloco/{id}")}
 
 
