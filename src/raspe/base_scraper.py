@@ -176,11 +176,19 @@ class BaseScraper(AbstractScraper):
                     aviso += f". Por causa do rate limit, ficaram sem coletar: {nao_tentados!r}"
                 warnings.warn(aviso, stacklevel=nivel_de_pilha_fora_do_pacote())
             if not dfs:
-                return pd.DataFrame(columns=[*self.colunas, *(['termo_busca'] if self._com_termo_busca() else [])])
+                return self._resultado_da_lista_vazia()
             # Termos sem resultados entram só se todos vierem vazios: concatenar um DataFrame
             # vazio (colunas object) com os demais alargaria os tipos das colunas.
             return pd.concat([df for df in dfs if not df.empty] or dfs, ignore_index=True)
         return super()._raspar(**kwargs)
+
+    def _resultado_da_lista_vazia(self) -> pd.DataFrame:
+        """O resultado da busca por lista sem nenhum DataFrame coletado (a lista vazia), sem linhas.
+
+        Returns:
+            pd.DataFrame: Vazio, com as colunas do parser e ``termo_busca`` quando há busca por termo.
+        """
+        return pd.DataFrame(columns=[*self.colunas, *(['termo_busca'] if self._com_termo_busca() else [])])
 
     def _dividir_busca(self, **kwargs) -> list[dict[str, Any]]:
         """Divide a busca nas consultas que a fonte aceita; por padrão, uma só.

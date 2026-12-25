@@ -533,7 +533,8 @@ def conferir_saida(df: pd.DataFrame, schema: type[OutputRaiz], metodo: str) -> p
     """Confere as colunas do DataFrame de ``raspar()`` contra o schema de saída.
 
     - Sem linhas: devolve um DataFrame vazio com as colunas do schema, para que
-      a busca sem resultado tenha a mesma forma da busca com resultado.
+      a busca sem resultado tenha a mesma forma da busca com resultado. A coluna que
+      já veio guarda o dtype (o ``Int64`` das tabelas das APIs); a que falta sai ``object``.
     - Com linhas e as colunas do schema: devolve as colunas na ordem do schema.
     - Com linhas e colunas divergentes: emite ``UserWarning`` e devolve os dados
       como vieram. A divergência é defeito do raspe, que a suíte anti-drift
@@ -550,7 +551,8 @@ def conferir_saida(df: pd.DataFrame, schema: type[OutputRaiz], metodo: str) -> p
     """
     colunas = schema.colunas()
     if len(df) == 0:
-        return pd.DataFrame(columns=colunas)
+        novas = {coluna: object for coluna in colunas if coluna not in df.columns}
+        return df.reindex(columns=colunas).astype(novas).reset_index(drop=True)
     if list(df.columns) == colunas:
         return df
     if set(df.columns) == set(colunas):

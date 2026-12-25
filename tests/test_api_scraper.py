@@ -986,7 +986,7 @@ class TestPadraoId:
 class _InputComFormato(FormatoCsvMixin):
     """Entrada sintética com o formato e um id."""
 
-    id_senador: int | None = Field(default=None, description="Senador.", examples=[5672])
+    id_senador: int | list[int] | None = Field(default=None, description="Senador.", examples=[5672])
 
 
 class _OutputCsv(OutputRaiz):
@@ -1062,6 +1062,29 @@ def test_explodir_com_prefixo_recusa_registro_fora_do_formato(registro, mensagem
 def _registrar_csv(texto: str, tipo: str = "text/csv;charset=UTF-8") -> None:
     responses.add(responses.GET, API_SENADO_ADM + "/v1/valores/csv", body=texto.encode("utf-8"), content_type=tipo,
                   match=[matchers.header_matcher({"Accept": "text/csv, application/json"})])
+
+
+class TestResultadoVazio:
+    """A busca sem linhas sai com os dtypes da busca com linhas: ``Int64``, ``float64`` e ``boolean``."""
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_sem_resultado_e_lista_vazia_tem_os_dtypes_do_resultado(self):
+        url = API_SENADO_ADM + "/v1/valores/5012"
+        responses.add(responses.GET, url, json={"statusCode": 200, "data": [
+            {"codigo": 1, "valor": 2, "nome": "A", "soNoJson": "x", "ativo": True},
+        ]})
+        responses.add(responses.GET, url, json={"statusCode": 200, "data": []})
+        scraper = _AdmCsv(debug=False)
+        cheio = scraper.raspar(id_senador=5012)
+
+        sem_resultado = scraper.raspar(id_senador=5012)
+        lista_vazia = scraper.raspar(id_senador=[])
+
+        tipadas = ["id_senador", "codigo", "valor", "ativo"]
+        assert cheio[tipadas].dtypes.astype(str).tolist() == ["Int64", "Int64", "float64", "boolean"]
+        for vazio in (sem_resultado, lista_vazia):
+            assert vazio.empty and list(vazio.columns) == _OutputCsv.colunas()
+            assert vazio[tipadas].dtypes.astype(str).tolist() == ["Int64", "Int64", "float64", "boolean"]
 
 
 class TestFormatoCsv:
