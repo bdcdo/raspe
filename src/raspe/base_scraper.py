@@ -373,7 +373,8 @@ class BaseScraper(AbstractScraper):
                     exigir_json(r, self.nome_buscador)
 
                 file_name = f"{download_dir}/{self.nome_buscador}_{pag:05d}.{self.type.lower()}"
-                with open(file_name, "w", encoding="utf-8") as f:
+                # Sem traduzir a quebra de linha (no Windows): o campo de CSV com quebra sai como veio.
+                with open(file_name, "w", encoding="utf-8", newline="") as f:
                     f.write(r.text)
                 self.logger.debug(f"Arquivo salvo: {file_name}")
             except BaseException:

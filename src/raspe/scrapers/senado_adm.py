@@ -12,7 +12,8 @@ Regras da API, vistas em 2026-12-24:
 
 - A CEAPS vem por ano, inteira (cerca de 10 MB e 24 mil despesas por ano recente). A série
   começa em 2008, que traz só o tipo de despesa e o valor; o ano sem despesas responde 404
-  sem corpo e sai vazio.
+  sem corpo e sai vazio. Com ``formato="csv"``, vem do CSV da API (``/csv``), com as mesmas
+  despesas e os mesmos campos (as 23.937 de 2025) em 6,5 MB, e o valor com vírgula decimal.
 - O CPF do fornecedor pessoa física vem com os dígitos do meio ocultos (``123.***.***-45``).
 - Os recursos utilizados só valem para senador em exercício: o código de outro senador
   responde 404 com a explicação, e a tabela levanta ``APIError``. Sem ``ano``, vem o ano corrente.
@@ -39,7 +40,23 @@ class ScraperSenadoCeaps(SenadoAdmAPIScraper):
     schema_entrada = InputSenadoCeaps
     schema_saida = OutputSenadoCeaps
     registros = ()
-    rotas = {"ano": Rota("/senadores/despesas_ceaps/{id}")}
+    rotas = {
+        "ano": Rota("/v1/senadores/despesas_ceaps/{id}", formatos={"csv": "/v1/senadores/despesas_ceaps/{id}/csv"}),
+    }
+    colunas_csv = {
+        "ID": "id",
+        "MÊS": "mes",
+        "COD_SENADOR": "cod_senador",
+        "NOME_SENADOR": "nome_senador",
+        "TIPO_DESPESA": "tipo_despesa",
+        "TIPO_DOCUMENTO": "tipo_documento",
+        "CPF_CNPJ_FORNECEDOR": "cpf_cnpj",
+        "NOME_FORNECEDOR": "fornecedor",
+        "DOCUMENTO": "documento",
+        "DATA": "data",
+        "DETALHAMENTO": "detalhamento",
+        "VALOR_REEMBOLSADO": "valor_reembolsado",
+    }
 
 
 class ScraperSenadoRecursosUtilizados(SenadoAdmAPIScraper):
@@ -48,7 +65,7 @@ class ScraperSenadoRecursosUtilizados(SenadoAdmAPIScraper):
     nome = "SENADO_RECURSOS_UTILIZADOS"
     schema_entrada = InputSenadoRecursosUtilizados
     schema_saida = OutputSenadoRecursosUtilizados
-    rotas = {"id_senador": Rota("/senadores/{id}/recursos-utilizados", filtros={"ano": "ano"})}
+    rotas = {"id_senador": Rota("/v1/senadores/{id}/recursos-utilizados", filtros={"ano": "ano"})}
 
 
 class ScraperSenadoAuxilioMoradia(SenadoAdmAPIScraper):
@@ -57,7 +74,7 @@ class ScraperSenadoAuxilioMoradia(SenadoAdmAPIScraper):
     nome = "SENADO_AUXILIO_MORADIA"
     schema_entrada = InputSenadoAdmSemFiltro
     schema_saida = OutputSenadoAuxilioMoradia
-    rotas = {None: Rota("/senadores/auxilio-moradia-imoveis-funcionais")}
+    rotas = {None: Rota("/v1/senadores/auxilio-moradia-imoveis-funcionais")}
 
 
 class ScraperSenadoEscritoriosApoio(SenadoAdmAPIScraper):
@@ -66,4 +83,4 @@ class ScraperSenadoEscritoriosApoio(SenadoAdmAPIScraper):
     nome = "SENADO_ESCRITORIOS_APOIO"
     schema_entrada = InputSenadoAdmSemFiltro
     schema_saida = OutputSenadoEscritoriosApoio
-    rotas = {None: Rota("/senadores/escritorios-apoio")}
+    rotas = {None: Rota("/v1/senadores/escritorios-apoio")}

@@ -9,9 +9,9 @@ como acrescentar uma.
 
 Todo endpoint GET não descontinuado das APIs de Dados Abertos da Câmara
 (`dadosabertos.camara.leg.br/api/v2`) e do Senado (`legis.senado.leg.br/dadosabertos`) tem
-uma fábrica no raspe, ou fica fora com o motivo escrito. Da API administrativa do Senado
-(`adm.senado.gov.br/adm-dadosabertos`) entra só o que é de senador: CEAPS, auxílio-moradia e
-imóveis funcionais, escritórios de apoio.
+uma fábrica no raspe, ou fica fora com o motivo escrito. A API de Dados Abertos Administrativos
+do Senado (`adm.senado.gov.br/adm-dadosabertos`) entra inteira também (decisão de 24/12/2026):
+gastos e benefícios dos senadores, servidores, contratações e as versões em CSV das rotas.
 
 - Uma fábrica plana por tabela (`raspe.camara_votos()`, `raspe.senado_votacoes()`), com
   `raspar()`, schemas de entrada e de saída e contratos com samples reais.
@@ -45,10 +45,10 @@ fábrica prevista e a posição na série: `"camara_despesas (PR 3)"`. A lista s
 | 10 | | Vídeos, notas taquigráficas, autores e o resto |
 | último | `camara_arquivos(...)`, notebook de cruzamento das tabelas, fechamento da #29 | |
 
-Da API de Dados Abertos Administrativos do Senado (`SenadoAdmAPIScraper`), o recorte da #29 são
-os gastos e benefícios dos senadores: CEAPS, auxílio-moradia e imóveis funcionais, escritórios de
-apoio e os recursos que cada senador usou no ano. As demais rotas dela ficam em `EXCLUIDOS`, cada uma
-com o motivo.
+Da API de Dados Abertos Administrativos do Senado (`SenadoAdmAPIScraper`), os gastos e benefícios
+dos senadores vieram primeiro (CEAPS, auxílio-moradia e imóveis funcionais, escritórios de apoio,
+recursos utilizados); servidores, contratações, a lista de senadores e os ex-senadores aposentados
+vêm em seguida, cada grupo num PR. Até lá, as rotas que faltam ficam em `EXCLUIDOS`.
 
 A Câmara e o Senado podem andar em paralelo. Os dois lados mexem nos mesmos arquivos
 compartilhados (`src/raspe/__init__.py`, README, CHANGELOG, `docs/colunas.md`, `PENDENTES`):
@@ -187,6 +187,14 @@ O `"*"` não conta os metadados do XML convertido (`Metadados`, `noNamespaceSche
 `("*", "*", "*")` lê `Lista* > coleção > item` de qualquer lista. Registro único que chega como
 objeto e coleção vazia que some da resposta já são tratados. Número que chega como texto vira
 inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagina.
+
+A API administrativa do Senado tem a base `SenadoAdmAPIScraper` (raiz `API_SENADO_ADM`, que para
+antes da versão: os caminhos começam em `/v1` ou `/v2`; os registros em `data`, ou `registros = ()`
+quando a resposta já é a lista). Onde a API publica a mesma consulta em CSV (`.../csv`), a rota
+declara `formatos={"csv": "<caminho>/csv"}`, a entrada herda de `FormatoCsvMixin` (o parâmetro
+`formato`) e a tabela diz em `colunas_csv` qual coluna do schema sai de cada cabeçalho do CSV; a
+coluna que o CSV não traz sai nula. Antes, compare o CSV com o JSON ao vivo (linhas, campos, formato
+dos valores) e escreva o que achou na docstring.
 
 ### 4. Ligações
 

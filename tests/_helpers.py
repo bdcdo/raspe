@@ -8,7 +8,7 @@ com `responses`.
 from collections.abc import Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
-from typing import TypeVar
+from typing import Any, TypeVar
 
 import pandas as pd
 import responses
@@ -92,11 +92,32 @@ def registrar_api(url: str, scraper: str, amostra: str, **params: str) -> None:
         amostra: Caminho do sample dentro de ``samples/``, sem ``.json``.
         **params: A query, que tem de ser exatamente esta.
     """
+    _registrar_amostra(url, scraper, f"{amostra}.json", "application/json", params)
+
+
+def registrar_csv_api(url: str, scraper: str, amostra: str, **params: str) -> None:
+    """Como :func:`registrar_api`, para a resposta em CSV (o ``formato="csv"`` da tabela).
+
+    Exige o Accept do CSV: só com o do JSON, a API administrativa do Senado responde 406.
+
+    Args:
+        url: Endereço da rota, sem a query.
+        scraper: Pasta de testes da área (``senado_adm``).
+        amostra: Caminho do sample dentro de ``samples/``, sem ``.csv``.
+        **params: A query, que tem de ser exatamente esta.
+    """
+    _registrar_amostra(url, scraper, f"{amostra}.csv", "text/csv;charset=UTF-8", params,
+                       matchers.header_matcher({"Accept": "text/csv, application/json"}))
+
+
+def _registrar_amostra(
+    url: str, scraper: str, arquivo: str, tipo: str, params: dict[str, str], *extras: Any
+) -> None:
     responses.add(
         responses.GET, url,
-        body=load_sample_bytes(scraper, f"{amostra}.json"),
-        content_type="application/json",
-        match=[matchers.query_param_matcher(params)],
+        body=load_sample_bytes(scraper, arquivo),
+        content_type=tipo,
+        match=[matchers.query_param_matcher(params), *extras],
     )
 
 
