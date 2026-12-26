@@ -121,7 +121,49 @@ class ScraperSenadoSenadoresApartes(SenadoAPIScraper):
 
 
 class _PorPronunciamento(SenadoAPIScraper):
-    """Base das tabelas de um documento por pronunciamento, que guardam a linha do que a API não tem."""
+    """Base das tabelas de um documento por pronunciamento, que guardam a linha do que a API não tem.
+
+    A resposta não é JSON, e a página vai gravada como ``.html`` (o tipo que a base conhece além de JSON).
+    """
+
+    aceita: str  # O Accept do pedido.
+    tipo_esperado: str  # Começo do Content-Type do documento.
+    documento: str  # Como o erro chama o documento.
+    detalhe_404: str | None = None  # Ver ``detalhe`` em :meth:`SenadoAPIScraper._404_do_registro`.
+
+    def __init__(self, debug: bool = True):
+        super().__init__(debug)
+        self.session.headers.update({"Accept": self.aceita})
+
+    @property
+    def type(self) -> Literal['JSON', 'HTML']:
+        return 'HTML'
+
+    def _e_o_documento(self, r0: requests.Response) -> bool:
+        """Diz se a resposta traz o documento, pelo Content-Type."""
+        return r0.headers.get('Content-Type', '').startswith(self.tipo_esperado)
+
+    def _find_n_pags(self, r0: requests.Response) -> int:
+        """Um documento, ou nenhum se a API responder que não o tem.
+
+        Raises:
+            APIError: Se a API recusar a consulta com outro erro (inclusive o 404 de rota
+                inexistente), ou se a resposta 200 não for o documento (página de
+                manutenção, por exemplo).
+        """
+        if r0.status_code == 404 and self._404_do_registro(r0, self.detalhe_404):
+            return 0
+        self._levantar_se_recusada(r0)
+        if not self._e_o_documento(r0):
+            corpo = r0.text
+            raise APIError(
+                f"{self.nome_buscador}: a resposta de {self._url} não é {self.documento} (Content-Type: "
+                f"{r0.headers.get('Content-Type', '')!r}, {len(r0.content)} bytes), e a coleta parou. "
+                f"Começo do corpo: {corpo[:TRECHO]}",
+                status_code=r0.status_code,
+                response_text=corpo,
+            )
+        return 1
 
     def _coletar(self, **kwargs: Any) -> pd.DataFrame:
         """Coleta o documento de um pronunciamento; o 404 dá a linha com as demais colunas nulas.
@@ -135,54 +177,24 @@ class _PorPronunciamento(SenadoAPIScraper):
         df = super()._coletar(**kwargs)
         if not df.empty:
             return df
-        linha = {'codigo_pronunciamento': kwargs['codigo_pronunciamento'], **dict.fromkeys(self.colunas)}
-        return self._tipar(pd.DataFrame([linha]))
+        return self._com_ids(pd.DataFrame([dict.fromkeys(self.colunas)]), kwargs)
 
 
 class ScraperSenadoDiscursosTexto(_PorPronunciamento):
     """Texto integral de pronunciamentos (``/discurso/texto-integral/{codigo}``), uma linha por pronunciamento.
 
-    A resposta é texto puro, e não JSON: a página vai gravada como ``.html`` (o tipo
-    que a base conhece além de JSON) e lida inteira na coluna ``texto``, com as quebras
-    de linha como LF. ``texto`` é nulo quando a API responde o 404 dela sem
-    explicação (pronunciamento sem texto puro ou inexistente); o 404 com explicação
-    (``detail``) é o de rota que não existe, e levanta erro.
+    A página é lida inteira na coluna ``texto``, com as quebras de linha como LF. ``texto`` é
+    nulo quando a API responde o 404 dela sem explicação (pronunciamento sem texto puro ou
+    inexistente); o 404 com explicação (``detail``) é o de rota que não existe, e levanta erro.
     """
 
     nome = "SENADO_DISCURSOS_TEXTO"
     schema_entrada = InputSenadoDiscursosTexto
     schema_saida = OutputSenadoDiscursosTexto
     rotas = {'codigo_pronunciamento': Rota("/discurso/texto-integral/{id}")}
-
-    def __init__(self, debug: bool = True):
-        super().__init__(debug)
-        # Com Accept JSON, a rota responde 406.
-        self.session.headers.update({"Accept": "text/plain"})
-
-    @property
-    def type(self) -> Literal['JSON', 'HTML']:
-        return 'HTML'
-
-    def _find_n_pags(self, r0: requests.Response) -> int:
-        """Uma página de texto puro, ou nenhuma se a API responder que não tem o texto.
-
-        Raises:
-            APIError: Se a API recusar a consulta com outro erro (inclusive o 404 de rota
-                inexistente, que traz ``detail``), ou se a resposta 200 não for texto puro
-                (página de manutenção, por exemplo).
-        """
-        if r0.status_code == 404 and self._404_do_registro(r0):
-            return 0
-        self._levantar_se_recusada(r0)
-        tipo = r0.headers.get('Content-Type', '')
-        if not tipo.startswith('text/plain'):
-            raise APIError(
-                f"{self.nome_buscador}: a resposta de {self._url} não é texto puro (Content-Type: {tipo!r}), e a "
-                f"coleta parou. Começo do corpo: {r0.text[:TRECHO]}",
-                status_code=r0.status_code,
-                response_text=r0.text,
-            )
-        return 1
+    aceita = "text/plain"  # Com Accept JSON, a rota responde 406.
+    tipo_esperado = "text/plain"
+    documento = "texto puro"
 
     def _parse_page(self, path: str) -> pd.DataFrame:
         """O texto da página inteiro, com as quebras de linha como LF (a página foi gravada no formato do sistema)."""
@@ -205,35 +217,14 @@ class ScraperSenadoDiscursosArquivo(_PorPronunciamento):
     schema_entrada = InputSenadoDiscursosTexto
     schema_saida = OutputSenadoDiscursosArquivo
     rotas = {'codigo_pronunciamento': Rota("/discurso/texto-binario/{id}")}
+    aceita = "application/msword, */*"
+    tipo_esperado = "application/msword"
+    documento = "um arquivo de texto"
+    detalhe_404 = "O recurso"
 
-    def __init__(self, debug: bool = True):
-        super().__init__(debug)
-        self.session.headers.update({"Accept": "application/msword, */*"})
-
-    @property
-    def type(self) -> Literal['JSON', 'HTML']:
-        return 'HTML'
-
-    def _find_n_pags(self, r0: requests.Response) -> int:
-        """Um arquivo, ou nenhum se a API responder que não o tem.
-
-        Raises:
-            APIError: Se a API recusar a consulta com outro erro (inclusive o 404 de rota
-                inexistente), ou se a resposta 200 não for um arquivo de texto (página de
-                manutenção, por exemplo).
-        """
-        if r0.status_code == 404 and self._404_do_registro(r0, detalhe="O recurso"):
-            return 0
-        self._levantar_se_recusada(r0)
-        tipo = r0.headers.get('Content-Type', '')
-        if not tipo.startswith('application/msword') or not r0.content:
-            raise APIError(
-                f"{self.nome_buscador}: a resposta de {self._url} não é um arquivo de texto (Content-Type: {tipo!r}, "
-                f"{len(r0.content)} bytes), e a coleta parou. Começo do corpo: {r0.text[:TRECHO]}",
-                status_code=r0.status_code,
-                response_text=r0.text,
-            )
-        return 1
+    def _e_o_documento(self, r0: requests.Response) -> bool:
+        """Além do tipo, exige corpo: arquivo vazio não é DOCX nem RTF."""
+        return super()._e_o_documento(r0) and bool(r0.content)
 
     def _gravar_pagina(self, r: requests.Response, arquivo: str) -> None:
         """Grava os bytes da resposta, sem decodificar."""

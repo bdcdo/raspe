@@ -32,7 +32,7 @@ import time
 from pathlib import Path
 
 from raspe.scrapers.senado_reunioes import ScraperSenadoReunioes, ScraperSenadoReunioesDocumentos
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, sem_cpf
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, requisitar_sem_url, sem_cpf
 
 CODIGOS = (12437, 13159, 8508, 8524, 10815, 14601, 4050, 4100)
 
@@ -55,7 +55,7 @@ def capturar_documentos(pasta: Path) -> None:
     raspador = ScraperSenadoReunioesDocumentos(debug=False)
     for sigla, tipo in (("CCJ", "pauta"), ("CAE", "resultado")):
         query = raspador._set_query_base(**raspador._validar_parametros(sigla_comissao=sigla, tipo_documento=tipo))
-        resposta = raspador._set_r(query)
+        resposta = requisitar_sem_url(lambda q=query: raspador._set_r(q), f"{sigla}.json")
         print(f"{sigla}.json: HTTP {resposta.status_code}, _find_n_pags={raspador._find_n_pags(resposta)}")
         raspador._gravar_pagina(resposta, str(pasta / f"{sigla}.json"))
         time.sleep(raspador.sleep_time)
