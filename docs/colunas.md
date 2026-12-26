@@ -1305,8 +1305,8 @@ Schema: `OutputSenadoComissoesMistas`.
 | `codigo_colegiado` | inteiro | Código da comissão mista, como o `codigo` de `raspe.senado_comissoes()`. | 449 |
 | `nome_colegiado` | texto | Nome da comissão mista. | Comissão Mista Permanente sobre Migrações Internacionais e Refugiados |
 | `sigla_colegiado` | texto | Sigla da comissão mista. | CMCVM |
-| `subtitulo` | texto | Subtítulo (o ato de criação). | (Resolução nº 2, de 2013-CN - Art. 6º da Lei nº 9.883/1999) |
-| `finalidade` | texto | Finalidade da comissão mista. | Apreciação das matérias orçamentárias e acompanhamento e fiscalização das |
+| `subtitulo` | texto ou nulo | Subtítulo (o ato de criação). | (Resolução nº 2, de 2013-CN - Art. 6º da Lei nº 9.883/1999) |
+| `finalidade` | texto ou nulo | Finalidade da comissão mista. | Apreciação das matérias orçamentárias e acompanhamento e fiscalização das |
 | `quantidades_membros_titulares` | inteiro ou nulo | Número de titulares da comissão mista. | 12 |
 | `quantidades_membros_suplentes` | inteiro ou nulo | Número de suplentes da comissão mista. | 42 |
 | `quantidades_membros_senadores` | inteiro ou nulo | Número de vagas de senadores na comissão mista. | 22 |
@@ -1319,9 +1319,9 @@ Schema: `OutputSenadoComissoesMistas`.
 | `tipo_colegiado_sigla_casa` | texto | Casa da comissão mista (CN). | CN |
 | `tipo_colegiado_tipo_colegiado` | texto | Tipo da comissão mista, por extenso. | Comissão Permanente |
 | `informacoes_secretaria_secretaria` | texto ou nulo | Secretaria, ou o telefone dela, como a API o manda. | Ala Nilo Coelho, Sala 6 (Subsolo) |
-| `informacoes_secretaria_secretario` | texto | Secretário da comissão mista. | Paula de Araújo Pinto Teixeira |
-| `informacoes_secretaria_telefone_secretaria` | texto | Telefone da secretaria da comissão mista. | 61 3303-3504 |
-| `informacoes_secretaria_e_mail` | texto | E-mail da secretaria da comissão mista. | cmo.decom@camara.leg.br |
+| `informacoes_secretaria_secretario` | texto ou nulo | Secretário da comissão mista. | Paula de Araújo Pinto Teixeira |
+| `informacoes_secretaria_telefone_secretaria` | texto ou nulo | Telefone da secretaria da comissão mista. | 61 3303-3504 |
+| `informacoes_secretaria_e_mail` | texto ou nulo | E-mail da secretaria da comissão mista. | cmo.decom@camara.leg.br |
 | `informacoes_secretaria_local_reuniao` | texto ou nulo | Local das reuniões da comissão mista. | Anexo II  (Anexo Luís Magalhães) - Ala C Sala 12 - Térreo - Câmara dos |
 | `cargos` | lista de objetos | Cargos da comissão mista, com o parlamentar de cada um. | [{'TipoCargo': 'PRESIDENTE', 'CodigoCargo': '1', 'NomeParlamentar': 'Senador Nelsinho Trad', 'CodigoParlamentar': '5985', 'Bancada': '(PSD-MS)'}] |
 | `eventos` | lista de objetos | Eventos da comissão mista (instalação, designação, eleição...). | [{'TipoEvento': 'Instalação', 'DataEvento': '2025-03-19', 'OrdemImpressao': '2'}] |
@@ -1343,8 +1343,8 @@ Schema: `OutputSenadoComissoesMistasComposicao`.
 | `nome_comissao` | texto | Nome da comissão. | Comissão Mista de Planos, Orçamentos Públicos e Fiscalização |
 | `sigla_casa_comissao` | texto | Casa da comissão (CN). | CN |
 | `nome_casa_comissao` | texto | Casa da comissão, por extenso. | Congresso Nacional |
-| `subtitulo_comissao` | texto | Subtítulo da comissão (o ato de criação). | (Resolução nº 2, de 2013-CN - Art. 6º da Lei nº 9.883/1999) |
-| `finalidade_comissao` | texto | Finalidade da comissão. | Apreciação das matérias orçamentárias e acompanhamento e fiscalização das |
+| `subtitulo_comissao` | texto ou nulo | Subtítulo da comissão (o ato de criação). | (Resolução nº 2, de 2013-CN - Art. 6º da Lei nº 9.883/1999) |
+| `finalidade_comissao` | texto ou nulo | Finalidade da comissão. | Apreciação das matérias orçamentárias e acompanhamento e fiscalização das |
 | `quantidade_membros_senadores` | inteiro ou nulo | Número de senadores titulares na composição atual. | 11 |
 | `quantidade_membros_deputados` | inteiro ou nulo | Número de deputados titulares na composição atual. | 31 |
 | `informacoes_secretaria_secretario` | texto ou nulo | Secretário da comissão. | Walbinson Tavares de Araújo |
@@ -1387,7 +1387,6 @@ Schema: `OutputSenadoComissoesTipo`.
 | `ordem` | inteiro ou nulo | Ordem da comissão na lista do tipo. | 1 |
 | `indicador_distr_partidaria` | texto | Se as vagas seguem a proporção partidária (S ou N). | S |
 | `codigo_tipo_colegiado` | inteiro | Código do tipo de comissão. | 21 |
-| `tipocolegiado_codigo_tipo_colegiado` | inteiro | Código do tipo de comissão, repetido no objeto do tipo. | 21 |
 | `tipocolegiado_sigla_tipo_colegiado` | texto | Sigla do tipo de comissão. | PERMANENTE |
 | `tipocolegiado_descricao_tipo_colegiado` | texto | Tipo de comissão, por extenso. | Comissão Parlamentar de Inquérito |
 | `tipocolegiado_sigla_casa` | texto | Casa da comissão (SF). | SF |

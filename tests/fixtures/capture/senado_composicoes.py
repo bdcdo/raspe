@@ -29,7 +29,14 @@ from raspe.scrapers.senado_composicoes import (
     ScraperSenadoMesaCongresso,
     ScraperSenadoMesaSenado,
 )
-from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida, primeiros_e
+from tests.fixtures.capture._util import (
+    capturar_tabela,
+    cortar_lista,
+    enxugar_json,
+    json_compacto,
+    pasta_saida,
+    primeiros_e,
+)
 
 # Raspador -> (arquivo de saída, parâmetros de raspar, página do raspe)
 CENARIOS = {
@@ -79,10 +86,8 @@ def _cortar(resposta: Any) -> Any:
         colegiados["Colegiado"] = primeiros_e(
             colegiados["Colegiado"], _com_fax, _com_subtitulo, _com_local, _com_subcomissoes, primeiros=0
         )
-    elif "ComissoesCongressoNacional" in resposta:
-        colegiados = resposta["ComissoesCongressoNacional"].get("Colegiados") or {"Colegiado": []}
-        if len(colegiados["Colegiado"]) > 5:
-            colegiados["Colegiado"] = colegiados["Colegiado"][:2]
+    elif "ComissoesCongressoNacional" in resposta and len(json_compacto(resposta)) > 500_000:
+        cortar_lista(resposta, "ComissoesCongressoNacional", "Colegiados", "Colegiado", itens=2)
     return resposta
 
 

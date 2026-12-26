@@ -727,6 +727,17 @@ class TestSenado:
 
         assert registro["Votos"] == [{"a": 1}, {}]
 
+    def test_item_nulo_em_explodir_levanta(self):
+        """Em ``explodir`` cada item é uma linha: o nulo não some sem aviso."""
+
+        class _Explodido(_Senado):
+            explodir = ("Votos", "Voto")
+
+        scraper = _Explodido(debug=False)
+        scraper._url = "/x"
+        with pytest.raises(APIError, match="não é um objeto"):
+            scraper._itens(_corpo({"Codigo": "1", "Votos": {"Voto": [{"a": 1}, None]}}))
+
     def test_caminho_de_listas_com_trecho_vazio_e_recusado(self):
         with pytest.raises(TypeError, match="caminho de 'listas' com trecho vazio"):
             type("_Mal", (_Senado,), {"listas": {"Sessao.": None}})

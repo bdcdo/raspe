@@ -55,6 +55,11 @@ from ..schemas.senado_comissoes import (
 COLEGIADOS = ("*", "Colegiados", "Colegiado")
 
 
+def com_subcolegiados(campo: str, item: str, listas: dict[str, str]) -> dict[str, str]:
+    """As ``listas`` de um colegiado e as mesmas dentro de cada subcolegiado, que vem em ``campo`` > ``item``."""
+    return {campo: item, **listas, **{f"{campo}.{caminho}": chave for caminho, chave in listas.items()}}
+
+
 class ScraperSenadoComissoes(SenadoAPIScraper):
     """Colegiados em atividade no Senado e no Congresso (``/comissao/lista/colegiados``)."""
 
@@ -66,7 +71,7 @@ class ScraperSenadoComissoes(SenadoAPIScraper):
 
 
 # As coleções de um colegiado no detalhe, com as de dentro dos blocos e das prorrogações.
-_LISTAS_DO_COLEGIADO = {
+LISTAS_DO_COLEGIADO = {
     "Cargos": "Cargo", "Eventos": "Evento", "EventosProrrogacao": "Prorrogacao",
     "EventosProrrogacao.Eventos": "Evento", "ObservacoesVaga": "ObservacaoVaga",
     "ObservacoesComissao": "ObservacaoComissao", "MembrosBlocoSF": "PartidoBloco",
@@ -87,12 +92,7 @@ class ScraperSenadoComissoesDetalhes(SenadoAPIScraper):
     schema_entrada = InputSenadoPorColegiado
     schema_saida = OutputSenadoComissoesDetalhes
     registros = COLEGIADOS
-    # A subcomissão é um colegiado, com as mesmas coleções.
-    listas = {
-        "SubComissao": "Colegiado",
-        **_LISTAS_DO_COLEGIADO,
-        **{f"SubComissao.{caminho}": chave for caminho, chave in _LISTAS_DO_COLEGIADO.items()},
-    }
+    listas = com_subcolegiados("SubComissao", "Colegiado", LISTAS_DO_COLEGIADO)
     rotas = {'id_colegiado': Rota("/comissao/{id}")}
 
 

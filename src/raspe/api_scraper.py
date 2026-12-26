@@ -1392,6 +1392,9 @@ class SenadoAPIScraper(APIScraper):
     def _desembrulhar(self, item: dict[str, Any]) -> dict[str, Any]:
         """Sobe os campos de ``sem_prefixo`` e troca cada campo de ``listas`` pela lista que ele embrulha.
 
+        O item nulo ou de texto vazio (o elemento sem conteúdo do XML, como o bloco de uma comissão sem
+        membros) sai da lista.
+
         Args:
             item: Registro da resposta.
 
@@ -1423,7 +1426,8 @@ class SenadoAPIScraper(APIScraper):
             item.update(campos)
         for caminho, chave, texto in self._listas_divididas:
             for alvo in self._objetos_de_fora(item, caminho):
-                alvo[caminho[-1]] = self._lista_embrulhada(alvo, caminho[-1], chave, texto)
+                lista = self._lista_embrulhada(alvo, caminho[-1], chave, texto)
+                alvo[caminho[-1]] = [valor for valor in lista if valor is not None and valor != ""]
         return item
 
     def _objetos_de_fora(self, item: dict[str, Any], caminho: tuple[str, ...]) -> list[dict[str, Any]]:
@@ -1463,8 +1467,7 @@ class SenadoAPIScraper(APIScraper):
     def _lista_embrulhada(self, item: dict[str, Any], campo: str, chave: str | None, texto: bool = False) -> list[Any]:
         """A lista que o XML embrulha em ``item[campo][chave]`` (em ``item[campo]``, sem chave); vazia se faltar.
 
-        O item nulo ou de texto vazio (o elemento sem conteúdo, como o bloco de uma comissão sem membros)
-        sai da lista. Com ``texto`` (os campos de ``listas_de_texto``), o texto único vira lista de um.
+        Com ``texto`` (os campos de ``listas_de_texto``), o texto único vira lista de um.
 
         Raises:
             APIError: Se o embrulho não trouxer a chave esperada (a API mudou o nome
@@ -1485,7 +1488,7 @@ class SenadoAPIScraper(APIScraper):
                 f"{self.nome_buscador}: o campo {campo!r} de um registro de {self._url} {falta}, e a coleta parou. "
                 f"Campo: {str(item.get(campo))[:TRECHO]}"
             )
-        return [valor for valor in lista if valor is not None and valor != ""]
+        return lista
 
 
 def _status_de(corpo: Any) -> int | None:

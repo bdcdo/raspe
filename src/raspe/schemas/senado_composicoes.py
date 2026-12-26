@@ -119,10 +119,6 @@ class OutputSenadoComissoesTipo(_PorTipo):
         examples=["S"],
     )
     codigo_tipo_colegiado: int = Field(description="Código do tipo de comissão.", examples=[21])
-    tipocolegiado_codigo_tipo_colegiado: int = Field(
-        description="Código do tipo de comissão, repetido no objeto do tipo.",
-        examples=[21],
-    )
     tipocolegiado_sigla_tipo_colegiado: str = Field(description="Sigla do tipo de comissão.", examples=["PERMANENTE"])
     tipocolegiado_descricao_tipo_colegiado: str = Field(
         description="Tipo de comissão, por extenso.",
@@ -151,11 +147,13 @@ class OutputSenadoComissoesMistas(OutputRaiz):
         examples=["Comissão Mista Permanente sobre Migrações Internacionais e Refugiados"],
     )
     sigla_colegiado: str = Field(description="Sigla da comissão mista.", examples=["CMCVM"])
-    subtitulo: str = Field(
+    subtitulo: str | None = Field(
+        default=None,
         description="Subtítulo (o ato de criação).",
         examples=["(Resolução nº 2, de 2013-CN - Art. 6º da Lei nº 9.883/1999)"],
     )
-    finalidade: str = Field(
+    finalidade: str | None = Field(
+        default=None,
         description="Finalidade da comissão mista.",
         examples=["Apreciação das matérias orçamentárias e acompanhamento e fiscalização das"],
     )
@@ -210,15 +208,18 @@ class OutputSenadoComissoesMistas(OutputRaiz):
         description="Secretaria, ou o telefone dela, como a API o manda.",
         examples=["Ala Nilo Coelho, Sala 6 (Subsolo)"],
     )
-    informacoes_secretaria_secretario: str = Field(
+    informacoes_secretaria_secretario: str | None = Field(
+        default=None,
         description="Secretário da comissão mista.",
         examples=["Paula de Araújo Pinto Teixeira"],
     )
-    informacoes_secretaria_telefone_secretaria: str = Field(
+    informacoes_secretaria_telefone_secretaria: str | None = Field(
+        default=None,
         description="Telefone da secretaria da comissão mista.",
         examples=["61 3303-3504"],
     )
-    informacoes_secretaria_e_mail: str = Field(
+    informacoes_secretaria_e_mail: str | None = Field(
+        default=None,
         description="E-mail da secretaria da comissão mista.",
         examples=["cmo.decom@camara.leg.br"],
     )
@@ -390,11 +391,13 @@ class OutputSenadoComissoesMistasComposicao(OutputRaiz):
     )
     sigla_casa_comissao: str = Field(description="Casa da comissão (CN).", examples=["CN"])
     nome_casa_comissao: str = Field(description="Casa da comissão, por extenso.", examples=["Congresso Nacional"])
-    subtitulo_comissao: str = Field(
+    subtitulo_comissao: str | None = Field(
+        default=None,
         description="Subtítulo da comissão (o ato de criação).",
         examples=["(Resolução nº 2, de 2013-CN - Art. 6º da Lei nº 9.883/1999)"],
     )
-    finalidade_comissao: str = Field(
+    finalidade_comissao: str | None = Field(
+        default=None,
         description="Finalidade da comissão.",
         examples=["Apreciação das matérias orçamentárias e acompanhamento e fiscalização das"],
     )

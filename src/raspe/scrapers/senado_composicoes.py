@@ -18,7 +18,8 @@ Regras da API, vistas ao vivo em 2026-12-26:
   composição por tipo traz a mais as vagas vazias, a data de nascimento e a foto dos senadores e, na
   das comissões permanentes, as subcomissões com os membros.
 - ``/comissao/lista/{tipo}``: 16 permanentes, 2 CPIs, 3 temporárias e nenhum ``orgaos``. O ``id`` da
-  resposta é igual ao ``CodigoColegiado`` em todos os registros e fica de fora.
+  resposta é igual ao ``CodigoColegiado`` em todos os registros e fica de fora, como o código do tipo
+  repetido em ``tipocolegiado``.
 - ``/composicao/lista/{tipo}`` responde em dois formatos: ``permanente`` (16), ``cpi`` (2) e
   ``temporaria`` (5) no do Senado; ``orgaos`` (7 conselhos e representações) e ``cpmi`` (nenhuma hoje) no
   do Congresso. Por isso os dois últimos estão em ``senado_composicoes_congresso(tipo_geral=...)``.
@@ -51,7 +52,7 @@ from ..schemas.senado_composicoes import (
     OutputSenadoMesaCongresso,
     OutputSenadoMesaSenado,
 )
-from .senado_comissoes import COLEGIADOS, ScraperSenadoComissoesDetalhes
+from .senado_comissoes import COLEGIADOS, LISTAS_DO_COLEGIADO, com_subcolegiados
 
 
 class ScraperSenadoComissoesTipo(SenadoAPIScraper):
@@ -84,11 +85,7 @@ class ScraperSenadoComissoesMistas(SenadoAPIScraper):
     schema_entrada = InputSenadoComissoesMistas
     schema_saida = OutputSenadoComissoesMistas
     registros = COLEGIADOS
-    listas = {
-        "Sub_comissao": "Colegiado",
-        **_LISTAS_DA_MISTA,
-        **{f"Sub_comissao.{caminho}": chave for caminho, chave in _LISTAS_DA_MISTA.items()},
-    }
+    listas = com_subcolegiados("Sub_comissao", "Colegiado", _LISTAS_DA_MISTA)
     rotas = {None: Rota("/comissao/lista/mistas")}
 
 
@@ -117,14 +114,10 @@ class ScraperSenadoComissoesMistasComposicao(SenadoAPIScraper):
     sem_prefixo = ("IdentificacaoComissao",)
     listas = {
         "Eventos": "Evento", "Cargos": "Cargo",
-        **{
-            caminho: chave
-            for casa in ("MembrosSenadores", "MembrosDeputados")
-            for caminho, chave in {
-                casa: "Proprietario", f"{casa}.Membros": "Membro",
-                f"{casa}.Membros.Vaga.ObservacoesVaga": "ObservacaoVaga",
-            }.items()
-        },
+        "MembrosSenadores": "Proprietario", "MembrosSenadores.Membros": "Membro",
+        "MembrosSenadores.Membros.Vaga.ObservacoesVaga": "ObservacaoVaga",
+        "MembrosDeputados": "Proprietario", "MembrosDeputados.Membros": "Membro",
+        "MembrosDeputados.Membros.Vaga.ObservacoesVaga": "ObservacaoVaga",
     }
     rotas = {'id_colegiado': Rota("/composicao/comissao/atual/mista/{id}")}
 
@@ -144,11 +137,7 @@ class ScraperSenadoComposicoes(SenadoAPIScraper):
     schema_entrada = InputSenadoComposicoes
     schema_saida = OutputSenadoComposicoes
     registros = COLEGIADOS
-    listas = {
-        "SubColegiados": "SubColegiado",
-        **_LISTAS_DO_SENADO,
-        **{f"SubColegiados.{caminho}": chave for caminho, chave in _LISTAS_DO_SENADO.items()},
-    }
+    listas = com_subcolegiados("SubColegiados", "SubColegiado", _LISTAS_DO_SENADO)
     rotas = {'tipo': Rota("/composicao/lista/{id}")}
 
 
@@ -174,5 +163,7 @@ class ScraperSenadoComposicoesCongresso(SenadoAPIScraper):
     schema_entrada = InputSenadoComposicoesCongresso
     schema_saida = OutputSenadoComposicoesCongresso
     registros = COLEGIADOS
-    listas = {**ScraperSenadoComissoesDetalhes.listas, "ObservacoesVaga.Publicacoes": "Publicacao"}
+    listas = com_subcolegiados(
+        "SubComissao", "Colegiado", {**LISTAS_DO_COLEGIADO, "ObservacoesVaga.Publicacoes": "Publicacao"}
+    )
     rotas = {'tipo': Rota("/composicao/lista/cn/{id}"), 'tipo_geral': Rota("/composicao/lista/{id}")}

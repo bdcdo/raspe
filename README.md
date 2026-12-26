@@ -596,7 +596,7 @@ raspe.senado_mesa_congresso().raspar()
 
 Regras da API (vistas em 26/12/2026):
 
-- `/composicao/lista/{tipo}` responde em dois formatos. As comissões do Senado (`permanente`, `cpi`, `temporaria`) estão em `senado_composicoes()`; os conselhos (`orgaos`) e as CPMIs (`cpmi`), em `senado_composicoes_congresso(tipo_geral=...)`, com as colunas de `senado_comissoes_detalhes()`.
+- `/composicao/lista/{tipo}` responde em dois formatos. As comissões do Senado (`permanente`, `cpi`, `temporaria`) estão em `senado_composicoes()`; os conselhos (`orgaos`) e as CPMIs (`cpmi`), em `senado_composicoes_congresso(tipo_geral=...)`, com as colunas de `senado_comissoes_detalhes()`, menos o fax e a agenda da secretaria, que a API não mandou em nenhum deles.
 - Os tipos sem colegiado em atividade saem sem linhas: hoje, `orgaos` em `senado_comissoes_tipo()`, e `cpmi`, `veto`, `mistaEspecial`, `trabalhoCCS` e `representativa` no Congresso.
 - Em `senado_composicoes()` e `senado_mesa_senado()`, o código do parlamentar vem no campo `Http` dos cargos e dos membros.
 - As datas vêm em AAAA-MM-DD numas tabelas e em DD/MM/AAAA noutras, como a API as escreve.

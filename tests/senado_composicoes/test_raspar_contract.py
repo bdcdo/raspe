@@ -30,26 +30,6 @@ def _raspar(classe, *rotas: tuple[str, str], **parametros):
     return df
 
 
-def _embrulhos(valor, chaves: set[str]) -> list[str]:
-    """As coleções que ainda vêm como objeto (``{"Membro": [...]}``) em qualquer nível de uma célula."""
-    if isinstance(valor, list):
-        return [achado for item in valor for achado in _embrulhos(item, chaves)]
-    if isinstance(valor, dict):
-        daqui = [chave for chave, dentro in valor.items() if chave in chaves and isinstance(dentro, dict)]
-        return daqui + [achado for dentro in valor.values() for achado in _embrulhos(dentro, chaves)]
-    return []
-
-
-def _conferir_listas(df, classe) -> None:
-    """Toda coleção de ``listas`` sai como lista, também as de dentro das outras."""
-    chaves = {caminho.split(".")[-1] for caminho in classe.listas}
-    for coluna in df.columns:
-        # As colunas de lista são as declaradas assim no schema.
-        if str(classe.schema_saida.model_fields[coluna].annotation).startswith("list"):
-            assert df[coluna].map(lambda valor: isinstance(valor, list)).all(), coluna
-            assert not [achado for valor in df[coluna] for achado in _embrulhos(valor, chaves)], coluna
-
-
 class TestComissoesTipo:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_tres_tipos(self, mocker):
@@ -60,7 +40,7 @@ class TestComissoesTipo:
 
         assert df["tipo"].value_counts().to_dict() == {"permanente": 16, "temporaria": 3, "cpi": 2}
         assert df["codigo_colegiado"].is_unique and str(df["codigo_colegiado"].dtype) == "Int64"
-        assert (df["codigo_tipo_colegiado"] == df["tipocolegiado_codigo_tipo_colegiado"]).all()
+        assert set(df["tipocolegiado_sigla_casa"]) == {"SF"}
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
@@ -86,7 +66,6 @@ class TestSemParametro:
 
         assert len(df) == 5 and {449, 1664} <= set(df["codigo_colegiado"])
         assert df.set_index("sigla_colegiado")["sub_comissao"].map(len)["CMO"] == 5
-        _conferir_listas(df, ScraperSenadoComissoesMistas)
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_mesa_do_senado(self):
@@ -101,7 +80,23 @@ class TestSemParametro:
 
         assert df["codigo_colegiado"].tolist() == [1616]
         assert [len(df[coluna].iloc[0]) for coluna in ("cargos", "membros_bloco_sf", "membros_bloco_cd")] == [7, 4, 3]
-        _conferir_listas(df, ScraperSenadoMesaCongresso)
+
+
+@pytest.mark.parametrize(("classe", "caminho", "parametros"), [
+    (ScraperSenadoComissoesMistas, "/comissao/lista/mistas", {}),
+    (ScraperSenadoMesaSenado, "/composicao/mesaSF", {}),
+    (ScraperSenadoMesaCongresso, "/composicao/mesaCN", {}),
+    (ScraperSenadoComposicoes, "/composicao/lista/cpi", {"tipo": "cpi"}),
+])
+@pytest.mark.parametrize("colegiados", [{}, {"Colegiados": ""}])
+@responses.activate(assert_all_requests_are_fired=True)
+def test_no_results_nas_rotas_que_nao_vieram_vazias(classe, caminho, parametros, colegiados):
+    """Sem amostra real: as duas formas da resposta vazia das rotas irmãs (``cn/cpmi`` e ``cpmi``)."""
+    responses.add(responses.GET, API + caminho, json={"Raiz": {"Metadados": {"Versao": "1"}, **colegiados}})
+
+    df = classe(debug=False).raspar(**parametros)
+
+    assert df.empty and list(df.columns) == classe.schema_saida.colunas()
 
 
 class TestComissoesMistasComposicao:
@@ -122,7 +117,6 @@ class TestComissoesMistasComposicao:
             for linha in df.to_dict("records")
         ]
         assert membros == [12, 84]
-        _conferir_listas(df, ScraperSenadoComissoesMistasComposicao)
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_com_as_observacoes_da_vaga(self):
@@ -147,7 +141,6 @@ class TestComposicoes:
         df = _raspar(ScraperSenadoComposicoes, *((f"/composicao/lista/{tipo}", tipo) for tipo in tipos), tipo=tipos)
 
         assert df["tipo"].value_counts().to_dict() == {"temporaria": 5, "permanente": 4, "cpi": 2}
-        _conferir_listas(df, ScraperSenadoComposicoes)
         # A subcomissão única vem como objeto na API, e aqui em lista, como as várias.
         assert df.set_index("sigla_colegiado")["sub_colegiados"].map(len)[["CAE", "CCJ"]].tolist() == [1, 0]
 
@@ -177,14 +170,12 @@ class TestComposicoesCongresso:
 
         assert df["tipo"].value_counts().to_dict() == {"permanente": 5, "mpv": 2} and df["tipo_geral"].isna().all()
         assert df.set_index("sigla_colegiado")["sub_comissao"].map(len)["CMO"] == 5
-        _conferir_listas(df, ScraperSenadoComposicoesCongresso)
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_conselhos_da_rota_geral(self):
         df = _raspar(ScraperSenadoComposicoesCongresso, ("/composicao/lista/orgaos", "orgaos"), tipo_geral="orgaos")
 
         assert len(df) == 7 and (df["tipo_geral"] == "orgaos").all() and df["tipo"].isna().all()
-        _conferir_listas(df, ScraperSenadoComposicoesCongresso)
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):

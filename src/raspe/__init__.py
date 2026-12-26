@@ -1612,8 +1612,9 @@ def senado_composicoes_congresso(**kwargs: Any) -> ScraperSenadoComposicoesCongr
     """
     Cria um raspador para a composição dos colegiados do Congresso, por tipo (API de Dados Abertos do Senado).
 
-    Uma linha por colegiado, com as colunas de ``senado_comissoes_detalhes()``. ``raspar()`` pede ``tipo``
-    (comissões permanentes, de medida provisória, mesa...) ou ``tipo_geral`` (conselhos e representações).
+    Uma linha por colegiado, com as colunas de ``senado_comissoes_detalhes()``, menos o fax e a agenda da
+    secretaria. ``raspar()`` pede ``tipo`` (comissões permanentes, de medida provisória, mesa...) ou
+    ``tipo_geral`` (conselhos e representações).
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
