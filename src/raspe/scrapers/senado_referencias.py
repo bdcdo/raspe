@@ -8,7 +8,8 @@ Regras da API:
 - As listas de ``processo/`` e de ``composicao/lideranca/`` são JSON (a resposta é a
   lista); as demais são XML convertido (``Lista* > coleção > item``), cada uma com os
   próprios nomes de coleção e de item.
-- ``senador/partidos`` repete ``composicao/lista/partidos``: fica fora.
+- ``senador/partidos`` e ``composicao/lista/partidos`` redirecionam ao mesmo arquivo
+  (``/dados/ListaPartidos.json``, visto em 2026-12-26): as duas dão as mesmas linhas.
   ``plenario/legislatura/{data}``, a legislatura de uma data (uma linha de
   ``plenario/lista/legislaturas``), é ``raspe.senado_legislaturas()``.
 - ``processo/entes`` é a maior lista (12 mil entes, 2,5 MB).

@@ -3120,8 +3120,9 @@ def senado_senadores_legislatura(**kwargs: Any) -> ScraperSenadoSenadoresLegisla
     """
     Cria um raspador para os senadores com mandato numa legislatura (API de Dados Abertos do Senado).
 
-    Uma linha por senador e legislatura. ``raspar()`` pede ``legislatura`` (valor ou lista) e aceita ``uf``,
-    ``participacao`` (T ou S) e ``exercicio`` (S ou N).
+    Uma linha por senador e legislatura. ``raspar()`` pede ``legislatura`` (valor ou lista), ou o intervalo
+    ``legislatura_inicio`` e ``legislatura_fim`` (numa consulta, uma linha por senador, com ``legislatura`` nula), e
+    aceita ``uf``, ``participacao`` (T ou S) e ``exercicio`` (S ou N).
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).

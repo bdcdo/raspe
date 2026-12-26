@@ -46,6 +46,7 @@ _LISTA = ("*", "Parlamentares", "Parlamentar")
 _PARLAMENTAR = ("IdentificacaoParlamentar",)
 _TELEFONES = {"Telefones": "Telefone"}
 _FILTROS_LISTA = {'uf': 'uf', 'participacao': 'participacao'}
+_FILTROS_LEGISLATURA = {**_FILTROS_LISTA, 'exercicio': 'exercicio'}
 _FILTROS_COMISSAO = {'ativo': 'ativo', 'sigla_comissao': 'comissao'}
 
 
@@ -94,7 +95,9 @@ class ScraperSenadoSenadoresLegislatura(SenadoAPIScraper):
       senador tem dois mandatos.
     - ``/senador/lista/legislatura/{inicio}/{fim}`` dá os mesmos senadores que a lista
       das legislaturas do intervalo, um registro por senador: de 55 a 57 vieram 474, a
-      união exata das três. Fica de fora (ver ``EXCLUIDOS`` no teste de cobertura).
+      união exata das três. É a consulta por ``legislatura_inicio`` e ``legislatura_fim``,
+      com ``legislatura`` nula. O intervalo invertido (57 a 56) vem com outra lista, sem
+      erro (visto em 2026-12-26): o schema o recusa.
     - Valor fora do domínio em ``participacao`` é ignorado (vem tudo); a UF não
       diferencia maiúsculas.
     """
@@ -106,9 +109,8 @@ class ScraperSenadoSenadoresLegislatura(SenadoAPIScraper):
     sem_prefixo = _PARLAMENTAR
     listas = {"Mandatos": "Mandato", "Mandatos.Suplentes": "Suplente", "Mandatos.Exercicios": "Exercicio"}
     rotas = {
-        'legislatura': Rota(
-            "/senador/lista/legislatura/{id}", filtros={**_FILTROS_LISTA, 'exercicio': 'exercicio'}
-        ),
+        'legislatura': Rota("/senador/lista/legislatura/{id}", filtros=_FILTROS_LEGISLATURA),
+        None: Rota("/senador/lista/legislatura/{legislatura_inicio}/{legislatura_fim}", filtros=_FILTROS_LEGISLATURA),
     }
 
 

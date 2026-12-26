@@ -2651,7 +2651,7 @@ Schema: `OutputSenadoSenadoresLegislatura`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `legislatura` | inteiro | Legislatura pedida. | 57 |
+| `legislatura` | inteiro ou nulo | Legislatura pedida em `legislatura`; nula na consulta por intervalo. | 57 |
 | `codigo_parlamentar` | inteiro | Código do senador, o `id_senador` das tabelas por senador. | 5672 |
 | `codigo_publico_na_leg_atual` | inteiro ou nulo | Código público do senador na legislatura atual, se tiver mandato nela. | 800 |
 | `nome_parlamentar` | texto | Nome parlamentar. | Alan Rick |
@@ -2664,7 +2664,7 @@ Schema: `OutputSenadoSenadoresLegislatura`.
 | `sigla_partido_parlamentar` | texto ou nulo | Partido atual, ou o último. | REPUBLICANOS |
 | `uf_parlamentar` | texto ou nulo | UF do mandato atual, ou do último. | AC |
 | `forma_tratamento` | texto | Forma de tratamento, como a API escreve. | Senador |
-| `mandatos` | lista de objetos | Mandatos do senador na legislatura, quase sempre um, com os campos como a API os escreve; `Suplentes` e `Exercicios` são sempre listas. Os mesmos dados, em colunas, estão em `raspe.senado_senadores_mandatos()`. | [{'CodigoMandato': '570', 'UfParlamentar': 'SP', 'PrimeiraLegislaturaDoMandato': {'NumeroLegislatura': '56', 'DataInicio': '2019-02-01', 'DataFim': '2023-01-31'}, 'SegundaLegislaturaDoMandato': {'NumeroLegislatura': '57', 'DataInicio': '2023-02-01', 'DataFim': '2027-01-31'}, 'DescricaoParticipacao': '1º Suplente', 'Titular': {'DescricaoParticipacao': 'Titular', 'CodigoParlamentar': '5666', 'NomeParlamentar': 'Major Olimpio'}, 'Exercicios': [{'CodigoExercicio': '2966', 'DataInicio': '2021-03-31'}], 'Suplentes': []}] |
+| `mandatos` | lista de objetos | Mandatos do senador na legislatura (quase sempre um) ou no intervalo, com os campos como a API os escreve; `Suplentes` e `Exercicios` são sempre listas. Os mesmos dados, em colunas, estão em `raspe.senado_senadores_mandatos()`. | [{'CodigoMandato': '570', 'UfParlamentar': 'SP', 'PrimeiraLegislaturaDoMandato': {'NumeroLegislatura': '56', 'DataInicio': '2019-02-01', 'DataFim': '2023-01-31'}, 'SegundaLegislaturaDoMandato': {'NumeroLegislatura': '57', 'DataInicio': '2023-02-01', 'DataFim': '2027-01-31'}, 'DescricaoParticipacao': '1º Suplente', 'Titular': {'DescricaoParticipacao': 'Titular', 'CodigoParlamentar': '5666', 'NomeParlamentar': 'Major Olimpio'}, 'Exercicios': [{'CodigoExercicio': '2966', 'DataInicio': '2021-03-31'}], 'Suplentes': []}] |
 
 ## `raspe.senado_senadores_licencas()`
 
