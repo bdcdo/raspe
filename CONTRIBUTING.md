@@ -209,7 +209,7 @@ dos valores) e escreva o que achou na docstring.
 
 - Fábrica em `src/raspe/__init__.py`, com docstring e exemplo, e no `__all__`.
 - Import em `src/raspe/scrapers/__init__.py` e nome em `src/raspe/scraper_manager.py`.
-- Registro em `ESPERADOS`, em `tests/schemas/test_schema_coverage.py`.
+- Registro em `_REGISTROS`, em `tests/schemas/test_schema_coverage.py`.
 - Tire os endpoints atendidos de `PENDENTES`. O teste de cobertura reprova enquanto estiverem lá.
 
 ### 5. Samples e contratos
