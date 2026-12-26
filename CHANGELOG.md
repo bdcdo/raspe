@@ -314,6 +314,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   de sair vazia.
 - Os avisos de que a busca passou do teto da fonte na `camara()` (10.000 resultados) e na `folha()` (10.000) passaram
   de mensagem de log para `UserWarning`, como os demais avisos de resultado incompleto.
+- Modificado o intervalo padrão entre requisições dos raspadores HTTP, de 2 para 1 segundo. As fontes com intervalo
+  próprio não mudam: 0,5 s nas tabelas e nos arquivos de dados abertos e 12 s no `nyt()`. Para outro valor, use o
+  atributo `sleep_time` do raspador.
 - A espera pedida pelo header `Retry-After` de um 429 passou a ter teto de 5 minutos, configurável no atributo
   `max_retry_after` dos raspadores HTTP.
 - Os logs dos raspadores saem pelo logger `raspe.<FONTE>` (antes, `<FONTE>`), filho de `raspe`, que tem o handler de

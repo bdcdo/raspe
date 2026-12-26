@@ -16,6 +16,7 @@ import requests
 import responses
 from responses import matchers, registries
 
+import raspe
 from raspe.base_scraper import BaseScraper
 from raspe.exceptions import APIError, RateLimitError, ScraperError
 
@@ -353,6 +354,9 @@ class TestRasparListaTermos:
         df = scraper.raspar(termo=["a", "b"])
         assert len(df) == 2
         assert set(df["termo_busca"]) == {"a", "b"}
+
+    def test_intervalo_padrao_e_de_um_segundo(self):
+        assert raspe.ipea().sleep_time == raspe.camara_proposicoes().sleep_time == 1
 
     @responses.activate
     def test_lista_pausa_entre_os_itens(self, mocker):
