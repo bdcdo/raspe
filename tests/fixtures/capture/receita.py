@@ -26,7 +26,10 @@ Cenários capturados (contagens de 23/12/2026):
 from raspe.scrapers.receita import ScraperReceita
 from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
 
-BUSCA_PAGINADA = {"pesquisa": "repetro", "data_inicio": "2018-01-01", "data_fim": "2019-06-30"}
+# Com ``paginas``, o raspador pede 200 atos por página; sem ele, os 258 atos viriam numa página só.
+BUSCA_PAGINADA = {
+    "pesquisa": "repetro", "data_inicio": "2018-01-01", "data_fim": "2019-06-30", "paginas": range(1, 3),
+}
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
 CENARIOS = (

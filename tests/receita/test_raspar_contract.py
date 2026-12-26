@@ -7,6 +7,7 @@ portal de normas da Receita Federal, gravadas por
 
 import json
 
+import pandas as pd
 import pytest
 import responses
 from responses import matchers
@@ -24,7 +25,7 @@ CORPO = {
     "tipoPesquisa": "formulario", "termo": "", "tipoData": "dataPublicacao", "dataInicio": "", "dataFim": "",
     "anoAto": "", "numeroAto": "", "apenasAtosVigentes": False, "apenasAtosInternos": False, "publicado": True,
     "internet": True, "tiposAtosSelecionados": "", "orgaosSelecionados": "", "refino": {},
-    "ordenacaoColuna": "publicacao", "ordenacaoDirecao": "desc", "paginacaoQuantidadePorPagina": 200,
+    "ordenacaoColuna": "publicacao", "ordenacaoDirecao": "desc", "paginacaoQuantidadePorPagina": 1000,
     "skipAggregations": True,
 }
 # Itens reais dos catálogos do portal, só com os campos que o raspador lê.
@@ -37,6 +38,10 @@ ORGAOS = [
     {"idOrgao": 227, "nomeOrgao": "Secretaria da Receita Federal do Brasil", "siglaOrgao": "RFB"},
     {"idOrgao": 625, "nomeOrgao": "Secretaria Especial da Receita Federal do Brasil", "siglaOrgao": "RFB"},
 ]
+
+
+# Com ``paginas``, a página continua com 200 atos, o tamanho com que os samples foram gravados.
+COM_PAGINAS = {"paginacaoQuantidadePorPagina": 200}
 
 
 def _registrar(filtros: dict, *amostras: str | bytes) -> None:
@@ -60,9 +65,12 @@ class TestRasparContract:
     def test_typical_paginacao(self, scraper, mocker):
         """258 atos em páginas de 200 → 2 páginas; as datas vão à API em DD/MM/YYYY."""
         mocker.patch("time.sleep")
-        _registrar({"termo": "repetro", "dataInicio": "01/01/2018", "dataFim": "30/06/2019"}, "page_01", "page_02")
+        filtros = {"termo": "repetro", "dataInicio": "01/01/2018", "dataFim": "30/06/2019"}
+        _registrar({**filtros, **COM_PAGINAS}, "page_01", "page_02")
 
-        df = scraper.raspar(pesquisa="repetro", data_inicio="2018-01-01", data_fim="30/06/2019")
+        df = scraper.raspar(
+            pesquisa="repetro", data_inicio="2018-01-01", data_fim="30/06/2019", paginas=range(1, 10)
+        )
 
         assert list(df.columns) == COLUNAS
         assert len(df) == 258
@@ -70,6 +78,30 @@ class TestRasparContract:
         assert df["data_publicacao"].between("2018-01-01", "2019-06-30").all()
         assert not df["ementa"].str.contains(r"<br|&[A-Za-z]+;").any()
         assert (df["termo_busca"] == "repetro").all()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_busca_inteira_sai_em_paginas_de_mil(self, scraper, mocker):
+        """Os 258 atos cabem num pedido só, com as mesmas linhas da coleta em páginas de 200."""
+        mocker.patch("time.sleep")
+        paginas = [json.loads(load_sample("receita", f"raspar/{nome}.json")) for nome in ("page_01", "page_02")]
+        inteira = {**paginas[0], "atos": paginas[0]["atos"] + paginas[1]["atos"]}
+        _registrar({"termo": "repetro"}, json.dumps(inteira).encode())
+        _registrar({"termo": "repetro", **COM_PAGINAS}, "page_01", "page_02")
+
+        df = scraper.raspar(pesquisa="repetro")
+
+        assert len(responses.calls) == 1
+        assert len(df) == 258
+        pd.testing.assert_frame_equal(df, scraper.raspar(pesquisa="repetro", paginas=range(1, 10)))
+
+    @pytest.mark.parametrize("total, paginas", [(1000, 1), (1001, 2)])
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_conta_as_paginas_de_mil(self, scraper, mocker, total, paginas):
+        mocker.patch("time.sleep")
+        pagina = json.loads(load_sample("receita", "raspar/single_page.json"))
+        _registrar({"termo": "x"}, *[json.dumps({**pagina, "quantidadeTotal": total}).encode()] * paginas)
+
+        scraper.raspar(pesquisa="x")
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self, scraper):
@@ -102,7 +134,7 @@ class TestRasparContract:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_paginas_limita_a_coleta(self, scraper):
         """paginas=range(1, 2) baixa só a página 1 de 2; um pedido da página 2 não casaria com nenhum mock."""
-        _registrar({"termo": "repetro"}, "page_01")
+        _registrar({"termo": "repetro", **COM_PAGINAS}, "page_01")
 
         assert len(scraper.raspar(pesquisa="repetro", paginas=range(1, 2))) == 200
 
@@ -118,9 +150,9 @@ class TestRasparContract:
     def test_ato_que_volta_na_pagina_seguinte_sai_uma_vez(self, scraper, mocker):
         """Ato publicado no meio da coleta empurra a lista, e a página 2 repete atos da 1."""
         mocker.patch("time.sleep")
-        _registrar({"termo": "repetro"}, "page_01", "page_01")
+        _registrar({"termo": "repetro", **COM_PAGINAS}, "page_01", "page_01")
 
-        df = scraper.raspar(pesquisa="repetro")
+        df = scraper.raspar(pesquisa="repetro", paginas=range(1, 10))
 
         assert len(df) == 200
         assert df["id"].is_unique
