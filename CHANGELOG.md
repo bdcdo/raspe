@@ -126,7 +126,7 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `raspe.camara_grupos_detalhes()`, `raspe.camara_grupos_historico()`, `raspe.camara_grupos_membros()` e
   `raspe.camara_referencias()`. As tabelas por item recebem o id (valor ou lista) e o devolvem como coluna;
   `camara_grupos_membros()` exige `data_inicio`, porque sem ela a API devolveria só os membros de hoje.
-  `camara_referencias()` também aceita a área inteira (`tabela="deputados"`, com a coluna `lista`) e os endereços
+  `camara_referencias()` também aceita a área (`tabela="deputados"`, as listas dela, com a coluna `lista`) e os endereços
   curtos da API (`tabela="uf"`) (#29).
 - Adicionado o raspador `raspe.receita()`, que lista os atos do portal de normas da Receita Federal
   (`normas.receita.fazenda.gov.br`), com os filtros `pesquisa`, `ano`, `numero`, `tipo`, `orgao`, `data_inicio`,

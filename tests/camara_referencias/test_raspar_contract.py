@@ -8,7 +8,7 @@ schema recusa as demais.
 import pytest
 import responses
 
-from raspe.exceptions import ValidationError
+from raspe.exceptions import APIError, ValidationError
 from raspe.scrapers.camara_referencias import ScraperCamaraReferencias
 from tests._helpers import registrar_api
 
@@ -64,6 +64,29 @@ def test_area_da_uma_linha_por_item_com_a_lista():
     assert df["lista"].tolist() == ["siglaUF"] * 2 + ["siglaSituacao"] * 2 + ["codTipoProfissao"] * 2
     assert df["tabela"].eq("deputados").all()
     assert df.loc[2, ["cod", "sigla", "nome"]].tolist() == ["", "A", "Afastado"]
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_area_com_nome_de_lista_diferente_do_da_tabela():
+    registrar_api(f"{API}/proposicoes", "camara_referencias/area_proposicoes")
+
+    df = ScraperCamaraReferencias(debug=False).raspar(tabela="proposicoes")
+
+    assert df["lista"].unique().tolist() == ["siglaTipo", "codSituacao", "tiposTramitacao", "codTema", "codTipoAutor"]
+    assert len(df) == 10
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_area_com_lista_nula_sai_sem_ela_e_lista_fora_do_formato_levanta():
+    responses.add(responses.GET, f"{API}/deputados", json={"dados": {
+        "siglaUF": [{"cod": "6", "sigla": "AC", "nome": "ACRE", "descricao": ""}], "siglaSituacao": None,
+    }})
+    responses.add(responses.GET, f"{API}/eventos", json={"dados": {"codTipoEvento": {"cod": "110"}}})
+    scraper = ScraperCamaraReferencias(debug=False)
+
+    assert scraper.raspar(tabela="deputados")["lista"].tolist() == ["siglaUF"]
+    with pytest.raises(APIError, match="codTipoEvento"):
+        scraper.raspar(tabela="eventos")
 
 
 @responses.activate

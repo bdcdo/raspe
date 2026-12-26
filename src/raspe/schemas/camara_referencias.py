@@ -48,8 +48,9 @@ class InputCamaraReferencias(InputBase):
     """Parâmetros de ``ScraperCamaraReferencias.raspar()``."""
 
     tabela: TabelaDeReferencia | list[TabelaDeReferencia] = campo_de_ids(
-        "Tabela, como `area/parametro` da API (`eventos/codTipoEvento`); a área sozinha (`eventos`), as tabelas "
-        "dela numa consulta; ou um endereço curto da API (`tiposEvento`, `uf`). Uma lista faz uma consulta por valor.",
+        "Tabela, como `area/parametro` da API (`eventos/codTipoEvento`); a área sozinha (`eventos`), as listas "
+        "que a API põe nela numa consulta (a de `deputados` sem `tipoDespesa`); ou um endereço curto da API "
+        "(`tiposEvento`, `uf`). Uma lista faz uma consulta por valor.",
         "eventos/codTipoEvento",
         obrigatorio=True,
     )
