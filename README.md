@@ -162,6 +162,8 @@ Três notebooks explicam esses exemplos célula por célula:
 - [`11_multiplas_fontes.ipynb`](notebooks/11_multiplas_fontes.ipynb): a mesma busca na Presidência, na Câmara e no Senado, comparadas;
 - [`12_analise_longitudinal.ipynb`](notebooks/12_analise_longitudinal.ipynb): a produção acadêmica sobre judicialização de medicamentos ano a ano.
 
+O [`14_cruzando_tabelas.ipynb`](notebooks/14_cruzando_tabelas.ipynb) cruza as tabelas das APIs da Câmara e do Senado com `pd.merge`: senador com processos e votações, deputado com a cota parlamentar e a cota dos senadores com a lista de senadores.
+
 Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 12 fontes (a ANS e a Receita ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
@@ -204,11 +206,30 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Câmara (partidos e blocos) | `raspe.camara_partidos()`, `camara_partidos_detalhes()`, `camara_partidos_membros()`, `camara_partidos_lideres()`, `camara_blocos()`, `camara_blocos_partidos()` | Partidos, seus deputados e líderes, blocos e federações, pela API oficial de Dados Abertos |
 | Câmara (legislaturas, líderes e Mesa) | `raspe.camara_legislaturas()`, `camara_lideres()`, `camara_mesa()` | Legislaturas, líderes de bancada e Mesa Diretora de cada uma, pela API oficial de Dados Abertos |
 | Câmara (frentes e grupos) | `raspe.camara_frentes()`, `camara_grupos()` e mais cinco tabelas por frente ou grupo | Frentes parlamentares e grupos interparlamentares, com os membros, pela API oficial de Dados Abertos |
+| Câmara (arquivos anuais) | `raspe.camara_arquivos()` | Os arquivos de dados abertos da Câmara, um por chamada: votações, votos, orientações, proposições, eventos e licitações de um ano, a cota parlamentar de todos os deputados num ano, deputados, órgãos, frentes e funcionários |
 | Câmara (referências) | `raspe.camara_referencias()` | Códigos e siglas aceitos nos filtros das demais tabelas da Câmara (tipos de evento, de órgão, temas, situações), pela API oficial de Dados Abertos |
 | Senado (votações) | `raspe.senado_votacoes()`, `senado_votacoes_comissao()`, `senado_orientacoes()` | Votações do Plenário e das comissões, com o voto de cada senador e a orientação das lideranças, pela API oficial de Dados Abertos |
 | Senado (senadores) | `raspe.senado_senadores()`, `senado_senadores_legislatura()` e outras nove tabelas por senador | Senadores em exercício, afastados ou por legislatura, dados pessoais, mandatos, licenças, filiações, comissões e cargos, pela API oficial de Dados Abertos |
 | Senado (tabelas dos processos) | `raspe.senado_processos_detalhes()`, `senado_documentos()`, `senado_emendas()`, `senado_relatorias()`, `senado_prazos()` | Detalhes, documentos, emendas, relatores e prazos dos processos do Senado, pela API oficial de Dados Abertos |
 | Senado (discursos) | `raspe.senado_discursos()`, `senado_senadores_discursos()`, `senado_senadores_apartes()`, `senado_discursos_texto()` | Pronunciamentos nas sessões do Senado e do Congresso, discursos e apartes de cada senador e o texto integral, pela API oficial de Dados Abertos |
+| Senado (comissões) | `raspe.senado_comissoes()`, `senado_comissoes_detalhes()`, `senado_comissoes_membros()`, `senado_comissoes_mistas_membros()` | Colegiados do Senado e do Congresso em atividade, os detalhes de cada um, a composição atual de cada um e os membros das comissões mistas num período, pela API oficial de Dados Abertos |
+| Senado (blocos e lideranças) | `raspe.senado_blocos()`, `senado_blocos_detalhes()`, `senado_liderancas()` | Blocos parlamentares do Senado e os detalhes de cada bloco (também os da Câmara), e as lideranças do Senado, da Câmara e do Congresso, pela API oficial de Dados Abertos |
+| Senado (reuniões de comissão) | `raspe.senado_reunioes()` | Reuniões das comissões do Senado e do Congresso num período ou por código, com a situação, o presidente e a pauta, pela API oficial de Dados Abertos |
+| Senado (sessões plenárias) | `raspe.senado_sessoes()`, `senado_sessoes_pauta()`, `senado_sessoes_detalhes()`, `senado_sessoes_resumo()`, `senado_sessoes_realizadas()`, `senado_sessoes_resultados()`, `senado_sessoes_congresso()`, `senado_sessoes_resultados_congresso()`, `senado_sessoes_proximas()`, `senado_legislaturas()` | Agenda do plenário do Senado e do Congresso num período e a dos próximos 30 dias, a pauta, o registro, o resumo e a sessão realizada de cada sessão, o resultado dos itens apreciados, a agenda e o resultado próprios do Congresso e a legislatura de um dia, pela API oficial de Dados Abertos |
+| Senado (referências) | `raspe.senado_referencias()` | Tipos, siglas, classes e códigos que as demais tabelas do Senado usam (tipos de colegiado, de cargo e de sessão, partidos, legislaturas, tipos de norma, assuntos e entes dos processos), pela API oficial de Dados Abertos |
+| Senado (o que tramita hoje) | `raspe.senado_autores()`, `senado_processos_em_tramitacao()`, `senado_distribuicao_autoria()`, `senado_distribuicao_relatoria()` | Autores de processos em tramitação, processos em cada colegiado por tipo e ano, e a distribuição da autoria e da relatoria pelas comissões, pela API oficial de Dados Abertos |
+| Senado (vetos) | `raspe.senado_vetos()`, `senado_vetos_dispositivos()`, `senado_vetos_votacoes()` | Vetos presidenciais por ano ou situação, os dispositivos de cada veto com o resultado e a votação nominal de cada dispositivo no Congresso, pela API oficial de Dados Abertos |
+| Senado (normas) | `raspe.senado_normas()`, `senado_normas_detalhes()`, `senado_termos()` | Pesquisa de normas federais, o detalhe de cada norma (publicações, alterações feitas e sofridas, indexação) e o catálogo de termos que as indexa, pela API oficial de Dados Abertos |
+| Senado (orçamento) | `raspe.senado_orcamento_lotes()`, `senado_orcamento_oficios()` | Lotes de emendas ao orçamento por autor e projeto de lei orçamentária, e os ofícios de apoio às emendas, com as emendas apoiadas, pela API oficial de Dados Abertos |
+| Senado (notas taquigráficas e vídeos) | `raspe.senado_notas_taquigraficas()`, `senado_videos()`, `senado_reunioes_notas()` | O texto das notas taquigráficas e os trechos de vídeo das sessões plenárias e das reuniões de comissão, e se a reunião tem notas, pela API oficial de Dados Abertos |
+| Senado (gastos e gabinetes dos senadores) | `raspe.senado_ceaps()`, `senado_recursos_utilizados()`, `senado_auxilio_moradia()`, `senado_escritorios_apoio()`, `senado_gabinetes()`, `senado_quantitativos_senadores()` | As despesas da cota parlamentar (CEAPS), o resumo anual dos recursos de cada senador em exercício, o auxílio-moradia e os imóveis funcionais, os escritórios de apoio, o contato dos gabinetes e a contagem de senadores e ex-senadores na folha, pela API de Dados Abertos Administrativos |
+| Senado (contratações) | `raspe.senado_contratos()`, `senado_atas_registro_preco()`, `senado_notas_empenho()`, `senado_empresas_contratadas()`, `senado_licitacoes()`, `senado_contratacoes_diretas()`, `senado_licitacoes_convocacoes()`, `senado_licitacoes_credenciamentos()` | Contratos, atas, notas de empenho, empresas, licitações, contratações diretas, convocações e credenciamentos do Senado, pela API de Dados Abertos Administrativos |
+| Senado (ex-senadores aposentados) | `raspe.senado_senadores_aposentados()`, `senado_senadores_aposentados_regime()`, `senado_senadores_pensionistas()` | Os ex-senadores aposentados com a remuneração, os de cada regime (IPC, PSSC) com a data da aposentadoria e os pensionistas pelo IPC, pela API de Dados Abertos Administrativos |
+| Senado (servidores) | `raspe.senado_servidores()`, `senado_servidores_ativos()`, `senado_servidores_aposentados()`, `senado_servidores_cedidos_ao_senado()`, `senado_servidores_cedidos_pelo_senado()`, `senado_servidores_exonerados()`, `senado_servidores_pensionistas()`, `senado_servidores_referencias()`, `senado_estagiarios()` | O cadastro de servidores, os ativos com jornada e lotação, os aposentados, os cedidos, as exonerações, os pensionistas, as listas de cargos e lotações e os estagiários, pela API de Dados Abertos Administrativos |
+| Senado (suprimento de fundos) | `raspe.senado_supridos()`, `senado_supridos_atos()`, `senado_supridos_empenhos()`, `senado_supridos_transacoes()`, `senado_supridos_movimentacoes()` | Os adiantamentos a servidores para despesas: quem recebeu, os atos de concessão, os empenhos e as compras, pela API de Dados Abertos Administrativos |
+| Senado (quadros e gestão) | `raspe.senado_quantitativos_pessoal()`, `senado_quantitativos_cargos_funcoes()`, `senado_previsao_aposentadoria()`, `senado_quadro_estabilidade()`, `senado_diretores_coordenadores()`, `senado_quadro_cargos_efetivos()`, `senado_quadro_cargos_efetivos_categorias()`, `senado_quadro_funcoes_comissionadas()` | Contagens de servidores, cargos e funções, a previsão de aposentadoria e os titulares de cada setor, pela API de Dados Abertos Administrativos |
+| Senado (detalhes das contratações) | `raspe.senado_contratacoes_itens()`, `senado_contratacoes_garantias()`, `senado_contratacoes_pagamentos()`, `senado_contratacoes_pagamentos_documentos()`, `senado_contratacoes_pagamentos_empenhos()`, `senado_contratos_aditivos()`, `senado_atas_acionamentos()`, `senado_licitacoes_detalhamentos()` | O que cada contrato, ata de registro de preços, nota de empenho ou licitação traz: itens, garantias, pagamentos, aditivos, acionamentos e documentos publicados, pela API de Dados Abertos Administrativos |
+| Senado (terceirizados e aprendizes) | `raspe.senado_terceirizados()`, `senado_menores_aprendizes()` | Os terceirizados, todos ou por contrato, e os menores aprendizes do Senado, pela API de Dados Abertos Administrativos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
@@ -247,7 +268,7 @@ df = raspe.senado().raspar(pesquisa="reforma tributária")
 df = raspe.ipea().raspar(pesquisa="desigualdade")
 ```
 
-A Câmara e o Senado aceitam `ano`, com quatro dígitos, e `tipo_materia`, com o tipo de norma escrito como no filtro de cada site: `"Lei Ordinária"` na Câmara, `"LEI - Lei"` no Senado. Parâmetro desconhecido ou ano inválido levanta `ValidationError` antes da busca:
+A Câmara e o Senado aceitam `ano`, com quatro dígitos, e `tipo_materia`, com o tipo de norma escrito como no filtro de cada site: `"Lei Ordinária"` na Câmara, `"LEI - Lei"` no Senado. Na Câmara, o tipo vale em qualquer caixa e com ou sem acentos, e vários vão separados por vírgula (`"Lei Ordinária,Decreto"`). Parâmetro desconhecido, ano inválido ou tipo fora das opções do filtro da Câmara levanta `ValidationError` antes da busca:
 
 ```python
 df = raspe.camara().raspar(pesquisa="saúde", ano=2023, tipo_materia="Lei Ordinária")
@@ -422,7 +443,7 @@ Regras da API (vistas em 23/12/2026):
 
 - `senado_votacoes()` só traz votações nominais; a secreta vem com os totais. Sem `id_senador`, `id_processo`, `codigo_sessao`, `codigo_materia`, `numero` ou `ano`, a API devolveria só os últimos 12 meses e aceita no máximo 12 meses por consulta. Por isso, sem um desses filtros, a busca exige `data_inicio` (sem `data_fim`, vai até hoje) e o raspe divide o período em janelas de 12 meses. `ano` é o da proposição votada, e não o da votação. Com `id_senador`, cada votação traz só o voto dele.
 - `senado_votacoes_comissao()` pede um de `id_senador`, `sigla_comissao` ou `materia` (`"PEC 45/2019"`), com valor ou lista. Sem datas, vem o histórico inteiro. A API ignora `data_fim` sem `data_inicio`; o raspe corta as votações posteriores a ela.
-- `senado_orientacoes()` pede `data_inicio`. A API trata a data final como exclusiva; o raspe pede até o dia seguinte e devolve só o período pedido. A série começa em outubro de 2018.
+- `senado_orientacoes()` pede `data_inicio`. A API trata a data final como exclusiva; o raspe pede até o dia seguinte e devolve só o período pedido. A consulta de um dia só vai à rota de um dia. A série começa em outubro de 2018.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
@@ -438,6 +459,7 @@ df = raspe.senado_senadores().raspar()                                # em exerc
 df = raspe.senado_senadores().raspar(uf="SP", participacao="S")       # suplentes em exercício por SP
 df = raspe.senado_senadores_afastados().raspar()                      # afastados hoje
 df = raspe.senado_senadores_legislatura().raspar(legislatura=[56, 57], exercicio="S")
+df = raspe.senado_senadores_legislatura().raspar(legislatura_inicio=55, legislatura_fim=57)  # um registro por senador
 
 # Tabelas por senador (id_senador aceita valor ou lista)
 ids = list(df["codigo_parlamentar"].unique())
@@ -453,7 +475,7 @@ raspe.senado_senadores_historico_academico().raspar(id_senador=ids)
 
 Regras da API (vistas em 23/12/2026):
 
-- `senado_senadores_legislatura()` traz titulares e suplentes com mandato na legislatura, em exercício ou não; com uma lista de legislaturas, o senador de mandato que atravessa duas aparece uma vez em cada, e a coluna `legislatura` diz de qual veio.
+- `senado_senadores_legislatura()` traz titulares e suplentes com mandato na legislatura, em exercício ou não; com uma lista de legislaturas, o senador de mandato que atravessa duas aparece uma vez em cada, e a coluna `legislatura` diz de qual veio. Com o intervalo (`legislatura_inicio` e `legislatura_fim`), a consulta é uma só, cada senador vem uma vez, com os mandatos de todo o intervalo, e `legislatura` fica nula.
 - Código de senador inexistente não dá erro: a tabela sai vazia.
 - As licenças filtram pelo dia de início, com as duas pontas incluídas; sem datas, vêm todas.
 - Os valores vêm como a API os escreve, inclusive `"Sim"`/`"Não"` e o espaço no fim de `forma_tratamento` (`"Senador "`) na lista de senadores em exercício.
@@ -519,6 +541,571 @@ Regras da API (vistas em 24/12/2026):
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
+### Senado: comissões
+
+Quatro tabelas da API de Dados Abertos do Senado, que se cruzam pelo código do colegiado (`codigo` na lista, `id_colegiado` nas demais):
+
+```python
+import raspe
+
+# Colegiados em atividade (comissões, subcomissões, conselhos, frentes, comissões de MP), do Senado e do Congresso
+comissoes = raspe.senado_comissoes().raspar()
+
+# Cada colegiado, com cargos, eventos e a composição por bloco em listas
+raspe.senado_comissoes_detalhes().raspar(id_colegiado=[34, 449])
+
+# Composição atual (CCJ e CAE)
+raspe.senado_comissoes_membros().raspar(id_colegiado=[34, 38])
+
+# Quem teve vaga numa comissão do Congresso no período (a CCAI em 2025)
+raspe.senado_comissoes_mistas_membros().raspar(id_colegiado=449, data_inicio="2025-01-01", data_fim="2025-12-31")
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- `senado_comissoes()` traz os 219 colegiados em atividade (77 do Senado, 142 do Congresso). Em 23 deles a API não tem os detalhes, e `senado_comissoes_detalhes()` sai vazia, como no código inexistente.
+- `senado_comissoes_membros()` só traz a composição atual (na comissão encerrada, a última), de colegiados das duas Casas: 131 dos 219 têm membros, e os outros, como os Plenários, saem vazios. A vaga sem ninguém costuma vir como `VAGO`, sem código, mas nem sempre: na CAE faltam duas.
+- `senado_comissoes_mistas_membros()` exige `data_inicio` (sem `data_fim`, vai até hoje) e só traz as comissões mistas permanentes (CCAI, CMO e afins) na legislatura atual: o período antes de 01/02/2023 sai vazio. A composição de hoje é a do período de hoje.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: blocos e lideranças
+
+Três tabelas da API de Dados Abertos do Senado, que se cruzam pelo código do bloco (`codigo_bloco`) e, com as tabelas de senadores, pelo código do parlamentar:
+
+```python
+import raspe
+
+# Blocos do Senado em atividade, com os partidos que aderiram e os que saíram
+blocos = raspe.senado_blocos().raspar()
+
+# Cada bloco, com a composição e as lideranças em listas (o 239 é um bloco da Câmara)
+raspe.senado_blocos_detalhes().raspar(codigo_bloco=[346, 239])
+
+# Lideranças: as vigentes, a história do Senado e a de um senador
+raspe.senado_liderancas().raspar()
+raspe.senado_liderancas().raspar(casa="SF", vigente=["S", "N"])
+raspe.senado_liderancas().raspar(codigo_parlamentar=5012)
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- `senado_blocos()` traz só os blocos em atividade no Senado (6). `senado_blocos_detalhes()` responde também a 83 blocos da Câmara, de 2015 em diante; o bloco inexistente sai vazio.
+- `senado_liderancas()` sem filtro de código (`casa` e os de tipo não contam) traz só as lideranças vigentes. `vigente=["S", "N"]` faz duas consultas e traz a história inteira, desde 1995; `codigo_parlamentar`, `codigo_partido` e `codigo_bloco` trazem vigentes e encerradas.
+- Não há filtro de período nas lideranças: com datas, a API só devolve a liderança contida inteira no período (da designação ao término, ou a hoje) e recusa mais de um ano. Para um período, pegue a história e filtre `data_designacao`.
+- As mesas do Senado e do Congresso estão em `senado_comissoes_detalhes(id_colegiado=[2015, 1616])`, com os cargos, e `senado_comissoes_membros()` traz a composição.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: reuniões de comissão
+
+Uma tabela da API de Dados Abertos do Senado, uma reunião por linha, que cruza com as comissões pelo código do colegiado (`colegiado_criador_codigo`, o `codigo` de `senado_comissoes()`):
+
+```python
+import raspe
+
+# As reuniões de um período (exige data_inicio; sem data_fim, vai até hoje)
+reunioes = raspe.senado_reunioes().raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
+
+# As reuniões de códigos dados, com o mesmo registro
+raspe.senado_reunioes().raspar(id_reuniao=[8508, 8524])
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- A agenda por período corta a consulta em 31 dias depois do início, sem avisar: o raspador divide o período em janelas de um mês. A agenda começa em 2011.
+- Os objetos da reunião (colegiado, tipo, sessão legislativa, presidente, local) viram colunas com prefixo; os colegiados, as datas, as partes da pauta e os vídeos ficam em listas. As coleções de dentro delas (os itens de pauta de cada parte) vêm como a API as manda, objeto quando há um só. Sem presidente, `presidente_liderancas` fica nula.
+- O código inexistente sai sem linhas (a API responde 200 com corpo vazio).
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: sessões plenárias
+
+Nove tabelas da API de Dados Abertos do Senado, que cruzam pelo código da sessão (`codigo_sessao` nas agendas e nos resultados, `id_sessao` nas tabelas por sessão), e a das legislaturas:
+
+```python
+import raspe
+
+# A agenda do plenário num período, do Senado (SF) e do Congresso (CN); exige data_inicio
+sessoes = raspe.senado_sessoes().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+
+# Os itens da pauta e o registro das sessões (a pauta, os oradores, os usos da palavra)
+pauta = raspe.senado_sessoes_pauta().raspar(id_sessao=sessoes["codigo_sessao"].unique().tolist())
+raspe.senado_sessoes_detalhes().raspar(id_sessao=448189)
+
+# O resumo (quem abriu e encerrou a sessão no painel, as partes, a Mesa) e o registro da sessão realizada
+raspe.senado_sessoes_resumo().raspar(id_sessao=448189)
+raspe.senado_sessoes_realizadas().raspar(id_sessao=448189)
+
+# O resultado dos itens apreciados num período, um item por linha
+resultados = raspe.senado_sessoes_resultados().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+
+# A agenda do Congresso num período (desde maio de 2012), com o código e a sigla do tipo de sessão
+congresso = raspe.senado_sessoes_congresso().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
+
+# O resultado das sessões do Congresso nos dias dados, uma sessão por linha, com os itens em lista
+raspe.senado_sessoes_resultados_congresso().raspar(data_sessao=congresso["data"].unique().tolist())
+
+# A agenda do plenário dos próximos 30 dias, do calendário iCal; uid é o código da sessão
+raspe.senado_sessoes_proximas().raspar()
+
+# A legislatura de um dia, com as sessões legislativas
+raspe.senado_legislaturas().raspar(data="2024-12-19")
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- A agenda e os resultados vêm por mês: uma consulta por mês do calendário, cortada em `data_fim`. A agenda começa em dezembro de 2014.
+- Os resultados começam em fevereiro de 2004, mas só trazem a deliberação (`indicador_deliberacao`, `texto_resultado`) desde novembro de 2022: até 2018, o item vem sem ela, e de abril de 2017 a outubro de 2022 a API não traz nada (ali, o resultado está em `itens_resultado` de `senado_sessoes_pauta()`). A consulta que toca essa lacuna avisa (`UserWarning`). A data da sessão vem em AAAA-MM-DD até 2018 e em DD/MM/AAAA depois, como a API a manda. A sessão de mais de um dia repete os itens em cada dia: para contar deliberações, tire as repetidas por `codigo_sessao` e `codigo_item`.
+- A sessão que passa da meia-noite aparece uma vez em cada dia, com o mesmo código: a linha da agenda é a sessão num dia (`codigo_sessao` e `data`).
+- A consulta de um dia só (`data_inicio` igual a `data_fim`) vai às rotas de um dia da agenda e do resultado, que trazem os mesmos campos, sem buscar o mês inteiro.
+- A sessão sem pauta (as solenes, as não deliberativas) sai sem linhas em `senado_sessoes_pauta()`, e a sessão inexistente levanta `APIError` (a API responde 404); numa lista de sessões, ela fica de fora do resultado, com um aviso.
+- A agenda do Congresso vai numa consulta só, com os dois dias inclusive. Traz as sessões do Congresso da agenda do mês, com o código e a sigla do tipo de sessão e o feriado, e o texto em outra grafia (`16ª Sessão`, o número da matéria sem zeros à esquerda).
+- O resultado do Congresso é de um dia (`data_sessao`, um ou uma lista), num formato que mudou com os anos: até 2017 a sessão vem sem código nem legislatura, e em 2015 e 2016 os itens vêm por parte da sessão (`pautas`). O código da sessão só cruza com o da agenda desde 15/08/2024. De abril de 2017 a 2019 a API não traz nada, e de 2020 a 2022 falta parte dos dias; o dia sem resultado sai sem linhas.
+- O resumo traz o login e o nome de quem registrou a abertura, o encerramento, as partes e a Mesa no painel, como a API os publica (o login é, em parte, o CPF). A sessão realizada (`senado_sessoes_realizadas()`) traz as colunas `encontro_realizado_*` do detalhe, sem o prefixo; a não realizada sai sem linhas.
+- As próximas sessões (`senado_sessoes_proximas()`) vêm do calendário iCal dos 30 dias seguintes ao da consulta: as colunas são as propriedades do evento (`dtstart`, `dtend`, `summary`, `location`, `organizer`, `description`), com as datas em AAAAMMDDTHHMMSS, sem fuso. Para um período qualquer, com mais campos, use `senado_sessoes()`.
+- No detalhe, as coleções (a pauta, os oradores, as leituras, os segmentos dos dias, os usos da palavra) ficam em listas. Sem sessão realizada, as colunas `encontro_realizado_*` ficam nulas. A coluna `informacao` às vezes traz o histórico das mudanças de situação com o usuário do servidor que as fez, como a API o publica.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: listas de referência
+
+`raspe.senado_referencias()` traz os tipos, siglas, classes e códigos que as demais tabelas do Senado usam. A `tabela` é uma de 27 listas (valor ou lista), pelo caminho na API:
+
+```python
+import raspe
+
+siglas = raspe.senado_referencias().raspar(tabela="processo/siglas")
+varias = raspe.senado_referencias().raspar(tabela=["composicao/lista/partidos", "plenario/lista/legislaturas"])
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- Cada lista tem colunas próprias, e a tabela junta todas: a coluna que a lista não traz fica vazia. As listas de `processo/` e de `composicao/lideranca/` têm o código em `id`, e as demais (e `processo/classes`), em `codigo`; as de siglas, como `processo/destinos`, não têm código.
+- As sessões legislativas de cada legislatura (`sessoes_legislativas`) e a árvore de `processo/classes` (`filhos`) ficam em listas, com as chaves da API.
+- `processo/entes` é a maior lista (12 mil entes, 2,5 MB).
+- `senador/partidos` e `composicao/lista/partidos` redirecionam ao mesmo arquivo e dão as mesmas linhas (visto em 26/12/2026). `plenario/legislatura/{data}`, uma linha de `plenario/lista/legislaturas`, é `raspe.senado_legislaturas()`.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: o que tramita hoje
+
+Quatro contagens da API de Dados Abertos do Senado, retratos do dia da consulta (sem período):
+
+```python
+import raspe
+
+# Os autores de processos em tramitação, com quantos processos de cada um tramitam
+autores = raspe.senado_autores().raspar()
+
+# Quantos processos estão em cada colegiado, por tipo e ano (filtros opcionais)
+pecs = raspe.senado_processos_em_tramitacao().raspar(sigla_tipo="PEC")
+
+# Quantos processos de cada senador estão em cada comissão: por comissão ou por senador
+raspe.senado_distribuicao_autoria().raspar(sigla_comissao="CCJ")
+raspe.senado_distribuicao_autoria().raspar(id_senador=5012)
+
+# Quantos processos de uma comissão cada senador relata, pela unidade em que estão hoje
+raspe.senado_distribuicao_relatoria().raspar(sigla_comissao=["CCJ", "CAE"])
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- O parlamentar autor por mais de um mandato (deputado e depois senador) vem uma vez por forma de tratamento em `senado_autores()`.
+- Em `senado_processos_em_tramitacao()`, os processos fora de colegiado vêm sem código nem sigla, e há dois `PLEN`, o do Senado (1998) e o do Congresso (1999).
+- `senado_distribuicao_autoria()` exige `sigla_comissao` ou `id_senador`: sem nenhum dos dois, a API devolve a lista vazia.
+- Na relatoria, o mesmo senador vem uma vez por unidade em que estão os processos que relata, e a unidade às vezes falta.
+- Comissão, sigla ou ano sem processo devolvem a tabela vazia, sem erro.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: vetos presidenciais
+
+Três tabelas da API de Dados Abertos do Senado (os vetos são do Congresso Nacional), que cruzam pelo código do veto (`codigo` nos vetos, `id_veto` nos dispositivos) e do dispositivo (`codigo` nos dispositivos, `id_dispositivo` nas votações):
+
+```python
+import raspe
+
+# Os vetos de um ano, ou de uma situação (encerrados, aposrcn, antesrcn)
+vetos = raspe.senado_vetos().raspar(ano=2024)
+tramitando = raspe.senado_vetos().raspar(situacao=["aposrcn", "antesrcn"])
+
+# Os dispositivos de cada veto, com a razão do veto e o resultado
+dispositivos = raspe.senado_vetos_dispositivos().raspar(id_veto=vetos["codigo"].tolist())
+
+# A votação nominal de um dispositivo, com os votos da Câmara e do Senado em listas
+raspe.senado_vetos_votacoes().raspar(id_dispositivo=32549)
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- Os vetos começam em 1994. O ano fora da série, o veto, a matéria ou o dispositivo inexistentes levantam `APIError` (a API responde 404); numa lista, o que falta fica de fora, com um aviso. O ano da série sem vetos (1996, 1997) sai vazio.
+- O número da mensagem vem às vezes com ponto de milhar (`2.114` ao lado de `2088` nos vetos de 2000); o raspe o tira e devolve o inteiro.
+- As três situações repartem os vetos: `encerrados` (tramitação encerrada), `aposrcn` e `antesrcn` (em tramitação, posteriores e anteriores à Resolução 1/2013-CN).
+- O veto total tem um dispositivo só, sem código. Os dispositivos não repetem os campos do veto, e os PDFs do resultado ficam fora.
+- Os votos trazem nome, partido, UF e voto, sem o código do parlamentar. A votação por cédula traz só os votos do Senado, e o dispositivo ainda não votado vem com as duas listas vazias.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: normas federais
+
+Três tabelas da API de Dados Abertos do Senado. O `id` da pesquisa é o `codigo` do detalhe:
+
+```python
+import raspe
+
+# A pesquisa, por tipo, número, ano ou dia da assinatura
+leis = raspe.senado_normas().raspar(tipo="LEI", ano=2024)
+raspe.senado_normas().raspar(data="2024-12-30")
+
+# O detalhe, pelo código, pela URN ou por tipo/número/ano
+detalhes = raspe.senado_normas_detalhes().raspar(codigo=leis["id"].tolist())
+raspe.senado_normas_detalhes().raspar(identificacao="LEI/14133/2021")
+
+# O catálogo de termos que indexa as normas
+raspe.senado_termos().raspar(pesquisa="saude")
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- A pesquisa não pagina: devolve todas as normas de uma vez (2.773 em 1967). Sem número, ano nem dia, a API devolveria só o ano corrente, sem avisar, e por isso o raspe exige um deles. A API repete os atos internacionais com força de lei, e o raspe tira a repetição pelo `id`.
+- A busca sem norma, o tipo inexistente e a norma inexistente no detalhe saem vazios, sem erro, também numa lista.
+- O detalhe pelo caminho aceita o tipo com ou sem o sufixo (`LEI` ou `LEI-n`). A norma sem número vai por tipo, dia da assinatura e sequencial (`AILEI/20240715/0`).
+- No detalhe, as publicações, as normas posteriores (`vides`) e anteriores (`edivs`) e os dispositivos citados (`disps`) vêm em listas de objetos. As listas de dentro desses itens ficam como a API as manda. A catalogação, a indexação e as classes vêm em listas de textos.
+- O termo é procurado como palavra inteira, sem diferenciar maiúsculas nem acentos (`saude` acha SAUDE PUBLICA, `sau` não acha nada). Sem termo nem tipo, vem o catálogo inteiro (cerca de 2 MB).
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: emendas ao orçamento
+
+Duas tabelas da API de Dados Abertos do Senado, sobre as emendas aos projetos de lei orçamentária (LOA, LDO e PPA):
+
+```python
+import raspe
+
+# Os lotes de emendas, um por autor e projeto
+lotes = raspe.senado_orcamento_lotes().raspar()
+
+# Os ofícios de apoio às emendas: todos, pelo protocolo de apresentação ou, sem protocolo, pelo código
+oficios = raspe.senado_orcamento_oficios().raspar()
+raspe.senado_orcamento_oficios().raspar(protocolo="CD261249149000")
+raspe.senado_orcamento_oficios().raspar(codigo=1322)
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- As duas listas vêm inteiras, sem filtro nem paginação: 7.513 lotes (2,5 MB) e 1.558 ofícios (8,6 MB).
+- O detalhe do ofício vai pelo protocolo de apresentação. Cerca de um em cada cinco ofícios não tem protocolo e vai pelo `id`, em `codigo`; o ofício com protocolo não sai pelo `id`. O protocolo ou código inexistente responde 404, e o raspe levanta `APIError`; numa lista, o que falta fica de fora, com um aviso.
+- As emendas de cada ofício ficam numa lista de objetos, como a API as escreve. Parte delas vem só com tipo, favorecido e órgão, sem número nem autor. O favorecido quase sempre é pessoa jurídica, mas algumas emendas trazem um CPF no campo `cnpjFavorecido`.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: notas taquigráficas e vídeos
+
+Três tabelas da API de Dados Abertos do Senado, pela sessão plenária (`id_sessao`, o `codigo_sessao` de `senado_sessoes()`) ou pela reunião de comissão (`id_reuniao`, o `codigo` de `senado_reunioes()`):
+
+```python
+import raspe
+
+# O texto das notas, um quarto (trecho de cerca de 4 minutos) por linha, com as falas em lista
+raspe.senado_notas_taquigraficas().raspar(id_sessao=597365)
+raspe.senado_notas_taquigraficas().raspar(id_reuniao=[15066, 15014])
+
+# Os trechos de vídeo, um por fala, com os endereços do vídeo e do áudio
+raspe.senado_videos().raspar(id_reuniao=15014)
+
+# Se a reunião tem notas (S ou N), com o endereço da página delas
+raspe.senado_reunioes_notas().raspar(id_reuniao=[15061, 15032])
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- O encontro sem notas ou sem vídeo responde 404, igual ao código inexistente. Parte das sessões e reuniões recentes não tem um ou outro; nas sessões de 2015 vistas, há vídeo e não há notas. O raspe confere se a sessão ou a reunião existe (uma consulta a mais, só no 404): o encontro que existe sai sem linhas, e o código que não existe levanta `APIError` (numa lista, fica de fora, com um aviso).
+- As notas repetem em cada quarto a data e o número do encontro e os dados da sessão (`dados_sessao_`) ou da reunião (`dados_reuniao_`). As falas do quarto (orador, papel e, na sessão, partido e UF) ficam numa lista de objetos, como a API as escreve.
+- A reunião inexistente sai sem linhas em `senado_reunioes_notas()`, porque a API responde 200 sem corpo.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: gastos, benefícios e gabinetes dos senadores
+
+Seis tabelas da API de Dados Abertos Administrativos do Senado (`adm.senado.gov.br`):
+
+```python
+import raspe
+
+# As despesas da cota parlamentar (CEAPS) de um ano, uma por linha
+ceaps = raspe.senado_ceaps().raspar(ano=2025)
+ceaps = raspe.senado_ceaps().raspar(ano=2025, formato="csv")  # as mesmas despesas, pelo CSV da API
+
+# O resumo anual dos recursos de um senador em exercício: cota, gastos fora dela, benefícios e pessoal
+raspe.senado_recursos_utilizados().raspar(id_senador=5012, ano=2024)
+raspe.senado_recursos_utilizados().raspar(id_senador=[5012, 5672])  # sem ano, o ano corrente
+
+# Quem recebe auxílio-moradia ou ocupa imóvel funcional, e os escritórios de apoio nos estados
+raspe.senado_auxilio_moradia().raspar()
+raspe.senado_escritorios_apoio().raspar()
+
+# O gabinete de cada senador em exercício: contato, chefe de gabinete, nascimento e mandato
+raspe.senado_gabinetes().raspar()
+raspe.senado_gabinetes().raspar(id_senador=[5012, 5672])
+raspe.senado_gabinetes().raspar(formato="hal")  # a mesma lista, com os links de cada senador
+
+# Quantos senadores, aposentados e pensões constam da folha de pagamento, por data
+raspe.senado_quantitativos_senadores().raspar()
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- A CEAPS vem por ano, inteira: cerca de 24 mil despesas e 10 MB por ano recente. A série começa em 2008, que só traz o tipo de despesa e o valor. O ano sem despesas responde 404 sem corpo e sai vazio.
+- A API publica a mesma consulta também em CSV, que `formato="csv"` escolhe. Na CEAPS, o CSV traz as mesmas despesas e os mesmos campos (as 23.937 de 2025) em 6,5 MB, com o valor em vírgula decimal, que o raspe converte. Nenhum CSV da API visto até aqui traz campo ou linha que o JSON não tenha: onde ele tem menos campos, as colunas que faltam saem nulas.
+- O fornecedor pessoa física vem com o CPF mascarado pela API (`123.***.***-45`) e com o nome. O `detalhamento` às vezes nomeia passageiros e servidores.
+- Os recursos utilizados só valem para senador em exercício. O código de outro senador responde 404 ("Senador não encontrado"), e o raspe levanta `APIError`; numa lista, o que falta fica de fora, com um aviso. As despesas da cota, os benefícios e o pessoal ficam em listas de objetos, como a API os escreve.
+- O auxílio-moradia e os escritórios de apoio vêm inteiros e sem o código do senador: cruzam com as outras tabelas pelo nome.
+- Os gabinetes são os dos 81 senadores em exercício. `formato="hal"` traz os mesmos senadores e campos e preenche as colunas `link_*`, com os endereços de cada um nesta API e na legislativa; só vale na lista completa. O código de quem não está em exercício responde 404 sem corpo, como o inexistente, e sai vazio, sem aviso.
+- Os quantitativos vêm inteiros, com 13 datas, de quatro em quatro meses, de dezembro de 2017 a dezembro de 2021: a API não traz nada depois. Contam quem consta da folha, e não as cadeiras, e por isso os ocupados chegam a 90. O CSV (`formato="csv"`) é igual ao JSON.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: contratos, licitações e fornecedores
+
+As listas de contratações da API de Dados Abertos Administrativos do Senado (`adm.senado.gov.br`):
+
+| Comando | Uma linha por | Filtros |
+| --- | --- | --- |
+| `raspe.senado_contratos()` | contrato, acordo, credenciamento ou ata | `status`, `ano`, `numero`, `fornecedor`, `cnpj_cpf`, `sub_especie`, `objeto`, `mao_de_obra`, `obra_engenharia` |
+| `raspe.senado_atas_registro_preco()` | ata de registro de preços | `status`, `ano`, `numero`, `fornecedor`, `cnpj_cpf`, `objeto`, `obra_engenharia` |
+| `raspe.senado_notas_empenho()` | nota de empenho | os mesmos das atas |
+| `raspe.senado_empresas_contratadas()` | empresa, com os contratos e as atas dela em lista | `nome`, `cnpj_cpf`, `status`, `mao_de_obra` |
+| `raspe.senado_licitacoes()` | licitação, com os avisos e documentos em lista | `numero`, `objeto` |
+| `raspe.senado_contratacoes_diretas()` | dispensa ou inexigibilidade, com o valor | `ano`, `vigentes` |
+| `raspe.senado_licitacoes_convocacoes()` | chamamento, audiência pública ou manifestação de interesse | nenhum |
+| `raspe.senado_licitacoes_credenciamentos()` | edital de credenciamento | nenhum |
+
+```python
+import raspe
+
+contratos = raspe.senado_contratos().raspar()  # de todas as situações, na coluna status
+vigentes = raspe.senado_contratos().raspar(status="VIGENTE", sub_especie="CT")
+notas = raspe.senado_notas_empenho().raspar(ano=2024, formato="csv")  # pelo CSV da API, com menos colunas
+diretas = raspe.senado_contratacoes_diretas().raspar(ano=2024)
+
+licitacoes = raspe.senado_licitacoes().raspar()
+de_2024 = licitacoes[licitacoes["abertura"].str.startswith("2024")]
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- Sem situação, a API devolve só os 2.421 contratos vigentes e em renovação e omite os 6.109 encerrados. O raspe pede as três situações por padrão, uma consulta cada, e põe a situação na coluna `status`, que a API não traz na linha. Nas atas e notas de empenho, `status` é `VIGENTE` ou `ENCERRADO`, e o padrão pede as duas.
+- Cada lista tem a sua numeração: o `id` 6433 é um acordo em `senado_contratos()` e uma ata de outra empresa em `senado_atas_registro_preco()`. As 713 atas estão também nos contratos (`sub_especie="RP"`), com o `id` mais 10.000.000: ao juntar as duas tabelas, tire a repetição. Quatro notas de empenho de 2008 e 2009 só estão nos contratos (`sub_especie="NE"`).
+- O objeto diferencia maiúsculas, minúsculas e acentos (`medicamentos` acha, `MEDICAMENTOS` não). Nas atas e notas, escreva o `fornecedor` em maiúsculas; nos contratos e nas empresas, a API passa o termo para maiúsculas, e não acha os fornecedores cadastrados com minúsculas (80 dos 8.530 contratos, como os da UpToDate, Inc.): para não perdê-los, busque por `cnpj_cpf` ou filtre a tabela inteira. O `cnpj_cpf` vale com ou sem pontuação. O `ano` é o da numeração, e não o da assinatura.
+- `senado_empresas_contratadas()` traz os fornecedores de contratos, cartas-contrato, atas e notas de empenho. Quem só tem acordo, convênio ou credenciamento não está na lista da API. A lista também omite algumas empresas, sem dizer quais (5 de 3.000, quase todas estrangeiras sem CNPJ), que às vezes aparecem numa busca por `nome`. O raspe avisa disso em toda busca, salvo a que acha a empresa pelo `cnpj_cpf`; confira a que faltar em `senado_contratos()`.
+- O filtro de data das licitações não funciona na API (responde 404 a qualquer período), e o raspe não o oferece: as 2.786 licitações vêm inteiras, e o corte é pela coluna `abertura`.
+- Em `senado_contratacoes_diretas()`, `id_contratacao` é o `id` do contrato ou o da nota de empenho, conforme o endereço em `links`. O raspe separa o valor, que a API manda em texto (`16.277,10 BRL`), em `valor` (número) e `moeda`: três das 2.129 contratações estão em dólar ou euro.
+- `formato="csv"` vale nas cinco primeiras tabelas. As linhas são as mesmas; faltam colunas como o CNPJ, o processo e a modalidade nos contratos, atas e notas, e as listas nas empresas e licitações, que saem nulas.
+- O fornecedor pessoa física vem com o CPF mascarado pela API (`123.***.***-45`) e com o nome.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: ex-senadores aposentados e pensionistas
+
+Três tabelas da API de Dados Abertos Administrativos do Senado (`adm.senado.gov.br`):
+
+```python
+import raspe
+
+# Os ex-senadores aposentados, com a remuneração
+aposentados = raspe.senado_senadores_aposentados().raspar()
+aposentados = raspe.senado_senadores_aposentados().raspar(formato="csv")  # as mesmas linhas, pelo CSV da API
+
+# Os de um regime, com a data da aposentadoria: IPC (Instituto de Previdência dos Congressistas) ou
+# PSSC (Plano de Seguridade Social dos Congressistas)
+raspe.senado_senadores_aposentados_regime().raspar(regime="ipc")
+raspe.senado_senadores_aposentados_regime().raspar(regime=["ipc", "pssc"])
+
+# Os pensionistas de ex-senadores, pelo IPC
+raspe.senado_senadores_pensionistas().raspar()
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- As listas vêm inteiras, sem filtro.
+- A remuneração sai como número, em reais (a API manda o texto `30.416,22`). A API não diz o mês a que ela se refere nem se é bruta.
+- As duas tabelas de aposentados não batem por um nome: a primeira traz 59 (37 do IPC e 22 do PSSC), e a por regime, 37 e 21. Os 58 desta estão na outra, com as mesmas datas; o que falta é um do PSSC, aposentado em 2018.
+- As datas mudam de formato: AAAA-MM-DD em `senado_senadores_aposentados()`, DD/MM/AAAA nas outras duas.
+- Dos 71 pensionistas, 70 têm `data_fim` `---` (sem data para acabar); `pd.to_datetime(df["data_fim"], format="%d/%m/%Y", errors="coerce")` deixa essas nulas. A lista não diz de qual ex-senador é a pensão, e a API não tem a do PSSC.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: cadastro de servidores
+
+Nove tabelas da API de Dados Abertos Administrativos do Senado (`adm.senado.gov.br`):
+
+```python
+import raspe
+
+# O cadastro de quem tem ou teve vínculo com o Senado: inteiro, filtrado ou por recorte
+raspe.senado_servidores().raspar()
+raspe.senado_servidores().raspar(situacao="ATIVO", vinculo="EFETIVO", cargo="ADVOGADO")
+raspe.senado_servidores().raspar(recorte="ativos", formato="csv")
+
+# Os ativos, com o dia da admissão, a jornada, o afastamento e a lotação na hierarquia
+raspe.senado_servidores_ativos().raspar()
+
+# Os aposentados, por vínculo ou por matrícula
+raspe.senado_servidores_aposentados().raspar(vinculo=["efetivos", "comissionados"])
+raspe.senado_servidores_aposentados().raspar(matricula_efetivo=38511)
+
+# Os cedidos ao Senado e pelo Senado
+raspe.senado_servidores_cedidos_ao_senado().raspar(grupo=["cedidos/para-senado", "cedidos/infraero-para-senado"])
+raspe.senado_servidores_cedidos_pelo_senado().raspar()
+
+# As exonerações, os pensionistas, as listas de cargos e lotações e os estagiários
+raspe.senado_servidores_exonerados().raspar()
+raspe.senado_servidores_pensionistas().raspar()
+raspe.senado_servidores_referencias().raspar(tabela="lotacoes")
+raspe.senado_estagiarios().raspar()
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- Cada lista vem inteira, sem paginação. O cadastro tem 23.129 registros (9,8 MB em JSON, 4,2 MB em CSV), entre ativos, aposentados e desligados, e inclui os parlamentares.
+- Os recortes `ativos`, `inativos`, `comissionados` e `efetivos` são filtros prontos do cadastro. A API ignora os outros filtros neles, e o raspe recusa a combinação. `inativos` são os aposentados (a situação `APOSENTADO`; nenhum registro tem a situação `INATIVO`); `comissionados` e `efetivos` incluem os desligados. Um recorte de situação e um de vínculo na mesma lista repetem registros: tire a repetição por `sequencial`, que é único no cadastro.
+- `cargo` casa o nome inteiro, e `lotacao`, a sigla. O filtro que não acha nada sai vazio.
+- `formato="csv"` vale no cadastro e nos pensionistas, com os mesmos registros e valores do JSON. No cadastro, falta só o código da função.
+- `senado_servidores_ativos()` não traz os parlamentares: são 6.613, contra 6.697 no recorte `ativos`.
+- `cedidos/para-senado` (175) não inclui os da Infraero (53). `exercicio-provisorio` veio vazio, e o Swagger não descreve os campos dele: as colunas são as do cabeçalho do CSV que a API publica.
+- As exonerações começam em 2022, e a mesma pessoa pode ter várias. A lista de cargos repete nomes, e a de lotações só tem parte das siglas do cadastro.
+- As datas vêm em AAAA-MM-DD nos pensionistas e em DD/MM/AAAA nas demais tabelas.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: suprimento de fundos
+
+Cinco tabelas da API de Dados Abertos Administrativos do Senado sobre o suprimento de fundos, o adiantamento a um servidor para despesas que não esperam a contratação normal. Todas pedem `ano`, um por vez:
+
+```python
+import raspe
+
+# Quem recebeu suprimento de fundos e os atos de concessão
+raspe.senado_supridos().raspar(ano=2025)
+raspe.senado_supridos_atos().raspar(ano=2025)
+
+# Os empenhos dos atos
+raspe.senado_supridos_empenhos().raspar(ano=2025)
+
+# As compras: transações desde 2020, movimentações até 2019
+compras = raspe.senado_supridos_transacoes().raspar(ano=2025)
+total = compras.drop_duplicates("id")["valor"].sum()  # o valor se repete em cada objeto da transação
+antigas = raspe.senado_supridos_movimentacoes().raspar(ano=2018)
+total = antigas.drop_duplicates(["ano", "id"])["valor"].sum()  # o id se repete entre os anos
+
+# Qualquer uma delas, pelo CSV da API
+raspe.senado_supridos_transacoes().raspar(ano=2025, formato="csv")
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- A série começa em 2013. O ano fora dela sai vazio, como as transações até 2019 e as movimentações de 2020 em diante.
+- `codigo_ato_concessao` liga as tabelas; `codigo_suprido`, nos atos, é o `codigo` dos supridos. `senado_supridos()` traz uma linha por ato, e quem recebeu vários se repete (198 linhas e 60 pessoas em 2025).
+- As transações saem com uma linha por objeto comprado, e as movimentações, com uma por subtipo de despesa, como no CSV da API. Os campos da compra, inclusive o `valor`, se repetem nessas linhas. A transação sem objetos (três na série) fica com uma linha.
+- **Subtipos trocados nas movimentações.** A API usa o mesmo código para movimentações diferentes (532 códigos, sempre com uma de 2018 e outra de 2014 a 2018) e dá às duas os subtipos de ambas: são 1.064 das 3.230 movimentações. O `valor` da movimentação não é afetado; as colunas `subtipo_*` são. Em três códigos, as duas são de 2018, e a API traz uma delas duas vezes e deixa a outra de fora: o total certo do ato é o `valor_total_movimentacoes` de `senado_supridos_atos()`. Para achar os códigos repetidos, baixe os anos de 2014 a 2018.
+- Em 141 atos (140 de 2026), `empenhos` vem nulo mesmo com `valor_total_empenhos` maior que zero, e o ato também falta em `senado_supridos_empenhos()`. Quais são muda de um dia para o outro.
+- O CSV traz as mesmas linhas, com menos colunas nas três primeiras tabelas: faltam o ato (nos supridos), as listas e a publicação no boletim (nos atos) e as datas (nos empenhos), que saem nulos.
+- A API publica o CPF do fornecedor pessoa física sem máscara (em `inscricao` e, às vezes, no nome do microempreendedor), e o raspe não o altera.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: folha de pagamento e horas extras
+
+```python
+import raspe
+
+# A folha de um mês, uma linha por pessoa e tipo de folha (Normal ou Suplementar)
+raspe.senado_remuneracoes().raspar(ano=2026, mes=11)
+raspe.senado_remuneracoes().raspar(ano=2025, mes=list(range(1, 13)))  # o ano inteiro, uma consulta por mês
+raspe.senado_remuneracoes().raspar(ano=2026, mes=11, formato="csv")   # as mesmas linhas, pelo CSV da API
+
+# As horas extras pagas num mês, uma linha por servidor e mês de prestação, com os dias em lista
+raspe.senado_horas_extras().raspar(ano=2026, mes=11)
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- As duas séries começam em janeiro de 2013. O mês sem dados sai vazio. `ano` e `mes` são obrigatórios, e só `mes` aceita lista.
+- **A API não entrega a remuneração dos pensionistas.** A rota deles (`grupo="servidores/pensionistas"`) devolveu a folha dos servidores, idêntica, nos seis meses conferidos entre 2013 e 2026. O raspe devolve o que a API manda, com um aviso (`UserWarning`) enquanto a rota trouxer os campos que a documentação só prevê para os servidores.
+- O `sequencial` da folha é estável de um mês para outro, mas não é o do cadastro de servidores: os dois só cruzam pelo nome. O `sequencial` das horas extras é o do cadastro.
+- Os valores vêm como texto (`"11.018,24"`) e saem como número, com os descontos negativos. A `remuneracao_liquida` não inclui diárias, auxílios nem vantagens indenizatórias. Uma pessoa pode sair em mais de uma linha no mês, e a própria API repete uma linha.
+- Nas horas extras, o CSV da API tem uma linha por dia; o raspe junta os dias de cada pagamento em `horas_extras`, e os dois formatos dão as mesmas linhas. O pagamento pode ser de horas de meses ou anos anteriores (`mes_ano_prestacao`).
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: quadros de pessoal e gestão
+
+Oito tabelas com a situação do dia, sem filtro:
+
+```python
+import raspe
+
+raspe.senado_quantitativos_pessoal().raspar()              # efetivos, aposentados e pensões por padrão da carreira
+raspe.senado_quantitativos_cargos_funcoes().raspar()       # cargos em comissão e funções por nível
+raspe.senado_previsao_aposentadoria().raspar()             # servidores por mês em que adquirem o direito
+raspe.senado_quadro_estabilidade().raspar()                # estáveis e não estáveis por cargo
+raspe.senado_diretores_coordenadores().raspar()            # titular e substituto de cada setor
+raspe.senado_quadro_cargos_efetivos().raspar()             # cargos ocupados e vagos por especialidade
+raspe.senado_quadro_cargos_efetivos_categorias().raspar()  # os totais por categoria e o geral
+raspe.senado_quadro_funcoes_comissionadas().raspar()       # funções ocupadas e livres por referência
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- Os dois quantitativos aceitam `formato="csv"`, com as mesmas linhas.
+- Em `senado_quantitativos_pessoal()`, `vagos` e `total_ativo` são do `grupo` inteiro e se repetem em cada linha dele: não os some entre as linhas.
+- Nos quadros que comparam duas datas (`_ant` e `_hoje`), a API não diz qual é a data anterior.
+- Os diretores e coordenadores têm também a rota agrupada por setor superior, que `formato="agrupado"` escolhe: as linhas são as mesmas.
+- Em `senado_quadro_cargos_efetivos_categorias()`, a última linha é o total geral, com `categoria` nula: tire-a antes de somar.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Senado: detalhes das contratações, terceirizados e aprendizes
+
+Dez tabelas da API de Dados Abertos Administrativos do Senado (`adm.senado.gov.br`):
+
+```python
+import raspe
+
+# Por contratação: o tipo (contratos, atas_registro_preco ou notas_empenho) e o id, valor ou lista
+raspe.senado_contratacoes_itens().raspar(id_contratacao=["contratos/9373", "notas_empenho/7593"])
+raspe.senado_contratacoes_garantias().raspar(id_contratacao="contratos/9373")
+pagamentos = raspe.senado_contratacoes_pagamentos().raspar(id_contratacao="contratos/3931")
+
+# Por pagamento: a contratação e o id do pagamento
+ids = (pagamentos["id_contratacao"] + "/" + pagamentos["id"].astype(str)).tolist()
+raspe.senado_contratacoes_pagamentos_documentos().raspar(id_pagamento=ids[:3])
+raspe.senado_contratacoes_pagamentos_empenhos().raspar(id_pagamento="contratos/3931/3862")
+
+# Por contrato, ata e licitação
+raspe.senado_contratos_aditivos().raspar(id_contrato=9373)
+raspe.senado_atas_acionamentos().raspar(id_ata=423)
+raspe.senado_licitacoes_detalhamentos().raspar(id_licitacao=202)
+raspe.senado_licitacoes_detalhamentos().raspar(id_detalhamento="202/322")  # um só, com a licitação dele
+
+# Terceirizados (todos ou de um contrato) e menores aprendizes
+raspe.senado_terceirizados().raspar()
+raspe.senado_terceirizados().raspar(id_contrato=9373, situacao="ATIVO", formato="csv")
+raspe.senado_menores_aprendizes().raspar()
+```
+
+Regras da API (vistas em 24/12/2026):
+
+- Contratos, atas e notas de empenho repetem números entre si, e por isso `id_contratacao` leva o tipo na frente. A lista de contratos da API inclui 114 atas com o id somado a 10.000.000: com esse id nada é encontrado, e o raspe levanta `ValidationError` com o id da ata, que se usa como `atas_registro_preco/<id>`.
+- A contratação sem registros sai vazia, como o id inexistente: a API não distingue os dois.
+- Só seis contratos têm pagamentos (2412, 3729, 3734, 3740, 3842 e 3931). O campo `documentos_fiscais` de cada pagamento traz os documentos da contratação inteira, iguais em todos; os de cada pagamento estão em `senado_contratacoes_pagamentos_documentos()`.
+- `formato="csv"` traz as mesmas linhas. O CSV dos itens não tem a data de atualização, e o dos detalhamentos só traz o número da licitação. O CSV dos pagamentos vem só com o cabeçalho, mesmo nos seis contratos que os têm (visto em 25/12/2026): `senado_contratacoes_pagamentos()` sai vazio com um `UserWarning`, e o JSON, o padrão, traz os pagamentos.
+- Em sete contratos (6244, 6245, 6246, 6446, 6447, 6448 e 7251), parte dos aditivos sai em duas linhas iguais, como a API as manda, com um `UserWarning` que cita os contratos. Tire a repetição com `drop_duplicates()` antes de somar, mas confira esses contratos em outra fonte: em seis deles a API tem dois registros do mesmo aditivo, com `id` e valor diferentes, e mostra um só, que muda de um dia para o outro (o aditivo 2 do 6245 veio com 57.240,00 em 24/12/2026 e sem valor em 25/12/2026).
+- Os 3.278 terceirizados têm o CPF mascarado pela API, como os 89 aprendizes. O `id` do terceirizado é o do item do contrato, e se repete: não identifica a pessoa. `situacao` só vale com `id_contrato`, e todos vistos estão `Ativo`.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
 ### CAPES (Portal de Periódicos)
 
 ```python
@@ -539,7 +1126,8 @@ df = raspe.cfm().raspar(pesquisa="doença rara", uf="SP")
 df.to_excel("normas_cfm.xlsx", index=False)
 ```
 
-Além de `pesquisa`, o CFM aceita `uf` (UF do CRM; vazio busca em todos), `revogada`, `numero` e `ano`.
+Além de `pesquisa`, o CFM aceita `uf` (UF do CRM, ou `BR` para o próprio CFM; vazio busca em todos), `revogada` (`S` revogada, `N` em
+vigor, `U` suspensa; vazio não filtra), `numero` e `ano`.
 
 ---
 
@@ -754,6 +1342,7 @@ Regras da API:
 - Sem `ano` nem `id_legislatura`, a API devolveria só os últimos meses de despesas; por isso `camara_despesas()` exige um dos dois. A API filtra o ano só dentro da legislatura pedida (sem ela, a atual): com `ano`, o raspe pede as legislaturas que têm dias naquele ano. Em 2023, janeiro é da 56ª legislatura e o resto do ano, da 57ª.
 - Sem data, a API listaria só os órgãos de que o deputado é membro hoje; por isso `camara_deputados_orgaos()` exige `data_inicio`. Sem `data_fim`, vai até hoje.
 - `camara_deputados_detalhes()` traz o CPF do deputado, como a API o publica.
+- Em `camara_despesas()`, `valor_liquido` (o valor reembolsado) vem com o sinal trocado, menos nas `PASSAGEM AÉREA - SIGEPA` (visto em 2025). O raspe não o corrige: o valor reembolsado é `-valor_liquido`, e `valor_liquido` nas SIGEPA. `valor_documento` menos `valor_glosa` erra os reembolsos parciais.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
@@ -915,16 +1504,56 @@ As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### Câmara: tabelas de referência pela API oficial
 
-`raspe.camara_referencias()` traz os códigos e siglas aceitos nos filtros das demais tabelas da Câmara, como `cod_tipo_evento` de `raspe.camara_eventos()` e `cod_tipo_orgao` de `raspe.camara_orgaos()`. A `tabela` é uma de 13 (valor ou lista), no formato `area/tabela`:
+`raspe.camara_referencias()` traz os códigos e siglas aceitos nos filtros das demais tabelas da Câmara, como `cod_tipo_evento` de `raspe.camara_eventos()` e `cod_tipo_orgao` de `raspe.camara_orgaos()`. A `tabela` (valor ou lista) é uma de 13 tabelas, no formato `area/tabela`; uma de 4 áreas, com as listas que a API põe nela numa consulta; ou um dos 10 endereços curtos da API:
 
 ```python
 import raspe
 
 tipos = raspe.camara_referencias().raspar(tabela="eventos/codTipoEvento")
 varias = raspe.camara_referencias().raspar(tabela=["orgaos/codTipoOrgao", "proposicoes/codTema"])
+
+# A área inteira: as listas dela, com o nome de cada uma em `lista`
+deputados = raspe.camara_referencias().raspar(tabela="deputados")
+
+# Um endereço curto: as mesmas linhas de deputados/siglaUF
+ufs = raspe.camara_referencias().raspar(tabela="uf")
 ```
 
 As tabelas: `deputados/codSituacao`, `deputados/codTipoProfissao`, `deputados/siglaUF`, `deputados/tipoDespesa`, `eventos/codSituacaoEvento`, `eventos/codTipoEvento`, `orgaos/codSituacao`, `orgaos/codTipoOrgao`, `proposicoes/codSituacao`, `proposicoes/codTema`, `proposicoes/codTipoAutor`, `proposicoes/codTipoTramitacao` e `proposicoes/siglaTipo`. Todas têm as colunas `cod`, `sigla`, `nome` e `descricao`, em texto; a tabela que se identifica pela sigla deixa `cod` vazio.
+
+As áreas são `deputados`, `eventos`, `orgaos` e `proposicoes`; a de deputados não traz `tipoDespesa`, e as demais trazem todas as suas tabelas. A API dá a cada lista da área um nome, às vezes diferente do da tabela (`siglaSituacao` nos deputados, `tiposTramitacao` nas proposições), e esse nome vai para a coluna `lista`, nula nas demais consultas. Os endereços curtos são `situacoesDeputado`, `uf`, `situacoesEvento`, `tiposEvento`, `situacoesOrgao`, `tiposOrgao`, `situacoesProposicao`, `tiposAutor`, `tiposTramitacao` e `tiposProposicao`, cada um com as linhas de uma das tabelas.
+
+### Câmara: arquivos anuais
+
+`raspe.camara_arquivos()` baixa num pedido só um dos arquivos de dados abertos da Câmara ([lista](https://dadosabertos.camara.leg.br/swagger/arquivos.html)): é o caminho rápido para séries longas, como todos os votos de um ano, que pela API exigem uma consulta por votação.
+
+```python
+import pandas as pd
+import raspe
+
+arquivos = raspe.camara_arquivos()
+
+# Arquivos anuais: um ano por chamada
+votos = arquivos.raspar(arquivo="votacoesVotos", ano=2024)
+despesas = arquivos.raspar(arquivo="cotas", ano=2024)  # cota parlamentar de todos os deputados
+proposicoes = pd.concat([arquivos.raspar(arquivo="proposicoes", ano=ano) for ano in (2023, 2024)])
+
+# Por legislatura e arquivos únicos
+membros = arquivos.raspar(arquivo="orgaosDeputados", legislatura=57)
+deputados = arquivos.raspar(arquivo="deputados")
+```
+
+São 33 arquivos. Por ano: `cotas`, `eventos`, `eventosOrgaos`, `eventosPresencaDeputados`, `eventosRequerimentos`, `licitacoes`, `licitacoesContratos`, `licitacoesItens`, `licitacoesPedidos`, `licitacoesPropostas`, `proposicoes`, `proposicoesAutores`, `proposicoesTemas`, `votacoes`, `votacoesObjetos`, `votacoesOrientacoes`, `votacoesProposicoes` e `votacoesVotos`. Por legislatura: `orgaosDeputados`. Únicos: `deputados`, `deputadosOcupacoes`, `deputadosProfissoes`, `frentes`, `frentesDeputados`, `funcionarios`, `grupos`, `gruposHistorico`, `gruposMembros`, `legislaturas`, `legislaturasMesas`, `orgaos`, `tecadCategorias` e `tecadTermos`.
+
+Diferente das demais tabelas, esta não tem schema de saída, e por isso não aparece em [`docs/colunas.md`](docs/colunas.md): as colunas são as do cabeçalho de cada arquivo, em snake_case (`deputado_.siglaUf` vira `deputado_sigla_uf`), e chegam como **texto**, como estão no arquivo. Converta as que precisar (`pd.to_numeric`, `pd.to_datetime`). Nos arquivos por ano ou legislatura, a primeira coluna é `ano_arquivo` ou `legislatura_arquivo`, o valor pedido, como inteiro.
+
+Regras dos arquivos (vistas em 24/12/2026):
+
+- Ano sem arquivo responde 404, e o raspador levanta `ScraperError`, em vez de devolver vazio. Cada arquivo começa num ano: `votacoes` e `proposicoes` têm 1990, `votacoesVotos` não.
+- Os arquivos grandes passam de 50 MB (`proposicoes` de 2024, a cota descompactada). Com `debug=True`, o padrão, o CSV fica na pasta de downloads; use `debug=False` para apagá-lo depois da leitura. Se a conexão cair no meio do arquivo, o download recomeça, em até três tentativas no total.
+- A cota parlamentar vem compactada, de outro endereço (`camara.leg.br/cotas`). A coluna `cpf` dela veio vazia em 2024; `txt_cnpjcpf` traz o CNPJ ou o CPF do fornecedor, como a Câmara o publica, e `sg_uf` é `NA` nas despesas das lideranças.
+- Na cota, `vlr_liquido` (o valor reembolsado) vem com o sinal trocado (negativo) em 99,8% das linhas de 2025; só as `PASSAGEM AÉREA - RPA` vêm com o sinal certo. O valor reembolsado é `-vlr_liquido`, e `vlr_liquido` nas RPA. O arquivo de 2025 não traz dois tipos que `camara_despesas()` traz: `PASSAGEM AÉREA - SIGEPA` e `COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA`. Nos demais tipos, as despesas de um deputado batem com as da API.
+- A Câmara atualiza os arquivos todo dia.
 
 ## 🛡️ Robustez e Validações
 

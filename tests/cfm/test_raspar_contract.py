@@ -88,6 +88,30 @@ class TestRasparContract:
         scraper.raspar(pesquisa="doenças raras", ano="2023", uf="DF")
 
     @responses.activate
+    def test_filtros_em_minusculas_vao_em_maiusculas(self, scraper, mocker):
+        """O portal diferencia a caixa: ``uf=df`` volta vazia e ``revogada=n``, sem filtro (visto em 2026-12-25)."""
+        mocker.patch("time.sleep")
+        responses.add(
+            responses.GET, API_URL,
+            body=load_sample_bytes("cfm", "raspar/single_page.html"),
+            status=200, content_type="text/html; charset=utf-8",
+            match=[matchers.query_param_matcher({"uf": "DF", "revogada": "N"}, strict_match=False)],
+        )
+
+        df = scraper.raspar(pesquisa="medicamentos órfãos", uf=" df ", revogada="n")
+
+        assert len(df) == 3
+
+    @responses.activate
+    @pytest.mark.parametrize(
+        ("campo", "valor"), [("revogada", "sim"), ("revogada", "em vigor"), ("uf", "CFM"), ("uf", "SPP")]
+    )
+    def test_filtro_fora_das_opcoes_do_portal_levanta(self, scraper, campo, valor):
+        """O portal não avisa do valor que não conhece: ``revogada=sim`` volta sem filtro e ``uf=CFM``, vazia."""
+        with pytest.raises(ValidationError, match=campo):
+            scraper.raspar(pesquisa="medicamentos órfãos", **{campo: valor})
+
+    @responses.activate
     def test_no_results(self, scraper, mocker):
         """Busca real sem resultados: sem 'X registros encontrados', só o aviso "Não há resultados"."""
         mocker.patch("time.sleep")

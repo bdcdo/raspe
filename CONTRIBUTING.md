@@ -9,9 +9,9 @@ como acrescentar uma.
 
 Todo endpoint GET não descontinuado das APIs de Dados Abertos da Câmara
 (`dadosabertos.camara.leg.br/api/v2`) e do Senado (`legis.senado.leg.br/dadosabertos`) tem
-uma fábrica no raspe, ou fica fora com o motivo escrito. Da API administrativa do Senado
-(`adm.senado.gov.br/adm-dadosabertos`) entra só o que é de senador: CEAPS, auxílio-moradia e
-imóveis funcionais, escritórios de apoio.
+uma fábrica no raspe, ou fica fora com o motivo escrito. A API de Dados Abertos Administrativos
+do Senado (`adm.senado.gov.br/adm-dadosabertos`) entra inteira também (decisão de 24/12/2026):
+gastos e benefícios dos senadores, servidores, contratações e as versões em CSV das rotas.
 
 - Uma fábrica plana por tabela (`raspe.camara_votos()`, `raspe.senado_votacoes()`), com
   `raspar()`, schemas de entrada e de saída e contratos com samples reais.
@@ -22,7 +22,7 @@ imóveis funcionais, escritórios de apoio.
 - `raspe.camara()` e `raspe.senado()` ficam como estão (HTML): as APIs não buscam normas por
   palavra-chave.
 - Os arquivos anuais da Câmara entram em `camara_arquivos(...)`, exceção à regra do schema de
-  saída (as colunas variam por arquivo).
+  saída (as colunas variam por arquivo; ver [a exceção](#a-exceção-camara_arquivos)).
 - Fora do escopo: cache, rate limit configurável, async, helpers de join e CLI.
 
 ## A série de PRs
@@ -45,6 +45,14 @@ fábrica prevista e a posição na série: `"camara_despesas (PR 3)"`. A lista s
 | 10 | | Vídeos, notas taquigráficas, autores e o resto |
 | último | `camara_arquivos(...)`, notebook de cruzamento das tabelas, fechamento da #29 | |
 
+Da API de Dados Abertos Administrativos do Senado (`SenadoAdmAPIScraper`), os gastos e benefícios
+dos senadores vieram primeiro (CEAPS, auxílio-moradia e imóveis funcionais, escritórios de apoio,
+recursos utilizados), e depois o cadastro de servidores, os gabinetes e os quantitativos deles e os
+ex-senadores aposentados e pensionistas. A remuneração dos servidores e as contratações vieram em seguida,
+cada grupo num PR. A API está coberta inteira, e nenhuma rota dela pode ir para `EXCLUIDOS`. Os defeitos
+que a API mostrou na cobertura, e como o raspe lida com cada um, estão em
+[`docs/defeitos_api_senado_adm.md`](docs/defeitos_api_senado_adm.md).
+
 A Câmara e o Senado podem andar em paralelo. Os dois lados mexem nos mesmos arquivos
 compartilhados (`src/raspe/__init__.py`, README, CHANGELOG, `docs/colunas.md`, `PENDENTES`):
 atualize a branch com a `main` antes de cada merge.
@@ -66,6 +74,26 @@ atualize a branch com a `main` antes de cada merge.
 5. **Sem repetir a base.** A tabela e os contratos usam o que a base e os helpers já declaram
    (passos 3 e 5); o `tests/apis/test_guardas_base.py` reprova a cópia local.
 
+### A exceção: `camara_arquivos`
+
+`raspe.camara_arquivos()` não declara `schema_saida`, nem passa pela base declarativa. Os 33
+arquivos têm colunas próprias, que a Câmara muda sem aviso, e um schema por arquivo repetiria em
+Python 33 cabeçalhos que o próprio CSV já traz. O raspador devolve as colunas do cabeçalho, em
+snake_case e como texto. O que faz as vezes do schema:
+
+- **Entrada.** O `schema_entrada` (`InputCamaraArquivos`) existe e confere o nome do arquivo contra
+  o catálogo (`raspe.schemas.camara_arquivos.ARQUIVOS`), e o raspador exige o ano ou a legislatura
+  que cada arquivo pede.
+- **Colunas.** Os contratos de `tests/camara_arquivos/` conferem as colunas por igualdade, contra o
+  cabeçalho dos samples, e a busca vazia (arquivo só com cabeçalho) mantém as colunas.
+- **Catálogo.** O teste `integration` de `tests/camara_arquivos/test_catalogo.py` compara o catálogo
+  com a página de arquivos da Câmara e pede cada arquivo; é o equivalente ao teste de cobertura dos
+  Swaggers. O registro fica em `SEM_SCHEMA_DE_SAIDA`, em `tests/schemas/test_schema_coverage.py`,
+  com o motivo.
+
+Por não ter schema de saída, a tabela não aparece em [`docs/colunas.md`](docs/colunas.md); o
+README descreve as colunas e as regras dos arquivos.
+
 ## Como acrescentar uma tabela
 
 A base declarativa ([`src/raspe/api_scraper.py`](src/raspe/api_scraper.py)) faz a paginação, a
@@ -81,7 +109,8 @@ O Swagger não conta os cortes silenciosos. Para cada endpoint, confira com `cur
   a rota exige `data_inicio` (`exige_periodo=True`). Compare também só `dataInicio` com `dataInicio`
   mais `dataFim` de hoje: se der menos, a API filtra pelo início do registro (`ate_hoje=True`).
 - **Com as duas datas**, qual a maior distância aceita (a API responde 400 além dela) e se as
-  datas precisam cair no mesmo ano. Isso vira `meses_por_consulta` ou `mesmo_ano`.
+  datas precisam cair no mesmo ano. Isso vira `meses_por_consulta` ou `calendario="ano"`. A rota que
+  só recebe o início e vai até o fim do mês dele vira `calendario="mes"` com `coluna_data`.
 - **Dia a dia**: a soma de `dataInicio=dataFim=D` e `dataInicio=dataFim=D+1` deve bater com
   `dataInicio=D&dataFim=D+1`. Nas votações da Câmara não bate: o filtro deixa de fora quase todo
   o último dia. Onde isso acontecer, declare `coluna_data` na rota.
@@ -96,13 +125,19 @@ Escreva o que achou, com data e números, na docstring da classe.
 ### 2. Schemas, em `src/raspe/schemas/<area>.py`
 
 - Entrada: herda de `InputBase` (ou de `IntervaloDatasMixin`, se tiver `data_inicio` e
-  `data_fim`), com cada `id_*` como `int | list[int] | None` (ou `str`, se o id for texto) e os
-  filtros que as rotas aceitam.
+  `data_fim`), com cada `id_*` como `int | list[int] | None` (ou `str`, se o id for texto), montado
+  com `campo_de_ids(...)` (`obrigatorio=True` quando `rotas` não tem a chave `None`, a rota sem
+  id), e os filtros que as rotas aceitam. Filtro de um dia só usa o tipo `Dia` de `schemas/base.py`,
+  que aceita os três formatos e `date` e vai à API no `formato_data` da rota.
 - Saída: herda de `OutputRaiz` (sem `termo_busca`: quem diz de onde veio a linha é a coluna de
   id). Primeiro as colunas de id, com o nome do parâmetro, e depois os campos do item na ordem da
   API, já achatados e em snake_case (`deputado_sigla_partido`). Campo que pode faltar ou vir
   `null` leva `| None`; campo obrigatório que falta é erro na leitura. Cada campo tem descrição e
   um exemplo que aparece nos samples.
+- Campos que outra tabela já declara (a lista e o detalhe do mesmo registro) saem de uma base comum,
+  com exemplos que aparecem nas amostras das duas; a coluna de id pedida vem de um mixin posto à
+  direita na lista de bases, para ficar na frente (`OutputCamaraOrgaosDetalhes(OutputCamaraOrgaos,
+  _PorOrgao)`). O `tests/schemas/test_canonical_types.py` reprova a cópia.
 - Exporte os schemas em `src/raspe/schemas/__init__.py`.
 
 ### 3. A classe, em `src/raspe/scrapers/<area>.py`
@@ -122,26 +157,53 @@ A tabela da Câmara herda de `CamaraAPIScraper`, que já traz a raiz (`API_CAMAR
 [`Rota`](src/raspe/api_scraper.py): `paginada`, `filtros` (parâmetro de `raspar()` -> da API;
 `FILTROS_DE_DATA` para `data_inicio` e `data_fim`), `fixos` (ordenação estável: `ORDEM_POR_ID` nas
 listas paginadas da Câmara que a aceitam; os sub-recursos costumam responder 400),
-`meses_por_consulta`, `mesmo_ano`, `exige_periodo`, `ate_hoje` (sem `data_fim`, a API filtra pelo início do
-registro: a base manda a de hoje), `coluna_data`, `formato_data` (`%Y%m%d` em boa parte do Senado),
-`dispensam_periodo` (filtros com que a API deixa de limitar o período) e `padrao_id` (regex com
-grupos nomeados que dividem o id no caminho: `PEC 45/2019` em `/materia/{sigla}/{numero}/{ano}`).
+`meses_por_consulta` e `calendario` (`"ano"` ou `"mes"`: uma consulta por ano ou mês do calendário; na
+rota que divide o período sem `exige_periodo`, a base recusa `data_fim` sem `data_inicio`; a rota que só
+recebe o início e vai até o fim do mês não manda `data_fim` e corta pela `coluna_data`),
+`exige_periodo`, `ate_hoje` (sem `data_fim`, a API filtra pelo início do
+registro: a base manda a de hoje), `coluna_data` (em YYYY-MM-DD, com ou sem hora, ou DD/MM/YYYY),
+`formato_data` (`AAAAMMDD`, o `%Y%m%d`, em boa parte do Senado; vale para o período e para todo filtro `Dia`),
+`dispensam_periodo` (filtros com que a API deixa de limitar o período; o id que vai na query e dispensa o
+período entra aqui, e a mesma rota serve à chave do id e à `None`), `exige_um_de` (filtros dos quais a
+consulta precisa de ao menos um, quando sem nenhum a API devolve só uma janela padrão),
+`corpo_vazio_sem_registros` (a API responde 200 sem corpo quando não há registro), `caminho_do_dia` (o recorte
+de um dia que a API oferece ao lado da rota de período, com os mesmos campos: a consulta com `data_inicio`
+igual a `data_fim` vai a ele; a regra está no docstring de `Rota`) e `padrao_id` (regex com
+grupos nomeados que dividem o id no caminho, no lugar de `{id}`: `PEC 45/2019` em
+`/materia/{sigla}/{numero}/{ano}`; todo grupo vai no caminho e tem de casar; a barra que um grupo casa
+fica no caminho, para listas de dois ou três trechos num `/{lista}`).
 O caminho também aceita `{<parâmetro>}`, como `/agenda/{data_inicio}/{data_fim}`: o parâmetro
 vai no caminho e fica obrigatório na rota. Declare `coluna_id` quando o período for dividido, para
-tirar as linhas repetidas entre janelas. Filtro que a rota não aceita é recusado com
-`ValidationError` antes da coleta. Lista vazia num id ou filtro, depois das demais validações da rota,
+tirar as linhas repetidas entre janelas; uma tupla de colunas faz a chave composta, quando o código
+se repete em linhas legítimas (a sessão que atravessa dias vem uma vez por dia). Filtro que a rota
+não aceita é recusado com `ValidationError` antes da coleta. Lista vazia num id ou filtro, depois das demais validações da rota,
 devolve o DataFrame vazio sem requisição, e item repetido sai uma vez só: a tabela não trata nenhum dos dois.
 
 No Senado, a tabela herda de `SenadoAPIScraper` (a raiz já é `API_SENADO`) e declara onde estão
 os registros: `registros` é o caminho de chaves até a lista (vazio se a resposta já é a lista;
-`"*"` casa a raiz, cujo nome muda de rota para rota) e `listas` desembrulha as listas do XML
-convertido (`{"Votos": {"Voto": [...]}}` vira a coluna `votos`). `sem_prefixo` sobe os campos de
+`"*"` casa a chave única, como a raiz, cujo nome muda de rota para rota) e `listas` desembrulha as listas do XML
+convertido (`{"Votos": {"Voto": [...]}}` vira a coluna `votos`; chave `None` para o item repetido
+sem embrulho, que chega objeto quando é um só; o campo pode ser um caminho, como
+`"presidente.liderancas"`, que atravessa também os itens de uma lista: `"Mandatos.Suplentes"` desembrulha
+os suplentes de cada mandato; a lista que o XML embrulha dentro dos itens de uma coluna de lista também
+entra em `listas`, e `tests/apis/test_guardas_base.py` reprova a que ficar embrulhada nas amostras). A lista de textos (`{"Classes": {"Classe": "Saúde"}}`) entra também em
+`listas_de_texto`, que faz do texto único uma lista de um. `sem_prefixo` sobe os campos de
 um objeto para o registro (`IdentificacaoParlamentar` > `CodigoParlamentar` vira `codigo_parlamentar`).
 `explodir` faz de cada item de uma lista do registro um registro, com os campos de fora
 (`("Pronunciamentos", "Pronunciamento")` numa lista de sessões dá um pronunciamento por linha,
-com os campos da sessão). Registro único que chega como
+com os campos da sessão; chave `None` para a lista que a API nunca embrulha, como em `listas`).
+O `"*"` não conta os metadados do XML convertido (`Metadados`, `noNamespaceSchemaLocation`):
+`("*", "*", "*")` lê `Lista* > coleção > item` de qualquer lista. Registro único que chega como
 objeto e coleção vazia que some da resposta já são tratados. Número que chega como texto vira
 inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagina.
+
+A API administrativa do Senado tem a base `SenadoAdmAPIScraper` (raiz `API_SENADO_ADM`, que para
+antes da versão: os caminhos começam em `/v1` ou `/v2`; os registros em `data`, ou `registros = ()`
+quando a resposta já é a lista). Onde a API publica a mesma consulta em CSV (`.../csv`), a rota
+declara `formatos={"csv": "<caminho>/csv"}`, a entrada herda de `FormatoCsvMixin` (o parâmetro
+`formato`) e a tabela diz em `colunas_csv` qual coluna do schema sai de cada cabeçalho do CSV; a
+coluna que o CSV não traz sai nula. Antes, compare o CSV com o JSON ao vivo (linhas, campos, formato
+dos valores) e escreva o que achou na docstring.
 
 ### 4. Ligações
 
@@ -153,14 +215,20 @@ inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagi
 ### 5. Samples e contratos
 
 - Script de captura por área, `tests/fixtures/capture/<area>.py`, que usa as classes do raspe
-  (o teste de proveniência confere) e grava em `tests/<area>/samples/<fabrica>/`. Escreva na
-  docstring do script o total de cada cenário e a data da captura.
-- Nenhum CPF real nos samples: troque o CPF de deputado e o de fornecedor pessoa física por
-  `CPF_FICTICIO` (`tests/test_samples_guardas.py`).
+  (o teste de proveniência confere) e grava em `tests/<area>/samples/<fabrica>/` com
+  `capturar_tabela` e os helpers de `tests/fixtures/capture/_util.py` (ver o README da pasta).
+  Escreva na docstring do script o total de cada cenário e a data da captura.
+- Nenhum CPF real nos samples: troque por `CPF_FICTICIO`, com o `sem_cpf` de `_util.py`, o CPF de
+  deputado, o de fornecedor pessoa física e o login de servidor que é CPF. A guarda
+  (`tests/test_samples_guardas.py`) acusa também qualquer número de 11 dígitos com dígito
+  verificador de CPF válido fora de `CAMPOS_SEM_CPF`. A saída dos raspadores não mascara nada.
 - Contratos em `tests/<area>/test_raspar_contract.py` (e `test_raspar_<grupo>_contract.py`, quando a
-  área tem várias tabelas), com `responses` e `query_param_matcher` na query exata: use
-  `registrar_api` (rota sem paginação), `registrar_pagina_api` (página com `X-Total-Count`) e
-  `registrar_404_api` (id inexistente na Câmara), de `tests/_helpers.py`;
+  área tem várias tabelas), com `responses` e `query_param_matcher` na query exata: use, de
+  `tests/_helpers.py`, `registrar_api` (rota sem paginação) e `registrar_pagina_api` (página com
+  `X-Total-Count`), que recebem o sample como `<tabela>/<cenário>` e acham a pasta da área pelo
+  nome da tabela (`amostra_api` carrega o sample assim), e o 404 de cada API: `registrar_404_camara`
+  (Câmara), `registrar_erro_senado` (Dados Abertos do Senado) e `registrar_404_senado_adm` (API
+  administrativa);
   `mocker.patch("time.sleep")` onde houver mais de uma requisição; e colunas por igualdade com o
   schema. Um teste por regra de período (janelas, mesmo ano, até hoje, recusa) e
   um teste parametrizado que prova que as janelas cobrem o período sem buraco.

@@ -12,19 +12,20 @@ lugar da raiz, e o import de ``tests`` falha.
 
 Uso típico em um script de captura:
 
-    from pathlib import Path
-
     from raspe.scrapers.presidencia import ScraperPresidencia
-    from tests.fixtures.capture._util import capturar_cenarios
+    from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
 
     capturar_cenarios(
         ScraperPresidencia(),
         [("page_01.html", {"pesquisa": "saúde"}, 1)],
-        Path("tests/presidencia/samples/raspar"),
+        pasta_saida(__file__, __doc__, "raspar"),  # tests/presidencia/samples/raspar
     )
 """
 
 import argparse
+import csv
+import io
+import json
 import time
 from collections.abc import Iterable
 from pathlib import Path
@@ -32,9 +33,15 @@ from typing import Any, Callable, Literal
 
 import requests
 
+from raspe.api_scraper import APIScraper
 from raspe.base_scraper import BaseScraper
 from raspe.exceptions import ScraperError
 from raspe.playwright_scraper import PlaywrightScraper
+
+_TESTS = Path(__file__).resolve().parents[2]
+
+#: Um cenário de captura: (arquivo de saída, parâmetros de ``raspar``, página do raspe).
+Cenario = tuple[str, dict[str, Any], int]
 
 
 def dump_response(resp: requests.Response, path: Path) -> None:
@@ -51,17 +58,23 @@ def dump_response(resp: requests.Response, path: Path) -> None:
     path.write_bytes(resp.content)
 
 
-def pasta_saida(padrao: Path, descricao: str) -> Path:
+def pasta_saida(script: str, doc: str | None, *subpastas: str) -> Path:
     """Lê ``--saida`` da linha de comando, a pasta onde o script grava os samples.
 
+    Sem ``--saida``, a pasta é a dos samples commitados, ``tests/<nome do script>/samples``
+    mais ``subpastas``. O teste de proveniência (``tests/test_samples_guardas.py``) exige que a
+    pasta tenha o nome do script, e por isso ela sai de ``__file__``.
+
     Args:
-        padrao: Pasta usada sem ``--saida``, em geral a dos samples commitados.
-        descricao: Descrição do script na ajuda do ``argparse``.
+        script: O ``__file__`` do script de captura.
+        doc: O ``__doc__`` do script; a primeira linha descreve o script na ajuda do ``argparse``.
+        *subpastas: Subpastas dentro de ``samples`` (``"raspar"`` nos raspadores de busca).
 
     Returns:
         A pasta de saída.
     """
-    parser = argparse.ArgumentParser(description=descricao)
+    padrao = (_TESTS / Path(script).stem / "samples").joinpath(*subpastas)
+    parser = argparse.ArgumentParser(description=(doc or script).splitlines()[0])
     parser.add_argument("--saida", type=Path, default=padrao, help=f"pasta de saída (padrão: {padrao})")
     saida: Path = parser.parse_args().saida
     return saida
@@ -95,7 +108,7 @@ def requisitar_sem_url(enviar: Callable[[], requests.Response], arquivo: str) ->
 
 def capturar_cenarios(
     scraper: BaseScraper,
-    cenarios: Iterable[tuple[str, dict[str, Any], int]],
+    cenarios: Iterable[Cenario],
     saida: Path,
     enxugar: Callable[[bytes], bytes] | None = None,
 ) -> None:
@@ -141,6 +154,105 @@ def capturar_cenarios(
             f"{scraper.query_page_name or 'sem página'}={query.get(scraper.query_page_name)}, "
             f"_find_n_pags={n_pags}"
         )
+
+
+def capturar_tabela(
+    classe: type[APIScraper],
+    cenarios: Iterable[Cenario],
+    saida: Path,
+    enxugar: Callable[[bytes], bytes] | None = None,
+) -> None:
+    """Captura os cenários de uma tabela das APIs de Dados Abertos em ``saida/<nome da tabela>/``.
+
+    A subpasta é o ``nome`` da tabela em minúsculas (``senado_ceaps``), a que os contratos leem.
+
+    Args:
+        classe: A tabela, subclasse de ``APIScraper``.
+        cenarios: Como em :func:`capturar_cenarios`.
+        saida: A pasta da área (a de :func:`pasta_saida`).
+        enxugar: Como em :func:`capturar_cenarios`.
+    """
+    capturar_cenarios(classe(debug=False), cenarios, saida / classe.nome.lower(), enxugar)
+
+
+def primeiros_e(itens: list[dict], *casos: Callable[[dict], bool], primeiros: int = 4) -> list[dict]:
+    """Os primeiros itens e, de cada caso, o primeiro item que o satisfaz, na ordem da resposta.
+
+    Raises:
+        RuntimeError: Se nenhum item satisfaz um caso, que o sample perderia sem avisar.
+    """
+    escolhidos = {id(item) for item in itens[:primeiros]}
+    for caso in casos:
+        achado = next((item for item in itens if caso(item)), None)
+        if achado is None:
+            raise RuntimeError(f"Nenhum item da resposta satisfaz o caso {caso.__name__}; revise os cenários.")
+        escolhidos.add(id(achado))
+    return [item for item in itens if id(item) in escolhidos]
+
+
+def json_compacto(resposta: Any) -> bytes:
+    """O JSON em UTF-8, sem espaços, como o sample guarda a resposta enxugada."""
+    return json.dumps(resposta, ensure_ascii=False, separators=(",", ":")).encode()
+
+
+def enxugar_json(cortar: Callable[[Any], Any]) -> Callable[[bytes], bytes]:
+    """Faz de ``cortar``, que recebe a resposta lida e devolve o que fica, o ``enxugar`` de :func:`capturar_cenarios`.
+
+    Lê o corpo como JSON, aplica ``cortar`` e grava com :func:`json_compacto`. O corpo vazio (a
+    busca sem registros de ``Rota(corpo_vazio_sem_registros=True)``) passa como veio. Serve de decorador.
+    """
+
+    def enxugar(corpo: bytes) -> bytes:
+        if not corpo.strip():
+            return corpo
+        return json_compacto(cortar(json.loads(corpo)))
+
+    return enxugar
+
+
+def csv_enxuto(corpo: bytes, escolher: Callable[[list[dict]], list[dict]]) -> bytes:
+    """O CSV (``;``, com aspas) só com as linhas que ``escolher`` devolve, em UTF-8 sem BOM.
+
+    Args:
+        corpo: Body cru da resposta.
+        escolher: Recebe as linhas, um dicionário por cabeçalho, e devolve as que ficam. As chaves
+            que ela acrescentar não vão para o arquivo.
+    """
+    leitor = csv.DictReader(io.StringIO(corpo.decode("utf-8-sig"), newline=""), delimiter=";")
+    linhas = list(leitor)
+    saida = io.StringIO()
+    escritor = csv.DictWriter(saida, fieldnames=leitor.fieldnames or [], delimiter=";", quoting=csv.QUOTE_ALL,
+                              extrasaction="ignore", lineterminator="\n")
+    escritor.writeheader()
+    escritor.writerows(escolher(linhas))
+    return saida.getvalue().encode()
+
+
+def como_lista(no: Any) -> list:
+    """O nó como lista: o XML convertido manda o item único como objeto, e a lista vazia some."""
+    return no if isinstance(no, list) else [no] if no else []
+
+
+def cortar_lista(objeto: Any, *caminho: str, itens: int) -> None:
+    """Corta nos primeiros ``itens`` a lista em ``objeto[chave_1][chave_2]...``, se houver.
+
+    Caminho que falta e valor que não é lista (o item único, que o XML convertido manda como
+    objeto) ficam como vieram.
+
+    """
+    *antes, ultima = caminho
+    for chave in antes:
+        objeto = objeto.get(chave) if isinstance(objeto, dict) else None
+    if isinstance(objeto, dict) and isinstance(objeto.get(ultima), list):
+        objeto[ultima] = objeto[ultima][:itens]
+
+
+def sem_cpf(corpo: bytes) -> bytes:
+    """Troca por ``CPF_FICTICIO`` os CPFs que a guarda dos samples acusa (``trocar_cpfs``)."""
+    # Import aqui: a guarda é módulo de teste (importa o pytest), e só as tabelas com CPF precisam dela.
+    from tests.test_samples_guardas import trocar_cpfs
+
+    return trocar_cpfs(corpo.decode("utf-8")).encode("utf-8")
 
 
 def enxugar_html(html: bytes, max_opcoes: int = 5) -> bytes:

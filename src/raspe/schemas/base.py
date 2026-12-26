@@ -17,22 +17,157 @@ reprova schema concreto que declare um desses nomes com outro tipo.
 
 import difflib
 import types
+import unicodedata
 import warnings
+from collections.abc import Callable, Iterable, Mapping
 from datetime import date
 from typing import Annotated, Any, ClassVar, Literal, Union, get_args, get_origin
 
 import pandas as pd
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints
+from pandas.api.types import infer_dtype
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 from pydantic import ValidationError as PydanticValidationError
-from pydantic import field_validator
-from pydantic_core import PydanticUndefined
+from pydantic import field_validator, model_validator
+from pydantic_core import ErrorDetails, PydanticUndefined
 
 from raspe.exceptions import ValidationError
-from raspe.utils import nivel_de_pilha_fora_do_pacote
+from raspe.utils import ler_dia, nivel_de_pilha_fora_do_pacote
 
 # Filtro de texto sem os espaços das pontas: em branco, vale como ausente. Um autor em branco
 # dá erro 500 na API da Câmara.
 TextoAparado = Annotated[str, StringConstraints(strip_whitespace=True)]
+# Sigla que a API escreve em maiúsculas. Parte das rotas do Senado diferencia a caixa (`sigla=pec` volta vazia);
+# nas demais, as variações viram um valor só (uma consulta, e a coluna do id pedido sempre em maiúsculas).
+TextoMaiusculo = Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)]
+
+
+def sem_caixa_nem_acento(texto: str) -> str:
+    """Apara o texto e tira dele a caixa e os acentos, para comparar grafias.
+
+    Args:
+        texto: O texto a comparar.
+
+    Returns:
+        str: O texto aparado, em minúsculas e sem acentos.
+
+    Examples:
+        >>> sem_caixa_nem_acento(" Lei Ordinária ")
+        'lei ordinaria'
+    """
+    decomposto = unicodedata.normalize("NFKD", texto.strip().casefold())
+    return "".join(c for c in decomposto if not unicodedata.combining(c))
+
+
+def grafias_do_portal(opcoes: Iterable[str]) -> dict[str, str]:
+    """Liga cada opção de um filtro de portal, sem caixa nem acentos, à grafia do portal.
+
+    Args:
+        opcoes: As opções do filtro, na grafia do portal.
+
+    Returns:
+        dict[str, str]: A opção em :func:`sem_caixa_nem_acento` para a opção na grafia do portal.
+    """
+    return {sem_caixa_nem_acento(opcao): opcao for opcao in opcoes}
+
+
+def sugestao_parecida(nome: str, candidatos: Mapping[str, str]) -> str:
+    """Sugere o candidato mais parecido com um valor desconhecido, para a mensagem de erro.
+
+    Args:
+        nome: O valor desconhecido, como as chaves de ``candidatos``.
+        candidatos: A chave comparada para o valor a sugerir.
+
+    Returns:
+        str: `` (você quis dizer '...'?)``, ou vazio se nenhum candidato é parecido.
+    """
+    parecidos = difflib.get_close_matches(nome, list(candidatos), n=1, cutoff=0.7)
+    return f" (você quis dizer '{candidatos[parecidos[0]]}'?)" if parecidos else ""
+
+
+def na_grafia_do_portal(opcoes: Any) -> Callable[[object], object]:
+    """Validador que troca o texto pela opção do ``Literal`` de mesma grafia, sem contar caixa e acentos.
+
+    Para os filtros de formulário de portal que diferenciam a caixa e não avisam do valor que não
+    conhecem. Usado como ``BeforeValidator`` diante do ``Literal`` com as opções do formulário: o texto
+    que casa com uma opção vai ao portal na grafia dela, e o que não casa passa como veio, para o
+    ``Literal`` recusá-lo com a lista. Diferente dos ``Literal`` estritos das APIs.
+
+    Args:
+        opcoes: O ``Literal`` com as opções do formulário, na grafia do portal.
+
+    Returns:
+        Callable[[object], object]: O validador.
+
+    Examples:
+        >>> na_grafia_do_portal(Literal["", "Lei Ordinária"])(" lei ordinaria ")
+        'Lei Ordinária'
+    """
+    canonicas = grafias_do_portal(get_args(opcoes))
+
+    def validar(valor: object) -> object:
+        if isinstance(valor, str):
+            return canonicas.get(sem_caixa_nem_acento(valor), valor)
+        return valor
+
+    return validar
+
+
+def _normalizar_dia(dia: str | date) -> str | date:
+    """Passa o dia para YYYY-MM-DD (aceita também DD/MM/YYYY e YYYYMMDD) e recusa dia impossível.
+
+    O texto em branco passa como veio: quem chama decide se ele vale como ausente
+    (os raspadores HTML) ou se é recusado (a base das APIs).
+
+    Args:
+        dia: O dia recebido, em texto ou ``date``.
+
+    Returns:
+        str | date: O dia em YYYY-MM-DD, ou o texto em branco como veio.
+
+    Raises:
+        ValueError: Se o dia estiver noutro formato ou não existir (ver :func:`raspe.utils.ler_dia`).
+    """
+    return ler_dia(str(dia)) or dia
+
+
+# Dia de um filtro de entrada: aceita ``date`` ou texto em YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD e sai em
+# YYYY-MM-DD. As tabelas das APIs mandam cada campo ``Dia`` no formato de data da rota (``Rota.formato_data``).
+Dia = Annotated[str | date, AfterValidator(_normalizar_dia)]
+
+
+def _traz_dia(metadados: Any) -> bool:
+    """Diz se os metadados de um ``Annotated`` (ou de um campo) trazem o validador de :data:`Dia`."""
+    return any(getattr(meta, "func", None) is _normalizar_dia for meta in metadados)
+
+
+def _e_dia(anotacao: Any) -> bool:
+    """Diz se a anotação é :data:`Dia` ou o traz numa união (``Dia | None``).
+
+    Args:
+        anotacao: Anotação de tipo do campo.
+
+    Returns:
+        bool: ``True`` se a anotação traz :data:`Dia`.
+    """
+    if get_origin(anotacao) is Annotated:
+        return _traz_dia(anotacao.__metadata__)
+    return any(_e_dia(parte) for parte in get_args(anotacao))
+
+
+def campos_de_dia(schema: type[BaseModel]) -> frozenset[str]:
+    """Os campos do schema declarados com :data:`Dia`.
+
+    Args:
+        schema: Schema de entrada.
+
+    Returns:
+        frozenset[str]: Os nomes dos campos.
+    """
+    # Sem None, o pydantic tira o Annotated de Dia da anotação e põe o validador em campo.metadata.
+    return frozenset(
+        nome for nome, campo in schema.model_fields.items() if _e_dia(campo.annotation) or _traz_dia(campo.metadata)
+    )
+
 
 _DESCRICAO_PESQUISA = (
     "Termo de busca. Uma lista dispara uma busca por item, e a coluna "
@@ -54,6 +189,10 @@ def _recusar_pesquisa_vazia(pesquisa: str | list[str]) -> None:
         raise ValueError("'pesquisa' é obrigatória e não pode ser vazia.")
 
 
+# Frase que `campo_de_ids` põe no fim da descrição; o teste de tipos canônicos a procura nos ids.
+FRASE_DA_LISTA_DE_IDS = " Uma lista faz uma consulta por item."
+
+
 def campo_de_ids(descricao: str, exemplo: Any, *, obrigatorio: bool = False) -> Any:
     """Campo de id que aceita valor ou lista, para as tabelas das APIs de Dados Abertos.
 
@@ -67,7 +206,7 @@ def campo_de_ids(descricao: str, exemplo: Any, *, obrigatorio: bool = False) -> 
     """
     return Field(
         PydanticUndefined if obrigatorio else None,
-        description=f"{descricao} Uma lista faz uma consulta por item.",
+        description=descricao + FRASE_DA_LISTA_DE_IDS,
         examples=[exemplo, [exemplo]],
     )
 
@@ -171,23 +310,26 @@ class PaginasMixin(InputBase):
 
 
 class IntervaloDatasMixin(InputBase):
-    """Filtro por período, normalizado depois para ``YYYY-MM-DD``.
+    """Filtro por período, com os dias em ``YYYY-MM-DD`` (:data:`Dia`), o início até o fim."""
 
-    O schema só confere o tipo. A normalização e a checagem de ordem ficam em
-    ``AbstractScraper._validar_parametros``, que chama
-    :func:`raspe.utils.validar_intervalo_datas` depois deste schema.
-    """
-
-    data_inicio: str | date | None = Field(
+    data_inicio: Dia | None = Field(
         default=None,
         description="Data inicial do período, em YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD.",
         examples=["2024-01-01"],
     )
-    data_fim: str | date | None = Field(
+    data_fim: Dia | None = Field(
         default=None,
         description="Data final do período, em YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD.",
         examples=["2024-12-31"],
     )
+
+    @model_validator(mode="after")
+    def _inicio_ate_o_fim(self) -> "IntervaloDatasMixin":
+        """Recusa o período invertido; o dia em branco, que :data:`Dia` deixa passar, não entra na conta."""
+        inicio, fim = str(self.data_inicio or "").strip(), str(self.data_fim or "").strip()
+        if inicio and fim and inicio > fim:
+            raise ValueError(f"'data_inicio' ({inicio}) não pode ser posterior a 'data_fim' ({fim}).")
+        return self
 
 
 class AnoMixin(InputBase):
@@ -208,6 +350,19 @@ class AnoMixin(InputBase):
         if ano is not None and not 1000 <= ano <= 9999:
             raise ValueError(f"'ano' precisa ter quatro dígitos (ex.: 2024); veio {ano}.")
         return ano
+
+
+class FormatoCsvMixin(InputBase):
+    """Escolha entre o JSON e o CSV que a API publica da mesma consulta (``Rota.formatos``)."""
+
+    formato: Literal["json", "csv"] = Field(
+        default="json",
+        description=(
+            "Formato em que a API entrega a consulta: `json` ou `csv`. As linhas são as mesmas; no CSV, as colunas "
+            "que ele não traz saem nulas."
+        ),
+        examples=["csv"],
+    )
 
 
 class AutoriaMixin(InputBase):
@@ -354,6 +509,7 @@ def descrever_tipo(anotacao: Any) -> str:
     nomes = {
         str: "texto",
         int: "inteiro",
+        float: "número",
         bool: "booleano",
         date: "data",
         range: "range",
@@ -362,6 +518,8 @@ def descrever_tipo(anotacao: Any) -> str:
     if anotacao in nomes:
         return nomes[anotacao]
     origem = get_origin(anotacao)
+    if origem is Annotated:
+        return descrever_tipo(get_args(anotacao)[0])
     if origem is Literal:
         return "um de " + ", ".join(repr(valor) for valor in get_args(anotacao))
     if origem is list:
@@ -378,19 +536,28 @@ def _sugestao(nome: str, schema: type[InputBase]) -> str:
     """Sugere o parâmetro válido mais parecido com um nome desconhecido."""
     candidatos = {campo: campo for campo in schema.model_fields}
     candidatos.update(schema.aliases_deprecados)
-    parecidos = difflib.get_close_matches(nome, list(candidatos), n=1, cutoff=0.7)
-    return f" (você quis dizer '{candidatos[parecidos[0]]}'?)" if parecidos else ""
+    return sugestao_parecida(nome, candidatos)
+
+
+def _motivo_do_validador(erro: ErrorDetails) -> str:
+    """O texto do ``ValueError`` de um validador, sem o ``Value error,`` que o pydantic põe na frente."""
+    return str(erro["ctx"]["error"]) if erro["type"] == "value_error" else erro["msg"]
 
 
 def _mensagem_de_erro(exc: PydanticValidationError, schema: type[InputBase], metodo: str) -> str:
     """Traduz os erros do pydantic para uma mensagem em português, um parâmetro por linha.
 
     Um campo com união de tipos (``str | list[str]``) gera um erro por variante;
-    as linhas se agrupam pelo nome do parâmetro para que ele apareça uma vez.
+    as linhas se agrupam pelo nome do parâmetro para que ele apareça uma vez. O erro
+    do validador do modelo inteiro, que não tem campo, vem por último, só com o motivo.
     """
-    por_campo: dict[str, list[Any]] = {}
+    por_campo: dict[str, list[ErrorDetails]] = {}
+    do_modelo = []
     for erro in exc.errors():
-        por_campo.setdefault(str(erro["loc"][0]), []).append(erro)
+        if erro["loc"]:
+            por_campo.setdefault(str(erro["loc"][0]), []).append(erro)
+        else:
+            do_modelo.append(f"  - {_motivo_do_validador(erro)}")
 
     linhas = []
     for campo, erros in por_campo.items():
@@ -400,12 +567,12 @@ def _mensagem_de_erro(exc: PydanticValidationError, schema: type[InputBase], met
         elif "missing" in tipos:
             motivo = "parâmetro obrigatório ausente"
         elif "value_error" in tipos:
-            erro = next(erro for erro in erros if erro["type"] == "value_error")
-            motivo = str(erro["ctx"]["error"])
+            motivo = _motivo_do_validador(next(erro for erro in erros if erro["type"] == "value_error"))
         else:
             esperado = descrever_tipo(schema.model_fields[campo].annotation)
             motivo = f"valor {erros[0]['input']!r} inválido; esperado {esperado}"
         linhas.append(f"  - '{campo}': {motivo}")
+    linhas += do_modelo
 
     aceitos = ", ".join(schema.model_fields)
     return f"{metodo} recebeu parâmetros inválidos:\n" + "\n".join(linhas) + f"\nParâmetros aceitos: {aceitos}."
@@ -439,12 +606,54 @@ def validar_entrada(schema: type[InputBase], parametros: dict[str, Any], metodo:
     return modelo.model_dump()
 
 
+def _aceita_nulo(anotacao: Any) -> bool:
+    """Diz se a anotação é uma união com ``None`` (``int | None``)."""
+    return get_origin(anotacao) in (Union, types.UnionType) and type(None) in get_args(anotacao)
+
+
+def _tipos(anotacao: Any) -> set[Any]:
+    """Os tipos que a anotação aceita, fora o ``None``: ``int | None`` -> ``{int}``."""
+    return set(get_args(anotacao)) - {type(None)} if _aceita_nulo(anotacao) else {anotacao}
+
+
+def _so_texto(serie: pd.Series) -> bool:
+    """Diz se a coluna só traz texto ou nulo: ``object`` de texto e nulo, ou toda nula (também ``float64`` de NaN)."""
+    return serie.isna().all() or (serie.dtype == object and infer_dtype(serie, skipna=True) == "string")
+
+
+def _com_dtype_de_texto(df: pd.DataFrame, schema: type[OutputRaiz]) -> pd.DataFrame:
+    """Dá o dtype de texto à coluna ``str`` que o pandas deixou sem ele, se ela só traz texto ou nulo.
+
+    O pandas só infere o dtype de texto de valores: a coluna sem nenhum (o resultado vazio, a coluna
+    toda nula) fica ``object`` ou ``float64``, e a busca por lista que junta uma dessas a uma de texto
+    também sai ``object``. A coluna com valor de outro tipo fica como veio. No pandas 2, o dtype de
+    texto é ``object``, e só a coluna ``float64`` toda nula muda.
+
+    Args:
+        df: DataFrame com as colunas do schema.
+        schema: Schema de saída.
+
+    Returns:
+        pd.DataFrame: O DataFrame, com o dtype de texto nessas colunas.
+    """
+    texto = pd.Series(["texto"]).dtype
+    colunas = [
+        coluna for coluna, campo in schema.model_fields.items()
+        if _tipos(campo.annotation) == {str} and df[coluna].dtype != texto and _so_texto(df[coluna])
+    ]
+    return df.astype(dict.fromkeys(colunas, texto)) if colunas else df
+
+
 def conferir_saida(df: pd.DataFrame, schema: type[OutputRaiz], metodo: str) -> pd.DataFrame:
     """Confere as colunas do DataFrame de ``raspar()`` contra o schema de saída.
 
     - Sem linhas: devolve um DataFrame vazio com as colunas do schema, para que
-      a busca sem resultado tenha a mesma forma da busca com resultado.
+      a busca sem resultado tenha a mesma forma da busca com resultado. A coluna que
+      já veio guarda o dtype (o ``Int64`` das tabelas das APIs); a que falta sai ``object``, ou
+      com o dtype de texto, se for ``str``.
     - Com linhas e as colunas do schema: devolve as colunas na ordem do schema.
+    - Com ou sem linhas, a coluna de texto sai com o dtype de texto, também a toda nula
+      (ver :func:`_com_dtype_de_texto`).
     - Com linhas e colunas divergentes: emite ``UserWarning`` e devolve os dados
       como vieram. A divergência é defeito do raspe, que a suíte anti-drift
       (``tests/schemas/``) existe para pegar antes do merge; levantar exceção
@@ -460,11 +669,14 @@ def conferir_saida(df: pd.DataFrame, schema: type[OutputRaiz], metodo: str) -> p
     """
     colunas = schema.colunas()
     if len(df) == 0:
-        return pd.DataFrame(columns=colunas)
+        # Sem linhas, a coluna repetida não tem dado a perder; o reindex recusaria o nome repetido.
+        unicas: pd.DataFrame = df.loc[:, ~df.columns.duplicated()]
+        novas = {coluna: object for coluna in colunas if coluna not in unicas.columns}
+        df = unicas.reindex(columns=colunas).astype(novas).reset_index(drop=True)
+    elif list(df.columns) != colunas and set(df.columns) == set(colunas) and df.columns.is_unique:
+        df = df.reindex(columns=colunas)
     if list(df.columns) == colunas:
-        return df
-    if set(df.columns) == set(colunas):
-        return df.reindex(columns=colunas)
+        return _com_dtype_de_texto(df, schema)
     faltando = [coluna for coluna in colunas if coluna not in df.columns]
     sobrando = [coluna for coluna in df.columns if coluna not in colunas]
     warnings.warn(

@@ -9,18 +9,18 @@ import responses
 from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import APIError, ValidationError
 from raspe.scrapers.camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
-from tests._helpers import registrar_404_api, registrar_api, registrar_pagina_api
+from tests._helpers import registrar_404_camara, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/orgaos"
 
 
 def _orgaos(amostra: str, total: int, pagina: int = 1, **params: str) -> None:
-    registrar_pagina_api(API, "camara_orgaos", f"camara_orgaos/{amostra}", total, pagina, **ORDEM_POR_ID, **params)
+    registrar_pagina_api(API, f"camara_orgaos/{amostra}", total, pagina, **ORDEM_POR_ID, **params)
 
 
 def _membros(orgao: int, amostra: str, total: int, pagina: int = 1, **datas: str) -> None:
     registrar_pagina_api(
-        f"{API}/{orgao}/membros", "camara_orgaos", f"camara_orgaos_membros/{amostra}", total, pagina, **datas
+        f"{API}/{orgao}/membros", f"camara_orgaos_membros/{amostra}", total, pagina, **datas
     )
 
 
@@ -76,24 +76,24 @@ class TestDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_orgaos(self, mocker):
         mocker.patch("time.sleep")
-        registrar_api(f"{API}/2003", "camara_orgaos", "camara_orgaos_detalhes/orgao_01")
-        registrar_api(f"{API}/535409", "camara_orgaos", "camara_orgaos_detalhes/orgao_02")
+        registrar_api(f"{API}/2003", "camara_orgaos_detalhes/orgao_01")
+        registrar_api(f"{API}/535409", "camara_orgaos_detalhes/orgao_02")
 
         df = ScraperCamaraOrgaosDetalhes(debug=False).raspar(id_orgao=[2003, 535409])
 
         assert list(df.columns) == ScraperCamaraOrgaosDetalhes.schema_saida.colunas()
         assert df["id_orgao"].tolist() == df["id"].tolist() == [2003, 535409]
-        assert df["data_fim"].tolist() == [None, "2001-06-13T00:00"]
+        assert df["data_fim"].isna().tolist() == [True, False] and df.loc[1, "data_fim"] == "2001-06-13T00:00"
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_api(f"{API}/2003", "camara_orgaos", "camara_orgaos_detalhes/orgao_01")
+        registrar_api(f"{API}/2003", "camara_orgaos_detalhes/orgao_01")
 
         assert ScraperCamaraOrgaosDetalhes(debug=False).raspar(id_orgao=2003)["sigla"].tolist() == ["CCJC"]
 
     @responses.activate
     def test_orgao_inexistente_levanta_com_a_explicacao_da_api(self):
-        registrar_404_api(f"{API}/1")
+        registrar_404_camara(f"{API}/1")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             ScraperCamaraOrgaosDetalhes(debug=False).raspar(id_orgao=1)
 

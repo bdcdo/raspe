@@ -105,9 +105,26 @@ class _ScraperReceitaPorAto(APIScraper):
             )
         super()._levantar_se_recusada(r0)
 
-    @abstractmethod
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
-        """Os registros de um ato, já com os nomes das colunas."""
+        """Os registros de um ato, de :meth:`_linhas_do_ato`.
+
+        Args:
+            corpo: Resposta decodificada.
+
+        Returns:
+            list[dict]: Um dicionário por linha.
+
+        Raises:
+            APIError: Se faltar um campo esperado; a API mudou de formato.
+        """
+        try:
+            return self._linhas_do_ato(corpo)
+        except KeyError as e:
+            raise APIError(f"{self.nome_buscador}: a resposta de {self._url} não traz o campo {e}.") from e
+
+    @abstractmethod
+    def _linhas_do_ato(self, corpo: dict[str, Any]) -> list[dict[str, Any]]:
+        """As linhas de um ato, já com os nomes das colunas."""
         ...
 
 
@@ -146,22 +163,7 @@ class ScraperReceitaTextos(_ScraperReceitaPorAto):
             resposta = super()._set_r(query_atual)
         return resposta
 
-    def _find_n_pags(self, r0: requests.Response) -> int:
-        """Conta uma página por ato, sem montar os textos, o que :meth:`_parse_page` faz depois.
-
-        Args:
-            r0: Resposta do portal.
-
-        Returns:
-            int: 1.
-
-        Raises:
-            APIError: Se o portal recusar o pedido.
-        """
-        self._levantar_se_recusada(r0)
-        return 1
-
-    def _itens(self, corpo: Any) -> list[dict[str, Any]]:
+    def _linhas_do_ato(self, corpo: dict[str, Any]) -> list[dict[str, Any]]:
         """Monta a linha do ato: os dados da publicação e os três textos.
 
         Args:
@@ -169,9 +171,6 @@ class ScraperReceitaTextos(_ScraperReceitaPorAto):
 
         Returns:
             list[dict]: Um item só.
-
-        Raises:
-            KeyError: Se faltar um campo esperado; a API mudou de formato.
         """
         ementas, outros = (
             # ``omitir`` esconde da página o dispositivo, em qualquer visão.
@@ -233,7 +232,7 @@ class ScraperReceitaRelacoes(_ScraperReceitaPorAto):
         """
         return 0 if r0.status_code == 406 else super()._find_n_pags(r0)
 
-    def _itens(self, corpo: Any) -> list[dict[str, Any]]:
+    def _linhas_do_ato(self, corpo: dict[str, Any]) -> list[dict[str, Any]]:
         """Junta as relações feitas e sofridas numa lista só.
 
         Args:
@@ -241,9 +240,6 @@ class ScraperReceitaRelacoes(_ScraperReceitaPorAto):
 
         Returns:
             list[dict]: Uma relação por item.
-
-        Raises:
-            KeyError: Se faltar um campo esperado; a API mudou de formato.
         """
         return [
             {

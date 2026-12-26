@@ -24,6 +24,7 @@ Acir Gurgacz e 5012 é Randolfe Rodrigues):
 - ``senado_senadores_legislatura/single_page.json`` — 57ª legislatura por SP: 8.
 - ``senado_senadores_legislatura/leg_56.json`` e ``leg_57.json`` — 56ª e 57ª pelo AC.
 - ``senado_senadores_legislatura/no_results.json`` — 99ª legislatura: 0.
+- ``senado_senadores_legislatura/intervalo.json`` — da 56ª à 57ª pelo AC, numa consulta (26/12/2026).
 - ``senado_senadores_detalhes/<código>.json`` — 5672, 5012, 4981 e 5666 (Major Olimpio, com
   ``DataFalecimento``); ``no_results.json``, 99999999.
 - ``senado_senadores_profissoes/`` — 4981 e 5012 (uma cada); ``no_results.json``, 5672 (nenhuma).
@@ -39,7 +40,6 @@ Acir Gurgacz e 5012 é Randolfe Rodrigues):
 - ``senado_senadores_cargos/`` — 5672 (4) e 5012 (21); ``no_results.json``, 4981 na CCJ (0).
 """
 
-from pathlib import Path
 
 from raspe.scrapers.senado_senadores import (
     ScraperSenadoSenadores,
@@ -54,9 +54,8 @@ from raspe.scrapers.senado_senadores import (
     ScraperSenadoSenadoresMandatos,
     ScraperSenadoSenadoresProfissoes,
 )
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "senado_senadores" / "samples"
 INEXISTENTE = 99999999
 
 # Raspador -> (arquivo de saída, parâmetros de raspar, página do raspe)
@@ -73,6 +72,7 @@ CENARIOS = {
         ("leg_56.json", {"legislatura": 56, "uf": "AC"}, 1),
         ("leg_57.json", {"legislatura": 57, "uf": "AC"}, 1),
         ("no_results.json", {"legislatura": 99}, 1),
+        ("intervalo.json", {"legislatura_inicio": 56, "legislatura_fim": 57, "uf": "AC"}, 1),
     ),
     ScraperSenadoSenadoresDetalhes: (
         ("5672.json", {"id_senador": 5672}, 1),
@@ -123,10 +123,9 @@ CENARIOS = {
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__)
     for classe, cenarios in CENARIOS.items():
-        raspador = classe(debug=False)
-        capturar_cenarios(raspador, cenarios, saida / raspador.nome.lower())
+        capturar_tabela(classe, cenarios, saida)
 
 
 if __name__ == "__main__":

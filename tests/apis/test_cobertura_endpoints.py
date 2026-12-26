@@ -1,4 +1,4 @@
-"""Cobertura dos endpoints das APIs de Dados Abertos da Câmara e do Senado (issue #29).
+"""Cobertura dos endpoints das APIs de Dados Abertos da Câmara e do Senado, legislativa e administrativa (issue #29).
 
 Todo endpoint GET não descontinuado das cópias do Swagger em ``tests/apis/``
 precisa estar em um destes lugares:
@@ -26,7 +26,7 @@ from typing import Any, Literal, get_args, get_origin
 import pytest
 import requests
 
-from raspe.api_scraper import API_CAMARA, API_SENADO, APIScraper, Rota
+from raspe.api_scraper import API_CAMARA, API_SENADO, API_SENADO_ADM, APIScraper, Rota
 from raspe.schemas.documentacao import descobrir_raspadores
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
 from raspe.scrapers.senado_processos import ScraperSenadoProcessos
@@ -38,50 +38,62 @@ SWAGGERS = {
     "camara": (API_CAMARA, "swagger-camara.json", "https://dadosabertos.camara.leg.br/api/v2/api-docs", ""),
     "senado": (API_SENADO, "swagger-senado.json", "https://legis.senado.leg.br/dadosabertos/v3/api-docs",
                "/dadosabertos"),
-}
-
-#: Endereços curtos de /referencias que repetem uma tabela de /referencias/<area>/<tabela>.
-_APELIDOS_DE_REFERENCIA = {
-    "situacoesDeputado": "deputados/codSituacao",
-    "uf": "deputados/siglaUF",
-    "situacoesEvento": "eventos/codSituacaoEvento",
-    "tiposEvento": "eventos/codTipoEvento",
-    "situacoesOrgao": "orgaos/codSituacao",
-    "tiposOrgao": "orgaos/codTipoOrgao",
-    "situacoesProposicao": "proposicoes/codSituacao",
-    "tiposAutor": "proposicoes/codTipoAutor",
-    "tiposTramitacao": "proposicoes/codTipoTramitacao",
-    "tiposProposicao": "proposicoes/siglaTipo",
+    "senado_adm": (API_SENADO_ADM, "swagger-senado-adm.json", "https://adm.senado.gov.br/adm-dadosabertos/v3/api-docs",
+                   "/api"),
 }
 
 # Endpoints GET não descontinuados que ficam fora do raspe, com o motivo.
+# A API administrativa (senado_adm) entra inteira (decisão de 24/12/2026), e nenhuma rota dela pode vir para cá. A rota
+# JSON e a gêmea em CSV são uma tabela só, com formato="csv".
 EXCLUIDOS = {
-    ("senado", "/plenario/agenda/atual/iCal"): "calendário iCal, não é tabela",
+    ("senado", "/comissao/lista/{tipo}"): (
+        "subconjunto de senado_comissoes, com menos campos (visto em 2026-12-24: os 16, 2 e 3 colegiados de "
+        "permanente, cpi e temporaria estão todos entre os 219 de /comissao/lista/colegiados; orgaos vem vazio)"
+    ),
+    ("senado", "/comissao/lista/mistas"): (
+        "as 5 comissões mistas permanentes, que estão em senado_comissoes, com os detalhes de "
+        "senado_comissoes_detalhes aninhados (visto em 2026-12-24)"
+    ),
+    ("senado", "/composicao/comissao/atual/mista/{codigo}"): (
+        "a composição de hoje, que senado_comissoes_mistas_membros dá com o período de hoje (visto em "
+        "2026-12-24: os mesmos 12 membros da CCAI)"
+    ),
+    ("senado", "/composicao/lista/{tipo}"): (
+        "a composição atual de todas as comissões do tipo, aninhada por bloco: a de senado_comissoes_membros, "
+        "mais as vagas vazias (visto em 2026-12-24: na CAE, os mesmos 52 membros e duas vagas VAGO)"
+    ),
+    ("senado", "/composicao/lista/cn/{tipo}"): (
+        "os detalhes das comissões do Congresso do tipo, no formato de senado_comissoes_detalhes (visto em "
+        "2026-12-24: na permanente, a CMO e a CCAI com os mesmos campos e membros por bloco; cpmi e veto vazios)"
+    ),
+    ("senado", "/composicao/mesaCN"): (
+        "o colegiado 1616 (Mesa do Congresso) de senado_comissoes_detalhes, com os mesmos cargos e a composição por "
+        "bloco (visto em 2026-12-24)"
+    ),
+    ("senado", "/composicao/mesaSF"): (
+        "o colegiado 2015 (Comissão Diretora) de senado_comissoes_detalhes, com os mesmos 11 cargos e códigos de "
+        "parlamentar (visto em 2026-12-24)"
+    ),
     ("senado", "/discurso/texto-binario/{codigoPronunciamento}"): (
         "arquivo binário; o texto puro está em senado_discursos_texto"
     ),
     ("senado", "/comissao/reuniao/{sigla}/documento/{tipoDocumento}"): "devolve um link para um documento",
-    ("senado", "/comissao/agenda/atual/iCal"): "calendário iCal, não é tabela",
-    ("senado", "/senador/lista/legislatura/{legislaturaInicio}/{legislaturaFim}"): (
-        "os mesmos senadores que senado_senadores_legislatura com a lista das legislaturas, um registro por "
-        "senador (visto em 2026-12-23: de 55 a 57, 474, a união exata das três)"
+    ("senado", "/comissao/agenda/atual/iCal"): (
+        "sem amostra: 200 com corpo vazio em 2026-12-25, no recesso (a agenda das comissões em JSON também vem vazia "
+        "nos 30 dias seguintes). Entra como SenadoICalScraper, igual a senado_sessoes_proximas, quando houver reunião"
     ),
-    ("senado", "/plenario/votacao/orientacaoBancada/{dataSessao}"): (
-        "o mesmo que o período de um dia de senado_orientacoes (visto em 2026-12-23: 10 votações em 10/12/2024 "
-        "nas duas rotas)"
+    ("senado", "/comissao/agenda/{dataReferencia}"): (
+        "recorte de um dia da agenda por período de senado_reunioes (as 4 reuniões de 28/11/2024 nas duas, visto "
+        "em 2026-12-24)"
     ),
-    **{
-        ("camara", f"/referencias/{area}"): (
-            f"junta num objeto as tabelas de /referencias/{area}/<tabela>, que camara_referencias traz uma a uma"
-        )
-        for area in ("deputados", "eventos", "orgaos", "proposicoes")
-    },
-    **{
-        ("camara", f"/referencias/{apelido}"): (
-            f'as mesmas linhas de camara_referencias(tabela="{tabela}") (visto em 2026-12-23)'
-        )
-        for apelido, tabela in _APELIDOS_DE_REFERENCIA.items()
-    },
+    ("senado", "/comissao/agenda/mes/{mesReferencia}"): (
+        "recorte de um mês da agenda por período de senado_reunioes (as 83 reuniões de novembro de 2024 nas duas, "
+        "visto em 2026-12-24)"
+    ),
+    ("senado", "/comissao/cpi/{comissao}/requerimentos"): (
+        "sem dados: 200 com corpo vazio nas duas CPIs em atividade (CPIPED, CPIVD) e 400 \"colegiado não "
+        "encontrado\" nas encerradas (visto em 2026-12-24)"
+    ),
 }
 
 # Endpoints atendidos por raspador fora da base declarativa -> (classe, motivo de ficar fora dela).
@@ -97,93 +109,7 @@ FORA_DA_BASE = {
 }
 
 # Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
-PENDENTES = {
-    ("senado", "/comissao/lista/colegiados"): "senado_comissoes (PR 7)",
-    ("senado", "/comissao/lista/mistas"): "senado_comissoes (PR 7)",
-    ("senado", "/comissao/lista/{tipo}"): "senado_comissoes (PR 7)",
-    ("senado", "/comissao/{codigo}"): "senado_comissoes (PR 7)",
-    ("senado", "/composicao/bloco/{codigo}"): "senado_blocos (PR 7)",
-    ("senado", "/composicao/comissao/atual/mista/{codigo}"): "senado_comissoes_membros (PR 7)",
-    ("senado", "/composicao/comissao/resumida/mista/{codigo}/{dataInicio}/{dataFim}"): (
-        "senado_comissoes_membros (PR 7)"
-    ),
-    ("senado", "/composicao/comissao/{codigo}"): "senado_comissoes_membros (PR 7)",
-    ("senado", "/composicao/lideranca"): "senado_liderancas (PR 7)",
-    ("senado", "/composicao/lista/blocos"): "senado_blocos (PR 7)",
-    ("senado", "/composicao/lista/cn/{tipo}"): "senado_comissoes_membros (PR 7)",
-    ("senado", "/composicao/lista/{tipo}"): "senado_comissoes_membros (PR 7)",
-    ("senado", "/composicao/mesaCN"): "senado_mesa (PR 7)",
-    ("senado", "/composicao/mesaSF"): "senado_mesa (PR 7)",
-    ("senado", "/comissao/agenda/mes/{mesReferencia}"): "senado_reunioes (PR 8)",
-    ("senado", "/comissao/agenda/{dataInicio}/{dataFim}"): "senado_reunioes (PR 8)",
-    ("senado", "/comissao/agenda/{dataReferencia}"): "senado_reunioes (PR 8)",
-    ("senado", "/comissao/cpi/{comissao}/requerimentos"): "senado_requerimentos_cpi (PR 8)",
-    ("senado", "/comissao/reuniao/{codigoReuniao}"): "senado_reunioes (PR 8)",
-    ("senado", "/plenario/agenda/cn/{data}"): "senado_sessoes (PR 8)",
-    ("senado", "/plenario/agenda/cn/{inicio}/{fim}"): "senado_sessoes (PR 8)",
-    ("senado", "/plenario/agenda/dia/{data}"): "senado_sessoes (PR 8)",
-    ("senado", "/plenario/agenda/mes/{data}"): "senado_sessoes (PR 8)",
-    ("senado", "/plenario/encontro/{codigo}"): "senado_sessoes (PR 8)",
-    ("senado", "/plenario/encontro/{codigo}/pauta"): "senado_sessoes (PR 8)",
-    ("senado", "/plenario/encontro/{codigo}/resultado"): "senado_resultados_plenario (PR 8)",
-    ("senado", "/plenario/encontro/{codigo}/resumo"): "senado_sessoes (PR 8)",
-    ("senado", "/plenario/resultado/cn/{data}"): "senado_resultados_plenario (PR 8)",
-    ("senado", "/plenario/resultado/mes/{data}"): "senado_resultados_plenario (PR 8)",
-    ("senado", "/plenario/resultado/{data}"): "senado_resultados_plenario (PR 8)",
-    ("senado", "/comissao/lista/tiposColegiado"): "senado_referencias (PR 9)",
-    ("senado", "/composicao/lideranca/tipos"): "senado_referencias (PR 9)",
-    ("senado", "/composicao/lideranca/tipos-unidade"): "senado_referencias (PR 9)",
-    ("senado", "/composicao/lista/partidos"): "senado_referencias (PR 9)",
-    ("senado", "/composicao/lista/tiposCargo"): "senado_referencias (PR 9)",
-    ("senado", "/legislacao/classes"): "senado_referencias (PR 9)",
-    ("senado", "/legislacao/tiposNorma"): "senado_referencias (PR 9)",
-    ("senado", "/legislacao/tiposPublicacao"): "senado_referencias (PR 9)",
-    ("senado", "/legislacao/tiposVide"): "senado_referencias (PR 9)",
-    ("senado", "/legislacao/tiposdeclaracao/detalhe"): "senado_referencias (PR 9)",
-    ("senado", "/plenario/legislatura/{data}"): "senado_referencias (PR 9)",
-    ("senado", "/plenario/lista/legislaturas"): "senado_referencias (PR 9)",
-    ("senado", "/plenario/lista/tiposComparecimento"): "senado_referencias (PR 9)",
-    ("senado", "/plenario/tiposSessao"): "senado_referencias (PR 9)",
-    ("senado", "/processo/assuntos"): "senado_referencias (PR 9)",
-    ("senado", "/processo/classes"): "senado_referencias (PR 9)",
-    ("senado", "/processo/destinos"): "senado_referencias (PR 9)",
-    ("senado", "/processo/documento/tipos"): "senado_referencias (PR 9)",
-    ("senado", "/processo/documento/tipos-conteudo"): "senado_referencias (PR 9)",
-    ("senado", "/processo/entes"): "senado_referencias (PR 9)",
-    ("senado", "/processo/prazo/tipos"): "senado_referencias (PR 9)",
-    ("senado", "/processo/siglas"): "senado_referencias (PR 9)",
-    ("senado", "/processo/tipos-atualizacao"): "senado_referencias (PR 9)",
-    ("senado", "/processo/tipos-autor"): "senado_referencias (PR 9)",
-    ("senado", "/processo/tipos-decisao"): "senado_referencias (PR 9)",
-    ("senado", "/processo/tipos-situacao"): "senado_referencias (PR 9)",
-    ("senado", "/senador/lista/tiposUsoPalavra"): "senado_referencias (PR 9)",
-    ("senado", "/senador/partidos"): "senado_referencias (PR 9)",
-    ("senado", "/autor/lista/atual"): "senado_autores (PR 10)",
-    ("senado", "/comissao/reuniao/notas/{codigoReuniao}"): "senado_notas_taquigraficas (PR 10)",
-    ("senado", "/legislacao/lista"): "senado_normas (PR 10)",
-    ("senado", "/legislacao/termos"): "senado_termos (PR 10)",
-    ("senado", "/legislacao/urn"): "senado_normas_detalhes (PR 10)",
-    ("senado", "/legislacao/{codigo}"): "senado_normas_detalhes (PR 10)",
-    ("senado", "/legislacao/{tipo}/{numdata}/{anoseq}"): "senado_normas_detalhes (PR 10)",
-    ("senado", "/materia/distribuicao/autoria"): "senado_distribuicao_autoria (PR 10)",
-    ("senado", "/materia/distribuicao/autoria/{siglaComissao}"): "senado_distribuicao_autoria (PR 10)",
-    ("senado", "/materia/distribuicao/relatoria/{sigla}"): "senado_distribuicao_relatoria (PR 10)",
-    ("senado", "/materia/lista/tramitacao"): "senado_processos_em_tramitacao (PR 10)",
-    ("senado", "/materia/vetos/antesrcn"): "senado_vetos (PR 10)",
-    ("senado", "/materia/vetos/aposrcn"): "senado_vetos (PR 10)",
-    ("senado", "/materia/vetos/encerrados"): "senado_vetos (PR 10)",
-    ("senado", "/materia/vetos/{ano}"): "senado_vetos (PR 10)",
-    ("senado", "/orcamento/lista"): "senado_orcamento_lotes (PR 10)",
-    ("senado", "/orcamento/oficios"): "senado_orcamento_oficios (PR 10)",
-    ("senado", "/orcamento/oficios/{numeroSedol}"): "senado_orcamento_oficios (PR 10)",
-    ("senado", "/plenario/resultado/veto/dispositivo/{codigo}"): "senado_vetos (PR 10)",
-    ("senado", "/plenario/resultado/veto/materia/{codigo}"): "senado_vetos (PR 10)",
-    ("senado", "/plenario/resultado/veto/{codigo}"): "senado_vetos (PR 10)",
-    ("senado", "/taquigrafia/notas/reuniao/{idReuniao}"): "senado_notas_taquigraficas (PR 10)",
-    ("senado", "/taquigrafia/notas/sessao/{idSessao}"): "senado_notas_taquigraficas (PR 10)",
-    ("senado", "/taquigrafia/videos/reuniao/{idReuniao}"): "senado_videos (PR 10)",
-    ("senado", "/taquigrafia/videos/sessao/{idSessao}"): "senado_videos (PR 10)",
-}
+PENDENTES: dict[tuple[str, str], str] = {}
 
 
 def normalizar(caminho: str) -> str:
@@ -218,13 +144,19 @@ def _literais(anotacao: Any) -> list[str]:
 
 
 def _caminhos(classe: type[APIScraper], chave: str | None, rota: Rota) -> list[str]:
-    """Os caminhos que uma rota atende: o dela, ou um por valor do id, quando o id é um ``Literal`` que
-    preenche o caminho por ``padrao_id`` (as tabelas de ``camara_referencias``)."""
+    """Os caminhos que uma rota atende (:attr:`Rota.caminhos`), ou um por valor do id em cada, quando o id é um
+    ``Literal`` que preenche o caminho por ``padrao_id`` (as tabelas de ``camara_referencias``)."""
+    caminhos = list(rota.caminhos)
     if not rota.padrao_id:
-        return [rota.caminho]
+        return caminhos
     valores = _literais(classe.schema_entrada.model_fields[chave].annotation)
-    caminhos = [rota.caminho.format(**re.fullmatch(rota.padrao_id, valor).groupdict()) for valor in valores]
-    return caminhos or [rota.caminho]
+    # Os demais parâmetros do caminho ({ano}, {mes}) ficam como estão.
+    outros = {nome: f"{{{nome}}}" for nome in rota.no_caminho}
+    por_valor = [
+        caminho.format(**outros, **re.fullmatch(rota.padrao_id, valor).groupdict())
+        for caminho in caminhos for valor in valores
+    ]
+    return por_valor or caminhos
 
 
 def das_rotas() -> dict[tuple[str, str], str]:
@@ -286,6 +218,13 @@ def test_fora_da_base_aponta_para_raspador_fora_da_base_sem_rota_para_o_endpoint
 
 def test_exclusao_e_pendencia_nao_se_sobrepoem():
     assert not _normalizadas(EXCLUIDOS) & _normalizadas(PENDENTES)
+
+
+def test_api_administrativa_entra_inteira():
+    """Decisão de 24/12/2026: toda rota de ``senado_adm``, também a gêmea em CSV, tem tabela."""
+    fora = {caminho for api, caminho in [*EXCLUIDOS, *PENDENTES, *FORA_DA_BASE] if api == "senado_adm"}
+    assert not fora
+    assert {rota for rota in ativos() if rota[0] == "senado_adm"} <= set(cobertos())
 
 
 def test_rotas_sao_tabelas_registradas():

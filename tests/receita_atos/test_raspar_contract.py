@@ -2,7 +2,7 @@
 
 ``raspe.receita_textos()`` e ``raspe.receita_relacoes()`` pedem
 ``/{id}/visao/multivigente`` e ``/{id}/visao-relacional``: uma resposta por ato.
-Samples reais de ``tests/fixtures/capture/receita.py``.
+Samples reais de ``tests/fixtures/capture/receita_atos.py``.
 """
 
 import json
@@ -11,7 +11,7 @@ import pandas as pd
 import pytest
 import responses
 
-from raspe.exceptions import APIError, ScraperError, ValidationError
+from raspe.exceptions import APIError, ValidationError
 from raspe.schemas.receita_atos import OutputReceitaRelacoes, OutputReceitaTextos
 from raspe.scrapers.receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
 from tests._helpers import load_sample, registrar_api
@@ -22,11 +22,11 @@ SEM_VISAO = {"message": "A visão solicitada não está disponível para este at
 
 
 def _texto(ato: int, amostra: str, visao: str = "multivigente") -> None:
-    registrar_api(f"{API}/{ato}/visao/{visao}", "receita", f"receita_textos/{amostra}")
+    registrar_api(f"{API}/{ato}/visao/{visao}", f"receita_textos/{amostra}")
 
 
 def _relacoes(ato: int, amostra: str) -> None:
-    registrar_api(f"{API}/{ato}/visao-relacional", "receita", f"receita_relacoes/{amostra}")
+    registrar_api(f"{API}/{ato}/visao-relacional", f"receita_relacoes/{amostra}")
 
 
 @pytest.fixture
@@ -74,7 +74,7 @@ class TestTextos:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_dispositivo_revogado_ou_oculto(self, textos):
         """O revogado fica fora só do compilado; o que o portal oculta (``omitir``), fora dos três."""
-        corpo = json.loads(load_sample("receita", "receita_textos/ato_01.json"))
+        corpo = json.loads(load_sample("receita_atos", "receita_textos/ato_01.json"))
         artigos = [s for s in corpo["outrosSegmentos"] if (s["textoIntegra"] or "").startswith("Art.")]
         artigos[0]["compilado"] = False
         artigos[1]["omitir"] = True
@@ -101,7 +101,7 @@ class TestTextos:
 
     def test_texto_que_antecede_a_tabela_fica(self, textos):
         """``textoIntegra`` curto não é cópia da tabela: os dois entram."""
-        corpo = json.loads(load_sample("receita", "receita_textos/anexo_html.json"))
+        corpo = json.loads(load_sample("receita_atos", "receita_textos/anexo_html.json"))
         segmento = next(s for s in corpo["outrosSegmentos"] if (s["arquivoBinario"] or {}).get("idTipoArquivo"))
         segmento["textoIntegra"] = "Art. 2º"
 
@@ -121,11 +121,11 @@ class TestTextos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_resposta_sem_um_campo_esperado_e_erro(self, textos):
-        corpo = json.loads(load_sample("receita", "receita_textos/ato_01.json"))
+        corpo = json.loads(load_sample("receita_atos", "receita_textos/ato_01.json"))
         del corpo["outrosSegmentos"]
         responses.add(responses.GET, f"{API}/15453/visao/multivigente", json=corpo)
 
-        with pytest.raises(ScraperError, match="outrosSegmentos"):
+        with pytest.raises(APIError, match="outrosSegmentos"):
             textos.raspar(id_ato=15453)
 
 

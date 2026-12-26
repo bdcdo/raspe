@@ -16,14 +16,13 @@ from raspe.scrapers.camara_partidos import (
     ScraperCamaraPartidosLideres,
     ScraperCamaraPartidosMembros,
 )
-from tests._helpers import registrar_404_api, registrar_api, registrar_pagina_api
+from tests._helpers import registrar_404_camara, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2"
-PASTA = "camara_partidos"
 
 
 def _pagina(caminho: str, amostra: str, total: int, pagina: int = 1, **params: str) -> None:
-    registrar_pagina_api(f"{API}{caminho}", PASTA, amostra, total, pagina, **params)
+    registrar_pagina_api(f"{API}{caminho}", amostra, total, pagina, **params)
 
 
 class TestPartidos:
@@ -65,8 +64,8 @@ class TestPartidosDetalhes:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical_lista_de_partidos(self, mocker):
         mocker.patch("time.sleep")
-        registrar_api(f"{API}/partidos/36898", PASTA, "camara_partidos_detalhes/partido_01")
-        registrar_api(f"{API}/partidos/36783", PASTA, "camara_partidos_detalhes/partido_02")
+        registrar_api(f"{API}/partidos/36898", "camara_partidos_detalhes/partido_01")
+        registrar_api(f"{API}/partidos/36783", "camara_partidos_detalhes/partido_02")
 
         df = ScraperCamaraPartidosDetalhes(debug=False).raspar(id_partido=[36898, 36783])
 
@@ -78,13 +77,13 @@ class TestPartidosDetalhes:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        registrar_api(f"{API}/partidos/36898", PASTA, "camara_partidos_detalhes/partido_01")
+        registrar_api(f"{API}/partidos/36898", "camara_partidos_detalhes/partido_01")
 
         assert ScraperCamaraPartidosDetalhes(debug=False).raspar(id_partido=36898)["sigla"].tolist() == ["AVANTE"]
 
     @responses.activate
     def test_partido_inexistente_levanta_com_a_explicacao_da_api(self):
-        registrar_404_api(f"{API}/partidos/1")
+        registrar_404_camara(f"{API}/partidos/1")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             ScraperCamaraPartidosDetalhes(debug=False).raspar(id_partido=1)
 
@@ -167,7 +166,7 @@ class TestBlocos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_por_id(self):
-        registrar_api(f"{API}/blocos/584", PASTA, "camara_blocos/bloco")
+        registrar_api(f"{API}/blocos/584", "camara_blocos/bloco")
 
         df = ScraperCamaraBlocos(debug=False).raspar(id_bloco=584)
 
@@ -192,7 +191,7 @@ class TestBlocos:
 class TestBlocosPartidos:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical(self):
-        registrar_api(f"{API}/blocos/589/partidos", PASTA, "camara_blocos_partidos/bloco")
+        registrar_api(f"{API}/blocos/589/partidos", "camara_blocos_partidos/bloco")
 
         df = ScraperCamaraBlocosPartidos(debug=False).raspar(id_bloco=589)
 
@@ -203,7 +202,7 @@ class TestBlocosPartidos:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
-        registrar_api(f"{API}/blocos/590/partidos", PASTA, "camara_blocos_partidos/no_results")
+        registrar_api(f"{API}/blocos/590/partidos", "camara_blocos_partidos/no_results")
 
         df = ScraperCamaraBlocosPartidos(debug=False).raspar(id_bloco=590)
 

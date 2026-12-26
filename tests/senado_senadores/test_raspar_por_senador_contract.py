@@ -28,7 +28,7 @@ INEXISTENTE = 99999999
 
 
 def _registrar(classe: type, caminho: str, amostra: str, **params: str) -> None:
-    registrar_api(API + caminho, "senado_senadores", f"{classe.nome.lower()}/{amostra}", **params)
+    registrar_api(API + caminho, f"{classe.nome.lower()}/{amostra}", **params)
 
 
 # Raspador, sufixo do caminho, (dois senadores da typical e as linhas de cada), senador da single_page e

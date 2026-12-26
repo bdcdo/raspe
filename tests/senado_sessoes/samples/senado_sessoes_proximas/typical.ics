@@ -1,0 +1,18 @@
+BEGIN:VCALENDAR
+PRODID:-- Agenda de Sessões Plenárias
+VERSION:2.0
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+DTSTAMP:20261225T223440Z
+DTSTART:20270105T093000
+DTEND:20270105T133000
+SUMMARY:Sessão solene  às 9:30h.
+LOCATION:Plenário da Câmara dos Deputados
+UID:607290
+ORGANIZER:CN
+DESCRIPTION:Dia: terça-feira\, 9 horas  e 30 minutos\n\nLocal: Plenário d
+ a Câmara dos Deputados\n\nTipo de presença: Presencial\n\nSituação: Conv
+ ocada\n\nFinalidade:\nSessão Solene destinada a receber o compromisso e 
+ dar posse ao Presidente e ao Vice-Presidente da República.\n
+END:VEVENT
+END:VCALENDAR

@@ -4,6 +4,7 @@ import os
 import re
 import time
 from datetime import datetime
+from typing import Any
 
 import pandas as pd
 import requests
@@ -14,9 +15,15 @@ from raspe.exceptions import ValidationError
 
 # Raízes das APIs de Dados Abertos (re-exportadas por ``api_scraper``). Ficam aqui porque
 # os schemas usam a da Câmara nos exemplos, e ``api_scraper`` importa os schemas (via
-# ``base_scraper``): importá-la de lá nos schemas criaria um ciclo. A do Senado acompanha.
+# ``base_scraper``): importá-la de lá nos schemas criaria um ciclo. As do Senado acompanham.
 API_CAMARA = "https://dadosabertos.camara.leg.br/api/v2"
 API_SENADO = "https://legis.senado.leg.br/dadosabertos"
+# API de Dados Abertos Administrativos do Senado (gastos e benefícios dos senadores, servidores, contratos).
+# A raiz para antes da versão: quase tudo está em /v1, mas a lista de senadores com links (HATEOAS), em /v2.
+API_SENADO_ADM = "https://adm.senado.gov.br/adm-dadosabertos/api"
+# Arquivos anuais da Câmara (``raspe.camara_arquivos()``); a cota parlamentar fica em outro endereço.
+ARQUIVOS_CAMARA = "https://dadosabertos.camara.leg.br/arquivos"
+COTAS_CAMARA = "https://www.camara.leg.br/cotas"
 
 # Diretório do pacote ``raspe``, com separador no fim para que um pacote vizinho
 # de nome parecido (``raspe_extra``) não seja confundido com ele.
@@ -258,35 +265,49 @@ def validar_data(data: str | None, nome_param: str = "data") -> str | None:
         >>> validar_data(None)
         None
     """
+    try:
+        return ler_dia(data)
+    except ValueError as erro:
+        raise ValidationError(f"'{nome_param}' {erro}") from erro
+
+
+# Formatos de dia aceitos na entrada, cada um com a expressão que o reconhece.
+_FORMATOS_DE_DIA = (
+    ("%Y-%m-%d", r"^\d{4}-\d{2}-\d{2}$"),      # ISO 8601
+    ("%d/%m/%Y", r"^\d{2}/\d{2}/\d{4}$"),      # Brasileiro
+    ("%Y%m%d", r"^\d{8}$"),                     # Compacto
+)
+
+
+def ler_dia(data: str | None) -> str | None:
+    """Normaliza um dia para YYYY-MM-DD, sem o nome do parâmetro na mensagem de erro.
+
+    É a leitura de :func:`validar_data`, para quem põe o nome do parâmetro na mensagem
+    por conta própria (o tipo ``Dia`` dos schemas de entrada).
+
+    Args:
+        data: Dia em YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD, ou None.
+
+    Returns:
+        O dia em YYYY-MM-DD, ou None se vier None ou texto em branco.
+
+    Raises:
+        ValueError: Se o dia estiver noutro formato ou não existir.
+    """
     if data is None:
         return None
-
     data = str(data).strip()
-
     if not data:
         return None
-
-    formatos = [
-        ("%Y-%m-%d", r"^\d{4}-\d{2}-\d{2}$"),      # ISO 8601
-        ("%d/%m/%Y", r"^\d{2}/\d{2}/\d{4}$"),      # Brasileiro
-        ("%Y%m%d", r"^\d{8}$"),                     # Compacto
-    ]
-
-    for formato, regex in formatos:
+    for formato, regex in _FORMATOS_DE_DIA:
         if re.match(regex, data):
             try:
-                parsed = datetime.strptime(data, formato)
-                return parsed.strftime("%Y-%m-%d")
+                return datetime.strptime(data, formato).strftime("%Y-%m-%d")
             except ValueError as exc:
-                raise ValidationError(
-                    f"'{nome_param}' contém uma data impossível: '{data}'. "
-                    f"Verifique se dia/mês/ano estão corretos."
+                raise ValueError(
+                    f"contém uma data impossível: '{data}'. Verifique se dia/mês/ano estão corretos."
                 ) from exc
-
-    raise ValidationError(
-        f"'{nome_param}' está em formato inválido: '{data}'. "
-        f"Use um dos formatos: YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD."
-    )
+    raise ValueError(f"está em formato inválido: '{data}'. Use um dos formatos: YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD.")
 
 
 def validar_intervalo_datas(
@@ -396,3 +417,42 @@ def texto_exibido(elemento: Tag) -> str:
         fronteira.insert_before(' ')
         fronteira.insert_after(' ')
     return ' '.join(copia.get_text().split())
+
+
+def _quebras_como_lf(valor: Any) -> Any:
+    r"""Troca ``\r\n`` e ``\r`` por ``\n`` num texto, também dentro de listas e dicionários."""
+    if isinstance(valor, str):
+        return valor.replace('\r\n', '\n').replace('\r', '\n') if '\r' in valor else valor
+    if isinstance(valor, list):
+        return [_quebras_como_lf(item) for item in valor]
+    if isinstance(valor, dict):
+        return {chave: _quebras_como_lf(item) for chave, item in valor.items()}
+    return valor
+
+
+def normalizar_quebras_de_linha(df: pd.DataFrame) -> pd.DataFrame:
+    r"""Põe toda quebra de linha do resultado como ``\n`` (LF).
+
+    A API da Câmara e parte das rotas do Senado mandam as quebras como ``\r\n``, e o
+    resto das fontes como ``\n``: sem isso, quem junta as tabelas ou procura ``\n``
+    recebe quebras diferentes. Vale para os textos das colunas ``object`` ou ``string``,
+    também dentro de listas e dicionários; o tipo de cada coluna fica.
+
+    Args:
+        df: DataFrame montado por ``raspar()``, alterado no lugar.
+
+    Returns:
+        pd.DataFrame: O mesmo ``df``, com as quebras de linha como ``\n``.
+    """
+    # Por posição: com nome repetido, df[coluna] daria um DataFrame, e o erro de colunas
+    # fora do schema, que conferir_saida dá, viraria um AttributeError daqui.
+    for posicao, dtype in enumerate(df.dtypes):
+        coluna = df.iloc[:, posicao]
+        if isinstance(dtype, pd.StringDtype):
+            # Só texto: vetorizado, e só reescreve a coluna que tem \r.
+            if coluna.str.contains('\r', regex=False, na=False).any():
+                df.isetitem(posicao, coluna.str.replace('\r\n', '\n', regex=False).str.replace('\r', '\n', regex=False))
+        elif dtype == object:
+            # Pode ter listas e dicionários, que o acessor .str poria como nulo.
+            df.isetitem(posicao, pd.Series([_quebras_como_lf(valor) for valor in coluna], index=df.index, dtype=dtype))
+    return df

@@ -68,9 +68,16 @@ class BaseScraper(AbstractScraper):
     """
 
     # Coluna que identifica o registro na fonte, para o resultado não repetir linha entre
-    # páginas nem entre as consultas de uma busca dividida (ver _coletar). ``None`` não tira
-    # repetição.
-    coluna_id: ClassVar[str | None] = None
+    # páginas nem entre as consultas de uma busca dividida (ver _coletar). Uma tupla de colunas
+    # é a chave composta. ``None`` não tira repetição.
+    coluna_id: ClassVar[str | tuple[str, ...] | None] = None
+
+    @classmethod
+    def colunas_id(cls) -> list[str]:
+        """As colunas de ``coluna_id``, em lista (vazia sem ela)."""
+        if cls.coluna_id is None:
+            return []
+        return [cls.coluna_id] if isinstance(cls.coluna_id, str) else list(cls.coluna_id)
 
     def __init__(self, nome_buscador: str, debug: bool = True):
         """Inicializa o BaseScraper com configuração HTTP."""
@@ -100,7 +107,7 @@ class BaseScraper(AbstractScraper):
 
     @property
     @abstractmethod
-    def type(self) -> Literal['JSON', 'HTML']:
+    def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS']:
         ...
 
     @property
@@ -169,11 +176,19 @@ class BaseScraper(AbstractScraper):
                     aviso += f". Por causa do rate limit, ficaram sem coletar: {nao_tentados!r}"
                 warnings.warn(aviso, stacklevel=nivel_de_pilha_fora_do_pacote())
             if not dfs:
-                return pd.DataFrame(columns=[*self.colunas, *(['termo_busca'] if self._com_termo_busca() else [])])
+                return self._resultado_da_lista_vazia()
             # Termos sem resultados entram só se todos vierem vazios: concatenar um DataFrame
             # vazio (colunas object) com os demais alargaria os tipos das colunas.
             return pd.concat([df for df in dfs if not df.empty] or dfs, ignore_index=True)
         return super()._raspar(**kwargs)
+
+    def _resultado_da_lista_vazia(self) -> pd.DataFrame:
+        """O resultado da busca por lista sem nenhum DataFrame coletado (a lista vazia), sem linhas.
+
+        Returns:
+            pd.DataFrame: Vazio, com as colunas do parser e ``termo_busca`` quando há busca por termo.
+        """
+        return pd.DataFrame(columns=[*self.colunas, *(['termo_busca'] if self._com_termo_busca() else [])])
 
     def _dividir_busca(self, **kwargs) -> list[dict[str, Any]]:
         """Divide a busca nas consultas que a fonte aceita; por padrão, uma só.
@@ -217,7 +232,7 @@ class BaseScraper(AbstractScraper):
 
         A consulta que falha interrompe a busca: seguir sem ela devolveria um
         período com um buraco. Linha repetida é a que tem o mesmo valor em
-        ``coluna_id``; sem essa coluna declarada, nada é tirado.
+        ``coluna_id`` (em todas as colunas dela, se for composta); sem ela, nada é tirado.
 
         Args:
             **kwargs: Parâmetros já validados por :meth:`AbstractScraper.raspar`.
@@ -236,9 +251,10 @@ class BaseScraper(AbstractScraper):
             # Como na busca por lista: consulta vazia só entra se todas vierem vazias.
             juntas = pd.concat([df for df in dfs if not df.empty] or dfs[:1], ignore_index=True)
         # Também na consulta única: paginação deslocada por registro novo repete linha.
-        if self.coluna_id is None or juntas.empty:
+        ids = self.colunas_id()
+        if not ids or juntas.empty:
             return juntas
-        return juntas.drop_duplicates(subset=self.coluna_id, ignore_index=True)
+        return juntas.drop_duplicates(subset=ids, ignore_index=True)
 
     def _levantar_se_recusada(self, r0: requests.Response) -> None:
         """Levanta ``APIError`` se a API recusou a consulta, com a explicação que ela dá.
@@ -360,13 +376,8 @@ class BaseScraper(AbstractScraper):
                     r = self._request_with_retry(query_atual)
                 self.logger.debug(f"Response status: {r.status_code}")
                 r.raise_for_status()
-                if self.type == 'JSON':
-                    # Página de manutenção em HTML com status 200 para a coleta aqui, e não no parser.
-                    exigir_json(r, self.nome_buscador)
-
                 file_name = f"{download_dir}/{self.nome_buscador}_{pag:05d}.{self.type.lower()}"
-                with open(file_name, "w", encoding="utf-8") as f:
-                    f.write(r.text)
+                self._gravar_pagina(r, file_name)
                 self.logger.debug(f"Arquivo salvo: {file_name}")
             except BaseException:
                 self.logger.error(
@@ -376,6 +387,26 @@ class BaseScraper(AbstractScraper):
                 raise
 
         return download_dir
+
+    def _gravar_pagina(self, r: requests.Response, arquivo: str) -> Any:
+        """Grava o corpo de uma página baixada; no raspador JSON, só depois de conferir que é JSON.
+
+        Args:
+            r: Resposta da página, já com status de sucesso.
+            arquivo: Caminho do arquivo da página.
+
+        Returns:
+            Any: O corpo decodificado, no raspador JSON; ``None`` nos demais.
+
+        Raises:
+            APIError: Se o raspador é JSON e o corpo não é (ver :func:`~raspe.corpo_json.exigir_json`).
+        """
+        # Página de manutenção em HTML com status 200 para a coleta aqui, e não no parser.
+        corpo = exigir_json(r, self.nome_buscador) if self.type == 'JSON' else None
+        # Sem traduzir a quebra de linha (no Windows): o campo de CSV com quebra sai como veio.
+        with open(arquivo, "w", encoding="utf-8", newline="") as f:
+            f.write(r.text)
+        return corpo
 
     def _set_paginas(self, paginas, n_pags):
         # TODO: repensar essa escolha
@@ -439,8 +470,8 @@ class BaseScraper(AbstractScraper):
     def _com_retry(self, enviar: Callable[[], requests.Response], max_retries: int | None = None) -> requests.Response:
         """Faz uma requisição com retry automático para rate limit e erros de servidor.
 
-        Implementa exponential backoff para erros 429 (rate limit), 5xx (servidor)
-        e falhas de conexão. Para 429, tenta usar o header Retry-After
+        Implementa exponential backoff para erros 429 (rate limit), 5xx (servidor),
+        falhas de conexão e corpo cortado no meio (``ChunkedEncodingError``). Para 429, tenta usar o header Retry-After
         se disponível, limitado a ``self.max_retry_after`` segundos.
 
         Args:
@@ -454,6 +485,7 @@ class BaseScraper(AbstractScraper):
             RateLimitError: Se o rate limit persistir após todas as tentativas.
             APIError: Se ocorrer erro de servidor após todas as tentativas.
             requests.ConnectionError: Se a conexão falhar em todas as tentativas.
+            requests.exceptions.ChunkedEncodingError: Se o corpo vier cortado em todas as tentativas.
             requests.ReadTimeout: Se o servidor não responder dentro de ``self.timeout``.
         """
         retries = max_retries if max_retries is not None else self.max_retries
@@ -463,9 +495,9 @@ class BaseScraper(AbstractScraper):
                 # Só a primeira tentativa espera o intervalo; entre as demais vale o backoff.
                 with self._intervalo.pedido(self.sleep_time if attempt == 0 else 0):
                     r = enviar()
-            except requests.ConnectionError as e:
-                # Inclui ConnectTimeout. O ReadTimeout sobe direto: o servidor recebeu o
-                # pedido e travou, e repetir só multiplicaria a espera.
+            except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError) as e:
+                # Inclui ConnectTimeout e o corpo que a conexão cortou no meio. O ReadTimeout sobe
+                # direto: o servidor recebeu o pedido e travou, e repetir só multiplicaria a espera.
                 if attempt == retries - 1:
                     raise
                 self.logger.warning(

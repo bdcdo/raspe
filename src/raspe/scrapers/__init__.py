@@ -12,6 +12,7 @@ efetivamente aberto.
 from .ans import ScraperANS
 from .anvisa import ScraperANVISA
 from .camara import ScraperCamaraDeputados
+from .camara_arquivos import ScraperCamaraArquivos
 from .camara_deputados import (
     ScraperCamaraDeputadosDetalhes,
     ScraperCamaraDeputadosFrentes,
@@ -74,12 +75,66 @@ from .receita import ScraperReceita
 from .receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
 from .saudelegis import ScraperSaudeLegis
 from .senado import ScraperSenadoFederal
+from .senado_adm import (
+    ScraperSenadoAuxilioMoradia,
+    ScraperSenadoCeaps,
+    ScraperSenadoEscritoriosApoio,
+    ScraperSenadoGabinetes,
+    ScraperSenadoQuantitativosSenadores,
+    ScraperSenadoRecursosUtilizados,
+)
+from .senado_aposentados import (
+    ScraperSenadoSenadoresAposentados,
+    ScraperSenadoSenadoresAposentadosRegime,
+    ScraperSenadoSenadoresPensionistas,
+)
+from .senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
+from .senado_comissoes import (
+    ScraperSenadoComissoes,
+    ScraperSenadoComissoesDetalhes,
+    ScraperSenadoComissoesMembros,
+    ScraperSenadoComissoesMistasMembros,
+)
+from .senado_contratacoes import (
+    ScraperSenadoAtasRegistroPreco,
+    ScraperSenadoContratacoesDiretas,
+    ScraperSenadoContratos,
+    ScraperSenadoEmpresasContratadas,
+    ScraperSenadoLicitacoes,
+    ScraperSenadoLicitacoesConvocacoes,
+    ScraperSenadoLicitacoesCredenciamentos,
+    ScraperSenadoNotasEmpenho,
+)
+from .senado_contratacoes_detalhes import (
+    ScraperSenadoAtasAcionamentos,
+    ScraperSenadoContratacoesGarantias,
+    ScraperSenadoContratacoesItens,
+    ScraperSenadoContratacoesPagamentos,
+    ScraperSenadoContratacoesPagamentosDocumentos,
+    ScraperSenadoContratacoesPagamentosEmpenhos,
+    ScraperSenadoContratosAditivos,
+    ScraperSenadoLicitacoesDetalhamentos,
+    ScraperSenadoMenoresAprendizes,
+    ScraperSenadoTerceirizados,
+)
 from .senado_discursos import (
     ScraperSenadoDiscursos,
     ScraperSenadoDiscursosTexto,
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
 )
+from .senado_gestao import (
+    ScraperSenadoDiretoresCoordenadores,
+    ScraperSenadoPrevisaoAposentadoria,
+    ScraperSenadoQuadroCargosEfetivos,
+    ScraperSenadoQuadroCargosEfetivosCategorias,
+    ScraperSenadoQuadroEstabilidade,
+    ScraperSenadoQuadroFuncoesComissionadas,
+    ScraperSenadoQuantitativosCargosFuncoes,
+    ScraperSenadoQuantitativosPessoal,
+)
+from .senado_normas import ScraperSenadoNormas, ScraperSenadoNormasDetalhes, ScraperSenadoTermos
+from .senado_orcamento import ScraperSenadoOrcamentoLotes, ScraperSenadoOrcamentoOficios
 from .senado_processos import ScraperSenadoProcessos
 from .senado_processos_detalhes import (
     ScraperSenadoDocumentos,
@@ -88,6 +143,9 @@ from .senado_processos_detalhes import (
     ScraperSenadoProcessosDetalhes,
     ScraperSenadoRelatorias,
 )
+from .senado_referencias import ScraperSenadoReferencias
+from .senado_remuneracoes import ScraperSenadoHorasExtras, ScraperSenadoRemuneracoes
+from .senado_reunioes import ScraperSenadoReunioes
 from .senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -101,6 +159,44 @@ from .senado_senadores import (
     ScraperSenadoSenadoresMandatos,
     ScraperSenadoSenadoresProfissoes,
 )
+from .senado_servidores import (
+    ScraperSenadoEstagiarios,
+    ScraperSenadoServidores,
+    ScraperSenadoServidoresAposentados,
+    ScraperSenadoServidoresAtivos,
+    ScraperSenadoServidoresCedidosAoSenado,
+    ScraperSenadoServidoresCedidosPeloSenado,
+    ScraperSenadoServidoresExonerados,
+    ScraperSenadoServidoresPensionistas,
+    ScraperSenadoServidoresReferencias,
+)
+from .senado_sessoes import (
+    ScraperSenadoLegislaturas,
+    ScraperSenadoSessoes,
+    ScraperSenadoSessoesCongresso,
+    ScraperSenadoSessoesDetalhes,
+    ScraperSenadoSessoesPauta,
+    ScraperSenadoSessoesProximas,
+    ScraperSenadoSessoesRealizadas,
+    ScraperSenadoSessoesResultados,
+    ScraperSenadoSessoesResultadosCongresso,
+    ScraperSenadoSessoesResumo,
+)
+from .senado_supridos import (
+    ScraperSenadoSupridos,
+    ScraperSenadoSupridosAtos,
+    ScraperSenadoSupridosEmpenhos,
+    ScraperSenadoSupridosMovimentacoes,
+    ScraperSenadoSupridosTransacoes,
+)
+from .senado_taquigrafia import ScraperSenadoNotasTaquigraficas, ScraperSenadoReunioesNotas, ScraperSenadoVideos
+from .senado_tramitacao import (
+    ScraperSenadoAutores,
+    ScraperSenadoDistribuicaoAutoria,
+    ScraperSenadoDistribuicaoRelatoria,
+    ScraperSenadoProcessosEmTramitacao,
+)
+from .senado_vetos import ScraperSenadoVetos, ScraperSenadoVetosDispositivos, ScraperSenadoVetosVotacoes
 from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 
 __all__ = [
@@ -115,6 +211,7 @@ __all__ = [
     "ScraperCamaraFrentesDetalhes",
     "ScraperCamaraFrentesMembros",
     "ScraperCamaraLegislaturas",
+    "ScraperCamaraArquivos",
     "ScraperCamaraLideres",
     "ScraperCamaraMesa",
     "ScraperCamaraBlocos",
@@ -160,13 +257,98 @@ __all__ = [
     "ScraperReceita",
     "ScraperReceitaRelacoes",
     "ScraperReceitaTextos",
+    "ScraperSenadoDiretoresCoordenadores",
     "ScraperSenadoFederal",
+    "ScraperSenadoHorasExtras",
+    "ScraperSenadoPrevisaoAposentadoria",
     "ScraperSenadoProcessos",
     "ScraperSenadoDocumentos",
     "ScraperSenadoEmendas",
     "ScraperSenadoPrazos",
     "ScraperSenadoProcessosDetalhes",
+    "ScraperSenadoQuadroCargosEfetivos",
+    "ScraperSenadoQuadroCargosEfetivosCategorias",
+    "ScraperSenadoQuadroEstabilidade",
+    "ScraperSenadoQuadroFuncoesComissionadas",
+    "ScraperSenadoQuantitativosCargosFuncoes",
+    "ScraperSenadoQuantitativosPessoal",
     "ScraperSenadoRelatorias",
+    "ScraperSenadoBlocos",
+    "ScraperSenadoBlocosDetalhes",
+    "ScraperSenadoLiderancas",
+    "ScraperSenadoComissoes",
+    "ScraperSenadoComissoesDetalhes",
+    "ScraperSenadoComissoesMembros",
+    "ScraperSenadoComissoesMistasMembros",
+    "ScraperSenadoRemuneracoes",
+    "ScraperSenadoReunioes",
+    "ScraperSenadoReferencias",
+    "ScraperSenadoSessoes",
+    "ScraperSenadoVetos",
+    "ScraperSenadoVetosDispositivos",
+    "ScraperSenadoVetosVotacoes",
+    "ScraperSenadoNormas",
+    "ScraperSenadoNormasDetalhes",
+    "ScraperSenadoTermos",
+    "ScraperSenadoOrcamentoLotes",
+    "ScraperSenadoOrcamentoOficios",
+    "ScraperSenadoNotasTaquigraficas",
+    "ScraperSenadoVideos",
+    "ScraperSenadoReunioesNotas",
+    "ScraperSenadoCeaps",
+    "ScraperSenadoContratacoesItens",
+    "ScraperSenadoContratacoesGarantias",
+    "ScraperSenadoContratacoesPagamentos",
+    "ScraperSenadoContratacoesPagamentosDocumentos",
+    "ScraperSenadoContratacoesPagamentosEmpenhos",
+    "ScraperSenadoContratosAditivos",
+    "ScraperSenadoAtasAcionamentos",
+    "ScraperSenadoLicitacoesDetalhamentos",
+    "ScraperSenadoTerceirizados",
+    "ScraperSenadoMenoresAprendizes",
+    "ScraperSenadoRecursosUtilizados",
+    "ScraperSenadoAuxilioMoradia",
+    "ScraperSenadoEscritoriosApoio",
+    "ScraperSenadoContratos",
+    "ScraperSenadoAtasRegistroPreco",
+    "ScraperSenadoNotasEmpenho",
+    "ScraperSenadoEmpresasContratadas",
+    "ScraperSenadoLicitacoes",
+    "ScraperSenadoContratacoesDiretas",
+    "ScraperSenadoLicitacoesConvocacoes",
+    "ScraperSenadoLicitacoesCredenciamentos",
+    "ScraperSenadoSenadoresAposentados",
+    "ScraperSenadoSenadoresAposentadosRegime",
+    "ScraperSenadoSenadoresPensionistas",
+    "ScraperSenadoServidores",
+    "ScraperSenadoServidoresAtivos",
+    "ScraperSenadoServidoresAposentados",
+    "ScraperSenadoServidoresCedidosAoSenado",
+    "ScraperSenadoServidoresCedidosPeloSenado",
+    "ScraperSenadoServidoresExonerados",
+    "ScraperSenadoServidoresPensionistas",
+    "ScraperSenadoServidoresReferencias",
+    "ScraperSenadoEstagiarios",
+    "ScraperSenadoGabinetes",
+    "ScraperSenadoQuantitativosSenadores",
+    "ScraperSenadoSupridos",
+    "ScraperSenadoSupridosAtos",
+    "ScraperSenadoSupridosEmpenhos",
+    "ScraperSenadoSupridosTransacoes",
+    "ScraperSenadoSupridosMovimentacoes",
+    "ScraperSenadoAutores",
+    "ScraperSenadoDistribuicaoAutoria",
+    "ScraperSenadoDistribuicaoRelatoria",
+    "ScraperSenadoProcessosEmTramitacao",
+    "ScraperSenadoSessoesDetalhes",
+    "ScraperSenadoSessoesPauta",
+    "ScraperSenadoSessoesResultados",
+    "ScraperSenadoSessoesCongresso",
+    "ScraperSenadoSessoesResultadosCongresso",
+    "ScraperSenadoLegislaturas",
+    "ScraperSenadoSessoesResumo",
+    "ScraperSenadoSessoesProximas",
+    "ScraperSenadoSessoesRealizadas",
     "ScraperSenadoDiscursos",
     "ScraperSenadoDiscursosTexto",
     "ScraperSenadoSenadoresApartes",

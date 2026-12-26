@@ -9,8 +9,11 @@ um sinônimo no lugar do nome canônico. Confere também a forma dos nomes, o
 linhas das amostras passam no schema de saída.
 """
 
+import inspect
+import itertools
 import math
 import re
+from typing import Literal, get_args, get_origin
 
 import pandas as pd
 import pytest
@@ -25,6 +28,7 @@ from raspe.schemas import (
     PesquisaObrigatoriaMixin,
     PesquisaOpcionalMixin,
 )
+from raspe.schemas.base import FRASE_DA_LISTA_DE_IDS
 from tests.schemas.test_output_parity import acrescentadas, extrair
 from tests.schemas.test_schema_coverage import ENTRADAS, ESPERADOS
 
@@ -78,8 +82,75 @@ def test_pesquisa_na_entrada_se_e_so_se_termo_busca_na_saida(classe):
     As tabelas das APIs sem busca por termo (schema de saída direto de ``OutputRaiz``)
     não têm nenhuma das duas: a coluna do id pedido diz de onde veio cada linha.
     """
-    com_termo = classe.schema_saida is None or "termo_busca" in classe.schema_saida.model_fields
+    com_termo = classe._com_termo_busca()
     assert ("pesquisa" in ENTRADAS[classe].model_fields) == com_termo
+
+
+def _lista_de_ids(anotacao) -> bool:
+    """Diz se o campo aceita lista de ids: ``X | list[X]``, com ``X`` que não é ``Literal`` (opção, e não id)."""
+    listas = [parte for parte in get_args(anotacao) if get_origin(parte) is list]
+    return any(get_origin(get_args(lista)[0]) is not Literal for lista in listas)
+
+
+@pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)
+def test_id_que_aceita_lista_sai_de_campo_de_ids(schema):
+    """O id montado à mão diverge na frase sobre a lista, nos exemplos e no default; ``campo_de_ids`` os fixa."""
+    for nome, campo in schema.model_fields.items():
+        if nome == "pesquisa" or not _lista_de_ids(campo.annotation):
+            continue
+        exemplo = campo.examples[0] if campo.examples else None
+        assert (
+            (campo.description or "").endswith(FRASE_DA_LISTA_DE_IDS)
+            and campo.examples == [exemplo, [exemplo]]
+            and (campo.is_required() or (campo.default is None and campo.default_factory is None))
+        ), f"{schema.__name__}.{nome} montado sem campo_de_ids"
+
+
+# Campos com exemplo em maiúsculas que vão à fonte como o usuário os escreve, e o motivo.
+ESCRITOS_COMO_VIERAM = {
+    "InputCamaraDeputados.sigla_partido": "a API tem PCdoB",
+    "InputCamaraProposicoes.sigla_partido_autor": "a API tem PCdoB",
+    "InputCamaraOrgaos.sigla": "a API tem CN-Covid19 e Corpi-CeDI",
+    "InputCamaraPartidos.sigla": "a API tem PCdoB",
+    "InputSenadoDocumentos.sigla_colegiado": "a API tem Mesa e CEsp, e a rota diferencia a caixa",
+    "InputSenadoNormas.tipo": "a API tem ADCon",
+    "InputSenadoAtasNotas.fornecedor": "a API diferencia a caixa, e 12 nomes das notas têm minúsculas",
+}
+
+
+def _texto_em_maiusculas(campo) -> bool:
+    """Diz se os exemplos do campo são todos texto em maiúsculas, com alguma letra (``PEC``, ``PEC 45/2019``)."""
+    exemplos = [
+        item for exemplo in campo.examples or [] for item in (exemplo if isinstance(exemplo, list) else [exemplo])
+    ]
+    return bool(exemplos) and all(
+        isinstance(item, str) and item == item.upper() and any(letra.isalpha() for letra in item) for item in exemplos
+    )
+
+
+@pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)
+def test_codigo_em_maiusculas_vai_maiusculo_a_fonte(schema):
+    """Parte das rotas do Senado diferencia a caixa: ``sigla=pec`` volta vazia, sem aviso.
+
+    O campo cujos exemplos são códigos em maiúsculas usa ``TextoMaiusculo``, salvo em
+    ``ESCRITOS_COMO_VIERAM``; ``Literal`` já fixa a caixa.
+    """
+    for nome, campo in schema.model_fields.items():
+        if nome == "pesquisa" or f"{schema.__name__}.{nome}" in ESCRITOS_COMO_VIERAM:
+            continue
+        if not _texto_em_maiusculas(campo):
+            continue
+        if any(get_origin(parte) is Literal for parte in (campo.annotation, *get_args(campo.annotation))):
+            continue
+        adaptador = TypeAdapter(campo.rebuild_annotation())
+        assert adaptador.validate_python(" pec ") == "PEC", f"{schema.__name__}.{nome} sem TextoMaiusculo"
+
+
+@pytest.mark.parametrize("chave", ESCRITOS_COMO_VIERAM)
+def test_excecao_de_maiusculas_aponta_para_campo(chave):
+    nome_schema, nome = chave.split(".")
+    schema = next(schema for schema in _ENTRADAS if schema.__name__ == nome_schema)
+    assert _texto_em_maiusculas(schema.model_fields[nome]), f"{chave} não precisa mais da exceção"
 
 
 @pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)
@@ -133,6 +204,47 @@ def test_linhas_da_amostra_passam_no_schema_de_saida(classe):
             for coluna, valor in linha.items()
         }
         registro.saida.model_validate(normalizada, strict=True)
+
+
+# Campos iguais (nome, tipo e descrição) que dois schemas de saída podem declarar cada um no próprio corpo.
+# Acima disso, a repetição sai de uma base comum (``_Norma``, ``_Votacao``, ``_Proposicao``...).
+LIMITE_DE_CAMPOS_COPIADOS = 4
+# Pares acima do limite que não cabem numa base, e o motivo.
+COPIAS_SEM_BASE = {
+    ("OutputCamaraDeputados", "OutputCamaraDeputadosHistorico"): (
+        "o histórico intercala `nome_eleitoral` e troca a ordem de `email` e `url_foto`: a base mudaria a ordem da API"
+    ),
+    ("OutputCamaraMesa", "OutputCamaraPartidosLideres"): (
+        "`cod_titulo` e `data_fim` não têm valor comum nas amostras das duas tabelas para servir de exemplo"
+    ),
+    ("OutputSenadoSessoesDetalhes", "OutputSenadoSessoesResumo"): (
+        "o resumo põe `local` logo depois de `data_prevista` e troca a ordem de `tipo_sessao_sigla` e "
+        "`tipo_sessao_tipo_deliberativa`: a base mudaria a ordem da API"
+    ),
+    ("OutputSenadoSupridosMovimentacoes", "OutputSenadoSupridosTransacoes"): (
+        "as transações intercalam `tipo_inscricao_temp` e trocam a ordem de `valor`, `numero` e `rubricas`: a base "
+        "mudaria a ordem da API"
+    ),
+}
+
+
+def _proprios(schema) -> dict[str, tuple]:
+    """Campos que o schema declara no próprio corpo, sem os herdados: nome -> (tipo, descrição)."""
+    return {
+        nome: (schema.model_fields[nome].annotation, schema.model_fields[nome].description)
+        for nome in inspect.get_annotations(schema)
+        if nome in schema.model_fields
+    }
+
+
+def test_schemas_de_saida_tiram_os_campos_repetidos_de_uma_base():
+    proprios = {schema: _proprios(schema) for schema in _SAIDAS}
+    acima = {}
+    for primeiro, segundo in itertools.combinations(_SAIDAS, 2):
+        copiados = [nome for nome, campo in proprios[primeiro].items() if proprios[segundo].get(nome) == campo]
+        if len(copiados) > LIMITE_DE_CAMPOS_COPIADOS:
+            acima[primeiro.__name__, segundo.__name__] = copiados
+    assert set(acima) == set(COPIAS_SEM_BASE), {par: acima.get(par) for par in set(acima) ^ set(COPIAS_SEM_BASE)}
 
 
 def test_colunas_poe_termo_busca_por_ultimo():

@@ -17,7 +17,7 @@ Exemplo:
 
 from typing import Any
 
-from ..api_scraper import FILTROS_DE_DATA, Rota, SenadoAPIScraper
+from ..api_scraper import AAAAMMDD, FILTROS_DE_DATA, Rota, SenadoAPIScraper
 from ..schemas.senado_votacoes import (
     InputSenadoOrientacoes,
     InputSenadoVotacoes,
@@ -39,7 +39,7 @@ _FILTROS_VOTACAO = {
 
 # As três rotas de votação em comissão: datas em AAAAMMDD, corte pelo início da reunião.
 _COMISSAO: dict[str, Any] = {
-    'filtros': FILTROS_DE_DATA, 'formato_data': "%Y%m%d", 'coluna_data': 'data_hora_inicio_reuniao',
+    'filtros': FILTROS_DE_DATA, 'formato_data': AAAAMMDD, 'coluna_data': 'data_hora_inicio_reuniao',
 }
 
 
@@ -70,13 +70,13 @@ class ScraperSenadoVotacoes(SenadoAPIScraper):
     nome = "SENADO_VOTACOES"
     schema_entrada = InputSenadoVotacoes
     schema_saida = OutputSenadoVotacoes
-    rotas = {
-        None: Rota(
-            "/votacao", filtros=_FILTROS_VOTACAO, meses_por_consulta=12, exige_periodo=True,
-            dispensam_periodo=('id_processo', 'codigo_sessao', 'codigo_materia', 'numero', 'ano'),
-        ),
-        'id_senador': Rota("/votacao", filtros={**_FILTROS_VOTACAO, 'id_senador': 'codigoParlamentar'}),
-    }
+    # O id_senador vai na query e dispensa o período: a mesma rota serve à busca sem id.
+    _ROTA = Rota(
+        "/votacao", filtros={**_FILTROS_VOTACAO, 'id_senador': 'codigoParlamentar'}, meses_por_consulta=12,
+        exige_periodo=True,
+        dispensam_periodo=('id_senador', 'id_processo', 'codigo_sessao', 'codigo_materia', 'numero', 'ano'),
+    )
+    rotas = {None: _ROTA, 'id_senador': _ROTA}
 
 
 class ScraperSenadoVotacoesComissao(SenadoAPIScraper):
@@ -127,7 +127,7 @@ class ScraperSenadoOrientacoes(SenadoAPIScraper):
     - O período não tem limite (2016 a 2022: 610 votações); a série começa em
       outubro de 2018.
     - A rota de um dia (``/orientacaoBancada/{dataSessao}``) traz o mesmo que o
-      período de um dia, e fica fora (ver ``tests/apis``).
+      período de um dia, e a consulta de um dia só vai a ela.
     """
 
     nome = "SENADO_ORIENTACOES"
@@ -136,7 +136,7 @@ class ScraperSenadoOrientacoes(SenadoAPIScraper):
     registros = ("votacoes",)
     rotas = {
         None: Rota(
-            "/plenario/votacao/orientacaoBancada/{data_inicio}/{data_fim}", formato_data="%Y%m%d",
-            coluna_data='data_inicio_votacao',
+            "/plenario/votacao/orientacaoBancada/{data_inicio}/{data_fim}", formato_data=AAAAMMDD,
+            coluna_data='data_inicio_votacao', caminho_do_dia="/plenario/votacao/orientacaoBancada/{data_inicio}",
         ),
     }

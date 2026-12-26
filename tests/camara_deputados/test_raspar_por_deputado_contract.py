@@ -19,7 +19,7 @@ from raspe.scrapers.camara_deputados import (
     ScraperCamaraDeputadosOrgaos,
     ScraperCamaraDeputadosProfissoes,
 )
-from tests._helpers import registrar_404_api, registrar_api, registrar_pagina_api
+from tests._helpers import registrar_404_camara, registrar_api, registrar_pagina_api
 from tests.test_samples_guardas import CPF_FICTICIO
 
 API = "https://dadosabertos.camara.leg.br/api/v2/deputados"
@@ -36,7 +36,7 @@ TABELAS = {
 
 
 def _registrar(pasta: str, sufixo: str, deputado: int, amostra: str) -> None:
-    registrar_api(f"{API}/{deputado}{sufixo}", "camara_deputados", f"{pasta}/{amostra}")
+    registrar_api(f"{API}/{deputado}{sufixo}", f"{pasta}/{amostra}")
 
 
 @pytest.fixture(params=list(TABELAS), ids=lambda classe: classe.__name__)
@@ -113,14 +113,14 @@ class TestDetalhes:
 
     @responses.activate
     def test_deputado_inexistente_levanta_com_a_explicacao_da_api(self):
-        registrar_404_api(f"{API}/1")
+        registrar_404_camara(f"{API}/1")
         with pytest.raises(APIError, match="HTTP 404.*não existe no sistema"):
             ScraperCamaraDeputadosDetalhes(debug=False).raspar(id_deputado=1)
 
 
 def _orgaos(deputado: int, amostra: str, total: int, pagina: int = 1, **datas: str) -> None:
     registrar_pagina_api(
-        f"{API}/{deputado}/orgaos", "camara_deputados", f"camara_deputados_orgaos/{amostra}", total, pagina, **datas
+        f"{API}/{deputado}/orgaos", f"camara_deputados_orgaos/{amostra}", total, pagina, **datas
     )
 
 

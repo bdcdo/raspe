@@ -1,8 +1,6 @@
 """Schemas de ``raspe.senado_processos().raspar()``: processos legislativos na API de Dados Abertos do Senado."""
 
-from typing import Annotated
-
-from pydantic import Field, StringConstraints
+from pydantic import Field
 
 from .base import (
     AnoMixin,
@@ -11,7 +9,7 @@ from .base import (
     OutputBase,
     PaginasMixin,
     PesquisaOpcionalMixin,
-    TextoAparado,
+    TextoMaiusculo,
 )
 
 
@@ -39,12 +37,12 @@ class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaM
         ),
         examples=[2020],
     )
-    sigla_tipo: TextoAparado = Field(
+    sigla_tipo: TextoMaiusculo = Field(
         default="",
-        description="Sigla da identificação do processo, como o Senado a escreve; vazio não filtra.",
+        description="Sigla da identificação do processo, sem diferenciar maiúsculas; vazio não filtra.",
         examples=["PL", "PEC"],
     )
-    sigla_situacao: TextoAparado = Field(
+    sigla_situacao: TextoMaiusculo = Field(
         default="",
         description=(
             "Sigla da situação atual do processo, da lista em "
@@ -58,7 +56,7 @@ class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaM
         examples=[True],
     )
     # A API só reconhece esta sigla em maiúsculas; em minúsculas, devolve a lista vazia.
-    sigla_tipo_deliberacao: Annotated[str, StringConstraints(strip_whitespace=True, to_upper=True)] = Field(
+    sigla_tipo_deliberacao: TextoMaiusculo = Field(
         default="",
         description=(
             "Sigla do tipo de deliberação, da lista em "
@@ -66,12 +64,12 @@ class InputSenadoProcessos(PaginasMixin, AnoMixin, IntervaloDatasMixin, AutoriaM
         ),
         examples=["APROVADA_NO_PLENARIO"],
     )
-    casa: TextoAparado = Field(
+    casa: TextoMaiusculo = Field(
         default="",
         description="Casa que identifica o processo: `SF` (Senado Federal) ou `CN` (Congresso Nacional).",
         examples=["SF", "CN"],
     )
-    tipo_norma: TextoAparado = Field(
+    tipo_norma: TextoMaiusculo = Field(
         default="", description="Tipo da norma em que o processo se transformou.", examples=["LEI"]
     )
     numero_norma: int | None = Field(

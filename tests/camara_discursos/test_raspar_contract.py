@@ -19,7 +19,7 @@ COLUNAS = ScraperCamaraDiscursos.schema_saida.colunas()
 
 def _registrar(deputado: int, amostra: str, total: int, pagina: int = 1, **datas: str) -> None:
     registrar_pagina_api(
-        f"{API}/{deputado}/discursos", "camara_discursos", f"camara_discursos/{amostra}", total, pagina,
+        f"{API}/{deputado}/discursos", f"camara_discursos/{amostra}", total, pagina,
         ordenarPor="dataHoraInicio", ordem="ASC", **datas,
     )
 
@@ -47,6 +47,10 @@ class TestRasparContract:
         assert len(df) == 121
         assert (df["id_deputado"] == 160541).all()
         assert df["data_hora_inicio"].between("2019-02-01", "2023-01-31T23:59").all()
+        # A API manda as quebras como CRLF; o raspe as devolve como LF, igual ao Senado.
+        for coluna in ("transcricao", "keywords"):
+            assert df[coluna].str.contains("\n").any()
+            assert not df[coluna].str.contains("\r").any()
         dormir.assert_called_once_with(0.5)
 
     @responses.activate(assert_all_requests_are_fired=True)

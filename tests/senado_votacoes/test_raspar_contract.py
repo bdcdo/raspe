@@ -10,7 +10,7 @@ import responses
 from raspe.exceptions import APIError, ValidationError
 from raspe.schemas import OutputSenadoVotacoes
 from raspe.scrapers.senado_votacoes import ScraperSenadoVotacoes
-from tests._helpers import janelas_contiguas, registrar_api
+from tests._helpers import janelas_contiguas, registrar_api, registrar_erro_senado
 
 URL = "https://legis.senado.leg.br/dadosabertos/votacao"
 COLUNAS = OutputSenadoVotacoes.colunas()
@@ -18,7 +18,7 @@ COLUNAS = OutputSenadoVotacoes.colunas()
 
 def _registrar(amostra: str, **params: str) -> None:
     """Registra a resposta de ``/votacao`` à query exata ``params``."""
-    registrar_api(URL, "senado_votacoes", f"senado_votacoes/{amostra}", **params)
+    registrar_api(URL, f"senado_votacoes/{amostra}", **params)
 
 
 @pytest.fixture
@@ -91,6 +91,15 @@ class TestFiltros:
         assert (df["identificacao"] == "PEC 45/2019").all()
 
     @responses.activate(assert_all_requests_are_fired=True)
+    def test_sigla_em_minusculas_vai_em_maiusculas(self, scraper):
+        """A API diferencia a caixa: ``sigla=pec`` volta vazia (visto ao vivo em 2026-12-24)."""
+        _registrar("processo", sigla="PEC", numero="45", ano="2019")
+
+        df = scraper.raspar(sigla_tipo=" pec ", numero=45, ano=2019)
+
+        assert (df["identificacao"] == "PEC 45/2019").all() and len(df) == 5
+
+    @responses.activate(assert_all_requests_are_fired=True)
     def test_sessao_com_votacoes_secretas_traz_os_totais(self, scraper):
         _registrar("sessao", codigoSessao="412080")
 
@@ -112,9 +121,7 @@ class TestFiltros:
 
     @responses.activate
     def test_recusa_da_api_levanta_com_a_explicacao(self, scraper):
-        responses.add(responses.GET, URL, status=400, json={
-            "detail": "Limite o período a 1 ano ou informe um dos parâmetros obrigatórios.", "status": 400,
-        })
+        registrar_erro_senado(URL, 400, detail="Limite o período a 1 ano ou informe um dos parâmetros obrigatórios.")
         with pytest.raises(APIError, match="HTTP 400.*Limite o período a 1 ano"):
             scraper.raspar(id_processo=8503515)
 

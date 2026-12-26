@@ -1,0 +1,13 @@
+{
+    "AgendaReuniao": {
+        "Metadados": {
+    "Versao": "24/12/2026 04:17:46",
+    "VersaoServico": "2",
+    "DataVersaoServico": "2020-08-07",
+ "DescricaoDataSet": "Agenda das Reuniões das Comissões no período informado."
+}
+,
+        "reunioes":
+{ "reuniao": []
+ }    }
+}

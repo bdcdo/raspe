@@ -23,7 +23,7 @@ COLUNAS_LEGISLATURA = OutputSenadoSenadoresLegislatura.colunas()
 
 
 def _registrar(caminho: str, amostra: str, **params: str) -> None:
-    registrar_api(API + caminho, "senado_senadores", amostra, **params)
+    registrar_api(API + caminho, amostra, **params)
 
 
 class TestSenadores:
@@ -138,9 +138,32 @@ class TestLegislatura:
 
         assert df.empty and list(df.columns) == COLUNAS_LEGISLATURA
 
-    def test_legislatura_e_obrigatoria(self):
-        with pytest.raises(ValidationError):
-            ScraperSenadoSenadoresLegislatura(debug=False).raspar(uf="SP")
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_intervalo_numa_consulta_um_registro_por_senador(self):
+        """O intervalo vai inteiro no caminho: cada senador uma vez, com os mandatos das duas legislaturas."""
+        _registrar("/lista/legislatura/56/57", "senado_senadores_legislatura/intervalo", uf="AC")
+
+        df = ScraperSenadoSenadoresLegislatura(debug=False).raspar(legislatura_inicio=56, legislatura_fim=57, uf="AC")
+
+        assert list(df.columns) == COLUNAS_LEGISLATURA
+        assert df["codigo_parlamentar"].is_unique and df["legislatura"].isna().all()
+        numeros = {
+            mandato[chave]["NumeroLegislatura"]
+            for mandatos in df["mandatos"] for mandato in mandatos
+            for chave in ("PrimeiraLegislaturaDoMandato", "SegundaLegislaturaDoMandato")
+        }
+        assert {"56", "57"} <= numeros
+
+    @pytest.mark.parametrize(("params", "mensagem"), [
+        ({"uf": "SP"}, "informe 'legislatura' ou o intervalo"),
+        ({"legislatura_inicio": 55}, "informe 'legislatura' ou o intervalo"),
+        ({"legislatura": 57, "legislatura_inicio": 55}, "não os dois"),
+        ({"legislatura_inicio": 0, "legislatura_fim": 57}, "legislatura_inicio"),
+        ({"legislatura_inicio": 57, "legislatura_fim": 56}, "não pode ser posterior"),
+    ])
+    def test_legislatura_ou_intervalo_inteiro(self, params, mensagem):
+        with pytest.raises(ValidationError, match=mensagem):
+            ScraperSenadoSenadoresLegislatura(debug=False).raspar(**params)
 
     def test_filtro_exercicio_vai_na_query(self):
         consulta = ScraperSenadoSenadoresLegislatura(debug=False)._set_query_base(legislatura=57, exercicio="S")

@@ -41,7 +41,8 @@ Não editar à mão. -->
 Cada raspador devolve um `pandas.DataFrame` com exatamente estas colunas, nesta ordem, inclusive quando a busca não \
 tem resultado. A coluna `termo_busca` repete o termo pesquisado, o que permite empilhar buscas diferentes num mesmo \
 DataFrame. Nas tabelas das APIs de Dados Abertos sem busca por termo, quem faz esse papel são as colunas de id \
-(`id_votacao`, `id_proposicao`...), com o id pedido. Os exemplos saem das amostras usadas nos testes do pacote.
+(`id_votacao`, `id_proposicao`...), com o id pedido. Toda quebra de linha dos textos sai como `\\n`, também \
+onde a fonte manda `\\r\\n` ou `\\r`. Os exemplos saem das amostras usadas nos testes do pacote.
 """
 
 
@@ -49,7 +50,8 @@ def descobrir_raspadores() -> list[type[AbstractScraper]]:
     """Lista os raspadores concretos definidos nos módulos de :mod:`raspe.scrapers`.
 
     Uma classe conta no módulo em que foi definida. Um nome alternativo
-    (``IpeaScraper = ScraperIpea``) aponta para a mesma classe e sai uma vez só.
+    (``IpeaScraper = ScraperIpea``) aponta para a mesma classe e sai uma vez só. A classe
+    de nome privado (``_PorEncontro``) é base comum das tabelas do módulo, e não tabela.
 
     Returns:
         Classes ordenadas pelo nome.
@@ -61,6 +63,7 @@ def descobrir_raspadores() -> list[type[AbstractScraper]]:
             if (
                 issubclass(classe, AbstractScraper)
                 and classe.__module__ == modulo.__name__
+                and not classe.__name__.startswith("_")
                 and not inspect.isabstract(classe)
             ):
                 encontrados.add(classe)

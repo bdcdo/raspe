@@ -22,7 +22,7 @@ from tqdm import tqdm
 
 from raspe.exceptions import ScraperError
 from raspe.schemas.base import InputBase, OutputRaiz, conferir_saida, validar_entrada
-from raspe.utils import nivel_de_pilha_fora_do_pacote, validar_intervalo_datas
+from raspe.utils import nivel_de_pilha_fora_do_pacote, normalizar_quebras_de_linha
 
 # Como dividir uma busca que passa do teto da fonte, no aviso de _avisar_teto.
 _DICA_PADRAO = "por período, por exemplo"
@@ -157,8 +157,8 @@ class AbstractScraper(ABC):
             resultados devolve um DataFrame vazio com estas colunas.
         schema_entrada: Schema pydantic dos parâmetros de ``raspar()``. Com ele,
             kwarg desconhecido levanta ``ValidationError`` e alias deprecado
-            emite ``DeprecationWarning``. ``None`` mantém o comportamento antigo,
-            sem validação dos nomes.
+            emite ``DeprecationWarning``. ``None`` passa os kwargs como vieram, sem
+            validação nenhuma, nem das datas; todo raspador do pacote declara um.
         schema_saida: Schema pydantic das colunas do DataFrame de ``raspar()``,
             conferido no fim de :meth:`raspar`. Com ele, ``colunas`` sai do
             schema (``OutputXx.colunas_da_fonte()``) e não precisa ser declarado.
@@ -186,8 +186,8 @@ class AbstractScraper(ABC):
 
     @property
     @abstractmethod
-    def type(self) -> Literal['JSON', 'HTML']:
-        """Tipo de arquivo de dados baixados ('JSON' ou 'HTML')."""
+    def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS']:
+        """Tipo de arquivo de dados baixados ('JSON', 'HTML', 'CSV' ou 'ICS'), a extensão das páginas gravadas."""
         ...
 
     def _start_logger(self) -> None:
@@ -206,12 +206,12 @@ class AbstractScraper(ABC):
     def _validar_parametros(self, **kwargs) -> dict[str, Any]:
         """Valida e normaliza parâmetros de busca antes da raspagem.
 
-        Com ``schema_entrada`` definido, os kwargs passam primeiro pelo schema
-        (alias deprecado, kwarg desconhecido, tipo e valor permitido) e saem com
-        todos os campos preenchidos. Depois, as datas comuns são normalizadas
-        para ``YYYY-MM-DD``. Subclasses podem sobrescrever para adicionar
-        validações específicas, mas devem chamar
-        super()._validar_parametros(**kwargs) para manter as validações base.
+        Com ``schema_entrada`` definido, os kwargs passam pelo schema (alias
+        deprecado, kwarg desconhecido, tipo, valor permitido e, no período, os
+        dias em ``YYYY-MM-DD`` e a ordem) e saem com todos os campos preenchidos.
+        Subclasses podem sobrescrever para adicionar validações específicas, mas
+        devem chamar super()._validar_parametros(**kwargs) para manter as
+        validações base.
 
         Args:
             **kwargs: Parâmetros de busca a serem validados.
@@ -222,36 +222,9 @@ class AbstractScraper(ABC):
         Raises:
             ValidationError: Se algum parâmetro for inválido.
         """
-        params = dict(kwargs)
-        if self.schema_entrada is not None:
-            params = validar_entrada(self.schema_entrada, params, metodo=f"{type(self).__name__}.raspar()")
-
-        # Valida parâmetros de data comuns
-        # Detecta automaticamente parâmetros que parecem ser datas
-        data_params = [
-            ('data_inicio', 'data_fim'),
-            ('data_inicial', 'data_final'),
-            ('inicio', 'fim'),
-            ('begin_date', 'end_date'),
-        ]
-
-        for inicio_key, fim_key in data_params:
-            if inicio_key in params or fim_key in params:
-                data_inicio = params.get(inicio_key)
-                data_fim = params.get(fim_key)
-
-                inicio_norm, fim_norm = validar_intervalo_datas(
-                    data_inicio, data_fim,
-                    nome_inicio=inicio_key,
-                    nome_fim=fim_key
-                )
-
-                if inicio_norm:
-                    params[inicio_key] = inicio_norm
-                if fim_norm:
-                    params[fim_key] = fim_norm
-
-        return params
+        if self.schema_entrada is None:
+            return dict(kwargs)
+        return validar_entrada(self.schema_entrada, dict(kwargs), metodo=f"{type(self).__name__}.raspar()")
 
     def _create_download_dir(self) -> str:
         """Cria um diretório novo para os arquivos baixados de uma busca.
@@ -523,9 +496,10 @@ class AbstractScraper(ABC):
         """Método principal para executar o processo de raspagem de dados.
 
         É o caminho único de todos os raspadores: valida os parâmetros com
-        ``schema_entrada``, coleta com :meth:`_raspar` e confere o resultado
-        com ``schema_saida`` (ver :func:`raspe.schemas.base.conferir_saida` para
-        o que acontece com DataFrame vazio e com colunas divergentes).
+        ``schema_entrada``, coleta com :meth:`_raspar`, põe as quebras de linha
+        como LF (ver :func:`raspe.utils.normalizar_quebras_de_linha`) e confere
+        o resultado com ``schema_saida`` (ver :func:`raspe.schemas.base.conferir_saida`
+        para o que acontece com DataFrame vazio e com colunas divergentes).
 
         A validação roda antes de qualquer requisição ou navegador. Nos
         raspadores com Playwright, roda também antes do ``asyncio.run``, para o
@@ -565,23 +539,37 @@ class AbstractScraper(ABC):
                 o primeiro erro sobe.
         """
         kwargs = self._validar_parametros(**kwargs)
-        resultado = self._raspar(**kwargs)
-        if self.schema_saida is None:
-            return resultado
-        return conferir_saida(resultado, self.schema_saida, metodo=f"{type(self).__name__}.raspar()")
+        resultado = normalizar_quebras_de_linha(self._raspar(**kwargs))
+        if self.schema_saida is not None:
+            resultado = conferir_saida(resultado, self.schema_saida, metodo=f"{type(self).__name__}.raspar()")
+        self._avisar_sobre(resultado, kwargs)
+        return resultado
+
+    def _avisar_sobre(self, resultado: pd.DataFrame, parametros: dict[str, Any]) -> None:
+        """Avisa sobre o resultado inteiro, uma vez por busca, também na busca por lista. Aqui, nada.
+
+        O raspador sobrescreve para o que só se vê no fim (a API repetiu registros, o formato veio
+        sem linhas). Não muda o resultado.
+
+        Args:
+            resultado: O que :meth:`raspar` vai devolver, já conferido.
+            parametros: Os parâmetros validados; o que veio como lista continua lista.
+        """
 
     @classmethod
     def _com_termo_busca(cls) -> bool:
         """Diz se o DataFrame do raspador leva a coluna ``termo_busca``.
 
-        Leva quando não há schema de saída ou quando ele a declara. As tabelas das
-        APIs sem busca por termo (:mod:`raspe.api_scraper`) não a declaram: nelas,
-        a coluna do id pedido diz de onde veio cada linha.
+        Leva quando há busca por termo: sem schema de entrada, ou com ``pesquisa`` nele. As
+        tabelas das APIs (:mod:`raspe.api_scraper`) e os arquivos da Câmara não buscam por
+        termo: nelas, a coluna do id, do ano ou da legislatura pedida diz de onde veio cada linha.
+        ``tests/schemas/test_canonical_types.py`` confere que o schema de saída declara a coluna
+        se e só se o de entrada declara ``pesquisa``.
 
         Returns:
             bool: True se ``termo_busca`` faz parte do resultado.
         """
-        return cls.schema_saida is None or 'termo_busca' in cls.schema_saida.model_fields
+        return cls.schema_entrada is None or 'pesquisa' in cls.schema_entrada.model_fields
 
     def _raspar(self, **kwargs) -> pd.DataFrame:
         """Coleta os dados com os parâmetros já validados por :meth:`raspar`.

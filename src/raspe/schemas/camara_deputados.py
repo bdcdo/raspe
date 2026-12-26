@@ -13,7 +13,7 @@ from pydantic import Field, field_validator
 
 from raspe.utils import API_CAMARA
 
-from .base import AnoMixin, InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
+from .base import AnoMixin, InputBase, IntervaloDatasMixin, OutputRaiz, TextoMaiusculo, campo_de_ids
 
 _URI_DEPUTADO = f"{API_CAMARA}/deputados/74041"
 _URI_PT = f"{API_CAMARA}/partidos/36844"
@@ -43,12 +43,10 @@ class InputCamaraDeputados(IntervaloDatasMixin):
     nome: str | None = Field(
         default=None, description="Parte do nome parlamentar.", examples=["Couto"]
     )
-    id_legislatura: int | list[int] | None = Field(
-        default=None,
-        description="Legislatura (57 é a de 2023 a 2027). Uma lista faz uma consulta por item.",
-        examples=[57, [56, 57]],
+    id_legislatura: int | list[int] | None = campo_de_ids("Legislatura (57 é a de 2023 a 2027).", 57)
+    sigla_uf: TextoMaiusculo | None = Field(
+        default=None, description="Unidade da federação do mandato.", examples=["PB"]
     )
-    sigla_uf: str | None = Field(default=None, description="Unidade da federação do mandato.", examples=["PB"])
     sigla_partido: str | None = Field(default=None, description="Sigla do partido.", examples=["PT"])
     sigla_sexo: Literal["M", "F"] | None = Field(
         default=None, description="Sexo: M para masculino, F para feminino.", examples=["F"]
@@ -111,6 +109,15 @@ class InputCamaraDespesas(AnoMixin):
         return digitos
 
 
+def _coluna_uri_partido(exemplo: str) -> Any:
+    """Coluna ``uri_partido`` da lista de deputados, com o exemplo que aparece nas amostras de cada tabela."""
+    return Field(
+        description="Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas "
+        "diferentes do mesmo deputado.",
+        examples=[exemplo],
+    )
+
+
 class OutputCamaraDeputados(OutputRaiz):
     """Deputados da Câmara (``/deputados``).
 
@@ -118,15 +125,15 @@ class OutputCamaraDeputados(OutputRaiz):
     partido na legislatura aparece uma vez com cada sigla.
     """
 
-    id: int = Field(description="Identificador do deputado.", examples=[74041])
+    id: int = Field(
+        description="Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por "
+        "deputado.",
+        examples=[74041],
+    )
     uri: str = Field(description="Endereço do deputado na API.", examples=[_URI_DEPUTADO])
     nome: str = Field(description="Nome parlamentar.", examples=["Luiz Couto"])
     sigla_partido: str | None = Field(description="Sigla do partido, ou nulo.", examples=["PT"])
-    uri_partido: str | None = Field(
-        description="Endereço do partido na API, ou nulo. A API às vezes repete o mesmo endereço para siglas "
-        "diferentes do mesmo deputado.",
-        examples=[_URI_PT],
-    )
+    uri_partido: str | None = _coluna_uri_partido(_URI_PT)
     sigla_uf: str | None = Field(description="Unidade da federação do mandato, ou nulo.", examples=["PB"])
     id_legislatura: int = Field(description="Legislatura.", examples=[57])
     url_foto: str | None = Field(description="Endereço da foto, ou nulo.", examples=[_FOTO])
@@ -232,7 +239,11 @@ class OutputCamaraDespesas(OutputRaiz):
         "trocado por um fictício.",
         examples=["00000000000006"],
     )
-    valor_liquido: float = Field(description="Valor líquido reembolsado, em reais.", examples=[-353.7])
+    valor_liquido: float = Field(
+        description="Valor líquido reembolsado, em reais, com o sinal trocado, como a API o publica: negativo, "
+        "menos nas `PASSAGEM AÉREA - SIGEPA`, que vêm com o sinal certo.",
+        examples=[-353.7],
+    )
     valor_glosa: float = Field(description="Valor glosado (não reembolsado), em reais.", examples=[0.0])
     num_ressarcimento: str | None = Field(description="Número do ressarcimento, ou nulo.", examples=["0"])
     cod_lote: int = Field(description="Código do lote.", examples=[0])

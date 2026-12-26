@@ -8,6 +8,111 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionados os ex-senadores aposentados e os pensionistas pela API de Dados Abertos Administrativos do Senado:
+  `raspe.senado_senadores_aposentados()` (com a remuneração, também por `formato="csv"`),
+  `raspe.senado_senadores_aposentados_regime()` (os do IPC ou do PSSC, com a data da aposentadoria) e
+  `raspe.senado_senadores_pensionistas()` (os pensionistas pelo IPC) (#29).
+- Adicionado o cadastro de servidores do Senado pela API de Dados Abertos Administrativos:
+  `raspe.senado_servidores()` (inteiro, com filtros ou por recorte, em JSON ou CSV),
+  `raspe.senado_servidores_ativos()` (com a jornada e a lotação na hierarquia),
+  `raspe.senado_servidores_aposentados()`, `raspe.senado_servidores_cedidos_ao_senado()`,
+  `raspe.senado_servidores_cedidos_pelo_senado()`, `raspe.senado_servidores_exonerados()`,
+  `raspe.senado_servidores_pensionistas()` (em JSON ou CSV), `raspe.senado_servidores_referencias()` (os cargos e as
+  lotações) e `raspe.senado_estagiarios()` (#29).
+- Adicionadas `raspe.senado_gabinetes()` (o contato do gabinete, o chefe de gabinete, o nascimento e o mandato dos
+  senadores em exercício, com os links de cada um em `formato="hal"`) e `raspe.senado_quantitativos_senadores()`
+  (os senadores, os aposentados e as pensões na folha de pagamento, de 2017 a 2021, em JSON ou CSV), pela API de
+  Dados Abertos Administrativos do Senado (#29).
+- Adicionado o suprimento de fundos do Senado pela API de Dados Abertos Administrativos, por ano, em JSON ou em CSV
+  (`formato="csv"`): `raspe.senado_supridos()` (quem recebeu), `raspe.senado_supridos_atos()` (os atos de concessão),
+  `raspe.senado_supridos_empenhos()`, `raspe.senado_supridos_transacoes()` (as compras desde 2020, um objeto por
+  linha) e `raspe.senado_supridos_movimentacoes()` (as compras até 2019, um subtipo de despesa por linha) (#29).
+- Adicionado `raspe.camara_arquivos()`, que lê como DataFrame os 33 arquivos de dados abertos da Câmara, um por
+  chamada: os anuais (votações, votos, orientações, proposições, eventos, licitações e a cota parlamentar de todos os
+  deputados num ano), o de órgãos por legislatura e os únicos (deputados, frentes, grupos, órgãos, funcionários). Sem
+  schema de saída: as colunas são as do arquivo, em snake_case e como texto (#29).
+- Adicionado `raspe.senado_reunioes_notas()`, pela API oficial de Dados Abertos do Senado: se a reunião de comissão
+  tem notas taquigráficas (S ou N) e o endereço da página delas (#29).
+- Adicionadas as listas de contratações do Senado pela API de Dados Abertos Administrativos:
+  `raspe.senado_contratos()` (de todas as situações, também os encerrados, que a API omite sem o filtro),
+  `raspe.senado_atas_registro_preco()`, `raspe.senado_notas_empenho()`, `raspe.senado_empresas_contratadas()` (com
+  aviso das empresas que a API omite) e `raspe.senado_licitacoes()`, as cinco também com
+  `formato="csv"`; `raspe.senado_contratacoes_diretas()`, `raspe.senado_licitacoes_convocacoes()` e
+  `raspe.senado_licitacoes_credenciamentos()` (#29).
+- Adicionadas a folha de pagamento e as horas extras do Senado pela API de Dados Abertos Administrativos:
+  `raspe.senado_remuneracoes()` (cada parcela da remuneração, por pessoa e tipo de folha) e
+  `raspe.senado_horas_extras()` (o valor pago e os dias), por `ano` e `mes`, em JSON ou CSV (#29).
+- Adicionados os quadros de pessoal e a gestão do Senado pela API de Dados Abertos Administrativos:
+  `raspe.senado_quantitativos_pessoal()`, `raspe.senado_quantitativos_cargos_funcoes()`,
+  `raspe.senado_previsao_aposentadoria()`, `raspe.senado_quadro_estabilidade()`,
+  `raspe.senado_diretores_coordenadores()`, `raspe.senado_quadro_cargos_efetivos()`,
+  `raspe.senado_quadro_cargos_efetivos_categorias()` e `raspe.senado_quadro_funcoes_comissionadas()` (#29).
+- Adicionados os detalhes das contratações do Senado pela API de Dados Abertos Administrativos:
+  `raspe.senado_contratacoes_itens()`, `raspe.senado_contratacoes_garantias()` e
+  `raspe.senado_contratacoes_pagamentos()` (por contrato, ata de registro de preços ou nota de empenho),
+  `raspe.senado_contratacoes_pagamentos_documentos()` e `raspe.senado_contratacoes_pagamentos_empenhos()` (por
+  pagamento), `raspe.senado_contratos_aditivos()`, `raspe.senado_atas_acionamentos()` e
+  `raspe.senado_licitacoes_detalhamentos()`. O `formato="csv"` dos pagamentos avisa quando vem sem linhas (a API só
+  devolve o cabeçalho), os aditivos avisam quando a API repete registros, e o id que a lista de contratos dá a uma
+  ata é recusado com o id da ata na mensagem (#29).
+- Adicionados o pessoal terceirizado e os menores aprendizes do Senado: `raspe.senado_terceirizados()` (todos ou por
+  contrato) e `raspe.senado_menores_aprendizes()` (#29).
+- Adicionado o parâmetro `formato` em `raspe.senado_ceaps()`: `formato="csv"` traz as mesmas despesas pelo CSV que
+  a API publica (#29).
+- Adicionado o notebook `14_cruzando_tabelas.ipynb`, que cruza as tabelas das APIs da Câmara e do Senado (#29).
+- Documentado que a Câmara publica o valor líquido da cota com o sinal trocado (em `camara_despesas()` e no arquivo
+  da cota) e que o arquivo da cota não traz as passagens do SIGEPA nem a complementação do auxílio-moradia (#29).
+- Adicionados os gastos e benefícios dos senadores pela API de Dados Abertos Administrativos do Senado:
+  `raspe.senado_ceaps()` (as despesas da cota parlamentar de um ano), `raspe.senado_recursos_utilizados()` (o resumo
+  anual dos recursos de um senador em exercício), `raspe.senado_auxilio_moradia()` (auxílio-moradia e imóveis
+  funcionais) e `raspe.senado_escritorios_apoio()` (os escritórios de apoio nos estados) (#29).
+- Adicionadas as notas taquigráficas e os vídeos das sessões plenárias e das reuniões de comissão pela API oficial
+  de Dados Abertos do Senado: `raspe.senado_notas_taquigraficas()` (o texto das notas, um quarto por linha, com as
+  falas) e `raspe.senado_videos()` (os trechos de vídeo, um por fala), por `id_sessao` ou `id_reuniao` (#29).
+- Adicionadas as emendas ao orçamento pela API oficial de Dados Abertos do Senado: `raspe.senado_orcamento_lotes()`
+  (os lotes de emendas por autor e projeto de lei orçamentária) e `raspe.senado_orcamento_oficios()` (os ofícios de
+  apoio às emendas, todos, pelo protocolo de apresentação ou pelo código, com as emendas apoiadas) (#29).
+- Adicionadas as normas federais pela API oficial de Dados Abertos do Senado: `raspe.senado_normas()` (a pesquisa
+  por tipo, número, ano ou dia da assinatura), `raspe.senado_normas_detalhes()` (o detalhe de uma norma, pelo
+  código, pela URN ou por tipo/número/ano) e `raspe.senado_termos()` (o catálogo de termos que indexa as normas)
+  (#29).
+- Adicionados os vetos presidenciais pela API oficial de Dados Abertos do Senado: `raspe.senado_vetos()` (por ano
+  ou situação), `raspe.senado_vetos_dispositivos()` (os dispositivos de um veto, com o resultado) e
+  `raspe.senado_vetos_votacoes()` (a votação nominal de um dispositivo, com os votos da Câmara e do Senado) (#29).
+- Adicionadas as contagens do que tramita hoje no Senado e no Congresso pela API oficial de Dados Abertos:
+  `raspe.senado_autores()`, `raspe.senado_processos_em_tramitacao()` (por colegiado, tipo e ano, com filtros),
+  `raspe.senado_distribuicao_autoria()` (por comissão ou por senador) e `raspe.senado_distribuicao_relatoria()`
+  (por comissão) (#29).
+- Adicionadas as listas de referência do Senado pela API oficial de Dados Abertos: `raspe.senado_referencias()`,
+  com 27 listas (tipos de colegiado, de cargo e de sessão, partidos, legislaturas, tipos de norma, assuntos, siglas
+  e entes dos processos), escolhidas em `tabela` (#29).
+- Adicionadas as sessões plenárias do Senado e do Congresso pela API oficial de Dados Abertos:
+  `raspe.senado_sessoes()`, a agenda por período (exige `data_inicio`, uma consulta por mês),
+  `raspe.senado_sessoes_pauta()` e `raspe.senado_sessoes_detalhes()`, por código da sessão (`id_sessao`) (#29).
+- Adicionado o resultado das sessões plenárias do Senado e do Congresso pela API oficial de Dados Abertos:
+  `raspe.senado_sessoes_resultados()`, um item apreciado por linha num período (exige `data_inicio`, uma consulta
+  por mês) (#29).
+- Adicionados a agenda e o resultado próprios das sessões do Congresso e a legislatura de um dia pela API oficial
+  de Dados Abertos do Senado: `raspe.senado_sessoes_congresso()`, a agenda por período (exige `data_inicio`, uma
+  consulta só, desde maio de 2012), `raspe.senado_sessoes_resultados_congresso()`, uma sessão por linha nos dias
+  dados (`data_sessao`), e `raspe.senado_legislaturas()`, pelo dia (`data`) (#29).
+- Adicionados o resumo e o registro da sessão realizada das sessões plenárias pela API oficial de Dados Abertos do
+  Senado: `raspe.senado_sessoes_resumo()` e `raspe.senado_sessoes_realizadas()`, por código da sessão (`id_sessao`)
+  (#29).
+- Adicionada a agenda do plenário do Senado e do Congresso dos próximos 30 dias, do calendário iCal da API oficial
+  de Dados Abertos do Senado: `raspe.senado_sessoes_proximas()`, um evento por linha (#29).
+- Adicionadas as reuniões de comissão do Senado e do Congresso pela API oficial de Dados Abertos:
+  `raspe.senado_reunioes()`, por período (exige `data_inicio`, em janelas de um mês, porque a API corta a consulta
+  em 31 dias) ou por código (`id_reuniao`) (#29).
+- Adicionados os blocos parlamentares e as lideranças pela API oficial de Dados Abertos do Senado:
+  `raspe.senado_blocos()` (os blocos do Senado em atividade), `raspe.senado_blocos_detalhes()` (também os da
+  Câmara) e `raspe.senado_liderancas()` (as lideranças do Senado, da Câmara e do Congresso, as vigentes ou toda a
+  história, sem filtro de período) (#29).
+- Adicionadas as comissões do Senado e do Congresso pela API oficial de Dados Abertos:
+  `raspe.senado_comissoes()` (os colegiados em atividade), `raspe.senado_comissoes_detalhes()`,
+  `raspe.senado_comissoes_membros()` (a composição atual de cada colegiado) e
+  `raspe.senado_comissoes_mistas_membros()` (quem teve vaga numa comissão mista no período, na legislatura atual,
+  que exige `data_inicio`) (#29).
 - Adicionados os discursos e apartes do Senado pela API oficial de Dados Abertos: `raspe.senado_discursos()` (os
   pronunciamentos das sessões de um período, com a sessão, em janelas de um mês), `raspe.senado_senadores_discursos()`
   (em janelas de 12 meses, porque a API corta o período maior que um ano), `raspe.senado_senadores_apartes()` e
@@ -20,7 +125,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `raspe.camara_frentes_detalhes()`, `raspe.camara_frentes_membros()`, `raspe.camara_grupos()`,
   `raspe.camara_grupos_detalhes()`, `raspe.camara_grupos_historico()`, `raspe.camara_grupos_membros()` e
   `raspe.camara_referencias()`. As tabelas por item recebem o id (valor ou lista) e o devolvem como coluna;
-  `camara_grupos_membros()` exige `data_inicio`, porque sem ela a API devolveria só os membros de hoje (#29).
+  `camara_grupos_membros()` exige `data_inicio`, porque sem ela a API devolveria só os membros de hoje.
+  `camara_referencias()` também aceita a área (`tabela="deputados"`, as listas dela, com a coluna `lista`) e os endereços
+  curtos da API (`tabela="uf"`) (#29).
 - Adicionado o raspador `raspe.receita()`, que lista os atos do portal de normas da Receita Federal
   (`normas.receita.fazenda.gov.br`), com os filtros `pesquisa`, `ano`, `numero`, `tipo`, `orgao`, `data_inicio`,
   `data_fim` e `apenas_vigentes` e onze colunas por ato.
@@ -68,7 +175,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   pede até o dia seguinte e corta pelo dia da votação (#29).
 - Adicionados os senadores pela API oficial de Dados Abertos do Senado: `raspe.senado_senadores()` (em exercício,
   por `uf` e `participacao`), `raspe.senado_senadores_afastados()`, `raspe.senado_senadores_legislatura()` (por
-  `legislatura`, valor ou lista) e as tabelas por senador `senado_senadores_detalhes()`,
+  `legislatura`, valor ou lista, ou pelo intervalo `legislatura_inicio`/`legislatura_fim`, numa consulta) e as
+  tabelas por senador `senado_senadores_detalhes()`,
   `senado_senadores_profissoes()`, `senado_senadores_mandatos()`, `senado_senadores_licencas()`,
   `senado_senadores_historico_academico()`, `senado_senadores_filiacoes()`, `senado_senadores_comissoes()` e
   `senado_senadores_cargos()`, que recebem `id_senador` (valor ou lista) (#29).
@@ -130,6 +238,43 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
+- Modificada a mensagem de `data_inicio` posterior a `data_fim`: continua `ValidationError`, mas no formato das
+  outras validações de parâmetro, com o método e os parâmetros aceitos. No `raspe.nyt()`, o período que o `ano`
+  completa segue com a mensagem de antes (#29).
+- Modificados os filtros `uf` e `revogada` de `raspe.cfm()`: aceitam só as opções do formulário do portal, ou vazio.
+  `uf` aceita as 27 UFs e `BR` (o próprio CFM), e `revogada`, `S` (revogada), `N` (em vigor) e `U` (suspensa). Fora
+  delas, `uf` voltava a busca vazia e `revogada`, sem filtro, sem aviso; agora levantam `ValidationError` (#29).
+- Modificadas as quebras de linha dos textos de todo `raspar()`: saem como `\n`, também onde a fonte manda `\r\n`
+  ou `\r`, inclusive dentro das colunas de lista e dicionário. Antes, quem juntava as tabelas ou procurava `\n`
+  recebia quebras diferentes: a Câmara manda `\r\n` em `transcricao` e `keywords` (discursos), `descricao`
+  (eventos), `situacao` (frentes), `observacoes` (grupos) e `ementa` (proposições), e o Senado, em parte dos textos
+  das votações, pautas, vetos, reuniões, processos e contratações (#29).
+- Modificado o filtro `tipo_materia` de `raspe.camara()`: aceita só os tipos do filtro de legislação federal do
+  formulário da busca da Câmara, ou vazio. Um tipo fora deles, como `"PL"`, voltava a busca vazia sem aviso; agora
+  levanta `ValidationError`, com o tipo mais parecido e as opções (#29).
+- Modificados `raspe.senado_sessoes()`, `raspe.senado_sessoes_resultados()` e `raspe.senado_orientacoes()` na
+  consulta de um dia só (`data_inicio` igual a `data_fim`): ela vai à rota de um dia da API, com os mesmos campos, em
+  vez de buscar o mês inteiro (ou o período até o dia seguinte) e cortar (#29).
+- Modificadas as listas de dentro das colunas de lista de `raspe.senado_senadores_legislatura()` (`Suplentes` e
+  `Exercicios` de cada mandato), `raspe.senado_normas_detalhes()` (`itens` de `vides` e `edivs`, `refs` de
+  `disps`), `raspe.senado_blocos_detalhes()` (`liderancas` de cada unidade), `raspe.senado_comissoes_detalhes()`
+  (os membros e partidos de cada bloco, os eventos de cada prorrogação e as coleções de cada subcomissão) e
+  `raspe.senado_sessoes()` (`OradorSessao` de cada tipo de orador): saem como listas, sempre listas, vazias quando
+  faltam, em vez do embrulho do XML convertido (`{"Suplente": ...}`), que trazia um objeto quando havia um item só
+  (#29).
+- Modificada a ordem de duas colunas das normas do Senado, que passaram a sair de uma base comum: em
+  `raspe.senado_normas()`, `anoassinatura` vem depois de `apelido`; em `raspe.senado_normas_detalhes()`, `ementa` vem
+  antes de `dataassinatura` (#29).
+- Modificada a ordem das colunas de `raspe.senado_sessoes()`: `comunicado`, `pauta_confirmada`, `tipo_presenca` e
+  `descricao_tipo_presenca`, que a agenda do Congresso não traz, passam ao fim (#29).
+- Modificado `raspe.senado_sessoes_resultados()`: o período que toca abril de 2017 a outubro de 2022, meses que a API
+  não traz, emite `UserWarning`, que indica `itens_resultado` de `raspe.senado_sessoes_pauta()` (#29).
+- Modificado o filtro de um dia em branco (`data` de `raspe.camara_legislaturas()` e `raspe.senado_normas()`,
+  `data_referencia` de `raspe.senado_relatorias()` e `raspe.senado_prazos()`): passa a ser recusado com
+  `ValidationError`, como os demais filtros das APIs de Dados Abertos, em vez de valer como ausente (#29).
+- Modificados `raspe.senado_notas_taquigraficas()` e `raspe.senado_videos()` no encontro sem notas ou sem vídeo: em
+  vez de `APIError`, saem sem linhas. A API responde 404 nos dois casos, e o raspe confere se a sessão ou a reunião
+  existe; o código inexistente continua levantando `APIError` (#29).
 - Modificada a lista vazia num id ou filtro das APIs de Dados Abertos (`raspar(id_votacao=[])`): devolve um DataFrame
   vazio, sem requisição, em vez de `ValidationError` (#29).
 - Modificada a lista com item repetido nas APIs de Dados Abertos: cada item é consultado uma vez só (#29).
@@ -195,6 +340,42 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigidas as colunas de texto que saíam `object` (no resultado vazio, quando vêm todas nulas e na busca por lista
+  que junta uma dessas a uma com texto), em todas as fontes: saem com o dtype de texto do pandas (`str` no pandas 3),
+  como as demais; o nulo delas passa a ser `nan`, como nas outras colunas de texto (#29).
+- Corrigido o tipo declarado das colunas que a fonte manda nulas, que o schema e `docs/colunas.md` davam como sem nulo:
+  `id` e `uri` de `raspe.camara_frentes_membros()` (a API não os manda para o coordenador das frentes das legislaturas
+  52 e 53 e para alguns membros da 56) e as colunas que o CSV não traz em `raspe.senado_contratos()`,
+  `raspe.senado_atas_registro_preco()`, `raspe.senado_notas_empenho()`, `raspe.senado_empresas_contratadas()` e
+  `raspe.senado_licitacoes()`. Os valores não mudam; no JSON dessas tabelas, o registro que vier sem um desses campos
+  sai com ele nulo, em vez de sair do resultado com aviso (#29).
+- Corrigido o resultado vazio das tabelas das APIs de Dados Abertos (a busca sem resultados e a lista vazia, como
+  `raspar(id_votacao=[])`), que saía com todas as colunas `object`: as inteiras, numéricas e booleanas saem `Int64`,
+  `float64` e `boolean`, como no resultado com linhas, inclusive a coluna do id na lista vazia (#29).
+- Corrigidos os filtros `uf` e `revogada` de `raspe.cfm()` escritos em minúsculas: o portal diferencia a caixa, e
+  `uf="df"` voltava vazio e `revogada="n"`, sem filtro, sem aviso. Agora vão em maiúsculas (#29).
+- Corrigido o filtro `tipo_materia` de `raspe.camara()` escrito em outra caixa ou sem acentos: o portal diferencia a
+  grafia, e `"lei ordinária"` ou `"Lei Ordinaria"` voltavam a busca vazia, sem aviso. Agora vão na grafia do portal
+  (`"Lei Ordinária"`), também quando vêm vários tipos separados por vírgula (#29).
+- Corrigido o tipo da coluna que o CSV da API administrativa do Senado não traz, em `formato="csv"`: saía como
+  número (`float64`) mesmo sendo de texto, e agora sai nula como texto, ou como objeto, se for lista (#29).
+- Corrigida a falta de nova tentativa no erro de servidor que a API administrativa do Senado responde com HTTP
+  200 e o `statusCode` 5xx no corpo (`"Erro ao gerar dados"`): as tabelas dessa API (`raspe.senado_ceaps()`,
+  `raspe.senado_servidores()` e as demais) repetem o pedido, como no HTTP 5xx, e só depois da última tentativa
+  levantam `APIError`, que traz a mensagem da API (#29).
+- Corrigida a falta de nova tentativa quando a conexão cai no meio da resposta (`ChunkedEncodingError`): os
+  raspadores HTTP repetem o pedido, como nas demais falhas de rede (#29).
+- Corrigidas as siglas em minúsculas que voltavam vazias, sem aviso, nas tabelas das APIs de Dados Abertos: a API
+  do Senado diferencia a caixa em `sigla_tipo` de `raspe.senado_votacoes()`, de `raspe.senado_prazos()` e de
+  `raspe.senado_documentos()`, em `sigla` de `raspe.senado_documentos()`, em `sigla_tipo_lideranca` de
+  `raspe.senado_liderancas()` e em `materia` de `raspe.senado_votacoes_comissao()`. As siglas que a API escreve em
+  maiúsculas (tipos, UFs, comissões, situações) agora vão a ela em maiúsculas, e as colunas `sigla_comissao` e
+  `materia` de `raspe.senado_votacoes_comissao()` saem em maiúsculas. `sigla_colegiado` de `raspe.senado_documentos()`
+  segue como escrita, porque a API tem `Mesa` (#29).
+- Corrigidas as colunas de valor em reais das APIs de Dados Abertos (`valor_documento`, `valor_liquido` e
+  `valor_glosa` de `raspe.camara_deputados_despesas()`, `valor_reembolsado` de `raspe.senado_ceaps()`, os totais de
+  `raspe.senado_recursos_utilizados()`): saem sempre como `float64`, mesmo quando a página só traz valores redondos, e
+  o valor que não é número levanta `APIError`. `docs/colunas.md` passa a descrever o tipo como `número` (#29).
 - Corrigido `raspe.camara_deputados_orgaos()` sem `data_fim`, que perdia as participações iniciadas antes de
   `data_inicio`: a data final vai com o dia de hoje (#29).
 - Corrigida a mensagem de coluna inteira com valor que não é inteiro nas APIs de Dados Abertos: diz a tabela, a

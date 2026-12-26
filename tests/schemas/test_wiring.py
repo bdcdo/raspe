@@ -14,9 +14,11 @@ from unittest.mock import AsyncMock
 import pandas as pd
 import pytest
 import responses
+from pydantic import Field
 
 from raspe.exceptions import ScraperError, ValidationError
 from raspe.schemas import InputCFM, InputPresidencia, OutputPresidencia, conferir_saida, descrever_tipo, validar_entrada
+from raspe.schemas.base import OutputRaiz
 from raspe.scrapers.ans import ScraperANS
 from raspe.scrapers.anvisa import ScraperANVISA
 from raspe.scrapers.camara import ScraperCamaraDeputados
@@ -55,8 +57,7 @@ class TestMensagensDeErro:
 
     def test_numero_em_campo_de_texto_vira_texto(self):
         """Antes dos schemas, ``raspar(numero=2350)`` ia ao portal como texto."""
-        parametros = validar_entrada(InputCFM, {"numero": 2350, "uf": 35}, metodo="m()")
-        assert (parametros["numero"], parametros["uf"]) == ("2350", "35")
+        assert validar_entrada(InputCFM, {"numero": 2350}, metodo="m()")["numero"] == "2350"
 
     def test_ano_vazio_e_sem_filtro(self):
         """``ano=""`` era o default antigo de CFM e NYT."""
@@ -130,6 +131,7 @@ class TestDescreverTipo:
         [
             (str, "texto"),
             (int | None, "inteiro ou nulo"),
+            (float, "número"),
             (bool, "booleano"),
             (str | date | None, "texto ou data ou nulo"),
             (list[str], "lista de textos"),
@@ -140,7 +142,7 @@ class TestDescreverTipo:
         assert descrever_tipo(anotacao) == descricao
 
     def test_tipo_desconhecido_cai_na_representacao_do_python(self):
-        assert descrever_tipo(float) == str(float)
+        assert descrever_tipo(bytes) == str(bytes)
 
 
 class TestAliasDeprecado:
@@ -226,6 +228,57 @@ class TestConferirSaida:
         df = conferir_saida(pd.DataFrame(), OutputPresidencia, metodo="m()")
         assert df.empty
         assert list(df.columns) == OutputPresidencia.colunas()
+
+    def test_sem_linhas_tem_os_dtypes_do_resultado_com_linhas(self):
+        """Antes, o vazio era refeito do zero, e o ``Int64`` das tabelas das APIs e o texto viravam ``object``."""
+
+        class _Saida(OutputRaiz):
+            contagem: int | None = Field(description="Inteiro.", examples=[1])
+            valor: float = Field(description="Número.", examples=[1.5])
+            nome: str = Field(description="Texto.", examples=["a"])
+            apelido: str | None = Field(description="Texto ou nulo.", examples=["b"])
+            itens: list[str] = Field(description="Lista.", examples=[["c"]])
+
+        df = pd.DataFrame({"valor": pd.Series(dtype="float64"), "contagem": pd.Series(dtype="Int64"),
+                           "nome": pd.Series(dtype=object)}, index=pd.Index([], dtype="int64"))
+        texto = pd.Series(["a"]).dtype
+
+        devolvido = conferir_saida(df, _Saida, metodo="m()")
+
+        assert list(devolvido.columns) == _Saida.colunas()
+        assert devolvido.dtypes.to_dict() == {
+            "contagem": "Int64", "valor": "float64", "nome": texto, "apelido": texto, "itens": object,
+        }
+        assert isinstance(devolvido.index, pd.RangeIndex)
+
+    def test_com_linhas_coluna_de_texto_tem_o_dtype_de_texto(self):
+        """O pandas só infere o dtype de texto de valores: a coluna toda nula, ou a juntada a uma, ficava sem ele."""
+        colunas = OutputPresidencia.colunas()
+        df = pd.DataFrame({coluna: ["valor", "valor"] for coluna in colunas})
+        df[colunas[0]], df[colunas[1]] = None, float("nan")
+        df[colunas[2]] = pd.Series(["valor", None], dtype=object)
+        df[colunas[3]] = pd.Series(["valor", 1], dtype=object)
+        texto = pd.Series(["valor"]).dtype
+
+        devolvido = conferir_saida(df[list(reversed(colunas))], OutputPresidencia, metodo="m()")
+
+        assert devolvido[colunas[0]].isna().all() and devolvido[colunas[2]].tolist()[0] == "valor"
+        # O valor que não é texto é defeito da coleta: a coluna fica como veio.
+        assert devolvido[colunas[3]].dtype == object
+        assert (devolvido.drop(columns=colunas[3]).dtypes == texto).all()
+
+    @pytest.mark.parametrize("linhas", [[], [["v", "w", "x"]]], ids=["sem_linhas", "com_linhas"])
+    def test_coluna_repetida_nao_quebra_a_conferencia(self, linhas):
+        """Com as colunas do schema e uma repetida, o reindex levantaria e perderia a coleta."""
+        colunas = OutputPresidencia.colunas()
+        df = pd.DataFrame([[*linha, *["v"] * (len(colunas) - 2)] for linha in linhas],
+                          columns=[colunas[0], colunas[1], colunas[1], *colunas[2:]])
+
+        if linhas:
+            with pytest.warns(UserWarning, match="colunas fora do schema"):
+                assert conferir_saida(df, OutputPresidencia, metodo="m()") is df
+        else:
+            assert list(conferir_saida(df, OutputPresidencia, metodo="m()").columns) == colunas
 
     def test_colunas_divergentes_avisam_e_mantem_os_dados(self):
         colunas = [coluna for coluna in OutputPresidencia.colunas() if coluna != "link"] + ["extra"]

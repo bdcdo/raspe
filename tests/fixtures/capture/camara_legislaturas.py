@@ -22,12 +22,9 @@ O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12
 - ``camara_mesa/no_results.json`` — 51ª: 0.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.camara_legislaturas import ScraperCamaraLegislaturas, ScraperCamaraLideres, ScraperCamaraMesa
-from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
-
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara_legislaturas" / "samples"
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 LEGISLATURAS = (
     ("single_page.json", {}, 1),
@@ -47,10 +44,10 @@ MESA = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
-    capturar_cenarios(ScraperCamaraLegislaturas(debug=False), LEGISLATURAS, saida / "camara_legislaturas")
-    capturar_cenarios(ScraperCamaraLideres(debug=False), LIDERES, saida / "camara_lideres")
-    capturar_cenarios(ScraperCamaraMesa(debug=False), MESA, saida / "camara_mesa")
+    saida = pasta_saida(__file__, __doc__)
+    capturar_tabela(ScraperCamaraLegislaturas, LEGISLATURAS, saida)
+    capturar_tabela(ScraperCamaraLideres, LIDERES, saida)
+    capturar_tabela(ScraperCamaraMesa, MESA, saida)
 
 
 if __name__ == "__main__":

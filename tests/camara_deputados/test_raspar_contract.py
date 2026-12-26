@@ -16,7 +16,7 @@ COLUNAS = OutputCamaraDeputados.colunas()
 
 
 def _registrar(amostra: str, total: int, pagina: int = 1, **params: str) -> None:
-    registrar_pagina_api(URL, "camara_deputados", f"camara_deputados/{amostra}", total, pagina, **params)
+    registrar_pagina_api(URL, f"camara_deputados/{amostra}", total, pagina, **params)
 
 
 @pytest.fixture

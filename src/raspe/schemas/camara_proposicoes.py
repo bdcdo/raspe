@@ -9,9 +9,11 @@ from .base import (
     AutoriaMixin,
     IntervaloDatasMixin,
     OutputBase,
+    OutputRaiz,
     PaginasMixin,
     PesquisaOpcionalMixin,
     TextoAparado,
+    TextoMaiusculo,
 )
 
 
@@ -31,9 +33,9 @@ class InputCamaraProposicoes(
         ),
         examples=[2020],
     )
-    sigla_tipo: TextoAparado = Field(
+    sigla_tipo: TextoMaiusculo = Field(
         default="",
-        description="Sigla do tipo de proposição, como a Câmara a escreve; vazio não filtra.",
+        description="Sigla do tipo de proposição; não diferencia maiúsculas, e vazio não filtra.",
         examples=["PL", "PEC"],
     )
     sigla_partido_autor: TextoAparado = Field(
@@ -44,7 +46,7 @@ class InputCamaraProposicoes(
         ),
         examples=["PT", "PT,PSOL"],
     )
-    sigla_uf_autor: TextoAparado = Field(
+    sigla_uf_autor: TextoMaiusculo = Field(
         default="",
         description=(
             "Sigla da UF pela qual algum dos autores foi eleito; várias separadas por vírgula somam os "
@@ -63,8 +65,8 @@ class InputCamaraProposicoes(
     )
 
 
-class OutputCamaraProposicoes(OutputBase):
-    """Proposições da API de Dados Abertos da Câmara dos Deputados (``/proposicoes``)."""
+class _Proposicao(OutputRaiz):
+    """Campos de uma proposição comuns à lista (``/proposicoes``) e ao detalhe (``/proposicoes/{id}``)."""
 
     id: int = Field(description="Identificador da proposição na Câmara.", examples=[2239462])
     uri: str = Field(
@@ -86,3 +88,7 @@ class OutputCamaraProposicoes(OutputBase):
         description="Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve.",
         examples=["2020-03-18T10:54"],
     )
+
+
+class OutputCamaraProposicoes(OutputBase, _Proposicao):
+    """Proposições da API de Dados Abertos da Câmara dos Deputados (``/proposicoes``)."""

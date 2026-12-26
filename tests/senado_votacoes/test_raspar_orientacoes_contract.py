@@ -15,8 +15,10 @@ API = "https://legis.senado.leg.br/dadosabertos/plenario/votacao/orientacaoBanca
 COLUNAS = OutputSenadoOrientacoes.colunas()
 
 
-def _registrar(inicio: str, fim: str, amostra: str) -> None:
-    registrar_api(f"{API}/{inicio}/{fim}", "senado_votacoes", f"senado_orientacoes/{amostra}")
+def _registrar(*datas_e_amostra: str) -> None:
+    """Registra a rota do período (início e fim) ou a de um dia (só a data), com a amostra por último."""
+    *datas, amostra = datas_e_amostra
+    registrar_api(f"{API}/{'/'.join(datas)}", f"senado_orientacoes/{amostra}")
 
 
 @pytest.fixture
@@ -59,12 +61,22 @@ class TestRasparContract:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self, scraper):
-        _registrar("20241211", "20241212", "no_results")
+        _registrar("20241211", "no_results")
 
         df = scraper.raspar(data_inicio="2024-12-11", data_fim="2024-12-11")
 
         assert df.empty
         assert list(df.columns) == COLUNAS
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_um_dia_vai_a_rota_do_dia(self, scraper):
+        """Com ``data_inicio`` igual a ``data_fim``, a consulta vai a ``/orientacaoBancada/{dataSessao}``."""
+        _registrar("20241210", "dia")
+
+        df = scraper.raspar(data_inicio="2024-12-10", data_fim="2024-12-10")
+
+        assert list(df.columns) == COLUNAS
+        assert df["codigo_votacao_sve"].tolist() == [10646, 10647]
 
 
 class TestPeriodo:

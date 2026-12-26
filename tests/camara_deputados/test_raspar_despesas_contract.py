@@ -22,7 +22,7 @@ TAM = "02012862000160"
 
 def _registrar(deputado: int, amostra: str, total: int, pagina: int = 1, **params: str) -> None:
     registrar_pagina_api(
-        f"{API}/{deputado}/despesas", "camara_deputados", f"camara_despesas/{amostra}", total, pagina, **params
+        f"{API}/{deputado}/despesas", f"camara_despesas/{amostra}", total, pagina, **params
     )
 
 

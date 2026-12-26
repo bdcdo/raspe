@@ -14,9 +14,9 @@ parte das rotas.
 
 from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
-from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado
+from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoMaiusculo, campo_de_ids
 
 _FOTO = "http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5672.jpg"
 _PAGINA = "http://www25.senado.leg.br/web/senadores/senador/-/perfil/5672"
@@ -26,7 +26,8 @@ _MANDATO_SUPLENTE = {
     "SegundaLegislaturaDoMandato": {"NumeroLegislatura": "57", "DataInicio": "2023-02-01", "DataFim": "2027-01-31"},
     "DescricaoParticipacao": "1º Suplente",
     "Titular": {"DescricaoParticipacao": "Titular", "CodigoParlamentar": "5666", "NomeParlamentar": "Major Olimpio"},
-    "Exercicios": {"Exercicio": [{"CodigoExercicio": "2966", "DataInicio": "2021-03-31"}]},
+    "Exercicios": [{"CodigoExercicio": "2966", "DataInicio": "2021-03-31"}],
+    "Suplentes": [],
 }
 _TELEFONE = {"NumeroTelefone": "33036333", "OrdemPublicacao": "1", "IndicadorFax": "Não"}
 
@@ -37,7 +38,7 @@ _TELEFONE = {"NumeroTelefone": "33036333", "OrdemPublicacao": "1", "IndicadorFax
 class InputSenadoSenadores(InputBase):
     """Parâmetros de ``ScraperSenadoSenadores.raspar()``: os senadores em exercício hoje."""
 
-    uf: TextoAparado | None = Field(default=None, description="Sigla da UF do mandato.", examples=["SP"])
+    uf: TextoMaiusculo | None = Field(default=None, description="Sigla da UF do mandato.", examples=["SP"])
     participacao: Literal["T", "S"] | None = Field(
         default=None, description="Participação no mandato: T para titular, S para suplente.", examples=["S"]
     )
@@ -48,16 +49,21 @@ class InputSenadoSenadoresAfastados(InputBase):
 
 
 class InputSenadoSenadoresLegislatura(InputSenadoSenadores):
-    """Parâmetros de ``ScraperSenadoSenadoresLegislatura.raspar()``.
+    """Parâmetros de ``ScraperSenadoSenadoresLegislatura.raspar()``: ``legislatura``, ou o intervalo.
 
     Vêm os senadores com mandato na legislatura, titulares e suplentes, em exercício
     ou não. Com uma lista de legislaturas, o senador de mandato que atravessa duas
-    aparece uma vez em cada, e a coluna ``legislatura`` diz de qual veio.
+    aparece uma vez em cada, e a coluna ``legislatura`` diz de qual veio. Com o
+    intervalo (``legislatura_inicio`` e ``legislatura_fim``), a consulta é uma só, e cada
+    senador vem uma vez, com os mandatos de todo o intervalo.
     """
 
-    legislatura: int | list[int] = Field(
-        description="Número da legislatura (57 é a de 2023 a 2027). Uma lista faz uma consulta por item.",
-        examples=[57, [56, 57]],
+    legislatura: int | list[int] | None = campo_de_ids("Número da legislatura (57 é a de 2023 a 2027).", 57)
+    legislatura_inicio: int | None = Field(
+        default=None, ge=1, description="Primeira legislatura do intervalo, com `legislatura_fim`.", examples=[55]
+    )
+    legislatura_fim: int | None = Field(
+        default=None, ge=1, description="Última legislatura do intervalo, inclusive.", examples=[57]
     )
     exercicio: Literal["S", "N"] | None = Field(
         default=None,
@@ -65,16 +71,30 @@ class InputSenadoSenadoresLegislatura(InputSenadoSenadores):
         examples=["S"],
     )
 
+    @model_validator(mode="after")
+    def _legislatura_ou_intervalo(self) -> "InputSenadoSenadoresLegislatura":
+        """Exige ``legislatura`` ou o intervalo inteiro, um dos dois, e recusa o intervalo invertido.
+
+        O intervalo invertido a API responde com outra lista, sem avisar.
+        """
+        inicio, fim = self.legislatura_inicio, self.legislatura_fim
+        intervalo = inicio is not None or fim is not None
+        if self.legislatura is not None and intervalo:
+            raise ValueError(
+                "use 'legislatura' ou o intervalo ('legislatura_inicio' e 'legislatura_fim'), não os dois."
+            )
+        if self.legislatura is None and (inicio is None or fim is None):
+            raise ValueError("informe 'legislatura' ou o intervalo inteiro ('legislatura_inicio' e 'legislatura_fim').")
+        if inicio is not None and fim is not None and inicio > fim:
+            raise ValueError(f"'legislatura_inicio' ({inicio}) não pode ser posterior a 'legislatura_fim' ({fim}).")
+        return self
+
 
 class InputSenadoPorSenador(InputBase):
     """Parâmetros de ``raspar()`` nas tabelas de um senador sem filtro (detalhes, profissões, mandatos...)."""
 
-    id_senador: int | list[int] = Field(
-        description=(
-            "Código do senador, como o `codigo_parlamentar` das listas de senadores. Uma lista faz uma consulta "
-            "por item."
-        ),
-        examples=[5672, [5672, 5012]],
+    id_senador: int | list[int] = campo_de_ids(
+        "Código do senador, como o `codigo_parlamentar` das listas de senadores.", 5672, obrigatorio=True
     )
 
 
@@ -92,7 +112,7 @@ class InputSenadoSenadoresComissoes(InputSenadoPorSenador):
     ativo: Literal["S", "N"] | None = Field(
         default=None, description="S para só os atuais, N para só os já encerrados.", examples=["S"]
     )
-    sigla_comissao: TextoAparado | None = Field(
+    sigla_comissao: TextoMaiusculo | None = Field(
         default=None,
         description="Sigla da comissão, para só as linhas dela (a API não diferencia maiúsculas).",
         examples=["CCJ"],
@@ -111,7 +131,9 @@ class _PorSenador(OutputRaiz):
 class _Legislatura(OutputRaiz):
     """Coluna da legislatura pedida."""
 
-    legislatura: int = Field(description="Legislatura pedida.", examples=[57])
+    legislatura: int | None = Field(
+        default=None, description="Legislatura pedida em `legislatura`; nula na consulta por intervalo.", examples=[57]
+    )
 
 
 class _Identificacao(OutputRaiz):
@@ -200,13 +222,14 @@ class OutputSenadoSenadores(_Contato, _Identificacao):
 
 
 class OutputSenadoSenadoresLegislatura(_Contato, _Identificacao, _Legislatura):
-    """Uma linha por senador e legislatura pedida (``/senador/lista/legislatura/{legislatura}``)."""
+    """Uma linha por senador e legislatura pedida (``/senador/lista/legislatura/{legislatura}``), ou por senador no
+    intervalo (``/senador/lista/legislatura/{inicio}/{fim}``)."""
 
     forma_tratamento: str = Field(description="Forma de tratamento, como a API escreve.", examples=["Senador"])
     mandatos: list[dict[str, Any]] = Field(
         description=(
-            "Mandatos do senador na legislatura, quase sempre um, como a API os manda (as listas internas "
-            "ainda embrulhadas, como `Suplentes` > `Suplente`). Os mesmos dados, em colunas, estão em "
+            "Mandatos do senador na legislatura (quase sempre um) ou no intervalo, com os campos como a API os "
+            "escreve; `Suplentes` e `Exercicios` são sempre listas. Os mesmos dados, em colunas, estão em "
             "`raspe.senado_senadores_mandatos()`."
         ),
         examples=[[_MANDATO_SUPLENTE]],

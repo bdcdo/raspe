@@ -16,7 +16,7 @@ COLUNAS = OutputSenadoDiscursos.colunas()
 
 
 def _registrar(inicio: str, fim: str, amostra: str, **params: str) -> None:
-    registrar_api(f"{API}/{inicio}/{fim}", "senado_discursos", f"senado_discursos/{amostra}", **params)
+    registrar_api(f"{API}/{inicio}/{fim}", f"senado_discursos/{amostra}", **params)
 
 
 @pytest.fixture

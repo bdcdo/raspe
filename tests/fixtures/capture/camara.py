@@ -15,12 +15,9 @@ rodado como arquivo, o Python não põe a raiz do repositório no
 As páginas passam por ``enxugar_html``.
 """
 
-from pathlib import Path
 
 from raspe.scrapers.camara import ScraperCamaraDeputados
 from tests.fixtures.capture._util import capturar_cenarios, enxugar_html, pasta_saida
-
-SAMPLES_DIR = Path(__file__).resolve().parents[2] / "camara" / "samples" / "raspar"
 
 # (arquivo de saída, parâmetros de raspar, página do raspe).
 CENARIOS = (
@@ -32,7 +29,7 @@ CENARIOS = (
 
 
 def main() -> None:
-    saida = pasta_saida(SAMPLES_DIR, __doc__.splitlines()[0])
+    saida = pasta_saida(__file__, __doc__, "raspar")
     capturar_cenarios(ScraperCamaraDeputados(debug=False), CENARIOS, saida, enxugar=enxugar_html)
 
 
