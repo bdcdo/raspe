@@ -46,34 +46,6 @@ SWAGGERS = {
 # A API administrativa (senado_adm) entra inteira (decisão de 24/12/2026), e nenhuma rota dela pode vir para cá. A rota
 # JSON e a gêmea em CSV são uma tabela só, com formato="csv".
 EXCLUIDOS = {
-    ("senado", "/comissao/lista/{tipo}"): (
-        "subconjunto de senado_comissoes, com menos campos (visto em 2026-12-24: os 16, 2 e 3 colegiados de "
-        "permanente, cpi e temporaria estão todos entre os 219 de /comissao/lista/colegiados; orgaos vem vazio)"
-    ),
-    ("senado", "/comissao/lista/mistas"): (
-        "as 5 comissões mistas permanentes, que estão em senado_comissoes, com os detalhes de "
-        "senado_comissoes_detalhes aninhados (visto em 2026-12-24)"
-    ),
-    ("senado", "/composicao/comissao/atual/mista/{codigo}"): (
-        "a composição de hoje, que senado_comissoes_mistas_membros dá com o período de hoje (visto em "
-        "2026-12-24: os mesmos 12 membros da CCAI)"
-    ),
-    ("senado", "/composicao/lista/{tipo}"): (
-        "a composição atual de todas as comissões do tipo, aninhada por bloco: a de senado_comissoes_membros, "
-        "mais as vagas vazias (visto em 2026-12-24: na CAE, os mesmos 52 membros e duas vagas VAGO)"
-    ),
-    ("senado", "/composicao/lista/cn/{tipo}"): (
-        "os detalhes das comissões do Congresso do tipo, no formato de senado_comissoes_detalhes (visto em "
-        "2026-12-24: na permanente, a CMO e a CCAI com os mesmos campos e membros por bloco; cpmi e veto vazios)"
-    ),
-    ("senado", "/composicao/mesaCN"): (
-        "o colegiado 1616 (Mesa do Congresso) de senado_comissoes_detalhes, com os mesmos cargos e a composição por "
-        "bloco (visto em 2026-12-24)"
-    ),
-    ("senado", "/composicao/mesaSF"): (
-        "o colegiado 2015 (Comissão Diretora) de senado_comissoes_detalhes, com os mesmos 11 cargos e códigos de "
-        "parlamentar (visto em 2026-12-24)"
-    ),
     ("senado", "/discurso/texto-binario/{codigoPronunciamento}"): (
         "arquivo binário; o texto puro está em senado_discursos_texto"
     ),

@@ -112,6 +112,15 @@ from .scrapers.senado_comissoes import (
     ScraperSenadoComissoesMembros,
     ScraperSenadoComissoesMistasMembros,
 )
+from .scrapers.senado_composicoes import (
+    ScraperSenadoComissoesMistas,
+    ScraperSenadoComissoesMistasComposicao,
+    ScraperSenadoComissoesTipo,
+    ScraperSenadoComposicoes,
+    ScraperSenadoComposicoesCongresso,
+    ScraperSenadoMesaCongresso,
+    ScraperSenadoMesaSenado,
+)
 from .scrapers.senado_contratacoes import (
     ScraperSenadoAtasRegistroPreco,
     ScraperSenadoContratacoesDiretas,
@@ -1519,6 +1528,143 @@ def senado_comissoes_mistas_membros(**kwargs: Any) -> ScraperSenadoComissoesMist
         >>> df = raspe.senado_comissoes_mistas_membros().raspar(id_colegiado=449, data_inicio="2025-01-01")
     """
     return ScraperSenadoComissoesMistasMembros(**kwargs)
+
+
+def senado_comissoes_tipo(**kwargs: Any) -> ScraperSenadoComissoesTipo:
+    """
+    Cria um raspador para as comissões do Senado em atividade, por tipo (API de Dados Abertos do Senado).
+
+    Uma comissão por linha: as permanentes, as CPIs ou as temporárias. ``raspar()`` pede ``tipo``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoComissoesTipo: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_comissoes_tipo().raspar(tipo=["permanente", "cpi"])
+    """
+    return ScraperSenadoComissoesTipo(**kwargs)
+
+
+def senado_comissoes_mistas(**kwargs: Any) -> ScraperSenadoComissoesMistas:
+    """
+    Cria um raspador para as comissões mistas permanentes do Congresso (API de Dados Abertos do Senado).
+
+    Uma comissão por linha, com cargos, eventos, subcomissões e a composição por bloco em listas.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoComissoesMistas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_comissoes_mistas().raspar()
+    """
+    return ScraperSenadoComissoesMistas(**kwargs)
+
+
+def senado_comissoes_mistas_composicao(**kwargs: Any) -> ScraperSenadoComissoesMistasComposicao:
+    """
+    Cria um raspador para a composição atual de comissões mistas (API de Dados Abertos do Senado).
+
+    Uma comissão por linha, com os membros agrupados pelo dono da vaga (partido, bloco ou liderança) e as
+    observações de cada vaga. O código inexistente sai sem linhas.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoComissoesMistasComposicao: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_comissoes_mistas_composicao().raspar(id_colegiado=[449, 1664])
+    """
+    return ScraperSenadoComissoesMistasComposicao(**kwargs)
+
+
+def senado_composicoes(**kwargs: Any) -> ScraperSenadoComposicoes:
+    """
+    Cria um raspador para a composição das comissões do Senado, por tipo (API de Dados Abertos do Senado).
+
+    Uma comissão por linha, com cargos, membros por bloco (também as vagas vazias) e subcomissões em listas.
+    ``raspar()`` pede ``tipo``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoComposicoes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_composicoes().raspar(tipo="permanente")
+    """
+    return ScraperSenadoComposicoes(**kwargs)
+
+
+def senado_composicoes_congresso(**kwargs: Any) -> ScraperSenadoComposicoesCongresso:
+    """
+    Cria um raspador para a composição dos colegiados do Congresso, por tipo (API de Dados Abertos do Senado).
+
+    Uma linha por colegiado, com as colunas de ``senado_comissoes_detalhes()``, menos o fax e a agenda da
+    secretaria. ``raspar()`` pede ``tipo`` (comissões permanentes, de medida provisória, mesa...) ou
+    ``tipo_geral`` (conselhos e representações).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoComposicoesCongresso: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_composicoes_congresso().raspar(tipo="mpv")
+    """
+    return ScraperSenadoComposicoesCongresso(**kwargs)
+
+
+def senado_mesa_senado(**kwargs: Any) -> ScraperSenadoMesaSenado:
+    """
+    Cria um raspador para a mesa diretora do Senado (API de Dados Abertos do Senado).
+
+    Uma linha, com os cargos da Comissão Diretora em lista.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoMesaSenado: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_mesa_senado().raspar()
+    """
+    return ScraperSenadoMesaSenado(**kwargs)
+
+
+def senado_mesa_congresso(**kwargs: Any) -> ScraperSenadoMesaCongresso:
+    """
+    Cria um raspador para a mesa diretora do Congresso (API de Dados Abertos do Senado).
+
+    Uma linha, com os cargos e os membros das duas Casas em listas.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoMesaCongresso: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_mesa_congresso().raspar()
+    """
+    return ScraperSenadoMesaCongresso(**kwargs)
 
 
 def senado_reunioes(**kwargs: Any) -> ScraperSenadoReunioes:
@@ -3697,6 +3843,13 @@ __all__ = [
     "senado_comissoes_detalhes",
     "senado_comissoes_membros",
     "senado_comissoes_mistas_membros",
+    "senado_comissoes_mistas",
+    "senado_comissoes_mistas_composicao",
+    "senado_comissoes_tipo",
+    "senado_composicoes",
+    "senado_composicoes_congresso",
+    "senado_mesa_congresso",
+    "senado_mesa_senado",
     "senado_reunioes",
     "senado_referencias",
     "senado_sessoes",

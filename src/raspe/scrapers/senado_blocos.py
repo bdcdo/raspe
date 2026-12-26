@@ -30,8 +30,7 @@ Regras da API, vistas ao vivo em 2026-12-24:
   períodos de 2010 a 2026). Para um período, pegue a história (``vigente=["S", "N"]``
   ou um dos filtros acima) e filtre ``data_designacao``.
 - As mesas do Senado e do Congresso (``/composicao/mesaSF``, ``/composicao/mesaCN``)
-  são os colegiados 2015 e 1616 de ``raspe.senado_comissoes_detalhes()``, com os
-  mesmos cargos, e ficam de fora (ver ``EXCLUIDOS`` no teste de cobertura).
+  estão em ``raspe.senado_mesa_senado()`` e ``raspe.senado_mesa_congresso()``.
 
 Exemplo:
     >>> import raspe

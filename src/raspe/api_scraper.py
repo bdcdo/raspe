@@ -1392,6 +1392,9 @@ class SenadoAPIScraper(APIScraper):
     def _desembrulhar(self, item: dict[str, Any]) -> dict[str, Any]:
         """Sobe os campos de ``sem_prefixo`` e troca cada campo de ``listas`` pela lista que ele embrulha.
 
+        O item nulo ou de texto vazio (o elemento sem conteúdo do XML, como o bloco de uma comissão sem
+        membros) sai da lista.
+
         Args:
             item: Registro da resposta.
 
@@ -1423,7 +1426,8 @@ class SenadoAPIScraper(APIScraper):
             item.update(campos)
         for caminho, chave, texto in self._listas_divididas:
             for alvo in self._objetos_de_fora(item, caminho):
-                alvo[caminho[-1]] = self._lista_embrulhada(alvo, caminho[-1], chave, texto)
+                lista = self._lista_embrulhada(alvo, caminho[-1], chave, texto)
+                alvo[caminho[-1]] = [valor for valor in lista if valor is not None and valor != ""]
         return item
 
     def _objetos_de_fora(self, item: dict[str, Any], caminho: tuple[str, ...]) -> list[dict[str, Any]]:

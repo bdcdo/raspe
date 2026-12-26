@@ -689,10 +689,10 @@ class TestSenado:
         assert dois["Mandatos"] == [{"Codigo": "d", "Suplentes": [{"s": 4}]}]
         assert tres["Mandatos"] == []
         assert varios["Mandato"][0]["Suplentes"] == {"Suplente": {"s": 1}}  # a resposta não muda
-        # O item vazio da lista atravessada (o <Mandato/> sem nada) fica como veio; o texto é resposta fora do formato.
+        # O item vazio da lista atravessada (o <Mandato/> sem nada) sai dela; o texto é resposta fora do formato.
         mandatos = {"Mandato": [{"Suplentes": {"Suplente": {}}}, None]}
         vazio, = scraper._itens(_corpo({"Codigo": "4", "Mandatos": mandatos}))
-        assert vazio["Mandatos"] == [{"Suplentes": [{}]}, None]
+        assert vazio["Mandatos"] == [{"Suplentes": [{}]}]
         with pytest.raises(APIError, match="'Mandatos' de um registro de /x não é um objeto nem uma lista de objetos"):
             scraper._itens(_corpo({"Codigo": "5", "Mandatos": {"Mandato": [{"Codigo": "a"}, "texto"]}}))
 
@@ -717,6 +717,26 @@ class TestSenado:
             scraper._itens(_corpo({"Codigo": "4", "Votos": {"Voto": "texto"}}))
         with pytest.raises(TypeError, match=r"'listas_de_texto' com campos fora de 'listas': \['Outro'\]"):
             type("_Mal", (_Senado,), {"listas_de_texto": frozenset({"Outro"})})
+
+    def test_item_vazio_do_xml_sai_da_lista(self):
+        """O elemento sem conteúdo chega como nulo ou texto vazio no meio dos itens; o objeto vazio fica."""
+        scraper = _Senado(debug=False)
+        scraper._url = "/x"
+
+        registro, = scraper._itens(_corpo({"Codigo": "1", "Votos": {"Voto": ["", {"a": 1}, None, {}]}}))
+
+        assert registro["Votos"] == [{"a": 1}, {}]
+
+    def test_item_nulo_em_explodir_levanta(self):
+        """Em ``explodir`` cada item é uma linha: o nulo não some sem aviso."""
+
+        class _Explodido(_Senado):
+            explodir = ("Votos", "Voto")
+
+        scraper = _Explodido(debug=False)
+        scraper._url = "/x"
+        with pytest.raises(APIError, match="não é um objeto"):
+            scraper._itens(_corpo({"Codigo": "1", "Votos": {"Voto": [{"a": 1}, None]}}))
 
     def test_caminho_de_listas_com_trecho_vazio_e_recusado(self):
         with pytest.raises(TypeError, match="caminho de 'listas' com trecho vazio"):
