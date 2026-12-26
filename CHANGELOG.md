@@ -246,6 +246,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
+- Modificada a página de `raspe.receita()`, de 200 para 1.000 atos, o máximo da API: a coleta inteira sai com até
+  cinco vezes menos requisições e as mesmas linhas. Com `paginas`, a página continua com 200 atos.
 - Modificada a busca por período de `raspe.senado_reunioes()`: a consulta de um dia só vai à agenda do dia
   (`/comissao/agenda/{data}`) e a janela de um mês inteiro, à agenda do mês (`/comissao/agenda/mes/{mes}`), com o
   mesmo registro da agenda do período (#29).

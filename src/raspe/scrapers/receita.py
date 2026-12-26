@@ -60,8 +60,11 @@ class ScraperReceita(BaseScraper):
     # coleta empurra os demais, e o fim de uma página volta no começo da seguinte.
     coluna_id = 'id'
 
-    # A API aceita até 1.000 por página; 200 dá respostas de uns 200 a 500 KB.
-    ITENS_POR_PAGINA = 200
+    # O máximo da API. Medido ao vivo em 2026-12-26: a página de 1.000 soluções de consulta, as de ementa mais
+    # longa, veio em 0,7 s (2,5 MB), e a mais funda de 22.669 atos, em 1,2 s.
+    ITENS_POR_PAGINA = 1000
+    # Com ``paginas``, a página segue com 200 atos: o tamanho dela faz parte do que o usuário pede.
+    ITENS_POR_PAGINA_PEDIDA = 200
     URL_API = "https://normas.receita.fazenda.gov.br/api"
 
     def __init__(self, debug: bool = True):
@@ -72,6 +75,8 @@ class ScraperReceita(BaseScraper):
         self._type = 'JSON'
         self._query_page_name = 'paginacaoPaginaAtual'
         self._api_method = 'POST'
+        # Atos por página da busca em curso, de _set_query_base.
+        self._por_pagina = self.ITENS_POR_PAGINA
         # Catálogos de tipos e órgãos já baixados, por caminho na API.
         self._catalogos: dict[str, list[dict[str, Any]]] = {}
 
@@ -171,6 +176,7 @@ class ScraperReceita(BaseScraper):
         Raises:
             ValidationError: Se ``tipo`` ou ``orgao`` não existir no portal.
         """
+        self._por_pagina = self.ITENS_POR_PAGINA if kwargs['paginas'] is None else self.ITENS_POR_PAGINA_PEDIDA
         return {
             'tipoPesquisa': 'formulario',
             'termo': kwargs['pesquisa'],
@@ -188,7 +194,7 @@ class ScraperReceita(BaseScraper):
             'refino': {},
             'ordenacaoColuna': 'publicacao',
             'ordenacaoDirecao': 'desc',
-            'paginacaoQuantidadePorPagina': self.ITENS_POR_PAGINA,
+            'paginacaoQuantidadePorPagina': self._por_pagina,
             # Dispensa as contagens por órgão, tipo e ano, que o raspador não lê.
             'skipAggregations': True,
         }
@@ -214,7 +220,7 @@ class ScraperReceita(BaseScraper):
                 status_code=r0.status_code,
                 response_text=r0.text,
             ) from e
-        return self._paginas_para(total, self.ITENS_POR_PAGINA)
+        return self._paginas_para(total, self._por_pagina)
 
     def _parse_page(self, path: str) -> pd.DataFrame:
         """Lê uma página JSON da API, um ato por linha.
