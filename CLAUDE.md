@@ -95,7 +95,7 @@ src/raspe/
   base_scraper.py        # BaseScraper: paginação, retry, montagem do DataFrame
   html_scraper.py        # HTMLScraper: helpers de parsing com BeautifulSoup
   playwright_scraper.py  # base async para fontes que exigem navegador
-  scraper_manager.py     # registro/despacho dos scrapers
+  scraper_manager.py     # scraper(nome): resolve a fonte pela fábrica pública
   exceptions.py          # ScraperError e derivadas
   utils.py
   scrapers/<fonte>.py    # um arquivo por fonte (presidencia, camara, senado, ipea, capes, ...)
