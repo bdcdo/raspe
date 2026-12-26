@@ -85,7 +85,7 @@ class BaseScraper(AbstractScraper):
 
         # Atributos específicos de HTTP
         self.session: requests.Session = start_session()
-        self.sleep_time: float = 2
+        self.sleep_time: float = 1
         self._intervalo = IntervaloEntrePedidos()
         self.query_page_multiplier: int = 1
         self.query_page_increment: int = 0
