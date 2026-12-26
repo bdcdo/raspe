@@ -82,14 +82,6 @@ EXCLUIDOS = {
         "sem amostra: 200 com corpo vazio em 2026-12-25, no recesso (a agenda das comissões em JSON também vem vazia "
         "nos 30 dias seguintes). Entra como SenadoICalScraper, igual a senado_sessoes_proximas, quando houver reunião"
     ),
-    ("senado", "/comissao/agenda/{dataReferencia}"): (
-        "recorte de um dia da agenda por período de senado_reunioes (as 4 reuniões de 28/11/2024 nas duas, visto "
-        "em 2026-12-24)"
-    ),
-    ("senado", "/comissao/agenda/mes/{mesReferencia}"): (
-        "recorte de um mês da agenda por período de senado_reunioes (as 83 reuniões de novembro de 2024 nas duas, "
-        "visto em 2026-12-24)"
-    ),
     ("senado", "/comissao/cpi/{comissao}/requerimentos"): (
         "sem dados: 200 com corpo vazio nas duas CPIs em atividade (CPIPED, CPIVD) e 400 \"colegiado não "
         "encontrado\" nas encerradas (visto em 2026-12-24)"

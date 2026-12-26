@@ -238,6 +238,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
+- Modificada a busca por período de `raspe.senado_reunioes()`: a consulta de um dia só vai à agenda do dia
+  (`/comissao/agenda/{data}`) e a janela de um mês inteiro, à agenda do mês (`/comissao/agenda/mes/{mes}`), com o
+  mesmo registro da agenda do período (#29).
 - Modificada a mensagem de `data_inicio` posterior a `data_fim`: continua `ValidationError`, mas no formato das
   outras validações de parâmetro, com o método e os parâmetros aceitos. No `raspe.nyt()`, o período que o `ano`
   completa segue com a mensagem de antes (#29).

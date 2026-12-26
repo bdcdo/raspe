@@ -146,6 +146,12 @@ class Rota:
             ``padrao_id``, ``{data_inicio}``), menos ``{data_fim}``; ``data_fim`` não pode ir
             em ``filtros``, que a mandariam também ao recorte. Não vale com ``formatos``,
             cujo caminho o do dia passaria por cima.
+        caminho_do_mes: Caminho do recorte de um mês do calendário que a API oferece ao lado
+            da rota de período (``/comissao/agenda/mes/{mes}`` ao lado de
+            ``/comissao/agenda/{data_inicio}/{data_fim}``), com os mesmos campos na resposta.
+            A consulta (ou a janela) do dia 1 ao último dia de um mês vai a ele, com ``{mes}``
+            em AAAAMM. Leva os campos do ``caminho`` menos ``{data_inicio}`` e ``{data_fim}``,
+            mais ``{mes}``, com as mesmas restrições de ``caminho_do_dia``.
 
     Além de ``{id}`` e dos grupos de ``padrao_id``, o caminho pode ter
     ``{<parâmetro de raspar()>}``, como ``{data_inicio}``: o parâmetro vai no
@@ -168,6 +174,7 @@ class Rota:
     padrao_id: str | None = None
     formatos: dict[str, str] = field(default_factory=dict)
     caminho_do_dia: str | None = None
+    caminho_do_mes: str | None = None
 
     def __post_init__(self) -> None:
         """Confere as combinações que ``exige_um_de``, ``padrao_id``, ``calendario`` e o corpo vazio pedem.
@@ -182,7 +189,7 @@ class Rota:
                 cairia noutro ano ou mês, e só a query anual sabe ir sem ``data_fim``); ou se a
                 rota ``corpo_vazio_sem_registros`` ou com ``formatos`` for paginada; ou se um caminho de
                 ``formatos`` não tiver os mesmos campos do ``caminho``, ou repetir o formato padrão; ou se
-                ``caminho_do_dia`` sair da regra descrita no atributo.
+                ``caminho_do_dia`` ou ``caminho_do_mes`` sair da regra descrita no atributo.
         """
         if self.calendario is not None:
             self._conferir_calendario()
@@ -218,6 +225,16 @@ class Rota:
             raise TypeError(
                 f"Rota {self.caminho}: 'caminho_do_dia' leva os campos do caminho menos {{data_fim}}, com "
                 f"{{data_inicio}}, sem 'data_fim' em 'filtros' e sem 'formatos'; veio {self.caminho_do_dia!r}."
+            )
+        do_mes = sorted([*(campo for campo in esperados if campo != 'data_inicio'), 'mes'])
+        if self.caminho_do_mes is not None and (
+            'data_inicio' not in esperados or sorted(_CAMPO_DO_CAMINHO.findall(self.caminho_do_mes)) != do_mes
+            or 'data_fim' in self.filtros or self.formatos
+        ):
+            raise TypeError(
+                f"Rota {self.caminho}: 'caminho_do_mes' leva os campos do caminho menos {{data_inicio}} e "
+                f"{{data_fim}}, mais {{mes}}, sem 'data_fim' em 'filtros' e sem 'formatos'; "
+                f"veio {self.caminho_do_mes!r}."
             )
 
     def _conferir_calendario(self) -> None:
@@ -275,8 +292,9 @@ class Rota:
 
     @property
     def caminhos(self) -> tuple[str, ...]:
-        """Todos os caminhos que a rota atende: o ``caminho``, os de ``formatos`` e o ``caminho_do_dia``."""
-        return (self.caminho, *self.formatos.values(), *((self.caminho_do_dia,) if self.caminho_do_dia else ()))
+        """Todos os caminhos que a rota atende: o ``caminho``, os de ``formatos``, o ``caminho_do_dia`` e o do mês."""
+        recortes = (caminho for caminho in (self.caminho_do_dia, self.caminho_do_mes) if caminho)
+        return (self.caminho, *self.formatos.values(), *recortes)
 
     @cached_property
     def no_caminho(self) -> tuple[str, ...]:
@@ -338,6 +356,14 @@ def _tem_valor(valor: Any) -> bool:
     é o default de ``PesquisaOpcionalMixin``, e não vai à API.
     """
     return not (valor is None or (isinstance(valor, str) and not valor))
+
+
+def _mes_inteiro(inicio: str | None, fim: str | None) -> bool:
+    """Diz se o período (YYYY-MM-DD) vai do dia 1 ao último dia de um mês do calendário."""
+    if not (inicio and fim and inicio.endswith('-01') and inicio[:7] == fim[:7]):
+        return False
+    ano, mes = int(inicio[:4]), int(inicio[5:7])
+    return int(fim[8:]) == calendar.monthrange(ano, mes)[1]
 
 
 def _dia_seguinte(dia: str) -> str:
@@ -836,6 +862,9 @@ class APIScraper(BaseScraper):
         caminho = rota.formatos.get(self._formato, rota.caminho)
         if rota.caminho_do_dia and um_dia:
             caminho = rota.caminho_do_dia
+        elif rota.caminho_do_mes and _mes_inteiro(kwargs.get('data_inicio'), kwargs.get('data_fim')):
+            caminho = rota.caminho_do_mes
+            no_caminho['mes'] = kwargs['data_inicio'][:7].replace('-', '')
         # A barra que padrao_id deixa num grupo separa trechos do caminho.
         self._url = self.api_raiz + caminho.format(**{
             nome: quote(str(valor), safe="/" if nome in grupos else "") for nome, valor in no_caminho.items()

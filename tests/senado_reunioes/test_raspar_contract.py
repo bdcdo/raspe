@@ -59,7 +59,8 @@ class TestPorPeriodo:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page_um_dia(self, scraper):
-        _registrar("agenda/20241128/20241128", "single_page")
+        """A consulta de um dia só vai à agenda do dia."""
+        _registrar("agenda/20241128", "single_page")
 
         df = scraper.raspar(data_inicio="2024-11-28", data_fim="2024-11-28")
 
@@ -72,7 +73,8 @@ class TestPorPeriodo:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_recesso(self, scraper):
-        _registrar("agenda/20240101/20240131", "no_results")
+        """A janela do dia 1 ao último dia de um mês vai à agenda do mês (AAAAMM)."""
+        _registrar("agenda/mes/202401", "no_results")
 
         df = scraper.raspar(data_inicio="2024-01-01", data_fim="2024-01-31")
 
@@ -82,10 +84,10 @@ class TestPorPeriodo:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_agenda_com_corpo_vazio_e_erro(self, scraper):
         """Na agenda, o corpo vazio não é busca vazia: a janela sumiria sem aviso."""
-        responses.add(responses.GET, f"{API}/agenda/20240101/20240131", body=b"")
+        responses.add(responses.GET, f"{API}/agenda/20240101/20240130", body=b"")
 
         with pytest.raises(APIError, match="não é JSON"):
-            scraper.raspar(data_inicio="2024-01-01", data_fim="2024-01-31")
+            scraper.raspar(data_inicio="2024-01-01", data_fim="2024-01-30")
 
     def test_sem_periodo_nem_codigo_e_recusado(self, scraper):
         with pytest.raises(ValidationError, match="data_inicio"):
@@ -112,7 +114,7 @@ class TestPorCodigo:
     def test_single_page_igual_a_agenda(self, scraper):
         """O registro do detalhe é o da agenda do dia, campo a campo."""
         _registrar("reuniao/13159", "13159")
-        _registrar("agenda/20241128/20241128", "single_page")
+        _registrar("agenda/20241128", "single_page")
 
         detalhe = scraper.raspar(id_reuniao=13159)
         agenda = scraper.raspar(data_inicio="2024-11-28", data_fim="2024-11-28")
