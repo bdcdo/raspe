@@ -42,20 +42,6 @@ SWAGGERS = {
                    "/api"),
 }
 
-#: Endereços curtos de /referencias que repetem uma tabela de /referencias/<area>/<tabela>.
-_APELIDOS_DE_REFERENCIA = {
-    "situacoesDeputado": "deputados/codSituacao",
-    "uf": "deputados/siglaUF",
-    "situacoesEvento": "eventos/codSituacaoEvento",
-    "tiposEvento": "eventos/codTipoEvento",
-    "situacoesOrgao": "orgaos/codSituacao",
-    "tiposOrgao": "orgaos/codTipoOrgao",
-    "situacoesProposicao": "proposicoes/codSituacao",
-    "tiposAutor": "proposicoes/codTipoAutor",
-    "tiposTramitacao": "proposicoes/codTipoTramitacao",
-    "tiposProposicao": "proposicoes/siglaTipo",
-}
-
 # Endpoints GET não descontinuados que ficam fora do raspe, com o motivo.
 # A API administrativa (senado_adm) entra inteira (decisão de 24/12/2026), e nenhuma rota dela pode vir para cá. A rota
 # JSON e a gêmea em CSV são uma tabela só, com formato="csv".
@@ -116,18 +102,6 @@ EXCLUIDOS = {
         "os mesmos senadores que senado_senadores_legislatura com a lista das legislaturas, um registro por "
         "senador (visto em 2026-12-23: de 55 a 57, 474, a união exata das três)"
     ),
-    **{
-        ("camara", f"/referencias/{area}"): (
-            f"junta num objeto as tabelas de /referencias/{area}/<tabela>, que camara_referencias traz uma a uma"
-        )
-        for area in ("deputados", "eventos", "orgaos", "proposicoes")
-    },
-    **{
-        ("camara", f"/referencias/{apelido}"): (
-            f'as mesmas linhas de camara_referencias(tabela="{tabela}") (visto em 2026-12-23)'
-        )
-        for apelido, tabela in _APELIDOS_DE_REFERENCIA.items()
-    },
 }
 
 # Endpoints atendidos por raspador fora da base declarativa -> (classe, motivo de ficar fora dela).

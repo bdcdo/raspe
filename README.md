@@ -1474,16 +1474,24 @@ As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### Câmara: tabelas de referência pela API oficial
 
-`raspe.camara_referencias()` traz os códigos e siglas aceitos nos filtros das demais tabelas da Câmara, como `cod_tipo_evento` de `raspe.camara_eventos()` e `cod_tipo_orgao` de `raspe.camara_orgaos()`. A `tabela` é uma de 13 (valor ou lista), no formato `area/tabela`:
+`raspe.camara_referencias()` traz os códigos e siglas aceitos nos filtros das demais tabelas da Câmara, como `cod_tipo_evento` de `raspe.camara_eventos()` e `cod_tipo_orgao` de `raspe.camara_orgaos()`. A `tabela` (valor ou lista) é uma de 13 tabelas, no formato `area/tabela`; uma de 4 áreas, com todas as tabelas dela numa consulta; ou um dos 10 endereços curtos da API:
 
 ```python
 import raspe
 
 tipos = raspe.camara_referencias().raspar(tabela="eventos/codTipoEvento")
 varias = raspe.camara_referencias().raspar(tabela=["orgaos/codTipoOrgao", "proposicoes/codTema"])
+
+# A área inteira: as listas dela, com o nome de cada uma em `lista`
+deputados = raspe.camara_referencias().raspar(tabela="deputados")
+
+# Um endereço curto: as mesmas linhas de deputados/siglaUF
+ufs = raspe.camara_referencias().raspar(tabela="uf")
 ```
 
 As tabelas: `deputados/codSituacao`, `deputados/codTipoProfissao`, `deputados/siglaUF`, `deputados/tipoDespesa`, `eventos/codSituacaoEvento`, `eventos/codTipoEvento`, `orgaos/codSituacao`, `orgaos/codTipoOrgao`, `proposicoes/codSituacao`, `proposicoes/codTema`, `proposicoes/codTipoAutor`, `proposicoes/codTipoTramitacao` e `proposicoes/siglaTipo`. Todas têm as colunas `cod`, `sigla`, `nome` e `descricao`, em texto; a tabela que se identifica pela sigla deixa `cod` vazio.
+
+As áreas são `deputados`, `eventos`, `orgaos` e `proposicoes`. A API dá a cada lista da área um nome, às vezes diferente do da tabela (`siglaSituacao` nos deputados, `tiposTramitacao` nas proposições), e esse nome vai para a coluna `lista`, nula nas demais consultas. Os endereços curtos são `situacoesDeputado`, `uf`, `situacoesEvento`, `tiposEvento`, `situacoesOrgao`, `tiposOrgao`, `situacoesProposicao`, `tiposAutor`, `tiposTramitacao` e `tiposProposicao`, cada um com as linhas de uma das tabelas.
 
 ### Câmara: arquivos anuais
 

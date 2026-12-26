@@ -1,7 +1,8 @@
 """Contratos offline das tabelas de referência da Câmara.
 
 Samples reais de ``tests/fixtures/capture/camara_referencias.py``. Não há busca
-vazia: a ``tabela`` é uma das 13 que existem, e o schema recusa as demais.
+vazia: a ``tabela`` é uma das que existem (13 tabelas, 4 áreas, 10 endereços curtos), e o
+schema recusa as demais.
 """
 
 import pytest
@@ -40,6 +41,29 @@ def test_single_page():
     df = ScraperCamaraReferencias(debug=False).raspar(tabela="eventos/codTipoEvento")
 
     assert len(df) == 41 and df.loc[0, ["cod", "nome"]].tolist() == ["110", "Sessão Deliberativa"]
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_endereco_curto_vai_ao_proprio_caminho():
+    registrar_api(f"{API}/uf", "camara_referencias/uf")
+
+    df = ScraperCamaraReferencias(debug=False).raspar(tabela="uf")
+
+    assert len(df) == 27 and df.loc[0, ["cod", "sigla", "nome"]].tolist() == ["6", "AC", "ACRE"]
+    assert df["tabela"].eq("uf").all() and df["lista"].isna().all()
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_area_da_uma_linha_por_item_com_a_lista():
+    """A área junta as listas num objeto: cada item vira linha, com o nome da lista na API."""
+    registrar_api(f"{API}/deputados", "camara_referencias/area_deputados")
+
+    df = ScraperCamaraReferencias(debug=False).raspar(tabela="deputados")
+
+    assert list(df.columns) == ScraperCamaraReferencias.schema_saida.colunas()
+    assert df["lista"].tolist() == ["siglaUF"] * 2 + ["siglaSituacao"] * 2 + ["codTipoProfissao"] * 2
+    assert df["tabela"].eq("deputados").all()
+    assert df.loc[2, ["cod", "sigla", "nome"]].tolist() == ["", "A", "Afastado"]
 
 
 @responses.activate

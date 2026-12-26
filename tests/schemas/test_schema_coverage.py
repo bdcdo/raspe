@@ -1146,7 +1146,7 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ),
     ScraperCamaraReferencias: Registro(
         InputCamaraReferencias, OutputCamaraReferencias, ScraperCamaraReferencias, "camara_referencias",
-        _amostras("camara_referencias", "tipos_evento", "situacoes_deputado"),
+        _amostras("camara_referencias", "tipos_evento", "situacoes_deputado", "uf", "area_deputados"),
     ),
     ScraperCamaraEventos: Registro(
         InputCamaraEventos, OutputCamaraEventos, ScraperCamaraEventos, "camara_eventos",
