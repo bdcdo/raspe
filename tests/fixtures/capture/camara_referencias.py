@@ -28,20 +28,24 @@ Não há vazio: toda tabela tem linhas, e tabela fora da lista é recusada antes
 
 
 from raspe.scrapers.camara_referencias import ScraperCamaraReferencias
-from tests.fixtures.capture._util import capturar_tabela, enxugar_json, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, cortar_lista, enxugar_json, pasta_saida
 
 REFERENCIAS = (
     ("tipos_evento.json", {"tabela": "eventos/codTipoEvento"}, 1),
     ("situacoes_deputado.json", {"tabela": "deputados/codSituacao"}, 1),
     ("uf.json", {"tabela": "uf"}, 1),
 )
-AREA = (("area_deputados.json", {"tabela": "deputados"}, 1), ("area_proposicoes.json", {"tabela": "proposicoes"}, 1))
+AREA = (
+    ("area_deputados.json", {"tabela": "deputados"}, 1),
+    ("area_proposicoes.json", {"tabela": "proposicoes"}, 1),
+)
 
 
 @enxugar_json
 def _dois_por_lista(resposta: dict) -> dict:
     """Corta cada lista da área nos 2 primeiros itens."""
-    resposta["dados"] = {lista: itens[:2] for lista, itens in resposta["dados"].items()}
+    for lista in resposta["dados"]:
+        cortar_lista(resposta, "dados", lista, itens=2)
     return resposta
 
 

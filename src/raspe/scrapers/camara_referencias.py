@@ -9,10 +9,9 @@ Regras da API, vistas ao vivo em 2026-12-23:
 - As 13 tabelas de ``/referencias/<area>/<tabela>`` têm as mesmas quatro colunas
   (``cod``, ``sigla``, ``nome``, ``descricao``), todas texto; a tabela que se
   identifica pela sigla deixa ``cod`` vazio (as situações de deputado).
-- Dez endereços curtos devolvem as mesmas linhas de uma destas tabelas (visto em
-  2026-12-23) e entram como valores de ``tabela``: ``situacoesDeputado`` e ``uf`` (as de
-  deputados), ``situacoesEvento`` e ``tiposEvento``, ``situacoesOrgao`` e ``tiposOrgao``,
-  ``situacoesProposicao``, ``tiposAutor``, ``tiposTramitacao`` e ``tiposProposicao``.
+- Dez endereços curtos (``/referencias/uf``, ``/referencias/tiposEvento``...) devolvem as
+  mesmas linhas de uma destas tabelas (visto em 2026-12-23) e entram como valores de
+  ``tabela`` (a lista está em :data:`~raspe.schemas.camara_referencias.TabelaDeReferencia`).
 - ``/referencias/<area>`` junta listas da área num objeto, cada uma com o nome que a
   API lhe dá, às vezes outro que o da tabela (``siglaSituacao`` nos deputados,
   ``tiposTramitacao`` nas proposições): ``tabela="deputados"`` dá uma linha por item, e
