@@ -12,9 +12,11 @@ rodado como arquivo, o Python não põe a raiz do repositório no
 ``sys.path``. Sem ``--saida``, o sample vai para
 ``tests/camara/samples/raspar/`` e sobrescreve o commitado.
 
-As páginas passam por ``enxugar_html``.
+As páginas passam por ``enxugar_html``. ``exportacao.html`` é a exportação da
+busca de ``page_01.html``, com os resultados de todas as páginas dela.
 """
 
+import time
 
 from raspe.scrapers.camara import ScraperCamaraDeputados
 from tests.fixtures.capture._util import capturar_cenarios, enxugar_html, pasta_saida
@@ -30,7 +32,14 @@ CENARIOS = (
 
 def main() -> None:
     saida = pasta_saida(__file__, __doc__, "raspar")
-    capturar_cenarios(ScraperCamaraDeputados(debug=False), CENARIOS, saida, enxugar=enxugar_html)
+    scraper = ScraperCamaraDeputados(debug=False)
+    capturar_cenarios(scraper, CENARIOS, saida, enxugar=enxugar_html)
+    time.sleep(scraper.sleep_time)
+    query, _, _ = scraper._pedir_pagina_1(**scraper._validar_parametros(pesquisa="doenças raras"))
+    exportacao = scraper._pedir_exportacao(query)
+    if exportacao is None:
+        raise SystemExit("A exportação não trouxe todos os resultados da busca; o sample ficou como estava.")
+    (saida / "exportacao.html").write_bytes(enxugar_html(exportacao.content))
 
 
 if __name__ == "__main__":

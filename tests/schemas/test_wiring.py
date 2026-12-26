@@ -80,9 +80,7 @@ class TestMensagensDeErro:
         ],
         ids=["ano_zero", "kwarg_desconhecido"],
     )
-    def test_camara_e_senado_recusam_antes_de_buscar(self, classe, kwargs, mensagem, mocker):
-        # O construtor da Câmara visita o portal; o do Senado não faz requisição.
-        mocker.patch.object(ScraperCamaraDeputados, "_prep_scrape", return_value={})
+    def test_camara_e_senado_recusam_antes_de_buscar(self, classe, kwargs, mensagem):
         with pytest.raises(ValidationError, match=mensagem):
             classe().raspar(pesquisa="saúde", **kwargs)
 
