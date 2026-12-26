@@ -143,9 +143,9 @@ def _caminhos(classe: type[APIScraper], chave: str | None, rota: Rota) -> list[s
         return caminhos
     valores = _literais(classe.schema_entrada.model_fields[chave].annotation)
     # Os demais parâmetros do caminho ({ano}, {mes}) ficam como estão.
-    outros = {nome: f"{{{nome}}}" for nome in {*rota.no_caminho, 'mes'}}
+    outros = {nome: f"{{{nome}}}" for caminho in caminhos for nome in re.findall(r"{(\w+)}", caminho)}
     por_valor = [
-        caminho.format(**outros, **re.fullmatch(rota.padrao_id, valor).groupdict())
+        caminho.format(**(outros | re.fullmatch(rota.padrao_id, valor).groupdict()))
         for caminho in caminhos for valor in valores
     ]
     return por_valor or caminhos

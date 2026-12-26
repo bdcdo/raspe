@@ -217,25 +217,19 @@ class Rota:
                 f"Rota {self.caminho}: os caminhos de 'formatos' precisam dos mesmos campos do caminho, e o formato "
                 f"padrão ({FORMATO_PADRAO!r}) é o próprio caminho; vieram {self.formatos}."
             )
-        esperados = [campo for campo in campos if campo != 'data_fim']
-        if self.caminho_do_dia is not None and (
-            'data_inicio' not in esperados or sorted(_CAMPO_DO_CAMINHO.findall(self.caminho_do_dia)) != esperados
-            or 'data_fim' in self.filtros or self.formatos
+        fixos = [campo for campo in campos if campo not in ('data_inicio', 'data_fim')]
+        for nome, recorte, campo_do_recorte in (
+            ('caminho_do_dia', self.caminho_do_dia, 'data_inicio'), ('caminho_do_mes', self.caminho_do_mes, 'mes'),
         ):
-            raise TypeError(
-                f"Rota {self.caminho}: 'caminho_do_dia' leva os campos do caminho menos {{data_fim}}, com "
-                f"{{data_inicio}}, sem 'data_fim' em 'filtros' e sem 'formatos'; veio {self.caminho_do_dia!r}."
-            )
-        do_mes = sorted([*(campo for campo in esperados if campo != 'data_inicio'), 'mes'])
-        if self.caminho_do_mes is not None and (
-            'data_inicio' not in esperados or sorted(_CAMPO_DO_CAMINHO.findall(self.caminho_do_mes)) != do_mes
-            or 'data_fim' in self.filtros or self.formatos
-        ):
-            raise TypeError(
-                f"Rota {self.caminho}: 'caminho_do_mes' leva os campos do caminho menos {{data_inicio}} e "
-                f"{{data_fim}}, mais {{mes}}, sem 'data_fim' em 'filtros' e sem 'formatos'; "
-                f"veio {self.caminho_do_mes!r}."
-            )
+            if recorte is not None and (
+                'data_inicio' not in campos or 'data_fim' in self.filtros or self.formatos
+                or sorted(_CAMPO_DO_CAMINHO.findall(recorte)) != sorted([*fixos, campo_do_recorte])
+            ):
+                raise TypeError(
+                    f"Rota {self.caminho}: {nome!r} pede {{data_inicio}} no caminho e leva os campos dele, com "
+                    f"{{{campo_do_recorte}}} no lugar das datas, sem 'data_fim' em 'filtros' e sem 'formatos'; "
+                    f"veio {recorte!r}."
+                )
 
     def _conferir_calendario(self) -> None:
         """Levanta ``TypeError`` se a rota ``calendario`` sair das combinações de :meth:`__post_init__`."""
@@ -360,10 +354,7 @@ def _tem_valor(valor: Any) -> bool:
 
 def _mes_inteiro(inicio: str | None, fim: str | None) -> bool:
     """Diz se o período (YYYY-MM-DD) vai do dia 1 ao último dia de um mês do calendário."""
-    if not (inicio and fim and inicio.endswith('-01') and inicio[:7] == fim[:7]):
-        return False
-    ano, mes = int(inicio[:4]), int(inicio[5:7])
-    return int(fim[8:]) == calendar.monthrange(ano, mes)[1]
+    return bool(inicio and fim) and _meses(inicio, fim) == [(inicio, fim)]
 
 
 def _dia_seguinte(dia: str) -> str:
