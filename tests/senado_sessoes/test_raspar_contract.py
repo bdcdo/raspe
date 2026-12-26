@@ -14,6 +14,7 @@ from raspe.schemas import (
     OutputSenadoSessoesCongresso,
     OutputSenadoSessoesDetalhes,
     OutputSenadoSessoesPauta,
+    OutputSenadoSessoesProximas,
     OutputSenadoSessoesRealizadas,
     OutputSenadoSessoesResultados,
     OutputSenadoSessoesResultadosCongresso,
@@ -25,14 +26,16 @@ from raspe.scrapers.senado_sessoes import (
     ScraperSenadoSessoesCongresso,
     ScraperSenadoSessoesDetalhes,
     ScraperSenadoSessoesPauta,
+    ScraperSenadoSessoesProximas,
     ScraperSenadoSessoesRealizadas,
     ScraperSenadoSessoesResultados,
     ScraperSenadoSessoesResultadosCongresso,
     ScraperSenadoSessoesResumo,
 )
-from tests._helpers import registrar_api, registrar_erro_senado
+from tests._helpers import amostra_api, registrar_api, registrar_erro_senado, registrar_ical_api
 
 API = "https://legis.senado.leg.br/dadosabertos/plenario"
+ICAL = f"{API}/agenda/atual/iCal"
 
 
 def _registrar(caminho: str, amostra: str) -> None:
@@ -644,3 +647,52 @@ class TestRealizadas:
 
         assert df.empty
         assert list(df.columns) == OutputSenadoSessoesRealizadas.colunas()
+
+
+class TestProximas:
+    @pytest.fixture
+    def scraper(self):
+        return ScraperSenadoSessoesProximas(debug=False)
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_typical_um_evento_por_linha(self, scraper):
+        registrar_ical_api(ICAL, "senado_sessoes_proximas/typical")
+
+        df = scraper.raspar()
+
+        assert list(df.columns) == OutputSenadoSessoesProximas.colunas()
+        assert df["uid"].tolist() == [607290]
+        linha = df.iloc[0]
+        assert (linha["dtstart"], linha["dtend"], linha["organizer"]) == ("20270105T093000", "20270105T133000", "CN")
+        assert linha["summary"] == "Sessão solene  às 9:30h."
+        # A linha dobrada no meio do texto volta inteira, com o espaço que vinha antes da dobra, e os escapes
+        # (\n, \,) viram o caractere.
+        assert "receber o compromisso e dar posse" in linha["description"]
+        assert linha["description"].startswith("Dia: terça-feira, 9 horas  e 30 minutos\n\nLocal: Plenário d")
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_no_results_corpo_vazio(self, scraper):
+        """A agenda sem eventos vem com 200 e corpo vazio (o iCal das comissões, no recesso de dezembro de 2026)."""
+        registrar_ical_api(ICAL, None)
+
+        df = scraper.raspar()
+
+        assert df.empty
+        assert list(df.columns) == OutputSenadoSessoesProximas.colunas()
+
+    @pytest.mark.parametrize("corpo", [
+        "<html>Em manutenção</html>".encode(), "<html>Em manutenção</html>".encode("latin-1"),
+    ], ids=["html", "fora_de_utf8"])
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_corpo_que_nao_e_calendario_levanta_erro(self, scraper, corpo):
+        responses.add(responses.GET, ICAL, body=corpo, content_type="text/html")
+
+        with pytest.raises(APIError, match="não é um calendário iCal"):
+            scraper.raspar()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_calendario_com_bom_e_lido(self, scraper):
+        responses.add(responses.GET, ICAL, content_type="text/calendar",
+                      body=b"\xef\xbb\xbf" + amostra_api("senado_sessoes_proximas/typical.ics"))
+
+        assert scraper.raspar()["uid"].tolist() == [607290]

@@ -6,15 +6,16 @@ Servem a ``raspe.senado_sessoes()`` (a agenda do plenário), a
 ``raspe.senado_sessoes_resultados()``, a ``raspe.senado_sessoes_congresso()`` (a agenda do
 Congresso) e a ``raspe.senado_sessoes_resultados_congresso()``, que cruzam pelo código da sessão:
 ``codigo_sessao`` nas agendas e nos resultados, ``id_sessao`` (o ``codigo`` do detalhe e do resumo,
-o ``codigo_encontro_legislativo`` da pauta e da realizada) nas tabelas por sessão. Também a
-``raspe.senado_legislaturas()``.
+o ``codigo_encontro_legislativo`` da pauta e da realizada) nas tabelas por sessão e ``uid`` na
+``raspe.senado_sessoes_proximas()``. Também a ``raspe.senado_legislaturas()``.
 
 As agendas, os resultados e a legislatura são XML convertido, e a pauta, o detalhe, o
 resumo e a realizada, JSON do sistema do plenário: todas mandam os números como texto
 (``"448189"``), e o raspador os converte nas colunas declaradas ``int``. Os demais valores
 vêm como a API os escreve, inclusive ``"S"``/``"N"`` e as datas (AAAA-MM-DD na agenda,
 AAAA-MM-DD HH:MM:SS no detalhe e na realizada, DD/MM/AAAA HH:MM:SS no resumo e, nos
-resultados, AAAA-MM-DD até 2018 e DD/MM/AAAA depois).
+resultados, AAAA-MM-DD até 2018 e DD/MM/AAAA depois). As próximas sessões vêm de um calendário
+iCal, com as datas em AAAAMMDDTHHMMSS.
 """
 
 from typing import Any
@@ -75,6 +76,10 @@ class InputSenadoLegislaturas(InputBase):
     data: Dia | list[Dia] = campo_de_ids(
         "Dia cuja legislatura se quer, em YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD.", "2024-12-19", obrigatorio=True
     )
+
+
+class InputSenadoSessoesProximas(InputBase):
+    """Parâmetros de ``ScraperSenadoSessoesProximas.raspar()``: nenhum, a API dá os próximos 30 dias."""
 
 
 class InputSenadoPorSessao(InputBase):
@@ -1360,6 +1365,40 @@ class OutputSenadoLegislaturas(OutputRaiz):
         }]],
     )
     data: str | None = Field(default=None, description="Dia pedido em `data` (AAAA-MM-DD).", examples=["2024-12-19"])
+
+
+class OutputSenadoSessoesProximas(OutputRaiz):
+    """Saída de ``ScraperSenadoSessoesProximas.raspar()``: uma sessão (evento do iCal) por linha.
+
+    As colunas são as propriedades do evento, em minúsculas, com os valores como o calendário os escreve.
+    """
+
+    dtstamp: str | None = Field(
+        default=None,
+        description="Hora em que a API gerou o calendário (AAAAMMDDTHHMMSSZ, em UTC): a da consulta, não a da sessão.",
+        examples=["20261225T223440Z"],
+    )
+    dtstart: str = Field(
+        description="Início previsto (AAAAMMDDTHHMMSS, sem fuso, na hora de Brasília).", examples=["20270105T093000"]
+    )
+    dtend: str | None = Field(
+        default=None, description="Fim previsto (AAAAMMDDTHHMMSS, sem fuso).", examples=["20270105T133000"]
+    )
+    summary: str | None = Field(
+        default=None, description="Título: o tipo da sessão e a hora.", examples=["Sessão solene  às 9:30h."]
+    )
+    location: str | None = Field(default=None, description="Local.", examples=["Plenário da Câmara dos Deputados"])
+    uid: int = Field(
+        description="Código da sessão, como `codigo_sessao` de `raspe.senado_sessoes()` e `id_sessao` das tabelas "
+        "por sessão.",
+        examples=[607290],
+    )
+    organizer: str | None = Field(default=None, description="Casa: SF (Senado) ou CN (Congresso).", examples=["CN"])
+    description: str | None = Field(
+        default=None,
+        description="Dia, horário, local, tipo de presença, situação e finalidade, em linhas.",
+        examples=["Tipo de presença: Presencial\n\nSituação: Convocada"],
+    )
 
 
 class OutputSenadoSessoesResumo(OutputRaiz):

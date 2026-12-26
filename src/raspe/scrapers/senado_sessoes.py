@@ -1,6 +1,6 @@
 """Sessões plenárias do Senado e do Congresso e legislaturas pela API oficial de Dados Abertos.
 
-Oito tabelas de sessões, que cruzam pelo código da sessão (``codigo_sessao`` nas agendas e nos
+Nove tabelas de sessões, que cruzam pelo código da sessão (``codigo_sessao`` nas agendas e nos
 resultados, ``id_sessao`` nas tabelas por sessão), e a das legislaturas:
 
 - ``raspe.senado_sessoes()``: a agenda do plenário num período (``data_inicio``,
@@ -19,6 +19,8 @@ resultados, ``id_sessao`` nas tabelas por sessão), e a das legislaturas:
   em que ela acontece, com o código e a sigla do tipo de sessão;
 - ``raspe.senado_sessoes_resultados_congresso()``: o resultado das sessões do Congresso em dias
   dados (``data_sessao``), uma sessão por linha, com os itens em lista;
+- ``raspe.senado_sessoes_proximas()``: a agenda do plenário dos 30 dias seguintes ao da consulta,
+  em iCal, um evento do calendário por linha;
 - ``raspe.senado_legislaturas()``: a legislatura de dias dados (``data``), com as sessões
   legislativas.
 
@@ -56,6 +58,9 @@ Regras da API, vistas ao vivo em 2026-12-24:
   apreciado também vem. O código da sessão só cruza com o da agenda desde 15/08/2024; antes, é
   o do sistema do Congresso. De abril de 2017 a 2019 não traz nada, e de 2020 a 2022 falta parte
   dos dias de sessão (54 de 80).
+- ``/plenario/agenda/atual/iCal`` é um calendário iCal (``text/calendar``), e responde 406 ao pedido só
+  de JSON. O evento traz o início e o fim (AAAAMMDDTHHMMSS, sem fuso), o título, o local, a Casa e um
+  texto com a situação e a finalidade; o ``UID`` é o código da sessão (visto em 2026-12-25).
 - ``/plenario/legislatura/{data}`` traz a legislatura do dia, também a futura já marcada (a 58ª
   em 2030); antes da primeira, nada.
 - O resumo da sessão (``/plenario/encontro/{codigo}/resumo``) traz, em outro formato e com
@@ -85,12 +90,13 @@ Exemplo:
 import warnings
 from typing import Any
 
-from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper
+from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper, SenadoICalScraper
 from ..schemas.senado_sessoes import (
     InputSenadoLegislaturas,
     InputSenadoPorSessao,
     InputSenadoSessoes,
     InputSenadoSessoesCongresso,
+    InputSenadoSessoesProximas,
     InputSenadoSessoesResultados,
     InputSenadoSessoesResultadosCongresso,
     OutputSenadoLegislaturas,
@@ -98,6 +104,7 @@ from ..schemas.senado_sessoes import (
     OutputSenadoSessoesCongresso,
     OutputSenadoSessoesDetalhes,
     OutputSenadoSessoesPauta,
+    OutputSenadoSessoesProximas,
     OutputSenadoSessoesRealizadas,
     OutputSenadoSessoesResultados,
     OutputSenadoSessoesResultadosCongresso,
@@ -345,3 +352,17 @@ class ScraperSenadoLegislaturas(SenadoAPIScraper):
     registros = ("*", "Legislaturas", "Legislatura")
     listas = {"SessoesLegislativas": "SessaoLegislativa"}
     rotas = {'data': Rota("/plenario/legislatura/{id}", formato_data=AAAAMMDD)}
+
+
+class ScraperSenadoSessoesProximas(SenadoICalScraper):
+    """Agenda do plenário dos próximos 30 dias em iCal (``/plenario/agenda/atual/iCal``): uma sessão por linha.
+
+    As sessões do Senado e do Congresso, do dia da consulta a 30 dias depois. Cada linha é um
+    evento do calendário, com as propriedades dele como colunas (``dtstart``, ``summary``...);
+    ``uid`` é o código da sessão.
+    """
+
+    nome = "SENADO_SESSOES_PROXIMAS"
+    schema_entrada = InputSenadoSessoesProximas
+    schema_saida = OutputSenadoSessoesProximas
+    rotas = {None: Rota("/plenario/agenda/atual/iCal")}

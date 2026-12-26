@@ -192,6 +192,7 @@ from .scrapers.senado_sessoes import (
     ScraperSenadoSessoesCongresso,
     ScraperSenadoSessoesDetalhes,
     ScraperSenadoSessoesPauta,
+    ScraperSenadoSessoesProximas,
     ScraperSenadoSessoesRealizadas,
     ScraperSenadoSessoesResultados,
     ScraperSenadoSessoesResultadosCongresso,
@@ -3052,6 +3053,28 @@ def senado_sessoes_realizadas(**kwargs: Any) -> ScraperSenadoSessoesRealizadas:
     return ScraperSenadoSessoesRealizadas(**kwargs)
 
 
+def senado_sessoes_proximas(**kwargs: Any) -> ScraperSenadoSessoesProximas:
+    """
+    Cria um raspador para a agenda do plenário do Senado e do Congresso dos próximos 30 dias, em iCal (API de Dados
+    Abertos).
+
+    Uma sessão por linha, do dia da consulta a 30 dias depois, com as propriedades do evento do calendário como
+    colunas (``dtstart``, ``summary``, ``location``, ``organizer``, ``description``); ``uid`` é o código da sessão.
+    ``raspar()`` não pede parâmetros. Para um período qualquer, com mais campos, use ``senado_sessoes()``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoSessoesProximas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_sessoes_proximas().raspar()
+    """
+    return ScraperSenadoSessoesProximas(**kwargs)
+
+
 def senado_senadores(**kwargs: Any) -> ScraperSenadoSenadores:
     """
     Cria um raspador para os senadores em exercício hoje (API de Dados Abertos do Senado).
@@ -3700,6 +3723,7 @@ __all__ = [
     "senado_legislaturas",
     "senado_sessoes_resumo",
     "senado_sessoes_realizadas",
+    "senado_sessoes_proximas",
     "senado_senadores",
     "senado_senadores_afastados",
     "senado_senadores_legislatura",

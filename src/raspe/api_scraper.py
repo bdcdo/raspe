@@ -50,7 +50,7 @@ import pandas as pd
 import requests
 
 from .base_scraper import BaseScraper
-from .corpo_json import TRECHO, exigir_csv, exigir_json, ler_json
+from .corpo_json import TRECHO, exigir_csv, exigir_ical, exigir_json, ler_json
 from .exceptions import APIError, ValidationError
 from .schemas.base import _aceita_nulo, _tipos, campos_de_dia
 from .utils import API_CAMARA, API_SENADO, API_SENADO_ADM, nivel_de_pilha_fora_do_pacote
@@ -401,6 +401,8 @@ _BOOLEANO_CSV = {"S": True, "N": False, "true": True, "false": False}
 
 # Accept da consulta em CSV.
 _ACCEPT_CSV = "text/csv, application/json"
+# Accept das agendas em iCal: a API responde 406 ao pedido só de JSON, e o erro vem em JSON.
+_ACCEPT_ICAL = "text/calendar, application/json"
 
 # Número escrito à brasileira, com vírgula decimal e, se houver, ponto de milhar: ``1.915,00``, ``-0,5``.
 _NUMERO_COM_VIRGULA = r"-?(?:\d{1,3}(?:\.\d{3})+|\d+),\d+"
@@ -534,7 +536,7 @@ class APIScraper(BaseScraper):
         return self._url
 
     @property
-    def type(self) -> Literal['JSON', 'HTML', 'CSV']:
+    def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS']:
         """O formato da consulta em curso: ``CSV`` quando ``formato='csv'``, ``JSON`` nas demais."""
         return 'CSV' if self._formato == 'csv' else 'JSON'
 
@@ -939,7 +941,7 @@ class APIScraper(BaseScraper):
         pasta = super()._download_data(**kwargs)
         if self._total_esperado is not None:
             planos = [
-                plano for arquivo in sorted(glob.glob(os.path.join(pasta, "*.json")))
+                plano for arquivo in sorted(glob.glob(os.path.join(pasta, f"*.{self.type.lower()}")))
                 for plano in self._planos_da_pagina(arquivo)
             ]
             # Registro novo no meio da ordenação desloca as páginas: um item sai repetido e outro some, e
@@ -1593,3 +1595,85 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
             if coluna in df.columns and _dtype(campo.annotation) == "float64":
                 df[coluna] = _ponto_decimal(df[coluna])
         return super()._tipar(df)
+
+
+# Linha de conteúdo do iCal (RFC 5545, 3.1): nome, parâmetros (o valor entre aspas pode ter ``:``) e valor.
+_LINHA_ICAL = re.compile(r'([^:;]+)((?:;[^:;=]+=(?:"[^"]*"|[^:;]*))*):(.*)')
+
+
+def ler_ical(texto: str) -> list[dict[str, str]]:
+    r"""Os eventos (``VEVENT``) de um calendário iCal, um dicionário por evento.
+
+    Desdobra as linhas continuadas e tira os escapes do formato (``\n`` vira quebra de linha;
+    ``\,``, ``\;`` e ``\\``, o caractere). As chaves são os nomes das propriedades, como o
+    calendário os escreve (``DTSTART``); os parâmetros (``;TZID=...``) ficam de fora. A
+    propriedade repetida num evento fica com o primeiro valor, e as dos componentes de dentro
+    do evento (o alarme, ``VALARM``), de fora. ``BEGIN`` e ``END`` valem em qualquer caixa.
+
+    Args:
+        texto: O calendário.
+
+    Returns:
+        list[dict[str, str]]: Um dicionário por evento, na ordem do calendário.
+
+    Examples:
+        >>> ler_ical("BEGIN:VEVENT\r\nUID:1\r\nSUMMARY:Sessão\\, às 9h\r\nEND:VEVENT\r\n")
+        [{'UID': '1', 'SUMMARY': 'Sessão, às 9h'}]
+    """
+    linhas = re.sub(r"\n[ \t]", "", texto.replace("\r\n", "\n")).split("\n")
+    eventos: list[dict[str, str]] = []
+    evento: dict[str, str] | None = None
+    dentro = 0  # componentes abertos dentro do evento
+    for linha in linhas:
+        marca = linha.strip().upper()
+        if evento is None:
+            if marca == "BEGIN:VEVENT":
+                evento = {}
+        elif marca.startswith("BEGIN:"):
+            dentro += 1
+        elif marca.startswith("END:"):
+            if dentro:
+                dentro -= 1
+            else:
+                eventos.append(evento)
+                evento = None
+        elif not dentro and (casada := _LINHA_ICAL.fullmatch(linha)):
+            valor = re.sub(r"\\([\\;,nN])", lambda m: "\n" if m[1] in "nN" else m[1], casada[3])
+            evento.setdefault(casada[1].upper(), valor)
+    return eventos
+
+
+class SenadoICalScraper(SenadoAPIScraper):
+    """Base das agendas do Senado em iCal (``text/calendar``): um evento (``VEVENT``) por registro.
+
+    As propriedades do evento viram colunas com o nome em minúsculas (``DTSTART`` dá ``dtstart``), lidas
+    por :func:`ler_ical`. A página é gravada como veio, em ``.ics``; o corpo vazio é a agenda sem eventos.
+    """
+
+    def __init__(self, debug: bool = True):
+        super().__init__(debug)
+        self.session.headers["Accept"] = _ACCEPT_ICAL
+
+    @property
+    def type(self) -> Literal['ICS']:
+        """``ICS``: as páginas são calendários, gravados em ``.ics``."""
+        return 'ICS'
+
+    def _find_n_pags(self, r0: requests.Response) -> int:
+        """Uma página com eventos; nenhuma com o corpo vazio ou o calendário sem eventos.
+
+        Raises:
+            APIError: Se a API recusar a consulta (4xx) ou se o corpo não for um calendário.
+        """
+        self._levantar_se_recusada(r0)
+        return 1 if r0.content.strip() and ler_ical(exigir_ical(r0, self.nome_buscador)) else 0
+
+    def _gravar_pagina(self, r: requests.Response, arquivo: str) -> None:
+        """Grava o calendário como veio (em UTF-8, sem o BOM)."""
+        with open(arquivo, "w", encoding="utf-8", newline="") as f:
+            f.write(exigir_ical(r, self.nome_buscador))
+
+    def _planos_da_pagina(self, path: str) -> list[dict[str, Any]]:
+        """Os eventos achatados de um calendário gravado."""
+        with open(path, encoding="utf-8", newline="") as f:
+            return [achatar(evento) for evento in ler_ical(f.read())]

@@ -6,7 +6,8 @@ repos:
         # As tabelas de examples/datasets/ guardam o texto como o site publicou, inclusive
         # espaços antes das quebras de linha dentro de células. Aparar esses espaços mudaria
         # o dado bruto que o exemplo 4 salva justamente para poder refazer a limpeza.
-        exclude: ^examples/datasets/
+        # No iCal dos samples, o espaço antes da quebra é parte do valor da linha dobrada.
+        exclude: ^examples/datasets/|\.ics$
       - id: end-of-file-fixer
       - id: check-yaml
       # Sem estes argumentos, os dois hooks olham o índice e o estado de merge,

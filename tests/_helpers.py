@@ -150,6 +150,26 @@ def registrar_csv_api(
                        headers=None if "csv" in tipo else {"Content-Disposition": "attachment; filename=dados.csv"})
 
 
+def registrar_ical_api(url: str, amostra: str | None, **params: str) -> None:
+    """Como :func:`registrar_api`, para a agenda em iCal (``text/calendar``).
+
+    Exige o Accept do iCal: só com o do JSON, a API do Senado responde 406.
+
+    Args:
+        url: Endereço da rota, sem a query.
+        amostra: ``<tabela>/<cenário>``, sem ``.ics`` (ver :func:`amostra_api`); ``None`` é o corpo vazio
+            da agenda sem eventos.
+        **params: A query, que tem de ser exatamente esta.
+    """
+    responses.add(
+        responses.GET, url,
+        body=b"" if amostra is None else amostra_api(f"{amostra}.ics"),
+        content_type="text/calendar",
+        match=[matchers.query_param_matcher(params),
+               matchers.header_matcher({"Accept": "text/calendar, application/json"})],
+    )
+
+
 def _registrar_amostra(
     url: str, arquivo: str, tipo: str, params: dict[str, str], *extras: Any,
     headers: dict[str, str] | None = None,

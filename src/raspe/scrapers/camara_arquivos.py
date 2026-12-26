@@ -98,7 +98,7 @@ class ScraperCamaraArquivos(BaseScraper):
         return ARQUIVOS_CAMARA
 
     @property
-    def type(self) -> Literal['JSON', 'HTML', 'CSV']:
+    def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS']:
         return 'CSV'
 
     @property
