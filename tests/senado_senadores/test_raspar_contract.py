@@ -154,9 +154,15 @@ class TestLegislatura:
         }
         assert {"56", "57"} <= numeros
 
-    def test_legislatura_ou_intervalo_e_obrigatorio(self):
-        with pytest.raises(ValidationError, match="legislatura_inicio"):
-            ScraperSenadoSenadoresLegislatura(debug=False).raspar(uf="SP")
+    @pytest.mark.parametrize(("params", "mensagem"), [
+        ({"uf": "SP"}, "informe 'legislatura' ou o intervalo"),
+        ({"legislatura_inicio": 55}, "informe 'legislatura' ou o intervalo"),
+        ({"legislatura": 57, "legislatura_inicio": 55}, "não os dois"),
+        ({"legislatura_inicio": 0, "legislatura_fim": 57}, "legislatura_inicio"),
+    ])
+    def test_legislatura_ou_intervalo_inteiro(self, params, mensagem):
+        with pytest.raises(ValidationError, match=mensagem):
+            ScraperSenadoSenadoresLegislatura(debug=False).raspar(**params)
 
     def test_intervalo_invertido_recusa(self):
         with pytest.raises(ValidationError, match="não pode ser posterior"):

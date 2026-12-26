@@ -172,7 +172,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   pede até o dia seguinte e corta pelo dia da votação (#29).
 - Adicionados os senadores pela API oficial de Dados Abertos do Senado: `raspe.senado_senadores()` (em exercício,
   por `uf` e `participacao`), `raspe.senado_senadores_afastados()`, `raspe.senado_senadores_legislatura()` (por
-  `legislatura`, valor ou lista, ou pelo intervalo `legislatura_inicio`/`legislatura_fim`, numa consulta) e as tabelas por senador `senado_senadores_detalhes()`,
+  `legislatura`, valor ou lista, ou pelo intervalo `legislatura_inicio`/`legislatura_fim`, numa consulta) e as
+  tabelas por senador `senado_senadores_detalhes()`,
   `senado_senadores_profissoes()`, `senado_senadores_mandatos()`, `senado_senadores_licencas()`,
   `senado_senadores_historico_academico()`, `senado_senadores_filiacoes()`, `senado_senadores_comissoes()` e
   `senado_senadores_cargos()`, que recebem `id_senador` (valor ou lista) (#29).
