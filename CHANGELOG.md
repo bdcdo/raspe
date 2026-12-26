@@ -131,6 +131,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o raspador `raspe.receita()`, que lista os atos do portal de normas da Receita Federal
   (`normas.receita.fazenda.gov.br`), com os filtros `pesquisa`, `ano`, `numero`, `tipo`, `orgao`, `data_inicio`,
   `data_fim` e `apenas_vigentes` e onze colunas por ato.
+- Adicionadas duas tabelas por ato do portal de normas da Receita Federal, que recebem em `id_ato` o `id` de
+  `raspe.receita()` (valor ou lista): `raspe.receita_textos()`, com o texto original, o compilado e o anotado, e
+  `raspe.receita_relacoes()`, com os atos que cada ato altera ou revoga e os que o alteram ou revogam.
 - Adicionados os eventos da Câmara pela API oficial de Dados Abertos: `raspe.camara_eventos()` (por período, com
   `id_deputado` ou `id_orgao`, tipo de evento, situação e tipo de órgão), que exige `data_inicio` e devolve um par
   (evento, órgão) por linha, e `raspe.camara_eventos_detalhes()`, `raspe.camara_eventos_deputados()`,

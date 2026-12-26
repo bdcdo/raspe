@@ -55,6 +55,7 @@ from raspe.schemas import (
     InputNYT,
     InputPresidencia,
     InputReceita,
+    InputReceitaPorAto,
     InputSaudeLegis,
     InputSenado,
     InputSenadoAdmSemFiltro,
@@ -189,6 +190,8 @@ from raspe.schemas import (
     OutputPresidencia,
     OutputRaiz,
     OutputReceita,
+    OutputReceitaRelacoes,
+    OutputReceitaTextos,
     OutputSaudeLegis,
     OutputSenado,
     OutputSenadoAtasAcionamentos,
@@ -367,6 +370,7 @@ from raspe.scrapers.ipea import ScraperIpea
 from raspe.scrapers.nyt import ScraperNYT
 from raspe.scrapers.presidencia import ScraperPresidencia
 from raspe.scrapers.receita import ScraperReceita
+from raspe.scrapers.receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
 from raspe.scrapers.saudelegis import ScraperSaudeLegis
 from raspe.scrapers.senado import ScraperSenadoFederal
 from raspe.scrapers.senado_adm import (
@@ -980,6 +984,14 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
         ("senado_discursos_texto/510287.txt", "senado_discursos_texto/452027.txt"),
     ),
     ScraperReceita: Registro(InputReceita, OutputReceita, ScraperReceita, "receita", _PAGINAS_JSON),
+    ScraperReceitaTextos: Registro(
+        InputReceitaPorAto, OutputReceitaTextos, ScraperReceitaTextos, "receita_atos",
+        _amostras("receita_textos", "ato_01", "ato_02", "anexo_html", "so_original"),
+    ),
+    ScraperReceitaRelacoes: Registro(
+        InputReceitaPorAto, OutputReceitaRelacoes, ScraperReceitaRelacoes, "receita_atos",
+        _amostras("receita_relacoes", "ato_01", "ato_02"),
+    ),
     ScraperCamaraVotacoes: Registro(
         InputCamaraVotacoes, OutputCamaraVotacoes, ScraperCamaraVotacoes, "camara_votacoes", _VOTACOES_CAMARA
     ),

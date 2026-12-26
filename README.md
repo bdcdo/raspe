@@ -234,6 +234,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
 | Receita Federal | `raspe.receita()` | Atos do portal de normas da Receita: instruções normativas, portarias, soluções de consulta e outros |
+| Receita Federal (por ato) | `raspe.receita_textos()`, `receita_relacoes()` | Texto integral de cada ato e os atos que ele altera ou revoga, ou que o alteram ou revogam |
 | CAPES | `raspe.capes()` | Metadados de artigos do Portal de Periódicos da CAPES |
 | NYT | `raspe.nyt(api_key="...")` | Artigos do New York Times (requer API key) |
 | **SaudeLegis** | `raspe.saudelegis()` | Normas do Ministério da Saúde (requer browser) |
@@ -383,9 +384,37 @@ df = raspe.receita().raspar(numero="2121", ano=2022, tipo="IN")
 - `tipo`: nome (`"Instrução Normativa"`) ou sigla (`"IN"`); `orgao`: sigla (`"RFB"`, `"Cosit"`). Um valor que o portal não tem levanta `ValidationError`, com o endereço da lista.
 - `apenas_vigentes=True`: tira os atos que não estão vigentes na data da busca.
 
-Sem filtro nenhum, a busca traz a base inteira (cerca de 117 mil atos em dezembro de 2026); use `paginas` para testar antes. O raspador traz a ementa e o endereço de cada ato (`url`), e não o texto integral.
+Sem filtro nenhum, a busca traz a base inteira (cerca de 117 mil atos em dezembro de 2026); use `paginas` para testar antes. A busca traz a ementa de cada ato; o texto integral e as relações com outros atos estão em duas tabelas próprias, que recebem o `id` da busca.
 
 Para séries no tempo, veja antes o que o portal cobre em cada ano: de 2012 para 2013, o número de atos passa de 1.000 para 9.286, sobretudo com a entrada de atos das unidades locais.
+
+#### Texto integral e relações entre atos
+
+| Comando | Uma linha por | Filtro |
+| --- | --- | --- |
+| `raspe.receita_textos()` | ato | `id_ato` |
+| `raspe.receita_relacoes()` | relação entre o ato pedido e outro | `id_ato` |
+
+```python
+import raspe
+
+atos = raspe.receita().raspar(pesquisa="drawback", ano=2020)
+ids = atos["id"].tolist()
+textos = raspe.receita_textos().raspar(id_ato=ids)
+relacoes = raspe.receita_relacoes().raspar(id_ato=ids)
+
+completo = atos.merge(textos.drop(columns=["data_publicacao", "vigente"]), left_on="id", right_on="id_ato")
+```
+
+`id_ato` aceita um valor ou uma lista, com uma consulta por ato, e volta como coluna. O texto vem em três versões:
+
+- `texto_original`: como foi publicado.
+- `texto_compilado`: a última redação de cada dispositivo, sem os revogados. No ato revogado, é a última redação antes da revogação.
+- `texto_anotado`: todas as redações, com as anotações do portal entre colchetes (`[Redação dada pelo(a) ...]`).
+
+Tabela em HTML entra com o texto dela; anexo em PDF, Word ou imagem, só com o nome do arquivo. Nas relações, `direcao` diz se o ato pedido fez (`feita`) ou sofreu (`sofrida`) a alteração, revogação ou retificação; a mesma relação aparece nos dois atos, e quem pede os dois recebe duas linhas.
+
+O ato que o portal não abre fica fora do resultado, e um aviso diz qual foi. Alguns atos muito longos demoram minutos: se um deles passar do limite, aumente-o antes da coleta, com `raspador.timeout = (10, 600)`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
