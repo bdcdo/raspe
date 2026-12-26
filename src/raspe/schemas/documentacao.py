@@ -76,7 +76,8 @@ def fabricas_por_raspador() -> dict[str, list[str]]:
     Lê o fonte de ``raspe/__init__.py`` em vez de chamar as fábricas, porque
     algumas exigem credencial (``nyt``) e outras importam o Playwright. Conta
     como fábrica a função listada em ``raspe.__all__`` que devolve a chamada de
-    uma classe, como em ``return ScraperCFM(**kwargs)``.
+    uma classe de :mod:`raspe.scrapers`, como em
+    ``return scrapers.ScraperCFM(**kwargs)``.
 
     Returns:
         Nome da classe para a lista ordenada de nomes de fábrica.
@@ -91,9 +92,9 @@ def fabricas_por_raspador() -> dict[str, list[str]]:
             if (
                 isinstance(interno, ast.Return)
                 and isinstance(interno.value, ast.Call)
-                and isinstance(interno.value.func, ast.Name)
+                and isinstance(interno.value.func, ast.Attribute)
             ):
-                fabricas.setdefault(interno.value.func.id, []).append(no.name)
+                fabricas.setdefault(interno.value.func.attr, []).append(no.name)
     return {classe: sorted(nomes) for classe, nomes in fabricas.items()}
 
 

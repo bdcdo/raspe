@@ -357,6 +357,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `DeprecationWarning`. Para mudar a pasta dos arquivos baixados, atribua `raspador.download_path`.
 
 ### Removido
+- Removidas as classes de raspador da raiz do pacote (`raspe.ScraperCFM`, `from raspe import ScraperCFM`), que
+  estavam lá sem constar do `__all__`. Use a função da fonte (`raspe.cfm()`) ou importe a classe de `raspe.scrapers`.
 - Removido scraper CNJ (`comunicaCNJ`); migrado para `jtrecenti/juscraper`
   como agregador `comunica_cnj`. Quem dependia de `raspe.cnj()` deve usar
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.

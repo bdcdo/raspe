@@ -17,6 +17,7 @@ Exemplo de uso:
 from importlib.metadata import version
 from typing import Any
 
+from . import scrapers
 from .exceptions import SeleniumError  # Alias para compatibilidade
 from .exceptions import (
     APIError,
@@ -27,208 +28,6 @@ from .exceptions import (
     ScraperError,
     ValidationError,
 )
-from .scrapers.ans import ScraperANS
-from .scrapers.anvisa import ScraperANVISA
-from .scrapers.camara import ScraperCamaraDeputados
-from .scrapers.camara_arquivos import ScraperCamaraArquivos
-from .scrapers.camara_deputados import (
-    ScraperCamaraDeputadosDetalhes,
-    ScraperCamaraDeputadosFrentes,
-    ScraperCamaraDeputadosHistorico,
-    ScraperCamaraDeputadosMandatosExternos,
-    ScraperCamaraDeputadosOcupacoes,
-    ScraperCamaraDeputadosOrgaos,
-    ScraperCamaraDeputadosProfissoes,
-    ScraperCamaraDespesas,
-    ScraperCamaraListaDeputados,
-)
-from .scrapers.camara_discursos import ScraperCamaraDiscursos
-from .scrapers.camara_eventos import (
-    ScraperCamaraEventos,
-    ScraperCamaraEventosDeputados,
-    ScraperCamaraEventosDetalhes,
-    ScraperCamaraEventosOrgaos,
-    ScraperCamaraEventosPauta,
-)
-from .scrapers.camara_frentes import ScraperCamaraFrentes, ScraperCamaraFrentesDetalhes, ScraperCamaraFrentesMembros
-from .scrapers.camara_grupos import (
-    ScraperCamaraGrupos,
-    ScraperCamaraGruposDetalhes,
-    ScraperCamaraGruposHistorico,
-    ScraperCamaraGruposMembros,
-)
-from .scrapers.camara_legislaturas import ScraperCamaraLegislaturas, ScraperCamaraLideres, ScraperCamaraMesa
-from .scrapers.camara_orgaos import ScraperCamaraOrgaos, ScraperCamaraOrgaosDetalhes, ScraperCamaraOrgaosMembros
-from .scrapers.camara_partidos import (
-    ScraperCamaraBlocos,
-    ScraperCamaraBlocosPartidos,
-    ScraperCamaraPartidos,
-    ScraperCamaraPartidosDetalhes,
-    ScraperCamaraPartidosLideres,
-    ScraperCamaraPartidosMembros,
-)
-from .scrapers.camara_proposicoes import ScraperCamaraProposicoes
-from .scrapers.camara_proposicoes_detalhes import (
-    ScraperCamaraProposicoesAutores,
-    ScraperCamaraProposicoesDetalhes,
-    ScraperCamaraProposicoesRelacionadas,
-    ScraperCamaraProposicoesTemas,
-    ScraperCamaraProposicoesTramitacoes,
-)
-from .scrapers.camara_referencias import ScraperCamaraReferencias
-from .scrapers.camara_votacoes import (
-    ScraperCamaraOrientacoes,
-    ScraperCamaraVotacoes,
-    ScraperCamaraVotacoesDetalhes,
-    ScraperCamaraVotos,
-)
-from .scrapers.capes import ScraperCapes
-from .scrapers.cfm import ScraperCFM
-from .scrapers.folha import ScraperFolha
-from .scrapers.ipea import ScraperIpea
-from .scrapers.nyt import ScraperNYT
-from .scrapers.presidencia import ScraperPresidencia
-from .scrapers.receita import ScraperReceita
-from .scrapers.receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
-from .scrapers.saudelegis import ScraperSaudeLegis
-from .scrapers.senado import ScraperSenadoFederal
-from .scrapers.senado_adm import (
-    ScraperSenadoAuxilioMoradia,
-    ScraperSenadoCeaps,
-    ScraperSenadoEscritoriosApoio,
-    ScraperSenadoGabinetes,
-    ScraperSenadoQuantitativosSenadores,
-    ScraperSenadoRecursosUtilizados,
-)
-from .scrapers.senado_aposentados import (
-    ScraperSenadoSenadoresAposentados,
-    ScraperSenadoSenadoresAposentadosRegime,
-    ScraperSenadoSenadoresPensionistas,
-)
-from .scrapers.senado_blocos import ScraperSenadoBlocos, ScraperSenadoBlocosDetalhes, ScraperSenadoLiderancas
-from .scrapers.senado_comissoes import (
-    ScraperSenadoComissoes,
-    ScraperSenadoComissoesDetalhes,
-    ScraperSenadoComissoesMembros,
-    ScraperSenadoComissoesMistasMembros,
-)
-from .scrapers.senado_composicoes import (
-    ScraperSenadoComissoesMistas,
-    ScraperSenadoComissoesMistasComposicao,
-    ScraperSenadoComissoesTipo,
-    ScraperSenadoComposicoes,
-    ScraperSenadoComposicoesCongresso,
-    ScraperSenadoMesaCongresso,
-    ScraperSenadoMesaSenado,
-)
-from .scrapers.senado_contratacoes import (
-    ScraperSenadoAtasRegistroPreco,
-    ScraperSenadoContratacoesDiretas,
-    ScraperSenadoContratos,
-    ScraperSenadoEmpresasContratadas,
-    ScraperSenadoLicitacoes,
-    ScraperSenadoLicitacoesConvocacoes,
-    ScraperSenadoLicitacoesCredenciamentos,
-    ScraperSenadoNotasEmpenho,
-)
-from .scrapers.senado_contratacoes_detalhes import (
-    ScraperSenadoAtasAcionamentos,
-    ScraperSenadoContratacoesGarantias,
-    ScraperSenadoContratacoesItens,
-    ScraperSenadoContratacoesPagamentos,
-    ScraperSenadoContratacoesPagamentosDocumentos,
-    ScraperSenadoContratacoesPagamentosEmpenhos,
-    ScraperSenadoContratosAditivos,
-    ScraperSenadoLicitacoesDetalhamentos,
-    ScraperSenadoMenoresAprendizes,
-    ScraperSenadoTerceirizados,
-)
-from .scrapers.senado_discursos import (
-    ScraperSenadoDiscursos,
-    ScraperSenadoDiscursosArquivo,
-    ScraperSenadoDiscursosTexto,
-    ScraperSenadoSenadoresApartes,
-    ScraperSenadoSenadoresDiscursos,
-)
-from .scrapers.senado_gestao import (
-    ScraperSenadoDiretoresCoordenadores,
-    ScraperSenadoPrevisaoAposentadoria,
-    ScraperSenadoQuadroCargosEfetivos,
-    ScraperSenadoQuadroCargosEfetivosCategorias,
-    ScraperSenadoQuadroEstabilidade,
-    ScraperSenadoQuadroFuncoesComissionadas,
-    ScraperSenadoQuantitativosCargosFuncoes,
-    ScraperSenadoQuantitativosPessoal,
-)
-from .scrapers.senado_normas import ScraperSenadoNormas, ScraperSenadoNormasDetalhes, ScraperSenadoTermos
-from .scrapers.senado_orcamento import ScraperSenadoOrcamentoLotes, ScraperSenadoOrcamentoOficios
-from .scrapers.senado_processos import ScraperSenadoProcessos
-from .scrapers.senado_processos_detalhes import (
-    ScraperSenadoDocumentos,
-    ScraperSenadoEmendas,
-    ScraperSenadoPrazos,
-    ScraperSenadoProcessosDetalhes,
-    ScraperSenadoRelatorias,
-)
-from .scrapers.senado_referencias import ScraperSenadoReferencias
-from .scrapers.senado_remuneracoes import ScraperSenadoHorasExtras, ScraperSenadoRemuneracoes
-from .scrapers.senado_reunioes import ScraperSenadoReunioes, ScraperSenadoReunioesDocumentos
-from .scrapers.senado_senadores import (
-    ScraperSenadoSenadores,
-    ScraperSenadoSenadoresAfastados,
-    ScraperSenadoSenadoresCargos,
-    ScraperSenadoSenadoresComissoes,
-    ScraperSenadoSenadoresDetalhes,
-    ScraperSenadoSenadoresFiliacoes,
-    ScraperSenadoSenadoresHistoricoAcademico,
-    ScraperSenadoSenadoresLegislatura,
-    ScraperSenadoSenadoresLicencas,
-    ScraperSenadoSenadoresMandatos,
-    ScraperSenadoSenadoresProfissoes,
-)
-from .scrapers.senado_servidores import (
-    ScraperSenadoEstagiarios,
-    ScraperSenadoServidores,
-    ScraperSenadoServidoresAposentados,
-    ScraperSenadoServidoresAtivos,
-    ScraperSenadoServidoresCedidosAoSenado,
-    ScraperSenadoServidoresCedidosPeloSenado,
-    ScraperSenadoServidoresExonerados,
-    ScraperSenadoServidoresPensionistas,
-    ScraperSenadoServidoresReferencias,
-)
-from .scrapers.senado_sessoes import (
-    ScraperSenadoLegislaturas,
-    ScraperSenadoSessoes,
-    ScraperSenadoSessoesCongresso,
-    ScraperSenadoSessoesDetalhes,
-    ScraperSenadoSessoesPauta,
-    ScraperSenadoSessoesProximas,
-    ScraperSenadoSessoesRealizadas,
-    ScraperSenadoSessoesResultados,
-    ScraperSenadoSessoesResultadosCongresso,
-    ScraperSenadoSessoesResumo,
-)
-from .scrapers.senado_supridos import (
-    ScraperSenadoSupridos,
-    ScraperSenadoSupridosAtos,
-    ScraperSenadoSupridosEmpenhos,
-    ScraperSenadoSupridosMovimentacoes,
-    ScraperSenadoSupridosTransacoes,
-)
-from .scrapers.senado_taquigrafia import (
-    ScraperSenadoNotasTaquigraficas,
-    ScraperSenadoReunioesNotas,
-    ScraperSenadoVideos,
-)
-from .scrapers.senado_tramitacao import (
-    ScraperSenadoAutores,
-    ScraperSenadoDistribuicaoAutoria,
-    ScraperSenadoDistribuicaoRelatoria,
-    ScraperSenadoProcessosEmTramitacao,
-)
-from .scrapers.senado_vetos import ScraperSenadoVetos, ScraperSenadoVetosDispositivos, ScraperSenadoVetosVotacoes
-from .scrapers.senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, ScraperSenadoVotacoesComissao
 from .utils import check, expand, extract, remove_duplicates, validar_data, validar_intervalo_datas
 
 __version__ = version("raspe")
@@ -244,7 +43,7 @@ def presidencia(**kwargs):
     Returns:
         ScraperPresidencia: Instância configurada do raspador.
     """
-    return ScraperPresidencia(**kwargs)
+    return scrapers.ScraperPresidencia(**kwargs)
 
 
 def ipea(**kwargs):
@@ -257,7 +56,7 @@ def ipea(**kwargs):
     Returns:
         ScraperIpea: Instância configurada do raspador.
     """
-    return ScraperIpea(**kwargs)
+    return scrapers.ScraperIpea(**kwargs)
 
 
 def senado(**kwargs):
@@ -270,7 +69,7 @@ def senado(**kwargs):
     Returns:
         ScraperSenadoFederal: Instância configurada do raspador.
     """
-    return ScraperSenadoFederal(**kwargs)
+    return scrapers.ScraperSenadoFederal(**kwargs)
 
 
 def camara(**kwargs):
@@ -283,10 +82,10 @@ def camara(**kwargs):
     Returns:
         ScraperCamaraDeputados: Instância configurada do raspador.
     """
-    return ScraperCamaraDeputados(**kwargs)
+    return scrapers.ScraperCamaraDeputados(**kwargs)
 
 
-def camara_proposicoes(**kwargs: Any) -> ScraperCamaraProposicoes:
+def camara_proposicoes(**kwargs: Any) -> scrapers.ScraperCamaraProposicoes:
     """
     Cria um raspador para as proposições da Câmara dos Deputados, pela API oficial de Dados Abertos.
 
@@ -303,10 +102,10 @@ def camara_proposicoes(**kwargs: Any) -> ScraperCamaraProposicoes:
         >>> import raspe
         >>> df = raspe.camara_proposicoes().raspar(pesquisa="telemedicina", ano=2020)
     """
-    return ScraperCamaraProposicoes(**kwargs)
+    return scrapers.ScraperCamaraProposicoes(**kwargs)
 
 
-def camara_arquivos(**kwargs: Any) -> ScraperCamaraArquivos:
+def camara_arquivos(**kwargs: Any) -> scrapers.ScraperCamaraArquivos:
     """
     Cria um raspador para os arquivos de dados abertos da Câmara (por ano, por legislatura ou únicos).
 
@@ -328,10 +127,10 @@ def camara_arquivos(**kwargs: Any) -> ScraperCamaraArquivos:
         >>> votos = raspe.camara_arquivos().raspar(arquivo="votacoesVotos", ano=2024)
         >>> deputados = raspe.camara_arquivos().raspar(arquivo="deputados")
     """
-    return ScraperCamaraArquivos(**kwargs)
+    return scrapers.ScraperCamaraArquivos(**kwargs)
 
 
-def camara_votacoes(**kwargs: Any) -> ScraperCamaraVotacoes:
+def camara_votacoes(**kwargs: Any) -> scrapers.ScraperCamaraVotacoes:
     """
     Cria um raspador para as votações da Câmara dos Deputados, pela API oficial de Dados Abertos.
 
@@ -351,10 +150,10 @@ def camara_votacoes(**kwargs: Any) -> ScraperCamaraVotacoes:
         >>> df = raspe.camara_votacoes().raspar(data_inicio="2024-01-01", data_fim="2024-06-30")
         >>> df = raspe.camara_votacoes().raspar(id_proposicao=[2239462, 2196833])
     """
-    return ScraperCamaraVotacoes(**kwargs)
+    return scrapers.ScraperCamaraVotacoes(**kwargs)
 
 
-def camara_votacoes_detalhes(**kwargs: Any) -> ScraperCamaraVotacoesDetalhes:
+def camara_votacoes_detalhes(**kwargs: Any) -> scrapers.ScraperCamaraVotacoesDetalhes:
     """
     Cria um raspador para os detalhes das votações da Câmara dos Deputados (API de Dados Abertos).
 
@@ -370,10 +169,10 @@ def camara_votacoes_detalhes(**kwargs: Any) -> ScraperCamaraVotacoesDetalhes:
         >>> import raspe
         >>> df = raspe.camara_votacoes_detalhes().raspar(id_votacao="1713431-120")
     """
-    return ScraperCamaraVotacoesDetalhes(**kwargs)
+    return scrapers.ScraperCamaraVotacoesDetalhes(**kwargs)
 
 
-def camara_votos(**kwargs: Any) -> ScraperCamaraVotos:
+def camara_votos(**kwargs: Any) -> scrapers.ScraperCamaraVotos:
     """
     Cria um raspador para os votos dos deputados nas votações nominais da Câmara (API de Dados Abertos).
 
@@ -389,10 +188,10 @@ def camara_votos(**kwargs: Any) -> ScraperCamaraVotos:
         >>> import raspe
         >>> df = raspe.camara_votos().raspar(id_votacao=["1713431-120", "1713431-127"])
     """
-    return ScraperCamaraVotos(**kwargs)
+    return scrapers.ScraperCamaraVotos(**kwargs)
 
 
-def camara_orientacoes(**kwargs: Any) -> ScraperCamaraOrientacoes:
+def camara_orientacoes(**kwargs: Any) -> scrapers.ScraperCamaraOrientacoes:
     """
     Cria um raspador para a orientação das lideranças nas votações da Câmara (API de Dados Abertos).
 
@@ -408,10 +207,10 @@ def camara_orientacoes(**kwargs: Any) -> ScraperCamaraOrientacoes:
         >>> import raspe
         >>> df = raspe.camara_orientacoes().raspar(id_votacao="1713431-120")
     """
-    return ScraperCamaraOrientacoes(**kwargs)
+    return scrapers.ScraperCamaraOrientacoes(**kwargs)
 
 
-def camara_deputados(**kwargs: Any) -> ScraperCamaraListaDeputados:
+def camara_deputados(**kwargs: Any) -> scrapers.ScraperCamaraListaDeputados:
     """
     Cria um raspador para a lista de deputados da Câmara, pela API oficial de Dados Abertos.
 
@@ -429,10 +228,10 @@ def camara_deputados(**kwargs: Any) -> ScraperCamaraListaDeputados:
         >>> import raspe
         >>> df = raspe.camara_deputados().raspar(id_legislatura=57, sigla_uf="PB")
     """
-    return ScraperCamaraListaDeputados(**kwargs)
+    return scrapers.ScraperCamaraListaDeputados(**kwargs)
 
 
-def camara_deputados_detalhes(**kwargs: Any) -> ScraperCamaraDeputadosDetalhes:
+def camara_deputados_detalhes(**kwargs: Any) -> scrapers.ScraperCamaraDeputadosDetalhes:
     """
     Cria um raspador para os dados pessoais e o último status de deputados da Câmara (API de Dados Abertos).
 
@@ -448,10 +247,10 @@ def camara_deputados_detalhes(**kwargs: Any) -> ScraperCamaraDeputadosDetalhes:
         >>> import raspe
         >>> df = raspe.camara_deputados_detalhes().raspar(id_deputado=74041)
     """
-    return ScraperCamaraDeputadosDetalhes(**kwargs)
+    return scrapers.ScraperCamaraDeputadosDetalhes(**kwargs)
 
 
-def camara_despesas(**kwargs: Any) -> ScraperCamaraDespesas:
+def camara_despesas(**kwargs: Any) -> scrapers.ScraperCamaraDespesas:
     """
     Cria um raspador para as despesas da cota parlamentar de deputados da Câmara (API de Dados Abertos).
 
@@ -468,10 +267,10 @@ def camara_despesas(**kwargs: Any) -> ScraperCamaraDespesas:
         >>> import raspe
         >>> df = raspe.camara_despesas().raspar(id_deputado=[74041, 204379], ano=2024)
     """
-    return ScraperCamaraDespesas(**kwargs)
+    return scrapers.ScraperCamaraDespesas(**kwargs)
 
 
-def camara_deputados_frentes(**kwargs: Any) -> ScraperCamaraDeputadosFrentes:
+def camara_deputados_frentes(**kwargs: Any) -> scrapers.ScraperCamaraDeputadosFrentes:
     """
     Cria um raspador para as frentes parlamentares de deputados da Câmara (API de Dados Abertos).
 
@@ -487,10 +286,10 @@ def camara_deputados_frentes(**kwargs: Any) -> ScraperCamaraDeputadosFrentes:
         >>> import raspe
         >>> df = raspe.camara_deputados_frentes().raspar(id_deputado=74041)
     """
-    return ScraperCamaraDeputadosFrentes(**kwargs)
+    return scrapers.ScraperCamaraDeputadosFrentes(**kwargs)
 
 
-def camara_deputados_historico(**kwargs: Any) -> ScraperCamaraDeputadosHistorico:
+def camara_deputados_historico(**kwargs: Any) -> scrapers.ScraperCamaraDeputadosHistorico:
     """
     Cria um raspador para as mudanças no exercício do mandato de deputados da Câmara (API de Dados Abertos).
 
@@ -506,10 +305,10 @@ def camara_deputados_historico(**kwargs: Any) -> ScraperCamaraDeputadosHistorico
         >>> import raspe
         >>> df = raspe.camara_deputados_historico().raspar(id_deputado=74041)
     """
-    return ScraperCamaraDeputadosHistorico(**kwargs)
+    return scrapers.ScraperCamaraDeputadosHistorico(**kwargs)
 
 
-def camara_deputados_mandatos_externos(**kwargs: Any) -> ScraperCamaraDeputadosMandatosExternos:
+def camara_deputados_mandatos_externos(**kwargs: Any) -> scrapers.ScraperCamaraDeputadosMandatosExternos:
     """
     Cria um raspador para os outros cargos eletivos de deputados da Câmara (API de Dados Abertos).
 
@@ -525,10 +324,10 @@ def camara_deputados_mandatos_externos(**kwargs: Any) -> ScraperCamaraDeputadosM
         >>> import raspe
         >>> df = raspe.camara_deputados_mandatos_externos().raspar(id_deputado=74041)
     """
-    return ScraperCamaraDeputadosMandatosExternos(**kwargs)
+    return scrapers.ScraperCamaraDeputadosMandatosExternos(**kwargs)
 
 
-def camara_deputados_ocupacoes(**kwargs: Any) -> ScraperCamaraDeputadosOcupacoes:
+def camara_deputados_ocupacoes(**kwargs: Any) -> scrapers.ScraperCamaraDeputadosOcupacoes:
     """
     Cria um raspador para os empregos e atividades de deputados da Câmara (API de Dados Abertos).
 
@@ -544,10 +343,10 @@ def camara_deputados_ocupacoes(**kwargs: Any) -> ScraperCamaraDeputadosOcupacoes
         >>> import raspe
         >>> df = raspe.camara_deputados_ocupacoes().raspar(id_deputado=74041)
     """
-    return ScraperCamaraDeputadosOcupacoes(**kwargs)
+    return scrapers.ScraperCamaraDeputadosOcupacoes(**kwargs)
 
 
-def camara_deputados_orgaos(**kwargs: Any) -> ScraperCamaraDeputadosOrgaos:
+def camara_deputados_orgaos(**kwargs: Any) -> scrapers.ScraperCamaraDeputadosOrgaos:
     """
     Cria um raspador para os órgãos de que deputados da Câmara foram ou são membros (API de Dados Abertos).
 
@@ -564,10 +363,10 @@ def camara_deputados_orgaos(**kwargs: Any) -> ScraperCamaraDeputadosOrgaos:
         >>> import raspe
         >>> df = raspe.camara_deputados_orgaos().raspar(id_deputado=74041, data_inicio="2023-02-01")
     """
-    return ScraperCamaraDeputadosOrgaos(**kwargs)
+    return scrapers.ScraperCamaraDeputadosOrgaos(**kwargs)
 
 
-def camara_deputados_profissoes(**kwargs: Any) -> ScraperCamaraDeputadosProfissoes:
+def camara_deputados_profissoes(**kwargs: Any) -> scrapers.ScraperCamaraDeputadosProfissoes:
     """
     Cria um raspador para as profissões declaradas por deputados da Câmara (API de Dados Abertos).
 
@@ -583,10 +382,10 @@ def camara_deputados_profissoes(**kwargs: Any) -> ScraperCamaraDeputadosProfisso
         >>> import raspe
         >>> df = raspe.camara_deputados_profissoes().raspar(id_deputado=74041)
     """
-    return ScraperCamaraDeputadosProfissoes(**kwargs)
+    return scrapers.ScraperCamaraDeputadosProfissoes(**kwargs)
 
 
-def camara_proposicoes_detalhes(**kwargs: Any) -> ScraperCamaraProposicoesDetalhes:
+def camara_proposicoes_detalhes(**kwargs: Any) -> scrapers.ScraperCamaraProposicoesDetalhes:
     """
     Cria um raspador para os detalhes e o status atual de proposições da Câmara (API de Dados Abertos).
 
@@ -602,10 +401,10 @@ def camara_proposicoes_detalhes(**kwargs: Any) -> ScraperCamaraProposicoesDetalh
         >>> import raspe
         >>> df = raspe.camara_proposicoes_detalhes().raspar(id_proposicao=2239462)
     """
-    return ScraperCamaraProposicoesDetalhes(**kwargs)
+    return scrapers.ScraperCamaraProposicoesDetalhes(**kwargs)
 
 
-def camara_proposicoes_autores(**kwargs: Any) -> ScraperCamaraProposicoesAutores:
+def camara_proposicoes_autores(**kwargs: Any) -> scrapers.ScraperCamaraProposicoesAutores:
     """
     Cria um raspador para os autores de proposições da Câmara (API de Dados Abertos).
 
@@ -621,10 +420,10 @@ def camara_proposicoes_autores(**kwargs: Any) -> ScraperCamaraProposicoesAutores
         >>> import raspe
         >>> df = raspe.camara_proposicoes_autores().raspar(id_proposicao=[2239462, 2350000])
     """
-    return ScraperCamaraProposicoesAutores(**kwargs)
+    return scrapers.ScraperCamaraProposicoesAutores(**kwargs)
 
 
-def camara_proposicoes_relacionadas(**kwargs: Any) -> ScraperCamaraProposicoesRelacionadas:
+def camara_proposicoes_relacionadas(**kwargs: Any) -> scrapers.ScraperCamaraProposicoesRelacionadas:
     """
     Cria um raspador para as proposições relacionadas a proposições da Câmara (API de Dados Abertos).
 
@@ -640,10 +439,10 @@ def camara_proposicoes_relacionadas(**kwargs: Any) -> ScraperCamaraProposicoesRe
         >>> import raspe
         >>> df = raspe.camara_proposicoes_relacionadas().raspar(id_proposicao=2239462)
     """
-    return ScraperCamaraProposicoesRelacionadas(**kwargs)
+    return scrapers.ScraperCamaraProposicoesRelacionadas(**kwargs)
 
 
-def camara_proposicoes_temas(**kwargs: Any) -> ScraperCamaraProposicoesTemas:
+def camara_proposicoes_temas(**kwargs: Any) -> scrapers.ScraperCamaraProposicoesTemas:
     """
     Cria um raspador para as áreas temáticas de proposições da Câmara (API de Dados Abertos).
 
@@ -659,10 +458,10 @@ def camara_proposicoes_temas(**kwargs: Any) -> ScraperCamaraProposicoesTemas:
         >>> import raspe
         >>> df = raspe.camara_proposicoes_temas().raspar(id_proposicao=2239462)
     """
-    return ScraperCamaraProposicoesTemas(**kwargs)
+    return scrapers.ScraperCamaraProposicoesTemas(**kwargs)
 
 
-def camara_proposicoes_tramitacoes(**kwargs: Any) -> ScraperCamaraProposicoesTramitacoes:
+def camara_proposicoes_tramitacoes(**kwargs: Any) -> scrapers.ScraperCamaraProposicoesTramitacoes:
     """
     Cria um raspador para o histórico de tramitação de proposições da Câmara (API de Dados Abertos).
 
@@ -679,10 +478,10 @@ def camara_proposicoes_tramitacoes(**kwargs: Any) -> ScraperCamaraProposicoesTra
         >>> import raspe
         >>> df = raspe.camara_proposicoes_tramitacoes().raspar(id_proposicao=2239462)
     """
-    return ScraperCamaraProposicoesTramitacoes(**kwargs)
+    return scrapers.ScraperCamaraProposicoesTramitacoes(**kwargs)
 
 
-def camara_discursos(**kwargs: Any) -> ScraperCamaraDiscursos:
+def camara_discursos(**kwargs: Any) -> scrapers.ScraperCamaraDiscursos:
     """
     Cria um raspador para os discursos de deputados da Câmara (API de Dados Abertos).
 
@@ -699,10 +498,10 @@ def camara_discursos(**kwargs: Any) -> ScraperCamaraDiscursos:
         >>> import raspe
         >>> df = raspe.camara_discursos().raspar(id_deputado=74041, data_inicio="2023-02-01")
     """
-    return ScraperCamaraDiscursos(**kwargs)
+    return scrapers.ScraperCamaraDiscursos(**kwargs)
 
 
-def camara_orgaos(**kwargs: Any) -> ScraperCamaraOrgaos:
+def camara_orgaos(**kwargs: Any) -> scrapers.ScraperCamaraOrgaos:
     """
     Cria um raspador para a lista de órgãos da Câmara (comissões, Mesa, Plenário...), pela API de Dados Abertos.
 
@@ -719,10 +518,10 @@ def camara_orgaos(**kwargs: Any) -> ScraperCamaraOrgaos:
         >>> import raspe
         >>> df = raspe.camara_orgaos().raspar(cod_tipo_orgao=2)
     """
-    return ScraperCamaraOrgaos(**kwargs)
+    return scrapers.ScraperCamaraOrgaos(**kwargs)
 
 
-def camara_orgaos_detalhes(**kwargs: Any) -> ScraperCamaraOrgaosDetalhes:
+def camara_orgaos_detalhes(**kwargs: Any) -> scrapers.ScraperCamaraOrgaosDetalhes:
     """
     Cria um raspador para os detalhes de órgãos da Câmara (API de Dados Abertos).
 
@@ -738,10 +537,10 @@ def camara_orgaos_detalhes(**kwargs: Any) -> ScraperCamaraOrgaosDetalhes:
         >>> import raspe
         >>> df = raspe.camara_orgaos_detalhes().raspar(id_orgao=2003)
     """
-    return ScraperCamaraOrgaosDetalhes(**kwargs)
+    return scrapers.ScraperCamaraOrgaosDetalhes(**kwargs)
 
 
-def camara_orgaos_membros(**kwargs: Any) -> ScraperCamaraOrgaosMembros:
+def camara_orgaos_membros(**kwargs: Any) -> scrapers.ScraperCamaraOrgaosMembros:
     """
     Cria um raspador para os membros de órgãos da Câmara num período (API de Dados Abertos).
 
@@ -757,10 +556,10 @@ def camara_orgaos_membros(**kwargs: Any) -> ScraperCamaraOrgaosMembros:
         >>> import raspe
         >>> df = raspe.camara_orgaos_membros().raspar(id_orgao=2003, data_inicio="2023-02-01")
     """
-    return ScraperCamaraOrgaosMembros(**kwargs)
+    return scrapers.ScraperCamaraOrgaosMembros(**kwargs)
 
 
-def camara_eventos(**kwargs: Any) -> ScraperCamaraEventos:
+def camara_eventos(**kwargs: Any) -> scrapers.ScraperCamaraEventos:
     """
     Cria um raspador para os eventos da Câmara (sessões, reuniões, audiências), pela API de Dados Abertos.
 
@@ -778,10 +577,10 @@ def camara_eventos(**kwargs: Any) -> ScraperCamaraEventos:
         >>> import raspe
         >>> df = raspe.camara_eventos().raspar(id_orgao=2003, data_inicio="2024-01-01", data_fim="2024-12-31")
     """
-    return ScraperCamaraEventos(**kwargs)
+    return scrapers.ScraperCamaraEventos(**kwargs)
 
 
-def camara_eventos_detalhes(**kwargs: Any) -> ScraperCamaraEventosDetalhes:
+def camara_eventos_detalhes(**kwargs: Any) -> scrapers.ScraperCamaraEventosDetalhes:
     """
     Cria um raspador para os detalhes de eventos da Câmara (API de Dados Abertos).
 
@@ -797,10 +596,10 @@ def camara_eventos_detalhes(**kwargs: Any) -> ScraperCamaraEventosDetalhes:
         >>> import raspe
         >>> df = raspe.camara_eventos_detalhes().raspar(id_evento=72163)
     """
-    return ScraperCamaraEventosDetalhes(**kwargs)
+    return scrapers.ScraperCamaraEventosDetalhes(**kwargs)
 
 
-def camara_eventos_deputados(**kwargs: Any) -> ScraperCamaraEventosDeputados:
+def camara_eventos_deputados(**kwargs: Any) -> scrapers.ScraperCamaraEventosDeputados:
     """
     Cria um raspador para a presença de deputados em eventos da Câmara (API de Dados Abertos).
 
@@ -816,10 +615,10 @@ def camara_eventos_deputados(**kwargs: Any) -> ScraperCamaraEventosDeputados:
         >>> import raspe
         >>> df = raspe.camara_eventos_deputados().raspar(id_evento=72163)
     """
-    return ScraperCamaraEventosDeputados(**kwargs)
+    return scrapers.ScraperCamaraEventosDeputados(**kwargs)
 
 
-def camara_eventos_orgaos(**kwargs: Any) -> ScraperCamaraEventosOrgaos:
+def camara_eventos_orgaos(**kwargs: Any) -> scrapers.ScraperCamaraEventosOrgaos:
     """
     Cria um raspador para os órgãos que promovem eventos da Câmara (API de Dados Abertos).
 
@@ -835,10 +634,10 @@ def camara_eventos_orgaos(**kwargs: Any) -> ScraperCamaraEventosOrgaos:
         >>> import raspe
         >>> df = raspe.camara_eventos_orgaos().raspar(id_evento=72163)
     """
-    return ScraperCamaraEventosOrgaos(**kwargs)
+    return scrapers.ScraperCamaraEventosOrgaos(**kwargs)
 
 
-def camara_eventos_pauta(**kwargs: Any) -> ScraperCamaraEventosPauta:
+def camara_eventos_pauta(**kwargs: Any) -> scrapers.ScraperCamaraEventosPauta:
     """
     Cria um raspador para a pauta de eventos da Câmara (API de Dados Abertos).
 
@@ -854,10 +653,10 @@ def camara_eventos_pauta(**kwargs: Any) -> ScraperCamaraEventosPauta:
         >>> import raspe
         >>> df = raspe.camara_eventos_pauta().raspar(id_evento=72163)
     """
-    return ScraperCamaraEventosPauta(**kwargs)
+    return scrapers.ScraperCamaraEventosPauta(**kwargs)
 
 
-def camara_partidos(**kwargs: Any) -> ScraperCamaraPartidos:
+def camara_partidos(**kwargs: Any) -> scrapers.ScraperCamaraPartidos:
     """
     Cria um raspador para os partidos da Câmara, pela API oficial de Dados Abertos.
 
@@ -874,10 +673,10 @@ def camara_partidos(**kwargs: Any) -> ScraperCamaraPartidos:
         >>> import raspe
         >>> df = raspe.camara_partidos().raspar(data_inicio="1990-01-01")
     """
-    return ScraperCamaraPartidos(**kwargs)
+    return scrapers.ScraperCamaraPartidos(**kwargs)
 
 
-def camara_partidos_detalhes(**kwargs: Any) -> ScraperCamaraPartidosDetalhes:
+def camara_partidos_detalhes(**kwargs: Any) -> scrapers.ScraperCamaraPartidosDetalhes:
     """
     Cria um raspador para a situação, o líder e as páginas de partidos da Câmara (API de Dados Abertos).
 
@@ -893,10 +692,10 @@ def camara_partidos_detalhes(**kwargs: Any) -> ScraperCamaraPartidosDetalhes:
         >>> import raspe
         >>> df = raspe.camara_partidos_detalhes().raspar(id_partido=36898)
     """
-    return ScraperCamaraPartidosDetalhes(**kwargs)
+    return scrapers.ScraperCamaraPartidosDetalhes(**kwargs)
 
 
-def camara_partidos_membros(**kwargs: Any) -> ScraperCamaraPartidosMembros:
+def camara_partidos_membros(**kwargs: Any) -> scrapers.ScraperCamaraPartidosMembros:
     """
     Cria um raspador para os deputados de partidos da Câmara (API de Dados Abertos).
 
@@ -913,10 +712,10 @@ def camara_partidos_membros(**kwargs: Any) -> ScraperCamaraPartidosMembros:
         >>> import raspe
         >>> df = raspe.camara_partidos_membros().raspar(id_partido=36844)
     """
-    return ScraperCamaraPartidosMembros(**kwargs)
+    return scrapers.ScraperCamaraPartidosMembros(**kwargs)
 
 
-def camara_partidos_lideres(**kwargs: Any) -> ScraperCamaraPartidosLideres:
+def camara_partidos_lideres(**kwargs: Any) -> scrapers.ScraperCamaraPartidosLideres:
     """
     Cria um raspador para os líderes e vice-líderes de partidos da Câmara na legislatura atual (API de Dados
     Abertos).
@@ -933,10 +732,10 @@ def camara_partidos_lideres(**kwargs: Any) -> ScraperCamaraPartidosLideres:
         >>> import raspe
         >>> df = raspe.camara_partidos_lideres().raspar(id_partido=37906)
     """
-    return ScraperCamaraPartidosLideres(**kwargs)
+    return scrapers.ScraperCamaraPartidosLideres(**kwargs)
 
 
-def camara_blocos(**kwargs: Any) -> ScraperCamaraBlocos:
+def camara_blocos(**kwargs: Any) -> scrapers.ScraperCamaraBlocos:
     """
     Cria um raspador para os blocos partidários e federações da Câmara (API de Dados Abertos).
 
@@ -952,10 +751,10 @@ def camara_blocos(**kwargs: Any) -> ScraperCamaraBlocos:
         >>> import raspe
         >>> df = raspe.camara_blocos().raspar(id_legislatura=57)
     """
-    return ScraperCamaraBlocos(**kwargs)
+    return scrapers.ScraperCamaraBlocos(**kwargs)
 
 
-def camara_blocos_partidos(**kwargs: Any) -> ScraperCamaraBlocosPartidos:
+def camara_blocos_partidos(**kwargs: Any) -> scrapers.ScraperCamaraBlocosPartidos:
     """
     Cria um raspador para os partidos de blocos da Câmara em vigor (API de Dados Abertos).
 
@@ -971,10 +770,10 @@ def camara_blocos_partidos(**kwargs: Any) -> ScraperCamaraBlocosPartidos:
         >>> import raspe
         >>> df = raspe.camara_blocos_partidos().raspar(id_bloco=589)
     """
-    return ScraperCamaraBlocosPartidos(**kwargs)
+    return scrapers.ScraperCamaraBlocosPartidos(**kwargs)
 
 
-def camara_legislaturas(**kwargs: Any) -> ScraperCamaraLegislaturas:
+def camara_legislaturas(**kwargs: Any) -> scrapers.ScraperCamaraLegislaturas:
     """
     Cria um raspador para as legislaturas da Câmara, com início e fim (API de Dados Abertos).
 
@@ -990,10 +789,10 @@ def camara_legislaturas(**kwargs: Any) -> ScraperCamaraLegislaturas:
         >>> import raspe
         >>> df = raspe.camara_legislaturas().raspar()
     """
-    return ScraperCamaraLegislaturas(**kwargs)
+    return scrapers.ScraperCamaraLegislaturas(**kwargs)
 
 
-def camara_lideres(**kwargs: Any) -> ScraperCamaraLideres:
+def camara_lideres(**kwargs: Any) -> scrapers.ScraperCamaraLideres:
     """
     Cria um raspador para os líderes, vice-líderes e representantes de uma legislatura da Câmara (API de
     Dados Abertos).
@@ -1010,10 +809,10 @@ def camara_lideres(**kwargs: Any) -> ScraperCamaraLideres:
         >>> import raspe
         >>> df = raspe.camara_lideres().raspar(id_legislatura=57)
     """
-    return ScraperCamaraLideres(**kwargs)
+    return scrapers.ScraperCamaraLideres(**kwargs)
 
 
-def camara_mesa(**kwargs: Any) -> ScraperCamaraMesa:
+def camara_mesa(**kwargs: Any) -> scrapers.ScraperCamaraMesa:
     """
     Cria um raspador para a Mesa Diretora de legislaturas da Câmara (API de Dados Abertos).
 
@@ -1029,10 +828,10 @@ def camara_mesa(**kwargs: Any) -> ScraperCamaraMesa:
         >>> import raspe
         >>> df = raspe.camara_mesa().raspar(id_legislatura=57)
     """
-    return ScraperCamaraMesa(**kwargs)
+    return scrapers.ScraperCamaraMesa(**kwargs)
 
 
-def camara_frentes(**kwargs: Any) -> ScraperCamaraFrentes:
+def camara_frentes(**kwargs: Any) -> scrapers.ScraperCamaraFrentes:
     """
     Cria um raspador para as frentes parlamentares da Câmara (API de Dados Abertos).
 
@@ -1048,10 +847,10 @@ def camara_frentes(**kwargs: Any) -> ScraperCamaraFrentes:
         >>> import raspe
         >>> df = raspe.camara_frentes().raspar(id_legislatura=57)
     """
-    return ScraperCamaraFrentes(**kwargs)
+    return scrapers.ScraperCamaraFrentes(**kwargs)
 
 
-def camara_frentes_detalhes(**kwargs: Any) -> ScraperCamaraFrentesDetalhes:
+def camara_frentes_detalhes(**kwargs: Any) -> scrapers.ScraperCamaraFrentesDetalhes:
     """
     Cria um raspador para o coordenador, o contato e o registro de frentes parlamentares da Câmara (API de
     Dados Abertos).
@@ -1068,10 +867,10 @@ def camara_frentes_detalhes(**kwargs: Any) -> ScraperCamaraFrentesDetalhes:
         >>> import raspe
         >>> df = raspe.camara_frentes_detalhes().raspar(id_frente=55703)
     """
-    return ScraperCamaraFrentesDetalhes(**kwargs)
+    return scrapers.ScraperCamaraFrentesDetalhes(**kwargs)
 
 
-def camara_frentes_membros(**kwargs: Any) -> ScraperCamaraFrentesMembros:
+def camara_frentes_membros(**kwargs: Any) -> scrapers.ScraperCamaraFrentesMembros:
     """
     Cria um raspador para os deputados de frentes parlamentares da Câmara (API de Dados Abertos).
 
@@ -1087,10 +886,10 @@ def camara_frentes_membros(**kwargs: Any) -> ScraperCamaraFrentesMembros:
         >>> import raspe
         >>> df = raspe.camara_frentes_membros().raspar(id_frente=55703)
     """
-    return ScraperCamaraFrentesMembros(**kwargs)
+    return scrapers.ScraperCamaraFrentesMembros(**kwargs)
 
 
-def camara_grupos(**kwargs: Any) -> ScraperCamaraGrupos:
+def camara_grupos(**kwargs: Any) -> scrapers.ScraperCamaraGrupos:
     """
     Cria um raspador para os grupos interparlamentares da Câmara (API de Dados Abertos).
 
@@ -1106,10 +905,10 @@ def camara_grupos(**kwargs: Any) -> ScraperCamaraGrupos:
         >>> import raspe
         >>> df = raspe.camara_grupos().raspar()
     """
-    return ScraperCamaraGrupos(**kwargs)
+    return scrapers.ScraperCamaraGrupos(**kwargs)
 
 
-def camara_grupos_detalhes(**kwargs: Any) -> ScraperCamaraGruposDetalhes:
+def camara_grupos_detalhes(**kwargs: Any) -> scrapers.ScraperCamaraGruposDetalhes:
     """
     Cria um raspador para os detalhes de grupos interparlamentares da Câmara (API de Dados Abertos).
 
@@ -1125,10 +924,10 @@ def camara_grupos_detalhes(**kwargs: Any) -> ScraperCamaraGruposDetalhes:
         >>> import raspe
         >>> df = raspe.camara_grupos_detalhes().raspar(id_grupo=4)
     """
-    return ScraperCamaraGruposDetalhes(**kwargs)
+    return scrapers.ScraperCamaraGruposDetalhes(**kwargs)
 
 
-def camara_grupos_historico(**kwargs: Any) -> ScraperCamaraGruposHistorico:
+def camara_grupos_historico(**kwargs: Any) -> scrapers.ScraperCamaraGruposHistorico:
     """
     Cria um raspador para as mudanças de estado de grupos interparlamentares da Câmara (API de Dados Abertos).
 
@@ -1144,10 +943,10 @@ def camara_grupos_historico(**kwargs: Any) -> ScraperCamaraGruposHistorico:
         >>> import raspe
         >>> df = raspe.camara_grupos_historico().raspar(id_grupo=4)
     """
-    return ScraperCamaraGruposHistorico(**kwargs)
+    return scrapers.ScraperCamaraGruposHistorico(**kwargs)
 
 
-def camara_grupos_membros(**kwargs: Any) -> ScraperCamaraGruposMembros:
+def camara_grupos_membros(**kwargs: Any) -> scrapers.ScraperCamaraGruposMembros:
     """
     Cria um raspador para os membros de grupos interparlamentares da Câmara (API de Dados Abertos).
 
@@ -1164,10 +963,10 @@ def camara_grupos_membros(**kwargs: Any) -> ScraperCamaraGruposMembros:
         >>> import raspe
         >>> df = raspe.camara_grupos_membros().raspar(id_grupo=4, data_inicio="2023-02-01")
     """
-    return ScraperCamaraGruposMembros(**kwargs)
+    return scrapers.ScraperCamaraGruposMembros(**kwargs)
 
 
-def camara_referencias(**kwargs: Any) -> ScraperCamaraReferencias:
+def camara_referencias(**kwargs: Any) -> scrapers.ScraperCamaraReferencias:
     """
     Cria um raspador para as tabelas de referência da Câmara: códigos e siglas dos filtros (API de Dados
     Abertos).
@@ -1186,10 +985,10 @@ def camara_referencias(**kwargs: Any) -> ScraperCamaraReferencias:
         >>> import raspe
         >>> df = raspe.camara_referencias().raspar(tabela="eventos/codTipoEvento")
     """
-    return ScraperCamaraReferencias(**kwargs)
+    return scrapers.ScraperCamaraReferencias(**kwargs)
 
 
-def senado_processos(**kwargs: Any) -> ScraperSenadoProcessos:
+def senado_processos(**kwargs: Any) -> scrapers.ScraperSenadoProcessos:
     """
     Cria um raspador para os processos legislativos do Senado Federal, pela API oficial de Dados Abertos.
 
@@ -1207,10 +1006,10 @@ def senado_processos(**kwargs: Any) -> ScraperSenadoProcessos:
         >>> import raspe
         >>> df = raspe.senado_processos().raspar(pesquisa="telemedicina", ano=2020)
     """
-    return ScraperSenadoProcessos(**kwargs)
+    return scrapers.ScraperSenadoProcessos(**kwargs)
 
 
-def senado_processos_detalhes(**kwargs: Any) -> ScraperSenadoProcessosDetalhes:
+def senado_processos_detalhes(**kwargs: Any) -> scrapers.ScraperSenadoProcessosDetalhes:
     """
     Cria um raspador para os detalhes de processos do Senado (API de Dados Abertos).
 
@@ -1227,10 +1026,10 @@ def senado_processos_detalhes(**kwargs: Any) -> ScraperSenadoProcessosDetalhes:
         >>> import raspe
         >>> df = raspe.senado_processos_detalhes().raspar(id_processo=[8294609, 8713398])
     """
-    return ScraperSenadoProcessosDetalhes(**kwargs)
+    return scrapers.ScraperSenadoProcessosDetalhes(**kwargs)
 
 
-def senado_documentos(**kwargs: Any) -> ScraperSenadoDocumentos:
+def senado_documentos(**kwargs: Any) -> scrapers.ScraperSenadoDocumentos:
     """
     Cria um raspador para os documentos apresentados em processos do Senado (API de Dados Abertos).
 
@@ -1248,10 +1047,10 @@ def senado_documentos(**kwargs: Any) -> ScraperSenadoDocumentos:
         >>> df = raspe.senado_documentos().raspar(id_processo=8294609)
         >>> df = raspe.senado_documentos().raspar(sigla_colegiado="CCJ", sigla_tipo="PARECER", data_inicio="2024-01-01")
     """
-    return ScraperSenadoDocumentos(**kwargs)
+    return scrapers.ScraperSenadoDocumentos(**kwargs)
 
 
-def senado_emendas(**kwargs: Any) -> ScraperSenadoEmendas:
+def senado_emendas(**kwargs: Any) -> scrapers.ScraperSenadoEmendas:
     """
     Cria um raspador para as emendas a processos do Senado (API de Dados Abertos).
 
@@ -1269,10 +1068,10 @@ def senado_emendas(**kwargs: Any) -> ScraperSenadoEmendas:
         >>> df = raspe.senado_emendas().raspar(id_processo=8294609)
         >>> df = raspe.senado_emendas().raspar(data_inicio="2024-01-01", data_fim="2024-12-31")
     """
-    return ScraperSenadoEmendas(**kwargs)
+    return scrapers.ScraperSenadoEmendas(**kwargs)
 
 
-def senado_relatorias(**kwargs: Any) -> ScraperSenadoRelatorias:
+def senado_relatorias(**kwargs: Any) -> scrapers.ScraperSenadoRelatorias:
     """
     Cria um raspador para as relatorias de processos do Senado (API de Dados Abertos).
 
@@ -1291,10 +1090,10 @@ def senado_relatorias(**kwargs: Any) -> ScraperSenadoRelatorias:
         >>> df = raspe.senado_relatorias().raspar(id_senador=[5672, 5012])
         >>> df = raspe.senado_relatorias().raspar(data_referencia="2024-11-12", sigla_tipo="PEC")
     """
-    return ScraperSenadoRelatorias(**kwargs)
+    return scrapers.ScraperSenadoRelatorias(**kwargs)
 
 
-def senado_prazos(**kwargs: Any) -> ScraperSenadoPrazos:
+def senado_prazos(**kwargs: Any) -> scrapers.ScraperSenadoPrazos:
     """
     Cria um raspador para os prazos de processos do Senado (API de Dados Abertos).
 
@@ -1312,10 +1111,10 @@ def senado_prazos(**kwargs: Any) -> ScraperSenadoPrazos:
         >>> df = raspe.senado_prazos().raspar(id_processo=7765027)
         >>> df = raspe.senado_prazos().raspar(data_inicio="2024-01-01", data_fim="2024-12-31")
     """
-    return ScraperSenadoPrazos(**kwargs)
+    return scrapers.ScraperSenadoPrazos(**kwargs)
 
 
-def senado_discursos(**kwargs: Any) -> ScraperSenadoDiscursos:
+def senado_discursos(**kwargs: Any) -> scrapers.ScraperSenadoDiscursos:
     """
     Cria um raspador para os pronunciamentos nas sessões do Senado e do Congresso (API de Dados Abertos).
 
@@ -1333,10 +1132,10 @@ def senado_discursos(**kwargs: Any) -> ScraperSenadoDiscursos:
         >>> import raspe
         >>> df = raspe.senado_discursos().raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
     """
-    return ScraperSenadoDiscursos(**kwargs)
+    return scrapers.ScraperSenadoDiscursos(**kwargs)
 
 
-def senado_senadores_discursos(**kwargs: Any) -> ScraperSenadoSenadoresDiscursos:
+def senado_senadores_discursos(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresDiscursos:
     """
     Cria um raspador para os pronunciamentos de senadores (API de Dados Abertos do Senado).
 
@@ -1353,10 +1152,10 @@ def senado_senadores_discursos(**kwargs: Any) -> ScraperSenadoSenadoresDiscursos
         >>> import raspe
         >>> df = raspe.senado_senadores_discursos().raspar(id_senador=825, data_inicio="2023-01-01")
     """
-    return ScraperSenadoSenadoresDiscursos(**kwargs)
+    return scrapers.ScraperSenadoSenadoresDiscursos(**kwargs)
 
 
-def senado_senadores_apartes(**kwargs: Any) -> ScraperSenadoSenadoresApartes:
+def senado_senadores_apartes(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresApartes:
     """
     Cria um raspador para os apartes feitos por senadores (API de Dados Abertos do Senado).
 
@@ -1372,10 +1171,10 @@ def senado_senadores_apartes(**kwargs: Any) -> ScraperSenadoSenadoresApartes:
         >>> import raspe
         >>> df = raspe.senado_senadores_apartes().raspar(id_senador=825, data_inicio="2024-01-01")
     """
-    return ScraperSenadoSenadoresApartes(**kwargs)
+    return scrapers.ScraperSenadoSenadoresApartes(**kwargs)
 
 
-def senado_discursos_texto(**kwargs: Any) -> ScraperSenadoDiscursosTexto:
+def senado_discursos_texto(**kwargs: Any) -> scrapers.ScraperSenadoDiscursosTexto:
     """
     Cria um raspador para o texto integral de pronunciamentos no Senado (API de Dados Abertos).
 
@@ -1392,10 +1191,10 @@ def senado_discursos_texto(**kwargs: Any) -> ScraperSenadoDiscursosTexto:
         >>> import raspe
         >>> df = raspe.senado_discursos_texto().raspar(codigo_pronunciamento=[510287, 452027])
     """
-    return ScraperSenadoDiscursosTexto(**kwargs)
+    return scrapers.ScraperSenadoDiscursosTexto(**kwargs)
 
 
-def senado_discursos_arquivo(**kwargs: Any) -> ScraperSenadoDiscursosArquivo:
+def senado_discursos_arquivo(**kwargs: Any) -> scrapers.ScraperSenadoDiscursosArquivo:
     """
     Cria um raspador para o arquivo formatado do texto de pronunciamentos do Senado (API de Dados Abertos).
 
@@ -1412,10 +1211,10 @@ def senado_discursos_arquivo(**kwargs: Any) -> ScraperSenadoDiscursosArquivo:
         >>> import raspe
         >>> df = raspe.senado_discursos_arquivo().raspar(codigo_pronunciamento=510287)
     """
-    return ScraperSenadoDiscursosArquivo(**kwargs)
+    return scrapers.ScraperSenadoDiscursosArquivo(**kwargs)
 
 
-def senado_blocos(**kwargs: Any) -> ScraperSenadoBlocos:
+def senado_blocos(**kwargs: Any) -> scrapers.ScraperSenadoBlocos:
     """
     Cria um raspador para os blocos parlamentares do Senado em atividade (API de Dados Abertos).
 
@@ -1431,10 +1230,10 @@ def senado_blocos(**kwargs: Any) -> ScraperSenadoBlocos:
         >>> import raspe
         >>> df = raspe.senado_blocos().raspar()
     """
-    return ScraperSenadoBlocos(**kwargs)
+    return scrapers.ScraperSenadoBlocos(**kwargs)
 
 
-def senado_blocos_detalhes(**kwargs: Any) -> ScraperSenadoBlocosDetalhes:
+def senado_blocos_detalhes(**kwargs: Any) -> scrapers.ScraperSenadoBlocosDetalhes:
     """
     Cria um raspador para os detalhes de blocos parlamentares, do Senado e da Câmara (API de Dados Abertos do Senado).
 
@@ -1450,10 +1249,10 @@ def senado_blocos_detalhes(**kwargs: Any) -> ScraperSenadoBlocosDetalhes:
         >>> import raspe
         >>> df = raspe.senado_blocos_detalhes().raspar(codigo_bloco=[346, 335])
     """
-    return ScraperSenadoBlocosDetalhes(**kwargs)
+    return scrapers.ScraperSenadoBlocosDetalhes(**kwargs)
 
 
-def senado_liderancas(**kwargs: Any) -> ScraperSenadoLiderancas:
+def senado_liderancas(**kwargs: Any) -> scrapers.ScraperSenadoLiderancas:
     """
     Cria um raspador para as lideranças do Senado, da Câmara e do Congresso (API de Dados Abertos do Senado).
 
@@ -1471,10 +1270,10 @@ def senado_liderancas(**kwargs: Any) -> ScraperSenadoLiderancas:
         >>> import raspe
         >>> df = raspe.senado_liderancas().raspar(casa="SF", vigente=["S", "N"])
     """
-    return ScraperSenadoLiderancas(**kwargs)
+    return scrapers.ScraperSenadoLiderancas(**kwargs)
 
 
-def senado_comissoes(**kwargs: Any) -> ScraperSenadoComissoes:
+def senado_comissoes(**kwargs: Any) -> scrapers.ScraperSenadoComissoes:
     """
     Cria um raspador para os colegiados em atividade no Senado e no Congresso (API de Dados Abertos).
 
@@ -1490,10 +1289,10 @@ def senado_comissoes(**kwargs: Any) -> ScraperSenadoComissoes:
         >>> import raspe
         >>> df = raspe.senado_comissoes().raspar()
     """
-    return ScraperSenadoComissoes(**kwargs)
+    return scrapers.ScraperSenadoComissoes(**kwargs)
 
 
-def senado_comissoes_detalhes(**kwargs: Any) -> ScraperSenadoComissoesDetalhes:
+def senado_comissoes_detalhes(**kwargs: Any) -> scrapers.ScraperSenadoComissoesDetalhes:
     """
     Cria um raspador para os detalhes de colegiados do Senado e do Congresso (API de Dados Abertos).
 
@@ -1509,10 +1308,10 @@ def senado_comissoes_detalhes(**kwargs: Any) -> ScraperSenadoComissoesDetalhes:
         >>> import raspe
         >>> df = raspe.senado_comissoes_detalhes().raspar(id_colegiado=[34, 449])
     """
-    return ScraperSenadoComissoesDetalhes(**kwargs)
+    return scrapers.ScraperSenadoComissoesDetalhes(**kwargs)
 
 
-def senado_comissoes_membros(**kwargs: Any) -> ScraperSenadoComissoesMembros:
+def senado_comissoes_membros(**kwargs: Any) -> scrapers.ScraperSenadoComissoesMembros:
     """
     Cria um raspador para a composição atual de colegiados do Senado e do Congresso (API de Dados Abertos).
 
@@ -1528,10 +1327,10 @@ def senado_comissoes_membros(**kwargs: Any) -> ScraperSenadoComissoesMembros:
         >>> import raspe
         >>> df = raspe.senado_comissoes_membros().raspar(id_colegiado=[34, 38])
     """
-    return ScraperSenadoComissoesMembros(**kwargs)
+    return scrapers.ScraperSenadoComissoesMembros(**kwargs)
 
 
-def senado_comissoes_mistas_membros(**kwargs: Any) -> ScraperSenadoComissoesMistasMembros:
+def senado_comissoes_mistas_membros(**kwargs: Any) -> scrapers.ScraperSenadoComissoesMistasMembros:
     """
     Cria um raspador para os membros de comissões do Congresso num período (API de Dados Abertos do Senado).
 
@@ -1548,10 +1347,10 @@ def senado_comissoes_mistas_membros(**kwargs: Any) -> ScraperSenadoComissoesMist
         >>> import raspe
         >>> df = raspe.senado_comissoes_mistas_membros().raspar(id_colegiado=449, data_inicio="2025-01-01")
     """
-    return ScraperSenadoComissoesMistasMembros(**kwargs)
+    return scrapers.ScraperSenadoComissoesMistasMembros(**kwargs)
 
 
-def senado_comissoes_tipo(**kwargs: Any) -> ScraperSenadoComissoesTipo:
+def senado_comissoes_tipo(**kwargs: Any) -> scrapers.ScraperSenadoComissoesTipo:
     """
     Cria um raspador para as comissões do Senado em atividade, por tipo (API de Dados Abertos do Senado).
 
@@ -1567,10 +1366,10 @@ def senado_comissoes_tipo(**kwargs: Any) -> ScraperSenadoComissoesTipo:
         >>> import raspe
         >>> df = raspe.senado_comissoes_tipo().raspar(tipo=["permanente", "cpi"])
     """
-    return ScraperSenadoComissoesTipo(**kwargs)
+    return scrapers.ScraperSenadoComissoesTipo(**kwargs)
 
 
-def senado_comissoes_mistas(**kwargs: Any) -> ScraperSenadoComissoesMistas:
+def senado_comissoes_mistas(**kwargs: Any) -> scrapers.ScraperSenadoComissoesMistas:
     """
     Cria um raspador para as comissões mistas permanentes do Congresso (API de Dados Abertos do Senado).
 
@@ -1586,10 +1385,10 @@ def senado_comissoes_mistas(**kwargs: Any) -> ScraperSenadoComissoesMistas:
         >>> import raspe
         >>> df = raspe.senado_comissoes_mistas().raspar()
     """
-    return ScraperSenadoComissoesMistas(**kwargs)
+    return scrapers.ScraperSenadoComissoesMistas(**kwargs)
 
 
-def senado_comissoes_mistas_composicao(**kwargs: Any) -> ScraperSenadoComissoesMistasComposicao:
+def senado_comissoes_mistas_composicao(**kwargs: Any) -> scrapers.ScraperSenadoComissoesMistasComposicao:
     """
     Cria um raspador para a composição atual de comissões mistas (API de Dados Abertos do Senado).
 
@@ -1606,10 +1405,10 @@ def senado_comissoes_mistas_composicao(**kwargs: Any) -> ScraperSenadoComissoesM
         >>> import raspe
         >>> df = raspe.senado_comissoes_mistas_composicao().raspar(id_colegiado=[449, 1664])
     """
-    return ScraperSenadoComissoesMistasComposicao(**kwargs)
+    return scrapers.ScraperSenadoComissoesMistasComposicao(**kwargs)
 
 
-def senado_composicoes(**kwargs: Any) -> ScraperSenadoComposicoes:
+def senado_composicoes(**kwargs: Any) -> scrapers.ScraperSenadoComposicoes:
     """
     Cria um raspador para a composição das comissões do Senado, por tipo (API de Dados Abertos do Senado).
 
@@ -1626,10 +1425,10 @@ def senado_composicoes(**kwargs: Any) -> ScraperSenadoComposicoes:
         >>> import raspe
         >>> df = raspe.senado_composicoes().raspar(tipo="permanente")
     """
-    return ScraperSenadoComposicoes(**kwargs)
+    return scrapers.ScraperSenadoComposicoes(**kwargs)
 
 
-def senado_composicoes_congresso(**kwargs: Any) -> ScraperSenadoComposicoesCongresso:
+def senado_composicoes_congresso(**kwargs: Any) -> scrapers.ScraperSenadoComposicoesCongresso:
     """
     Cria um raspador para a composição dos colegiados do Congresso, por tipo (API de Dados Abertos do Senado).
 
@@ -1647,10 +1446,10 @@ def senado_composicoes_congresso(**kwargs: Any) -> ScraperSenadoComposicoesCongr
         >>> import raspe
         >>> df = raspe.senado_composicoes_congresso().raspar(tipo="mpv")
     """
-    return ScraperSenadoComposicoesCongresso(**kwargs)
+    return scrapers.ScraperSenadoComposicoesCongresso(**kwargs)
 
 
-def senado_mesa_senado(**kwargs: Any) -> ScraperSenadoMesaSenado:
+def senado_mesa_senado(**kwargs: Any) -> scrapers.ScraperSenadoMesaSenado:
     """
     Cria um raspador para a mesa diretora do Senado (API de Dados Abertos do Senado).
 
@@ -1666,10 +1465,10 @@ def senado_mesa_senado(**kwargs: Any) -> ScraperSenadoMesaSenado:
         >>> import raspe
         >>> df = raspe.senado_mesa_senado().raspar()
     """
-    return ScraperSenadoMesaSenado(**kwargs)
+    return scrapers.ScraperSenadoMesaSenado(**kwargs)
 
 
-def senado_mesa_congresso(**kwargs: Any) -> ScraperSenadoMesaCongresso:
+def senado_mesa_congresso(**kwargs: Any) -> scrapers.ScraperSenadoMesaCongresso:
     """
     Cria um raspador para a mesa diretora do Congresso (API de Dados Abertos do Senado).
 
@@ -1685,10 +1484,10 @@ def senado_mesa_congresso(**kwargs: Any) -> ScraperSenadoMesaCongresso:
         >>> import raspe
         >>> df = raspe.senado_mesa_congresso().raspar()
     """
-    return ScraperSenadoMesaCongresso(**kwargs)
+    return scrapers.ScraperSenadoMesaCongresso(**kwargs)
 
 
-def senado_reunioes(**kwargs: Any) -> ScraperSenadoReunioes:
+def senado_reunioes(**kwargs: Any) -> scrapers.ScraperSenadoReunioes:
     """
     Cria um raspador para as reuniões de comissão do Senado e do Congresso (API de Dados Abertos).
 
@@ -1707,10 +1506,10 @@ def senado_reunioes(**kwargs: Any) -> ScraperSenadoReunioes:
         >>> import raspe
         >>> df = raspe.senado_reunioes().raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
     """
-    return ScraperSenadoReunioes(**kwargs)
+    return scrapers.ScraperSenadoReunioes(**kwargs)
 
 
-def senado_reunioes_documentos(**kwargs: Any) -> ScraperSenadoReunioesDocumentos:
+def senado_reunioes_documentos(**kwargs: Any) -> scrapers.ScraperSenadoReunioesDocumentos:
     """
     Cria um raspador para o endereço da pauta ou do resultado da última reunião de comissões (API de Dados Abertos).
 
@@ -1728,10 +1527,10 @@ def senado_reunioes_documentos(**kwargs: Any) -> ScraperSenadoReunioesDocumentos
         >>> import raspe
         >>> df = raspe.senado_reunioes_documentos().raspar(sigla_comissao=["CCJ", "CAE"], tipo_documento="pauta")
     """
-    return ScraperSenadoReunioesDocumentos(**kwargs)
+    return scrapers.ScraperSenadoReunioesDocumentos(**kwargs)
 
 
-def senado_referencias(**kwargs: Any) -> ScraperSenadoReferencias:
+def senado_referencias(**kwargs: Any) -> scrapers.ScraperSenadoReferencias:
     """
     Cria um raspador para as listas de referência do Senado (API de Dados Abertos).
 
@@ -1750,10 +1549,10 @@ def senado_referencias(**kwargs: Any) -> ScraperSenadoReferencias:
         >>> import raspe
         >>> df = raspe.senado_referencias().raspar(tabela=["processo/siglas", "composicao/lista/partidos"])
     """
-    return ScraperSenadoReferencias(**kwargs)
+    return scrapers.ScraperSenadoReferencias(**kwargs)
 
 
-def senado_autores(**kwargs: Any) -> ScraperSenadoAutores:
+def senado_autores(**kwargs: Any) -> scrapers.ScraperSenadoAutores:
     """
     Cria um raspador para os autores de processos em tramitação no Senado e no Congresso (API de Dados Abertos).
 
@@ -1771,10 +1570,10 @@ def senado_autores(**kwargs: Any) -> ScraperSenadoAutores:
         >>> import raspe
         >>> df = raspe.senado_autores().raspar()
     """
-    return ScraperSenadoAutores(**kwargs)
+    return scrapers.ScraperSenadoAutores(**kwargs)
 
 
-def senado_processos_em_tramitacao(**kwargs: Any) -> ScraperSenadoProcessosEmTramitacao:
+def senado_processos_em_tramitacao(**kwargs: Any) -> scrapers.ScraperSenadoProcessosEmTramitacao:
     """
     Cria um raspador para os processos em tramitação no Senado e no Congresso, por colegiado (API de Dados Abertos).
 
@@ -1791,10 +1590,10 @@ def senado_processos_em_tramitacao(**kwargs: Any) -> ScraperSenadoProcessosEmTra
         >>> import raspe
         >>> df = raspe.senado_processos_em_tramitacao().raspar(sigla_comissao="CCJ")
     """
-    return ScraperSenadoProcessosEmTramitacao(**kwargs)
+    return scrapers.ScraperSenadoProcessosEmTramitacao(**kwargs)
 
 
-def senado_distribuicao_autoria(**kwargs: Any) -> ScraperSenadoDistribuicaoAutoria:
+def senado_distribuicao_autoria(**kwargs: Any) -> scrapers.ScraperSenadoDistribuicaoAutoria:
     """
     Cria um raspador para a distribuição dos processos de cada senador pelas comissões (API de Dados Abertos).
 
@@ -1811,10 +1610,10 @@ def senado_distribuicao_autoria(**kwargs: Any) -> ScraperSenadoDistribuicaoAutor
         >>> import raspe
         >>> df = raspe.senado_distribuicao_autoria().raspar(sigla_comissao="CCJ")
     """
-    return ScraperSenadoDistribuicaoAutoria(**kwargs)
+    return scrapers.ScraperSenadoDistribuicaoAutoria(**kwargs)
 
 
-def senado_distribuicao_relatoria(**kwargs: Any) -> ScraperSenadoDistribuicaoRelatoria:
+def senado_distribuicao_relatoria(**kwargs: Any) -> scrapers.ScraperSenadoDistribuicaoRelatoria:
     """
     Cria um raspador para a distribuição das relatorias de uma comissão do Senado (API de Dados Abertos).
 
@@ -1831,10 +1630,10 @@ def senado_distribuicao_relatoria(**kwargs: Any) -> ScraperSenadoDistribuicaoRel
         >>> import raspe
         >>> df = raspe.senado_distribuicao_relatoria().raspar(sigla_comissao="CCJ")
     """
-    return ScraperSenadoDistribuicaoRelatoria(**kwargs)
+    return scrapers.ScraperSenadoDistribuicaoRelatoria(**kwargs)
 
 
-def senado_vetos(**kwargs: Any) -> ScraperSenadoVetos:
+def senado_vetos(**kwargs: Any) -> scrapers.ScraperSenadoVetos:
     """
     Cria um raspador para os vetos presidenciais (Congresso Nacional) (API de Dados Abertos do Senado).
 
@@ -1853,10 +1652,10 @@ def senado_vetos(**kwargs: Any) -> ScraperSenadoVetos:
         >>> import raspe
         >>> df = raspe.senado_vetos().raspar(ano=2024)
     """
-    return ScraperSenadoVetos(**kwargs)
+    return scrapers.ScraperSenadoVetos(**kwargs)
 
 
-def senado_vetos_dispositivos(**kwargs: Any) -> ScraperSenadoVetosDispositivos:
+def senado_vetos_dispositivos(**kwargs: Any) -> scrapers.ScraperSenadoVetosDispositivos:
     """
     Cria um raspador para os dispositivos de um veto presidencial, com o resultado (API de Dados Abertos do Senado).
 
@@ -1873,10 +1672,10 @@ def senado_vetos_dispositivos(**kwargs: Any) -> ScraperSenadoVetosDispositivos:
         >>> import raspe
         >>> df = raspe.senado_vetos_dispositivos().raspar(id_veto=17011)
     """
-    return ScraperSenadoVetosDispositivos(**kwargs)
+    return scrapers.ScraperSenadoVetosDispositivos(**kwargs)
 
 
-def senado_vetos_votacoes(**kwargs: Any) -> ScraperSenadoVetosVotacoes:
+def senado_vetos_votacoes(**kwargs: Any) -> scrapers.ScraperSenadoVetosVotacoes:
     """
     Cria um raspador para a votação nominal de um dispositivo de veto (API de Dados Abertos do Senado).
 
@@ -1893,10 +1692,10 @@ def senado_vetos_votacoes(**kwargs: Any) -> ScraperSenadoVetosVotacoes:
         >>> import raspe
         >>> df = raspe.senado_vetos_votacoes().raspar(id_dispositivo=32549)
     """
-    return ScraperSenadoVetosVotacoes(**kwargs)
+    return scrapers.ScraperSenadoVetosVotacoes(**kwargs)
 
 
-def senado_normas(**kwargs: Any) -> ScraperSenadoNormas:
+def senado_normas(**kwargs: Any) -> scrapers.ScraperSenadoNormas:
     """
     Cria um raspador para a pesquisa de normas federais (API de Dados Abertos do Senado).
 
@@ -1914,10 +1713,10 @@ def senado_normas(**kwargs: Any) -> ScraperSenadoNormas:
         >>> import raspe
         >>> df = raspe.senado_normas().raspar(tipo="LEI", ano=2024)
     """
-    return ScraperSenadoNormas(**kwargs)
+    return scrapers.ScraperSenadoNormas(**kwargs)
 
 
-def senado_normas_detalhes(**kwargs: Any) -> ScraperSenadoNormasDetalhes:
+def senado_normas_detalhes(**kwargs: Any) -> scrapers.ScraperSenadoNormasDetalhes:
     """
     Cria um raspador para o detalhe de normas federais (API de Dados Abertos do Senado).
 
@@ -1935,10 +1734,10 @@ def senado_normas_detalhes(**kwargs: Any) -> ScraperSenadoNormasDetalhes:
         >>> import raspe
         >>> df = raspe.senado_normas_detalhes().raspar(identificacao="LEI/14133/2021")
     """
-    return ScraperSenadoNormasDetalhes(**kwargs)
+    return scrapers.ScraperSenadoNormasDetalhes(**kwargs)
 
 
-def senado_termos(**kwargs: Any) -> ScraperSenadoTermos:
+def senado_termos(**kwargs: Any) -> scrapers.ScraperSenadoTermos:
     """
     Cria um raspador para o catálogo de termos que indexa as normas (API de Dados Abertos do Senado).
 
@@ -1956,10 +1755,10 @@ def senado_termos(**kwargs: Any) -> ScraperSenadoTermos:
         >>> import raspe
         >>> df = raspe.senado_termos().raspar(pesquisa="saude")
     """
-    return ScraperSenadoTermos(**kwargs)
+    return scrapers.ScraperSenadoTermos(**kwargs)
 
 
-def senado_orcamento_lotes(**kwargs: Any) -> ScraperSenadoOrcamentoLotes:
+def senado_orcamento_lotes(**kwargs: Any) -> scrapers.ScraperSenadoOrcamentoLotes:
     """
     Cria um raspador para os lotes de emendas ao orçamento (API de Dados Abertos do Senado).
 
@@ -1976,10 +1775,10 @@ def senado_orcamento_lotes(**kwargs: Any) -> ScraperSenadoOrcamentoLotes:
         >>> import raspe
         >>> df = raspe.senado_orcamento_lotes().raspar()
     """
-    return ScraperSenadoOrcamentoLotes(**kwargs)
+    return scrapers.ScraperSenadoOrcamentoLotes(**kwargs)
 
 
-def senado_orcamento_oficios(**kwargs: Any) -> ScraperSenadoOrcamentoOficios:
+def senado_orcamento_oficios(**kwargs: Any) -> scrapers.ScraperSenadoOrcamentoOficios:
     """
     Cria um raspador para os ofícios de apoio às emendas ao orçamento (API de Dados Abertos do Senado).
 
@@ -1997,10 +1796,10 @@ def senado_orcamento_oficios(**kwargs: Any) -> ScraperSenadoOrcamentoOficios:
         >>> import raspe
         >>> df = raspe.senado_orcamento_oficios().raspar(protocolo="CD261249149000")
     """
-    return ScraperSenadoOrcamentoOficios(**kwargs)
+    return scrapers.ScraperSenadoOrcamentoOficios(**kwargs)
 
 
-def senado_notas_taquigraficas(**kwargs: Any) -> ScraperSenadoNotasTaquigraficas:
+def senado_notas_taquigraficas(**kwargs: Any) -> scrapers.ScraperSenadoNotasTaquigraficas:
     """
     Cria um raspador para as notas taquigráficas de sessões e reuniões (API de Dados Abertos do Senado).
 
@@ -2018,10 +1817,10 @@ def senado_notas_taquigraficas(**kwargs: Any) -> ScraperSenadoNotasTaquigraficas
         >>> import raspe
         >>> df = raspe.senado_notas_taquigraficas().raspar(id_sessao=597365)
     """
-    return ScraperSenadoNotasTaquigraficas(**kwargs)
+    return scrapers.ScraperSenadoNotasTaquigraficas(**kwargs)
 
 
-def senado_videos(**kwargs: Any) -> ScraperSenadoVideos:
+def senado_videos(**kwargs: Any) -> scrapers.ScraperSenadoVideos:
     """
     Cria um raspador para os trechos de vídeo de sessões e reuniões (API de Dados Abertos do Senado).
 
@@ -2039,10 +1838,10 @@ def senado_videos(**kwargs: Any) -> ScraperSenadoVideos:
         >>> import raspe
         >>> df = raspe.senado_videos().raspar(id_reuniao=15014)
     """
-    return ScraperSenadoVideos(**kwargs)
+    return scrapers.ScraperSenadoVideos(**kwargs)
 
 
-def senado_reunioes_notas(**kwargs: Any) -> ScraperSenadoReunioesNotas:
+def senado_reunioes_notas(**kwargs: Any) -> scrapers.ScraperSenadoReunioesNotas:
     """
     Cria um raspador para o indicador de notas taquigráficas das reuniões de comissão (API de Dados Abertos do Senado).
 
@@ -2060,10 +1859,10 @@ def senado_reunioes_notas(**kwargs: Any) -> ScraperSenadoReunioesNotas:
         >>> import raspe
         >>> df = raspe.senado_reunioes_notas().raspar(id_reuniao=[15061, 15032])
     """
-    return ScraperSenadoReunioesNotas(**kwargs)
+    return scrapers.ScraperSenadoReunioesNotas(**kwargs)
 
 
-def senado_ceaps(**kwargs: Any) -> ScraperSenadoCeaps:
+def senado_ceaps(**kwargs: Any) -> scrapers.ScraperSenadoCeaps:
     """
     Cria um raspador para as despesas da cota parlamentar dos senadores (CEAPS)
     (API de Dados Abertos Administrativos do Senado).
@@ -2083,10 +1882,10 @@ def senado_ceaps(**kwargs: Any) -> ScraperSenadoCeaps:
         >>> df = raspe.senado_ceaps().raspar(ano=2025)
         >>> df = raspe.senado_ceaps().raspar(ano=2025, formato="csv")
     """
-    return ScraperSenadoCeaps(**kwargs)
+    return scrapers.ScraperSenadoCeaps(**kwargs)
 
 
-def senado_recursos_utilizados(**kwargs: Any) -> ScraperSenadoRecursosUtilizados:
+def senado_recursos_utilizados(**kwargs: Any) -> scrapers.ScraperSenadoRecursosUtilizados:
     """
     Cria um raspador para o resumo anual dos recursos usados por um senador
     (API de Dados Abertos Administrativos do Senado).
@@ -2105,10 +1904,10 @@ def senado_recursos_utilizados(**kwargs: Any) -> ScraperSenadoRecursosUtilizados
         >>> import raspe
         >>> df = raspe.senado_recursos_utilizados().raspar(id_senador=5012, ano=2024)
     """
-    return ScraperSenadoRecursosUtilizados(**kwargs)
+    return scrapers.ScraperSenadoRecursosUtilizados(**kwargs)
 
 
-def senado_auxilio_moradia(**kwargs: Any) -> ScraperSenadoAuxilioMoradia:
+def senado_auxilio_moradia(**kwargs: Any) -> scrapers.ScraperSenadoAuxilioMoradia:
     """
     Cria um raspador para o auxílio-moradia e os imóveis funcionais dos senadores
     (API de Dados Abertos Administrativos do Senado).
@@ -2126,10 +1925,10 @@ def senado_auxilio_moradia(**kwargs: Any) -> ScraperSenadoAuxilioMoradia:
         >>> import raspe
         >>> df = raspe.senado_auxilio_moradia().raspar()
     """
-    return ScraperSenadoAuxilioMoradia(**kwargs)
+    return scrapers.ScraperSenadoAuxilioMoradia(**kwargs)
 
 
-def senado_escritorios_apoio(**kwargs: Any) -> ScraperSenadoEscritoriosApoio:
+def senado_escritorios_apoio(**kwargs: Any) -> scrapers.ScraperSenadoEscritoriosApoio:
     """
     Cria um raspador para os escritórios de apoio dos senadores nos estados
     (API de Dados Abertos Administrativos do Senado).
@@ -2147,10 +1946,10 @@ def senado_escritorios_apoio(**kwargs: Any) -> ScraperSenadoEscritoriosApoio:
         >>> import raspe
         >>> df = raspe.senado_escritorios_apoio().raspar()
     """
-    return ScraperSenadoEscritoriosApoio(**kwargs)
+    return scrapers.ScraperSenadoEscritoriosApoio(**kwargs)
 
 
-def senado_contratos(**kwargs: Any) -> ScraperSenadoContratos:
+def senado_contratos(**kwargs: Any) -> scrapers.ScraperSenadoContratos:
     """
     Cria um raspador para os contratos do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2170,10 +1969,10 @@ def senado_contratos(**kwargs: Any) -> ScraperSenadoContratos:
         >>> import raspe
         >>> df = raspe.senado_contratos().raspar(status="VIGENTE", sub_especie="CT")
     """
-    return ScraperSenadoContratos(**kwargs)
+    return scrapers.ScraperSenadoContratos(**kwargs)
 
 
-def senado_atas_registro_preco(**kwargs: Any) -> ScraperSenadoAtasRegistroPreco:
+def senado_atas_registro_preco(**kwargs: Any) -> scrapers.ScraperSenadoAtasRegistroPreco:
     """
     Cria um raspador para as atas de registro de preços do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2192,10 +1991,10 @@ def senado_atas_registro_preco(**kwargs: Any) -> ScraperSenadoAtasRegistroPreco:
         >>> import raspe
         >>> df = raspe.senado_atas_registro_preco().raspar(ano=2024)
     """
-    return ScraperSenadoAtasRegistroPreco(**kwargs)
+    return scrapers.ScraperSenadoAtasRegistroPreco(**kwargs)
 
 
-def senado_notas_empenho(**kwargs: Any) -> ScraperSenadoNotasEmpenho:
+def senado_notas_empenho(**kwargs: Any) -> scrapers.ScraperSenadoNotasEmpenho:
     """
     Cria um raspador para as notas de empenho do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2213,10 +2012,10 @@ def senado_notas_empenho(**kwargs: Any) -> ScraperSenadoNotasEmpenho:
         >>> import raspe
         >>> df = raspe.senado_notas_empenho().raspar(ano=2024)
     """
-    return ScraperSenadoNotasEmpenho(**kwargs)
+    return scrapers.ScraperSenadoNotasEmpenho(**kwargs)
 
 
-def senado_empresas_contratadas(**kwargs: Any) -> ScraperSenadoEmpresasContratadas:
+def senado_empresas_contratadas(**kwargs: Any) -> scrapers.ScraperSenadoEmpresasContratadas:
     """
     Cria um raspador para as empresas contratadas pelo Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2235,10 +2034,10 @@ def senado_empresas_contratadas(**kwargs: Any) -> ScraperSenadoEmpresasContratad
         >>> import raspe
         >>> df = raspe.senado_empresas_contratadas().raspar(nome="dell")
     """
-    return ScraperSenadoEmpresasContratadas(**kwargs)
+    return scrapers.ScraperSenadoEmpresasContratadas(**kwargs)
 
 
-def senado_licitacoes(**kwargs: Any) -> ScraperSenadoLicitacoes:
+def senado_licitacoes(**kwargs: Any) -> scrapers.ScraperSenadoLicitacoes:
     """
     Cria um raspador para as licitações do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2256,10 +2055,10 @@ def senado_licitacoes(**kwargs: Any) -> ScraperSenadoLicitacoes:
         >>> import raspe
         >>> df = raspe.senado_licitacoes().raspar(numero="16/2018")
     """
-    return ScraperSenadoLicitacoes(**kwargs)
+    return scrapers.ScraperSenadoLicitacoes(**kwargs)
 
 
-def senado_contratacoes_diretas(**kwargs: Any) -> ScraperSenadoContratacoesDiretas:
+def senado_contratacoes_diretas(**kwargs: Any) -> scrapers.ScraperSenadoContratacoesDiretas:
     """
     Cria um raspador para as contratações do Senado sem licitação
     (API de Dados Abertos Administrativos do Senado).
@@ -2276,10 +2075,10 @@ def senado_contratacoes_diretas(**kwargs: Any) -> ScraperSenadoContratacoesDiret
         >>> import raspe
         >>> df = raspe.senado_contratacoes_diretas().raspar(ano=2024)
     """
-    return ScraperSenadoContratacoesDiretas(**kwargs)
+    return scrapers.ScraperSenadoContratacoesDiretas(**kwargs)
 
 
-def senado_licitacoes_convocacoes(**kwargs: Any) -> ScraperSenadoLicitacoesConvocacoes:
+def senado_licitacoes_convocacoes(**kwargs: Any) -> scrapers.ScraperSenadoLicitacoesConvocacoes:
     """
     Cria um raspador para as convocações públicas do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2297,10 +2096,10 @@ def senado_licitacoes_convocacoes(**kwargs: Any) -> ScraperSenadoLicitacoesConvo
         >>> import raspe
         >>> df = raspe.senado_licitacoes_convocacoes().raspar()
     """
-    return ScraperSenadoLicitacoesConvocacoes(**kwargs)
+    return scrapers.ScraperSenadoLicitacoesConvocacoes(**kwargs)
 
 
-def senado_licitacoes_credenciamentos(**kwargs: Any) -> ScraperSenadoLicitacoesCredenciamentos:
+def senado_licitacoes_credenciamentos(**kwargs: Any) -> scrapers.ScraperSenadoLicitacoesCredenciamentos:
     """
     Cria um raspador para os editais de credenciamento do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2318,10 +2117,10 @@ def senado_licitacoes_credenciamentos(**kwargs: Any) -> ScraperSenadoLicitacoesC
         >>> import raspe
         >>> df = raspe.senado_licitacoes_credenciamentos().raspar()
     """
-    return ScraperSenadoLicitacoesCredenciamentos(**kwargs)
+    return scrapers.ScraperSenadoLicitacoesCredenciamentos(**kwargs)
 
 
-def senado_senadores_aposentados(**kwargs: Any) -> ScraperSenadoSenadoresAposentados:
+def senado_senadores_aposentados(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresAposentados:
     """
     Cria um raspador para os ex-senadores aposentados, com a remuneração
     (API de Dados Abertos Administrativos do Senado).
@@ -2340,10 +2139,10 @@ def senado_senadores_aposentados(**kwargs: Any) -> ScraperSenadoSenadoresAposent
         >>> import raspe
         >>> df = raspe.senado_senadores_aposentados().raspar()
     """
-    return ScraperSenadoSenadoresAposentados(**kwargs)
+    return scrapers.ScraperSenadoSenadoresAposentados(**kwargs)
 
 
-def senado_senadores_aposentados_regime(**kwargs: Any) -> ScraperSenadoSenadoresAposentadosRegime:
+def senado_senadores_aposentados_regime(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresAposentadosRegime:
     """
     Cria um raspador para os ex-senadores aposentados de um regime
     (API de Dados Abertos Administrativos do Senado).
@@ -2362,10 +2161,10 @@ def senado_senadores_aposentados_regime(**kwargs: Any) -> ScraperSenadoSenadores
         >>> import raspe
         >>> df = raspe.senado_senadores_aposentados_regime().raspar(regime=["ipc", "pssc"])
     """
-    return ScraperSenadoSenadoresAposentadosRegime(**kwargs)
+    return scrapers.ScraperSenadoSenadoresAposentadosRegime(**kwargs)
 
 
-def senado_senadores_pensionistas(**kwargs: Any) -> ScraperSenadoSenadoresPensionistas:
+def senado_senadores_pensionistas(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresPensionistas:
     """
     Cria um raspador para os pensionistas de ex-senadores, pelo IPC
     (API de Dados Abertos Administrativos do Senado).
@@ -2383,10 +2182,10 @@ def senado_senadores_pensionistas(**kwargs: Any) -> ScraperSenadoSenadoresPensio
         >>> import raspe
         >>> df = raspe.senado_senadores_pensionistas().raspar()
     """
-    return ScraperSenadoSenadoresPensionistas(**kwargs)
+    return scrapers.ScraperSenadoSenadoresPensionistas(**kwargs)
 
 
-def senado_servidores(**kwargs: Any) -> ScraperSenadoServidores:
+def senado_servidores(**kwargs: Any) -> scrapers.ScraperSenadoServidores:
     """
     Cria um raspador para o cadastro de servidores e parlamentares do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2408,10 +2207,10 @@ def senado_servidores(**kwargs: Any) -> ScraperSenadoServidores:
         >>> import raspe
         >>> df = raspe.senado_servidores().raspar(situacao="ATIVO", cargo="ADVOGADO")
     """
-    return ScraperSenadoServidores(**kwargs)
+    return scrapers.ScraperSenadoServidores(**kwargs)
 
 
-def senado_servidores_ativos(**kwargs: Any) -> ScraperSenadoServidoresAtivos:
+def senado_servidores_ativos(**kwargs: Any) -> scrapers.ScraperSenadoServidoresAtivos:
     """
     Cria um raspador para os servidores ativos do Senado, com jornada e lotação na hierarquia
     (API de Dados Abertos Administrativos do Senado).
@@ -2430,10 +2229,10 @@ def senado_servidores_ativos(**kwargs: Any) -> ScraperSenadoServidoresAtivos:
         >>> import raspe
         >>> df = raspe.senado_servidores_ativos().raspar()
     """
-    return ScraperSenadoServidoresAtivos(**kwargs)
+    return scrapers.ScraperSenadoServidoresAtivos(**kwargs)
 
 
-def senado_servidores_aposentados(**kwargs: Any) -> ScraperSenadoServidoresAposentados:
+def senado_servidores_aposentados(**kwargs: Any) -> scrapers.ScraperSenadoServidoresAposentados:
     """
     Cria um raspador para os servidores aposentados do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2452,10 +2251,10 @@ def senado_servidores_aposentados(**kwargs: Any) -> ScraperSenadoServidoresApose
         >>> import raspe
         >>> df = raspe.senado_servidores_aposentados().raspar(vinculo=["efetivos", "comissionados"])
     """
-    return ScraperSenadoServidoresAposentados(**kwargs)
+    return scrapers.ScraperSenadoServidoresAposentados(**kwargs)
 
 
-def senado_servidores_cedidos_ao_senado(**kwargs: Any) -> ScraperSenadoServidoresCedidosAoSenado:
+def senado_servidores_cedidos_ao_senado(**kwargs: Any) -> scrapers.ScraperSenadoServidoresCedidosAoSenado:
     """
     Cria um raspador para os servidores de outros órgãos em exercício no Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2475,10 +2274,10 @@ def senado_servidores_cedidos_ao_senado(**kwargs: Any) -> ScraperSenadoServidore
         >>> cedidos = raspe.senado_servidores_cedidos_ao_senado()
         >>> df = cedidos.raspar(grupo=["cedidos/para-senado", "cedidos/infraero-para-senado"])
     """
-    return ScraperSenadoServidoresCedidosAoSenado(**kwargs)
+    return scrapers.ScraperSenadoServidoresCedidosAoSenado(**kwargs)
 
 
-def senado_servidores_cedidos_pelo_senado(**kwargs: Any) -> ScraperSenadoServidoresCedidosPeloSenado:
+def senado_servidores_cedidos_pelo_senado(**kwargs: Any) -> scrapers.ScraperSenadoServidoresCedidosPeloSenado:
     """
     Cria um raspador para os servidores do Senado cedidos a outros órgãos
     (API de Dados Abertos Administrativos do Senado).
@@ -2496,10 +2295,10 @@ def senado_servidores_cedidos_pelo_senado(**kwargs: Any) -> ScraperSenadoServido
         >>> import raspe
         >>> df = raspe.senado_servidores_cedidos_pelo_senado().raspar()
     """
-    return ScraperSenadoServidoresCedidosPeloSenado(**kwargs)
+    return scrapers.ScraperSenadoServidoresCedidosPeloSenado(**kwargs)
 
 
-def senado_servidores_exonerados(**kwargs: Any) -> ScraperSenadoServidoresExonerados:
+def senado_servidores_exonerados(**kwargs: Any) -> scrapers.ScraperSenadoServidoresExonerados:
     """
     Cria um raspador para as exonerações de servidores do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2517,10 +2316,10 @@ def senado_servidores_exonerados(**kwargs: Any) -> ScraperSenadoServidoresExoner
         >>> import raspe
         >>> df = raspe.senado_servidores_exonerados().raspar()
     """
-    return ScraperSenadoServidoresExonerados(**kwargs)
+    return scrapers.ScraperSenadoServidoresExonerados(**kwargs)
 
 
-def senado_servidores_pensionistas(**kwargs: Any) -> ScraperSenadoServidoresPensionistas:
+def senado_servidores_pensionistas(**kwargs: Any) -> scrapers.ScraperSenadoServidoresPensionistas:
     """
     Cria um raspador para os pensionistas do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2539,10 +2338,10 @@ def senado_servidores_pensionistas(**kwargs: Any) -> ScraperSenadoServidoresPens
         >>> import raspe
         >>> df = raspe.senado_servidores_pensionistas().raspar()
     """
-    return ScraperSenadoServidoresPensionistas(**kwargs)
+    return scrapers.ScraperSenadoServidoresPensionistas(**kwargs)
 
 
-def senado_servidores_referencias(**kwargs: Any) -> ScraperSenadoServidoresReferencias:
+def senado_servidores_referencias(**kwargs: Any) -> scrapers.ScraperSenadoServidoresReferencias:
     """
     Cria um raspador para as listas de cargos e de lotações do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2560,10 +2359,10 @@ def senado_servidores_referencias(**kwargs: Any) -> ScraperSenadoServidoresRefer
         >>> import raspe
         >>> df = raspe.senado_servidores_referencias().raspar(tabela="lotacoes")
     """
-    return ScraperSenadoServidoresReferencias(**kwargs)
+    return scrapers.ScraperSenadoServidoresReferencias(**kwargs)
 
 
-def senado_estagiarios(**kwargs: Any) -> ScraperSenadoEstagiarios:
+def senado_estagiarios(**kwargs: Any) -> scrapers.ScraperSenadoEstagiarios:
     """
     Cria um raspador para os estagiários do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2581,10 +2380,10 @@ def senado_estagiarios(**kwargs: Any) -> ScraperSenadoEstagiarios:
         >>> import raspe
         >>> df = raspe.senado_estagiarios().raspar()
     """
-    return ScraperSenadoEstagiarios(**kwargs)
+    return scrapers.ScraperSenadoEstagiarios(**kwargs)
 
 
-def senado_gabinetes(**kwargs: Any) -> ScraperSenadoGabinetes:
+def senado_gabinetes(**kwargs: Any) -> scrapers.ScraperSenadoGabinetes:
     """
     Cria um raspador para os gabinetes dos senadores em exercício
     (API de Dados Abertos Administrativos do Senado).
@@ -2604,10 +2403,10 @@ def senado_gabinetes(**kwargs: Any) -> ScraperSenadoGabinetes:
         >>> df = raspe.senado_gabinetes().raspar()
         >>> df = raspe.senado_gabinetes().raspar(id_senador=5012)
     """
-    return ScraperSenadoGabinetes(**kwargs)
+    return scrapers.ScraperSenadoGabinetes(**kwargs)
 
 
-def senado_quantitativos_senadores(**kwargs: Any) -> ScraperSenadoQuantitativosSenadores:
+def senado_quantitativos_senadores(**kwargs: Any) -> scrapers.ScraperSenadoQuantitativosSenadores:
     """
     Cria um raspador para a contagem de senadores e ex-senadores na folha de pagamento
     (API de Dados Abertos Administrativos do Senado).
@@ -2626,10 +2425,10 @@ def senado_quantitativos_senadores(**kwargs: Any) -> ScraperSenadoQuantitativosS
         >>> import raspe
         >>> df = raspe.senado_quantitativos_senadores().raspar()
     """
-    return ScraperSenadoQuantitativosSenadores(**kwargs)
+    return scrapers.ScraperSenadoQuantitativosSenadores(**kwargs)
 
 
-def senado_remuneracoes(**kwargs: Any) -> ScraperSenadoRemuneracoes:
+def senado_remuneracoes(**kwargs: Any) -> scrapers.ScraperSenadoRemuneracoes:
     """
     Cria um raspador para a folha de pagamento do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2648,10 +2447,10 @@ def senado_remuneracoes(**kwargs: Any) -> ScraperSenadoRemuneracoes:
         >>> import raspe
         >>> df = raspe.senado_remuneracoes().raspar(ano=2026, mes=[10, 11])
     """
-    return ScraperSenadoRemuneracoes(**kwargs)
+    return scrapers.ScraperSenadoRemuneracoes(**kwargs)
 
 
-def senado_horas_extras(**kwargs: Any) -> ScraperSenadoHorasExtras:
+def senado_horas_extras(**kwargs: Any) -> scrapers.ScraperSenadoHorasExtras:
     """
     Cria um raspador para as horas extras pagas no Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2669,10 +2468,10 @@ def senado_horas_extras(**kwargs: Any) -> ScraperSenadoHorasExtras:
         >>> import raspe
         >>> df = raspe.senado_horas_extras().raspar(ano=2026, mes=11)
     """
-    return ScraperSenadoHorasExtras(**kwargs)
+    return scrapers.ScraperSenadoHorasExtras(**kwargs)
 
 
-def senado_quantitativos_pessoal(**kwargs: Any) -> ScraperSenadoQuantitativosPessoal:
+def senado_quantitativos_pessoal(**kwargs: Any) -> scrapers.ScraperSenadoQuantitativosPessoal:
     """
     Cria um raspador para os quantitativos de servidores efetivos, aposentados e pensões
     (API de Dados Abertos Administrativos do Senado).
@@ -2690,10 +2489,10 @@ def senado_quantitativos_pessoal(**kwargs: Any) -> ScraperSenadoQuantitativosPes
         >>> import raspe
         >>> df = raspe.senado_quantitativos_pessoal().raspar()
     """
-    return ScraperSenadoQuantitativosPessoal(**kwargs)
+    return scrapers.ScraperSenadoQuantitativosPessoal(**kwargs)
 
 
-def senado_quantitativos_cargos_funcoes(**kwargs: Any) -> ScraperSenadoQuantitativosCargosFuncoes:
+def senado_quantitativos_cargos_funcoes(**kwargs: Any) -> scrapers.ScraperSenadoQuantitativosCargosFuncoes:
     """
     Cria um raspador para os quantitativos de cargos em comissão e funções de confiança
     (API de Dados Abertos Administrativos do Senado).
@@ -2710,10 +2509,10 @@ def senado_quantitativos_cargos_funcoes(**kwargs: Any) -> ScraperSenadoQuantitat
         >>> import raspe
         >>> df = raspe.senado_quantitativos_cargos_funcoes().raspar()
     """
-    return ScraperSenadoQuantitativosCargosFuncoes(**kwargs)
+    return scrapers.ScraperSenadoQuantitativosCargosFuncoes(**kwargs)
 
 
-def senado_previsao_aposentadoria(**kwargs: Any) -> ScraperSenadoPrevisaoAposentadoria:
+def senado_previsao_aposentadoria(**kwargs: Any) -> scrapers.ScraperSenadoPrevisaoAposentadoria:
     """
     Cria um raspador para a previsão de aposentadoria dos servidores do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2731,10 +2530,10 @@ def senado_previsao_aposentadoria(**kwargs: Any) -> ScraperSenadoPrevisaoAposent
         >>> import raspe
         >>> df = raspe.senado_previsao_aposentadoria().raspar()
     """
-    return ScraperSenadoPrevisaoAposentadoria(**kwargs)
+    return scrapers.ScraperSenadoPrevisaoAposentadoria(**kwargs)
 
 
-def senado_quadro_estabilidade(**kwargs: Any) -> ScraperSenadoQuadroEstabilidade:
+def senado_quadro_estabilidade(**kwargs: Any) -> scrapers.ScraperSenadoQuadroEstabilidade:
     """
     Cria um raspador para o quadro de servidores estáveis e não estáveis
     (API de Dados Abertos Administrativos do Senado).
@@ -2752,10 +2551,10 @@ def senado_quadro_estabilidade(**kwargs: Any) -> ScraperSenadoQuadroEstabilidade
         >>> import raspe
         >>> df = raspe.senado_quadro_estabilidade().raspar()
     """
-    return ScraperSenadoQuadroEstabilidade(**kwargs)
+    return scrapers.ScraperSenadoQuadroEstabilidade(**kwargs)
 
 
-def senado_diretores_coordenadores(**kwargs: Any) -> ScraperSenadoDiretoresCoordenadores:
+def senado_diretores_coordenadores(**kwargs: Any) -> scrapers.ScraperSenadoDiretoresCoordenadores:
     """
     Cria um raspador para os diretores e coordenadores do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2773,10 +2572,10 @@ def senado_diretores_coordenadores(**kwargs: Any) -> ScraperSenadoDiretoresCoord
         >>> import raspe
         >>> df = raspe.senado_diretores_coordenadores().raspar()
     """
-    return ScraperSenadoDiretoresCoordenadores(**kwargs)
+    return scrapers.ScraperSenadoDiretoresCoordenadores(**kwargs)
 
 
-def senado_quadro_cargos_efetivos(**kwargs: Any) -> ScraperSenadoQuadroCargosEfetivos:
+def senado_quadro_cargos_efetivos(**kwargs: Any) -> scrapers.ScraperSenadoQuadroCargosEfetivos:
     """
     Cria um raspador para o quadro de cargos efetivos
     (API de Dados Abertos Administrativos do Senado).
@@ -2794,10 +2593,10 @@ def senado_quadro_cargos_efetivos(**kwargs: Any) -> ScraperSenadoQuadroCargosEfe
         >>> import raspe
         >>> df = raspe.senado_quadro_cargos_efetivos().raspar()
     """
-    return ScraperSenadoQuadroCargosEfetivos(**kwargs)
+    return scrapers.ScraperSenadoQuadroCargosEfetivos(**kwargs)
 
 
-def senado_quadro_cargos_efetivos_categorias(**kwargs: Any) -> ScraperSenadoQuadroCargosEfetivosCategorias:
+def senado_quadro_cargos_efetivos_categorias(**kwargs: Any) -> scrapers.ScraperSenadoQuadroCargosEfetivosCategorias:
     """
     Cria um raspador para os totais dos cargos efetivos por categoria
     (API de Dados Abertos Administrativos do Senado).
@@ -2815,10 +2614,10 @@ def senado_quadro_cargos_efetivos_categorias(**kwargs: Any) -> ScraperSenadoQuad
         >>> import raspe
         >>> df = raspe.senado_quadro_cargos_efetivos_categorias().raspar()
     """
-    return ScraperSenadoQuadroCargosEfetivosCategorias(**kwargs)
+    return scrapers.ScraperSenadoQuadroCargosEfetivosCategorias(**kwargs)
 
 
-def senado_quadro_funcoes_comissionadas(**kwargs: Any) -> ScraperSenadoQuadroFuncoesComissionadas:
+def senado_quadro_funcoes_comissionadas(**kwargs: Any) -> scrapers.ScraperSenadoQuadroFuncoesComissionadas:
     """
     Cria um raspador para o quadro de funções comissionadas
     (API de Dados Abertos Administrativos do Senado).
@@ -2836,10 +2635,10 @@ def senado_quadro_funcoes_comissionadas(**kwargs: Any) -> ScraperSenadoQuadroFun
         >>> import raspe
         >>> df = raspe.senado_quadro_funcoes_comissionadas().raspar()
     """
-    return ScraperSenadoQuadroFuncoesComissionadas(**kwargs)
+    return scrapers.ScraperSenadoQuadroFuncoesComissionadas(**kwargs)
 
 
-def senado_contratacoes_itens(**kwargs: Any) -> ScraperSenadoContratacoesItens:
+def senado_contratacoes_itens(**kwargs: Any) -> scrapers.ScraperSenadoContratacoesItens:
     """
     Cria um raspador para os itens de uma contratação do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2857,10 +2656,10 @@ def senado_contratacoes_itens(**kwargs: Any) -> ScraperSenadoContratacoesItens:
         >>> import raspe
         >>> df = raspe.senado_contratacoes_itens().raspar(id_contratacao=["contratos/9373", "notas_empenho/7593"])
     """
-    return ScraperSenadoContratacoesItens(**kwargs)
+    return scrapers.ScraperSenadoContratacoesItens(**kwargs)
 
 
-def senado_contratacoes_garantias(**kwargs: Any) -> ScraperSenadoContratacoesGarantias:
+def senado_contratacoes_garantias(**kwargs: Any) -> scrapers.ScraperSenadoContratacoesGarantias:
     """
     Cria um raspador para as garantias de uma contratação do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2878,10 +2677,10 @@ def senado_contratacoes_garantias(**kwargs: Any) -> ScraperSenadoContratacoesGar
         >>> import raspe
         >>> df = raspe.senado_contratacoes_garantias().raspar(id_contratacao="contratos/9373")
     """
-    return ScraperSenadoContratacoesGarantias(**kwargs)
+    return scrapers.ScraperSenadoContratacoesGarantias(**kwargs)
 
 
-def senado_contratacoes_pagamentos(**kwargs: Any) -> ScraperSenadoContratacoesPagamentos:
+def senado_contratacoes_pagamentos(**kwargs: Any) -> scrapers.ScraperSenadoContratacoesPagamentos:
     """
     Cria um raspador para os pagamentos de uma contratação do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2901,10 +2700,10 @@ def senado_contratacoes_pagamentos(**kwargs: Any) -> ScraperSenadoContratacoesPa
         >>> import raspe
         >>> df = raspe.senado_contratacoes_pagamentos().raspar(id_contratacao="contratos/2412")
     """
-    return ScraperSenadoContratacoesPagamentos(**kwargs)
+    return scrapers.ScraperSenadoContratacoesPagamentos(**kwargs)
 
 
-def senado_contratacoes_pagamentos_documentos(**kwargs: Any) -> ScraperSenadoContratacoesPagamentosDocumentos:
+def senado_contratacoes_pagamentos_documentos(**kwargs: Any) -> scrapers.ScraperSenadoContratacoesPagamentosDocumentos:
     """
     Cria um raspador para os documentos fiscais de um pagamento do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2922,10 +2721,10 @@ def senado_contratacoes_pagamentos_documentos(**kwargs: Any) -> ScraperSenadoCon
         >>> import raspe
         >>> df = raspe.senado_contratacoes_pagamentos_documentos().raspar(id_pagamento="contratos/3931/3862")
     """
-    return ScraperSenadoContratacoesPagamentosDocumentos(**kwargs)
+    return scrapers.ScraperSenadoContratacoesPagamentosDocumentos(**kwargs)
 
 
-def senado_contratacoes_pagamentos_empenhos(**kwargs: Any) -> ScraperSenadoContratacoesPagamentosEmpenhos:
+def senado_contratacoes_pagamentos_empenhos(**kwargs: Any) -> scrapers.ScraperSenadoContratacoesPagamentosEmpenhos:
     """
     Cria um raspador para os empenhos de um pagamento do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2944,10 +2743,10 @@ def senado_contratacoes_pagamentos_empenhos(**kwargs: Any) -> ScraperSenadoContr
         >>> import raspe
         >>> df = raspe.senado_contratacoes_pagamentos_empenhos().raspar(id_pagamento="contratos/3931/3862")
     """
-    return ScraperSenadoContratacoesPagamentosEmpenhos(**kwargs)
+    return scrapers.ScraperSenadoContratacoesPagamentosEmpenhos(**kwargs)
 
 
-def senado_contratos_aditivos(**kwargs: Any) -> ScraperSenadoContratosAditivos:
+def senado_contratos_aditivos(**kwargs: Any) -> scrapers.ScraperSenadoContratosAditivos:
     """
     Cria um raspador para os termos aditivos de um contrato do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2965,10 +2764,10 @@ def senado_contratos_aditivos(**kwargs: Any) -> ScraperSenadoContratosAditivos:
         >>> import raspe
         >>> df = raspe.senado_contratos_aditivos().raspar(id_contrato=9373)
     """
-    return ScraperSenadoContratosAditivos(**kwargs)
+    return scrapers.ScraperSenadoContratosAditivos(**kwargs)
 
 
-def senado_atas_acionamentos(**kwargs: Any) -> ScraperSenadoAtasAcionamentos:
+def senado_atas_acionamentos(**kwargs: Any) -> scrapers.ScraperSenadoAtasAcionamentos:
     """
     Cria um raspador para os acionamentos de uma ata de registro de preços do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -2985,10 +2784,10 @@ def senado_atas_acionamentos(**kwargs: Any) -> ScraperSenadoAtasAcionamentos:
         >>> import raspe
         >>> df = raspe.senado_atas_acionamentos().raspar(id_ata=423)
     """
-    return ScraperSenadoAtasAcionamentos(**kwargs)
+    return scrapers.ScraperSenadoAtasAcionamentos(**kwargs)
 
 
-def senado_licitacoes_detalhamentos(**kwargs: Any) -> ScraperSenadoLicitacoesDetalhamentos:
+def senado_licitacoes_detalhamentos(**kwargs: Any) -> scrapers.ScraperSenadoLicitacoesDetalhamentos:
     """
     Cria um raspador para os documentos publicados de uma licitação do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -3006,10 +2805,10 @@ def senado_licitacoes_detalhamentos(**kwargs: Any) -> ScraperSenadoLicitacoesDet
         >>> import raspe
         >>> df = raspe.senado_licitacoes_detalhamentos().raspar(id_licitacao=202)
     """
-    return ScraperSenadoLicitacoesDetalhamentos(**kwargs)
+    return scrapers.ScraperSenadoLicitacoesDetalhamentos(**kwargs)
 
 
-def senado_terceirizados(**kwargs: Any) -> ScraperSenadoTerceirizados:
+def senado_terceirizados(**kwargs: Any) -> scrapers.ScraperSenadoTerceirizados:
     """
     Cria um raspador para os terceirizados do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -3027,10 +2826,10 @@ def senado_terceirizados(**kwargs: Any) -> ScraperSenadoTerceirizados:
         >>> import raspe
         >>> df = raspe.senado_terceirizados().raspar(id_contrato=9373)
     """
-    return ScraperSenadoTerceirizados(**kwargs)
+    return scrapers.ScraperSenadoTerceirizados(**kwargs)
 
 
-def senado_menores_aprendizes(**kwargs: Any) -> ScraperSenadoMenoresAprendizes:
+def senado_menores_aprendizes(**kwargs: Any) -> scrapers.ScraperSenadoMenoresAprendizes:
     """
     Cria um raspador para os menores aprendizes do Senado
     (API de Dados Abertos Administrativos do Senado).
@@ -3047,10 +2846,10 @@ def senado_menores_aprendizes(**kwargs: Any) -> ScraperSenadoMenoresAprendizes:
         >>> import raspe
         >>> df = raspe.senado_menores_aprendizes().raspar()
     """
-    return ScraperSenadoMenoresAprendizes(**kwargs)
+    return scrapers.ScraperSenadoMenoresAprendizes(**kwargs)
 
 
-def senado_sessoes(**kwargs: Any) -> ScraperSenadoSessoes:
+def senado_sessoes(**kwargs: Any) -> scrapers.ScraperSenadoSessoes:
     """
     Cria um raspador para a agenda do plenário do Senado e do Congresso (API de Dados Abertos).
 
@@ -3068,10 +2867,10 @@ def senado_sessoes(**kwargs: Any) -> ScraperSenadoSessoes:
         >>> import raspe
         >>> df = raspe.senado_sessoes().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
     """
-    return ScraperSenadoSessoes(**kwargs)
+    return scrapers.ScraperSenadoSessoes(**kwargs)
 
 
-def senado_sessoes_pauta(**kwargs: Any) -> ScraperSenadoSessoesPauta:
+def senado_sessoes_pauta(**kwargs: Any) -> scrapers.ScraperSenadoSessoesPauta:
     """
     Cria um raspador para a pauta das sessões plenárias do Senado e do Congresso (API de Dados Abertos).
 
@@ -3089,10 +2888,10 @@ def senado_sessoes_pauta(**kwargs: Any) -> ScraperSenadoSessoesPauta:
         >>> import raspe
         >>> df = raspe.senado_sessoes_pauta().raspar(id_sessao=273718)
     """
-    return ScraperSenadoSessoesPauta(**kwargs)
+    return scrapers.ScraperSenadoSessoesPauta(**kwargs)
 
 
-def senado_sessoes_detalhes(**kwargs: Any) -> ScraperSenadoSessoesDetalhes:
+def senado_sessoes_detalhes(**kwargs: Any) -> scrapers.ScraperSenadoSessoesDetalhes:
     """
     Cria um raspador para o registro das sessões plenárias do Senado e do Congresso (API de Dados Abertos).
 
@@ -3110,10 +2909,10 @@ def senado_sessoes_detalhes(**kwargs: Any) -> ScraperSenadoSessoesDetalhes:
         >>> import raspe
         >>> df = raspe.senado_sessoes_detalhes().raspar(id_sessao=273718)
     """
-    return ScraperSenadoSessoesDetalhes(**kwargs)
+    return scrapers.ScraperSenadoSessoesDetalhes(**kwargs)
 
 
-def senado_sessoes_resultados(**kwargs: Any) -> ScraperSenadoSessoesResultados:
+def senado_sessoes_resultados(**kwargs: Any) -> scrapers.ScraperSenadoSessoesResultados:
     """
     Cria um raspador para o resultado das sessões plenárias do Senado e do Congresso (API de Dados Abertos).
 
@@ -3133,10 +2932,10 @@ def senado_sessoes_resultados(**kwargs: Any) -> ScraperSenadoSessoesResultados:
         >>> import raspe
         >>> df = raspe.senado_sessoes_resultados().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
     """
-    return ScraperSenadoSessoesResultados(**kwargs)
+    return scrapers.ScraperSenadoSessoesResultados(**kwargs)
 
 
-def senado_sessoes_congresso(**kwargs: Any) -> ScraperSenadoSessoesCongresso:
+def senado_sessoes_congresso(**kwargs: Any) -> scrapers.ScraperSenadoSessoesCongresso:
     """
     Cria um raspador para a agenda das sessões do Congresso Nacional (API de Dados Abertos do Senado).
 
@@ -3154,10 +2953,10 @@ def senado_sessoes_congresso(**kwargs: Any) -> ScraperSenadoSessoesCongresso:
         >>> import raspe
         >>> df = raspe.senado_sessoes_congresso().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
     """
-    return ScraperSenadoSessoesCongresso(**kwargs)
+    return scrapers.ScraperSenadoSessoesCongresso(**kwargs)
 
 
-def senado_sessoes_resultados_congresso(**kwargs: Any) -> ScraperSenadoSessoesResultadosCongresso:
+def senado_sessoes_resultados_congresso(**kwargs: Any) -> scrapers.ScraperSenadoSessoesResultadosCongresso:
     """
     Cria um raspador para o resultado das sessões do Congresso Nacional num dia (API de Dados Abertos do Senado).
 
@@ -3177,10 +2976,10 @@ def senado_sessoes_resultados_congresso(**kwargs: Any) -> ScraperSenadoSessoesRe
         >>> import raspe
         >>> df = raspe.senado_sessoes_resultados_congresso().raspar(data_sessao="2024-12-19")
     """
-    return ScraperSenadoSessoesResultadosCongresso(**kwargs)
+    return scrapers.ScraperSenadoSessoesResultadosCongresso(**kwargs)
 
 
-def senado_legislaturas(**kwargs: Any) -> ScraperSenadoLegislaturas:
+def senado_legislaturas(**kwargs: Any) -> scrapers.ScraperSenadoLegislaturas:
     """
     Cria um raspador para a legislatura de um dia (API de Dados Abertos do Senado).
 
@@ -3198,10 +2997,10 @@ def senado_legislaturas(**kwargs: Any) -> ScraperSenadoLegislaturas:
         >>> import raspe
         >>> df = raspe.senado_legislaturas().raspar(data="2024-12-19")
     """
-    return ScraperSenadoLegislaturas(**kwargs)
+    return scrapers.ScraperSenadoLegislaturas(**kwargs)
 
 
-def senado_sessoes_resumo(**kwargs: Any) -> ScraperSenadoSessoesResumo:
+def senado_sessoes_resumo(**kwargs: Any) -> scrapers.ScraperSenadoSessoesResumo:
     """
     Cria um raspador para o resumo das sessões plenárias do Senado e do Congresso (API de Dados Abertos).
 
@@ -3220,10 +3019,10 @@ def senado_sessoes_resumo(**kwargs: Any) -> ScraperSenadoSessoesResumo:
         >>> import raspe
         >>> df = raspe.senado_sessoes_resumo().raspar(id_sessao=449578)
     """
-    return ScraperSenadoSessoesResumo(**kwargs)
+    return scrapers.ScraperSenadoSessoesResumo(**kwargs)
 
 
-def senado_sessoes_realizadas(**kwargs: Any) -> ScraperSenadoSessoesRealizadas:
+def senado_sessoes_realizadas(**kwargs: Any) -> scrapers.ScraperSenadoSessoesRealizadas:
     """
     Cria um raspador para o registro das sessões plenárias realizadas do Senado e do Congresso (API de Dados Abertos).
 
@@ -3242,10 +3041,10 @@ def senado_sessoes_realizadas(**kwargs: Any) -> ScraperSenadoSessoesRealizadas:
         >>> import raspe
         >>> df = raspe.senado_sessoes_realizadas().raspar(id_sessao=448189)
     """
-    return ScraperSenadoSessoesRealizadas(**kwargs)
+    return scrapers.ScraperSenadoSessoesRealizadas(**kwargs)
 
 
-def senado_sessoes_proximas(**kwargs: Any) -> ScraperSenadoSessoesProximas:
+def senado_sessoes_proximas(**kwargs: Any) -> scrapers.ScraperSenadoSessoesProximas:
     """
     Cria um raspador para a agenda do plenário do Senado e do Congresso dos próximos 30 dias, em iCal (API de Dados
     Abertos).
@@ -3264,10 +3063,10 @@ def senado_sessoes_proximas(**kwargs: Any) -> ScraperSenadoSessoesProximas:
         >>> import raspe
         >>> df = raspe.senado_sessoes_proximas().raspar()
     """
-    return ScraperSenadoSessoesProximas(**kwargs)
+    return scrapers.ScraperSenadoSessoesProximas(**kwargs)
 
 
-def senado_senadores(**kwargs: Any) -> ScraperSenadoSenadores:
+def senado_senadores(**kwargs: Any) -> scrapers.ScraperSenadoSenadores:
     """
     Cria um raspador para os senadores em exercício hoje (API de Dados Abertos do Senado).
 
@@ -3284,10 +3083,10 @@ def senado_senadores(**kwargs: Any) -> ScraperSenadoSenadores:
         >>> df = raspe.senado_senadores().raspar()
         >>> df = raspe.senado_senadores().raspar(uf="SP")
     """
-    return ScraperSenadoSenadores(**kwargs)
+    return scrapers.ScraperSenadoSenadores(**kwargs)
 
 
-def senado_senadores_afastados(**kwargs: Any) -> ScraperSenadoSenadoresAfastados:
+def senado_senadores_afastados(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresAfastados:
     """
     Cria um raspador para os senadores afastados hoje (API de Dados Abertos do Senado).
 
@@ -3303,10 +3102,10 @@ def senado_senadores_afastados(**kwargs: Any) -> ScraperSenadoSenadoresAfastados
         >>> import raspe
         >>> df = raspe.senado_senadores_afastados().raspar()
     """
-    return ScraperSenadoSenadoresAfastados(**kwargs)
+    return scrapers.ScraperSenadoSenadoresAfastados(**kwargs)
 
 
-def senado_senadores_legislatura(**kwargs: Any) -> ScraperSenadoSenadoresLegislatura:
+def senado_senadores_legislatura(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresLegislatura:
     """
     Cria um raspador para os senadores com mandato numa legislatura (API de Dados Abertos do Senado).
 
@@ -3325,10 +3124,10 @@ def senado_senadores_legislatura(**kwargs: Any) -> ScraperSenadoSenadoresLegisla
         >>> df = raspe.senado_senadores_legislatura().raspar(legislatura=57)
         >>> df = raspe.senado_senadores_legislatura().raspar(legislatura=[55, 56, 57], uf="SP")
     """
-    return ScraperSenadoSenadoresLegislatura(**kwargs)
+    return scrapers.ScraperSenadoSenadoresLegislatura(**kwargs)
 
 
-def senado_senadores_detalhes(**kwargs: Any) -> ScraperSenadoSenadoresDetalhes:
+def senado_senadores_detalhes(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresDetalhes:
     """
     Cria um raspador para os dados pessoais e de contato de senadores (API de Dados Abertos do Senado).
 
@@ -3344,10 +3143,10 @@ def senado_senadores_detalhes(**kwargs: Any) -> ScraperSenadoSenadoresDetalhes:
         >>> import raspe
         >>> df = raspe.senado_senadores_detalhes().raspar(id_senador=[5672, 5012])
     """
-    return ScraperSenadoSenadoresDetalhes(**kwargs)
+    return scrapers.ScraperSenadoSenadoresDetalhes(**kwargs)
 
 
-def senado_senadores_profissoes(**kwargs: Any) -> ScraperSenadoSenadoresProfissoes:
+def senado_senadores_profissoes(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresProfissoes:
     """
     Cria um raspador para as profissões de senadores (API de Dados Abertos do Senado).
 
@@ -3363,10 +3162,10 @@ def senado_senadores_profissoes(**kwargs: Any) -> ScraperSenadoSenadoresProfisso
         >>> import raspe
         >>> df = raspe.senado_senadores_profissoes().raspar(id_senador=4981)
     """
-    return ScraperSenadoSenadoresProfissoes(**kwargs)
+    return scrapers.ScraperSenadoSenadoresProfissoes(**kwargs)
 
 
-def senado_senadores_mandatos(**kwargs: Any) -> ScraperSenadoSenadoresMandatos:
+def senado_senadores_mandatos(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresMandatos:
     """
     Cria um raspador para os mandatos de senadores (API de Dados Abertos do Senado).
 
@@ -3383,10 +3182,10 @@ def senado_senadores_mandatos(**kwargs: Any) -> ScraperSenadoSenadoresMandatos:
         >>> import raspe
         >>> df = raspe.senado_senadores_mandatos().raspar(id_senador=4981)
     """
-    return ScraperSenadoSenadoresMandatos(**kwargs)
+    return scrapers.ScraperSenadoSenadoresMandatos(**kwargs)
 
 
-def senado_senadores_licencas(**kwargs: Any) -> ScraperSenadoSenadoresLicencas:
+def senado_senadores_licencas(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresLicencas:
     """
     Cria um raspador para as licenças e os afastamentos de senadores (API de Dados Abertos do Senado).
 
@@ -3403,10 +3202,10 @@ def senado_senadores_licencas(**kwargs: Any) -> ScraperSenadoSenadoresLicencas:
         >>> import raspe
         >>> df = raspe.senado_senadores_licencas().raspar(id_senador=4981, data_inicio="2020-01-01")
     """
-    return ScraperSenadoSenadoresLicencas(**kwargs)
+    return scrapers.ScraperSenadoSenadoresLicencas(**kwargs)
 
 
-def senado_senadores_historico_academico(**kwargs: Any) -> ScraperSenadoSenadoresHistoricoAcademico:
+def senado_senadores_historico_academico(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresHistoricoAcademico:
     """
     Cria um raspador para o histórico acadêmico de senadores (API de Dados Abertos do Senado).
 
@@ -3422,10 +3221,10 @@ def senado_senadores_historico_academico(**kwargs: Any) -> ScraperSenadoSenadore
         >>> import raspe
         >>> df = raspe.senado_senadores_historico_academico().raspar(id_senador=5012)
     """
-    return ScraperSenadoSenadoresHistoricoAcademico(**kwargs)
+    return scrapers.ScraperSenadoSenadoresHistoricoAcademico(**kwargs)
 
 
-def senado_senadores_filiacoes(**kwargs: Any) -> ScraperSenadoSenadoresFiliacoes:
+def senado_senadores_filiacoes(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresFiliacoes:
     """
     Cria um raspador para as filiações partidárias de senadores (API de Dados Abertos do Senado).
 
@@ -3441,10 +3240,10 @@ def senado_senadores_filiacoes(**kwargs: Any) -> ScraperSenadoSenadoresFiliacoes
         >>> import raspe
         >>> df = raspe.senado_senadores_filiacoes().raspar(id_senador=5672)
     """
-    return ScraperSenadoSenadoresFiliacoes(**kwargs)
+    return scrapers.ScraperSenadoSenadoresFiliacoes(**kwargs)
 
 
-def senado_senadores_comissoes(**kwargs: Any) -> ScraperSenadoSenadoresComissoes:
+def senado_senadores_comissoes(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresComissoes:
     """
     Cria um raspador para as comissões de que senadores são ou foram membros (API de Dados Abertos do Senado).
 
@@ -3461,10 +3260,10 @@ def senado_senadores_comissoes(**kwargs: Any) -> ScraperSenadoSenadoresComissoes
         >>> import raspe
         >>> df = raspe.senado_senadores_comissoes().raspar(id_senador=5672, ativo="S")
     """
-    return ScraperSenadoSenadoresComissoes(**kwargs)
+    return scrapers.ScraperSenadoSenadoresComissoes(**kwargs)
 
 
-def senado_senadores_cargos(**kwargs: Any) -> ScraperSenadoSenadoresCargos:
+def senado_senadores_cargos(**kwargs: Any) -> scrapers.ScraperSenadoSenadoresCargos:
     """
     Cria um raspador para os cargos de senadores em comissões (API de Dados Abertos do Senado).
 
@@ -3481,10 +3280,10 @@ def senado_senadores_cargos(**kwargs: Any) -> ScraperSenadoSenadoresCargos:
         >>> import raspe
         >>> df = raspe.senado_senadores_cargos().raspar(id_senador=4981)
     """
-    return ScraperSenadoSenadoresCargos(**kwargs)
+    return scrapers.ScraperSenadoSenadoresCargos(**kwargs)
 
 
-def senado_votacoes(**kwargs: Any) -> ScraperSenadoVotacoes:
+def senado_votacoes(**kwargs: Any) -> scrapers.ScraperSenadoVotacoes:
     """
     Cria um raspador para as votações nominais do Plenário do Senado (API de Dados Abertos).
 
@@ -3503,10 +3302,10 @@ def senado_votacoes(**kwargs: Any) -> ScraperSenadoVotacoes:
         >>> df = raspe.senado_votacoes().raspar(data_inicio="2023-01-01", data_fim="2024-12-31")
         >>> df = raspe.senado_votacoes().raspar(id_senador=5672)
     """
-    return ScraperSenadoVotacoes(**kwargs)
+    return scrapers.ScraperSenadoVotacoes(**kwargs)
 
 
-def senado_votacoes_comissao(**kwargs: Any) -> ScraperSenadoVotacoesComissao:
+def senado_votacoes_comissao(**kwargs: Any) -> scrapers.ScraperSenadoVotacoesComissao:
     """
     Cria um raspador para as votações nas comissões do Senado e do Congresso (API de Dados Abertos).
 
@@ -3524,10 +3323,10 @@ def senado_votacoes_comissao(**kwargs: Any) -> ScraperSenadoVotacoesComissao:
         >>> df = raspe.senado_votacoes_comissao().raspar(sigla_comissao="CCJ", data_inicio="2024-01-01")
         >>> df = raspe.senado_votacoes_comissao().raspar(materia="PEC 45/2019")
     """
-    return ScraperSenadoVotacoesComissao(**kwargs)
+    return scrapers.ScraperSenadoVotacoesComissao(**kwargs)
 
 
-def senado_orientacoes(**kwargs: Any) -> ScraperSenadoOrientacoes:
+def senado_orientacoes(**kwargs: Any) -> scrapers.ScraperSenadoOrientacoes:
     """
     Cria um raspador para a orientação das lideranças nas votações do Plenário do Senado (API de Dados Abertos).
 
@@ -3544,10 +3343,10 @@ def senado_orientacoes(**kwargs: Any) -> ScraperSenadoOrientacoes:
         >>> import raspe
         >>> df = raspe.senado_orientacoes().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
     """
-    return ScraperSenadoOrientacoes(**kwargs)
+    return scrapers.ScraperSenadoOrientacoes(**kwargs)
 
 
-def receita(**kwargs: Any) -> ScraperReceita:
+def receita(**kwargs: Any) -> scrapers.ScraperReceita:
     """
     Cria um raspador para o portal de normas da Receita Federal.
 
@@ -3564,10 +3363,10 @@ def receita(**kwargs: Any) -> ScraperReceita:
         >>> import raspe
         >>> df = raspe.receita().raspar(pesquisa="drawback", tipo="IN", ano=2022)
     """
-    return ScraperReceita(**kwargs)
+    return scrapers.ScraperReceita(**kwargs)
 
 
-def receita_textos(**kwargs: Any) -> ScraperReceitaTextos:
+def receita_textos(**kwargs: Any) -> scrapers.ScraperReceitaTextos:
     """
     Cria um raspador para o texto integral dos atos do portal de normas da Receita Federal.
 
@@ -3585,10 +3384,10 @@ def receita_textos(**kwargs: Any) -> ScraperReceitaTextos:
         >>> atos = raspe.receita().raspar(pesquisa="drawback", ano=2020)
         >>> df = raspe.receita_textos().raspar(id_ato=list(atos["id"]))
     """
-    return ScraperReceitaTextos(**kwargs)
+    return scrapers.ScraperReceitaTextos(**kwargs)
 
 
-def receita_relacoes(**kwargs: Any) -> ScraperReceitaRelacoes:
+def receita_relacoes(**kwargs: Any) -> scrapers.ScraperReceitaRelacoes:
     """
     Cria um raspador para as relações entre atos do portal de normas da Receita Federal.
 
@@ -3605,7 +3404,7 @@ def receita_relacoes(**kwargs: Any) -> ScraperReceitaRelacoes:
         >>> import raspe
         >>> df = raspe.receita_relacoes().raspar(id_ato=[15453, 113050])
     """
-    return ScraperReceitaRelacoes(**kwargs)
+    return scrapers.ScraperReceitaRelacoes(**kwargs)
 
 
 def cfm(**kwargs):
@@ -3618,7 +3417,7 @@ def cfm(**kwargs):
     Returns:
         ScraperCFM: Instância configurada do raspador.
     """
-    return ScraperCFM(**kwargs)
+    return scrapers.ScraperCFM(**kwargs)
 
 
 def nyt(api_key: str | None = None, **kwargs):
@@ -3638,7 +3437,7 @@ def nyt(api_key: str | None = None, **kwargs):
     Raises:
         APIKeyError: Se nenhuma API key for fornecida ou encontrada.
     """
-    return ScraperNYT(api_key=api_key, **kwargs)
+    return scrapers.ScraperNYT(api_key=api_key, **kwargs)
 
 
 def folha(**kwargs):
@@ -3655,7 +3454,7 @@ def folha(**kwargs):
     Returns:
         ScraperFolha: Instância configurada do raspador.
     """
-    return ScraperFolha(**kwargs)
+    return scrapers.ScraperFolha(**kwargs)
 
 
 def capes(**kwargs):
@@ -3676,7 +3475,7 @@ def capes(**kwargs):
         >>> import raspe
         >>> df = raspe.capes().raspar(pesquisa="natjus")
     """
-    return ScraperCapes(**kwargs)
+    return scrapers.ScraperCapes(**kwargs)
 
 
 def saudelegis(**kwargs):
@@ -3700,7 +3499,7 @@ def saudelegis(**kwargs):
         >>> import raspe
         >>> df = raspe.saudelegis().raspar(pesquisa="doença rara")
     """
-    return ScraperSaudeLegis(**kwargs)
+    return scrapers.ScraperSaudeLegis(**kwargs)
 
 
 def ans(**kwargs):
@@ -3724,7 +3523,7 @@ def ans(**kwargs):
         >>> import raspe
         >>> df = raspe.ans().raspar(pesquisa="doença rara")
     """
-    return ScraperANS(**kwargs)
+    return scrapers.ScraperANS(**kwargs)
 
 
 def anvisa(**kwargs):
@@ -3748,10 +3547,10 @@ def anvisa(**kwargs):
         >>> import raspe
         >>> df = raspe.anvisa().raspar(pesquisa="doença rara")
     """
-    return ScraperANVISA(**kwargs)
+    return scrapers.ScraperANVISA(**kwargs)
 
 
-def senado_supridos(**kwargs: Any) -> ScraperSenadoSupridos:
+def senado_supridos(**kwargs: Any) -> scrapers.ScraperSenadoSupridos:
     """
     Cria um raspador para os servidores que receberam suprimento de fundos num ano
     (API de Dados Abertos Administrativos do Senado).
@@ -3771,10 +3570,10 @@ def senado_supridos(**kwargs: Any) -> ScraperSenadoSupridos:
         >>> df = raspe.senado_supridos().raspar(ano=2025)
         >>> df = raspe.senado_supridos().raspar(ano=2025, formato="csv")  # pelo CSV da API
     """
-    return ScraperSenadoSupridos(**kwargs)
+    return scrapers.ScraperSenadoSupridos(**kwargs)
 
 
-def senado_supridos_atos(**kwargs: Any) -> ScraperSenadoSupridosAtos:
+def senado_supridos_atos(**kwargs: Any) -> scrapers.ScraperSenadoSupridosAtos:
     """
     Cria um raspador para os atos de concessão de suprimento de fundos de um ano
     (API de Dados Abertos Administrativos do Senado).
@@ -3793,10 +3592,10 @@ def senado_supridos_atos(**kwargs: Any) -> ScraperSenadoSupridosAtos:
         >>> df = raspe.senado_supridos_atos().raspar(ano=2025)
         >>> df = raspe.senado_supridos_atos().raspar(ano=2025, formato="csv")  # pelo CSV da API
     """
-    return ScraperSenadoSupridosAtos(**kwargs)
+    return scrapers.ScraperSenadoSupridosAtos(**kwargs)
 
 
-def senado_supridos_empenhos(**kwargs: Any) -> ScraperSenadoSupridosEmpenhos:
+def senado_supridos_empenhos(**kwargs: Any) -> scrapers.ScraperSenadoSupridosEmpenhos:
     """
     Cria um raspador para os empenhos dos atos de concessão de suprimento de fundos de um ano
     (API de Dados Abertos Administrativos do Senado).
@@ -3815,10 +3614,10 @@ def senado_supridos_empenhos(**kwargs: Any) -> ScraperSenadoSupridosEmpenhos:
         >>> df = raspe.senado_supridos_empenhos().raspar(ano=2025)
         >>> df = raspe.senado_supridos_empenhos().raspar(ano=2025, formato="csv")  # pelo CSV da API
     """
-    return ScraperSenadoSupridosEmpenhos(**kwargs)
+    return scrapers.ScraperSenadoSupridosEmpenhos(**kwargs)
 
 
-def senado_supridos_transacoes(**kwargs: Any) -> ScraperSenadoSupridosTransacoes:
+def senado_supridos_transacoes(**kwargs: Any) -> scrapers.ScraperSenadoSupridosTransacoes:
     """
     Cria um raspador para as compras feitas com suprimento de fundos, desde 2020
     (API de Dados Abertos Administrativos do Senado).
@@ -3837,10 +3636,10 @@ def senado_supridos_transacoes(**kwargs: Any) -> ScraperSenadoSupridosTransacoes
         >>> df = raspe.senado_supridos_transacoes().raspar(ano=2025)
         >>> df = raspe.senado_supridos_transacoes().raspar(ano=2025, formato="csv")  # pelo CSV da API
     """
-    return ScraperSenadoSupridosTransacoes(**kwargs)
+    return scrapers.ScraperSenadoSupridosTransacoes(**kwargs)
 
 
-def senado_supridos_movimentacoes(**kwargs: Any) -> ScraperSenadoSupridosMovimentacoes:
+def senado_supridos_movimentacoes(**kwargs: Any) -> scrapers.ScraperSenadoSupridosMovimentacoes:
     """
     Cria um raspador para as compras feitas com suprimento de fundos, até 2019
     (API de Dados Abertos Administrativos do Senado).
@@ -3860,7 +3659,7 @@ def senado_supridos_movimentacoes(**kwargs: Any) -> ScraperSenadoSupridosMovimen
         >>> df = raspe.senado_supridos_movimentacoes().raspar(ano=2018)
         >>> df = raspe.senado_supridos_movimentacoes().raspar(ano=2018, formato="csv")  # pelo CSV da API
     """
-    return ScraperSenadoSupridosMovimentacoes(**kwargs)
+    return scrapers.ScraperSenadoSupridosMovimentacoes(**kwargs)
 
 
 __all__ = [
