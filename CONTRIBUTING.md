@@ -207,8 +207,9 @@ dos valores) e escreva o que achou na docstring.
 
 ### 4. Ligações
 
-- Fábrica em `src/raspe/__init__.py`, com docstring e exemplo, e no `__all__`.
-- Import em `src/raspe/scrapers/__init__.py` e nome em `src/raspe/scraper_manager.py`.
+- Fábrica em `src/raspe/__init__.py`, com docstring e exemplo, e no `__all__`. O `scraper()` de
+  `raspe.scraper_manager` acha a fonte por ela, sem registro à parte.
+- Import em `src/raspe/scrapers/__init__.py`.
 - Registro em `_REGISTROS`, em `tests/schemas/test_schema_coverage.py`.
 - Tire os endpoints atendidos de `PENDENTES`. O teste de cobertura reprova enquanto estiverem lá.
 
