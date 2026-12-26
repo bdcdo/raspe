@@ -1349,6 +1349,67 @@ class TestCaminhoDoDia:
         assert rota.caminho_do_dia == "/agenda/{id}/dia/{data_inicio}"
 
 
+class TestCaminhoDoMes:
+    """``Rota.caminho_do_mes`` leva a janela de um mês inteiro do calendário ao recorte do mês."""
+
+    class _ComMes(_Senado):
+        rotas = {None: Rota(
+            "/agenda/{data_inicio}/{data_fim}", formato_data="%Y%m%d", meses_por_consulta=1, exige_periodo=True,
+            caminho_do_dia="/agenda/{data_inicio}", caminho_do_mes="/agenda/mes/{mes}",
+        )}
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_meses_inteiros_vao_ao_caminho_do_mes_e_o_resto_ao_periodo(self, mocker):
+        mocker.patch("time.sleep")
+        for caminho, codigo in [("/agenda/mes/202402", "1"), ("/agenda/20240301/20240315", "2")]:
+            responses.add(responses.GET, SENADO + caminho, json=_corpo({"Codigo": codigo, "Data": "2024-02-10"}),
+                          match=[matchers.query_param_matcher({})])
+
+        df = self._ComMes(debug=False).raspar(data_inicio="2024-02-01", data_fim="2024-03-15")
+
+        assert df["codigo"].tolist() == [1, 2]
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_um_dia_fica_no_caminho_do_dia(self):
+        responses.add(responses.GET, SENADO + "/agenda/20240201", json=_corpo({"Codigo": "1", "Data": "2024-02-01"}))
+
+        df = self._ComMes(debug=False).raspar(data_inicio="2024-02-01", data_fim="2024-02-01")
+
+        assert df["codigo"].tolist() == [1]
+
+    @pytest.mark.parametrize(("inicio", "fim", "esperado"), [
+        ("2024-02-01", "2024-02-29", True),
+        ("2023-02-01", "2023-02-28", True),
+        ("2024-12-01", "2024-12-31", True),
+        ("2024-02-01", "2024-02-28", False),
+        ("2024-02-02", "2024-02-29", False),
+        ("2024-01-01", "2024-02-29", False),
+        ("2024-02-01", None, False),
+        (None, "2024-02-29", False),
+    ])
+    def test_mes_inteiro(self, inicio, fim, esperado):
+        assert api_scraper._mes_inteiro(inicio, fim) is esperado
+
+    @pytest.mark.parametrize(("caminho", "extra"), [
+        ("/agenda/{data_inicio}/{data_fim}", {"caminho_do_mes": "/agenda/mes"}),
+        ("/agenda/{data_inicio}/{data_fim}", {"caminho_do_mes": "/agenda/mes/{data_inicio}"}),
+        ("/agenda/{id}/{data_inicio}/{data_fim}", {"caminho_do_mes": "/agenda/mes/{mes}"}),
+        ("/agenda", {"caminho_do_mes": "/agenda/mes/{mes}", "filtros": {"data_inicio": "dataInicio"}}),
+        ("/agenda/{data_inicio}", {"caminho_do_mes": "/agenda/mes/{mes}", "filtros": {"data_fim": "fim"}}),
+        ("/agenda/{data_inicio}/{data_fim}", {
+            "caminho_do_mes": "/agenda/mes/{mes}", "formatos": {"csv": "/agenda/{data_inicio}/{data_fim}/csv"},
+        }),
+    ])
+    def test_caminho_do_mes_fora_das_combinacoes_levanta(self, caminho, extra):
+        with pytest.raises(TypeError, match="caminho_do_mes"):
+            Rota(caminho, **extra)
+
+    def test_caminho_do_mes_com_id_vale_e_entra_nos_caminhos(self):
+        rota = Rota("/agenda/{id}/{data_inicio}/{data_fim}", caminho_do_mes="/agenda/{id}/mes/{mes}")
+
+        assert "/agenda/{id}/mes/{mes}" in rota.caminhos
+
+
 class TestLeitura:
     """Cada página é decodificada uma vez, e a coluna já tipada não passa de novo pela conversão."""
 

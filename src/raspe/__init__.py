@@ -1527,7 +1527,8 @@ def senado_reunioes(**kwargs: Any) -> ScraperSenadoReunioes:
 
     Uma reunião por linha, com o colegiado, a situação, o presidente e as partes da pauta em lista. ``raspar()``
     pede ``data_inicio`` (sem ``data_fim``, vai até hoje) e divide o período em janelas de um mês, ou pede
-    ``id_reuniao``; o código inexistente sai sem linhas. A agenda começa em 2011.
+    ``id_reuniao``; o código inexistente sai sem linhas. A agenda começa em 2011. A consulta de um dia só vai à
+    agenda do dia, e a de um mês inteiro, à do mês, com o mesmo registro.
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).

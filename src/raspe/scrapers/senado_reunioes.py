@@ -19,10 +19,13 @@ Regras da API, vistas ao vivo em 2026-12-24:
   ``reuniao``, sem ``reunioes``). Código inexistente responde 200 com corpo vazio, e
   a busca sai sem linhas.
 - A agenda de um dia (``/comissao/agenda/{data}``) e a de um mês
-  (``/comissao/agenda/mes/{mes}``) são recortes da do período e ficam de fora (ver
-  ``EXCLUIDOS`` no teste de cobertura), como os requerimentos de CPI
-  (``/comissao/cpi/{sigla}/requerimentos``), que responderam 200 sem corpo nas duas
-  CPIs em atividade e 400 nas encerradas.
+  (``/comissao/agenda/mes/{mes}``, AAAAMM) são recortes da do período, com o mesmo
+  registro (as 4 reuniões de 28/11/2024 e as 83 de novembro de 2024 nas duas): a
+  consulta de um dia só vai à do dia, e a janela do dia 1 ao último dia de um mês, à do
+  mês.
+- Os requerimentos de CPI (``/comissao/cpi/{sigla}/requerimentos``) responderam 200 sem
+  corpo nas duas CPIs em atividade e 400 nas encerradas: ficam de fora (ver
+  ``EXCLUIDOS`` no teste de cobertura).
 
 Exemplo:
     >>> import raspe
@@ -60,7 +63,8 @@ class ScraperSenadoReunioes(SenadoAPIScraper):
     rotas = {
         None: Rota(
             "/comissao/agenda/{data_inicio}/{data_fim}", meses_por_consulta=1, exige_periodo=True,
-            formato_data=AAAAMMDD,
+            formato_data=AAAAMMDD, caminho_do_dia="/comissao/agenda/{data_inicio}",
+            caminho_do_mes="/comissao/agenda/mes/{mes}",
         ),
         'id_reuniao': Rota("/comissao/reuniao/{id}", corpo_vazio_sem_registros=True),
     }

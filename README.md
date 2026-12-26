@@ -614,6 +614,7 @@ raspe.senado_reunioes().raspar(id_reuniao=[8508, 8524])
 Regras da API (vistas em 24/12/2026):
 
 - A agenda por período corta a consulta em 31 dias depois do início, sem avisar: o raspador divide o período em janelas de um mês. A agenda começa em 2011.
+- A consulta de um dia só vai à agenda do dia, e a janela do dia 1 ao último dia de um mês, à agenda do mês, com o mesmo registro da agenda do período (vistas em 26/12/2026).
 - Os objetos da reunião (colegiado, tipo, sessão legislativa, presidente, local) viram colunas com prefixo; os colegiados, as datas, as partes da pauta e os vídeos ficam em listas. As coleções de dentro delas (os itens de pauta de cada parte) vêm como a API as manda, objeto quando há um só. Sem presidente, `presidente_liderancas` fica nula.
 - O código inexistente sai sem linhas (a API responde 200 com corpo vazio).
 
