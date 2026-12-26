@@ -29,8 +29,9 @@ Regras da API, vistas ao vivo em 2026-12-24:
   mês.
 - ``/comissao/reuniao/{sigla}/documento/{tipoDocumento}`` responde 307, com o endereço do
   PDF em ``Location``, ou 404 sem corpo se a comissão ou o documento não existe (vista em
-  2026-12-26). O raspe devolve o endereço e não baixa o PDF. O endereço dos documentos das
-  demais reuniões está nas colunas ``url_*`` de ``raspe.senado_reunioes()``.
+  2026-12-26). A sigla diferencia maiúsculas (``CEsp`` responde, ``CESP`` é 404). O raspe
+  devolve o endereço e não baixa o PDF. O endereço dos documentos das demais reuniões está
+  nas colunas ``url_*`` de ``raspe.senado_reunioes()``.
 - Os requerimentos de CPI (``/comissao/cpi/{sigla}/requerimentos``) responderam 200 sem
   corpo nas duas CPIs em atividade e 400 nas encerradas: ficam de fora (ver
   ``EXCLUIDOS`` no teste de cobertura).
@@ -122,15 +123,16 @@ class ScraperSenadoReunioesDocumentos(SenadoAPIScraper):
 
         Raises:
             APIError: Se a API recusar a consulta com outro erro, ou se a resposta não
-                for um redirecionamento.
+                for o redirecionamento 307 para um documento (página de manutenção, por exemplo).
         """
         if r0.status_code == 404 and not r0.content.strip():
             return 0
         self._levantar_se_recusada(r0)
-        if not r0.is_redirect:
+        destino = r0.headers.get("Location", "")
+        if r0.status_code != 307 or "/documento/" not in destino:
             raise APIError(
                 f"{self.nome_buscador}: a resposta de {self._url} não traz o endereço do documento "
-                f"(HTTP {r0.status_code}, sem redirecionamento), e a coleta parou.",
+                f"(HTTP {r0.status_code}, Location: {destino!r}), e a coleta parou.",
                 status_code=r0.status_code,
                 response_text=r0.text,
             )

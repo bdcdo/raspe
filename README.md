@@ -660,7 +660,7 @@ Regras da API (vistas em 24/12/2026):
 - A consulta de um dia só vai à agenda do dia, e a janela do dia 1 ao último dia de um mês, à agenda do mês, com o mesmo registro da agenda do período (vistas em 26/12/2026).
 - Os objetos da reunião (colegiado, tipo, sessão legislativa, presidente, local) viram colunas com prefixo; os colegiados, as datas, as partes da pauta e os vídeos ficam em listas. As coleções de dentro delas (os itens de pauta de cada parte) vêm como a API as manda, objeto quando há um só. Sem presidente, `presidente_liderancas` fica nula.
 - O código inexistente sai sem linhas (a API responde 200 com corpo vazio).
-- `senado_reunioes_documentos()` devolve só o endereço, sem baixar o PDF; a comissão inexistente sai sem linhas. O endereço dos documentos das demais reuniões está nas colunas `url_*` de `senado_reunioes()`.
+- `senado_reunioes_documentos()` devolve só o endereço, sem baixar o PDF; a comissão inexistente, ou sem o documento pedido, sai sem linhas. A sigla vai escrita como em `senado_comissoes()` (`CEsp`), porque a API diferencia maiúsculas. O endereço dos documentos das demais reuniões está nas colunas `url_*` de `senado_reunioes()`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

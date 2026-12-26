@@ -15,7 +15,7 @@ from typing import Any, Literal
 
 from pydantic import Field
 
-from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoMaiusculo, campo_de_ids
+from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, campo_de_ids
 from .senado_comissoes import CODIGO_NA_CAMARA, CODIGO_PARLAMENTAR_SENADO
 
 _SIM_NAO = "true ou false."
@@ -41,8 +41,11 @@ class InputSenadoReunioes(IntervaloDatasMixin):
 class InputSenadoReunioesDocumentos(InputBase):
     """Parâmetros de ``ScraperSenadoReunioesDocumentos.raspar()``."""
 
-    sigla_comissao: TextoMaiusculo | list[TextoMaiusculo] = campo_de_ids(
-        "Sigla da comissão, como a `sigla` de `raspe.senado_comissoes()`.", "CCJ", obrigatorio=True
+    sigla_comissao: TextoAparado | list[TextoAparado] = campo_de_ids(
+        "Sigla da comissão, escrita como a `sigla` de `raspe.senado_comissoes()` (`CEsp`; a API diferencia "
+        "maiúsculas).",
+        "CCJ",
+        obrigatorio=True,
     )
     tipo_documento: Literal["pauta", "pautacheia", "resultado"] = Field(
         description="Documento da última reunião: a pauta, a pauta cheia (com os textos) ou o resultado.",

@@ -76,6 +76,14 @@ class TestErros:
         with pytest.raises(APIError, match=detalhe.split(".", maxsplit=1)[0]):
             scraper.raspar(codigo_pronunciamento=510287)
 
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_404_de_outro_caminho_levanta(self, scraper):
+        """O 404 só é falta do arquivo quando a API o dá ao caminho pedido."""
+        registrar_erro_senado(f"{API}/510287", detail="O recurso não existe", instance="/manutencao")
+
+        with pytest.raises(APIError, match="recusou a consulta"):
+            scraper.raspar(codigo_pronunciamento=510287)
+
     @pytest.mark.parametrize(("corpo", "tipo"), [(b"<html>", "text/html"), (b"", "application/msword")])
     @responses.activate(assert_all_requests_are_fired=True)
     def test_resposta_que_nao_e_arquivo_levanta(self, scraper, corpo, tipo):

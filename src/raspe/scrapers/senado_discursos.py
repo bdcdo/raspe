@@ -222,7 +222,7 @@ class ScraperSenadoDiscursosArquivo(_PorPronunciamento):
                 inexistente), ou se a resposta 200 não for um arquivo de texto (página de
                 manutenção, por exemplo).
         """
-        if r0.status_code == 404 and "O recurso" in r0.text:
+        if r0.status_code == 404 and self._404_do_registro(r0, detalhe="O recurso"):
             return 0
         self._levantar_se_recusada(r0)
         tipo = r0.headers.get('Content-Type', '')

@@ -36,7 +36,7 @@ def test_typical_duas_comissoes(scraper, mocker):
     _registrar("CCJ", "resultado", enderecos[0])
     _registrar("CAE", "resultado", enderecos[1])
 
-    df = scraper.raspar(sigla_comissao=["ccj", "CAE"], tipo_documento="resultado")
+    df = scraper.raspar(sigla_comissao=["CCJ", "CAE"], tipo_documento="resultado")
 
     assert list(df.columns) == COLUNAS
     assert df.values.tolist() == [["CCJ", "resultado", enderecos[0]], ["CAE", "resultado", enderecos[1]]]
@@ -44,11 +44,12 @@ def test_typical_duas_comissoes(scraper, mocker):
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_single_page(scraper):
-    _registrar("CCJ", "pauta", "https://legis.senado.leg.br/doc/1")
+    """A sigla vai como foi escrita: a rota responde 404 a ``CESP``."""
+    _registrar("CEsp", "pauta", "https://legis.senado.leg.br/documento/1")
 
-    df = scraper.raspar(sigla_comissao="CCJ", tipo_documento="pauta")
+    df = scraper.raspar(sigla_comissao=" CEsp ", tipo_documento="pauta")
 
-    assert df["url"].tolist() == ["https://legis.senado.leg.br/doc/1"]
+    assert df.values.tolist() == [["CEsp", "pauta", "https://legis.senado.leg.br/documento/1"]]
 
 
 @responses.activate(assert_all_requests_are_fired=True)
@@ -61,9 +62,16 @@ def test_no_results_comissao_inexistente(scraper):
     assert df.empty and list(df.columns) == COLUNAS
 
 
+@pytest.mark.parametrize(("status", "cabecalhos"), [
+    (200, {}),
+    (302, {"Location": "https://www.senado.leg.br/documento/manutencao.html"}),
+    (307, {"Location": "https://www.senado.leg.br/manutencao.html"}),
+])
 @responses.activate(assert_all_requests_are_fired=True)
-def test_resposta_sem_redirecionamento_levanta(scraper):
-    responses.add(responses.GET, f"{API}/CCJ/documento/pauta", body="<html>manutenção</html>")
+def test_resposta_sem_o_endereco_do_documento_levanta(scraper, status, cabecalhos):
+    responses.add(
+        responses.GET, f"{API}/CCJ/documento/pauta", status=status, headers=cabecalhos, body="<html>manutenção</html>",
+    )
 
     with pytest.raises(APIError, match="não traz o endereço"):
         scraper.raspar(sigla_comissao="CCJ", tipo_documento="pauta")

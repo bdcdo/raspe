@@ -1289,19 +1289,26 @@ class SenadoAPIScraper(APIScraper):
         """
         return self.registros
 
-    def _404_do_registro(self, r0: requests.Response) -> bool:
+    def _404_do_registro(self, r0: requests.Response, detalhe: str | None = None) -> bool:
         """Diz se o 404 é o que a API dá ao registro desta consulta, e não o de rota inexistente.
 
         O do registro (o pronunciamento sem texto, a sessão sem notas) é o problema com
         ``instance`` igual ao caminho pedido e sem ``detail``; o de rota que o servidor não
         conhece traz ``detail`` ("No static resource").
+
+        Args:
+            r0: Resposta 404.
+            detalhe: Trecho do ``detail`` da rota que explica o 404 do registro. Sem ele,
+                o 404 do registro é o que não traz ``detail``.
         """
         try:
             corpo = r0.json()
         except ValueError:
             return False
         instancia = corpo.get('instance') if isinstance(corpo, dict) else None
-        return bool(instancia) and self._url.endswith(instancia) and 'detail' not in corpo
+        if not instancia or not self._url.endswith(instancia):
+            return False
+        return 'detail' not in corpo if detalhe is None else detalhe in str(corpo.get('detail'))
 
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
         """Os registros de uma resposta do Senado, seguindo ``registros`` (ou ``_registros_de``).

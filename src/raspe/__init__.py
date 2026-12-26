@@ -1715,7 +1715,8 @@ def senado_reunioes_documentos(**kwargs: Any) -> ScraperSenadoReunioesDocumentos
     Cria um raspador para o endereço da pauta ou do resultado da última reunião de comissões (API de Dados Abertos).
 
     Uma linha por comissão, com o endereço do PDF, que não é baixado. ``raspar()`` pede ``sigla_comissao`` e
-    ``tipo_documento`` (``pauta``, ``pautacheia`` ou ``resultado``). A comissão inexistente sai sem linhas.
+    ``tipo_documento`` (``pauta``, ``pautacheia`` ou ``resultado``). A comissão inexistente, ou sem o
+    documento pedido, sai sem linhas; a sigla diferencia maiúsculas (``CEsp``).
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
