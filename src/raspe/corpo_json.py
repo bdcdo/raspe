@@ -1,4 +1,4 @@
-"""Leitura do corpo JSON (e a conferência do CSV) das respostas das APIs.
+"""Leitura do corpo JSON (e a conferência do CSV e do iCal) das respostas das APIs.
 
 Os raspadores com ``type == 'JSON'`` conferem por aqui cada página antes de
 gravá-la (``BaseScraper._baixar_paginas``), e os
@@ -86,6 +86,38 @@ def exigir_csv(resposta: requests.Response, fonte: str) -> requests.Response:
         )
     resposta.encoding = "utf-8"
     return resposta
+
+
+def exigir_ical(resposta: requests.Response, fonte: str) -> str:
+    """Confere que a ``resposta`` é um calendário iCal e devolve o texto; o que não é levanta com contexto.
+
+    O texto sai em UTF-8, sem o BOM, que o Content-Type (``text/calendar``, sem charset) não declara: o
+    ``requests`` o decodificaria como ISO-8859-1.
+
+    Args:
+        resposta: A resposta a conferir, com corpo (o vazio é a agenda sem eventos, que quem chama trata antes).
+        fonte: Nome da fonte (``nome_buscador``), que abre a mensagem.
+
+    Returns:
+        str: O calendário.
+
+    Raises:
+        APIError: Com o endereço (sem a query), o status e o começo do corpo, quando ele não é um
+            calendário em UTF-8 (uma página de manutenção, por exemplo).
+    """
+    try:
+        texto: str = resposta.content.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        texto = ""
+    if not texto.lstrip().upper().startswith("BEGIN:VCALENDAR"):
+        endereco = (resposta.url or "").split("?", 1)[0]
+        raise APIError(
+            f"{fonte}: a resposta de {endereco} (HTTP {resposta.status_code}) não é um calendário iCal, e a coleta "
+            f"parou. Começo do corpo: {resposta.content[:TRECHO]!r}",
+            status_code=resposta.status_code,
+            response_text=resposta.text,
+        )
+    return texto
 
 
 def ler_json(caminho: str) -> Any:
