@@ -9,16 +9,19 @@ Os samples são buscas reais por "doenças raras", gravadas por
 ``python -m tests.fixtures.capture.camara``.
 """
 
+import pandas as pd
 import pytest
 import responses
 from responses import matchers, registries
 
-from raspe.exceptions import ScraperError, ValidationError
+from raspe.exceptions import RateLimitError, ScraperError, ValidationError
 from raspe.schemas import OutputCamara
 from raspe.scrapers.camara import ScraperCamaraDeputados
 from tests._helpers import load_sample_bytes
 
 API_URL = "https://www.camara.leg.br/legislacao/busca"
+EXPORTACAO_URL = f"{API_URL}/exportar"
+HTML = "text/html; charset=utf-8"
 
 
 @pytest.fixture(autouse=True)
@@ -105,6 +108,81 @@ class TestRasparContract:
         )
         with pytest.raises(ScraperError, match="indispon"):
             scraper.raspar(pesquisa="educação")
+
+
+def _registrar_pagina(pagina: int, sample: str = "page_02", total: int = 59) -> None:
+    corpo = load_sample_bytes("camara", f"raspar/{sample}.html")
+    assert b" de 59</i>" in corpo
+    responses.add(
+        responses.GET, API_URL, body=corpo.replace(b" de 59</i>", f" de {total}</i>".encode()), content_type=HTML,
+        match=[matchers.query_param_matcher({"pagina": str(pagina)}, strict_match=False)],
+    )
+
+
+class TestExportacao:
+    """A busca com mais de duas páginas e até 300 resultados sai pela exportação, com as mesmas linhas."""
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_traz_todos_os_resultados_numa_requisicao(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        _registrar_pagina(1, "page_01")
+        filtros = {"ordenacao": "data:ASC", "abrangencia": "Legislação Federal", "geral": "doenças raras"}
+        responses.add(
+            responses.GET, EXPORTACAO_URL, body=load_sample_bytes("camara", "raspar/exportacao.html"),
+            content_type=HTML, match=[matchers.query_param_matcher(filtros)],
+        )
+
+        df = scraper.raspar(pesquisa="doenças raras")
+
+        assert len(responses.calls) == 2
+        assert len(df) == 59
+        assert list(df.columns) == OutputCamara.colunas()
+        _registrar_pagina(2)
+        paginas = scraper.raspar(pesquisa="doenças raras", paginas=range(1, 3))
+        pd.testing.assert_frame_equal(df.head(40), paginas)
+
+    @pytest.mark.parametrize("falha", [
+        {"status": 500}, {"status": 404}, {"body": responses.ConnectionError("caiu")},
+        {"body": load_sample_bytes("camara", "raspar/exportacao.html").replace(b"<li>", b"<div>", 1)},
+    ])
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_exportacao_que_falha_ou_vem_incompleta_cai_nas_paginas(self, scraper, mocker, falha):
+        mocker.patch("time.sleep")
+        _registrar_pagina(1, "page_01")
+        exportacao = responses.add(responses.GET, EXPORTACAO_URL, **falha)
+        _registrar_pagina(2)
+        _registrar_pagina(3)
+
+        assert len(scraper.raspar(pesquisa="doenças raras")) == 60
+        assert exportacao.call_count == 1
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_rate_limit_na_exportacao_interrompe(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        _registrar_pagina(1, "page_01")
+        responses.add(responses.GET, EXPORTACAO_URL, status=429)
+        with pytest.raises(RateLimitError):
+            scraper.raspar(pesquisa="doenças raras")
+
+    @pytest.mark.parametrize("total, paginas", [(40, 2), (301, 16)])
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_fora_da_faixa_segue_pelas_paginas(self, scraper, mocker, total, paginas):
+        """Com duas páginas, a exportação não poupa requisição; acima de 300 resultados, ela vem cortada."""
+        mocker.patch("time.sleep")
+        for pagina in range(1, paginas + 1):
+            _registrar_pagina(pagina, total=total)
+
+        assert len(scraper.raspar(pesquisa="doenças raras")) == 20 * paginas
+
+    @pytest.mark.parametrize("rotulo", ["Ementa:", "Situação:"])
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_rotulo_mudado_levanta_erro(self, scraper, mocker, rotulo):
+        mocker.patch("time.sleep")
+        _registrar_pagina(1, "page_01")
+        corpo = load_sample_bytes("camara", "raspar/exportacao.html").replace(rotulo.encode(), b"Outro:")
+        responses.add(responses.GET, EXPORTACAO_URL, body=corpo, content_type=HTML)
+        with pytest.raises(ScraperError, match=rotulo):
+            scraper.raspar(pesquisa="doenças raras")
 
 
 class TestFindNPags:

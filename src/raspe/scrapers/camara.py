@@ -4,9 +4,11 @@ import time
 from typing import Any, Literal
 
 import pandas as pd
+import requests
 from bs4 import Tag
 
 from ..base_scraper import BaseScraper
+from ..exceptions import APIError
 from ..html_scraper import HTMLScraper
 from ..schemas.camara import InputCamara, OutputCamara
 
@@ -19,6 +21,10 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
     # página 501 (visto ao vivo em 2026-11-14).
     RESULTADOS_POR_PAGINA = 20
     LIMITE_PAGINAS = 500
+    # O link "Baixar (limitado a 300 documentos)" da busca traz numa resposta só os mesmos resultados, com os
+    # mesmos campos e na mesma ordem das páginas (visto ao vivo em 2026-12-26).
+    URL_EXPORTACAO = "https://www.camara.leg.br/legislacao/busca/exportar"
+    LIMITE_EXPORTACAO = 300
 
     def __init__(self, debug: bool = True):
         super().__init__("CAMARA", debug)
@@ -46,6 +52,8 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
         self._api_method = 'GET'
 
         self._sessao_preparada = False
+        # Resultados que a página 1 da busca em curso informa, de _find_n_pags.
+        self._total = 0
 
     def _set_r(self, query_atual):
         if not self._sessao_preparada:
@@ -102,7 +110,7 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
         if not numeros:
             return self._confirmar_busca_vazia(r0s)
 
-        num = int(numeros[-1])
+        num = self._total = int(numeros[-1])
         self.logger.debug(f"Extracted number of results: {num}")
 
         # O portal só exibe os 10.000 primeiros (500 páginas de 20).
@@ -112,6 +120,58 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
         )
         self.logger.debug(f"Calculated pages: {pages}")
         return pages
+
+    def _baixar_paginas(
+        self, query_base: dict[str, Any], r0: requests.Response, n_pags: int, paginas: range | None = None
+    ) -> str:
+        """Troca as páginas pela exportação da busca, quando ela traz todos os resultados em menos requisições.
+
+        Com duas páginas, a exportação custaria a mesma requisição que a página 2.
+
+        Args:
+            query_base: Parâmetros de :meth:`_set_query_base`.
+            r0: Resposta da página 1.
+            n_pags: Número de páginas da busca.
+            paginas: Páginas a baixar; ``None`` baixa todas.
+
+        Returns:
+            str: Pasta com as páginas baixadas, ou só com a exportação, gravada como página 1.
+        """
+        if paginas is None and n_pags > 2 and self._total <= self.LIMITE_EXPORTACAO:
+            exportacao = self._pedir_exportacao(query_base)
+            if exportacao is not None:
+                return super()._baixar_paginas(query_base, exportacao, 1)
+        return super()._baixar_paginas(query_base, r0, n_pags, paginas)
+
+    def _pedir_exportacao(self, query_base: dict[str, Any]) -> requests.Response | None:
+        """Pede, numa tentativa só, a exportação da busca, e confere se ela traz todos os resultados.
+
+        Args:
+            query_base: Parâmetros de :meth:`_set_query_base`.
+
+        Returns:
+            requests.Response | None: A exportação; ``None`` se ela falhar ou não trouxer os
+            resultados que a página 1 informa, e a busca segue pelas páginas.
+
+        Raises:
+            RateLimitError: Se o portal responder 429.
+        """
+        query = {nome: valor for nome, valor in query_base.items() if nome != self.query_page_name}
+        try:
+            r = self._com_retry(
+                lambda: self.session.get(self.URL_EXPORTACAO, params=query, timeout=self.timeout), max_retries=1
+            )
+        except (APIError, requests.RequestException) as e:
+            self.logger.warning(f"A exportação falhou ({type(e).__name__}: {e}); seguindo pelas páginas")
+            return None
+        itens = self.soup_it(r.content).select('#impressaoPDF > ul > li')
+        if r.status_code != 200 or len(itens) != self._total:
+            self.logger.warning(
+                f"A exportação (HTTP {r.status_code}) trouxe {len(itens)} de {self._total} resultados; "
+                "seguindo pelas páginas"
+            )
+            return None
+        return r
 
     def _parse_page(self, path) -> pd.DataFrame:
         from bs4 import BeautifulSoup
@@ -124,6 +184,11 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
         soup = BeautifulSoup(html_content, 'html.parser')
 
         resultado_busca = soup.find('div', class_='resultado-busca')
+        # A exportação (ver _baixar_paginas) só tem a lista, sem classes nos parágrafos.
+        classe_ementa, classe_situacao = 'busca-resultados__descricao', 'busca-resultados__situacao'
+        if not resultado_busca:
+            resultado_busca = soup.find('div', id='impressaoPDF')
+            classe_ementa = classe_situacao = None
         if not resultado_busca:
             return pd.DataFrame(columns=self.colunas)
 
@@ -143,8 +208,8 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
                 lista_infos.append([
                     link_element['href'],
                     link_element.get_text().strip(),
-                    self._ler_campo(item, 'busca-resultados__descricao', 'Ementa:'),
-                    self._ler_campo(item, 'busca-resultados__situacao', 'Situação:'),
+                    self._ler_campo(item, classe_ementa, 'Ementa:'),
+                    self._ler_campo(item, classe_situacao, 'Situação:'),
                 ])
             except Exception as e:
                 self.logger.warning(f"Erro ao processar item em {path}: {e}")
@@ -153,12 +218,12 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
         self._conferir_itens(path, erros, len(lista_infos))
         return pd.DataFrame(lista_infos, columns=self.colunas)
 
-    def _ler_campo(self, item: Tag, classe: str, rotulo: str) -> str | None:
+    def _ler_campo(self, item: Tag, classe: str | None, rotulo: str) -> str | None:
         """Lê um parágrafo do item sem o rótulo que o portal põe antes do valor.
 
         Args:
             item: Item da lista de resultados.
-            classe: Classe CSS do parágrafo.
+            classe: Classe CSS do parágrafo; ``None``, na exportação, o acha pelo rótulo.
             rotulo: Rótulo a tirar do começo do texto.
 
         Returns:
@@ -167,9 +232,12 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
         Raises:
             ValueError: Se o item não tem o parágrafo.
         """
-        paragrafo = item.find('p', class_=classe)
+        if classe is None:
+            paragrafo = next((p for p in item.find_all('p') if p.get_text().strip().startswith(rotulo)), None)
+        else:
+            paragrafo = item.find('p', class_=classe)
         if not paragrafo:
-            raise ValueError(f"Parágrafo '{classe}' não encontrado")
+            raise ValueError(f"Parágrafo '{classe or rotulo}' não encontrado")
         return paragrafo.get_text().strip().removeprefix(rotulo).strip() or None
 
     def _acessar_pagina_inicial(self):
