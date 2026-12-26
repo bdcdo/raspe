@@ -14,7 +14,7 @@ parte das rotas.
 
 from typing import Any, Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoMaiusculo, campo_de_ids
 
@@ -49,19 +49,35 @@ class InputSenadoSenadoresAfastados(InputBase):
 
 
 class InputSenadoSenadoresLegislatura(InputSenadoSenadores):
-    """Parâmetros de ``ScraperSenadoSenadoresLegislatura.raspar()``.
+    """Parâmetros de ``ScraperSenadoSenadoresLegislatura.raspar()``: ``legislatura``, ou o intervalo.
 
     Vêm os senadores com mandato na legislatura, titulares e suplentes, em exercício
     ou não. Com uma lista de legislaturas, o senador de mandato que atravessa duas
-    aparece uma vez em cada, e a coluna ``legislatura`` diz de qual veio.
+    aparece uma vez em cada, e a coluna ``legislatura`` diz de qual veio. Com o
+    intervalo (``legislatura_inicio`` e ``legislatura_fim``), a consulta é uma só, e cada
+    senador vem uma vez, com os mandatos de todo o intervalo.
     """
 
-    legislatura: int | list[int] = campo_de_ids("Número da legislatura (57 é a de 2023 a 2027).", 57, obrigatorio=True)
+    legislatura: int | list[int] | None = campo_de_ids("Número da legislatura (57 é a de 2023 a 2027).", 57)
+    legislatura_inicio: int | None = Field(
+        default=None, description="Primeira legislatura do intervalo, com `legislatura_fim`.", examples=[55]
+    )
+    legislatura_fim: int | None = Field(
+        default=None, description="Última legislatura do intervalo, inclusive.", examples=[57]
+    )
     exercicio: Literal["S", "N"] | None = Field(
         default=None,
         description="S para só os que entraram em exercício na legislatura, N para só os que não entraram.",
         examples=["S"],
     )
+
+    @model_validator(mode="after")
+    def _intervalo_em_ordem(self) -> "InputSenadoSenadoresLegislatura":
+        """Recusa o intervalo invertido, que a API responde com outra lista, sem avisar."""
+        inicio, fim = self.legislatura_inicio, self.legislatura_fim
+        if inicio is not None and fim is not None and inicio > fim:
+            raise ValueError(f"'legislatura_inicio' ({inicio}) não pode ser posterior a 'legislatura_fim' ({fim}).")
+        return self
 
 
 class InputSenadoPorSenador(InputBase):
@@ -105,7 +121,9 @@ class _PorSenador(OutputRaiz):
 class _Legislatura(OutputRaiz):
     """Coluna da legislatura pedida."""
 
-    legislatura: int = Field(description="Legislatura pedida.", examples=[57])
+    legislatura: int | None = Field(
+        default=None, description="Legislatura pedida em `legislatura`; nula na consulta por intervalo.", examples=[57]
+    )
 
 
 class _Identificacao(OutputRaiz):

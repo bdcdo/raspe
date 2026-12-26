@@ -2651,7 +2651,7 @@ Schema: `OutputSenadoSenadoresLegislatura`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `legislatura` | inteiro | Legislatura pedida. | 57 |
+| `legislatura` | inteiro ou nulo | Legislatura pedida em `legislatura`; nula na consulta por intervalo. | 57 |
 | `codigo_parlamentar` | inteiro | Código do senador, o `id_senador` das tabelas por senador. | 5672 |
 | `codigo_publico_na_leg_atual` | inteiro ou nulo | Código público do senador na legislatura atual, se tiver mandato nela. | 800 |
 | `nome_parlamentar` | texto | Nome parlamentar. | Alan Rick |

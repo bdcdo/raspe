@@ -430,6 +430,7 @@ df = raspe.senado_senadores().raspar()                                # em exerc
 df = raspe.senado_senadores().raspar(uf="SP", participacao="S")       # suplentes em exercício por SP
 df = raspe.senado_senadores_afastados().raspar()                      # afastados hoje
 df = raspe.senado_senadores_legislatura().raspar(legislatura=[56, 57], exercicio="S")
+df = raspe.senado_senadores_legislatura().raspar(legislatura_inicio=55, legislatura_fim=57)  # um registro por senador
 
 # Tabelas por senador (id_senador aceita valor ou lista)
 ids = list(df["codigo_parlamentar"].unique())
@@ -445,7 +446,7 @@ raspe.senado_senadores_historico_academico().raspar(id_senador=ids)
 
 Regras da API (vistas em 23/12/2026):
 
-- `senado_senadores_legislatura()` traz titulares e suplentes com mandato na legislatura, em exercício ou não; com uma lista de legislaturas, o senador de mandato que atravessa duas aparece uma vez em cada, e a coluna `legislatura` diz de qual veio.
+- `senado_senadores_legislatura()` traz titulares e suplentes com mandato na legislatura, em exercício ou não; com uma lista de legislaturas, o senador de mandato que atravessa duas aparece uma vez em cada, e a coluna `legislatura` diz de qual veio. Com o intervalo (`legislatura_inicio` e `legislatura_fim`), a consulta é uma só, cada senador vem uma vez, com os mandatos de todo o intervalo, e `legislatura` fica nula.
 - Código de senador inexistente não dá erro: a tabela sai vazia.
 - As licenças filtram pelo dia de início, com as duas pontas incluídas; sem datas, vêm todas.
 - Os valores vêm como a API os escreve, inclusive `"Sim"`/`"Não"` e o espaço no fim de `forma_tratamento` (`"Senador "`) na lista de senadores em exercício.
@@ -640,7 +641,7 @@ As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### Senado: listas de referência
 
-`raspe.senado_referencias()` traz os tipos, siglas, classes e códigos que as demais tabelas do Senado usam. A `tabela` é uma de 26 listas (valor ou lista), pelo caminho na API:
+`raspe.senado_referencias()` traz os tipos, siglas, classes e códigos que as demais tabelas do Senado usam. A `tabela` é uma de 27 listas (valor ou lista), pelo caminho na API:
 
 ```python
 import raspe
@@ -654,7 +655,7 @@ Regras da API (vistas em 24/12/2026):
 - Cada lista tem colunas próprias, e a tabela junta todas: a coluna que a lista não traz fica vazia. As listas de `processo/` e de `composicao/lideranca/` têm o código em `id`, e as demais (e `processo/classes`), em `codigo`; as de siglas, como `processo/destinos`, não têm código.
 - As sessões legislativas de cada legislatura (`sessoes_legislativas`) e a árvore de `processo/classes` (`filhos`) ficam em listas, com as chaves da API.
 - `processo/entes` é a maior lista (12 mil entes, 2,5 MB).
-- `senador/partidos` repete `composicao/lista/partidos`, e `plenario/legislatura/{data}` traz uma linha de `plenario/lista/legislaturas`: ficam fora.
+- `senador/partidos` e `composicao/lista/partidos` redirecionam ao mesmo arquivo e dão as mesmas linhas (visto em 26/12/2026). `plenario/legislatura/{data}`, uma linha de `plenario/lista/legislaturas`, é `raspe.senado_legislaturas()`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

@@ -138,9 +138,29 @@ class TestLegislatura:
 
         assert df.empty and list(df.columns) == COLUNAS_LEGISLATURA
 
-    def test_legislatura_e_obrigatoria(self):
-        with pytest.raises(ValidationError):
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_intervalo_numa_consulta_um_registro_por_senador(self):
+        """O intervalo vai inteiro no caminho: cada senador uma vez, com os mandatos das duas legislaturas."""
+        _registrar("/lista/legislatura/56/57", "senado_senadores_legislatura/intervalo", uf="AC")
+
+        df = ScraperSenadoSenadoresLegislatura(debug=False).raspar(legislatura_inicio=56, legislatura_fim=57, uf="AC")
+
+        assert list(df.columns) == COLUNAS_LEGISLATURA
+        assert df["codigo_parlamentar"].is_unique and df["legislatura"].isna().all()
+        numeros = {
+            mandato[chave]["NumeroLegislatura"]
+            for mandatos in df["mandatos"] for mandato in mandatos
+            for chave in ("PrimeiraLegislaturaDoMandato", "SegundaLegislaturaDoMandato")
+        }
+        assert {"56", "57"} <= numeros
+
+    def test_legislatura_ou_intervalo_e_obrigatorio(self):
+        with pytest.raises(ValidationError, match="legislatura_inicio"):
             ScraperSenadoSenadoresLegislatura(debug=False).raspar(uf="SP")
+
+    def test_intervalo_invertido_recusa(self):
+        with pytest.raises(ValidationError, match="não pode ser posterior"):
+            ScraperSenadoSenadoresLegislatura(debug=False).raspar(legislatura_inicio=57, legislatura_fim=56)
 
     def test_filtro_exercicio_vai_na_query(self):
         consulta = ScraperSenadoSenadoresLegislatura(debug=False)._set_query_base(legislatura=57, exercicio="S")

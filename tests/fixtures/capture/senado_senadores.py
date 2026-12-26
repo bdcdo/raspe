@@ -24,6 +24,7 @@ Acir Gurgacz e 5012 é Randolfe Rodrigues):
 - ``senado_senadores_legislatura/single_page.json`` — 57ª legislatura por SP: 8.
 - ``senado_senadores_legislatura/leg_56.json`` e ``leg_57.json`` — 56ª e 57ª pelo AC.
 - ``senado_senadores_legislatura/no_results.json`` — 99ª legislatura: 0.
+- ``senado_senadores_legislatura/intervalo.json`` — da 56ª à 57ª pelo AC, numa consulta (26/12/2026).
 - ``senado_senadores_detalhes/<código>.json`` — 5672, 5012, 4981 e 5666 (Major Olimpio, com
   ``DataFalecimento``); ``no_results.json``, 99999999.
 - ``senado_senadores_profissoes/`` — 4981 e 5012 (uma cada); ``no_results.json``, 5672 (nenhuma).
@@ -71,6 +72,7 @@ CENARIOS = {
         ("leg_56.json", {"legislatura": 56, "uf": "AC"}, 1),
         ("leg_57.json", {"legislatura": 57, "uf": "AC"}, 1),
         ("no_results.json", {"legislatura": 99}, 1),
+        ("intervalo.json", {"legislatura_inicio": 56, "legislatura_fim": 57, "uf": "AC"}, 1),
     ),
     ScraperSenadoSenadoresDetalhes: (
         ("5672.json", {"id_senador": 5672}, 1),

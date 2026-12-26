@@ -1,7 +1,7 @@
 """Contratos offline das listas de referência do Senado.
 
 Samples reais de ``tests/fixtures/capture/senado_referencias.py``. Não há busca vazia:
-a ``tabela`` é uma das 26 listas, todas com itens, e o schema recusa as demais.
+a ``tabela`` é uma das 27 listas, todas com itens, e o schema recusa as demais.
 """
 
 import pytest
@@ -111,8 +111,18 @@ def test_no_results_lista_sem_itens(tabela, corpo):
     assert df.empty and list(df.columns) == OutputSenadoReferencias.colunas()
 
 
-@pytest.mark.parametrize("tabela", ["senador/partidos", "plenario/legislatura/20241219", "processo"])
+@responses.activate(assert_all_requests_are_fired=True)
+def test_senador_partidos_e_a_lista_de_partidos():
+    """``senador/partidos`` redireciona ao mesmo arquivo de ``composicao/lista/partidos``: o sample serve aos dois."""
+    registrar_api(f"{API}/senador/partidos", "senado_referencias/partidos")
+
+    df = ScraperSenadoReferencias(debug=False).raspar(tabela="senador/partidos")
+
+    assert len(df) == 108 and df["tabela"].eq("senador/partidos").all()
+
+
+@pytest.mark.parametrize("tabela", ["plenario/legislatura/20241219", "processo"])
 @responses.activate
-def test_lista_fora_das_26_recusa(tabela):
+def test_lista_fora_das_27_recusa(tabela):
     with pytest.raises(ValidationError, match="tabela"):
         ScraperSenadoReferencias(debug=False).raspar(tabela=tabela)

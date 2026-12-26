@@ -90,17 +90,9 @@ EXCLUIDOS = {
         "recorte de um mês da agenda por período de senado_reunioes (as 83 reuniões de novembro de 2024 nas duas, "
         "visto em 2026-12-24)"
     ),
-    ("senado", "/senador/partidos"): (
-        "repete composicao/lista/partidos de senado_referencias (os 108 partidos, iguais campo a campo, visto em "
-        "2026-12-24)"
-    ),
     ("senado", "/comissao/cpi/{comissao}/requerimentos"): (
         "sem dados: 200 com corpo vazio nas duas CPIs em atividade (CPIPED, CPIVD) e 400 \"colegiado não "
         "encontrado\" nas encerradas (visto em 2026-12-24)"
-    ),
-    ("senado", "/senador/lista/legislatura/{legislaturaInicio}/{legislaturaFim}"): (
-        "os mesmos senadores que senado_senadores_legislatura com a lista das legislaturas, um registro por "
-        "senador (visto em 2026-12-23: de 55 a 57, 474, a união exata das três)"
     ),
 }
 

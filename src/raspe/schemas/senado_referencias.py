@@ -47,6 +47,7 @@ TabelaDoSenado = Literal[
     "processo/tipos-decisao",
     "processo/tipos-situacao",
     "senador/lista/tiposUsoPalavra",
+    "senador/partidos",
 ]
 
 
