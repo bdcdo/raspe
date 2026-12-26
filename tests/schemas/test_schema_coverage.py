@@ -67,7 +67,12 @@ from raspe.schemas import (
     InputSenadoBlocosDetalhes,
     InputSenadoCeaps,
     InputSenadoComissoes,
+    InputSenadoComissoesMistas,
+    InputSenadoComissoesMistasComposicao,
     InputSenadoComissoesMistasMembros,
+    InputSenadoComissoesTipo,
+    InputSenadoComposicoes,
+    InputSenadoComposicoesCongresso,
     InputSenadoContratacoesDiretas,
     InputSenadoContratacoesPagamentos,
     InputSenadoContratos,
@@ -86,6 +91,8 @@ from raspe.schemas import (
     InputSenadoLicitacoes,
     InputSenadoLicitacoesDetalhamentos,
     InputSenadoLiderancas,
+    InputSenadoMesaCongresso,
+    InputSenadoMesaSenado,
     InputSenadoNormas,
     InputSenadoNormasDetalhes,
     InputSenadoOrcamentoLotes,
@@ -204,7 +211,12 @@ from raspe.schemas import (
     OutputSenadoComissoes,
     OutputSenadoComissoesDetalhes,
     OutputSenadoComissoesMembros,
+    OutputSenadoComissoesMistas,
+    OutputSenadoComissoesMistasComposicao,
     OutputSenadoComissoesMistasMembros,
+    OutputSenadoComissoesTipo,
+    OutputSenadoComposicoes,
+    OutputSenadoComposicoesCongresso,
     OutputSenadoContratacoesDiretas,
     OutputSenadoContratacoesGarantias,
     OutputSenadoContratacoesItens,
@@ -232,6 +244,8 @@ from raspe.schemas import (
     OutputSenadoLicitacoesDetalhamentos,
     OutputSenadoLiderancas,
     OutputSenadoMenoresAprendizes,
+    OutputSenadoMesaCongresso,
+    OutputSenadoMesaSenado,
     OutputSenadoNormas,
     OutputSenadoNormasDetalhes,
     OutputSenadoNotasTaquigraficas,
@@ -392,6 +406,15 @@ from raspe.scrapers.senado_comissoes import (
     ScraperSenadoComissoesDetalhes,
     ScraperSenadoComissoesMembros,
     ScraperSenadoComissoesMistasMembros,
+)
+from raspe.scrapers.senado_composicoes import (
+    ScraperSenadoComissoesMistas,
+    ScraperSenadoComissoesMistasComposicao,
+    ScraperSenadoComissoesTipo,
+    ScraperSenadoComposicoes,
+    ScraperSenadoComposicoesCongresso,
+    ScraperSenadoMesaCongresso,
+    ScraperSenadoMesaSenado,
 )
 from raspe.scrapers.senado_contratacoes import (
     ScraperSenadoAtasRegistroPreco,
@@ -613,6 +636,35 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoComissoesMistasMembros: Registro(
         InputSenadoComissoesMistasMembros, OutputSenadoComissoesMistasMembros, ScraperSenadoComissoesMistasMembros,
         "senado_comissoes", _amostras("senado_comissoes_mistas_membros", "449", "1664"),
+    ),
+    ScraperSenadoComissoesTipo: Registro(
+        InputSenadoComissoesTipo, OutputSenadoComissoesTipo, ScraperSenadoComissoesTipo,
+        "senado_composicoes", _amostras("senado_comissoes_tipo", "permanente", "cpi", "temporaria"),
+    ),
+    ScraperSenadoComissoesMistas: Registro(
+        InputSenadoComissoesMistas, OutputSenadoComissoesMistas, ScraperSenadoComissoesMistas,
+        "senado_composicoes", _amostras("senado_comissoes_mistas", "typical"),
+    ),
+    ScraperSenadoComissoesMistasComposicao: Registro(
+        InputSenadoComissoesMistasComposicao, OutputSenadoComissoesMistasComposicao,
+        ScraperSenadoComissoesMistasComposicao,
+        "senado_composicoes", _amostras("senado_comissoes_mistas_composicao", "1664", "449"),
+    ),
+    ScraperSenadoComposicoes: Registro(
+        InputSenadoComposicoes, OutputSenadoComposicoes, ScraperSenadoComposicoes,
+        "senado_composicoes", _amostras("senado_composicoes", "permanente", "cpi", "temporaria"),
+    ),
+    ScraperSenadoComposicoesCongresso: Registro(
+        InputSenadoComposicoesCongresso, OutputSenadoComposicoesCongresso, ScraperSenadoComposicoesCongresso,
+        "senado_composicoes", _amostras("senado_composicoes_congresso", "permanente", "orgaos", "mpv"),
+    ),
+    ScraperSenadoMesaSenado: Registro(
+        InputSenadoMesaSenado, OutputSenadoMesaSenado, ScraperSenadoMesaSenado,
+        "senado_composicoes", _amostras("senado_mesa_senado", "typical"),
+    ),
+    ScraperSenadoMesaCongresso: Registro(
+        InputSenadoMesaCongresso, OutputSenadoMesaCongresso, ScraperSenadoMesaCongresso,
+        "senado_composicoes", _amostras("senado_mesa_congresso", "typical"),
     ),
     ScraperSenadoReunioes: Registro(
         InputSenadoReunioes, OutputSenadoReunioes, ScraperSenadoReunioes, "senado_reunioes",

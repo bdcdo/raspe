@@ -15,8 +15,8 @@ Regras da API, vistas ao vivo em 2026-12-24:
 
 - ``/comissao/lista/colegiados`` traz os 219 colegiados em atividade (77 do Senado, 142
   do Congresso), de todos os tipos: comissões, subcomissões, conselhos, frentes e
-  grupos parlamentares, comissões de medida provisória. As rotas que repetem estas
-  tabelas ficam de fora, com o motivo, em ``EXCLUIDOS`` no teste de cobertura.
+  grupos parlamentares, comissões de medida provisória. As listas por tipo e as
+  composições prontas estão em :mod:`raspe.scrapers.senado_composicoes`.
 - ``/comissao/{codigo}`` não tem os detalhes de 23 desses colegiados (subcomissões
   da CMO, Plenários e outros): devolve 200 só com os metadados, como o código
   inexistente, e a tabela sai vazia. ``Requerimentos`` veio vazio em todos e fica de fora.
@@ -51,7 +51,8 @@ from ..schemas.senado_comissoes import (
     OutputSenadoComissoesMistasMembros,
 )
 
-_COLEGIADOS = ("*", "Colegiados", "Colegiado")
+#: O caminho até os colegiados, comum às rotas de comissão e às de composição.
+COLEGIADOS = ("*", "Colegiados", "Colegiado")
 
 
 class ScraperSenadoComissoes(SenadoAPIScraper):
@@ -60,7 +61,7 @@ class ScraperSenadoComissoes(SenadoAPIScraper):
     nome = "SENADO_COMISSOES"
     schema_entrada = InputSenadoComissoes
     schema_saida = OutputSenadoComissoes
-    registros = _COLEGIADOS
+    registros = COLEGIADOS
     rotas = {None: Rota("/comissao/lista/colegiados")}
 
 
@@ -85,7 +86,7 @@ class ScraperSenadoComissoesDetalhes(SenadoAPIScraper):
     nome = "SENADO_COMISSOES_DETALHES"
     schema_entrada = InputSenadoPorColegiado
     schema_saida = OutputSenadoComissoesDetalhes
-    registros = _COLEGIADOS
+    registros = COLEGIADOS
     # A subcomissão é um colegiado, com as mesmas coleções.
     listas = {
         "SubComissao": "Colegiado",

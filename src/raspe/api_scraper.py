@@ -1463,7 +1463,8 @@ class SenadoAPIScraper(APIScraper):
     def _lista_embrulhada(self, item: dict[str, Any], campo: str, chave: str | None, texto: bool = False) -> list[Any]:
         """A lista que o XML embrulha em ``item[campo][chave]`` (em ``item[campo]``, sem chave); vazia se faltar.
 
-        Com ``texto`` (os campos de ``listas_de_texto``), o texto único vira lista de um.
+        O item nulo ou de texto vazio (o elemento sem conteúdo, como o bloco de uma comissão sem membros)
+        sai da lista. Com ``texto`` (os campos de ``listas_de_texto``), o texto único vira lista de um.
 
         Raises:
             APIError: Se o embrulho não trouxer a chave esperada (a API mudou o nome
@@ -1484,7 +1485,7 @@ class SenadoAPIScraper(APIScraper):
                 f"{self.nome_buscador}: o campo {campo!r} de um registro de {self._url} {falta}, e a coleta parou. "
                 f"Campo: {str(item.get(campo))[:TRECHO]}"
             )
-        return lista
+        return [valor for valor in lista if valor is not None and valor != ""]
 
 
 def _status_de(corpo: Any) -> int | None:

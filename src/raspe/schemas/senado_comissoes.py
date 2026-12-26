@@ -79,8 +79,8 @@ class _PorColegiado(OutputRaiz):
     id_colegiado: int = Field(description="Colegiado pedido em `id_colegiado`.", examples=[34])
 
 
-class OutputSenadoComissoesDetalhes(_PorColegiado):
-    """Saída de ``ScraperSenadoComissoesDetalhes.raspar()``: um colegiado por linha."""
+class _DetalhesDoColegiado(OutputRaiz):
+    """Colunas de um colegiado com cargos, eventos e composição, comuns aos detalhes e às composições do Congresso."""
 
     codigo_colegiado: int = Field(description="Código do colegiado.", examples=[1664])
     sigla_colegiado: str = Field(description="Sigla do colegiado.", examples=["CMO"])
@@ -93,7 +93,7 @@ class OutputSenadoComissoesDetalhes(_PorColegiado):
     finalidade: str | None = Field(
         default=None,
         description="Finalidade do colegiado.",
-        examples=["Instituído pela Resolução do Senado Federal nº25, de 2017."],
+        examples=["Apreciação das matérias orçamentárias e acompanhamento e fiscalização"],
     )
     data_inicio: str = Field(description="Início do colegiado, como a API o escreve.", examples=["13/03/2024"])
     tipo_colegiado_codigo_tipo: int = Field(description="Código do tipo de colegiado.", examples=[41])
@@ -136,12 +136,6 @@ class OutputSenadoComissoesDetalhes(_PorColegiado):
     informacoes_secretaria_e_mail: str | None = Field(
         default=None, description="E-mail da secretaria.", examples=["cmo.decom@camara.leg.br"],
     )
-    informacoes_secretaria_numero_fax: str | None = Field(
-        default=None, description="Fax da secretaria.", examples=["3303-4315"],
-    )
-    informacoes_secretaria_agenda_reuniao: str | None = Field(
-        default=None, description="Dia e hora das reuniões.", examples=["Quartas-Feiras 10:00 horas"],
-    )
     informacoes_secretaria_local_reuniao: str | None = Field(
         default=None,
         description="Local das reuniões.",
@@ -165,7 +159,12 @@ class OutputSenadoComissoesDetalhes(_PorColegiado):
     )
     eventos_prorrogacao: list[dict[str, Any]] = Field(
         description="Prorrogações do prazo, com os eventos de cada uma em `Eventos`.",
-        examples=[[{"Leitura": "11/12/2017", "Eventos": []}]],
+        examples=[[
+            {
+                "Leitura": "07/12/1999",
+                "Eventos": [{"TipoEvento": "Instalação", "DataEvento": "19/03/2025", "CodigoColegiado": "449"}],
+            },
+        ]],
     )
     observacoes_vaga: list[dict[str, Any]] = Field(
         description="Observações sobre as vagas.",
@@ -220,6 +219,17 @@ class OutputSenadoComissoesDetalhes(_PorColegiado):
     membros_bloco_cd: list[dict[str, Any]] = Field(
         description="Deputados membros (comissões do Congresso), agrupados por partido, com os membros em `MembrosCD`.",
         examples=[[{"MembrosCD": []}]],
+    )
+
+
+class OutputSenadoComissoesDetalhes(_DetalhesDoColegiado, _PorColegiado):
+    """Saída de ``ScraperSenadoComissoesDetalhes.raspar()``: um colegiado por linha."""
+
+    informacoes_secretaria_numero_fax: str | None = Field(
+        default=None, description="Fax da secretaria.", examples=["3303-4315"],
+    )
+    informacoes_secretaria_agenda_reuniao: str | None = Field(
+        default=None, description="Dia e hora das reuniões.", examples=["Quartas-Feiras 10:00 horas"],
     )
 
 

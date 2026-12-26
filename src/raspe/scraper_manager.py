@@ -93,6 +93,15 @@ from .scrapers.senado_comissoes import (
     ScraperSenadoComissoesMembros,
     ScraperSenadoComissoesMistasMembros,
 )
+from .scrapers.senado_composicoes import (
+    ScraperSenadoComissoesMistas,
+    ScraperSenadoComissoesMistasComposicao,
+    ScraperSenadoComissoesTipo,
+    ScraperSenadoComposicoes,
+    ScraperSenadoComposicoesCongresso,
+    ScraperSenadoMesaCongresso,
+    ScraperSenadoMesaSenado,
+)
 from .scrapers.senado_contratacoes import (
     ScraperSenadoAtasRegistroPreco,
     ScraperSenadoContratacoesDiretas,
@@ -221,6 +230,13 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "SENADO_COMISSOES_DETALHES": ScraperSenadoComissoesDetalhes,
     "SENADO_COMISSOES_MEMBROS": ScraperSenadoComissoesMembros,
     "SENADO_COMISSOES_MISTAS_MEMBROS": ScraperSenadoComissoesMistasMembros,
+    "SENADO_COMISSOES_MISTAS": ScraperSenadoComissoesMistas,
+    "SENADO_COMISSOES_MISTAS_COMPOSICAO": ScraperSenadoComissoesMistasComposicao,
+    "SENADO_COMISSOES_TIPO": ScraperSenadoComissoesTipo,
+    "SENADO_COMPOSICOES": ScraperSenadoComposicoes,
+    "SENADO_COMPOSICOES_CONGRESSO": ScraperSenadoComposicoesCongresso,
+    "SENADO_MESA_CONGRESSO": ScraperSenadoMesaCongresso,
+    "SENADO_MESA_SENADO": ScraperSenadoMesaSenado,
     "SENADO_REUNIOES": ScraperSenadoReunioes,
     "SENADO_REFERENCIAS": ScraperSenadoReferencias,
     "SENADO_SESSOES": ScraperSenadoSessoes,

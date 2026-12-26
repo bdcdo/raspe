@@ -95,6 +95,15 @@ from .senado_comissoes import (
     ScraperSenadoComissoesMembros,
     ScraperSenadoComissoesMistasMembros,
 )
+from .senado_composicoes import (
+    ScraperSenadoComissoesMistas,
+    ScraperSenadoComissoesMistasComposicao,
+    ScraperSenadoComissoesTipo,
+    ScraperSenadoComposicoes,
+    ScraperSenadoComposicoesCongresso,
+    ScraperSenadoMesaCongresso,
+    ScraperSenadoMesaSenado,
+)
 from .senado_contratacoes import (
     ScraperSenadoAtasRegistroPreco,
     ScraperSenadoContratacoesDiretas,
@@ -280,6 +289,13 @@ __all__ = [
     "ScraperSenadoComissoesDetalhes",
     "ScraperSenadoComissoesMembros",
     "ScraperSenadoComissoesMistasMembros",
+    "ScraperSenadoComissoesMistas",
+    "ScraperSenadoComissoesMistasComposicao",
+    "ScraperSenadoComissoesTipo",
+    "ScraperSenadoComposicoes",
+    "ScraperSenadoComposicoesCongresso",
+    "ScraperSenadoMesaCongresso",
+    "ScraperSenadoMesaSenado",
     "ScraperSenadoRemuneracoes",
     "ScraperSenadoReunioes",
     "ScraperSenadoReferencias",

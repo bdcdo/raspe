@@ -213,6 +213,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (tabelas dos processos) | `raspe.senado_processos_detalhes()`, `senado_documentos()`, `senado_emendas()`, `senado_relatorias()`, `senado_prazos()` | Detalhes, documentos, emendas, relatores e prazos dos processos do Senado, pela API oficial de Dados Abertos |
 | Senado (discursos) | `raspe.senado_discursos()`, `senado_senadores_discursos()`, `senado_senadores_apartes()`, `senado_discursos_texto()` | Pronunciamentos nas sessões do Senado e do Congresso, discursos e apartes de cada senador e o texto integral, pela API oficial de Dados Abertos |
 | Senado (comissões) | `raspe.senado_comissoes()`, `senado_comissoes_detalhes()`, `senado_comissoes_membros()`, `senado_comissoes_mistas_membros()` | Colegiados do Senado e do Congresso em atividade, os detalhes de cada um, a composição atual de cada um e os membros das comissões mistas num período, pela API oficial de Dados Abertos |
+| Senado (composições) | `raspe.senado_comissoes_tipo()`, `senado_comissoes_mistas()`, `senado_comissoes_mistas_composicao()`, `senado_composicoes()`, `senado_composicoes_congresso()`, `senado_mesa_senado()`, `senado_mesa_congresso()` | As comissões do Senado e do Congresso por tipo, com a composição atual e as subcomissões, e as mesas diretoras, pela API oficial de Dados Abertos |
 | Senado (blocos e lideranças) | `raspe.senado_blocos()`, `senado_blocos_detalhes()`, `senado_liderancas()` | Blocos parlamentares do Senado e os detalhes de cada bloco (também os da Câmara), e as lideranças do Senado, da Câmara e do Congresso, pela API oficial de Dados Abertos |
 | Senado (reuniões de comissão) | `raspe.senado_reunioes()` | Reuniões das comissões do Senado e do Congresso num período ou por código, com a situação, o presidente e a pauta, pela API oficial de Dados Abertos |
 | Senado (sessões plenárias) | `raspe.senado_sessoes()`, `senado_sessoes_pauta()`, `senado_sessoes_detalhes()`, `senado_sessoes_resumo()`, `senado_sessoes_realizadas()`, `senado_sessoes_resultados()`, `senado_sessoes_congresso()`, `senado_sessoes_resultados_congresso()`, `senado_sessoes_proximas()`, `senado_legislaturas()` | Agenda do plenário do Senado e do Congresso num período e a dos próximos 30 dias, a pauta, o registro, o resumo e a sessão realizada de cada sessão, o resultado dos itens apreciados, a agenda e o resultado próprios do Congresso e a legislatura de um dia, pela API oficial de Dados Abertos |
@@ -569,6 +570,39 @@ Regras da API (vistas em 24/12/2026):
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
+### Senado: composições por tipo
+
+As listas prontas da API de Dados Abertos do Senado, um colegiado por linha, com cargos e membros em listas. Trazem só o que está em atividade hoje; para uma tabela com uma vaga por linha, use `senado_comissoes_membros()`:
+
+```python
+import raspe
+
+# As comissões do Senado por tipo: só a lista, ou com membros, vagas vazias e subcomissões
+raspe.senado_comissoes_tipo().raspar(tipo=["permanente", "cpi", "temporaria"])
+raspe.senado_composicoes().raspar(tipo="permanente")
+
+# Os colegiados do Congresso: comissões permanentes, de medida provisória, e os conselhos
+raspe.senado_composicoes_congresso().raspar(tipo=["permanente", "mpv"])
+raspe.senado_composicoes_congresso().raspar(tipo_geral="orgaos")
+
+# As comissões mistas permanentes, e a composição de uma delas por dono da vaga
+raspe.senado_comissoes_mistas().raspar()
+raspe.senado_comissoes_mistas_composicao().raspar(id_colegiado=[449, 1664])
+
+# As mesas diretoras
+raspe.senado_mesa_senado().raspar()
+raspe.senado_mesa_congresso().raspar()
+```
+
+Regras da API (vistas em 26/12/2026):
+
+- `/composicao/lista/{tipo}` responde em dois formatos. As comissões do Senado (`permanente`, `cpi`, `temporaria`) estão em `senado_composicoes()`; os conselhos (`orgaos`) e as CPMIs (`cpmi`), em `senado_composicoes_congresso(tipo_geral=...)`, com as colunas de `senado_comissoes_detalhes()`.
+- Os tipos sem colegiado em atividade saem sem linhas: hoje, `orgaos` em `senado_comissoes_tipo()`, e `cpmi`, `veto`, `mistaEspecial`, `trabalhoCCS` e `representativa` no Congresso.
+- Em `senado_composicoes()` e `senado_mesa_senado()`, o código do parlamentar vem no campo `Http` dos cargos e dos membros.
+- As datas vêm em AAAA-MM-DD numas tabelas e em DD/MM/AAAA noutras, como a API as escreve.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
 ### Senado: blocos e lideranças
 
 Três tabelas da API de Dados Abertos do Senado, que se cruzam pelo código do bloco (`codigo_bloco`) e, com as tabelas de senadores, pelo código do parlamentar:
@@ -593,7 +627,7 @@ Regras da API (vistas em 24/12/2026):
 - `senado_blocos()` traz só os blocos em atividade no Senado (6). `senado_blocos_detalhes()` responde também a 83 blocos da Câmara, de 2015 em diante; o bloco inexistente sai vazio.
 - `senado_liderancas()` sem filtro de código (`casa` e os de tipo não contam) traz só as lideranças vigentes. `vigente=["S", "N"]` faz duas consultas e traz a história inteira, desde 1995; `codigo_parlamentar`, `codigo_partido` e `codigo_bloco` trazem vigentes e encerradas.
 - Não há filtro de período nas lideranças: com datas, a API só devolve a liderança contida inteira no período (da designação ao término, ou a hoje) e recusa mais de um ano. Para um período, pegue a história e filtre `data_designacao`.
-- As mesas do Senado e do Congresso estão em `senado_comissoes_detalhes(id_colegiado=[2015, 1616])`, com os cargos, e `senado_comissoes_membros()` traz a composição.
+- As mesas do Senado e do Congresso estão em `senado_mesa_senado()` e `senado_mesa_congresso()`, com os cargos, e `senado_comissoes_membros()` traz a composição.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

@@ -8,6 +8,11 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as comissões por tipo e as composições pela API oficial de Dados Abertos do Senado, um colegiado por
+  linha: `raspe.senado_comissoes_tipo()`, `raspe.senado_comissoes_mistas()`,
+  `raspe.senado_comissoes_mistas_composicao()` (por dono da vaga), `raspe.senado_composicoes()` (as comissões do
+  Senado, com as subcomissões), `raspe.senado_composicoes_congresso()` (também os conselhos),
+  `raspe.senado_mesa_senado()` e `raspe.senado_mesa_congresso()` (#29).
 - Adicionados os ex-senadores aposentados e os pensionistas pela API de Dados Abertos Administrativos do Senado:
   `raspe.senado_senadores_aposentados()` (com a remuneração, também por `formato="csv"`),
   `raspe.senado_senadores_aposentados_regime()` (os do IPC ou do PSSC, com a data da aposentadoria) e

@@ -1252,7 +1252,7 @@ Schema: `OutputSenadoComissoesDetalhes`.
 | `sigla_colegiado` | texto | Sigla do colegiado. | CMO |
 | `nome_colegiado` | texto | Nome do colegiado. | Comissão Mista de Planos, Orçamentos Públicos e Fiscalização |
 | `descricao_subtitulo` | texto ou nulo | Subtítulo (o ato de criação). | (Resolução nº 1, de 2006-CN) |
-| `finalidade` | texto ou nulo | Finalidade do colegiado. | Instituído pela Resolução do Senado Federal nº25, de 2017. |
+| `finalidade` | texto ou nulo | Finalidade do colegiado. | Apreciação das matérias orçamentárias e acompanhamento e fiscalização |
 | `data_inicio` | texto | Início do colegiado, como a API o escreve. | 13/03/2024 |
 | `tipo_colegiado_codigo_tipo` | inteiro | Código do tipo de colegiado. | 41 |
 | `tipo_colegiado_sigla_casa` | texto | Casa do colegiado: SF ou CN. | CN |
@@ -1270,17 +1270,17 @@ Schema: `OutputSenadoComissoesDetalhes`.
 | `informacoes_secretaria_secretario` | texto ou nulo | Secretário. | Walbinson Tavares de Araújo |
 | `informacoes_secretaria_telefone_secretaria` | texto ou nulo | Telefone da secretaria. | 3216-6893 |
 | `informacoes_secretaria_e_mail` | texto ou nulo | E-mail da secretaria. | cmo.decom@camara.leg.br |
-| `informacoes_secretaria_numero_fax` | texto ou nulo | Fax da secretaria. | 3303-4315 |
-| `informacoes_secretaria_agenda_reuniao` | texto ou nulo | Dia e hora das reuniões. | Quartas-Feiras 10:00 horas |
 | `informacoes_secretaria_local_reuniao` | texto ou nulo | Local das reuniões. | Anexo II  (Anexo Luís Magalhães) - Ala C Sala 12 - Térreo - Câmara dos Deputados |
 | `cargos` | lista de objetos | Presidente, vice e demais cargos. | [{'TipoCargo': 'PRESIDENTE', 'CodigoCargo': '1', 'NomeParlamentar': 'Senador Nelsinho Trad', 'CodigoParlamentar': '5985', 'Bancada': '(PSD-MS)'}] |
 | `eventos` | lista de objetos | Eventos (instalação, encerramento...). | [{'TipoEvento': 'Designação', 'DataEvento': '01/07/2021', 'OrdemImpressao': '1'}] |
-| `eventos_prorrogacao` | lista de objetos | Prorrogações do prazo, com os eventos de cada uma em `Eventos`. | [{'Leitura': '11/12/2017', 'Eventos': []}] |
+| `eventos_prorrogacao` | lista de objetos | Prorrogações do prazo, com os eventos de cada uma em `Eventos`. | [{'Leitura': '07/12/1999', 'Eventos': [{'TipoEvento': 'Instalação', 'DataEvento': '19/03/2025', 'CodigoColegiado': '449'}]}] |
 | `observacoes_vaga` | lista de objetos | Observações sobre as vagas. | [{'Linha': '45', 'ObservacaoParlamentar': 'Vago em 1º.04.2026, em razão do retorno do titular.'}] |
 | `observacoes_comissao` | lista de objetos | Observações sobre o colegiado. | [{'Linha': '****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************', 'ObservacaoColegiado': '1 (uma) vaga compartilhada entre os Blocos Parlamentares Democracia, Pelo Brasil e Aliança, de acordo com o cálculo de proporcionalidade de 18/02/2025.'}] |
 | `sub_comissao` | lista de objetos | Subcomissões, com as mesmas coleções do colegiado, sempre listas. `Requerimentos` fica como a API o manda (vazio em todos os colegiados vistos). | [{'CodigoColegiado': '1664', 'NomeColegiado': 'Relatores Setoriais do Projeto de Lei Orçamentária', 'SiglaColegiado': 'RELSETCMO', 'Requerimentos': {}, 'Cargos': [], 'Eventos': [], 'MembrosBlocoSF': [{'PartidosBloco': [], 'MembrosSF': []}, {'PartidosBloco': [], 'MembrosSF': []}, {'PartidosBloco': [], 'MembrosSF': []}, {'PartidosBloco': [], 'MembrosSF': []}, {'PartidosBloco': [], 'MembrosSF': []}], 'MembrosBlocoCD': [{'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}], 'EventosProrrogacao': [{'Leitura': '26/12/2006', 'Eventos': []}], 'ObservacoesVaga': [], 'ObservacoesComissao': [], 'TipoColegiado': {'TipoColegiado': 'Relatores Setoriais do PLOA', 'SiglaCasa': 'CN', 'CodigoTipo': '125'}}] |
 | `membros_bloco_sf` | lista de objetos | Senadores membros, agrupados por bloco ou partido, com os partidos do bloco (`PartidosBloco`) e os membros (`MembrosSF`) em listas. | [{'PartidosBloco': [], 'MembrosSF': []}] |
 | `membros_bloco_cd` | lista de objetos | Deputados membros (comissões do Congresso), agrupados por partido, com os membros em `MembrosCD`. | [{'MembrosCD': []}] |
+| `informacoes_secretaria_numero_fax` | texto ou nulo | Fax da secretaria. | 3303-4315 |
+| `informacoes_secretaria_agenda_reuniao` | texto ou nulo | Dia e hora das reuniões. | Quartas-Feiras 10:00 horas |
 
 ## `raspe.senado_comissoes_membros()`
 
@@ -1295,6 +1295,65 @@ Schema: `OutputSenadoComissoesMembros`.
 | `indicador_vaga_ativa` | texto | Se a vaga está ativa (Sim ou Não). | Sim |
 | `data_inicio_membro_vaga` | texto ou nulo | Início do membro na vaga (YYYY-MM-DD). | 2026-04-07 |
 | `data_fim_membro_vaga` | texto ou nulo | Fim do membro na vaga (YYYY-MM-DD). | 2025-02-19 |
+
+## `raspe.senado_comissoes_mistas()`
+
+Schema: `OutputSenadoComissoesMistas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_colegiado` | inteiro | Código da comissão mista, como o `codigo` de `raspe.senado_comissoes()`. | 449 |
+| `nome_colegiado` | texto | Nome da comissão mista. | Comissão Mista Permanente sobre Migrações Internacionais e Refugiados |
+| `sigla_colegiado` | texto | Sigla da comissão mista. | CMCVM |
+| `subtitulo` | texto | Subtítulo (o ato de criação). | (Resolução nº 2, de 2013-CN - Art. 6º da Lei nº 9.883/1999) |
+| `finalidade` | texto | Finalidade da comissão mista. | Apreciação das matérias orçamentárias e acompanhamento e fiscalização das |
+| `quantidades_membros_titulares` | inteiro ou nulo | Número de titulares da comissão mista. | 12 |
+| `quantidades_membros_suplentes` | inteiro ou nulo | Número de suplentes da comissão mista. | 42 |
+| `quantidades_membros_senadores` | inteiro ou nulo | Número de vagas de senadores na comissão mista. | 22 |
+| `quantidades_membros_senadores_titulares` | inteiro ou nulo | Número de senadores titulares na comissão mista. | 6 |
+| `quantidades_membros_senadores_suplentes` | inteiro ou nulo | Número de senadores suplentes na comissão mista. | 11 |
+| `quantidades_membros_deputados` | inteiro ou nulo | Número de vagas de deputados na comissão mista. | 62 |
+| `quantidades_membros_deputados_titulares` | inteiro ou nulo | Número de deputados titulares na comissão mista. | 6 |
+| `quantidades_membros_deputados_suplentes` | inteiro ou nulo | Número de deputados suplentes na comissão mista. | 31 |
+| `tipo_colegiado_codigo_tipo` | inteiro | Código do tipo da comissão mista. | 41 |
+| `tipo_colegiado_sigla_casa` | texto | Casa da comissão mista (CN). | CN |
+| `tipo_colegiado_tipo_colegiado` | texto | Tipo da comissão mista, por extenso. | Comissão Permanente |
+| `informacoes_secretaria_secretaria` | texto ou nulo | Secretaria, ou o telefone dela, como a API o manda. | Ala Nilo Coelho, Sala 6 (Subsolo) |
+| `informacoes_secretaria_secretario` | texto | Secretário da comissão mista. | Paula de Araújo Pinto Teixeira |
+| `informacoes_secretaria_telefone_secretaria` | texto | Telefone da secretaria da comissão mista. | 61 3303-3504 |
+| `informacoes_secretaria_e_mail` | texto | E-mail da secretaria da comissão mista. | cmo.decom@camara.leg.br |
+| `informacoes_secretaria_local_reuniao` | texto ou nulo | Local das reuniões da comissão mista. | Anexo II  (Anexo Luís Magalhães) - Ala C Sala 12 - Térreo - Câmara dos |
+| `cargos` | lista de objetos | Cargos da comissão mista, com o parlamentar de cada um. | [{'TipoCargo': 'PRESIDENTE', 'CodigoCargo': '1', 'NomeParlamentar': 'Senador Nelsinho Trad', 'CodigoParlamentar': '5985', 'Bancada': '(PSD-MS)'}] |
+| `eventos` | lista de objetos | Eventos da comissão mista (instalação, designação, eleição...). | [{'TipoEvento': 'Instalação', 'DataEvento': '2025-03-19', 'OrdemImpressao': '2'}] |
+| `eventos_prorrogacao` | lista de objetos | Leituras e prorrogações, com os eventos de cada uma em `Eventos`. | [{'Leitura': '1999-12-07', 'Eventos': [{'TipoEvento': 'Instalação', 'DataEvento': '2025-03-19', 'COD_COLEGIADO': '449'}]}] |
+| `observacoes_vaga` | lista de objetos | Observações sobre as vagas da comissão mista. | [{'Linha': '1', 'ObservacaoParlamentar': 'Rodízio nos termos do art. 10-A do Regimento Comum do Congresso Nacional.'}] |
+| `sub_comissao` | lista de objetos | Subcomissões e comitês (só na CMO), com as mesmas coleções da comissão, sempre listas. | [{'CodigoColegiado': '1664', 'NomeColegiado': 'Relatores Setoriais do Projeto de Lei Orçamentária', 'SiglaColegiado': 'RELSETCMO', 'Membros_bloco_sf': [], 'Membros_bloco_cd': [], 'EventosProrrogacao': [{'Leitura': '2006-12-26', 'Eventos': []}], 'TipoColegiado': {'TipoColegiado': 'Comissão Permanente', 'Sigla_casa': 'CN', 'CodigoTipo': '41'}, 'Cargos': [], 'Eventos': [], 'ObservacoesVaga': []}] |
+| `membros_bloco_sf` | lista de objetos | Senadores membros, por bloco ou partido, com os membros de cada um em `Membros_sf` e os partidos do bloco em `PartidosBloco`, em listas. | [{'UnidadePartidaria': 'PSDB', 'Membros_sf': [], 'PartidosBloco': []}] |
+| `membros_bloco_cd` | lista de objetos | Deputados membros, por bloco ou partido, com os membros de cada um em `Membros_cd`. | [{'UnidadePartidaria': 'PL', 'Membros_cd': []}] |
+
+## `raspe.senado_comissoes_mistas_composicao()`
+
+Schema: `OutputSenadoComissoesMistasComposicao`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_colegiado` | inteiro | Comissão pedida em `id_colegiado`. | 1664 |
+| `codigo_comissao` | inteiro | Código da comissão. | 1664 |
+| `sigla_comissao` | texto | Sigla da comissão. | CCAI |
+| `nome_comissao` | texto | Nome da comissão. | Comissão Mista de Planos, Orçamentos Públicos e Fiscalização |
+| `sigla_casa_comissao` | texto | Casa da comissão (CN). | CN |
+| `nome_casa_comissao` | texto | Casa da comissão, por extenso. | Congresso Nacional |
+| `subtitulo_comissao` | texto | Subtítulo da comissão (o ato de criação). | (Resolução nº 2, de 2013-CN - Art. 6º da Lei nº 9.883/1999) |
+| `finalidade_comissao` | texto | Finalidade da comissão. | Apreciação das matérias orçamentárias e acompanhamento e fiscalização das |
+| `quantidade_membros_senadores` | inteiro ou nulo | Número de senadores titulares na composição atual. | 11 |
+| `quantidade_membros_deputados` | inteiro ou nulo | Número de deputados titulares na composição atual. | 31 |
+| `informacoes_secretaria_secretario` | texto ou nulo | Secretário da comissão. | Walbinson Tavares de Araújo |
+| `informacoes_secretaria_telefone_secretaria` | texto ou nulo | Telefone da secretaria da comissão. | 3216-6893 |
+| `informacoes_secretaria_email_secretaria` | texto ou nulo | E-mail da secretaria da comissão. | cmo.decom@camara.leg.br |
+| `eventos` | lista de objetos | Eventos da composição atual (instalação, encerramento...). | [{'TipoEvento': 'Encerramento', 'DataEvento': '2026-03-31', 'OrdemImpressao': '1'}] |
+| `cargos` | lista de objetos | Cargos na composição atual, com o parlamentar e o início de cada um. | [{'TipoCargo': '1º VICE-PRESIDENTE', 'CodigoTipoCargo': '4', 'NomeParlamentar': 'VAGO', 'CodigoDeputadoNaCamara': '178829', 'DataInicioMembroCargo': '2025-06-12'}] |
+| `membros_senadores` | lista de objetos | Senadores, por dono da vaga (partido, bloco ou liderança), com o parlamentar e a vaga de cada um em `Membros`. | [{'CodigoProprietario': '409', 'NomeProprietario': 'Presidente da Comissão de Relações Exteriores e Defesa Nacional', 'TipoProprietario': 'Outros', 'DataInicioProprietario': '1900-01-01', 'DataFimProprietario': '2027-04-05', 'ObservacoesProprietario': {}, 'Membros': [{'Parlamentar': {'NomeParlamentar': 'Nelsinho Trad', 'CodigoParlamentar': '5985', 'Indicado': 'INDICADO', 'TratamentoParlamentar': 'Senador', 'SiglaPartidoParlamentar': 'PSD', 'SiglaUfParlamentar': 'MS', 'RamaisParlamentar': '6767 / 6768', 'DataInicioMembroVaga': '2025-02-19'}, 'Vaga': {'CodigoTipoVaga': '1', 'TipoVaga': 'Titular', 'CodigoVaga': '62821', 'NumeroOrdemVaga': '1', 'DataInicioVaga': '2025-02-19', 'ObservacoesVaga': [{'TextoObservacao': '19/02/2025: Senador Nelsinho Trad eleito Presidente da Comissão de Relações Exteriores e Defesa Nacional.', 'DataInicioObservacao': '2025-02-19'}]}}]}] |
+| `membros_deputados` | lista de objetos | Deputados, por dono da vaga (partido, bloco ou liderança), com o parlamentar e a vaga de cada um em `Membros`. | [{'CodigoProprietario': '486', 'NomeProprietario': 'Deputado indicado pela Liderança da Maioria', 'TipoProprietario': 'Outros', 'DataInicioProprietario': '1900-01-01', 'DataFimProprietario': '2027-04-05', 'ObservacoesProprietario': {}, 'Membros': [{'Parlamentar': {'NomeParlamentar': 'Mário Negromonte Jr.', 'CodigoParlamentar': '5693', 'CodigoDeputadoNaCamara': '178858', 'Indicado': 'INDICADO', 'TratamentoParlamentar': 'Deputado', 'SiglaPartidoParlamentar': 'PSB', 'SiglaUfParlamentar': 'BA', 'RamaisParlamentar': '5424', 'DataInicioMembroVaga': '2023-09-12'}, 'Vaga': {'CodigoTipoVaga': '1', 'TipoVaga': 'Titular', 'CodigoVaga': '54061', 'NumeroOrdemVaga': '5', 'DataInicioVaga': '2023-02-02', 'ObservacoesVaga': [{'TextoObservacao': '12/09/2023: Designado o Deputado Mário Negromonte Jr. conforme Ofício n° 7/2023 da Liderança da Maioria na Câmara dos Deputados.', 'DataInicioObservacao': '2023-09-12'}]}}]}] |
 
 ## `raspe.senado_comissoes_mistas_membros()`
 
@@ -1311,6 +1370,106 @@ Schema: `OutputSenadoComissoesMistasMembros`.
 | `tipo_membro` | texto | Tipo de membro. | Parlamentar |
 | `data_inicio_membro_vaga` | texto | Início do membro na vaga (YYYY-MM-DD). | 2024-04-17 |
 | `data_fim_membro_vaga` | texto ou nulo | Fim do membro na vaga (YYYY-MM-DD); nulo se continua. | 2024-04-18 |
+
+## `raspe.senado_comissoes_tipo()`
+
+Schema: `OutputSenadoComissoesTipo`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `tipo` | texto | Tipo pedido em `tipo`. | permanente |
+| `codigo_colegiado` | inteiro | Código do colegiado, o `id_colegiado` das tabelas por colegiado. | 38 |
+| `sigla_colegiado` | texto | Sigla do colegiado. | CTEBOLÍVIA |
+| `nome_colegiado` | texto | Nome do colegiado. | Comissão de Direitos Humanos e Legislação Participativa |
+| `descricao_subtitulo` | texto ou nulo | Subtítulo (o ato de criação). | Requerimentos nºs 618 e 619, de 2025 - CPIPED |
+| `texto_finalidade` | texto ou nulo | Finalidade da comissão. | Investigar, no prazo de 120 dias, a situação dos brasileiros na Bolívia, |
+| `data_inicio` | texto | Início da comissão (YYYY-MM-DD). | 1900-01-01 |
+| `ordem` | inteiro ou nulo | Ordem da comissão na lista do tipo. | 1 |
+| `indicador_distr_partidaria` | texto | Se as vagas seguem a proporção partidária (S ou N). | S |
+| `codigo_tipo_colegiado` | inteiro | Código do tipo de comissão. | 21 |
+| `tipocolegiado_codigo_tipo_colegiado` | inteiro | Código do tipo de comissão, repetido no objeto do tipo. | 21 |
+| `tipocolegiado_sigla_tipo_colegiado` | texto | Sigla do tipo de comissão. | PERMANENTE |
+| `tipocolegiado_descricao_tipo_colegiado` | texto | Tipo de comissão, por extenso. | Comissão Parlamentar de Inquérito |
+| `tipocolegiado_sigla_casa` | texto | Casa da comissão (SF). | SF |
+| `tipocolegiado_indicador_ativo` | texto | Se o tipo de comissão ainda é usado (S ou N). | S |
+| `tipocolegiado_codigo_natureza_colegiado` | inteiro | Código da natureza do tipo de comissão. | 1 |
+
+## `raspe.senado_composicoes()`
+
+Schema: `OutputSenadoComposicoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `tipo` | texto | Tipo pedido em `tipo`. | permanente |
+| `codigo_colegiado` | inteiro | Código do colegiado. | 38 |
+| `nome_colegiado` | texto | Nome do colegiado. | COMISSÃO DE CONSTITUIÇÃO, JUSTIÇA E CIDADANIA |
+| `sigla_colegiado` | texto | Sigla do colegiado. | CTEBOLÍVIA |
+| `descricao_subtitulo` | texto ou nulo | Subtítulo da comissão (o ato de criação). | ATO DO PRESIDENTE DO SENADO FEDERAL N° 1, DE 2025 - GTMTI |
+| `finalidade` | texto ou nulo | Finalidade (só nas CPIs e nas temporárias). | elaborar, no prazo de 180 (cento e oitenta) dias, projeto de lei para |
+| `data_inicio` | texto | Início da comissão, como a API o escreve (DD/MM/AAAA). | 01/01/1900 |
+| `titulares` | inteiro ou nulo | Número de titulares da comissão. | 27 |
+| `suplentes` | inteiro ou nulo | Número de suplentes da comissão. | 27 |
+| `distribuicao_senadores` | inteiro ou nulo | Número de vagas (só nas temporárias). | 10 |
+| `distribuicao_senadores_titulares` | inteiro ou nulo | Número de titulares (só nas temporárias). | 5 |
+| `distribuicao_senadores_suplentes` | inteiro ou nulo | Número de suplentes (só nas temporárias). | 5 |
+| `sigla_casa` | texto | Casa da comissão (SF). | SF |
+| `codigo_tipo_colegiado` | inteiro | Código do tipo da comissão. | 21 |
+| `descricao_tipo_colegiado` | texto | Tipo da comissão, por extenso. | Comissão Parlamentar de Inquérito |
+| `nome_secretario` | texto ou nulo | Secretário da comissão, com o adjunto. | Lenita Cunha e Silva \| Adjuntos: Henrique Evangelista e Keny Martins |
+| `nome_secretaria` | texto ou nulo | Endereço ou nome da secretaria, como a API o manda. | Ala Sen. Alexandre Costa, 19, subsolo |
+| `endereco_sub_secretaria` | texto ou nulo | Endereço da secretaria. | Ala Sen. Alexandre Costa, S. 19, Subsolo |
+| `numero_telefone_secretaria` | texto ou nulo | Telefone da secretaria da comissão. | (61) 3303-2315 |
+| `numero_fax` | texto ou nulo | Fax da secretaria da comissão. | 3303-4315 |
+| `endereco_mail` | texto ou nulo | E-mail da secretaria da comissão. | ctcivil@senado.leg.br |
+| `local_reuniao` | texto ou nulo | Local das reuniões da comissão. | Ala Senador Alexandre Costa Plenário 15 |
+| `descricao_agenda_reuniao` | texto ou nulo | Dia e hora das reuniões da comissão. | Quartas-Feiras 10:00 horas |
+| `requerimentos` | lista de objetos | Requerimentos que criaram a comissão (CPIs e temporárias). | [{'IdentificacaoRequerimento': 'Requerimento 157, de 2024'}] |
+| `cargos` | lista de objetos | Cargos da comissão: o nome do cargo em `Cargo` (uma lista de textos) e o código do parlamentar em `Http`. | [{'Cargo': ['VICE-PRESIDENTE'], 'NomeParlamentar': 'VAGO', 'NumeroOrdemImpressao': '2', 'ObservacaoCargo': '2', 'Origem': 'O'}] |
+| `eventos` | lista de objetos | Eventos da comissão (só nas temporárias). | [{'DescricaoTipoEvento': 'Leitura', 'DataEvento': '22/04/2025', 'NumeroOrdemImpressao': '1'}] |
+| `observacoes` | lista de objetos | Observações sobre os membros, com as publicações de cada uma em `Publicacoes`. | [{'Linha': '24', 'ObservacaoCargoParlamentar': 'Vago em 31.03.2026, em razão do retorno do titular.', 'Publicacoes': []}] |
+| `observacoes_colegiado` | lista de objetos | Observações sobre a comissão. | [{'Linha': '***', 'ObservacaoColegiado': 'Prazo final prorrogado para 22.12.2026, nos termos do Ato do Presidente do Senado Federal nº 15, de 2026.'}] |
+| `sub_colegiados` | lista de objetos | Subcomissões das permanentes, com as mesmas coleções da comissão, sempre listas. | [{'CodigoColegiado': '2636', 'NomeColegiado': 'SUBCOMISSÃO PERMANENTE MUNICIPALISTA', 'DescricaoSubtitulo': 'Requerimento nº 160, de 2023/CAE - CAESM', 'SiglaColegiado': 'CAESM', 'Requerimentos': [{'IdentificacaoRequerimento': 'Requerimento 160, de 2023 - CAE'}], 'Finalidade': 'opinar sobre questões municipalistas, tais como: (a) desenvolvimento econômico-social; (b) políticas de financiamento das ações de competência municipal, inclusive mediante transferências constitucionais; (c) endividamento público; (d) política tributária; (e) viabilidade econômica e fiscal para criação, incorporação, fusão e desmembramento de municípios; (f) cooperação técnica e financeira com a União; (g) políticas de geração de emprego e renda; e (h) políticas de ordenamento territorial.', 'DataInicio': '2023-09-19', 'Titulares': '9', 'Suplentes': '9', 'MembrosBloco': [], 'SiglaCasa': 'SF', 'DescricaoTipoColegiado': 'Subcomissão Permanente', 'CodigoTipoColegiado': '66', 'Cargos': [], 'Eventos': [], 'Observacoes': [], 'ObservacoesColegiado': []}] |
+| `membros_bloco` | lista de objetos | Membros, por bloco ou partido, com os partidos em `PartidosBloco` e os senadores em `Membros` (código em `Http`; na vaga vazia, sem código). | [{'UnidadePartidaria': 'Bloco Parlamentar Vanguarda', 'NumeroMembros': '2', 'Membros': [{'NomeParlamentar': '    ', 'TipoVaga': 'Titular', 'Ordem': '1', 'CodigoPartidoBloco': '0', 'Url': 'http://www25.senado.leg.br/web/senadores/senador/-/perfil/', 'Foto': 'http://www.senado.leg.br/senadores/img/fotos-oficiais/senador.jpg'}, {'NomeParlamentar': '    ', 'TipoVaga': 'Suplente', 'Ordem': '1', 'CodigoPartidoBloco': '0', 'Url': 'http://www25.senado.leg.br/web/senadores/senador/-/perfil/', 'Foto': 'http://www.senado.leg.br/senadores/img/fotos-oficiais/senador.jpg'}], 'PartidosBloco': []}] |
+
+## `raspe.senado_composicoes_congresso()`
+
+Schema: `OutputSenadoComposicoesCongresso`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `tipo` | texto ou nulo | Tipo pedido em `tipo`; nulo com `tipo_geral`. | permanente |
+| `tipo_geral` | texto ou nulo | Tipo pedido em `tipo_geral`; nulo com `tipo`. | orgaos |
+| `codigo_colegiado` | inteiro | Código do colegiado. | 1664 |
+| `sigla_colegiado` | texto | Sigla do colegiado. | CMO |
+| `nome_colegiado` | texto | Nome do colegiado. | Comissão Mista de Planos, Orçamentos Públicos e Fiscalização |
+| `descricao_subtitulo` | texto ou nulo | Subtítulo (o ato de criação). | (Resolução nº 1, de 2006-CN) |
+| `finalidade` | texto ou nulo | Finalidade do colegiado. | Apreciação das matérias orçamentárias e acompanhamento e fiscalização |
+| `data_inicio` | texto | Início do colegiado, como a API o escreve. | 13/03/2024 |
+| `tipo_colegiado_codigo_tipo` | inteiro | Código do tipo de colegiado. | 41 |
+| `tipo_colegiado_sigla_casa` | texto | Casa do colegiado: SF ou CN. | CN |
+| `tipo_colegiado_tipo_colegiado` | texto | Tipo de colegiado, por extenso. | Comissão Permanente |
+| `quantidades_membros_titulares` | inteiro ou nulo | Número de titulares. | 42 |
+| `quantidades_membros_suplentes` | inteiro ou nulo | Número de suplentes. | 42 |
+| `quantidades_membros_distribuicao_senadores` | inteiro ou nulo | Número de vagas de senadores. | 22 |
+| `quantidades_membros_distribuicao_senadores_titulares` | inteiro ou nulo | Número de senadores titulares. | 11 |
+| `quantidades_membros_distribuicao_senadores_suplentes` | inteiro ou nulo | Número de senadores suplentes. | 11 |
+| `quantidades_membros_distribuicao_deputados` | inteiro ou nulo | Número de vagas de deputados. | 62 |
+| `quantidades_membros_distribuicao_deputados_titulares` | inteiro ou nulo | Número de deputados titulares. | 31 |
+| `quantidades_membros_distribuicao_deputados_suplentes` | inteiro ou nulo | Número de deputados suplentes. | 31 |
+| `informacoes_secretaria_secretaria` | texto ou nulo | Secretaria. | Secretaria-Geral da Mesa |
+| `informacoes_secretaria_sub_secretaria` | texto ou nulo | Subsecretaria. | NPFG |
+| `informacoes_secretaria_secretario` | texto ou nulo | Secretário. | Walbinson Tavares de Araújo |
+| `informacoes_secretaria_telefone_secretaria` | texto ou nulo | Telefone da secretaria. | 3216-6893 |
+| `informacoes_secretaria_e_mail` | texto ou nulo | E-mail da secretaria. | cmo.decom@camara.leg.br |
+| `informacoes_secretaria_local_reuniao` | texto ou nulo | Local das reuniões. | Anexo II  (Anexo Luís Magalhães) - Ala C Sala 12 - Térreo - Câmara dos Deputados |
+| `cargos` | lista de objetos | Presidente, vice e demais cargos. | [{'TipoCargo': 'PRESIDENTE', 'CodigoCargo': '1', 'NomeParlamentar': 'Senador Nelsinho Trad', 'CodigoParlamentar': '5985', 'Bancada': '(PSD-MS)'}] |
+| `eventos` | lista de objetos | Eventos (instalação, encerramento...). | [{'TipoEvento': 'Designação', 'DataEvento': '01/07/2021', 'OrdemImpressao': '1'}] |
+| `eventos_prorrogacao` | lista de objetos | Prorrogações do prazo, com os eventos de cada uma em `Eventos`. | [{'Leitura': '07/12/1999', 'Eventos': [{'TipoEvento': 'Instalação', 'DataEvento': '19/03/2025', 'CodigoColegiado': '449'}]}] |
+| `observacoes_vaga` | lista de objetos | Observações sobre as vagas, com as publicações de cada uma em `Publicacoes`. | [{'Linha': '104', 'ObservacaoParlamentar': '09/04/2025: Desligado o Deputado David Soares, conforme Ofício 14 do União.', 'Publicacoes': [{'SiglaVeiculo': 'DCN', 'DataPublicacao': '10/04/2025', 'NumeroPaginaInicial': '73', 'NumeroPaginaFinal': '73'}]}] |
+| `observacoes_comissao` | lista de objetos | Observações sobre o colegiado (vazias em todos os vistos). | [] |
+| `sub_comissao` | lista de objetos | Subcomissões, com as mesmas coleções do colegiado, sempre listas. `Requerimentos` fica como a API o manda (vazio em todos os colegiados vistos). | [{'CodigoColegiado': '1664', 'NomeColegiado': 'Relatores Setoriais do Projeto de Lei Orçamentária', 'SiglaColegiado': 'RELSETCMO', 'Requerimentos': {}, 'Cargos': [], 'Eventos': [], 'MembrosBlocoSF': [{'PartidosBloco': [], 'MembrosSF': []}, {'PartidosBloco': [], 'MembrosSF': []}, {'PartidosBloco': [], 'MembrosSF': []}, {'PartidosBloco': [], 'MembrosSF': []}, {'PartidosBloco': [], 'MembrosSF': []}], 'MembrosBlocoCD': [{'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}], 'EventosProrrogacao': [{'Leitura': '26/12/2006', 'Eventos': []}], 'ObservacoesVaga': [], 'ObservacoesComissao': [], 'TipoColegiado': {'TipoColegiado': 'Relatores Setoriais do PLOA', 'SiglaCasa': 'CN', 'CodigoTipo': '125'}}] |
+| `membros_bloco_sf` | lista de objetos | Senadores membros, agrupados por bloco ou partido, com os partidos do bloco (`PartidosBloco`) e os membros (`MembrosSF`) em listas. | [{'PartidosBloco': [], 'MembrosSF': []}] |
+| `membros_bloco_cd` | lista de objetos | Deputados membros (comissões do Congresso), agrupados por partido, com os membros em `MembrosCD`. | [{'MembrosCD': []}] |
 
 ## `raspe.senado_contratacoes_diretas()`
 
@@ -1802,6 +1961,42 @@ Schema: `OutputSenadoMenoresAprendizes`.
 | `fornecedor` | texto ou nulo | Entidade que contrata o aprendiz. | INSPETORIA SÃO JOÃO BOSCO - CENTRO SALESIANO DO MENOR - CESAM. |
 | `orgao_sigla` | texto ou nulo | Sigla do setor em que ele trabalha. | SEMAIN |
 | `orgao_nome` | texto ou nulo | Nome do setor em que ele trabalha. | SERVIÇO DE MANUTENÇÃO INDUSTRIAL |
+
+## `raspe.senado_mesa_congresso()`
+
+Schema: `OutputSenadoMesaCongresso`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_colegiado` | inteiro | Código da mesa do Congresso, como o `codigo` de `raspe.senado_comissoes()`. | 1616 |
+| `nome_colegiado` | texto | Nome da mesa do Congresso. | Mesa Diretora do Congresso Nacional |
+| `sigla_colegiado` | texto | Sigla da mesa do Congresso. | Mesa |
+| `quantidades_membros_titulares` | inteiro | Número de membros da mesa do Congresso. | 7 |
+| `quantidades_membros_senadores_titulares` | inteiro | Número de senadores na mesa do Congresso. | 4 |
+| `quantidades_membros_deputados_titulares` | inteiro | Número de deputados na mesa do Congresso. | 3 |
+| `tipo_colegiado_codigo_tipo` | inteiro | Código do tipo de colegiado da mesa do Congresso. | 111 |
+| `tipo_colegiado_sigla_casa` | texto | Casa da mesa do Congresso (CN). | CN |
+| `tipo_colegiado_tipo_colegiado` | texto | Tipo de colegiado da mesa do Congresso, por extenso. | Mesa |
+| `cargos` | lista de objetos | Cargos da mesa do Congresso, com o parlamentar de cada um. | [{'TipoCargo': '2º SECRETÁRIO', 'CodigoCargo': '7', 'NomeParlamentar': 'Senador Confúcio Moura', 'CodigoParlamentar': '475', 'Bancada': '(MDB-RO)'}] |
+| `membros_bloco_sf` | lista de objetos | Senadores da mesa do Congresso: um item por vaga, com o membro em `Membros_sf`. | [{'NumeroMembros': '1', 'Membros_sf': [{'ProprietarioVaga': '2º Secretário', 'NomeParlamentar': 'Senador Confúcio Moura', 'CodigoParlamentar': '475', 'SiglaUf': 'RO', 'Partido': 'MDB', 'Ramais': '2470 / 2163', 'TipoVaga': 'Titular', 'NumeroOrdem': '1', 'OrigemParlamentar': 'Senado'}]}] |
+| `membros_bloco_cd` | lista de objetos | Deputados da mesa do Congresso: um item por vaga, com o membro em `Membros_cd`. | [{'NumeroMembros': '1', 'Membros_cd': [{'ProprietarioVaga': '1º Secretário', 'NomeParlamentar': 'Deputado Carlos Veras', 'CodigoParlamentar': '6131', 'CodigoDeputadoNaCamara': '204426', 'SiglaUf': 'PE', 'Partido': 'PT', 'Ramais': '5870', 'TipoVaga': 'Titular', 'NumeroOrdem': '1', 'OrigemParlamentar': 'Câmara'}]}] |
+
+## `raspe.senado_mesa_senado()`
+
+Schema: `OutputSenadoMesaSenado`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_colegiado` | inteiro | Código da mesa do Senado, como o `codigo` de `raspe.senado_comissoes()`. | 2015 |
+| `nome_colegiado` | texto | Nome da mesa do Senado. | COMISSÃO DIRETORA DO SENADO FEDERAL |
+| `sigla_colegiado` | texto | Sigla da mesa do Senado. | CDIR |
+| `data_inicio` | texto | Início da mesa do Senado (YYYY-MM-DD). | 1900-01-01 |
+| `titulares` | inteiro | Número de titulares da mesa do Senado. | 7 |
+| `suplentes` | inteiro | Número de suplentes da mesa do Senado. | 4 |
+| `sigla_casa` | texto | Casa da mesa (SF). | SF |
+| `codigo_tipo_colegiado` | inteiro | Código do tipo de colegiado da mesa do Senado. | 109 |
+| `descricao_tipo_colegiado` | texto | Tipo de colegiado da mesa do Senado, por extenso. | Mesa |
+| `cargos` | lista de objetos | Cargos da mesa do Senado: o nome do cargo em `Cargo` (uma lista de textos) e o código do senador em `Http`. | [{'Cargo': ['1º SUPLENTE'], 'NomeParlamentar': 'Senador Chico Rodrigues', 'Bancada': '(PSB-RR)', 'Http': '470', 'NumeroOrdemImpressao': '8', 'Origem': 'P'}] |
 
 ## `raspe.senado_normas()`
 
