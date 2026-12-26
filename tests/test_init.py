@@ -23,12 +23,6 @@ from raspe.scrapers.saudelegis import ScraperSaudeLegis
 from raspe.scrapers.senado import ScraperSenadoFederal
 
 
-@pytest.fixture(autouse=True)
-def _mock_camara_prep_scrape(mocker):
-    """Evita rede no __init__ de ScraperCamaraDeputados."""
-    mocker.patch.object(ScraperCamaraDeputados, "_prep_scrape", return_value={})
-
-
 class TestFactoriesHTTP:
     def test_presidencia(self):
         assert isinstance(raspe.presidencia(), ScraperPresidencia)

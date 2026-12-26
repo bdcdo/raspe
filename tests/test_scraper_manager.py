@@ -1,9 +1,7 @@
 """Testes unitários para a função `scraper()` do scraper_manager.
 
 A função é uma factory que mapeia nomes ("PRESIDENCIA", "IPEA", ...) para
-classes de scraper. Os scrapers não devem fazer rede em seus testes — para
-``ScraperCamaraDeputados``, que invoca ``_prep_scrape`` no ``__init__``
-(que faz GET na página inicial), mockamos o método antes da instanciação.
+classes de scraper. Os construtores não fazem rede.
 """
 
 import pytest
@@ -15,12 +13,6 @@ from raspe.scrapers.ipea import IpeaScraper
 from raspe.scrapers.nyt import ScraperNYT
 from raspe.scrapers.presidencia import ScraperPresidencia
 from raspe.scrapers.senado import ScraperSenadoFederal
-
-
-@pytest.fixture(autouse=True)
-def _mock_camara_prep_scrape(mocker):
-    """Evita rede no __init__ de ScraperCamaraDeputados (faz GET inicial)."""
-    mocker.patch.object(ScraperCamaraDeputados, "_prep_scrape", return_value={})
 
 
 class TestScraperFactory:

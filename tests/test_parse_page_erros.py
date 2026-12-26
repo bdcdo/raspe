@@ -38,15 +38,13 @@ DECODIFICAM = [classe for classe in RASPADORES if classe is not ScraperSenadoDis
 TODOS = 10**6
 
 
-def _construir(classe: type[AbstractScraper], mocker: MockerFixture) -> AbstractScraper:
-    """Cria o raspador sem rede (o construtor da Câmara visita o portal)."""
-    mocker.patch.object(ScraperCamaraDeputados, "_prep_scrape", return_value={})
+def _construir(classe: type[AbstractScraper]) -> AbstractScraper:
     return classe(api_key="x") if classe is ScraperNYT else classe()
 
 
 @pytest.mark.parametrize("classe", DECODIFICAM, ids=lambda c: c.__name__)
 def test_pagina_ilegivel_leva_o_erro_original_ao_scraper_error(classe: type[AbstractScraper], mocker, tmp_path):
-    raspador = _construir(classe, mocker)
+    raspador = _construir(classe)
     # Bytes que não são UTF-8: a leitura do arquivo falha com UnicodeDecodeError.
     (tmp_path / f"pagina_00001.{raspador.type.lower()}").write_bytes(b"\xff\xfe\x00 quebrado")
     with pytest.raises(ScraperError, match=r"pagina_00001\.\w+ \(UnicodeDecodeError: ") as erro:
@@ -244,7 +242,7 @@ def _pagina(tmp_path, pasta: str) -> str:
 @pytest.mark.parametrize("classe", list(ITENS), ids=lambda c: c.__name__)
 class TestErroDeItem:
     def test_todos_os_itens_quebrados_levam_a_causa_ao_scraper_error(self, classe, mocker, tmp_path):
-        raspador = _construir(classe, mocker)
+        raspador = _construir(classe)
         pasta, quebrar = ITENS[classe]
         quebrar(mocker, TODOS, _pagina(tmp_path, pasta))
         padrao = r"pagina_00001\.html \(ScraperError: \d+ de \d+ itens não puderam ser lidos \(o primeiro: "
@@ -254,7 +252,7 @@ class TestErroDeItem:
         assert isinstance(e.value.__cause__.__cause__, (RuntimeError, ValueError))
 
     def test_um_item_quebrado_avisa_e_mantem_os_demais(self, classe, mocker, tmp_path):
-        raspador = _construir(classe, mocker)
+        raspador = _construir(classe)
         pasta, quebrar = ITENS[classe]
         caminho = _pagina(tmp_path, pasta)
         inteira = len(raspador._parse_page(caminho))

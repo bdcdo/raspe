@@ -1,10 +1,5 @@
 """Contrato offline para ``ScraperCamaraDeputados.raspar``.
 
-O construtor de ``ScraperCamaraDeputados`` invoca ``_prep_scrape``, que
-faz GET na página inicial da Câmara para estabelecer sessão. Mockamos
-esse método antes de instanciar — o foco do contrato é o fluxo de busca,
-não a inicialização da sessão.
-
 Os samples são buscas reais por "doenças raras", gravadas por
 ``python -m tests.fixtures.capture.camara``.
 """
@@ -22,12 +17,6 @@ from tests._helpers import load_sample_bytes
 API_URL = "https://www.camara.leg.br/legislacao/busca"
 EXPORTACAO_URL = f"{API_URL}/exportar"
 HTML = "text/html; charset=utf-8"
-
-
-@pytest.fixture(autouse=True)
-def _mock_prep_scrape(mocker):
-    """Evita rede no __init__ de ScraperCamaraDeputados."""
-    mocker.patch.object(ScraperCamaraDeputados, "_prep_scrape", return_value={})
 
 
 @pytest.fixture
@@ -72,17 +61,31 @@ class TestRasparContract:
         assert not df["ementa"].str.startswith("Ementa").any()
         assert set(df["situacao"]) == {"Não consta revogação expressa"}
 
-    @pytest.mark.parametrize("bloco", ["busca-resultados__descricao", "busca-resultados__situacao"])
+    @pytest.mark.parametrize("bloco", ["Ementa:", "Situação:"])
     @responses.activate
     def test_item_sem_o_bloco_esperado_levanta_erro(self, scraper, mocker, bloco):
         """Marcação mudada não vira coluna vazia."""
         mocker.patch("time.sleep")
-        body = load_sample_bytes("camara", "raspar/single_page.html").replace(bloco.encode(), b"outra-classe")
+        body = load_sample_bytes("camara", "raspar/single_page.html").replace(bloco.encode(), b"Outro:")
         responses.add(
             responses.GET, API_URL, body=body, status=200, content_type="text/html; charset=utf-8",
         )
         with pytest.raises(ScraperError, match=bloco):
             scraper.raspar(pesquisa="doenças raras")
+
+    @responses.activate
+    def test_pagina_sem_a_lista_levanta_erro(self, scraper):
+        """A contagem diz que há resultados: sem o bloco deles, a busca não sai vazia."""
+        body = load_sample_bytes("camara", "raspar/single_page.html").replace(b"impressaoPDF", b"outro-id")
+        responses.add(responses.GET, API_URL, body=body, content_type=HTML)
+        with pytest.raises(ScraperError, match="não traz os resultados"):
+            scraper.raspar(pesquisa="doenças raras")
+
+    @responses.activate
+    def test_entrada_invalida_nao_faz_requisicoes(self, scraper):
+        with pytest.raises(ValidationError, match="ano"):
+            scraper.raspar(pesquisa="x", ano=0)
+        assert not responses.calls
 
     @responses.activate
     def test_no_results(self, scraper, mocker):

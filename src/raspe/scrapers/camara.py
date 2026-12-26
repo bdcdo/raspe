@@ -1,14 +1,12 @@
-import random
 import re
-import time
 from typing import Any, Literal
 
 import pandas as pd
 import requests
-from bs4 import Tag
+from bs4 import BeautifulSoup, Tag
 
 from ..base_scraper import BaseScraper
-from ..exceptions import APIError
+from ..exceptions import APIError, ScraperError
 from ..html_scraper import HTMLScraper
 from ..schemas.camara import InputCamara, OutputCamara
 
@@ -51,15 +49,8 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
         self._query_page_name = 'pagina'
         self._api_method = 'GET'
 
-        self._sessao_preparada = False
         # Resultados que a página 1 da busca em curso informa, de _find_n_pags.
         self._total = 0
-
-    def _set_r(self, query_atual):
-        if not self._sessao_preparada:
-            self._prep_scrape()
-            self._sessao_preparada = True
-        return super()._set_r(query_atual)
 
     @property
     def api_base(self) -> str:
@@ -164,7 +155,7 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
         except (APIError, requests.RequestException) as e:
             self.logger.warning(f"A exportação falhou ({type(e).__name__}: {e}); seguindo pelas páginas")
             return None
-        itens = self.soup_it(r.content).select('#impressaoPDF > ul > li')
+        itens = self._itens(self.soup_it(r.content))
         if r.status_code != 200 or len(itens) != self._total:
             self.logger.warning(
                 f"A exportação (HTTP {r.status_code}) trouxe {len(itens)} de {self._total} resultados; "
@@ -173,32 +164,21 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
             return None
         return r
 
-    def _parse_page(self, path) -> pd.DataFrame:
-        from bs4 import BeautifulSoup
+    @staticmethod
+    def _itens(soup: BeautifulSoup) -> list[Tag]:
+        """Os resultados, no bloco de impressão que a página da busca e a exportação têm em comum."""
+        return soup.select('#impressaoPDF > ul > li')
 
+    def _parse_page(self, path) -> pd.DataFrame:
         with open(path, 'r', encoding='utf-8') as file:
-            html_content = file.read()
+            soup = BeautifulSoup(file.read(), 'html.parser')
 
         lista_infos = []
-
-        soup = BeautifulSoup(html_content, 'html.parser')
-
-        resultado_busca = soup.find('div', class_='resultado-busca')
-        # A exportação (ver _baixar_paginas) só tem a lista, sem classes nos parágrafos.
-        classe_ementa, classe_situacao = 'busca-resultados__descricao', 'busca-resultados__situacao'
-        if not resultado_busca:
-            resultado_busca = soup.find('div', id='impressaoPDF')
-            classe_ementa = classe_situacao = None
-        if not resultado_busca:
-            return pd.DataFrame(columns=self.colunas)
-
-        ul_element = resultado_busca.find('ul')
-        if not ul_element:
-            return pd.DataFrame(columns=self.colunas)
-
-        itens = ul_element.find_all('li')
         erros: list[Exception] = []
 
+        itens = self._itens(soup)
+        if not itens:
+            raise ScraperError(f"A página {path} não traz os resultados que a busca informa: o HTML do portal mudou?")
         for item in itens:
             try:
                 link_element = item.find('a')
@@ -208,8 +188,8 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
                 lista_infos.append([
                     link_element['href'],
                     link_element.get_text().strip(),
-                    self._ler_campo(item, classe_ementa, 'Ementa:'),
-                    self._ler_campo(item, classe_situacao, 'Situação:'),
+                    self._ler_campo(item, 'Ementa:'),
+                    self._ler_campo(item, 'Situação:'),
                 ])
             except Exception as e:
                 self.logger.warning(f"Erro ao processar item em {path}: {e}")
@@ -218,70 +198,22 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
         self._conferir_itens(path, erros, len(lista_infos))
         return pd.DataFrame(lista_infos, columns=self.colunas)
 
-    def _ler_campo(self, item: Tag, classe: str | None, rotulo: str) -> str | None:
-        """Lê um parágrafo do item sem o rótulo que o portal põe antes do valor.
+    @staticmethod
+    def _ler_campo(item: Tag, rotulo: str) -> str | None:
+        """Lê o parágrafo do item que começa pelo rótulo, sem o rótulo.
 
         Args:
             item: Item da lista de resultados.
-            classe: Classe CSS do parágrafo; ``None``, na exportação, o acha pelo rótulo.
-            rotulo: Rótulo a tirar do começo do texto.
+            rotulo: Rótulo que o portal põe antes do valor.
 
         Returns:
-            O valor, ou None quando o parágrafo só traz o rótulo.
+            str | None: O valor; ``None`` quando o parágrafo só tem o rótulo.
 
         Raises:
-            ValueError: Se o item não tem o parágrafo.
+            ValueError: Se nenhum parágrafo do item começa pelo rótulo.
         """
-        if classe is None:
-            paragrafo = next((p for p in item.find_all('p') if p.get_text().strip().startswith(rotulo)), None)
-        else:
-            paragrafo = item.find('p', class_=classe)
-        if not paragrafo:
-            raise ValueError(f"Parágrafo '{classe or rotulo}' não encontrado")
-        return paragrafo.get_text().strip().removeprefix(rotulo).strip() or None
-
-    def _acessar_pagina_inicial(self):
-        """Primeiro acessa a página inicial para estabelecer sessão"""
-        try:
-            print("Acessando página inicial...")
-            response = self.session.get('https://www.camara.leg.br/')
-            print(f"Status página inicial: {response.status_code}")
-
-            # Pequena pausa para simular comportamento humano
-            time.sleep(random.uniform(1, 3))
-
-            return response.status_code == 200
-        except Exception as e:
-            print(f"Erro ao acessar página inicial: {e}")
-            return False
-
-    def _acessar_legislacao_busca(self):
-        """Acessa a página de busca de legislação"""
-        try:
-            print("Acessando página de busca...")
-            url_busca = 'https://www.camara.leg.br/legislacao/busca'
-
-            # Atualiza referer
-            self.session.headers.update({
-                'Referer': 'https://www.camara.leg.br/',
-            })
-
-            response = self.session.get(url_busca)
-            print(f"Status página de busca: {response.status_code}")
-
-            time.sleep(random.uniform(1, 3))
-
-            return response.status_code == 200
-        except Exception as e:
-            print(f"Erro ao acessar página de busca: {e}")
-            return False
-
-    def _prep_scrape(self, **kwargs) -> dict[str, Any]:
-        self._acessar_pagina_inicial()
-        self._acessar_legislacao_busca()
-
-        self.session.headers.update({
-                    'Referer': 'https://www.camara.leg.br/legislacao/busca',
-                })
-
-        return {}
+        for paragrafo in item.find_all('p'):
+            texto = paragrafo.get_text().strip()
+            if texto.startswith(rotulo):
+                return texto.removeprefix(rotulo).strip() or None
+        raise ValueError(f"Parágrafo '{rotulo}' não encontrado")
