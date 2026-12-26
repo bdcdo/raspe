@@ -113,6 +113,7 @@ from raspe.schemas import (
     InputSenadoRelatorias,
     InputSenadoRemuneracoes,
     InputSenadoReunioes,
+    InputSenadoReunioesDocumentos,
     InputSenadoReunioesNotas,
     InputSenadoSenadores,
     InputSenadoSenadoresAfastados,
@@ -227,6 +228,7 @@ from raspe.schemas import (
     OutputSenadoContratosAditivos,
     OutputSenadoDiretoresCoordenadores,
     OutputSenadoDiscursos,
+    OutputSenadoDiscursosArquivo,
     OutputSenadoDiscursosTexto,
     OutputSenadoDistribuicaoAutoria,
     OutputSenadoDistribuicaoRelatoria,
@@ -269,6 +271,7 @@ from raspe.schemas import (
     OutputSenadoRelatorias,
     OutputSenadoRemuneracoes,
     OutputSenadoReunioes,
+    OutputSenadoReunioesDocumentos,
     OutputSenadoReunioesNotas,
     OutputSenadoSenadores,
     OutputSenadoSenadoresApartes,
@@ -440,6 +443,7 @@ from raspe.scrapers.senado_contratacoes_detalhes import (
 )
 from raspe.scrapers.senado_discursos import (
     ScraperSenadoDiscursos,
+    ScraperSenadoDiscursosArquivo,
     ScraperSenadoDiscursosTexto,
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
@@ -466,7 +470,7 @@ from raspe.scrapers.senado_processos_detalhes import (
 )
 from raspe.scrapers.senado_referencias import ScraperSenadoReferencias
 from raspe.scrapers.senado_remuneracoes import ScraperSenadoHorasExtras, ScraperSenadoRemuneracoes
-from raspe.scrapers.senado_reunioes import ScraperSenadoReunioes
+from raspe.scrapers.senado_reunioes import ScraperSenadoReunioes, ScraperSenadoReunioesDocumentos
 from raspe.scrapers.senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -665,6 +669,10 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
     ScraperSenadoMesaCongresso: Registro(
         InputSenadoMesaCongresso, OutputSenadoMesaCongresso, ScraperSenadoMesaCongresso,
         "senado_composicoes", _amostras("senado_mesa_congresso", "typical"),
+    ),
+    ScraperSenadoReunioesDocumentos: Registro(
+        InputSenadoReunioesDocumentos, OutputSenadoReunioesDocumentos, ScraperSenadoReunioesDocumentos,
+        "senado_reunioes", _amostras("senado_reunioes_documentos", "CCJ", "CAE"),
     ),
     ScraperSenadoReunioes: Registro(
         InputSenadoReunioes, OutputSenadoReunioes, ScraperSenadoReunioes, "senado_reunioes",
@@ -1018,6 +1026,10 @@ ESPERADOS: dict[type[AbstractScraper], Registro] = {
         InputSenadoAdmSoFormato, OutputSenadoMenoresAprendizes,
         ScraperSenadoMenoresAprendizes, "senado_contratacoes_detalhes",
         _amostras("senado_menores_aprendizes", "typical"),
+    ),
+    ScraperSenadoDiscursosArquivo: Registro(
+        InputSenadoDiscursosTexto, OutputSenadoDiscursosArquivo, ScraperSenadoDiscursosArquivo, "senado_discursos",
+        ("senado_discursos_arquivo/510287.docx", "senado_discursos_arquivo/188633.rtf"),
     ),
     ScraperSenadoDiscursos: Registro(
         InputSenadoDiscursos, OutputSenadoDiscursos, ScraperSenadoDiscursos, "senado_discursos",

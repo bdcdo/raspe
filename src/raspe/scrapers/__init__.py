@@ -128,6 +128,7 @@ from .senado_contratacoes_detalhes import (
 )
 from .senado_discursos import (
     ScraperSenadoDiscursos,
+    ScraperSenadoDiscursosArquivo,
     ScraperSenadoDiscursosTexto,
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
@@ -154,7 +155,7 @@ from .senado_processos_detalhes import (
 )
 from .senado_referencias import ScraperSenadoReferencias
 from .senado_remuneracoes import ScraperSenadoHorasExtras, ScraperSenadoRemuneracoes
-from .senado_reunioes import ScraperSenadoReunioes
+from .senado_reunioes import ScraperSenadoReunioes, ScraperSenadoReunioesDocumentos
 from .senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -298,6 +299,7 @@ __all__ = [
     "ScraperSenadoMesaSenado",
     "ScraperSenadoRemuneracoes",
     "ScraperSenadoReunioes",
+    "ScraperSenadoReunioesDocumentos",
     "ScraperSenadoReferencias",
     "ScraperSenadoSessoes",
     "ScraperSenadoVetos",
@@ -366,6 +368,7 @@ __all__ = [
     "ScraperSenadoSessoesProximas",
     "ScraperSenadoSessoesRealizadas",
     "ScraperSenadoDiscursos",
+    "ScraperSenadoDiscursosArquivo",
     "ScraperSenadoDiscursosTexto",
     "ScraperSenadoSenadoresApartes",
     "ScraperSenadoSenadoresDiscursos",

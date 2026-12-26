@@ -1,7 +1,7 @@
 """Script ad-hoc para capturar samples dos discursos e apartes do Senado.
 
 Cobre ``raspe.senado_discursos()``, ``senado_senadores_discursos()``,
-``senado_senadores_apartes()`` e ``senado_discursos_texto()``. Faz requisições reais,
+``senado_senadores_apartes()``, ``senado_discursos_texto()`` e ``senado_discursos_arquivo()``. Faz requisições reais,
 fora do CI, a partir da raiz do repositório:
 
     uv run python -m tests.fixtures.capture.senado_discursos
@@ -26,11 +26,14 @@ registros de cada resposta, em 24/12/2026 (825 é Paulo Paim, 5672 é Alan Rick)
 - ``senado_discursos_texto/`` — ``510287.txt`` (de 28/11/2024) e ``452027.txt`` (de 2019,
   com o cabeçalho da taquigrafia) e ``sem_texto.json``, o 404 de 511915 (da sessão do Congresso de 20/12/2024),
   que o pronunciamento sem texto puro dá.
+- ``senado_discursos_arquivo/`` (26/12/2026) — ``510287.docx`` e ``188633.rtf`` (de 1996), e
+  ``sem_texto.json``, o 404 de 511915 nesta rota, com a mensagem em ``detail``.
 """
 
 
 from raspe.scrapers.senado_discursos import (
     ScraperSenadoDiscursos,
+    ScraperSenadoDiscursosArquivo,
     ScraperSenadoDiscursosTexto,
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
@@ -65,6 +68,9 @@ CENARIOS = {
     ScraperSenadoDiscursosTexto: tuple(
         (f"{codigo}.txt", {"codigo_pronunciamento": codigo}, 1) for codigo in (510287, 452027)
     ),
+    ScraperSenadoDiscursosArquivo: tuple(
+        (arquivo, {"codigo_pronunciamento": int(arquivo.split(".")[0])}, 1) for arquivo in ("510287.docx", "188633.rtf")
+    ),
 }
 
 
@@ -73,11 +79,12 @@ def main() -> None:
     for classe, cenarios in CENARIOS.items():
         capturar_tabela(classe, cenarios, saida)
     # O 404 não passa por capturar_cenarios, que só grava resposta 2xx.
-    raspador = ScraperSenadoDiscursosTexto(debug=False)
-    query_base = raspador._set_query_base(**raspador._validar_parametros(codigo_pronunciamento=SEM_TEXTO))
-    resposta = raspador._set_r(raspador._set_query_atual(query_base, 1))
-    print(f"sem_texto.json: HTTP {resposta.status_code}, _find_n_pags={raspador._find_n_pags(resposta)}")
-    dump_response(resposta, saida / raspador.nome.lower() / "sem_texto.json")
+    for classe in (ScraperSenadoDiscursosTexto, ScraperSenadoDiscursosArquivo):
+        raspador = classe(debug=False)
+        query_base = raspador._set_query_base(**raspador._validar_parametros(codigo_pronunciamento=SEM_TEXTO))
+        resposta = raspador._set_r(raspador._set_query_atual(query_base, 1))
+        print(f"sem_texto.json: HTTP {resposta.status_code}, _find_n_pags={raspador._find_n_pags(resposta)}")
+        dump_response(resposta, saida / raspador.nome.lower() / "sem_texto.json")
 
 
 if __name__ == "__main__":

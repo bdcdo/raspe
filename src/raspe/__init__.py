@@ -145,6 +145,7 @@ from .scrapers.senado_contratacoes_detalhes import (
 )
 from .scrapers.senado_discursos import (
     ScraperSenadoDiscursos,
+    ScraperSenadoDiscursosArquivo,
     ScraperSenadoDiscursosTexto,
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
@@ -171,7 +172,7 @@ from .scrapers.senado_processos_detalhes import (
 )
 from .scrapers.senado_referencias import ScraperSenadoReferencias
 from .scrapers.senado_remuneracoes import ScraperSenadoHorasExtras, ScraperSenadoRemuneracoes
-from .scrapers.senado_reunioes import ScraperSenadoReunioes
+from .scrapers.senado_reunioes import ScraperSenadoReunioes, ScraperSenadoReunioesDocumentos
 from .scrapers.senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -1394,6 +1395,26 @@ def senado_discursos_texto(**kwargs: Any) -> ScraperSenadoDiscursosTexto:
     return ScraperSenadoDiscursosTexto(**kwargs)
 
 
+def senado_discursos_arquivo(**kwargs: Any) -> ScraperSenadoDiscursosArquivo:
+    """
+    Cria um raspador para o arquivo formatado do texto de pronunciamentos do Senado (API de Dados Abertos).
+
+    Uma linha por pronunciamento, com o arquivo em bytes (``conteudo``) e o ``formato`` dele (``docx`` ou
+    ``rtf``). Sem o texto na API, a linha sai com as duas colunas nulas.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoDiscursosArquivo: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_discursos_arquivo().raspar(codigo_pronunciamento=510287)
+    """
+    return ScraperSenadoDiscursosArquivo(**kwargs)
+
+
 def senado_blocos(**kwargs: Any) -> ScraperSenadoBlocos:
     """
     Cria um raspador para os blocos parlamentares do Senado em atividade (API de Dados Abertos).
@@ -1687,6 +1708,27 @@ def senado_reunioes(**kwargs: Any) -> ScraperSenadoReunioes:
         >>> df = raspe.senado_reunioes().raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
     """
     return ScraperSenadoReunioes(**kwargs)
+
+
+def senado_reunioes_documentos(**kwargs: Any) -> ScraperSenadoReunioesDocumentos:
+    """
+    Cria um raspador para o endereço da pauta ou do resultado da última reunião de comissões (API de Dados Abertos).
+
+    Uma linha por comissão, com o endereço do PDF, que não é baixado. ``raspar()`` pede ``sigla_comissao`` e
+    ``tipo_documento`` (``pauta``, ``pautacheia`` ou ``resultado``). A comissão inexistente, ou sem o
+    documento pedido, sai sem linhas; a sigla diferencia maiúsculas (``CEsp``).
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperSenadoReunioesDocumentos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.senado_reunioes_documentos().raspar(sigla_comissao=["CCJ", "CAE"], tipo_documento="pauta")
+    """
+    return ScraperSenadoReunioesDocumentos(**kwargs)
 
 
 def senado_referencias(**kwargs: Any) -> ScraperSenadoReferencias:
@@ -3833,6 +3875,7 @@ __all__ = [
     "senado_relatorias",
     "senado_prazos",
     "senado_discursos",
+    "senado_discursos_arquivo",
     "senado_senadores_discursos",
     "senado_senadores_apartes",
     "senado_discursos_texto",
@@ -3851,6 +3894,7 @@ __all__ = [
     "senado_mesa_congresso",
     "senado_mesa_senado",
     "senado_reunioes",
+    "senado_reunioes_documentos",
     "senado_referencias",
     "senado_sessoes",
     "senado_vetos",

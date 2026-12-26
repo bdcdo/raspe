@@ -213,6 +213,11 @@ def registrar_erro_senado(url: str, status: int = 404, **campos: str) -> None:
     )
 
 
+def registrar_404_sem_corpo_senado(url: str) -> None:
+    """Registra no ``responses`` o 404 sem corpo do documento da reunião (comissão ou documento inexistente)."""
+    responses.add(responses.GET, url, status=404)
+
+
 def registrar_404_senado_adm(url: str, msg: str | None = None, **params: str) -> None:
     """Registra no ``responses`` o 404 da API administrativa do Senado (``adm.senado.gov.br``).
 

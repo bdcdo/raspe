@@ -26,11 +26,14 @@ from raspe.scrapers.ipea import ScraperIpea
 from raspe.scrapers.nyt import ScraperNYT
 from raspe.scrapers.presidencia import ScraperPresidencia
 from raspe.scrapers.senado import ScraperSenadoFederal
+from raspe.scrapers.senado_discursos import ScraperSenadoDiscursosArquivo
 from tests._helpers import load_sample
 
 # Todo raspador com fábrica pública, inclusive os que herdam o _parse_page (ANS e ANVISA, do
 # ScraperDatalegis), para um raspador novo não ficar fora.
 RASPADORES = [classe for classe in descobrir_raspadores() if classe.__name__ in fabricas_por_raspador()]
+# O arquivo dos discursos sai em bytes, sem decodificar: nele não há página ilegível.
+DECODIFICAM = [classe for classe in RASPADORES if classe is not ScraperSenadoDiscursosArquivo]
 
 TODOS = 10**6
 
@@ -41,7 +44,7 @@ def _construir(classe: type[AbstractScraper], mocker: MockerFixture) -> Abstract
     return classe(api_key="x") if classe is ScraperNYT else classe()
 
 
-@pytest.mark.parametrize("classe", RASPADORES, ids=lambda c: c.__name__)
+@pytest.mark.parametrize("classe", DECODIFICAM, ids=lambda c: c.__name__)
 def test_pagina_ilegivel_leva_o_erro_original_ao_scraper_error(classe: type[AbstractScraper], mocker, tmp_path):
     raspador = _construir(classe, mocker)
     # Bytes que não são UTF-8: a leitura do arquivo falha com UnicodeDecodeError.

@@ -113,6 +113,7 @@ ESCRITOS_COMO_VIERAM = {
     "InputCamaraOrgaos.sigla": "a API tem CN-Covid19 e Corpi-CeDI",
     "InputCamaraPartidos.sigla": "a API tem PCdoB",
     "InputSenadoDocumentos.sigla_colegiado": "a API tem Mesa e CEsp, e a rota diferencia a caixa",
+    "InputSenadoReunioesDocumentos.sigla_comissao": "a API tem CEsp, e a rota diferencia a caixa",
     "InputSenadoNormas.tipo": "a API tem ADCon",
     "InputSenadoAtasNotas.fornecedor": "a API diferencia a caixa, e 12 nomes das notas têm minúsculas",
 }

@@ -1,12 +1,13 @@
 """Discursos e apartes no Senado pela API oficial de Dados Abertos.
 
-Quatro tabelas, que se cruzam pelo código do pronunciamento (``codigo_pronunciamento``):
+Cinco tabelas, que se cruzam pelo código do pronunciamento (``codigo_pronunciamento``):
 
 - ``raspe.senado_discursos()``: os pronunciamentos das sessões de um período, de
   senadores e de autores externos, uma linha por pronunciamento, com a sessão;
 - ``raspe.senado_senadores_discursos()``: os pronunciamentos de senadores;
 - ``raspe.senado_senadores_apartes()``: os apartes que senadores fizeram, com o orador aparteado;
-- ``raspe.senado_discursos_texto()``: o texto integral de pronunciamentos.
+- ``raspe.senado_discursos_texto()``: o texto integral de pronunciamentos;
+- ``raspe.senado_discursos_arquivo()``: o mesmo texto no arquivo formatado (DOCX ou RTF).
 
 Regras da API, vistas ao vivo em 2026-12-24 (5672 é Alan Rick, 825 é Paulo Paim):
 
@@ -32,6 +33,10 @@ Regras da API, vistas ao vivo em 2026-12-24 (5672 é Alan Rick, 825 é Paulo Pai
   31/12/2024, 16 de 707 não tinham texto (nem no ``/discurso/texto-binario``), todos de
   duas sessões do Congresso, em 18 e 20/12; outros pronunciamentos do Congresso têm. A
   tabela devolve essas linhas com ``texto`` nulo.
+- ``/discurso/texto-binario/{codigo}`` devolve o arquivo como ``application/msword`` e com nome
+  ``.rtf``, também quando é DOCX (510287, de 2024); os de 1996 e de 2019 vistos são RTF. Sem o
+  texto, ou com código inexistente, responde 404 com a mensagem do recurso em ``detail``
+  (2026-12-26), e a tabela devolve a linha com ``conteudo`` nulo.
 
 Exemplo:
     >>> import raspe
@@ -52,6 +57,7 @@ from ..schemas.senado_discursos import (
     InputSenadoDiscursosTexto,
     InputSenadoSenadoresDiscursos,
     OutputSenadoDiscursos,
+    OutputSenadoDiscursosArquivo,
     OutputSenadoDiscursosTexto,
     OutputSenadoSenadoresApartes,
     OutputSenadoSenadoresDiscursos,
@@ -114,58 +120,53 @@ class ScraperSenadoSenadoresApartes(SenadoAPIScraper):
     rotas = {'id_senador': Rota("/senador/{id}/apartes", filtros=_FILTROS_SENADOR, formato_data=AAAAMMDD)}
 
 
-class ScraperSenadoDiscursosTexto(SenadoAPIScraper):
-    """Texto integral de pronunciamentos (``/discurso/texto-integral/{codigo}``), uma linha por pronunciamento.
+class _PorPronunciamento(SenadoAPIScraper):
+    """Base das tabelas de um documento por pronunciamento, que guardam a linha do que a API não tem.
 
-    A resposta é texto puro, e não JSON: a página vai gravada como ``.html`` (o tipo
-    que a base conhece além de JSON) e lida inteira na coluna ``texto``, com as quebras
-    de linha como LF. ``texto`` é nulo quando a API responde o 404 dela sem
-    explicação (pronunciamento sem texto puro ou inexistente); o 404 com explicação
-    (``detail``) é o de rota que não existe, e levanta erro.
+    A resposta não é JSON, e a página vai gravada como ``.html`` (o tipo que a base conhece além de JSON).
     """
 
-    nome = "SENADO_DISCURSOS_TEXTO"
-    schema_entrada = InputSenadoDiscursosTexto
-    schema_saida = OutputSenadoDiscursosTexto
-    rotas = {'codigo_pronunciamento': Rota("/discurso/texto-integral/{id}")}
+    aceita: str  # O Accept do pedido.
+    tipo_esperado: str  # Começo do Content-Type do documento.
+    documento: str  # Como o erro chama o documento.
+    detalhe_404: str | None = None  # Ver ``detalhe`` em :meth:`SenadoAPIScraper._404_do_registro`.
 
     def __init__(self, debug: bool = True):
         super().__init__(debug)
-        # Com Accept JSON, a rota responde 406.
-        self.session.headers.update({"Accept": "text/plain"})
+        self.session.headers.update({"Accept": self.aceita})
 
     @property
     def type(self) -> Literal['JSON', 'HTML']:
         return 'HTML'
 
+    def _e_o_documento(self, r0: requests.Response) -> bool:
+        """Diz se a resposta traz o documento, pelo Content-Type."""
+        return r0.headers.get('Content-Type', '').startswith(self.tipo_esperado)
+
     def _find_n_pags(self, r0: requests.Response) -> int:
-        """Uma página de texto puro, ou nenhuma se a API responder que não tem o texto.
+        """Um documento, ou nenhum se a API responder que não o tem.
 
         Raises:
             APIError: Se a API recusar a consulta com outro erro (inclusive o 404 de rota
-                inexistente, que traz ``detail``), ou se a resposta 200 não for texto puro
-                (página de manutenção, por exemplo).
+                inexistente), ou se a resposta 200 não for o documento (página de
+                manutenção, por exemplo).
         """
-        if r0.status_code == 404 and self._404_do_registro(r0):
+        if r0.status_code == 404 and self._404_do_registro(r0, self.detalhe_404):
             return 0
         self._levantar_se_recusada(r0)
-        tipo = r0.headers.get('Content-Type', '')
-        if not tipo.startswith('text/plain'):
+        if not self._e_o_documento(r0):
+            corpo = r0.text
             raise APIError(
-                f"{self.nome_buscador}: a resposta de {self._url} não é texto puro (Content-Type: {tipo!r}), e a "
-                f"coleta parou. Começo do corpo: {r0.text[:TRECHO]}",
+                f"{self.nome_buscador}: a resposta de {self._url} não é {self.documento} (Content-Type: "
+                f"{r0.headers.get('Content-Type', '')!r}, {len(r0.content)} bytes), e a coleta parou. "
+                f"Começo do corpo: {corpo[:TRECHO]}",
                 status_code=r0.status_code,
-                response_text=r0.text,
+                response_text=corpo,
             )
         return 1
 
-    def _parse_page(self, path: str) -> pd.DataFrame:
-        """O texto da página inteiro, com as quebras de linha como LF (a página foi gravada no formato do sistema)."""
-        with open(path, encoding="utf-8") as arquivo:
-            return pd.DataFrame({'texto': [arquivo.read()]}, columns=self.colunas)
-
     def _coletar(self, **kwargs: Any) -> pd.DataFrame:
-        """Coleta o texto de um pronunciamento; o 404 dá a linha com ``texto`` nulo.
+        """Coleta o documento de um pronunciamento; o 404 dá a linha com as demais colunas nulas.
 
         Args:
             **kwargs: Parâmetros já validados, com um código só.
@@ -176,4 +177,63 @@ class ScraperSenadoDiscursosTexto(SenadoAPIScraper):
         df = super()._coletar(**kwargs)
         if not df.empty:
             return df
-        return self._tipar(pd.DataFrame({'codigo_pronunciamento': [kwargs['codigo_pronunciamento']], 'texto': [None]}))
+        return self._com_ids(pd.DataFrame([dict.fromkeys(self.colunas)]), kwargs)
+
+
+class ScraperSenadoDiscursosTexto(_PorPronunciamento):
+    """Texto integral de pronunciamentos (``/discurso/texto-integral/{codigo}``), uma linha por pronunciamento.
+
+    A página é lida inteira na coluna ``texto``, com as quebras de linha como LF. ``texto`` é
+    nulo quando a API responde o 404 dela sem explicação (pronunciamento sem texto puro ou
+    inexistente); o 404 com explicação (``detail``) é o de rota que não existe, e levanta erro.
+    """
+
+    nome = "SENADO_DISCURSOS_TEXTO"
+    schema_entrada = InputSenadoDiscursosTexto
+    schema_saida = OutputSenadoDiscursosTexto
+    rotas = {'codigo_pronunciamento': Rota("/discurso/texto-integral/{id}")}
+    aceita = "text/plain"  # Com Accept JSON, a rota responde 406.
+    tipo_esperado = "text/plain"
+    documento = "texto puro"
+
+    def _parse_page(self, path: str) -> pd.DataFrame:
+        """O texto da página inteiro, com as quebras de linha como LF (a página foi gravada no formato do sistema)."""
+        with open(path, encoding="utf-8") as arquivo:
+            return pd.DataFrame({'texto': [arquivo.read()]}, columns=self.colunas)
+
+
+# Começo do arquivo -> formato. O DOCX é um ZIP.
+_FORMATOS = {b"PK\x03\x04": "docx", b"{\\rtf": "rtf"}
+
+
+class ScraperSenadoDiscursosArquivo(_PorPronunciamento):
+    """Arquivo do texto de pronunciamentos (``/discurso/texto-binario/{codigo}``), uma linha por pronunciamento.
+
+    A página vai gravada com os bytes da resposta e lida inteira na coluna ``conteudo``.
+    ``formato`` sai do começo do arquivo, porque a API chama de ``.rtf`` também o DOCX.
+    """
+
+    nome = "SENADO_DISCURSOS_ARQUIVO"
+    schema_entrada = InputSenadoDiscursosTexto
+    schema_saida = OutputSenadoDiscursosArquivo
+    rotas = {'codigo_pronunciamento': Rota("/discurso/texto-binario/{id}")}
+    aceita = "application/msword, */*"
+    tipo_esperado = "application/msword"
+    documento = "um arquivo de texto"
+    detalhe_404 = "O recurso"
+
+    def _e_o_documento(self, r0: requests.Response) -> bool:
+        """Além do tipo, exige corpo: arquivo vazio não é DOCX nem RTF."""
+        return super()._e_o_documento(r0) and bool(r0.content)
+
+    def _gravar_pagina(self, r: requests.Response, arquivo: str) -> None:
+        """Grava os bytes da resposta, sem decodificar."""
+        with open(arquivo, "wb") as pagina:
+            pagina.write(r.content)
+
+    def _parse_page(self, path: str) -> pd.DataFrame:
+        """O arquivo inteiro numa linha, com o formato visto nos primeiros bytes."""
+        with open(path, "rb") as arquivo:
+            conteudo = arquivo.read()
+        formato = next((nome for comeco, nome in _FORMATOS.items() if conteudo.startswith(comeco)), None)
+        return pd.DataFrame({'formato': [formato], 'conteudo': [conteudo]}, columns=self.colunas)

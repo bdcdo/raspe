@@ -126,6 +126,7 @@ from .scrapers.senado_contratacoes_detalhes import (
 )
 from .scrapers.senado_discursos import (
     ScraperSenadoDiscursos,
+    ScraperSenadoDiscursosArquivo,
     ScraperSenadoDiscursosTexto,
     ScraperSenadoSenadoresApartes,
     ScraperSenadoSenadoresDiscursos,
@@ -152,7 +153,7 @@ from .scrapers.senado_processos_detalhes import (
 )
 from .scrapers.senado_referencias import ScraperSenadoReferencias
 from .scrapers.senado_remuneracoes import ScraperSenadoHorasExtras, ScraperSenadoRemuneracoes
-from .scrapers.senado_reunioes import ScraperSenadoReunioes
+from .scrapers.senado_reunioes import ScraperSenadoReunioes, ScraperSenadoReunioesDocumentos
 from .scrapers.senado_senadores import (
     ScraperSenadoSenadores,
     ScraperSenadoSenadoresAfastados,
@@ -238,6 +239,7 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "SENADO_MESA_CONGRESSO": ScraperSenadoMesaCongresso,
     "SENADO_MESA_SENADO": ScraperSenadoMesaSenado,
     "SENADO_REUNIOES": ScraperSenadoReunioes,
+    "SENADO_REUNIOES_DOCUMENTOS": ScraperSenadoReunioesDocumentos,
     "SENADO_REFERENCIAS": ScraperSenadoReferencias,
     "SENADO_SESSOES": ScraperSenadoSessoes,
     "SENADO_VETOS": ScraperSenadoVetos,
@@ -316,6 +318,7 @@ _MAPPING: dict[str, Type[AbstractScraper]] = {
     "SENADO_SESSOES_REALIZADAS": ScraperSenadoSessoesRealizadas,
     "SENADO_SESSOES_PROXIMAS": ScraperSenadoSessoesProximas,
     "SENADO_DISCURSOS": ScraperSenadoDiscursos,
+    "SENADO_DISCURSOS_ARQUIVO": ScraperSenadoDiscursosArquivo,
     "SENADO_SENADORES_DISCURSOS": ScraperSenadoSenadoresDiscursos,
     "SENADO_SENADORES_APARTES": ScraperSenadoSenadoresApartes,
     "SENADO_DISCURSOS_TEXTO": ScraperSenadoDiscursosTexto,

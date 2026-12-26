@@ -82,7 +82,7 @@ def test_contratos_do_senado_usam_os_helpers_de_404():
     # o de registrar_404_camara, que o Senado leria como rota inexistente, não entra.
     padrao = r"""status\s*=\s*404|['"]status(Code)?['"]\s*:\s*404|problem\+json|registrar_404_camara"""
     assert _ocorrencias("tests/senado_*/**/*.py", padrao) == [], (
-        "use tests._helpers.registrar_erro_senado ou registrar_404_senado_adm"
+        "use tests._helpers.registrar_erro_senado, registrar_404_sem_corpo_senado ou registrar_404_senado_adm"
     )
 
 

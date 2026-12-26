@@ -20,13 +20,19 @@ sobrescrevem os commitados. Cenários (capturados em 2026-12-24):
   secreta), ``4050`` (com observação de horário), ``4100`` (conjunta) e
   ``nao_existe``, código inexistente, que a API responde com 200 e corpo vazio.
 
+``senado_reunioes_documentos/`` (26/12/2026) tem a pauta da ``CCJ`` e o resultado da ``CAE``. A
+resposta é um redirecionamento sem corpo: o sample é a página que o raspador grava, com o endereço
+de ``Location``.
+
 O documento da reunião traz quem o enviou ("enviado por <login> em <data>"), e o login de
 parte dos servidores é o CPF: ele entra trocado por ``CPF_FICTICIO`` (``sem_cpf``).
 """
 
+import time
+from pathlib import Path
 
-from raspe.scrapers.senado_reunioes import ScraperSenadoReunioes
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida, sem_cpf
+from raspe.scrapers.senado_reunioes import ScraperSenadoReunioes, ScraperSenadoReunioesDocumentos
+from tests.fixtures.capture._util import capturar_tabela, pasta_saida, requisitar_sem_url, sem_cpf
 
 CODIGOS = (12437, 13159, 8508, 8524, 10815, 14601, 4050, 4100)
 
@@ -43,9 +49,22 @@ CENARIOS = (
 )
 
 
+def capturar_documentos(pasta: Path) -> None:
+    """Grava a página de cada documento, que ``capturar_tabela`` não serve: a resposta não tem corpo."""
+    pasta.mkdir(parents=True, exist_ok=True)
+    raspador = ScraperSenadoReunioesDocumentos(debug=False)
+    for sigla, tipo in (("CCJ", "pauta"), ("CAE", "resultado")):
+        query = raspador._set_query_base(**raspador._validar_parametros(sigla_comissao=sigla, tipo_documento=tipo))
+        resposta = requisitar_sem_url(lambda q=query: raspador._set_r(q), f"{sigla}.json")
+        print(f"{sigla}.json: HTTP {resposta.status_code}, _find_n_pags={raspador._find_n_pags(resposta)}")
+        raspador._gravar_pagina(resposta, str(pasta / f"{sigla}.json"))
+        time.sleep(raspador.sleep_time)
+
+
 def main() -> None:
     saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperSenadoReunioes, CENARIOS, saida, sem_cpf)
+    capturar_documentos(saida / "senado_reunioes_documentos")
 
 
 if __name__ == "__main__":
