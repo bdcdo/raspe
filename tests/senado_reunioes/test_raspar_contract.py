@@ -72,22 +72,39 @@ class TestPorPeriodo:
         assert df["data_reuniao"].map(len).tolist() == [3, 3, 3, 3]
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_no_results_recesso(self, scraper):
+    def test_mes_inteiro(self, scraper):
         """A janela do dia 1 ao último dia de um mês vai à agenda do mês (AAAAMM)."""
-        _registrar("agenda/mes/202401", "no_results")
+        _registrar("agenda/mes/202004", "mes_inteiro")
 
-        df = scraper.raspar(data_inicio="2024-01-01", data_fim="2024-01-31")
+        df = scraper.raspar(data_inicio="2020-04-01", data_fim="2020-04-30")
+
+        assert list(df.columns) == COLUNAS
+        assert df["codigo"].tolist() == [9770, 9769, 9768, 9618]
+        assert df["data_inicio"].str[:7].eq("2020-04").all()
+
+    @pytest.mark.parametrize(("caminho", "amostra", "inicio", "fim"), [
+        ("mes/202401", "no_results", "2024-01-01", "2024-01-31"),
+        ("20240107", "dia_sem_reuniao", "2024-01-07", "2024-01-07"),
+    ])
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_no_results_recesso(self, scraper, caminho, amostra, inicio, fim):
+        _registrar(f"agenda/{caminho}", amostra)
+
+        df = scraper.raspar(data_inicio=inicio, data_fim=fim)
 
         assert df.empty
         assert list(df.columns) == COLUNAS
 
+    @pytest.mark.parametrize(("caminho", "fim"), [
+        ("20240101", "2024-01-01"), ("20240101/20240130", "2024-01-30"), ("mes/202401", "2024-01-31"),
+    ])
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_agenda_com_corpo_vazio_e_erro(self, scraper):
+    def test_agenda_com_corpo_vazio_e_erro(self, scraper, caminho, fim):
         """Na agenda, o corpo vazio não é busca vazia: a janela sumiria sem aviso."""
-        responses.add(responses.GET, f"{API}/agenda/20240101/20240130", body=b"")
+        responses.add(responses.GET, f"{API}/agenda/{caminho}", body=b"")
 
         with pytest.raises(APIError, match="não é JSON"):
-            scraper.raspar(data_inicio="2024-01-01", data_fim="2024-01-30")
+            scraper.raspar(data_inicio="2024-01-01", data_fim=fim)
 
     def test_sem_periodo_nem_codigo_e_recusado(self, scraper):
         with pytest.raises(ValidationError, match="data_inicio"):
