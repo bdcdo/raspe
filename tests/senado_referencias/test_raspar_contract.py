@@ -1,7 +1,7 @@
 """Contratos offline das listas de referência do Senado.
 
 Samples reais de ``tests/fixtures/capture/senado_referencias.py``. Não há busca vazia:
-a ``tabela`` é uma das 27 listas, todas com itens, e o schema recusa as demais.
+a ``tabela`` é uma das listas de ``TabelaDoSenado``, todas com itens, e o schema recusa as demais.
 """
 
 import pytest
@@ -123,6 +123,6 @@ def test_senador_partidos_e_a_lista_de_partidos():
 
 @pytest.mark.parametrize("tabela", ["plenario/legislatura/20241219", "processo"])
 @responses.activate
-def test_lista_fora_das_27_recusa(tabela):
+def test_lista_fora_do_literal_recusa(tabela):
     with pytest.raises(ValidationError, match="tabela"):
         ScraperSenadoReferencias(debug=False).raspar(tabela=tabela)

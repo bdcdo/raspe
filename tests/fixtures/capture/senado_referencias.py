@@ -12,7 +12,7 @@ por sample, as que cobrem as colunas: ``tipos_colegiado``, ``partidos``,
 single_page), ``assuntos``, ``classes_processo``, ``tipos_documento``, ``entes`` e
 ``tipos_atualizacao``, em JSON.
 
-Não há vazio: toda lista tem itens, e lista fora das 27 é recusada antes de pedir.
+Não há vazio: toda lista tem itens, e lista fora de ``TabelaDoSenado`` é recusada antes de pedir.
 """
 
 

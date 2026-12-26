@@ -46,6 +46,7 @@ _LISTA = ("*", "Parlamentares", "Parlamentar")
 _PARLAMENTAR = ("IdentificacaoParlamentar",)
 _TELEFONES = {"Telefones": "Telefone"}
 _FILTROS_LISTA = {'uf': 'uf', 'participacao': 'participacao'}
+_FILTROS_LEGISLATURA = {**_FILTROS_LISTA, 'exercicio': 'exercicio'}
 _FILTROS_COMISSAO = {'ativo': 'ativo', 'sigla_comissao': 'comissao'}
 
 
@@ -108,13 +109,8 @@ class ScraperSenadoSenadoresLegislatura(SenadoAPIScraper):
     sem_prefixo = _PARLAMENTAR
     listas = {"Mandatos": "Mandato", "Mandatos.Suplentes": "Suplente", "Mandatos.Exercicios": "Exercicio"}
     rotas = {
-        'legislatura': Rota(
-            "/senador/lista/legislatura/{id}", filtros={**_FILTROS_LISTA, 'exercicio': 'exercicio'}
-        ),
-        None: Rota(
-            "/senador/lista/legislatura/{legislatura_inicio}/{legislatura_fim}",
-            filtros={**_FILTROS_LISTA, 'exercicio': 'exercicio'},
-        ),
+        'legislatura': Rota("/senador/lista/legislatura/{id}", filtros=_FILTROS_LEGISLATURA),
+        None: Rota("/senador/lista/legislatura/{legislatura_inicio}/{legislatura_fim}", filtros=_FILTROS_LEGISLATURA),
     }
 
 

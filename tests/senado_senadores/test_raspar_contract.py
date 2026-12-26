@@ -159,14 +159,11 @@ class TestLegislatura:
         ({"legislatura_inicio": 55}, "informe 'legislatura' ou o intervalo"),
         ({"legislatura": 57, "legislatura_inicio": 55}, "não os dois"),
         ({"legislatura_inicio": 0, "legislatura_fim": 57}, "legislatura_inicio"),
+        ({"legislatura_inicio": 57, "legislatura_fim": 56}, "não pode ser posterior"),
     ])
     def test_legislatura_ou_intervalo_inteiro(self, params, mensagem):
         with pytest.raises(ValidationError, match=mensagem):
             ScraperSenadoSenadoresLegislatura(debug=False).raspar(**params)
-
-    def test_intervalo_invertido_recusa(self):
-        with pytest.raises(ValidationError, match="não pode ser posterior"):
-            ScraperSenadoSenadoresLegislatura(debug=False).raspar(legislatura_inicio=57, legislatura_fim=56)
 
     def test_filtro_exercicio_vai_na_query(self):
         consulta = ScraperSenadoSenadoresLegislatura(debug=False)._set_query_base(legislatura=57, exercicio="S")
