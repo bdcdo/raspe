@@ -3,6 +3,8 @@
 Samples reais, de ``tests/fixtures/capture/senado_discursos.py``.
 """
 
+import json
+
 import pytest
 import responses
 
@@ -52,10 +54,8 @@ class TestRasparContract:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_404_da_linha_com_conteudo_nulo(self, scraper, mocker):
         mocker.patch("time.sleep")
-        responses.add(
-            responses.GET, f"{API}/{SEM_TEXTO}", status=404, content_type="application/problem+json",
-            body=amostra_api("senado_discursos_arquivo/sem_texto.json"),
-        )
+        amostra = json.loads(amostra_api("senado_discursos_arquivo/sem_texto.json"))
+        registrar_erro_senado(f"{API}/{SEM_TEXTO}", detail=amostra["detail"])
         _registrar(510287, "docx")
 
         df = scraper.raspar(codigo_pronunciamento=[SEM_TEXTO, 510287])

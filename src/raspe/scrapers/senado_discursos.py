@@ -135,8 +135,8 @@ class _PorPronunciamento(SenadoAPIScraper):
         df = super()._coletar(**kwargs)
         if not df.empty:
             return df
-        colunas = self.schema_saida.colunas()
-        return self._tipar(pd.DataFrame([kwargs['codigo_pronunciamento']], columns=colunas[:1]).reindex(columns=colunas))
+        linha = {'codigo_pronunciamento': kwargs['codigo_pronunciamento'], **dict.fromkeys(self.colunas)}
+        return self._tipar(pd.DataFrame([linha]))
 
 
 class ScraperSenadoDiscursosTexto(_PorPronunciamento):

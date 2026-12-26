@@ -26,11 +26,16 @@ from raspe.scrapers.ipea import ScraperIpea
 from raspe.scrapers.nyt import ScraperNYT
 from raspe.scrapers.presidencia import ScraperPresidencia
 from raspe.scrapers.senado import ScraperSenadoFederal
+from raspe.scrapers.senado_discursos import ScraperSenadoDiscursosArquivo
 from tests._helpers import load_sample
 
 # Todo raspador com fábrica pública, inclusive os que herdam o _parse_page (ANS e ANVISA, do
-# ScraperDatalegis), para um raspador novo não ficar fora.
-RASPADORES = [classe for classe in descobrir_raspadores() if classe.__name__ in fabricas_por_raspador()]
+# ScraperDatalegis), para um raspador novo não ficar fora. O arquivo dos discursos sai em bytes, sem
+# decodificar: nele não há página ilegível.
+RASPADORES = [
+    classe for classe in descobrir_raspadores()
+    if classe.__name__ in fabricas_por_raspador() and classe is not ScraperSenadoDiscursosArquivo
+]
 
 TODOS = 10**6
 

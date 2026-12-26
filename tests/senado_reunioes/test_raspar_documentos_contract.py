@@ -11,7 +11,7 @@ import responses
 from raspe.exceptions import APIError, ValidationError
 from raspe.schemas import OutputSenadoReunioesDocumentos
 from raspe.scrapers.senado_reunioes import ScraperSenadoReunioesDocumentos
-from tests._helpers import amostra_api
+from tests._helpers import amostra_api, registrar_404_sem_corpo_senado, registrar_erro_senado
 
 API = "https://legis.senado.leg.br/dadosabertos/comissao/reuniao"
 COLUNAS = OutputSenadoReunioesDocumentos.colunas()
@@ -30,7 +30,9 @@ def scraper():
 def test_typical_duas_comissoes(scraper, mocker):
     """O redirecionamento não é seguido: o ``responses`` recusaria o pedido do PDF."""
     mocker.patch("time.sleep")
-    enderecos = [json.loads(amostra_api(f"senado_reunioes_documentos/{sigla}.json"))[0]["url"] for sigla in ("CCJ", "CAE")]
+    enderecos = [
+        json.loads(amostra_api(f"senado_reunioes_documentos/{sigla}.json"))[0]["url"] for sigla in ("CCJ", "CAE")
+    ]
     _registrar("CCJ", "resultado", enderecos[0])
     _registrar("CAE", "resultado", enderecos[1])
 
@@ -52,21 +54,26 @@ def test_single_page(scraper):
 @responses.activate(assert_all_requests_are_fired=True)
 def test_no_results_comissao_inexistente(scraper):
     """A comissão ou o documento que não existe responde 404 sem corpo."""
-    responses.add(responses.GET, f"{API}/XXXX/documento/pauta", status=404)
+    registrar_404_sem_corpo_senado(f"{API}/XXXX/documento/pauta")
 
     df = scraper.raspar(sigla_comissao="XXXX", tipo_documento="pauta")
 
     assert df.empty and list(df.columns) == COLUNAS
 
 
-@pytest.mark.parametrize(("status", "corpo", "mensagem"), [
-    (200, "<html>manutenção</html>", "não traz o endereço"), (404, "No static resource", "recusou a consulta"),
-])
 @responses.activate(assert_all_requests_are_fired=True)
-def test_resposta_sem_redirecionamento_levanta(scraper, status, corpo, mensagem):
-    responses.add(responses.GET, f"{API}/CCJ/documento/pauta", status=status, body=corpo)
+def test_resposta_sem_redirecionamento_levanta(scraper):
+    responses.add(responses.GET, f"{API}/CCJ/documento/pauta", body="<html>manutenção</html>")
 
-    with pytest.raises(APIError, match=mensagem):
+    with pytest.raises(APIError, match="não traz o endereço"):
+        scraper.raspar(sigla_comissao="CCJ", tipo_documento="pauta")
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_404_de_rota_inexistente_levanta(scraper):
+    registrar_erro_senado(f"{API}/CCJ/documento/pauta", detail="No static resource dadosabertos/x.")
+
+    with pytest.raises(APIError, match="recusou a consulta"):
         scraper.raspar(sigla_comissao="CCJ", tipo_documento="pauta")
 
 

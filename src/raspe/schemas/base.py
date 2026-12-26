@@ -508,6 +508,7 @@ def descrever_tipo(anotacao: Any) -> str:
     """
     nomes = {
         str: "texto",
+        bytes: "bytes",
         int: "inteiro",
         float: "número",
         bool: "booleano",
