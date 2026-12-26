@@ -1161,7 +1161,9 @@ def camara_referencias(**kwargs: Any) -> ScraperCamaraReferencias:
     Cria um raspador para as tabelas de referência da Câmara: códigos e siglas dos filtros (API de Dados
     Abertos).
 
-    ``raspar(tabela=...)`` aceita uma tabela ou uma lista, como ``"eventos/codTipoEvento"``.
+    ``raspar(tabela=...)`` aceita uma tabela ou uma lista: uma tabela (``"eventos/codTipoEvento"``), uma área com
+    as listas que a API põe nela (``"deputados"``, com o nome de cada lista na coluna ``lista``) ou um endereço curto
+    da API (``"uf"``).
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).

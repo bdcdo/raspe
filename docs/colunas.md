@@ -870,6 +870,7 @@ Schema: `OutputCamaraReferencias`.
 | `sigla` | texto | Sigla, ou vazio. | A |
 | `nome` | texto | Nome. | Sessão Deliberativa |
 | `descricao` | texto | Descrição, quase sempre vazia. |  |
+| `lista` | texto ou nulo | Na consulta de uma área (`tabela="deputados"`), a lista da área de onde veio a linha, com o nome que a API lhe dá (`siglaUF`, `siglaSituacao`); nula nas demais. | siglaUF |
 
 ## `raspe.camara_votacoes()`
 
