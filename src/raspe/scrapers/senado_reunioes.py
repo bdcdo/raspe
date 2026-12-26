@@ -1,9 +1,13 @@
 """Reuniões das comissões do Senado e do Congresso pela API oficial de Dados Abertos.
 
-Uma tabela, ``raspe.senado_reunioes()``: as reuniões de comissão de um período
-(``data_inicio``, ``data_fim``) ou de códigos dados (``id_reuniao``), uma por linha,
-com o mesmo registro nas duas rotas. Cruza com as comissões pelo código do colegiado
-(``colegiado_criador_codigo``, o ``codigo`` de ``raspe.senado_comissoes()``).
+Duas tabelas:
+
+- ``raspe.senado_reunioes()``: as reuniões de comissão de um período (``data_inicio``,
+  ``data_fim``) ou de códigos dados (``id_reuniao``), uma por linha, com o mesmo registro
+  nas duas rotas. Cruza com as comissões pelo código do colegiado
+  (``colegiado_criador_codigo``, o ``codigo`` de ``raspe.senado_comissoes()``);
+- ``raspe.senado_reunioes_documentos()``: o endereço da pauta ou do resultado da última
+  reunião de uma comissão.
 
 Regras da API, vistas ao vivo em 2026-12-24:
 
@@ -23,6 +27,10 @@ Regras da API, vistas ao vivo em 2026-12-24:
   registro (as 4 reuniões de 28/11/2024 e as 83 de novembro de 2024 nas duas): a
   consulta de um dia só vai à do dia, e a janela do dia 1 ao último dia de um mês, à do
   mês.
+- ``/comissao/reuniao/{sigla}/documento/{tipoDocumento}`` responde 307, com o endereço do
+  PDF em ``Location``, ou 404 sem corpo se a comissão ou o documento não existe (vista em
+  2026-12-26). O raspe devolve o endereço e não baixa o PDF. O endereço dos documentos das
+  demais reuniões está nas colunas ``url_*`` de ``raspe.senado_reunioes()``.
 - Os requerimentos de CPI (``/comissao/cpi/{sigla}/requerimentos``) responderam 200 sem
   corpo nas duas CPIs em atividade e 400 nas encerradas: ficam de fora (ver
   ``EXCLUIDOS`` no teste de cobertura).
@@ -33,10 +41,19 @@ Exemplo:
     >>> raspe.senado_reunioes().raspar(id_reuniao=[12437, 13159])
 """
 
+import json
 from typing import Any
 
+import requests
+
 from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper
-from ..schemas.senado_reunioes import InputSenadoReunioes, OutputSenadoReunioes
+from ..exceptions import APIError
+from ..schemas.senado_reunioes import (
+    InputSenadoReunioes,
+    InputSenadoReunioesDocumentos,
+    OutputSenadoReunioes,
+    OutputSenadoReunioesDocumentos,
+)
 
 
 class ScraperSenadoReunioes(SenadoAPIScraper):
@@ -82,3 +99,45 @@ class ScraperSenadoReunioes(SenadoAPIScraper):
         if isinstance(detalhe, dict) and "reuniao" in detalhe:
             corpo = {"DetalheReuniao": {**detalhe, "reunioes": {"reuniao": detalhe["reuniao"]}}}
         return super()._itens(corpo)
+
+
+class ScraperSenadoReunioesDocumentos(SenadoAPIScraper):
+    """Endereço de um documento da última reunião de comissões (``/comissao/reuniao/{sigla}/documento/{tipo}``).
+
+    A resposta é um redirecionamento, que não é seguido: a página gravada é um JSON com o
+    endereço e o tipo pedido.
+    """
+
+    nome = "SENADO_REUNIOES_DOCUMENTOS"
+    schema_entrada = InputSenadoReunioesDocumentos
+    schema_saida = OutputSenadoReunioesDocumentos
+    rotas = {'sigla_comissao': Rota("/comissao/reuniao/{id}/documento/{tipo_documento}")}
+
+    def _set_r(self, query_atual: dict[str, Any]) -> requests.Response:
+        """Pede o endereço sem seguir o redirecionamento, que baixaria o PDF."""
+        return self.session.get(self.api_base, params=query_atual, timeout=self.timeout, allow_redirects=False)
+
+    def _find_n_pags(self, r0: requests.Response) -> int:
+        """Um endereço, ou nenhum no 404 sem corpo (comissão ou documento inexistente).
+
+        Raises:
+            APIError: Se a API recusar a consulta com outro erro, ou se a resposta não
+                for um redirecionamento.
+        """
+        if r0.status_code == 404 and not r0.content.strip():
+            return 0
+        self._levantar_se_recusada(r0)
+        if not r0.is_redirect:
+            raise APIError(
+                f"{self.nome_buscador}: a resposta de {self._url} não traz o endereço do documento "
+                f"(HTTP {r0.status_code}, sem redirecionamento), e a coleta parou.",
+                status_code=r0.status_code,
+                response_text=r0.text,
+            )
+        return 1
+
+    def _gravar_pagina(self, r: requests.Response, arquivo: str) -> None:
+        """Grava o endereço do redirecionamento e o tipo de documento, o fim do caminho pedido."""
+        registro = {"tipo_documento": self._url.rsplit("/", 1)[-1], "url": r.headers["Location"]}
+        with open(arquivo, "w", encoding="utf-8") as pagina:
+            json.dump([registro], pagina)

@@ -76,7 +76,7 @@ class InputSenadoSenadoresDiscursos(_FiltrosSessao, IntervaloDatasMixin, InputSe
 
 
 class InputSenadoDiscursosTexto(InputBase):
-    """Parâmetros de ``ScraperSenadoDiscursosTexto.raspar()``."""
+    """Parâmetros de ``raspar()`` no texto e no arquivo de pronunciamentos."""
 
     codigo_pronunciamento: int | list[int] = campo_de_ids(
         "Código do pronunciamento, como o `codigo_pronunciamento` das tabelas de discursos e apartes.", 510287,
@@ -298,14 +298,34 @@ class OutputSenadoSenadoresApartes(_DoSenador):
     )
 
 
+_PEDIDO = "Pronunciamento pedido em `codigo_pronunciamento`."
+
+
 class OutputSenadoDiscursosTexto(OutputRaiz):
     """Saída de ``ScraperSenadoDiscursosTexto.raspar()``: o texto integral de um pronunciamento por linha."""
 
-    codigo_pronunciamento: int = Field(
-        description="Pronunciamento pedido em `codigo_pronunciamento`.", examples=[510287]
-    )
+    codigo_pronunciamento: int = Field(description=_PEDIDO, examples=[510287])
     texto: str | None = Field(
         default=None,
         description="Texto integral, como a API o manda; nulo quando a API responde 404 (sem texto puro).",
         examples=["Primeiro homenageado, Rafael Cervone."],
+    )
+
+
+class OutputSenadoDiscursosArquivo(OutputRaiz):
+    """Saída de ``ScraperSenadoDiscursosArquivo.raspar()``: o arquivo do texto de um pronunciamento por linha."""
+
+    codigo_pronunciamento: int = Field(description=_PEDIDO, examples=[510287])
+    formato: str | None = Field(
+        default=None,
+        description=(
+            "Formato do arquivo, visto no conteúdo: `docx` ou `rtf` (a API chama todos de `.rtf`). Nulo sem o arquivo "
+            "ou em outro formato."
+        ),
+        examples=["docx"],
+    )
+    conteudo: bytes | None = Field(
+        default=None,
+        description="O arquivo inteiro, em bytes; nulo quando a API responde 404 (sem o texto).",
+        examples=[b"{\\rtf1"],
     )

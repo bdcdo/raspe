@@ -52,7 +52,7 @@ def _aparece(exemplo: object, valores: list[object]) -> bool:
     for valor in valores:
         if valor == exemplo:
             return True
-        if isinstance(exemplo, str) and isinstance(valor, str) and exemplo in valor:
+        if type(exemplo) is type(valor) and isinstance(exemplo, (str, bytes)) and exemplo in valor:
             return True
         if isinstance(exemplo, list) and exemplo and isinstance(valor, list) and all(x in valor for x in exemplo):
             return True

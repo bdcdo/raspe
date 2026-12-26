@@ -211,11 +211,11 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (votações) | `raspe.senado_votacoes()`, `senado_votacoes_comissao()`, `senado_orientacoes()` | Votações do Plenário e das comissões, com o voto de cada senador e a orientação das lideranças, pela API oficial de Dados Abertos |
 | Senado (senadores) | `raspe.senado_senadores()`, `senado_senadores_legislatura()` e outras nove tabelas por senador | Senadores em exercício, afastados ou por legislatura, dados pessoais, mandatos, licenças, filiações, comissões e cargos, pela API oficial de Dados Abertos |
 | Senado (tabelas dos processos) | `raspe.senado_processos_detalhes()`, `senado_documentos()`, `senado_emendas()`, `senado_relatorias()`, `senado_prazos()` | Detalhes, documentos, emendas, relatores e prazos dos processos do Senado, pela API oficial de Dados Abertos |
-| Senado (discursos) | `raspe.senado_discursos()`, `senado_senadores_discursos()`, `senado_senadores_apartes()`, `senado_discursos_texto()` | Pronunciamentos nas sessões do Senado e do Congresso, discursos e apartes de cada senador e o texto integral, pela API oficial de Dados Abertos |
+| Senado (discursos) | `raspe.senado_discursos()`, `senado_senadores_discursos()`, `senado_senadores_apartes()`, `senado_discursos_texto()`, `senado_discursos_arquivo()` | Pronunciamentos nas sessões do Senado e do Congresso, discursos e apartes de cada senador e o texto integral, puro ou no arquivo formatado, pela API oficial de Dados Abertos |
 | Senado (comissões) | `raspe.senado_comissoes()`, `senado_comissoes_detalhes()`, `senado_comissoes_membros()`, `senado_comissoes_mistas_membros()` | Colegiados do Senado e do Congresso em atividade, os detalhes de cada um, a composição atual de cada um e os membros das comissões mistas num período, pela API oficial de Dados Abertos |
 | Senado (composições) | `raspe.senado_comissoes_tipo()`, `senado_comissoes_mistas()`, `senado_comissoes_mistas_composicao()`, `senado_composicoes()`, `senado_composicoes_congresso()`, `senado_mesa_senado()`, `senado_mesa_congresso()` | As comissões do Senado e do Congresso por tipo, com a composição atual e as subcomissões, e as mesas diretoras, pela API oficial de Dados Abertos |
 | Senado (blocos e lideranças) | `raspe.senado_blocos()`, `senado_blocos_detalhes()`, `senado_liderancas()` | Blocos parlamentares do Senado e os detalhes de cada bloco (também os da Câmara), e as lideranças do Senado, da Câmara e do Congresso, pela API oficial de Dados Abertos |
-| Senado (reuniões de comissão) | `raspe.senado_reunioes()` | Reuniões das comissões do Senado e do Congresso num período ou por código, com a situação, o presidente e a pauta, pela API oficial de Dados Abertos |
+| Senado (reuniões de comissão) | `raspe.senado_reunioes()`, `senado_reunioes_documentos()` | Reuniões das comissões do Senado e do Congresso num período ou por código, com a situação, o presidente e a pauta, e o endereço da pauta ou do resultado da última reunião de uma comissão, pela API oficial de Dados Abertos |
 | Senado (sessões plenárias) | `raspe.senado_sessoes()`, `senado_sessoes_pauta()`, `senado_sessoes_detalhes()`, `senado_sessoes_resumo()`, `senado_sessoes_realizadas()`, `senado_sessoes_resultados()`, `senado_sessoes_congresso()`, `senado_sessoes_resultados_congresso()`, `senado_sessoes_proximas()`, `senado_legislaturas()` | Agenda do plenário do Senado e do Congresso num período e a dos próximos 30 dias, a pauta, o registro, o resumo e a sessão realizada de cada sessão, o resultado dos itens apreciados, a agenda e o resultado próprios do Congresso e a legislatura de um dia, pela API oficial de Dados Abertos |
 | Senado (referências) | `raspe.senado_referencias()` | Tipos, siglas, classes e códigos que as demais tabelas do Senado usam (tipos de colegiado, de cargo e de sessão, partidos, legislaturas, tipos de norma, assuntos e entes dos processos), pela API oficial de Dados Abertos |
 | Senado (o que tramita hoje) | `raspe.senado_autores()`, `senado_processos_em_tramitacao()`, `senado_distribuicao_autoria()`, `senado_distribuicao_relatoria()` | Autores de processos em tramitação, processos em cada colegiado por tipo e ano, e a distribuição da autoria e da relatoria pelas comissões, pela API oficial de Dados Abertos |
@@ -516,7 +516,7 @@ As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### Senado: discursos e apartes
 
-Quatro tabelas da API de Dados Abertos do Senado, que se cruzam pelo código do pronunciamento (`codigo_pronunciamento`) e, com as tabelas de senadores, pelo código do senador:
+Cinco tabelas da API de Dados Abertos do Senado, que se cruzam pelo código do pronunciamento (`codigo_pronunciamento`) e, com as tabelas de senadores, pelo código do senador:
 
 ```python
 import raspe
@@ -531,6 +531,11 @@ raspe.senado_senadores_apartes().raspar(id_senador=[825, 5672])               # 
 
 # Texto integral
 raspe.senado_discursos_texto().raspar(codigo_pronunciamento=list(discursos["codigo_pronunciamento"]))
+
+# O mesmo texto no arquivo formatado, para gravar em disco
+arquivo = raspe.senado_discursos_arquivo().raspar(codigo_pronunciamento=510287).iloc[0]
+with open(f"510287.{arquivo['formato']}", "wb") as saida:
+    saida.write(arquivo["conteudo"])
 ```
 
 Regras da API (vistas em 24/12/2026):
@@ -538,7 +543,8 @@ Regras da API (vistas em 24/12/2026):
 - `senado_discursos()` exige `data_inicio` (sem `data_fim`, vai até hoje) e divide o período em janelas de um mês, o máximo que a API aceita. Vêm só as sessões com pronunciamento, uma linha por pronunciamento.
 - `senado_senadores_discursos()` exige `data_inicio` e divide o período em janelas de 12 meses: sem datas a API não devolve nada, e com período maior que um ano devolve só o último ano, sem avisar. `senado_senadores_apartes()` não tem limite: sem datas vêm todos.
 - Nos apartes, cada linha é o pronunciamento aparteado, e o partido e a UF na data são os do orador (`orador_*`), não os do senador pedido.
-- `senado_discursos_texto()` traz o texto puro como a API o manda. O pronunciamento sem texto puro (16 de 707 no fim de dezembro de 2024, todos de duas sessões do Congresso) responde 404, como o código inexistente, e a linha sai com `texto` nulo.
+- `senado_discursos_texto()` traz o texto puro como a API o manda. O pronunciamento sem texto puro (16 de 707 no fim de dezembro de 2024, todos de duas sessões do Congresso) responde 404, como o código inexistente, e a linha sai com `texto` nulo. Em `senado_discursos_arquivo()`, o mesmo vale para `formato` e `conteudo`.
+- `senado_discursos_arquivo()` traz o arquivo inteiro na memória: os vistos têm de 16 KB a 260 KB. A API chama todos de `.rtf`, mas parte é DOCX, e a coluna `formato` diz qual é.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
@@ -643,6 +649,9 @@ reunioes = raspe.senado_reunioes().raspar(data_inicio="2024-11-01", data_fim="20
 
 # As reuniões de códigos dados, com o mesmo registro
 raspe.senado_reunioes().raspar(id_reuniao=[8508, 8524])
+
+# O endereço do PDF da pauta (ou "pautacheia", "resultado") da última reunião de cada comissão
+raspe.senado_reunioes_documentos().raspar(sigla_comissao=["CCJ", "CAE"], tipo_documento="pauta")
 ```
 
 Regras da API (vistas em 24/12/2026):
@@ -651,6 +660,7 @@ Regras da API (vistas em 24/12/2026):
 - A consulta de um dia só vai à agenda do dia, e a janela do dia 1 ao último dia de um mês, à agenda do mês, com o mesmo registro da agenda do período (vistas em 26/12/2026).
 - Os objetos da reunião (colegiado, tipo, sessão legislativa, presidente, local) viram colunas com prefixo; os colegiados, as datas, as partes da pauta e os vídeos ficam em listas. As coleções de dentro delas (os itens de pauta de cada parte) vêm como a API as manda, objeto quando há um só. Sem presidente, `presidente_liderancas` fica nula.
 - O código inexistente sai sem linhas (a API responde 200 com corpo vazio).
+- `senado_reunioes_documentos()` devolve só o endereço, sem baixar o PDF; a comissão inexistente sai sem linhas. O endereço dos documentos das demais reuniões está nas colunas `url_*` de `senado_reunioes()`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

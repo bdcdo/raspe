@@ -212,6 +212,7 @@ from .senado_discursos import (
     InputSenadoDiscursosTexto,
     InputSenadoSenadoresDiscursos,
     OutputSenadoDiscursos,
+    OutputSenadoDiscursosArquivo,
     OutputSenadoDiscursosTexto,
     OutputSenadoSenadoresApartes,
     OutputSenadoSenadoresDiscursos,
@@ -262,7 +263,12 @@ from .senado_remuneracoes import (
     OutputSenadoHorasExtras,
     OutputSenadoRemuneracoes,
 )
-from .senado_reunioes import InputSenadoReunioes, OutputSenadoReunioes
+from .senado_reunioes import (
+    InputSenadoReunioes,
+    InputSenadoReunioesDocumentos,
+    OutputSenadoReunioes,
+    OutputSenadoReunioesDocumentos,
+)
 from .senado_senadores import (
     InputSenadoPorSenador,
     InputSenadoSenadores,
@@ -423,6 +429,7 @@ __all__ = [
     "InputSenadoMesaSenado",
     "InputSenadoRemuneracoes",
     "InputSenadoReunioes",
+    "InputSenadoReunioesDocumentos",
     "InputSenadoPorSessao",
     "InputSenadoSessoesProximas",
     "InputSenadoReferencias",
@@ -566,6 +573,7 @@ __all__ = [
     "OutputSenadoMesaSenado",
     "OutputSenadoRemuneracoes",
     "OutputSenadoReunioes",
+    "OutputSenadoReunioesDocumentos",
     "OutputSenadoReferencias",
     "OutputSenadoSessoes",
     "OutputSenadoVetos",
@@ -643,6 +651,7 @@ __all__ = [
     "OutputSenadoSessoesProximas",
     "OutputSenadoSessoesRealizadas",
     "OutputSenadoDiscursos",
+    "OutputSenadoDiscursosArquivo",
     "OutputSenadoDiscursosTexto",
     "OutputSenadoSenadoresApartes",
     "OutputSenadoSenadoresDiscursos",

@@ -1662,6 +1662,16 @@ Schema: `OutputSenadoDiscursos`.
 | `data_sessao` | texto | Dia da sessão (YYYY-MM-DD). | 2019-03-29 |
 | `hora_inicio` | texto | Hora de início da sessão. | 09:00:00 |
 
+## `raspe.senado_discursos_arquivo()`
+
+Schema: `OutputSenadoDiscursosArquivo`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_pronunciamento` | inteiro | Pronunciamento pedido em `codigo_pronunciamento`. | 510287 |
+| `formato` | texto ou nulo | Formato do arquivo, visto no conteúdo: `docx` ou `rtf` (a API chama todos de `.rtf`). Nulo sem o arquivo ou em outro formato. | docx |
+| `conteudo` | <class 'bytes'> ou nulo | O arquivo inteiro, em bytes; nulo quando a API responde 404 (sem o texto). | b'{\\rtf1' |
+
 ## `raspe.senado_discursos_texto()`
 
 Schema: `OutputSenadoDiscursosTexto`.
@@ -2649,6 +2659,16 @@ Schema: `OutputSenadoReunioes`.
 | `motivo_ultima_data_reuniao` | texto ou nulo | Motivo da última mudança de data. | . |
 | `num_reuniao_conjunta` | inteiro ou nulo | Número da reunião conjunta. | 16 |
 | `id_reuniao` | inteiro ou nulo | Reunião pedida em `id_reuniao`, igual a `codigo`; nula na busca por período. | 12437 |
+
+## `raspe.senado_reunioes_documentos()`
+
+Schema: `OutputSenadoReunioesDocumentos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `sigla_comissao` | texto | Comissão pedida em `sigla_comissao`. | CCJ |
+| `tipo_documento` | texto | Documento pedido em `tipo_documento`. | pauta |
+| `url` | texto | Endereço do documento (PDF). | https://legis.senado.leg.br/sdleg-getter/dadosabertos/documento/ |
 
 ## `raspe.senado_reunioes_notas()`
 

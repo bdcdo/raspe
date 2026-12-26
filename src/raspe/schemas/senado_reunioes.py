@@ -1,7 +1,8 @@
 """Schemas das reuniões de comissão na API de Dados Abertos do Senado.
 
 Servem a ``raspe.senado_reunioes()``, que traz o mesmo registro por período e por
-código. A tabela cruza com as comissões pelo código do colegiado
+código, e a ``raspe.senado_reunioes_documentos()``, o endereço de um documento da última
+reunião de uma comissão. A primeira cruza com as comissões pelo código do colegiado
 (``colegiado_criador_codigo``, o ``codigo`` de ``raspe.senado_comissoes()``).
 
 As rotas são XML convertido: a API manda os números como texto (``"12437"``), e o
@@ -10,11 +11,11 @@ os escreve, inclusive ``"true"``/``"false"`` e as datas, com a hora
 (``2024-11-28T09:00:00.000``) ou em DD/MM/AAAA, conforme o campo.
 """
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import Field
 
-from .base import IntervaloDatasMixin, OutputRaiz, campo_de_ids
+from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoMaiusculo, campo_de_ids
 from .senado_comissoes import CODIGO_NA_CAMARA, CODIGO_PARLAMENTAR_SENADO
 
 _SIM_NAO = "true ou false."
@@ -34,6 +35,18 @@ class InputSenadoReunioes(IntervaloDatasMixin):
     id_reuniao: int | list[int] | None = campo_de_ids(
         "Código da reunião, como a coluna `codigo`; não se combina com o período.",
         12437,
+    )
+
+
+class InputSenadoReunioesDocumentos(InputBase):
+    """Parâmetros de ``ScraperSenadoReunioesDocumentos.raspar()``."""
+
+    sigla_comissao: TextoMaiusculo | list[TextoMaiusculo] = campo_de_ids(
+        "Sigla da comissão, como a `sigla` de `raspe.senado_comissoes()`.", "CCJ", obrigatorio=True
+    )
+    tipo_documento: Literal["pauta", "pautacheia", "resultado"] = Field(
+        description="Documento da última reunião: a pauta, a pauta cheia (com os textos) ou o resultado.",
+        examples=["pauta"],
     )
 
 
@@ -421,4 +434,15 @@ class OutputSenadoReunioes(OutputRaiz):
         default=None,
         description="Reunião pedida em `id_reuniao`, igual a `codigo`; nula na busca por período.",
         examples=[12437],
+    )
+
+
+class OutputSenadoReunioesDocumentos(OutputRaiz):
+    """Saída de ``ScraperSenadoReunioesDocumentos.raspar()``: um documento da última reunião por linha."""
+
+    sigla_comissao: str = Field(description="Comissão pedida em `sigla_comissao`.", examples=["CCJ"])
+    tipo_documento: str = Field(description="Documento pedido em `tipo_documento`.", examples=["pauta"])
+    url: str = Field(
+        description="Endereço do documento (PDF).",
+        examples=["https://legis.senado.leg.br/sdleg-getter/dadosabertos/documento/"],
     )

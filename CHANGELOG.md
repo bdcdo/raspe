@@ -8,6 +8,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionado `raspe.senado_discursos_arquivo()`, com o arquivo formatado (DOCX ou RTF) do texto de pronunciamentos do
+  Senado, em bytes, e `raspe.senado_reunioes_documentos()`, com o endereço da pauta ou do resultado da última reunião
+  de uma comissão, pela API oficial de Dados Abertos (#29).
 - Adicionadas as comissões por tipo e as composições pela API oficial de Dados Abertos do Senado, um colegiado por
   linha: `raspe.senado_comissoes_tipo()`, `raspe.senado_comissoes_mistas()`,
   `raspe.senado_comissoes_mistas_composicao()` (por dono da vaga), `raspe.senado_composicoes()` (as comissões do
