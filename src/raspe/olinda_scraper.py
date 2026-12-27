@@ -19,20 +19,26 @@ OData, com ``{}`` no lugar do valor::
         )}
 
 A base junta as condições num ``$filter`` só. A lista de valores também vai numa consulta só,
-com ``or``, ao contrário das tabelas da Câmara e do Senado, cuja API pede um valor por consulta.
+com ``or`` (ou em poucas, se o endereço passar do limite do servidor), ao contrário das tabelas da
+Câmara e do Senado, cuja API pede um valor por consulta.
 """
 
 import json
 import re
+import warnings
+from collections.abc import Collection
 from typing import Any, ClassVar
 from urllib.parse import quote, urlencode
 
 import requests
 
-from .api_scraper import APIScraper
+from .api_scraper import APIScraper, Rota
 from .corpo_json import TRECHO, exigir_json
 from .exceptions import APIError
-from .utils import API_OLINDA
+from .utils import API_OLINDA, nivel_de_pilha_fora_do_pacote
+
+#: Tamanho máximo do endereço. O servidor aceitou 8.105 caracteres e recusou 10.905 com HTTP 414 (2026-12-27).
+TAMANHO_DO_ENDERECO = 8_000
 
 
 def literal_odata(valor: Any) -> str:
@@ -60,9 +66,10 @@ class OlindaAPIScraper(APIScraper):
     """Base das tabelas do Olinda: monta o ``$filter``, pagina por ``$skip`` e lê a lista ``value``.
 
     O Olinda não informa o total de registros (ignora o ``$count``). A coleta segue até a página
-    que vem com menos de :attr:`ITENS_POR_PAGINA` registros, e a rota paginada precisa de uma
+    que vem com menos de :attr:`ITENS_POR_PAGINA` registros. A rota paginada precisa de uma
     ordenação sem empates em ``fixos`` (``$orderby``), para as páginas não repetirem nem
-    pularem linhas.
+    pularem linhas, e a tabela, de ``coluna_id``: cada página começa no último registro da
+    anterior, para acusar a base que mudou no meio da coleta, e a repetição sai pelo id.
 
     Atributos de classe (a subclasse declara):
         servico: Nome do serviço no endereço (``taxaJuros``).
@@ -72,9 +79,6 @@ class OlindaAPIScraper(APIScraper):
     servico: ClassVar[str]
     versao: ClassVar[str]
 
-    # A lista de um filtro vira ``or`` no ``$filter``.
-    listas_numa_consulta = True
-
     # Medido em 2026-12-27 no serviço de juros: 20 mil registros (6,4 MB) levam cerca de 4 s; 50 mil
     # (15,6 MB), 95 s.
     ITENS_POR_PAGINA = 20_000
@@ -83,78 +87,100 @@ class OlindaAPIScraper(APIScraper):
         """Monta ``api_raiz`` do serviço e da versão.
 
         Raises:
-            TypeError: Se uma rota paginada não declarar ``$orderby`` em ``fixos``, ou nos casos de
-                :meth:`APIScraper.__init_subclass__`.
+            TypeError: Se uma rota paginada não declarar ``$orderby`` em ``fixos`` ou a tabela não
+                tiver ``coluna_id``, ou nos casos de :meth:`APIScraper.__init_subclass__`.
         """
         super().__init_subclass__(**kwargs)
         if hasattr(cls, 'servico'):
             cls.api_raiz = f"{API_OLINDA}/{cls.servico}/versao/{cls.versao}/odata"
-        if any(rota.paginada and '$orderby' not in rota.fixos for rota in cls.rotas.values()):
-            raise TypeError(f"{cls.__name__}: rota paginada do Olinda precisa de '$orderby' em 'fixos'.")
+        paginadas = [rota for rota in cls.rotas.values() if rota.paginada]
+        if any('$orderby' not in rota.fixos for rota in paginadas) or (paginadas and not cls.coluna_id):
+            raise TypeError(
+                f"{cls.__name__}: rota paginada do Olinda precisa de '$orderby' em 'fixos', e a tabela, de 'coluna_id'."
+            )
 
     def __init__(self, debug: bool = True):
         super().__init__(debug)
         self.sleep_time = 1
         # A busca por parte do nome da instituição em todo o período levou 27 s.
         self.timeout = (10, 120)
-        self.query_page_multiplier = self.ITENS_POR_PAGINA
-        self.query_page_increment = -self.ITENS_POR_PAGINA
+        # A página seguinte começa no último registro da anterior (ver _ha_mais_paginas).
+        self.query_page_multiplier = self.ITENS_POR_PAGINA - 1
+        self.query_page_increment = 1 - self.ITENS_POR_PAGINA
+        self._ultimo_registro: dict[str, Any] | None = None
 
     @property
     def query_page_name(self) -> str:
         return '$skip'
 
-    def _set_query_base(self, **kwargs) -> dict[str, Any]:
-        """Monta a URL da rota e a consulta OData, com as condições dos filtros em ``$filter``.
+    def _listas_numa_consulta(self, kwargs: dict[str, Any]) -> Collection[str]:
+        """As listas dos filtros viram ``or`` no ``$filter``."""
+        return self._escolher_rota(kwargs)[1].filtros
+
+    def _dividir_busca(self, **kwargs) -> list[dict[str, Any]]:
+        """Divide como :class:`APIScraper` e parte ao meio a maior lista da consulta que não cabe no endereço.
 
         Args:
             **kwargs: Parâmetros já validados.
 
         Returns:
+            list[dict]: Uma consulta por janela e por parte da lista.
+        """
+        consultas: list[dict[str, Any]] = []
+        fila = super()._dividir_busca(**kwargs)
+        while fila:
+            consulta = fila.pop(0)
+            query = self._set_query_atual(self._set_query_base(**consulta), 1)
+            listas = [nome for nome, valor in consulta.items() if isinstance(valor, list) and len(valor) > 1]
+            if len(self._url) + len(self._codificar(query)) <= TAMANHO_DO_ENDERECO or not listas:
+                consultas.append(consulta)
+                continue
+            maior = max(listas, key=lambda nome: len(consulta[nome]))
+            valores = consulta[maior]
+            meio = len(valores) // 2
+            fila[:0] = [{**consulta, maior: valores[:meio]}, {**consulta, maior: valores[meio:]}]
+        return consultas
+
+    def _montar_query(self, rota: Rota, valores: dict[str, Any]) -> dict[str, Any]:
+        """Monta a consulta OData, com o ``$filter`` fixo da rota e as condições dos filtros.
+
+        Args:
+            rota: A rota da consulta.
+            valores: Parâmetros de ``raspar()``, com as datas já no formato da API.
+
+        Returns:
             dict: Parâmetros comuns a todas as páginas.
         """
-        query = super()._set_query_base(**kwargs)
-        query.pop('itens', None)
-        _, rota = self._escolher_rota(kwargs)
-        condicoes = [query.pop('$filter')] if '$filter' in query else []
-        for modelo in rota.filtros.values():
-            if modelo not in query:
+        query: dict[str, Any] = {**rota.fixos, '$format': 'json'}
+        condicoes = [query['$filter']] if '$filter' in query else []
+        for nome, modelo in rota.filtros.items():
+            valor = valores.get(nome)
+            if valor is None:
                 continue
-            valor = query.pop(modelo)
-            valores = valor if isinstance(valor, list) else [valor]
-            alternativas = " or ".join(modelo.format(literal_odata(item)) for item in valores)
-            condicoes.append(f"({alternativas})" if len(valores) > 1 else alternativas)
+            itens = valor if isinstance(valor, list) else [valor]
+            alternativas = " or ".join(modelo.format(literal_odata(item)) for item in itens)
+            condicoes.append(f"({alternativas})" if len(itens) > 1 else alternativas)
         if condicoes:
             query['$filter'] = " and ".join(condicoes)
         if rota.paginada:
             query['$top'] = self.ITENS_POR_PAGINA
-        query['$format'] = 'json'
         return query
 
+    @staticmethod
+    def _codificar(query: dict[str, Any]) -> str:
+        """A query com o espaço em ``%20``: com o ``+`` do ``requests``, o Olinda recusa o ``$filter``."""
+        return urlencode(query, quote_via=quote)
+
     def _set_r(self, query_atual: dict[str, Any]) -> requests.Response:
-        """Faz a requisição com o espaço em ``%20``: com o ``+`` do ``requests``, o Olinda recusa o ``$filter``."""
-        return self.session.get(self.api_base, params=urlencode(query_atual, quote_via=quote), timeout=self.timeout)
+        """Faz a requisição com a query de :meth:`_codificar`."""
+        return self.session.get(self.api_base, params=self._codificar(query_atual), timeout=self.timeout)
 
-    def _levantar_se_recusada(self, r0: requests.Response) -> None:
-        """Levanta ``APIError`` com a ``mensagem`` do Olinda, que vem em JSON dentro de um comentário.
-
-        Args:
-            r0: Resposta da página 1.
-
-        Raises:
-            APIError: Se o status for de erro (400 ou mais).
-        """
-        if r0.status_code < 400:
-            return
+    def _motivo_da_recusa(self, r0: requests.Response) -> Any:
+        """A ``mensagem`` do Olinda, que vem em JSON dentro de um comentário; sem ela, o começo do corpo."""
         try:
-            detalhe = json.loads(re.sub(r"^/\*|\*/$", "", r0.text.strip()))['mensagem']
+            return json.loads(re.sub(r"^/\*|\*/$", "", r0.text.strip()))['mensagem']
         except (ValueError, KeyError, TypeError):
-            detalhe = r0.text[:TRECHO]
-        raise APIError(
-            f"{self.nome_buscador}: o Olinda recusou a consulta (HTTP {r0.status_code}): {detalhe}",
-            status_code=r0.status_code,
-            response_text=r0.text,
-        )
+            return r0.text[:TRECHO]
 
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
         """Os registros da resposta, na lista ``value``.
@@ -177,7 +203,7 @@ class OlindaAPIScraper(APIScraper):
         return valores
 
     def _find_n_pags(self, r0: requests.Response) -> int:
-        """Diz se a página 1 trouxe registros; as demais páginas saem em :meth:`_baixar_paginas`.
+        """Diz se a página 1 trouxe registros; as demais páginas saem por :meth:`_ha_mais_paginas`.
 
         Args:
             r0: Resposta da página 1.
@@ -189,41 +215,30 @@ class OlindaAPIScraper(APIScraper):
             APIError: Se o Olinda recusar a consulta ou a resposta não for a esperada.
         """
         self._levantar_se_recusada(r0)
+        self._ultimo_registro = None
         return 1 if self._itens(exigir_json(r0, self.nome_buscador)) else 0
 
-    def _baixar_paginas(
-        self, query_base: dict[str, Any], r0: requests.Response, n_pags: int, paginas: range | None = None
-    ) -> str:
-        """Grava a página 1 e, na rota paginada, pede as seguintes até a que vem incompleta.
+    def _ha_mais_paginas(self, r: requests.Response) -> bool:
+        """Segue até a página incompleta e confere se cada uma começa no último registro da anterior.
 
         Args:
-            query_base: Parâmetros de :meth:`_set_query_base`.
-            r0: Resposta da página 1.
-            n_pags: O de :meth:`_find_n_pags`.
-            paginas: Sem uso: as tabelas das APIs não têm ``paginas``.
+            r: Resposta da última página baixada.
 
         Returns:
-            str: Pasta com as páginas baixadas.
+            bool: Se a página veio cheia, na rota paginada.
 
-        Raises:
-            ScraperError: Os erros de :meth:`BaseScraper._baixar_paginas`; a página que falha
-                interrompe a coleta.
-            requests.RequestException: Idem.
+        Warns:
+            UserWarning: Se a página não começa onde a anterior terminou: entrou ou saiu registro
+                durante a coleta, e pode faltar linha.
         """
-        pasta = super()._baixar_paginas(query_base, r0, n_pags, paginas)
-        if not (n_pags and self._paginada):
-            return pasta
-        resposta, pagina = r0, 1
-        try:
-            while len(self._itens(exigir_json(resposta, self.nome_buscador))) >= self.ITENS_POR_PAGINA:
-                pagina += 1
-                resposta = self._request_with_retry(self._set_query_atual(query_base, pagina))
-                self._levantar_se_recusada(resposta)
-                # O total múltiplo do tamanho da página só se descobre pela página seguinte, vazia.
-                if self._itens(exigir_json(resposta, self.nome_buscador)):
-                    self._gravar_pagina(resposta, f"{pasta}/{self.nome_buscador}_{pagina:05d}.json")
-        except BaseException:
-            self.logger.error(f"Coleta interrompida na página {pagina}. {self._onde_ficam_os_arquivos(pasta)}")
-            self._apagar_sem_debug(pasta)
-            raise
-        return pasta
+        if not self._paginada:
+            return False
+        itens = self._itens(exigir_json(r, self.nome_buscador))
+        if self._ultimo_registro is not None and itens[:1] != [self._ultimo_registro]:
+            warnings.warn(
+                f"{self.nome_buscador}: a base do Banco Central mudou durante a coleta, e o resultado pode estar "
+                "incompleto; rode a busca de novo.",
+                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            )
+        self._ultimo_registro = itens[-1] if itens else None
+        return len(itens) >= self.ITENS_POR_PAGINA

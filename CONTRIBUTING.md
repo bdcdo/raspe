@@ -225,7 +225,8 @@ As tabelas do Banco Central (plataforma Olinda, OData) herdam de `OlindaAPIScrap
 ([`src/raspe/olinda_scraper.py`](src/raspe/olinda_scraper.py)) e declaram `servico` e `versao`. Em
 `filtros`, o parâmetro liga à condição OData, com `{}` no lugar do valor (`"cnpj8": "cnpj8 eq {}"`); a base
 junta as condições no `$filter`, e a lista vira um `or` na mesma consulta (`campo_de_ids(..., numa_consulta=True)`).
-A rota paginada declara em `fixos` um `$orderby` sem empates, porque a API não informa o total. A
+A rota paginada declara em `fixos` um `$orderby` sem empates, e a tabela, `coluna_id`: a API não informa o
+total, e cada página começa no último registro da anterior, para acusar a base que mudou no meio. A
 especificação de cada serviço é o `$metadata`: a cópia vai em `tests/apis/`, e o serviço, em `SWAGGERS`, no
 teste de cobertura. A base ainda não atende as funções com parâmetro obrigatório (`/Funcao(p=@p)`).
 

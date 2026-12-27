@@ -11,7 +11,7 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionadas as taxas de juros por instituição financeira do Banco Central, pela API oficial de dados abertos:
   `raspe.bcb_juros_diarios()` (janelas de cinco dias úteis, desde 2012), `raspe.bcb_juros_mensais()` (financiamento
   imobiliário), `raspe.bcb_juros_modalidades()` e `raspe.bcb_juros_periodos()`. A lista de modalidades ou de
-  instituições vai numa consulta só.
+  instituições vai numa consulta só (ou em poucas, se for muito longa).
 - Adicionado `raspe.carf()`, com os acórdãos do CARF e dos antigos Conselhos de Contribuintes (ementa, decisão e
   todos os filtros do portal), e `raspe.carf_inteiro_teor()`, com o PDF do inteiro teor em bytes. `exportacao=True`
   traz até 100 mil acórdãos num pedido só. Um aviso lembra que o filtro de data deixa de fora os acórdãos que o

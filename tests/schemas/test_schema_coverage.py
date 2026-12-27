@@ -598,7 +598,7 @@ _REGISTROS = (
     ),
     Registro(
         scrapers.ScraperBcbJurosModalidades, schemas.InputBcbJurosModalidades, schemas.OutputBcbJurosModalidades,
-        "bcb_juros", _amostras("bcb_juros_modalidades", "typical"),
+        "bcb_juros", _amostras("bcb_juros_modalidades", "typical", "single_page"),
     ),
     Registro(
         scrapers.ScraperBcbJurosPeriodos, schemas.InputBcbJurosPeriodos, schemas.OutputBcbJurosPeriodos,

@@ -11,16 +11,7 @@ from pydantic import AfterValidator, Field
 
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoMaiusculo, campo_de_ids
 
-#: Modalidades só com taxa mensal: ficam em ``raspe.bcb_juros_mensais()``, que as filtra pelo nome.
-MODALIDADES_MENSAIS = {
-    "903101": "Financiamento imobiliário com taxas de mercado - Prefixado",
-    "903201": "Financiamento imobiliário com taxas de mercado - Pós-fixado referenciado em TR",
-    "903203": "Financiamento imobiliário com taxas de mercado - Pós-fixado referenciado em IPCA",
-    "905101": "Financiamento imobiliário com taxas reguladas - Prefixado",
-    "905201": "Financiamento imobiliário com taxas reguladas - Pós-fixado referenciado em TR",
-    "905203": "Financiamento imobiliário com taxas reguladas - Pós-fixado referenciado em IPCA",
-}
-
+#: Modalidades de financiamento imobiliário, só com taxa mensal: os códigos começam com 90.
 ModalidadeMensal = Literal[
     "Financiamento imobiliário com taxas de mercado - Prefixado",
     "Financiamento imobiliário com taxas de mercado - Pós-fixado referenciado em TR",
@@ -39,7 +30,7 @@ def _codigo_de_modalidade_diaria(codigo: str) -> str:
             f"{codigo!r} não é código de modalidade (6 ou 7 dígitos, como '204101'); "
             "a lista está em raspe.bcb_juros_modalidades()."
         )
-    if codigo in MODALIDADES_MENSAIS:
+    if codigo.startswith("90"):
         raise ValueError(f"a modalidade {codigo!r} só tem taxa mensal: use raspe.bcb_juros_mensais().")
     return codigo
 
@@ -85,10 +76,9 @@ class InputBcbJurosDiarios(_InstituicaoMixin, IntervaloDatasMixin):
 class InputBcbJurosMensais(_InstituicaoMixin, IntervaloDatasMixin):
     """Parâmetros de ``ScraperBcbJurosMensais.raspar()``. Os meses das duas datas entram inteiros."""
 
-    modalidade: ModalidadeMensal | list[ModalidadeMensal] | None = Field(
-        default=None,
-        description="Modalidade de financiamento imobiliário, ou lista delas, numa consulta só.",
-        examples=["Financiamento imobiliário com taxas de mercado - Prefixado"],
+    modalidade: ModalidadeMensal | list[ModalidadeMensal] | None = campo_de_ids(
+        "Modalidade de financiamento imobiliário.", "Financiamento imobiliário com taxas de mercado - Prefixado",
+        numa_consulta=True,
     )
 
 
@@ -109,7 +99,11 @@ class InputBcbJurosModalidades(_TipoModalidadeMixin):
 
 
 class InputBcbJurosPeriodos(_TipoModalidadeMixin, IntervaloDatasMixin):
-    """Parâmetros de ``ScraperBcbJurosPeriodos.raspar()``. O período filtra o início de cada janela."""
+    """Parâmetros de ``ScraperBcbJurosPeriodos.raspar()``.
+
+    O período filtra o início de cada janela, e o mês começa no dia 1: com ``data_inicio`` no meio
+    do mês, ele fica de fora.
+    """
 
 
 class _TipoModalidade(OutputRaiz):

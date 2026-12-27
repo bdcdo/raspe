@@ -10,17 +10,19 @@ Cobre ``raspe.bcb_juros_diarios()``, ``bcb_juros_mensais()``, ``bcb_juros_modali
 Sem ``--saida``, os samples vão para ``tests/bcb_juros/samples/<fábrica>/`` e sobrescrevem os commitados.
 
 A página de verdade tem 20 mil registros. Para o sample caber no repositório, a captura (e o contrato) usa
-páginas de ``ITENS_NO_SAMPLE``. O Olinda não informa o total; os registros de cada cenário, em 27/12/2026:
+páginas de ``ITENS_NO_SAMPLE``, e cada uma repete o último registro da anterior. O Olinda não informa o
+total; os registros de cada cenário, em 27/12/2026:
 
-- ``bcb_juros_diarios/page_01.json`` e ``page_02.json``: cartão rotativo na janela de 2017-06-01, 48 (30 + 18).
+- ``bcb_juros_diarios/page_01.json`` e ``page_02.json``: cartão rotativo na janela de 2017-06-01, 48 (30 + 19).
 - ``bcb_juros_diarios/single_page.json``: capital de giro pós-fixado, pessoa jurídica, na janela de 2024-01-09, 24.
 - ``bcb_juros_diarios/no_results.json``: o mesmo cartão em 1990, 0.
-- ``bcb_juros_mensais/page_01.json`` e ``page_02.json``: janeiro de 2024, 39 (30 + 9).
+- ``bcb_juros_mensais/page_01.json`` e ``page_02.json``: janeiro de 2024, 39 (30 + 10).
 - ``bcb_juros_mensais/single_page.json``: a Caixa em janeiro de 2024, 6.
 - ``bcb_juros_mensais/no_results.json``: 1990, 0.
 - ``bcb_juros_modalidades/typical.json``: todas, 29.
+- ``bcb_juros_modalidades/single_page.json``: as de pessoa jurídica.
 - ``bcb_juros_modalidades/no_results.json``: pessoa jurídica com taxa mensal, 0.
-- ``bcb_juros_periodos/page_01.json`` e ``page_02.json``: maio e junho de 2017, 45 (30 + 15).
+- ``bcb_juros_periodos/page_01.json`` e ``page_02.json``: maio e junho de 2017, 45 (30 + 16).
 - ``bcb_juros_periodos/single_page.json``: as janelas da primeira semana de junho de 2017, 5.
 - ``bcb_juros_periodos/no_results.json``: 1990, 0.
 """
@@ -59,6 +61,7 @@ MENSAIS = (
 )
 MODALIDADES = (
     ("typical.json", {}, 1),
+    ("single_page.json", {"codigo_segmento": "2"}, 1),
     ("no_results.json", {"codigo_segmento": "2", "tipo_modalidade": "M"}, 1),
 )
 PERIODOS = (

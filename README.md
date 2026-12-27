@@ -1241,7 +1241,7 @@ imobiliario = raspe.bcb_juros_mensais().raspar(data_inicio="2024-01-01", data_fi
 
 | Parâmetro | Tabelas | O que filtra |
 |-----------|---------|--------------|
-| `data_inicio`, `data_fim` | todas, menos as modalidades | o primeiro dia da janela; nas mensais, os meses das duas datas entram inteiros |
+| `data_inicio`, `data_fim` | todas, menos as modalidades | o primeiro dia da janela; nas mensais, os meses das duas datas entram inteiros; nos períodos, o mês conta pelo dia 1 |
 | `codigo_modalidade` | diárias | código da modalidade, ou lista de códigos |
 | `modalidade` | mensais | nome da modalidade de financiamento imobiliário, ou lista |
 | `codigo_segmento` | diárias e modalidades | `"1"` para pessoa física, `"2"` para pessoa jurídica |
@@ -1254,7 +1254,7 @@ Regras que mudam o resultado:
 - **As janelas se sobrepõem.** Há uma janela para cada dia útil, e cada uma cobre cinco. Para uma série sem sobreposição, escolha uma janela a cada cinco (as datas estão em `raspe.bcb_juros_periodos()`).
 - **O nome da instituição é o atual**, também nas taxas antigas. Prefira o `cnpj8`. Na busca pelo nome, os acentos contam: `"ITAÚ"` não acha `BCO ITAUCARD`.
 - **As taxas diárias pedem ao menos um filtro**, porque a base inteira tem milhões de linhas. Um trimestre com todas as modalidades tem cerca de 48 mil.
-- A lista de códigos, de CNPJs ou de nomes vai numa consulta só.
+- A lista de códigos, de CNPJs ou de nomes vai numa consulta só, ou em poucas, se passar de cerca de 200 itens.
 
 ### CFM (Conselho Federal de Medicina)
 

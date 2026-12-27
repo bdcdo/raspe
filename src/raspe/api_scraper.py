@@ -122,6 +122,8 @@ class Rota:
             API devolve só uma janela padrão (o ano corrente, os últimos meses), sem
             avisar, e ``raspar()`` recusa a busca. Cada um tem de estar em ``filtros`` ou
             no caminho.
+        sem_nenhum: O que acontece sem nenhum filtro de ``exige_um_de``, para a mensagem do
+            erro, onde o motivo não é a janela padrão.
         corpo_vazio_sem_registros: A API responde 200 sem corpo quando não há
             registro (reunião de comissão inexistente, sessão plenária sem pauta):
             a consulta sai sem linhas. Nas demais rotas, o corpo vazio é erro.
@@ -169,6 +171,7 @@ class Rota:
     formato_data: str = "%Y-%m-%d"
     dispensam_periodo: tuple[str, ...] = ()
     exige_um_de: tuple[str, ...] = ()
+    sem_nenhum: str = "a API devolve só uma janela padrão, sem avisar que cortou o resultado"
     corpo_vazio_sem_registros: bool = False
     padrao_id: str | None = None
     formatos: dict[str, str] = field(default_factory=dict)
@@ -678,8 +681,7 @@ class APIScraper(BaseScraper):
             *outros, ultimo = [f"'{nome}'" for nome in rota.exige_um_de]
             nomes = f"{', '.join(outros)} ou {ultimo}" if outros else ultimo
             raise ValidationError(
-                f"{metodo} precisa de {nomes} {onde}: sem nenhum deles, a API devolve só uma janela padrão, sem "
-                "avisar que cortou o resultado."
+                f"{metodo} precisa de {nomes} {onde}: sem nenhum deles, {rota.sem_nenhum}."
             )
         if rota.exige_periodo and not rota.periodo_livre(kwargs) and not kwargs.get('data_inicio'):
             livres = f" ou um destes filtros: {list(rota.dispensam_periodo)}" if rota.dispensam_periodo else ""
@@ -858,6 +860,18 @@ class APIScraper(BaseScraper):
         self._url = self.api_raiz + caminho.format(**{
             nome: quote(str(valor), safe="/" if nome in grupos else "") for nome, valor in no_caminho.items()
         })
+        return self._montar_query(rota, valores)
+
+    def _montar_query(self, rota: Rota, valores: dict[str, Any]) -> dict[str, Any]:
+        """Junta os parâmetros fixos da rota, os filtros com valor e, na rota paginada, o tamanho da página.
+
+        Args:
+            rota: A rota da consulta.
+            valores: Parâmetros de ``raspar()``, com as datas já no formato da API.
+
+        Returns:
+            dict: Parâmetros comuns a todas as páginas da consulta.
+        """
         query: dict[str, Any] = dict(rota.fixos)
         # Vai todo filtro com valor, também o 0: periodo_livre conta o filtro presente, e tirá-lo da query
         # devolveria a janela padrão da API sem o filtro.

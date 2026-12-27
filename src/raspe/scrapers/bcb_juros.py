@@ -15,10 +15,9 @@ Exemplo:
     ... )
 """
 
-from typing import Any, ClassVar
+from typing import ClassVar
 
 from ..api_scraper import Rota
-from ..exceptions import ValidationError
 from ..olinda_scraper import OlindaAPIScraper
 from ..schemas.bcb_juros import (
     InputBcbJurosDiarios,
@@ -79,27 +78,11 @@ class ScraperBcbJurosDiarios(_ScraperBcbJuros):
             '$filter': "not startswith(codigoModalidade,'90')",
             '$orderby': "InicioPeriodo,codigoModalidade,codigoSegmento,Posicao,cnpj8",
         },
+        exige_um_de=(
+            'codigo_modalidade', 'cnpj8', 'instituicao_financeira', 'codigo_segmento', 'data_inicio', 'data_fim',
+        ),
+        sem_nenhum="a busca baixaria a base inteira, com milhões de linhas",
     )}
-
-    def _validar_parametros(self, **kwargs) -> dict[str, Any]:
-        """Valida os parâmetros e recusa a busca sem filtro.
-
-        Args:
-            **kwargs: Parâmetros de ``raspar()``.
-
-        Returns:
-            dict: Parâmetros validados.
-
-        Raises:
-            ValidationError: Se algum parâmetro for inválido, ou se não vier nenhum.
-        """
-        kwargs = super()._validar_parametros(**kwargs)
-        if all(valor is None for valor in kwargs.values()):
-            raise ValidationError(
-                f"{type(self).__name__}.raspar() precisa de ao menos um filtro: a base inteira tem milhões de linhas. "
-                f"Filtros: {', '.join(kwargs)}."
-            )
-        return kwargs
 
 
 class ScraperBcbJurosMensais(_ScraperBcbJuros):
@@ -145,6 +128,7 @@ class ScraperBcbJurosPeriodos(_ScraperBcbJuros):
     nome = "BCB_JUROS_PERIODOS"
     schema_entrada = InputBcbJurosPeriodos
     schema_saida = OutputBcbJurosPeriodos
+    coluna_id = ('inicio_periodo', 'tipo_modalidade')
     rotas = {None: Rota(
         "/ConsultaDatas",
         paginada=True,

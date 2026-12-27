@@ -3,20 +3,24 @@
 Os samples têm páginas de ``ITENS_NO_SAMPLE`` registros, e a fixture põe a base nesse tamanho.
 """
 
+import json
+import re
+from typing import get_args
+
 import pytest
 import responses
 from responses import matchers, registries
 
 import raspe
 from raspe.exceptions import APIError, ValidationError
-from raspe.olinda_scraper import OlindaAPIScraper
+from raspe.olinda_scraper import TAMANHO_DO_ENDERECO, OlindaAPIScraper
 from raspe.schemas import (
     OutputBcbJurosDiarios,
     OutputBcbJurosMensais,
     OutputBcbJurosModalidades,
     OutputBcbJurosPeriodos,
 )
-from raspe.schemas.bcb_juros import MODALIDADES_MENSAIS
+from raspe.schemas.bcb_juros import ModalidadeMensal
 from raspe.utils import API_OLINDA
 from tests._helpers import amostra_api
 from tests.fixtures.capture.bcb_juros import CARTAO, ITENS_NO_SAMPLE, JANEIRO, MAIO_E_JUNHO
@@ -48,7 +52,7 @@ def registrar(rota: str, amostra: str | bytes, filtro: str | None, pagina: int =
         query["$filter"] = filtro
     if rota in ORDENS:
         query |= {
-            "$orderby": ORDENS[rota], "$top": str(ITENS_NO_SAMPLE), "$skip": str((pagina - 1) * ITENS_NO_SAMPLE),
+            "$orderby": ORDENS[rota], "$top": str(ITENS_NO_SAMPLE), "$skip": str((pagina - 1) * (ITENS_NO_SAMPLE - 1)),
         }
     responses.add(
         responses.GET, f"{RAIZ}/{rota}",
@@ -123,8 +127,9 @@ class TestDiarios:
 
     @responses.activate
     @pytest.mark.parametrize(("parametros", "motivo"), [
-        ({}, "ao menos um filtro"),
+        ({}, "base inteira"),
         ({"codigo_modalidade": "903101"}, "bcb_juros_mensais"),
+        ({"codigo_modalidade": "903202"}, "bcb_juros_mensais"),
         ({"codigo_modalidade": "cartão"}, "não é código de modalidade"),
         ({"cnpj8": "27.098.060/0001-45"}, "raiz do CNPJ"),
         ({"cnpj8": ["27098060", "0"]}, "raiz do CNPJ"),
@@ -136,10 +141,36 @@ class TestDiarios:
             raspe.bcb_juros_diarios().raspar(**parametros)
 
     @responses.activate(registry=registries.OrderedRegistry, assert_all_requests_are_fired=True)
-    def test_total_multiplo_da_pagina_termina_na_vazia(self):
+    def test_pagina_final_so_com_o_registro_comum(self):
+        ultimo = json.loads(amostra_api("bcb_juros_diarios/page_01.json"))["value"][-1:]
         registrar("ConsultaUnificada", "bcb_juros_diarios/page_01", FILTRO_CARTAO)
-        registrar("ConsultaUnificada", "bcb_juros_diarios/no_results", FILTRO_CARTAO, pagina=2)
+        registrar("ConsultaUnificada", json.dumps({"value": ultimo}).encode(), FILTRO_CARTAO, pagina=2)
         assert len(raspe.bcb_juros_diarios().raspar(**CARTAO)) == ITENS_NO_SAMPLE
+
+    @responses.activate(registry=registries.OrderedRegistry, assert_all_requests_are_fired=True)
+    @pytest.mark.parametrize("movimento", ["entrou", "saiu"])
+    def test_base_que_muda_entre_as_paginas_avisa(self, movimento):
+        """A página 2 que não começa no último registro da 1 mostra que as posições andaram."""
+        pagina_1, pagina_2 = (
+            json.loads(amostra_api(f"bcb_juros_diarios/{nome}.json"))["value"] for nome in ("page_01", "page_02")
+        )
+        itens = pagina_1[-2:-1] + pagina_2 if movimento == "entrou" else pagina_2[1:]
+        registrar("ConsultaUnificada", "bcb_juros_diarios/page_01", FILTRO_CARTAO)
+        registrar("ConsultaUnificada", json.dumps({"value": itens}).encode(), FILTRO_CARTAO, pagina=2)
+        with pytest.warns(UserWarning, match="mudou durante a coleta"):
+            raspe.bcb_juros_diarios().raspar(**CARTAO)
+
+    @responses.activate
+    def test_lista_que_nao_cabe_no_endereco_vai_em_partes(self):
+        """O servidor responde 414 acima de cerca de 8 KB. Cada CNPJ vai uma vez só."""
+        responses.add(responses.GET, DIARIOS, body=amostra_api("bcb_juros_diarios/no_results.json"))
+        cnpjs = [f"{numero:08d}" for numero in range(500)]
+        raspe.bcb_juros_diarios().raspar(cnpj8=cnpjs, codigo_modalidade=["204101", "215101"])
+        enderecos = [chamada.request.url for chamada in responses.calls]
+        assert len(enderecos) > 1
+        assert max(map(len, enderecos)) <= TAMANHO_DO_ENDERECO + 1  # o "?"
+        assert [c for url in enderecos for c in re.findall(r"cnpj8%20eq%20%27(\d{8})%27", url)] == cnpjs
+        assert all("204101" in url and "215101" in url for url in enderecos)
 
     @responses.activate
     @pytest.mark.parametrize("debug", [True, False])
@@ -176,11 +207,11 @@ class TestMensais:
         assert list(df.columns) == OutputBcbJurosMensais.colunas()
         assert len(df) == 39
         assert set(df["ano_mes"]) == {"2024-01"}
-        assert set(df["modalidade"]) <= set(MODALIDADES_MENSAIS.values())
+        assert set(df["modalidade"]) <= set(get_args(ModalidadeMensal))
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
-        nome = MODALIDADES_MENSAIS["903101"]
+        nome = get_args(ModalidadeMensal)[0]
         registrar(
             "TaxasJurosMensalPorMes", "bcb_juros_mensais/single_page",
             f"Modalidade eq '{nome}' and cnpj8 eq '00360305'",
@@ -205,9 +236,15 @@ class TestModalidades:
         assert len(df) == 29
         # As mensais do schema, que as taxas diárias recusam, são as da API.
         mensais = df[df["tipo_modalidade"] == "M"]
-        assert dict(zip(mensais["codigo_modalidade"], mensais["modalidade"])) == MODALIDADES_MENSAIS
+        assert set(mensais["modalidade"]) == set(get_args(ModalidadeMensal))
         assert set(mensais["codigo_modalidade"]) == set(df["codigo_modalidade"][
             df["codigo_modalidade"].str.startswith("90")])
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_single_page(self):
+        registrar("ParametrosConsulta", "bcb_juros_modalidades/single_page", "codigoSegmento eq '2'")
+        df = raspe.bcb_juros_modalidades().raspar(codigo_segmento="2")
+        assert set(df["segmento"]) == {"Pessoa Jurídica"}
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
@@ -243,11 +280,13 @@ class TestPeriodos:
         assert list(df.columns) == OutputBcbJurosPeriodos.colunas()
 
 
-def test_rota_paginada_sem_ordem_e_recusada():
-    """Sem ordenação estável, as páginas repetiriam e pulariam linhas."""
+@pytest.mark.parametrize("falta", ["ordem", "id"])
+def test_rota_paginada_sem_ordem_ou_sem_id_e_recusada(falta):
+    """Sem ordenação estável, as páginas repetiriam e pulariam linhas; sem id, o registro comum sairia repetido."""
     from raspe.api_scraper import Rota
 
     with pytest.raises(TypeError, match="orderby"):
         type("Solta", (OlindaAPIScraper,), {
-            "servico": "x", "versao": "v1", "rotas": {None: Rota("/X", paginada=True)},
+            "servico": "x", "versao": "v1", "coluna_id": None if falta == "id" else "x",
+            "rotas": {None: Rota("/X", paginada=True, fixos={} if falta == "ordem" else {"$orderby": "x"})},
         })
