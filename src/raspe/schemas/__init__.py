@@ -111,6 +111,7 @@ from .camara_votacoes import (
     OutputCamaraVotos,
 )
 from .capes import InputCapes, OutputCapes
+from .carf import InputCarf, InputCarfInteiroTeor, OutputCarf, OutputCarfInteiroTeor
 from .cfm import InputCFM, OutputCFM
 from .datalegis import InputDatalegis, OutputDatalegis
 from .folha import InputFolha, OutputFolha
@@ -398,6 +399,8 @@ __all__ = [
     "InputCamaraProposicoes",
     "InputCamaraVotacoes",
     "InputCapes",
+    "InputCarf",
+    "InputCarfInteiroTeor",
     "InputDatalegis",
     "InputFolha",
     "InputIpea",
@@ -531,6 +534,8 @@ __all__ = [
     "OutputCamaraVotacoesDetalhes",
     "OutputCamaraVotos",
     "OutputCapes",
+    "OutputCarf",
+    "OutputCarfInteiroTeor",
     "OutputDatalegis",
     "OutputFolha",
     "OutputIpea",
