@@ -143,6 +143,7 @@ class BaseScraper(AbstractScraper):
             dfs: list[pd.DataFrame] = []
             erros: list[tuple[Any, Exception]] = []
             nao_tentados: list[Any] = []
+            self._preparar_lista(kwargs[key])
             for i, val in enumerate(kwargs[key]):
                 self.logger.info(f"Iniciando raspagem para {key}={val}")
                 loop_kwargs = {**static_kwargs, key: val}
@@ -181,6 +182,16 @@ class BaseScraper(AbstractScraper):
             # vazio (colunas object) com os demais alargaria os tipos das colunas.
             return pd.concat([df for df in dfs if not df.empty] or dfs, ignore_index=True)
         return super()._raspar(**kwargs)
+
+    def _preparar_lista(self, valores: list[Any] | tuple[Any, ...]) -> None:
+        """Roda antes da busca por lista; por padrão, não faz nada.
+
+        A subclasse sobrescreve quando a fonte dá de uma vez o que a lista pediria item a item.
+        O que ela não preparar segue item a item, em :meth:`_coletar`.
+
+        Args:
+            valores: Os valores da lista, na ordem em que vieram.
+        """
 
     def _resultado_da_lista_vazia(self) -> pd.DataFrame:
         """O resultado da busca por lista sem nenhum DataFrame coletado (a lista vazia), sem linhas.

@@ -15,7 +15,15 @@ Exemplo:
     >>> votos = raspe.camara_votos().raspar(id_votacao=list(votacoes["id"]))
 """
 
+from abc import abstractmethod
+from datetime import date, timedelta
+
+import pandas as pd
+import requests
+
 from ..api_scraper import FILTROS_DE_DATA, ORDEM_POR_ID, CamaraAPIScraper, Rota
+from ..base_scraper import BaseScraper
+from ..exceptions import ScraperError
 from ..schemas.camara_votacoes import (
     InputCamaraPorVotacao,
     InputCamaraVotacoes,
@@ -24,6 +32,8 @@ from ..schemas.camara_votacoes import (
     OutputCamaraVotacoesDetalhes,
     OutputCamaraVotos,
 )
+from .camara_arquivos import ScraperCamaraArquivos
+from .camara_deputados import ScraperCamaraListaDeputados, legislaturas_do_ano
 
 
 class ScraperCamaraVotacoes(CamaraAPIScraper):
@@ -82,22 +92,177 @@ class ScraperCamaraVotacoesDetalhes(CamaraAPIScraper):
     rotas = {'id_votacao': Rota("/votacoes/{id}")}
 
 
-class ScraperCamaraVotos(CamaraAPIScraper):
+class _PorVotacaoComArquivo(CamaraAPIScraper):
+    """Base das tabelas por votação que leem os arquivos anuais da Câmara quando a lista de ids é longa.
+
+    A API pede uma consulta por votação, e quase todas são simbólicas, sem votos nem
+    orientações: em 2024 são 10.372 votações, 448 com votos (visto em 2026-12-27). Com
+    ``MINIMO_PARA_ARQUIVO`` ids ou mais, o raspador acha o ano da primeira votação, lê os
+    arquivos daquele ano (os de ``raspe.camara_arquivos()``) e só pede à API o que eles não
+    resolvem: votação fora do arquivo, dos últimos dias ou de ano com poucos ids na lista. Se
+    um arquivo falhar, a coleta segue pela API, com aviso no log. O resultado é o mesmo.
+    """
+
+    schema_entrada = InputCamaraPorVotacao
+
+    # Abaixo disso, a consulta do ano e a lista de votações dele (6 MB em 2024) não compensam.
+    MINIMO_PARA_ARQUIVO = 20
+    # A Câmara refaz os arquivos uma vez por dia: as votações mais novas vão à API.
+    DIAS_FORA_DO_ARQUIVO = 2
+
+    def __init__(self, debug: bool = True):
+        super().__init__(debug)
+        self._prontas: dict[str, pd.DataFrame] = {}
+
+    @abstractmethod
+    def _ler_do_arquivo(self, votacoes: pd.DataFrame, ano: int) -> dict[str, pd.DataFrame]:
+        """As linhas das votações que os arquivos do ano resolvem.
+
+        Args:
+            votacoes: As votações pedidas que estão no arquivo ``votacoes`` do ano.
+            ano: Ano dos arquivos.
+
+        Returns:
+            dict: Votação -> linhas, iguais às que a API daria.
+        """
+        ...
+
+    def _coletar(self, **kwargs) -> pd.DataFrame:
+        """Devolve as linhas já lidas do arquivo ou, sem elas, pede a votação à API."""
+        pronta = self._prontas.pop(kwargs['id_votacao'], None)
+        return super()._coletar(**kwargs) if pronta is None else pronta
+
+    def _preparar_lista(self, valores: list[str] | tuple[str, ...]) -> None:
+        """Lê os arquivos de um ano por vez, enquanto a lista tiver ids bastantes para compensar.
+
+        Args:
+            valores: As votações pedidas, sem repetição.
+        """
+        self._prontas = {}
+        ids = list(valores)
+        limite = (date.today() - timedelta(days=self.DIAS_FORA_DO_ARQUIVO)).isoformat()
+        lidos: set[int] = set()
+        try:
+            while len(ids) >= self.MINIMO_PARA_ARQUIVO:
+                primeira = self._pedir_a(ScraperCamaraVotacoesDetalhes(debug=self.debug), id_votacao=ids[0])
+                ano = int(primeira['data'].iloc[0][:4])
+                if ano in lidos:
+                    return
+                lidos.add(ano)
+                votacoes = self._arquivo('votacoes', ano)
+                votacoes = votacoes[votacoes['id'].isin(ids) & votacoes['data'].lt(limite)]
+                if len(votacoes) < self.MINIMO_PARA_ARQUIVO:
+                    return
+                self._prontas.update(self._ler_do_arquivo(votacoes, ano))
+                do_ano = set(votacoes['id'])
+                ids = [id_votacao for id_votacao in ids[1:] if id_votacao not in do_ano]
+        except (ScraperError, requests.RequestException, KeyError, ValueError) as e:
+            self.logger.warning(
+                f"Os arquivos anuais da Câmara não serviram ({type(e).__name__}: {e}); seguindo pela API"
+            )
+
+    def _pedir_a(self, raspador: BaseScraper, **parametros: str | int) -> pd.DataFrame:
+        """Coleta com outro raspador da Câmara, com a pausa deste antes e depois."""
+        with self._intervalo.pedido(self.sleep_time):
+            return raspador.raspar(**parametros)
+
+    def _arquivo(self, arquivo: str, ano: int) -> pd.DataFrame:
+        """Um arquivo anual da Câmara, com as colunas como texto."""
+        return self._pedir_a(ScraperCamaraArquivos(debug=self.debug), arquivo=arquivo, ano=ano)
+
+    def _sem_linhas(self) -> pd.DataFrame:
+        """O resultado da votação que não tem registros, com as colunas e os dtypes da tabela."""
+        return self._resultado_da_lista_vazia()
+
+
+class ScraperCamaraVotos(_PorVotacaoComArquivo):
     """Votos de cada deputado nas votações nominais da Câmara (``/votacoes/{id}/votos``).
 
     Votação simbólica não tem votos registrados: a API devolve lista vazia.
+
+    O arquivo ``votacoesVotos`` traz os mesmos campos da API, menos o e-mail, que ela dá só a
+    quem está na legislatura atual, igual ao da lista de deputados (505 de 505 numa comparação
+    com votações de 2021, em 2026-12-27). A API ordena os votos do mais novo para o mais antigo
+    e, no empate, pelo id do deputado. Como nada disso é documentado, a maior votação da lista
+    vai também à API, e o arquivo de votos só é usado se der as mesmas linhas.
     """
 
+    # O arquivo de votos é grande (39 MB em 2024, 107 MB em 2021): com menos nominais, a API é mais rápida.
+    MINIMO_DE_NOMINAIS = 50
+
     nome = "CAMARA_VOTOS"
-    schema_entrada = InputCamaraPorVotacao
     schema_saida = OutputCamaraVotos
     rotas = {'id_votacao': Rota("/votacoes/{id}/votos")}
 
+    def _ler_do_arquivo(self, votacoes: pd.DataFrame, ano: int) -> dict[str, pd.DataFrame]:
+        """As simbólicas, sem linhas, e as nominais, se forem bastantes para compensar o arquivo de votos.
 
-class ScraperCamaraOrientacoes(CamaraAPIScraper):
-    """Orientação de voto das lideranças nas votações da Câmara (``/votacoes/{id}/orientacoes``)."""
+        Args:
+            votacoes: As votações pedidas que estão no arquivo ``votacoes`` do ano.
+            ano: Ano dos arquivos.
+
+        Returns:
+            dict: Votação -> votos. Ficam de fora, para a API, a nominal cujos votos não somam a
+            contagem e, se a votação conferida der diferente, todas as nominais.
+        """
+        contagem = votacoes.set_index('id')[['votos_sim', 'votos_nao', 'votos_outros']].astype(int).sum(axis=1)
+        nominais = contagem[contagem > 0]
+        prontas: dict[str, pd.DataFrame] = dict.fromkeys(
+            contagem.index.difference(nominais.index), self._sem_linhas()
+        )
+        if len(nominais) < self.MINIMO_DE_NOMINAIS:
+            return prontas
+
+        votos = self._arquivo('votacoesVotos', ano)
+        votos = votos[votos['id_votacao'].isin(nominais.index)].rename(
+            columns={'voto': 'tipo_voto', 'data_hora_voto': 'data_registro_voto'}
+        )
+        votos['deputado_id'] = votos['deputado_id'].astype(int)
+        votos['deputado_email'] = votos['deputado_id'].map(self._emails())
+        votos = self._tipar(votos[OutputCamaraVotos.colunas()]).sort_values(
+            ['data_registro_voto', 'deputado_id'], ascending=[False, True]
+        )
+        do_arquivo = {
+            str(id_votacao): linhas.reset_index(drop=True)
+            for id_votacao, linhas in votos.groupby('id_votacao', sort=False)
+            if len(linhas) == nominais[id_votacao]
+        }
+        conferida = str(nominais.idxmax())
+        da_api = self._coletar(id_votacao=conferida)[OutputCamaraVotos.colunas()]
+        if conferida not in do_arquivo or not da_api.equals(do_arquivo[conferida]):
+            self.logger.warning(f"O arquivo de votos de {ano} difere da API na votação {conferida}; seguindo pela API")
+            return prontas
+        return {**prontas, **do_arquivo}
+
+    def _emails(self) -> pd.Series:
+        """O e-mail dos deputados da legislatura atual, pelo id."""
+        # A legislatura começa em 1º de fevereiro: em janeiro, 31 dias antes de hoje ainda é o ano anterior.
+        legislatura = legislaturas_do_ano((date.today() - timedelta(days=31)).year).split(",")[-1]
+        deputados = self._pedir_a(ScraperCamaraListaDeputados(debug=self.debug), id_legislatura=int(legislatura))
+        emails: pd.Series = deputados.drop_duplicates('id', keep='last').set_index('id')['email']
+        return emails
+
+
+class ScraperCamaraOrientacoes(_PorVotacaoComArquivo):
+    """Orientação de voto das lideranças nas votações da Câmara (``/votacoes/{id}/orientacoes``).
+
+    O arquivo ``votacoesOrientacoes`` não traz o tipo nem o código da liderança: serve só para
+    saber que votações têm orientação (442 em 2024), e a API é consultada só para elas.
+    """
 
     nome = "CAMARA_ORIENTACOES"
-    schema_entrada = InputCamaraPorVotacao
     schema_saida = OutputCamaraOrientacoes
     rotas = {'id_votacao': Rota("/votacoes/{id}/orientacoes")}
+
+    def _ler_do_arquivo(self, votacoes: pd.DataFrame, ano: int) -> dict[str, pd.DataFrame]:
+        """As votações sem orientação, sem linhas; as demais ficam para a API.
+
+        Args:
+            votacoes: As votações pedidas que estão no arquivo ``votacoes`` do ano.
+            ano: Ano dos arquivos.
+
+        Returns:
+            dict: Votação -> nenhuma linha.
+        """
+        orientadas = set(self._arquivo('votacoesOrientacoes', ano)['id_votacao'])
+        return dict.fromkeys(set(votacoes['id']) - orientadas, self._sem_linhas())
