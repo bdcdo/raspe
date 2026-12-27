@@ -1353,6 +1353,7 @@ Os ids aceitam um valor ou uma lista: o raspe faz uma consulta por item e põe o
 - O filtro de data da API deixa de fora quase todas as votações do último dia do período. O raspe pede até o dia seguinte e tira do resultado o que passa de `data_fim`.
 - `id_proposicao` e `id_evento` trazem todas as votações de uma vez e não aceitam filtro de data: filtre o DataFrame depois.
 - Votação simbólica não tem votos registrados: `camara_votos()` devolve um DataFrame vazio para ela.
+- Com 20 votações ou mais na lista, `camara_votos()` e `camara_orientacoes()` leem os arquivos anuais da Câmara (o de votos, a partir de 50 votações nominais no ano) e só pedem à API o que falta neles: os votos de todas as votações de um ano saem em segundos. O resultado é o mesmo. Com `debug=True`, os arquivos (até 110 MB por ano) ficam na pasta de downloads.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

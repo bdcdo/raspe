@@ -246,6 +246,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
+- Modificadas `raspe.camara_votos()` e `raspe.camara_orientacoes()`: a lista de 20 votações ou mais usa os arquivos
+  anuais da Câmara, com o mesmo resultado, e só pede à API o que eles não trazem. Os votos das 10.372 votações de 2024
+  saem em 13 requisições (era uma por votação).
 - Modificada a página de `raspe.receita()`, de 200 para 1.000 atos, o máximo da API: a coleta inteira sai com até
   cinco vezes menos requisições e as mesmas linhas. Com `paginas`, a página continua com 200 atos.
 - Modificada a busca por período de `raspe.senado_reunioes()`: a consulta de um dia só vai à agenda do dia
