@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 
 from pydantic import BeforeValidator, Field, field_validator, model_validator
 
+from ..utils import ler_busca
 from .base import (
     Dia,
     InputBase,
@@ -73,7 +74,9 @@ class InputCarf(PaginasMixin, IntervaloDatasMixin, PesquisaComOperadoresMixin):
     )
     texto_decisao: TextoAparado = Field(
         default="",
-        description="Palavras do texto da decisão (a coluna `decisao`); vazio não filtra.",
+        description=(
+            "Palavras do texto da decisão (a coluna `decisao`), com os operadores de `pesquisa`; vazio não filtra."
+        ),
         examples=["stock options"],
     )
     ano_sessao: int | None = Field(
@@ -114,6 +117,13 @@ class InputCarf(PaginasMixin, IntervaloDatasMixin, PesquisaComOperadoresMixin):
         ),
         examples=[True],
     )
+
+    @field_validator("texto_decisao")
+    @classmethod
+    def _conferir_operadores_da_decisao(cls, texto: str) -> str:
+        """Recusa a busca malformada, como em ``pesquisa``."""
+        ler_busca(texto)
+        return texto
 
     @field_validator("mes_publicacao")
     @classmethod

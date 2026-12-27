@@ -1187,7 +1187,7 @@ Os filtros de data deixam de fora os acórdãos que o portal cadastrou sem a dat
 Os filtros:
 
 - `data_inicio` e `data_fim`: data de publicação; `data_sessao_inicio` e `data_sessao_fim`: data do julgamento. Há também `ano_publicacao`, `mes_publicacao` (AAAAMM) e `ano_sessao`.
-- `processo`, `acordao`, `secao`, `texto_decisao` (palavras do texto da decisão).
+- `processo`, `acordao`, `secao`, `texto_decisao` (palavras do texto da decisão, com os operadores de `pesquisa`).
 - `camara`, `turma` e `relator`: o nome inteiro, sem diferenciar maiúsculas nem acentos. O portal grava o mesmo nome em várias grafias, e o raspador busca todas. O nome que o portal não tem levanta `ValidationError`, com os parecidos.
 
 O portal entrega até 20 mil acórdãos por busca, e um aviso diz quando ela passa disso. Para volumes grandes, `exportacao=True` traz até 100 mil num pedido só (acima disso, o portal recusa), com duas diferenças: exige `data_sessao_inicio` e `data_sessao_fim`, deixando de fora os acórdãos sem data de sessão no período, e não traz `id`, `arquivo_pdf` nem `url_pdf`, sem os quais não há como baixar o PDF.

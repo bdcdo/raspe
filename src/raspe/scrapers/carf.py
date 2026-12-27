@@ -74,6 +74,8 @@ class ScraperCarf(_RecusaDoCarf):
       raspador os recusa.
     - ``AND`` e ``OR`` misturados sem parênteses perdem um lado do ``OR``: ``stock AND options OR
       drawback`` dá 260 acórdãos, e só ``stock AND options``, 257. O raspador põe os parênteses.
+    - ``texto_decisao`` segue as mesmas regras: em 2021, ``“negar provimento”`` dá 16.538 acórdãos com
+      aspas curvas e 13.757 com retas.
     - Dos 590.562 acórdãos, 48.933 não têm data de publicação plausível (de 1927 até hoje), e 33.806,
       data de sessão. O filtro de data, ano ou mês os deixa de fora, e o raspador avisa.
     - A página tem no máximo 100 acórdãos (284 KB, 0,4 s), e a busca entrega os 20 mil primeiros.
@@ -203,7 +205,7 @@ class ScraperCarf(_RecusaDoCarf):
             'camara': self._grafias_do_portal('camara', kwargs['camara']),
             'turma': self._grafias_do_portal('turma', kwargs['turma']),
             'relator': self._grafias_do_portal('relator', kwargs['relator']),
-            'decisao_texto': [kwargs['texto_decisao']],
+            'decisao_texto': [montar_busca(kwargs['texto_decisao'])],
             'ano_sessao': [str(kwargs['ano_sessao'] or '')],
             'ano_publicacao': [str(kwargs['ano_publicacao'] or '')],
             'anomes_publicacao': [kwargs['mes_publicacao']],
@@ -331,7 +333,7 @@ class ScraperCarf(_RecusaDoCarf):
             "publicação": ('data_inicio', 'data_fim', 'ano_publicacao', 'mes_publicacao'),
             "sessão": ('data_sessao_inicio', 'data_sessao_fim', 'ano_sessao'),
         }
-        datas = [data for data, nomes in filtros.items() if any(parametros[nome] for nome in nomes)]
+        datas = [data for data, nomes in filtros.items() if any(str(parametros[nome] or '').strip() for nome in nomes)]
         if datas:
             warnings.warn(
                 f"{self.nome_buscador}: a busca filtra pela data de {' e pela de '.join(datas)}, e os acórdãos que o "

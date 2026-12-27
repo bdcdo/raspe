@@ -140,7 +140,9 @@ class TestFiltros:
             ({"processo": " 10925723207201149 "}, {"filtros": {"processo": ["10925723207201149"]}}),
             ({"acordao": "9202-009.783"}, {"filtros": {"decisao": ["9202-009.783"]}}),
             ({"secao": "terceira secao de julgamento"}, {"filtros": {"secao": ["Terceira Seção De Julgamento"]}}),
-            ({"texto_decisao": "stock options"}, {"filtros": {"decisao_texto": ["stock options"]}}),
+            ({"texto_decisao": "stock options"}, {"filtros": {"decisao_texto": ["stock AND options"]}}),
+            ({"texto_decisao": "“negar provimento” voto"},
+             {"filtros": {"decisao_texto": ['"negar provimento" AND voto']}}),
             ({"ano_sessao": 2021}, {"filtros": {"ano_sessao": ["2021"]}}),
             ({"ano_publicacao": 2021}, {"filtros": {"ano_publicacao": ["2021"]}}),
             ({"mes_publicacao": 202110}, {"filtros": {"anomes_publicacao": ["202110"]}}),
@@ -205,7 +207,7 @@ class TestFiltros:
     def test_sem_filtro_de_data_nao_avisa(self, scraper, recwarn):
         _registrar(_pagina(1, texto=TEXTO), "single_page")
 
-        scraper.raspar(pesquisa="“stock options”")
+        scraper.raspar(pesquisa="“stock options”", data_fim=" ")
 
         assert not recwarn.list
 
@@ -229,6 +231,7 @@ class TestFiltros:
             ({}, "informe 'pesquisa' ou ao menos um filtro"),
             ({"pesquisa": ["multa", " "]}, "informe 'pesquisa' ou ao menos um filtro"),
             ({"pesquisa": ["multa", '"stock options']}, "aspas .* não fecham"),
+            ({"texto_decisao": "(negar"}, "parênteses .* não fecham"),
             ({"mes_publicacao": "2021-10"}, "vai em AAAAMM"),
             ({"ano_sessao": 21}, "ano_sessao"),
             ({"data_sessao_inicio": "2021-02-01", "data_sessao_fim": "2021-01-01"}, "não pode ser posterior"),

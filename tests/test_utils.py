@@ -554,14 +554,25 @@ class TestLerBusca:
     [
         (" ", ""),
         ('"a b"', '"a b"'),
-        ("a - b", "a AND - AND b"),
-        ("a -b NOT c d", "a -b NOT c AND d"),
+        ("a - b", "a AND b"),
+        ("a -b NOT c d", "a AND -b AND NOT c AND d"),
+        ("a NOT (b c)", "a AND NOT (b AND c)"),
+        ("a OR -b", "a OR (-b)"),
+        ("a||b c", "a OR (b AND c)"),
         ("a AND b OR c", "(a AND b) OR c"),
         ("a OR b", "a OR b"),
-        ("a && b || c", "(a && b) OR c"),
+        ("a && b || c", "(a AND b) OR c"),
         ("(a b OR c) d", "((a AND b) OR c) AND d"),
-        ("a -(b c)", "a -(b AND c)"),
+        ("a -(b c)", "a AND -(b AND c)"),
     ],
 )
 def test_montar_busca(texto, por_extenso):
     assert montar_busca(texto) == por_extenso
+
+
+def test_montar_busca_recusa_a_negacao_sozinha():
+    assert montar_busca("-a", so_negacao=True) == "-a"
+    assert montar_busca("a -b", so_negacao=False) == "a AND -b"
+    for texto in ("-a", "a OR NOT b", "a (-b)", "-(a b)"):
+        with pytest.raises(ValueError, match="só com negação"):
+            montar_busca(texto, so_negacao=False)

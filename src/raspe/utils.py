@@ -158,6 +158,8 @@ def expand(expression: str) -> list[str]:
 _LIGAM_COM_E = ("AND", "&&")
 _LIGAM_COM_OU = ("OR", "||")
 _LIGAM_TERMOS = _LIGAM_COM_E + _LIGAM_COM_OU
+_PEDACO_DE_BUSCA = re.compile(r'[-+]?\(|\)|\|\||&&|(?:"[^"]*"|(?!\|\||&&)[^\s()"])+')
+_SINAIS_SOLTOS = ("-", "–", "—", "+", "&", "|", "/", ",", ";", ".")
 
 
 def com_aspas_retas(texto: str) -> str:
@@ -197,7 +199,8 @@ def ler_busca(texto: str) -> list[str]:
     texto = com_aspas_retas(texto)
     if texto.count('"') % 2:
         raise ValueError(f"as aspas da busca {texto!r} não fecham.")
-    pedacos: list[str] = re.findall(r'[-+]?\(|\)|(?:"[^"]*"|[^\s()"])+', texto)
+    # O traço solto de um título colado ("IRPF - ganho de capital") não é termo nem negação.
+    pedacos: list[str] = [pedaco for pedaco in _PEDACO_DE_BUSCA.findall(texto) if pedaco not in _SINAIS_SOLTOS]
     abertos = 0
     for pedaco in pedacos:
         abertos += pedaco.endswith("(") - (pedaco == ")")
@@ -213,7 +216,7 @@ def ler_busca(texto: str) -> list[str]:
     return pedacos
 
 
-def montar_busca(texto: str) -> str:
+def montar_busca(texto: str, *, so_negacao: bool = True) -> str:
     """Escreve a busca com todos os ``AND`` e parênteses que os portais com Solr deixam subentendidos.
 
     Palavras soltas têm de aparecer todas, e o ``AND`` vale antes do ``OR``. Sem isso, o portal pode
@@ -221,12 +224,13 @@ def montar_busca(texto: str) -> str:
 
     Args:
         texto: Texto da busca, em branco ou não.
+        so_negacao: Se o portal entende a busca, ou o grupo dela, que só tem negação (``-stock``).
 
     Returns:
         str: A busca por extenso; a de um termo só sai como veio, com aspas retas.
 
     Raises:
-        ValueError: Os erros de :func:`ler_busca`.
+        ValueError: Os erros de :func:`ler_busca`, e a negação sozinha com ``so_negacao=False``.
 
     Examples:
         >>> montar_busca("imposto de renda")
@@ -234,28 +238,35 @@ def montar_busca(texto: str) -> str:
         >>> montar_busca("stock options OR drawback")
         '(stock AND options) OR drawback'
         >>> montar_busca('(ações OR quotas) "ganho de capital" -renda')
-        '(ações OR quotas) AND "ganho de capital" -renda'
+        '(ações OR quotas) AND "ganho de capital" AND -renda'
     """
     pedacos = iter(ler_busca(texto))
 
+    def ler_termo(pedaco: str) -> tuple[str, bool]:
+        """O termo que começa em ``pedaco``, com o grupo ou o ``NOT`` dele, e se ele é negado."""
+        if pedaco == "NOT":
+            return f"NOT {ler_termo(next(pedacos))[0]}", True
+        if pedaco.endswith("("):
+            return f"{pedaco}{ler_grupo()})", pedaco == "-("
+        return pedaco, pedaco.startswith("-")
+
     def ler_grupo() -> str:
-        alternativas: list[list[str]] = [[]]
+        alternativas: list[list[tuple[str, bool]]] = [[]]
         for pedaco in pedacos:
             if pedaco == ")":
                 break
             if pedaco in _LIGAM_COM_OU:
                 alternativas.append([])
-                continue
-            nega = pedaco == "NOT" or (pedaco[0] == "-" and len(pedaco) > 1)
-            if pedaco.endswith("("):
-                pedaco = f"{pedaco}{ler_grupo()})"
-            alternativa = alternativas[-1]
-            if alternativa and not nega and not {pedaco, alternativa[-1]} & {"NOT", *_LIGAM_COM_E}:
-                alternativa.append("AND")
-            alternativa.append(pedaco)
-        if len(alternativas) == 1:
-            return " ".join(alternativas[0])
-        return " OR ".join(f"({' '.join(a)})" if len(a) > 1 else a[0] for a in alternativas)
+            elif pedaco not in _LIGAM_COM_E:
+                alternativas[-1].append(ler_termo(pedaco))
+        escritas = []
+        for termos in alternativas:
+            negada = bool(termos) and all(negado for _, negado in termos)
+            if negada and not so_negacao:
+                raise ValueError(f"a busca {texto!r} tem uma parte só com negação, e o portal responde zero a ela.")
+            escrita = " AND ".join(termo for termo, _ in termos)
+            escritas.append(f"({escrita})" if len(alternativas) > 1 and (negada or len(termos) > 1) else escrita)
+        return " OR ".join(escritas)
 
     return ler_grupo()
 
