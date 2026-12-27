@@ -2,9 +2,9 @@
 
 import re
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, model_validator
 
-from ..utils import com_aspas_retas, montar_busca
+from ..utils import montar_busca
 from .base import AnoMixin, IntervaloDatasMixin, OutputBase, PaginasMixin, PesquisaComOperadoresMixin, TextoAparado
 
 
@@ -37,19 +37,15 @@ class InputDRJ(PaginasMixin, AnoMixin, IntervaloDatasMixin, PesquisaComOperadore
         examples=["IRPF", "Processo Administrativo Fiscal"],
     )
 
-    @field_validator("pesquisa")
     @classmethod
-    def _recusar_o_que_o_portal_nao_entende(cls, pesquisa: str | list[str]) -> str | list[str]:
-        """Recusa a pontuação fora das aspas e a negação sozinha: o portal responde zero atos, sem erro."""
-        for termo in [pesquisa] if isinstance(pesquisa, str) else pesquisa:
-            montar_busca(termo, so_negacao=False)
-            achada = re.search(r"[][{}:]", re.sub('"[^"]*"', "", com_aspas_retas(termo)))
-            if achada:
-                raise ValueError(
-                    f"{achada[0]!r} na busca {termo!r} faz o portal responder zero atos; tire-o ou ponha o trecho "
-                    "entre aspas."
-                )
-        return pesquisa
+    def _conferir_termo(cls, termo: str) -> None:
+        """Recusa também a parte só com negação e a pontuação fora das aspas: o portal responde zero, sem erro."""
+        achada = re.search(r"[][{}:]", re.sub('"[^"]*"', "", montar_busca(termo, so_negacao=False)))
+        if achada:
+            raise ValueError(
+                f"{achada[0]!r} na busca {termo!r} faz o portal responder zero atos; tire-o ou ponha o trecho entre "
+                "aspas."
+            )
 
     @model_validator(mode="after")
     def _exigir_criterio(self) -> "InputDRJ":

@@ -305,9 +305,9 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
         if mensagens:
             erro = _SessaoVencida if "sessão expirada" in mensagens.lower() else ScraperError
             raise erro(f"{self.nome_buscador}: o portal recusou a busca: {mensagens}")
-        if "ViewExpiredException" in resposta.text:
-            raise _SessaoVencida(f"{self.nome_buscador}: o portal descartou a sessão do formulário.")
         if _LISTA not in pedacos:
+            if "ViewExpiredException" in resposta.text:
+                raise _SessaoVencida(f"{self.nome_buscador}: o portal descartou a sessão do formulário.")
             raise APIError(
                 f"{self.nome_buscador}: a resposta do portal não traz a lista de atos (HTTP {resposta.status_code}). "
                 f"Começo do corpo: {resposta.text[:TRECHO]!r}",
