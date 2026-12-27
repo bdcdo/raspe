@@ -44,7 +44,7 @@ from ..schemas.camara_proposicoes_detalhes import (
     OutputCamaraProposicoesTemas,
     OutputCamaraProposicoesTramitacoes,
 )
-from .camara_lista_por_arquivo import ListaPorArquivo
+from .camara_lista_por_arquivo import _ListaPorArquivo
 from .camara_proposicoes import ScraperCamaraProposicoes
 
 
@@ -57,8 +57,8 @@ class ScraperCamaraProposicoesDetalhes(CamaraAPIScraper):
     rotas = {'id_proposicao': Rota("/proposicoes/{id}")}
 
 
-class _PorProposicaoComArquivo(ListaPorArquivo):
-    """Base das tabelas por proposição que leem os arquivos anuais (ver :class:`ListaPorArquivo`)."""
+class _PorProposicaoComArquivo(_ListaPorArquivo):
+    """Base das tabelas por proposição que leem os arquivos anuais (ver :class:`_ListaPorArquivo`)."""
 
     schema_entrada = InputCamaraPorProposicao
     parametro = 'id_proposicao'
@@ -109,7 +109,8 @@ def _ordem_alfabetica(nomes: pd.Series) -> pd.Series:
         ['atila lira']
     """
     return nomes.map(
-        lambda nome: "".join(c for c in unicodedata.normalize("NFKD", nome) if not unicodedata.combining(c)).casefold()
+        lambda nome: "".join(c for c in unicodedata.normalize("NFKD", nome) if not unicodedata.combining(c)).casefold(),
+        na_action='ignore',
     )
 
 
@@ -139,12 +140,12 @@ class ScraperCamaraProposicoesAutores(_PorProposicaoComArquivo):
 
         Yields:
             dict: Proposição -> autores. Ficam de fora, para a API, a proposição com autor sem
-            endereço e a que tem dois autores de mesmo nome, cuja ordem o arquivo não diz.
+            endereço ou sem nome e a que tem dois autores de mesmo nome, cuja ordem o arquivo não diz.
         """
         autores = linhas.rename(columns={
             'uri_autor': 'uri', 'nome_autor': 'nome', 'cod_tipo_autor': 'cod_tipo', 'tipo_autor': 'tipo',
         }).assign(chave=lambda df: _ordem_alfabetica(df['nome']))
-        incertas = autores['uri'].isna() | autores.duplicated(['id_proposicao', 'chave'])
+        incertas = autores[['uri', 'nome']].isna().any(axis=1) | autores.duplicated(['id_proposicao', 'chave'])
         autores = autores[~autores['id_proposicao'].isin(autores.loc[incertas, 'id_proposicao'])]
         autores = self._tipar(autores.sort_values('chave')[OutputCamaraProposicoesAutores.colunas()])
         yield self._conferido(_por_proposicao(autores), ano)

@@ -19,7 +19,7 @@ from ..exceptions import RateLimitError, ScraperError
 from .camara_arquivos import ScraperCamaraArquivos
 
 
-class ListaPorArquivo(CamaraAPIScraper):
+class _ListaPorArquivo(CamaraAPIScraper):
     """Lê os arquivos anuais da Câmara para uma lista longa de ids, com o mesmo resultado da API.
 
     Com ``MINIMO_PARA_ARQUIVO`` ids ou mais, o raspador acha o ano de um deles, lê os arquivos
@@ -116,7 +116,7 @@ class ListaPorArquivo(CamaraAPIScraper):
                 perdidos -= 1
             except RateLimitError:
                 raise
-            except (ScraperError, requests.RequestException, LookupError, ValueError) as e:
+            except (ScraperError, requests.RequestException, LookupError, TypeError, ValueError) as e:
                 self.logger.warning(
                     f"Os arquivos anuais da Câmara não serviram ({type(e).__name__}: {e}); "
                     "o que faltar será pedido à API"

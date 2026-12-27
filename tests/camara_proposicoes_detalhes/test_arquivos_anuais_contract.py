@@ -14,8 +14,9 @@ import pytest
 import responses
 from responses import matchers
 
+from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import RateLimitError
-from raspe.scrapers.camara_lista_por_arquivo import ListaPorArquivo
+from raspe.scrapers.camara_lista_por_arquivo import _ListaPorArquivo
 from raspe.scrapers.camara_proposicoes_detalhes import ScraperCamaraProposicoesAutores, ScraperCamaraProposicoesTemas
 from tests._helpers import amostra_api, registrar_404_camara
 
@@ -77,7 +78,7 @@ def _registrar_recentes(*ids: int) -> None:
     responses.add(
         responses.GET, API, json={"dados": itens, "links": []}, headers={"X-Total-Count": str(len(ids))},
         match=[matchers.query_param_matcher(
-            {"dataApresentacaoInicio": "2024-05-30", "ordenarPor": "id", "ordem": "ASC"}, strict_match=False
+            {"dataApresentacaoInicio": "2024-05-30", **ORDEM_POR_ID}, strict_match=False
         )],
     )
 
@@ -111,7 +112,7 @@ def api(mocker):
 
 
 def _raspar(tabela: str, mocker, minimo: int = 1, ids: list[int] | None = None) -> pd.DataFrame:
-    mocker.patch.object(ListaPorArquivo, "MINIMO_PARA_ARQUIVO", minimo)
+    mocker.patch.object(_ListaPorArquivo, "MINIMO_PARA_ARQUIVO", minimo)
     return CLASSES[tabela](debug=False).raspar(id_proposicao=ids or IDS)
 
 
@@ -171,6 +172,14 @@ class TestAutoresETemas:
         _raspar(tabela, mocker)
         assert len(_pedidas(tabela)) == 1
 
+    def test_detalhe_sem_ano_segue_pela_api(self, tabela, mocker):
+        for id_proposicao in IDS:
+            responses.remove(responses.GET, f"{API}/{id_proposicao}")
+            _registrar_detalhe(id_proposicao, ano=None)
+
+        _raspar(tabela, mocker)
+        assert _pedidas(tabela) == IDS
+
     def test_arquivo_ausente_segue_pela_api(self, tabela, mocker):
         for arquivo in ("proposicoesAutores", "proposicoesTemas"):
             registrar_404_camara(f"{RAIZ}/arquivos/{arquivo}/csv/{arquivo}-2020.csv")
@@ -200,7 +209,9 @@ def test_poucas_sem_tema_vao_a_api_sem_baixar_os_autores(mocker):
     assert SEM_TEMA in _pedidas("temas")
 
 
-@pytest.mark.parametrize("campos", [{"uriAutor": None}, {"nomeAutor": "ADRIANA VENTURA"}], ids=["sem uri", "homônimo"])
+@pytest.mark.parametrize("campos", [
+    {"uriAutor": None}, {"nomeAutor": None}, {"nomeAutor": "ADRIANA VENTURA"},
+], ids=["sem uri", "sem nome", "homônimo"])
 def test_autor_sem_endereco_ou_repetido_vai_a_api(mocker, campos):
     """O arquivo deixa nulo o endereço do Senador(a), que a API preenche, e não diz a ordem entre nomes iguais."""
     linhas = _linhas_de_autores(IDS)

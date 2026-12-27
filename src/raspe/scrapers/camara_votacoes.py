@@ -30,7 +30,7 @@ from ..schemas.camara_votacoes import (
     OutputCamaraVotos,
 )
 from .camara_deputados import ScraperCamaraListaDeputados, legislaturas_do_ano
-from .camara_lista_por_arquivo import ListaPorArquivo
+from .camara_lista_por_arquivo import _ListaPorArquivo
 
 
 class ScraperCamaraVotacoes(CamaraAPIScraper):
@@ -89,8 +89,8 @@ class ScraperCamaraVotacoesDetalhes(CamaraAPIScraper):
     rotas = {'id_votacao': Rota("/votacoes/{id}")}
 
 
-class _PorVotacaoComArquivo(ListaPorArquivo):
-    """Base das tabelas por votação que leem os arquivos anuais (ver :class:`ListaPorArquivo`).
+class _PorVotacaoComArquivo(_ListaPorArquivo):
+    """Base das tabelas por votação que leem os arquivos anuais (ver :class:`_ListaPorArquivo`).
 
     Quase todas as votações são simbólicas, sem votos nem orientações: em 2024 são 10.372
     votações, 448 com votos (visto em 2026-12-27).
