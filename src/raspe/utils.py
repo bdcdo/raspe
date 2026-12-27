@@ -162,26 +162,11 @@ _PEDACO_DE_BUSCA = re.compile(r'[-+]?\(|\)|\|\||&&|(?:"[^"]*"|(?!\|\||&&)[^\s()"
 _SINAIS_SOLTOS = ("-", "–", "—", "+", "&", "|", "/", ",", ";", ".")
 
 
-def com_aspas_retas(texto: str) -> str:
-    """Troca as aspas curvas (as do Word) por retas, as únicas que os portais leem como frase exata.
-
-    Args:
-        texto: Texto da busca.
-
-    Returns:
-        str: O texto com aspas retas.
-
-    Examples:
-        >>> com_aspas_retas("“stock options” OR ações")
-        '"stock options" OR ações'
-    """
-    return re.sub("[“”]", '"', texto)
-
-
 def ler_busca(texto: str) -> list[str]:
     """Separa uma busca com ``AND``, ``OR``, ``NOT``, aspas e parênteses nos seus pedaços.
 
     O portal não acusa a busca malformada: responde zero, ou descarta o pedaço que não entendeu.
+    As aspas curvas (as do Word) saem retas, as únicas que ele lê como frase exata.
 
     Args:
         texto: Texto da busca, em branco ou não.
@@ -196,7 +181,7 @@ def ler_busca(texto: str) -> list[str]:
         >>> ler_busca('("stock options" OR ações) AND renda')
         ['(', '"stock options"', 'OR', 'ações', ')', 'AND', 'renda']
     """
-    texto = com_aspas_retas(texto)
+    texto = re.sub("[“”]", '"', texto)
     if texto.count('"') % 2:
         raise ValueError(f"as aspas da busca {texto!r} não fecham.")
     # O traço solto de um título colado ("IRPF - ganho de capital") não é termo nem negação.
@@ -242,16 +227,14 @@ def montar_busca(texto: str, *, so_negacao: bool = True) -> str:
     """
     pedacos = iter(ler_busca(texto))
 
-    def ler_termo(pedaco: str) -> tuple[str, bool]:
-        """O termo que começa em ``pedaco``, com o grupo ou o ``NOT`` dele, e se ele é negado."""
+    def ler_termo(pedaco: str) -> str:
+        """O termo que começa em ``pedaco``, com o grupo ou o ``NOT`` dele."""
         if pedaco == "NOT":
-            return f"NOT {ler_termo(next(pedacos))[0]}", True
-        if pedaco.endswith("("):
-            return f"{pedaco}{ler_grupo()})", pedaco == "-("
-        return pedaco, pedaco.startswith("-")
+            return f"NOT {ler_termo(next(pedacos))}"
+        return f"{pedaco}{ler_grupo()})" if pedaco.endswith("(") else pedaco
 
     def ler_grupo() -> str:
-        alternativas: list[list[tuple[str, bool]]] = [[]]
+        alternativas: list[list[str]] = [[]]
         for pedaco in pedacos:
             if pedaco == ")":
                 break
@@ -261,10 +244,10 @@ def montar_busca(texto: str, *, so_negacao: bool = True) -> str:
                 alternativas[-1].append(ler_termo(pedaco))
         escritas = []
         for termos in alternativas:
-            negada = bool(termos) and all(negado for _, negado in termos)
+            negada = bool(termos) and all(termo.startswith(("-", "NOT ")) for termo in termos)
             if negada and not so_negacao:
                 raise ValueError(f"a busca {texto!r} tem uma parte só com negação, e o portal responde zero a ela.")
-            escrita = " AND ".join(termo for termo, _ in termos)
+            escrita = " AND ".join(termos)
             escritas.append(f"({escrita})" if len(alternativas) > 1 and (negada or len(termos) > 1) else escrita)
         return " OR ".join(escritas)
 

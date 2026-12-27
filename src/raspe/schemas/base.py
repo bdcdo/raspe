@@ -262,8 +262,13 @@ class PesquisaComOperadoresMixin(PesquisaOpcionalMixin):
     def _conferir_operadores(cls, pesquisa: str | list[str]) -> str | list[str]:
         """Recusa a busca malformada, que o portal responde sem acusar o erro."""
         for termo in [pesquisa] if isinstance(pesquisa, str) else pesquisa:
-            ler_busca(termo)
+            cls._conferir_termo(termo)
         return pesquisa
+
+    @classmethod
+    def _conferir_termo(cls, termo: str) -> None:
+        """Levanta ``ValueError`` se o portal não entende o termo; o schema da fonte acrescenta as regras dela."""
+        ler_busca(termo)
 
 
 class PesquisaNavegadorMixin(InputBase):
