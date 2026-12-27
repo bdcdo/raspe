@@ -74,6 +74,10 @@ class BaseScraper(AbstractScraper):
     # Como o aviso de contagem chama os registros da fonte (ver _conferir_total).
     unidade: ClassVar[str] = "registros"
 
+    # A fonte recebe todos os valores de uma lista numa consulta só (o ``or`` do Olinda). ``False``
+    # faz uma busca por item.
+    listas_numa_consulta: ClassVar[bool] = False
+
     @classmethod
     def colunas_id(cls) -> list[str]:
         """As colunas de ``coluna_id``, em lista (vazia sem ela)."""
@@ -138,6 +142,10 @@ class BaseScraper(AbstractScraper):
             pd.DataFrame: DataFrame combinado com todos os dados raspados.
         """
         self.logger.info(f"Iniciando raspagem com parâmetros {kwargs}")
+        if self.listas_numa_consulta:
+            if any(isinstance(valor, list) and not valor for valor in kwargs.values()):
+                return self._resultado_da_lista_vazia()
+            return super()._raspar(**kwargs)
         # Suporte a lista de valores de busca
         list_keys = [k for k, v in kwargs.items() if isinstance(v, (list, tuple)) and k != "paginas"]
         if list_keys:

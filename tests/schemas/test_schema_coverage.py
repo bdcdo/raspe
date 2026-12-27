@@ -588,6 +588,22 @@ _REGISTROS = (
         scrapers.ScraperCarfInteiroTeor, schemas.InputCarfInteiroTeor, schemas.OutputCarfInteiroTeor,
         "carf", ("carf_inteiro_teor/10925723207201149_6489966.pdf",),
     ),
+    Registro(
+        scrapers.ScraperBcbJurosDiarios, schemas.InputBcbJurosDiarios, schemas.OutputBcbJurosDiarios,
+        "bcb_juros", _amostras("bcb_juros_diarios", "page_01", "page_02", "single_page"),
+    ),
+    Registro(
+        scrapers.ScraperBcbJurosMensais, schemas.InputBcbJurosMensais, schemas.OutputBcbJurosMensais,
+        "bcb_juros", _amostras("bcb_juros_mensais", "page_01", "page_02", "single_page"),
+    ),
+    Registro(
+        scrapers.ScraperBcbJurosModalidades, schemas.InputBcbJurosModalidades, schemas.OutputBcbJurosModalidades,
+        "bcb_juros", _amostras("bcb_juros_modalidades", "typical"),
+    ),
+    Registro(
+        scrapers.ScraperBcbJurosPeriodos, schemas.InputBcbJurosPeriodos, schemas.OutputBcbJurosPeriodos,
+        "bcb_juros", _amostras("bcb_juros_periodos", "page_01", "page_02", "single_page"),
+    ),
     Registro(scrapers.ScraperReceita, schemas.InputReceita, schemas.OutputReceita, "receita", _PAGINAS_JSON),
     Registro(
         scrapers.ScraperDRJ, schemas.InputDRJ, schemas.OutputDRJ,

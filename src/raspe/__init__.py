@@ -3471,6 +3471,86 @@ def carf_inteiro_teor(**kwargs: Any) -> scrapers.ScraperCarfInteiroTeor:
     return scrapers.ScraperCarfInteiroTeor(**kwargs)
 
 
+def bcb_juros_diarios(**kwargs: Any) -> scrapers.ScraperBcbJurosDiarios:
+    """
+    Cria um raspador para as taxas de juros por instituição financeira do Banco Central, em janelas de cinco dias úteis.
+
+    A taxa é a média de cada instituição na modalidade de crédito, desde 2012. A busca precisa de ao menos um
+    filtro, e a lista de instituições ou de modalidades vai numa consulta só.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperBcbJurosDiarios: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.bcb_juros_diarios().raspar(
+        ...     codigo_modalidade="204101", cnpj8=["27098060", "00000000"],
+        ...     data_inicio="2024-01-01", data_fim="2024-12-31",
+        ... )
+    """
+    return scrapers.ScraperBcbJurosDiarios(**kwargs)
+
+
+def bcb_juros_mensais(**kwargs: Any) -> scrapers.ScraperBcbJurosMensais:
+    """
+    Cria um raspador para as taxas de juros mensais do financiamento imobiliário, por instituição, do Banco Central.
+
+    O financiamento imobiliário não tem taxa diária. Os meses de ``data_inicio`` e de ``data_fim`` entram inteiros.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperBcbJurosMensais: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.bcb_juros_mensais().raspar(data_inicio="2024-01-01", data_fim="2024-12-31")
+    """
+    return scrapers.ScraperBcbJurosMensais(**kwargs)
+
+
+def bcb_juros_modalidades(**kwargs: Any) -> scrapers.ScraperBcbJurosModalidades:
+    """
+    Cria um raspador para as modalidades de crédito com taxa de juros publicada pelo Banco Central.
+
+    Traz os códigos que ``raspe.bcb_juros_diarios()`` recebe em ``codigo_modalidade`` e ``codigo_segmento``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperBcbJurosModalidades: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.bcb_juros_modalidades().raspar(tipo_modalidade="D")
+    """
+    return scrapers.ScraperBcbJurosModalidades(**kwargs)
+
+
+def bcb_juros_periodos(**kwargs: Any) -> scrapers.ScraperBcbJurosPeriodos:
+    """
+    Cria um raspador para os períodos com taxa de juros publicada pelo Banco Central.
+
+    São as janelas de cinco dias úteis das taxas diárias e os meses das mensais.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperBcbJurosPeriodos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.bcb_juros_periodos().raspar(tipo_modalidade="D", data_inicio="2024-01-01")
+    """
+    return scrapers.ScraperBcbJurosPeriodos(**kwargs)
+
+
 def cfm(**kwargs):
     """
     Cria um raspador para normas do CFM (Conselho Federal de Medicina).
@@ -3897,6 +3977,10 @@ __all__ = [
     "receita_textos",
     "carf",
     "carf_inteiro_teor",
+    "bcb_juros_diarios",
+    "bcb_juros_mensais",
+    "bcb_juros_modalidades",
+    "bcb_juros_periodos",
     "cfm",
     "nyt",
     "folha",

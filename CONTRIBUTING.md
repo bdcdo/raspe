@@ -221,6 +221,14 @@ declara `formatos={"csv": "<caminho>/csv"}`, a entrada herda de `FormatoCsvMixin
 coluna que o CSV não traz sai nula. Antes, compare o CSV com o JSON ao vivo (linhas, campos, formato
 dos valores) e escreva o que achou na docstring.
 
+As tabelas do Banco Central (plataforma Olinda, OData) herdam de `OlindaAPIScraper`
+([`src/raspe/olinda_scraper.py`](src/raspe/olinda_scraper.py)) e declaram `servico` e `versao`. Em
+`filtros`, o parâmetro liga à condição OData, com `{}` no lugar do valor (`"cnpj8": "cnpj8 eq {}"`); a base
+junta as condições no `$filter`, e a lista vira um `or` na mesma consulta (`campo_de_ids(..., numa_consulta=True)`).
+A rota paginada declara em `fixos` um `$orderby` sem empates, porque a API não informa o total. A
+especificação de cada serviço é o `$metadata`: a cópia vai em `tests/apis/`, e o serviço, em `SWAGGERS`, no
+teste de cobertura. A base ainda não atende as funções com parâmetro obrigatório (`/Funcao(p=@p)`).
+
 ### 4. Ligações
 
 - Fábrica em `src/raspe/__init__.py`, com docstring e exemplo, e no `__all__`. O `scraper()` de

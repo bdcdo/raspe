@@ -191,22 +191,27 @@ def _recusar_pesquisa_vazia(pesquisa: str | list[str]) -> None:
 
 # Frase que `campo_de_ids` põe no fim da descrição; o teste de tipos canônicos a procura nos ids.
 FRASE_DA_LISTA_DE_IDS = " Uma lista faz uma consulta por item."
+# A mesma, onde a API aceita vários valores de uma vez (o ``or`` do Olinda, do Banco Central).
+FRASE_DA_LISTA_NUMA_CONSULTA = " Uma lista vai numa consulta só."
 
 
-def campo_de_ids(descricao: str, exemplo: Any, *, obrigatorio: bool = False) -> Any:
+def campo_de_ids(
+    descricao: str, exemplo: Any, *, obrigatorio: bool = False, numa_consulta: bool = False
+) -> Any:
     """Campo de id que aceita valor ou lista, para as tabelas das APIs de Dados Abertos.
 
     Args:
         descricao: O que o id identifica; a frase sobre a lista vai depois.
         exemplo: Um id real, que vira os exemplos ``exemplo`` e ``[exemplo]``.
         obrigatorio: Se o campo é obrigatório (sem ele, o padrão é ``None``).
+        numa_consulta: Se a lista vai numa consulta só, e não numa por item.
 
     Returns:
         O ``Field`` do pydantic.
     """
     return Field(
         PydanticUndefined if obrigatorio else None,
-        description=descricao + FRASE_DA_LISTA_DE_IDS,
+        description=descricao + (FRASE_DA_LISTA_NUMA_CONSULTA if numa_consulta else FRASE_DA_LISTA_DE_IDS),
         examples=[exemplo, [exemplo]],
     )
 

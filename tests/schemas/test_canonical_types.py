@@ -28,7 +28,7 @@ from raspe.schemas import (
     PesquisaObrigatoriaMixin,
     PesquisaOpcionalMixin,
 )
-from raspe.schemas.base import FRASE_DA_LISTA_DE_IDS
+from raspe.schemas.base import FRASE_DA_LISTA_DE_IDS, FRASE_DA_LISTA_NUMA_CONSULTA
 from tests.schemas.test_output_parity import acrescentadas, extrair
 from tests.schemas.test_schema_coverage import ENTRADAS, ESPERADOS
 
@@ -101,7 +101,7 @@ def test_id_que_aceita_lista_sai_de_campo_de_ids(schema):
             continue
         exemplo = campo.examples[0] if campo.examples else None
         assert (
-            (campo.description or "").endswith(FRASE_DA_LISTA_DE_IDS)
+            (campo.description or "").endswith((FRASE_DA_LISTA_DE_IDS, FRASE_DA_LISTA_NUMA_CONSULTA))
             and campo.examples == [exemplo, [exemplo]]
             and (campo.is_required() or (campo.default is None and campo.default_factory is None))
         ), f"{schema.__name__}.{nome} montado sem campo_de_ids"

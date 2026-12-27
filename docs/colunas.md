@@ -16,6 +16,61 @@ Schema: `OutputDatalegis`.
 | `situacao` | texto ou nulo | Situação do ato (vigente, revogado etc.), ou nulo quando o portal não a traz. | Em vigor |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.bcb_juros_diarios()`
+
+Schema: `OutputBcbJurosDiarios`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `inicio_periodo` | texto | Primeiro dia da janela, em YYYY-MM-DD. | 2017-06-01 |
+| `fim_periodo` | texto | Último dia da janela, em YYYY-MM-DD. | 2017-06-07 |
+| `codigo_segmento` | texto | Código do segmento (`1` é pessoa física, e `2`, pessoa jurídica). | 1 |
+| `segmento` | texto | Segmento. | Pessoa Física |
+| `codigo_modalidade` | texto | Código da modalidade. | 204101 |
+| `modalidade` | texto | Nome da modalidade. | Cartão de crédito - rotativo total - Prefixado |
+| `posicao` | inteiro | Posição da instituição na modalidade e no período, da menor para a maior taxa. | 1 |
+| `instituicao_financeira` | texto | Nome atual da instituição, também nas taxas antigas. | CAIXA ECONOMICA FEDERAL |
+| `taxa_juros_ao_mes` | número | Taxa média ao mês, em %, com os encargos fiscais e operacionais. | 0.86 |
+| `taxa_juros_ao_ano` | número | Taxa média ao ano, em %. | 10.43 |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 00360305 |
+
+## `raspe.bcb_juros_mensais()`
+
+Schema: `OutputBcbJurosMensais`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `ano_mes` | texto | Mês, em YYYY-MM. | 2024-01 |
+| `mes` | texto | Mês, como o Banco Central o escreve. | Jan-2024 |
+| `modalidade` | texto | Nome da modalidade. | Financiamento imobiliário com taxas de mercado - Prefixado |
+| `posicao` | inteiro | Posição da instituição na modalidade e no período, da menor para a maior taxa. | 1 |
+| `instituicao_financeira` | texto | Nome atual da instituição, também nas taxas antigas. | CAIXA ECONOMICA FEDERAL |
+| `taxa_juros_ao_mes` | número | Taxa média ao mês, em %, com os encargos fiscais e operacionais. | 0.86 |
+| `taxa_juros_ao_ano` | número | Taxa média ao ano, em %. | 10.43 |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 00360305 |
+
+## `raspe.bcb_juros_modalidades()`
+
+Schema: `OutputBcbJurosModalidades`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_segmento` | texto | Código do segmento (`1` é pessoa física, e `2`, pessoa jurídica). | 1 |
+| `segmento` | texto | Segmento. | Pessoa Física |
+| `codigo_modalidade` | texto | Código da modalidade. | 204101 |
+| `modalidade` | texto | Nome da modalidade. | Cartão de crédito - rotativo total - Prefixado |
+| `tipo_modalidade` | texto | `D` para as taxas diárias, e `M` para as mensais. | D |
+
+## `raspe.bcb_juros_periodos()`
+
+Schema: `OutputBcbJurosPeriodos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `inicio_periodo` | texto | Primeiro dia da janela, em YYYY-MM-DD. | 2017-06-01 |
+| `fim_periodo` | texto | Último dia da janela, em YYYY-MM-DD. | 2017-06-07 |
+| `tipo_modalidade` | texto | `D` para as taxas diárias, e `M` para as mensais. | D |
+
 ## `raspe.camara()`
 
 Schema: `OutputCamara`.
