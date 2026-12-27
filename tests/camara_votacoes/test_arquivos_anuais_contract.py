@@ -77,7 +77,8 @@ def _pedidos(sufixo: str) -> list[str]:
 def api(mocker):
     """A API com as três votações e o detalhe da do meio da lista, que dá o ano; hoje é 01/06/2024."""
     mocker.patch("time.sleep")
-    mocker.patch("raspe.scrapers.camara_votacoes.date", wraps=date).today.return_value = date(2024, 6, 1)
+    for modulo in ("camara_votacoes", "camara_lista_por_arquivo"):
+        mocker.patch(f"raspe.scrapers.{modulo}.date", wraps=date).today.return_value = date(2024, 6, 1)
     with responses.mock:
         for tabela, sufixo in (("camara_votos", "votos"), ("camara_orientacoes", "orientacoes")):
             for id_votacao, amostra in AMOSTRAS.items():

@@ -329,6 +329,8 @@ autores = raspe.camara_proposicoes_autores().raspar(id_proposicao=ids)
 tramitacoes = raspe.camara_proposicoes_tramitacoes().raspar(id_proposicao=ids, data_inicio="2020-03-01")
 ```
 
+Com 20 proposições ou mais na lista, `camara_proposicoes_autores()` e `camara_proposicoes_temas()` leem os arquivos anuais da Câmara (até 45 MB por ano) e só pedem à API o que falta neles, com o mesmo resultado. Com `debug=True`, os arquivos ficam na pasta de downloads.
+
 Sem data, `camara_proposicoes_tramitacoes()` traz o histórico inteiro; as datas contam dias inteiros. As votações de uma proposição estão em `raspe.camara_votacoes().raspar(id_proposicao=...)`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
