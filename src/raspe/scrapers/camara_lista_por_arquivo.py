@@ -30,6 +30,8 @@ class _ListaPorArquivo(CamaraAPIScraper):
 
     # Abaixo disso, os pedidos do ano e dos arquivos não compensam.
     MINIMO_PARA_ARQUIVO = 20
+    # Os ids que um ano precisa ter para o arquivo já lido por :meth:`_no_ano` ser usado; ``None`` é o mínimo da lista.
+    MINIMO_NO_ANO: ClassVar[int | None] = None
     # A Câmara refaz os arquivos uma vez por dia: o que é mais novo vai à API.
     DIAS_FORA_DO_ARQUIVO = 2
     # Tentativas de achar um ano que compense sem sucesso, antes de deixar o resto da lista para a API.
@@ -91,6 +93,7 @@ class _ListaPorArquivo(CamaraAPIScraper):
         prontas: dict[Any, pd.DataFrame] = {}
         ids = list(valores)
         limite = (date.today() - timedelta(days=self.DIAS_FORA_DO_ARQUIVO)).isoformat()
+        minimo_no_ano = self.MINIMO_NO_ANO or self.MINIMO_PARA_ARQUIVO
         lidos: set[int] = set()
         perdidos = 0
         while len(ids) >= self.MINIMO_PARA_ARQUIVO and perdidos < self.MAXIMO_DE_ANOS_PERDIDOS:
@@ -106,22 +109,30 @@ class _ListaPorArquivo(CamaraAPIScraper):
                 linhas = self._no_ano([amostra, *ids], ano)
                 do_ano = set(linhas[self.parametro])
                 ids = [valor for valor in ids if valor not in do_ano]
-                if len(do_ano) < self.MINIMO_PARA_ARQUIVO:
+                if len(do_ano) < minimo_no_ano:
                     continue
                 linhas = self._sem_recentes(linhas, limite)
-                if linhas[self.parametro].nunique() < self.MINIMO_PARA_ARQUIVO:
+                if linhas[self.parametro].nunique() < minimo_no_ano:
                     continue
+                antes = len(prontas)
                 for resolvidas in self._ler_do_arquivo(linhas, ano):
                     prontas.update(resolvidas)
-                perdidos -= 1
+                if len(prontas) - antes >= self.MINIMO_PARA_ARQUIVO:
+                    perdidos -= 1
             except RateLimitError:
                 raise
-            except (ScraperError, requests.RequestException, LookupError, TypeError, ValueError) as e:
+            except (ScraperError, requests.RequestException, LookupError, ValueError) as e:
                 self.logger.warning(
                     f"Os arquivos anuais da Câmara não serviram ({type(e).__name__}: {e}); "
                     "o que faltar será pedido à API"
                 )
         return prontas
+
+    def _por_id(self, linhas: pd.DataFrame) -> dict[Any, pd.DataFrame]:
+        """Separa as linhas por id, na ordem em que estão."""
+        return {
+            valor: do_id.reset_index(drop=True) for valor, do_id in linhas.groupby(self.parametro, sort=False)
+        }
 
     def _conferido(self, do_arquivo: dict[Any, pd.DataFrame], ano: int) -> dict[Any, pd.DataFrame]:
         """Pede à API o id com mais linhas e só aceita o que veio do arquivo se ele der o mesmo.

@@ -5,7 +5,6 @@ votação. Os CSVs são montados dos samples reais da API, com os cabeçalhos do
 (lidos em 2026-12-27): assim, os dois caminhos partem dos mesmos votos.
 """
 
-import csv
 import json
 from datetime import date
 
@@ -16,7 +15,7 @@ from responses import matchers
 
 from raspe.exceptions import RateLimitError
 from raspe.scrapers.camara_votacoes import ScraperCamaraOrientacoes, ScraperCamaraVotos
-from tests._helpers import amostra_api, registrar_404_camara
+from tests._helpers import amostra_api, registrar_404_camara, registrar_csv_camara
 
 RAIZ = "https://dadosabertos.camara.leg.br"
 VOTACOES = f"{RAIZ}/api/v2/votacoes"
@@ -31,8 +30,7 @@ def _dados(tabela: str, id_votacao: str) -> list[dict]:
 
 
 def _registrar_csv(arquivo: str, linhas: list[dict], ano: int = 2023) -> None:
-    corpo = pd.DataFrame(linhas).to_csv(sep=";", index=False, quoting=csv.QUOTE_ALL).encode("utf-8-sig")
-    responses.add(responses.GET, f"{RAIZ}/arquivos/{arquivo}/csv/{arquivo}-{ano}.csv", body=corpo)
+    registrar_csv_camara(arquivo, linhas, ano)
 
 
 def _registrar_votacoes(contagem: dict[str, int], data: str = "2023-05-30") -> None:

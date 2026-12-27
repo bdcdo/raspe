@@ -164,8 +164,7 @@ class ScraperCamaraVotos(_PorVotacaoComArquivo):
             ['data_registro_voto', 'deputado_id'], ascending=[False, True]
         )
         do_arquivo = {
-            str(id_votacao): votos_dela.reset_index(drop=True)
-            for id_votacao, votos_dela in votos.groupby('id_votacao', sort=False)
+            id_votacao: votos_dela for id_votacao, votos_dela in self._por_id(votos).items()
             if len(votos_dela) == nominais[id_votacao]
         }
         yield self._conferido(do_arquivo, ano)

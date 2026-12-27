@@ -5,7 +5,6 @@ proposição. Os CSVs são montados dos samples reais da API, com os nomes de co
 reais (lidos em 2026-12-27): assim, os dois caminhos partem dos mesmos dados.
 """
 
-import csv
 import json
 from datetime import date
 
@@ -18,7 +17,7 @@ from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import RateLimitError
 from raspe.scrapers.camara_lista_por_arquivo import _ListaPorArquivo
 from raspe.scrapers.camara_proposicoes_detalhes import ScraperCamaraProposicoesAutores, ScraperCamaraProposicoesTemas
-from tests._helpers import amostra_api, registrar_404_camara
+from tests._helpers import amostra_api, registrar_404_camara, registrar_csv_camara
 
 RAIZ = "https://dadosabertos.camara.leg.br"
 API = f"{RAIZ}/api/v2/proposicoes"
@@ -37,8 +36,7 @@ def _dados(tabela: str, id_proposicao: int) -> list[dict]:
 
 
 def _registrar_csv(arquivo: str, linhas: list[dict], ano: int = 2020) -> None:
-    corpo = pd.DataFrame(linhas).to_csv(sep=";", index=False, quoting=csv.QUOTE_ALL).encode("utf-8-sig")
-    responses.add(responses.GET, f"{RAIZ}/arquivos/{arquivo}/csv/{arquivo}-{ano}.csv", body=corpo)
+    registrar_csv_camara(arquivo, linhas, ano)
 
 
 def _linhas_de_autores(ids: list[int]) -> list[dict]:
@@ -111,8 +109,9 @@ def api(mocker):
         responses.reset()
 
 
-def _raspar(tabela: str, mocker, minimo: int = 1, ids: list[int] | None = None) -> pd.DataFrame:
+def _raspar(tabela: str, mocker, minimo: int = 1, no_ano: int = 1, ids: list[int] | None = None) -> pd.DataFrame:
     mocker.patch.object(_ListaPorArquivo, "MINIMO_PARA_ARQUIVO", minimo)
+    mocker.patch.object(CLASSES[tabela], "MINIMO_NO_ANO", no_ano)
     return CLASSES[tabela](debug=False).raspar(id_proposicao=ids or IDS)
 
 
@@ -178,6 +177,19 @@ class TestAutoresETemas:
             _registrar_detalhe(id_proposicao, ano=None)
 
         _raspar(tabela, mocker)
+        assert _pedidas(tabela) == IDS
+
+    def test_ano_com_menos_ids_que_o_minimo_da_lista_aproveita_o_arquivo_ja_lido(self, tabela, mocker):
+        _registrar_arquivos([PL_2, PL_696])
+        _registrar_recentes()
+
+        _raspar(tabela, mocker, minimo=3, no_ano=2)
+        assert _pedidas(tabela)[1:] == [SEM_TEMA]
+
+    def test_ano_com_poucos_ids_vai_a_api(self, tabela, mocker):
+        _registrar_arquivos([PL_2, PL_696])
+
+        _raspar(tabela, mocker, minimo=3, no_ano=3)
         assert _pedidas(tabela) == IDS
 
     def test_arquivo_ausente_segue_pela_api(self, tabela, mocker):
