@@ -20,6 +20,7 @@ from raspe.exceptions import ScraperError
 from raspe.schemas.documentacao import descobrir_raspadores, fabricas_por_raspador
 from raspe.scrapers.camara import ScraperCamaraDeputados
 from raspe.scrapers.capes import ScraperCapes
+from raspe.scrapers.carf import ScraperCarfInteiroTeor
 from raspe.scrapers.cfm import ScraperCFM
 from raspe.scrapers.folha import ScraperFolha
 from raspe.scrapers.ipea import ScraperIpea
@@ -32,8 +33,8 @@ from tests._helpers import load_sample
 # Todo raspador com fábrica pública, inclusive os que herdam o _parse_page (ANS e ANVISA, do
 # ScraperDatalegis), para um raspador novo não ficar fora.
 RASPADORES = [classe for classe in descobrir_raspadores() if classe.__name__ in fabricas_por_raspador()]
-# O arquivo dos discursos sai em bytes, sem decodificar: nele não há página ilegível.
-DECODIFICAM = [classe for classe in RASPADORES if classe is not ScraperSenadoDiscursosArquivo]
+# O arquivo dos discursos e o PDF do CARF saem em bytes, sem decodificar: neles não há página ilegível.
+DECODIFICAM = [classe for classe in RASPADORES if classe not in (ScraperCarfInteiroTeor, ScraperSenadoDiscursosArquivo)]
 
 TODOS = 10**6
 

@@ -3407,6 +3407,48 @@ def receita_relacoes(**kwargs: Any) -> scrapers.ScraperReceitaRelacoes:
     return scrapers.ScraperReceitaRelacoes(**kwargs)
 
 
+def carf(**kwargs: Any) -> scrapers.ScraperCarf:
+    """
+    Cria um raspador para os acórdãos do CARF (Conselho Administrativo de Recursos Fiscais).
+
+    A base cobre também os antigos Conselhos de Contribuintes e a Câmara Superior de
+    Recursos Fiscais, com a ementa e o texto da decisão. O PDF do inteiro teor sai de
+    :func:`carf_inteiro_teor`.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCarf: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.carf().raspar(pesquisa='"stock options"', data_fim="2023-04-20")
+    """
+    return scrapers.ScraperCarf(**kwargs)
+
+
+def carf_inteiro_teor(**kwargs: Any) -> scrapers.ScraperCarfInteiroTeor:
+    """
+    Cria um raspador para o inteiro teor, em PDF, dos acórdãos do CARF.
+
+    Uma linha por arquivo, com o PDF em bytes na coluna ``conteudo``, fora do invólucro em
+    que o portal o entrega.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCarfInteiroTeor: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> acordaos = raspe.carf().raspar(processo="10925.723207/2011-49")
+        >>> df = raspe.carf_inteiro_teor().raspar(arquivo_pdf=list(acordaos["arquivo_pdf"].dropna()))
+    """
+    return scrapers.ScraperCarfInteiroTeor(**kwargs)
+
+
 def cfm(**kwargs):
     """
     Cria um raspador para normas do CFM (Conselho Federal de Medicina).
@@ -3830,6 +3872,8 @@ __all__ = [
     "receita",
     "receita_relacoes",
     "receita_textos",
+    "carf",
+    "carf_inteiro_teor",
     "cfm",
     "nyt",
     "folha",

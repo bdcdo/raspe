@@ -580,6 +580,14 @@ _REGISTROS = (
         scrapers.ScraperSenadoDiscursosTexto, schemas.InputSenadoDiscursosTexto, schemas.OutputSenadoDiscursosTexto,
         "senado_discursos", ("senado_discursos_texto/510287.txt", "senado_discursos_texto/452027.txt"),
     ),
+    Registro(
+        scrapers.ScraperCarf, schemas.InputCarf, schemas.OutputCarf,
+        "carf", (*_PAGINAS_JSON, "raspar/exportacao.json"),
+    ),
+    Registro(
+        scrapers.ScraperCarfInteiroTeor, schemas.InputCarfInteiroTeor, schemas.OutputCarfInteiroTeor,
+        "carf", ("carf_inteiro_teor/10925723207201149_6489966.pdf",),
+    ),
     Registro(scrapers.ScraperReceita, schemas.InputReceita, schemas.OutputReceita, "receita", _PAGINAS_JSON),
     Registro(
         scrapers.ScraperReceitaTextos, schemas.InputReceitaPorAto, schemas.OutputReceitaTextos,

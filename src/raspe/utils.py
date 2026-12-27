@@ -154,6 +154,106 @@ def expand(expression: str) -> list[str]:
     return sorted(set(combinacoes))
 
 
+# Os operadores dos portais que buscam com o Solr. NOT nega o termo seguinte, como o - colado nele.
+_LIGAM_COM_E = ("AND", "&&")
+_LIGAM_COM_OU = ("OR", "||")
+_LIGAM_TERMOS = _LIGAM_COM_E + _LIGAM_COM_OU
+_PEDACO_DE_BUSCA = re.compile(r'[-+]?\(|\)|\|\||&&|(?:"[^"]*"|(?!\|\||&&)[^\s()"])+')
+_SINAIS_SOLTOS = ("-", "–", "—", "+", "&", "|", "/", ",", ";", ".")
+
+
+def ler_busca(texto: str) -> list[str]:
+    """Separa uma busca com ``AND``, ``OR``, ``NOT``, aspas e parênteses nos seus pedaços.
+
+    O portal não acusa a busca malformada: responde zero, ou descarta o pedaço que não entendeu.
+    As aspas curvas (as do Word) saem retas, as únicas que ele lê como frase exata.
+
+    Args:
+        texto: Texto da busca, em branco ou não.
+
+    Returns:
+        list[str]: Os termos, as frases entre aspas (com elas), os operadores e os parênteses.
+
+    Raises:
+        ValueError: Se as aspas ou os parênteses não fecharem, ou se um operador ficar sem termo.
+
+    Examples:
+        >>> ler_busca('("stock options" OR ações) AND renda')
+        ['(', '"stock options"', 'OR', 'ações', ')', 'AND', 'renda']
+    """
+    texto = re.sub("[“”]", '"', texto)
+    if texto.count('"') % 2:
+        raise ValueError(f"as aspas da busca {texto!r} não fecham.")
+    # O traço solto de um título colado ("IRPF - ganho de capital") não é termo nem negação.
+    pedacos: list[str] = [pedaco for pedaco in _PEDACO_DE_BUSCA.findall(texto) if pedaco not in _SINAIS_SOLTOS]
+    abertos = 0
+    for pedaco in pedacos:
+        abertos += pedaco.endswith("(") - (pedaco == ")")
+        if abertos < 0:
+            break
+    if abertos:
+        raise ValueError(f"os parênteses da busca {texto!r} não fecham.")
+    # Os parênteses em volta fazem o começo e o fim da busca valerem como os de um grupo.
+    cercados = ["(", *pedacos, ")"] if pedacos else []
+    for antes, depois in zip(cercados, cercados[1:]):
+        if antes in ("(", "-(", "+(", "NOT", *_LIGAM_TERMOS) and depois in (")", *_LIGAM_TERMOS):
+            raise ValueError(f"falta um termo entre {antes!r} e {depois!r} na busca {texto!r}.")
+    return pedacos
+
+
+def montar_busca(texto: str, *, so_negacao: bool = True) -> str:
+    """Escreve a busca com todos os ``AND`` e parênteses que os portais com Solr deixam subentendidos.
+
+    Palavras soltas têm de aparecer todas, e o ``AND`` vale antes do ``OR``. Sem isso, o portal pode
+    trazer qualquer uma das palavras, ou descartar um dos lados do ``OR``.
+
+    Args:
+        texto: Texto da busca, em branco ou não.
+        so_negacao: Se o portal entende a busca, ou o grupo dela, que só tem negação (``-stock``).
+
+    Returns:
+        str: A busca por extenso; a de um termo só sai como veio, com aspas retas.
+
+    Raises:
+        ValueError: Os erros de :func:`ler_busca`, e a negação sozinha com ``so_negacao=False``.
+
+    Examples:
+        >>> montar_busca("imposto de renda")
+        'imposto AND de AND renda'
+        >>> montar_busca("stock options OR drawback")
+        '(stock AND options) OR drawback'
+        >>> montar_busca('(ações OR quotas) "ganho de capital" -renda')
+        '(ações OR quotas) AND "ganho de capital" AND -renda'
+    """
+    pedacos = iter(ler_busca(texto))
+
+    def ler_termo(pedaco: str) -> str:
+        """O termo que começa em ``pedaco``, com o grupo ou o ``NOT`` dele."""
+        if pedaco == "NOT":
+            return f"NOT {ler_termo(next(pedacos))}"
+        return f"{pedaco}{ler_grupo()})" if pedaco.endswith("(") else pedaco
+
+    def ler_grupo() -> str:
+        alternativas: list[list[str]] = [[]]
+        for pedaco in pedacos:
+            if pedaco == ")":
+                break
+            if pedaco in _LIGAM_COM_OU:
+                alternativas.append([])
+            elif pedaco not in _LIGAM_COM_E:
+                alternativas[-1].append(ler_termo(pedaco))
+        escritas = []
+        for termos in alternativas:
+            negada = bool(termos) and all(termo.startswith(("-", "NOT ")) for termo in termos)
+            if negada and not so_negacao:
+                raise ValueError(f"a busca {texto!r} tem uma parte só com negação, e o portal responde zero a ela.")
+            escrita = " AND ".join(termos)
+            escritas.append(f"({escrita})" if len(alternativas) > 1 and (negada or len(termos) > 1) else escrita)
+        return " OR ".join(escritas)
+
+    return ler_grupo()
+
+
 def remove_duplicates(df: pd.DataFrame) -> pd.DataFrame:
     """Junta as linhas de mesmo ``link`` numa só, com os termos de busca separados por vírgula.
 

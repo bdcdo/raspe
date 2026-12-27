@@ -14,12 +14,13 @@ O **raspe** foi desenvolvido para **pesquisadores** que precisam coletar grandes
 
 ## 🎯 O que o raspe faz?
 
-O raspe automatiza a coleta de dados de 12 fontes:
+O raspe automatiza a coleta de dados de 13 fontes:
 
 **Legislação federal**
 - 🏛️ **Presidência da República** - Leis, decretos e legislação federal
 - 📋 **Câmara dos Deputados** - Legislação federal na busca da Câmara
 - 📜 **Senado Federal** - Legislação federal na busca do Senado
+- ⚖️ **CARF** - Acórdãos do Conselho Administrativo de Recursos Fiscais, com o inteiro teor em PDF
 - 🧾 **Receita Federal** - Instruções normativas, portarias, soluções de consulta e outros atos
 
 **Saúde**
@@ -164,7 +165,7 @@ Três notebooks explicam esses exemplos célula por célula:
 
 O [`14_cruzando_tabelas.ipynb`](notebooks/14_cruzando_tabelas.ipynb) cruza as tabelas das APIs da Câmara e do Senado com `pd.merge`: senador com processos e votações, deputado com a cota parlamentar e a cota dos senadores com a lista de senadores.
 
-Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 12 fontes (a ANS e a Receita ainda não têm).
+Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 13 fontes (a ANS, o CARF e a Receita ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
 
@@ -232,6 +233,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Senado (detalhes das contratações) | `raspe.senado_contratacoes_itens()`, `senado_contratacoes_garantias()`, `senado_contratacoes_pagamentos()`, `senado_contratacoes_pagamentos_documentos()`, `senado_contratacoes_pagamentos_empenhos()`, `senado_contratos_aditivos()`, `senado_atas_acionamentos()`, `senado_licitacoes_detalhamentos()` | O que cada contrato, ata de registro de preços, nota de empenho ou licitação traz: itens, garantias, pagamentos, aditivos, acionamentos e documentos publicados, pela API de Dados Abertos Administrativos |
 | Senado (terceirizados e aprendizes) | `raspe.senado_terceirizados()`, `senado_menores_aprendizes()` | Os terceirizados, todos ou por contrato, e os menores aprendizes do Senado, pela API de Dados Abertos Administrativos |
 | IPEA | `raspe.ipea()` | Publicações e estudos do IPEA |
+| CARF | `raspe.carf()`, `carf_inteiro_teor()` | Acórdãos do Conselho Administrativo de Recursos Fiscais e dos antigos Conselhos de Contribuintes, com ementa e decisão, e o PDF do inteiro teor |
 | CFM | `raspe.cfm()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
 | Receita Federal | `raspe.receita()` | Atos do portal de normas da Receita: instruções normativas, portarias, soluções de consulta e outros |
@@ -1159,6 +1161,38 @@ import raspe
 df = raspe.capes().raspar(pesquisa="natjus")
 df.to_excel("artigos_capes.xlsx", index=False)
 ```
+
+### CARF (Conselho Administrativo de Recursos Fiscais)
+
+`raspe.carf()` consulta a [pesquisa de acórdãos do CARF](https://acordaos.economia.gov.br), que inclui os antigos Conselhos de Contribuintes e a Câmara Superior de Recursos Fiscais. `raspe.carf_inteiro_teor()` baixa os PDFs.
+
+```python
+from pathlib import Path
+
+import raspe
+
+df = raspe.carf().raspar(pesquisa='"stock options"', data_fim="2023-04-20")
+df = raspe.carf().raspar(pesquisa='"stock options" OR "opção de compra de ações"', relator="Maria Helena Cotta Cardozo")
+
+# O inteiro teor, um pedido por acórdão
+pdfs = raspe.carf_inteiro_teor().raspar(arquivo_pdf=list(df["arquivo_pdf"].dropna()))
+for pdf in pdfs.dropna().itertuples():
+    Path(pdf.arquivo_pdf).write_bytes(pdf.conteudo)
+```
+
+`pesquisa` procura no inteiro teor e na ementa, com os operadores do portal: `"frase exata"`, `-termo` (tira), `termo*` (começo da palavra), `(a OR b) c`. Palavras soltas têm de aparecer todas: `stock options` é o mesmo que `stock AND options`. O `OR` só vale em maiúsculas: em minúsculas, é mais uma palavra que o acórdão precisa ter. Com os dois na mesma busca, o `AND` vale antes: `stock options OR drawback` é o mesmo que `(stock AND options) OR drawback`. As aspas curvas (`“ ”`) valem como retas. Aspas ou parênteses que não fecham e operador sem termo levantam `ValidationError`, porque o portal os descarta sem avisar.
+
+Os filtros de data deixam de fora os acórdãos que o portal cadastrou sem a data: em dezembro de 2026, 8% da base não tinha data de publicação válida, e 6%, data de sessão. Um aviso lembra disso. Para achá-los, busque sem o filtro de data e veja as linhas com `data_publicacao` ou `data_sessao` nula ou de um ano impossível (há sessões de 2998).
+
+Os filtros:
+
+- `data_inicio` e `data_fim`: data de publicação; `data_sessao_inicio` e `data_sessao_fim`: data do julgamento. Há também `ano_publicacao`, `mes_publicacao` (AAAAMM) e `ano_sessao`.
+- `processo`, `acordao`, `secao`, `texto_decisao` (palavras do texto da decisão, com os operadores de `pesquisa`).
+- `camara`, `turma` e `relator`: o nome inteiro, sem diferenciar maiúsculas nem acentos. O portal grava o mesmo nome em várias grafias, e o raspador busca todas. O nome que o portal não tem levanta `ValidationError`, com os parecidos.
+
+O portal entrega até 20 mil acórdãos por busca, e um aviso diz quando ela passa disso. Para volumes grandes, `exportacao=True` traz até 100 mil num pedido só (acima disso, o portal recusa), com duas diferenças: exige `data_sessao_inicio` e `data_sessao_fim`, deixando de fora os acórdãos sem data de sessão no período, e não traz `id`, `arquivo_pdf` nem `url_pdf`, sem os quais não há como baixar o PDF.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### CFM (Conselho Federal de Medicina)
 

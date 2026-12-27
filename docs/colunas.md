@@ -962,6 +962,38 @@ Schema: `OutputCapes`.
 | `revisado_por_pares` | booleano | O card traz o selo de revisão por pares. | True |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.carf()`
+
+Schema: `OutputCarf`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | texto ou nulo | Identificador do acórdão no portal; nulo com `exportacao=True`. | 9000712 |
+| `processo` | texto ou nulo | Número do processo. | 10925.723207/2011-49 |
+| `acordao` | texto ou nulo | Número do acórdão. | 9202-009.783 |
+| `secao` | texto ou nulo | Seção de julgamento. | Segunda Seção de Julgamento |
+| `camara` | texto ou nulo | Câmara. | Quarta Câmara |
+| `turma` | texto ou nulo | Turma. | Segunda Turma Ordinária da Quarta Câmara da Segunda Seção |
+| `relator` | texto ou nulo | Relator, na grafia do portal, que varia entre acórdãos da mesma pessoa. | MARIA HELENA COTTA CARDOZO |
+| `data_sessao` | texto ou nulo | Data da sessão de julgamento, em YYYY-MM-DD, como o portal a traz: há erros de cadastro, como `0001-01-01`. | 2021-08-25 |
+| `data_publicacao` | texto ou nulo | Data da publicação, em YYYY-MM-DD. | 2021-10-04 |
+| `ementa` | texto ou nulo | Ementa, com as quebras de linha. | PROCESSO ADMINISTRATIVO FISCAL. RECURSO ESPECIAL DE DIVERGÊNCIA. |
+| `decisao` | texto ou nulo | Texto da decisão (o resultado do julgamento e a composição), com as quebras de linha. | Acordam os membros do colegiado, por unanimidade de votos, em não conhecer do Recurso Especial. |
+| `texto_indexado` | booleano ou nulo | Se o portal extraiu o texto do PDF; sem isso, `pesquisa` não alcança o inteiro teor. | True |
+| `sem_conteudo` | booleano ou nulo | Se o portal marca o acórdão como sem conteúdo. | False |
+| `arquivo_pdf` | texto ou nulo | Nome do PDF do inteiro teor, que `raspe.carf_inteiro_teor()` recebe. | 10925723207201149_6489966.pdf |
+| `url_pdf` | texto ou nulo | Endereço do PDF. O portal o entrega dentro de um invólucro que os leitores de PDF podem recusar; `raspe.carf_inteiro_teor()` o tira. | https://acordaos.economia.gov.br/documentos/10925723207201149_6489966.pdf |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `raspe.carf_inteiro_teor()`
+
+Schema: `OutputCarfInteiroTeor`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `arquivo_pdf` | texto | Nome do PDF pedido. | 10925723207201149_6489966.pdf |
+| `conteudo` | bytes ou nulo | O PDF, em bytes, pronto para gravar em disco; nulo se o portal não tem o arquivo. | b'%PDF-1.5' |
+
 ## `raspe.cfm()`
 
 Schema: `OutputCFM`.

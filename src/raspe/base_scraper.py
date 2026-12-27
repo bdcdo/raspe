@@ -270,10 +270,7 @@ class BaseScraper(AbstractScraper):
         return juntas.drop_duplicates(subset=ids, ignore_index=True)
 
     def _levantar_se_recusada(self, r0: requests.Response) -> None:
-        """Levanta ``APIError`` se a API recusou a consulta, com a explicação que ela dá.
-
-        Serve às APIs que respondem o erro em JSON com o campo ``detail``; sem
-        ele, a mensagem leva o corpo da resposta.
+        """Levanta ``APIError`` se a API recusou a consulta, com o motivo de :meth:`_motivo_da_recusa`.
 
         Args:
             r0: Resposta da página 1.
@@ -283,15 +280,28 @@ class BaseScraper(AbstractScraper):
         """
         if r0.status_code < 400:
             return
-        try:
-            detalhe = r0.json()['detail']
-        except (ValueError, KeyError, TypeError):
-            detalhe = r0.text
         raise APIError(
-            f"{self.nome_buscador}: a API recusou a consulta (HTTP {r0.status_code}): {detalhe}",
+            f"{self.nome_buscador}: a API recusou a consulta (HTTP {r0.status_code}): {self._motivo_da_recusa(r0)}",
             status_code=r0.status_code,
             response_text=r0.text,
         )
+
+    def _motivo_da_recusa(self, r0: requests.Response) -> Any:
+        """A explicação da API para o erro.
+
+        Serve às APIs que respondem o erro em JSON com o campo ``detail``; sem ele, devolve o corpo.
+        A fonte com outro formato sobrescreve este método.
+
+        Args:
+            r0: Resposta de erro.
+
+        Returns:
+            Any: O motivo, para a mensagem da exceção.
+        """
+        try:
+            return r0.json()['detail']
+        except (ValueError, KeyError, TypeError):
+            return r0.text
 
     def _download_data(self, **kwargs) -> str:
         """Pede a página 1, conta as páginas por ela e baixa as de ``paginas``.
