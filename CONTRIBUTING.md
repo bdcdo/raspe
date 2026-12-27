@@ -35,8 +35,7 @@ gastos e benefícios dos senadores, servidores, contratações e as versões em 
   palavra-chave.
 - Os arquivos anuais da Câmara entram em `camara_arquivos(...)`, exceção à regra do schema de
   saída (as colunas variam por arquivo; ver [a exceção](#a-exceção-camara_arquivos)).
-- Fora do escopo destas tabelas: cache, rate limit configurável, async, helpers de join e CLI. O
-  cache das fontes em arquivos segue a regra de [Que fontes entram](#que-fontes-entram).
+- Fora do escopo destas tabelas: cache, rate limit configurável, async, helpers de join e CLI.
 
 ## A série de PRs
 
