@@ -115,6 +115,60 @@ class TestExpand:
         with pytest.raises(ValueError, match="Parênteses vazios"):
             expand(expr)
 
+    @pytest.mark.parametrize(
+        ("expr", "esperado"),
+        [
+            ("inteligência artificial", ["inteligência artificial"]),
+            ("inteligência artificial E saúde", ["inteligência artificial saúde"]),
+            ("saúde E inteligência artificial", ["saúde inteligência artificial"]),
+            ("(inteligência artificial OU IA) E saúde", ["IA saúde", "inteligência artificial saúde"]),
+            (
+                "aprendizado de máquina OU inteligência artificial E saúde pública",
+                ["aprendizado de máquina", "inteligência artificial saúde pública"],
+            ),
+            (
+                "(inteligência\n  artificial OU\nIA)\nE\n(saúde pública\nOU SUS)",
+                [
+                    "IA SUS", "IA saúde pública",
+                    "inteligência artificial SUS", "inteligência artificial saúde pública",
+                ],
+            ),
+            # Operador encostado no parêntese.
+            ("(IA OU robô)E(saúde)", ["IA saúde", "robô saúde"]),
+            # "e" minúsculo é parte do termo.
+            ("educação e saúde OU SUS", ["SUS", "educação e saúde"]),
+            # Dentro de aspas, operador e parêntese são texto.
+            ('"pesquisa E desenvolvimento (P&D)" E saúde', ['"pesquisa E desenvolvimento (P&D)" saúde']),
+            ("“pesquisa E desenvolvimento” E saúde", ["“pesquisa E desenvolvimento” saúde"]),
+            ('"inteligência\n  artificial" E saúde', ['"inteligência artificial" saúde']),
+            ('ementa:"a E b" OU c', ["c", 'ementa:"a E b"']),
+            # Aspa de polegada não abre trecho.
+            ('tela 5" OU tela 6" E x', ['tela 5"', 'tela 6" x']),
+        ],
+    )
+    def test_termo_de_varias_palavras(self, expr, esperado):
+        assert expand(expr) == esperado
+
+    @pytest.mark.parametrize(
+        ("expr", "erro"),
+        [
+            ("(IA OU robô) saúde", "falta um operador .* antes de 'saúde'"),
+            ("saúde (IA OU robô)", r"falta um operador .* antes de '\( IA OU robô \)'"),
+            ("((IA) saúde)", r"falta um operador .* antes de 'saúde \)'"),
+            (")IA(", "falta um termo antes de"),
+            ("IA E", "falta um termo no fim"),
+            ("OU IA", "falta um termo antes de 'OU IA'"),
+            ("IA E OU saúde", "falta um termo antes de 'OU saúde'"),
+            ("( )", "Parênteses vazios"),
+            ("  ", "falta um termo no fim"),
+            ('"IA E saúde', "Aspas sem fechamento"),
+            ("“IA E saúde", "Aspas sem fechamento"),
+        ],
+    )
+    def test_expressao_que_nao_se_le_inteira_levanta(self, expr, erro):
+        with pytest.raises(ValueError, match=erro):
+            expand(expr)
+
 
 class TestRemoveDuplicates:
     """Testes para a função remove_duplicates() que deduplica por 'link'."""
@@ -162,6 +216,18 @@ class TestRemoveDuplicates:
         df = pd.DataFrame({"link": [], "titulo": [], "termo_busca": []})
         result = remove_duplicates(df)
         assert len(result) == 0
+
+    @pytest.mark.parametrize("sem_link", [None, float("nan"), ""])
+    def test_linhas_sem_link_ficam_todas(self, sem_link):
+        """Sem link não dá para dizer que são o mesmo resultado: nenhuma some nem é juntada."""
+        df = pd.DataFrame({
+            "link": [sem_link, "http://a", sem_link, "http://a"],
+            "titulo": ["X", "A", "Y", "A"],
+            "termo_busca": ["t1", "t1", "t2", "t2"],
+        })
+        result = remove_duplicates(df)
+        assert result["titulo"].tolist() == ["X", "Y", "A"]
+        assert result["termo_busca"].tolist() == ["t1", "t2", "t1, t2"]
 
 
 class TestStartSession:
@@ -232,25 +298,61 @@ class TestExtract:
         assert "Conteúdo A" in result["link_content"].iloc[0]
         assert "Conteúdo B" in result["link_content"].iloc[1]
 
-    def test_extract_file_url_eh_pulado(self, mocker):
-        """Links file:// são pulados e geram string vazia (sem requisição)."""
+    def test_extract_sem_o_que_baixar_avisa(self, mocker):
+        """Link file:// e linha sem link não geram requisição: texto vazio, com aviso."""
+        sleep = mocker.patch("time.sleep")
+        df = pd.DataFrame({"link": ["file:///tmp/local.html", None, ""]})
+        with pytest.warns(UserWarning, match=r"3 de 3 links falharam.*arquivo local.*linha sem link"):
+            result = extract(df, "link")
+        assert result["link_content"].tolist() == ["", "", ""]
+        assert sleep.call_count == 0
+
+    @pytest.mark.parametrize(
+        ("tipo", "le"),
+        [
+            ("text/html;charset=ISO-8859-1", True),
+            ("application/xhtml+xml", True),
+            ("application/json", True),
+            ("application/vnd.openxmlformats-officedocument.wordprocessingml.document", False),
+            ("text/rtf", False),
+            ("image/png", False),
+        ],
+    )
+    @responses.activate
+    def test_extract_so_le_resposta_de_texto(self, mocker, tipo, le):
         mocker.patch("time.sleep")
-        df = pd.DataFrame({"link": ["file:///tmp/local.html"]})
-        result = extract(df, "link")
-        assert result["link_content"].iloc[0] == ""
+        responses.add(responses.GET, "http://example.com/a", body=b"corpo", content_type=tipo)
+        df = pd.DataFrame({"link": ["http://example.com/a"]})
+        if le:
+            assert extract(df, "link")["link_content"].iloc[0] == "corpo"
+        else:
+            with pytest.warns(UserWarning, match="não é uma página de texto"):
+                assert extract(df, "link")["link_content"].iloc[0] == ""
 
     @responses.activate
-    def test_extract_erro_de_requisicao_resulta_em_string_vazia(self, mocker):
-        """Quando GET falha, a linha recebe string vazia ao invés de propagar."""
-        mocker.patch("time.sleep")
-        responses.add(
-            responses.GET,
-            "http://example.com/broken",
-            body=ConnectionError("falha de rede"),
-        )
-        df = pd.DataFrame({"link": ["http://example.com/broken"]})
-        result = extract(df, "link")
-        assert result["link_content"].iloc[0] == ""
+    def test_extract_falha_no_meio_avisa_e_segue(self, mocker):
+        """O link que falha fica com texto vazio e entra no aviso; os demais são lidos."""
+        sleep = mocker.patch("time.sleep")
+        get = mocker.spy(requests.Session, "get")
+        base = "http://example.com"
+        responses.add(responses.GET, f"{base}/a", body="<p>Conteúdo A</p>", content_type="text/html; charset=utf-8")
+        responses.add(responses.GET, f"{base}/rede", body=requests.ConnectionError("falha de rede"))
+        responses.add(responses.GET, f"{base}/404", body="<p>Página não encontrada</p>", status=404)
+        responses.add(responses.GET, f"{base}/pdf", body=b"%PDF-1.7 abc", content_type="application/pdf")
+        responses.add(responses.GET, f"{base}/b", body="<p>Conteúdo B</p>", content_type="text/html; charset=utf-8")
+        df = pd.DataFrame({"link": [f"{base}/{fim}" for fim in ("a", "rede", "404", "pdf", "b")]})
+
+        with pytest.warns(UserWarning, match="3 de 5 links falharam") as avisos:
+            result = extract(df, "link")
+
+        assert result["link_content"].tolist() == ["Conteúdo A", "", "", "", "Conteúdo B"]
+        aviso = next(a for a in avisos if "links falharam" in str(a.message))
+        assert aviso.filename == __file__
+        for trecho in ("/rede' (ConnectionError: falha de rede)", "/404' (HTTPError: 404", "application/pdf"):
+            assert trecho in str(aviso.message)
+        assert f"{base}/a'" not in str(aviso.message)
+        assert all(chamada.kwargs["timeout"] for chamada in get.call_args_list)
+        assert sleep.call_count == 5  # a pausa vale também depois da falha
 
 
 class TestCheck:
@@ -277,6 +379,28 @@ class TestCheck:
         result = check(df)
         # 'rara' aparece 2x como palavra isolada; 'raras' e 'ultrararas' não contam
         assert result["rara"].iloc[0] == 2
+
+    def test_conta_sem_distinguir_maiusculas(self):
+        df = pd.DataFrame({"termo_busca": ["SUS"], "link_content": ["O SUS e o sus."]})
+        assert check(df)["SUS"].iloc[0] == 2
+
+    def test_pontuacao_em_volta_da_palavra_nao_entra(self):
+        """A vírgula vem de remove_duplicates; aspas e parênteses, da expressão buscada."""
+        df = pd.DataFrame({
+            "termo_busca": ['medicamento órfão, "doença rara", (E-NATJUS) (município(s)).'],
+            "link_content": ["Medicamento órfão para doença rara no e-NatJus do município(s)."],
+        })
+        result = check(df)
+        palavras = ["medicamento", "órfão", "doença", "rara", "E-NATJUS", "município(s)"]
+        assert set(result.columns) == {"termo_busca", "link_content", *palavras}
+        assert result[palavras].iloc[0].tolist() == [1, 1, 1, 1, 1, 1]
+
+    def test_palavra_com_nome_de_coluna_avisa(self):
+        df = pd.DataFrame({"data": ["2024-01-01"], "termo_busca": ["data"], "link_content": ["data e data"]})
+        with pytest.warns(UserWarning, match=r"as palavras \['data'\] têm o nome de colunas"):
+            result = check(df)
+        assert result["data"].iloc[0] == 2
+        assert df["data"].iloc[0] == "2024-01-01"
 
 
 class TestValidarData:
