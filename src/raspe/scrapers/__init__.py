@@ -11,6 +11,7 @@ efetivamente aberto.
 
 from .ans import ScraperANS
 from .anvisa import ScraperANVISA
+from .cade_atas import ScraperCadeAtas
 from .camara import ScraperCamaraDeputados
 from .camara_arquivos import ScraperCamaraArquivos
 from .camara_deputados import (
@@ -259,6 +260,7 @@ __all__ = [
     "ScraperCamaraVotacoesDetalhes",
     "ScraperCamaraVotos",
     "ScraperCapes",
+    "ScraperCadeAtas",
     "ScraperCFM",
     "ScraperFolha",
     "ScraperIpea",

@@ -236,6 +236,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
 | Receita Federal | `raspe.receita()` | Atos do portal de normas da Receita: instruções normativas, portarias, soluções de consulta e outros |
 | Receita Federal (por ato) | `raspe.receita_textos()`, `receita_relacoes()` | Texto integral de cada ato e os atos que ele altera ou revoga, ou que o alteram ou revogam |
+| Cade | `raspe.cade_atas()` | Processos das sessões de julgamento do Tribunal do Cade desde 2018, lidos das atas em PDF (requer `raspe[pdf]`) |
 | CAPES | `raspe.capes()` | Metadados de artigos do Portal de Periódicos da CAPES |
 | NYT | `raspe.nyt(api_key="...")` | Artigos do New York Times (requer API key) |
 | **SaudeLegis** | `raspe.saudelegis()` | Normas do Ministério da Saúde (requer browser) |
@@ -416,6 +417,28 @@ completo = atos.merge(textos.drop(columns=["data_publicacao", "vigente"]), left_
 Tabela em HTML entra com o texto dela; anexo em PDF, Word ou imagem, só com o nome do arquivo. Nas relações, `direcao` diz se o ato pedido fez (`feita`) ou sofreu (`sofrida`) a alteração, revogação ou retificação; a mesma relação aparece nos dois atos, e quem pede os dois recebe duas linhas.
 
 O ato que o portal não abre fica fora do resultado, e um aviso diz qual foi. Alguns atos muito longos demoram minutos: se um deles passar do limite, aumente-o antes da coleta, com `raspador.timeout = (10, 600)`.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Cade: atas das sessões de julgamento
+
+`raspe.cade_atas()` lê as [atas das sessões](https://www.gov.br/cade/pt-br/assuntos/sessoes/sessoes%20de%20julgamento) do Tribunal do Cade. Cada linha é um processo numa sessão: o que foi suspenso por pedido de vista volta, em outra linha, na sessão em que foi retomado. A leitura dos PDFs usa o `pypdf`:
+
+```bash
+pip install "raspe[pdf] @ git+https://github.com/bdcdo/raspe.git"
+```
+
+```python
+df = raspe.cade_atas().raspar(data_inicio="2021-01-01", data_fim="2021-12-31")
+decididos = df[df["decisao"].notna()]
+condutas = decididos[decididos["classe"].str.startswith("Processo Administrativo")]
+```
+
+- **As atas começam em 2018.** Antes, o site só tem pautas e áudios; um aviso diz quais sessões do período não têm ata.
+- A ata é um resumo: traz os votos, as multas por representado e o resultado, mas não o inteiro teor dos votos, que fica no SEI. Os despachos referendados no fim da sessão não entram.
+- `decisao` é nula se o julgamento foi adiado ou suspenso. Nesse caso, `texto` pode trazer multas que são só do voto de um conselheiro.
+- As listas e os PDFs ficam em `~/.cache/raspe/cade` (mude com `raspe.cade_atas(cache_path="...")`). A lista do ano corrente vale por um dia, e as dos anos encerrados, por 30; `atualizar=True` as pede antes disso. A ata que já está no cache não é pedida de novo.
+- Sem período, são cerca de 170 atas, uma a cada 2 segundos.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

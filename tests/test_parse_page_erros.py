@@ -18,6 +18,7 @@ from pytest_mock import MockerFixture
 from raspe.abstract_scraper import AbstractScraper
 from raspe.exceptions import ScraperError
 from raspe.schemas.documentacao import descobrir_raspadores, fabricas_por_raspador
+from raspe.scrapers.cade_atas import ScraperCadeAtas
 from raspe.scrapers.camara import ScraperCamaraDeputados
 from raspe.scrapers.capes import ScraperCapes
 from raspe.scrapers.cfm import ScraperCFM
@@ -32,8 +33,9 @@ from tests._helpers import load_sample
 # Todo raspador com fábrica pública, inclusive os que herdam o _parse_page (ANS e ANVISA, do
 # ScraperDatalegis), para um raspador novo não ficar fora.
 RASPADORES = [classe for classe in descobrir_raspadores() if classe.__name__ in fabricas_por_raspador()]
-# O arquivo dos discursos sai em bytes, sem decodificar: nele não há página ilegível.
-DECODIFICAM = [classe for classe in RASPADORES if classe is not ScraperSenadoDiscursosArquivo]
+# O arquivo dos discursos sai em bytes, sem decodificar, e a página do Cade é um PDF (o ilegível está em
+# tests/test_texto_pdf.py): neles não há UnicodeDecodeError.
+DECODIFICAM = [classe for classe in RASPADORES if classe not in (ScraperSenadoDiscursosArquivo, ScraperCadeAtas)]
 
 TODOS = 10**6
 

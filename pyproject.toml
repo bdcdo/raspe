@@ -40,13 +40,17 @@ dev = [
     "types-requests>=2.32.0",
     "pre-commit>=3.0.0",
     "pyyaml>=6.0",
+    "raspe[pdf]",
 ]
 browser = [
     "playwright>=1.40.0",
     "playwright-stealth>=1.0.6",
 ]
+pdf = [
+    "pypdf>=5",
+]
 all = [
-    "raspe[dev,browser]",
+    "raspe[dev,browser,pdf]",
 ]
 
 [project.urls]

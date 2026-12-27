@@ -21,6 +21,7 @@ from .base import (
     descrever_tipo,
     validar_entrada,
 )
+from .cade_atas import InputCadeAtas, OutputCadeAtas
 from .camara import InputCamara, OutputCamara
 from .camara_arquivos import InputCamaraArquivos
 from .camara_deputados import (
@@ -368,6 +369,7 @@ __all__ = [
     "AnoMixin",
     "InputBase",
     "InputCFM",
+    "InputCadeAtas",
     "InputCamara",
     "InputCamaraArquivos",
     "InputCamaraReferencias",
@@ -484,6 +486,7 @@ __all__ = [
     "IntervaloDatasMixin",
     "OutputBase",
     "OutputCFM",
+    "OutputCadeAtas",
     "OutputCamara",
     "OutputCamaraReferencias",
     "OutputCamaraGrupos",

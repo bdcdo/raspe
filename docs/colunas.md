@@ -16,6 +16,24 @@ Schema: `OutputDatalegis`.
 | `situacao` | texto ou nulo | Situação do ato (vigente, revogado etc.), ou nulo quando o portal não a traz. | Em vigor |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.cade_atas()`
+
+Schema: `OutputCadeAtas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `data_sessao` | texto | Data da sessão, em YYYY-MM-DD. | 2026-03-18 |
+| `sessao` | texto | Nome da sessão no site. | 262ª Sessão Ordinária |
+| `item` | inteiro ou nulo | Número do processo na pauta; nulo se a ata não o numera. | 1 |
+| `classe` | texto | Tipo do processo ou do recurso, como a ata o escreve. | Processo Administrativo |
+| `processo` | texto | Número do processo no SEI. | 08700.003251/2017-17 |
+| `partes` | lista de objetos | Partes e advogados, na ordem da ata: cada item tem `papel` (`Representados`, `Advogados`...) e `nomes`, o texto corrido com os nomes. | [{'papel': 'Requerente', 'nomes': 'Sindicato Nacional da Indústria de Produtos de Cimento - Sinaprocim.'}] |
+| `relator` | texto ou nulo | Relator, como a ata o escreve. | Conselheira Paula Azevedo |
+| `decisao` | texto ou nulo | A decisão do Plenário, como a ata a escreve. Nulo se a ata não a traz, como no julgamento adiado ou suspenso por pedido de vista: nesse caso, votos e multas que apareçam em `texto` não são a decisão. | O Plenário, por unanimidade, homologou a proposta de compromisso de cessação de conduta |
+| `texto` | texto | Texto inteiro do processo na ata, com votos, sustentações orais, multas e decisão. | 1. Processo Administrativo nº 08700.003251/2017-17 |
+| `url_ata` | texto | Endereço do PDF da ata. | https://cdn.cade.gov.br/Portal/assuntos/sessoes/sessoes-de-julgamento/2026/262/Atas%20262%202026.pdf |
+| `arquivo_ata` | texto | Caminho do PDF da ata no cache. | ~/.cache/raspe/cade/ata.pdf |
+
 ## `raspe.camara()`
 
 Schema: `OutputCamara`.

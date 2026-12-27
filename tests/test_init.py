@@ -61,8 +61,8 @@ class TestFactoriesPlaywright:
 
 FABRICAS = [
     *[(nome, {}) for nome in (
-        "presidencia", "ipea", "senado", "senado_processos", "camara", "camara_proposicoes", "cfm", "folha",
-        "capes", "receita",
+        "presidencia", "ipea", "senado", "senado_processos", "camara", "camara_proposicoes", "cfm", "cade_atas",
+        "folha", "capes", "receita",
         "saudelegis", "ans", "anvisa",
     )],
     ("nyt", {"api_key": "chave-de-teste"}),

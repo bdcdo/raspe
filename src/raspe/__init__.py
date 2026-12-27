@@ -3440,6 +3440,29 @@ def nyt(api_key: str | None = None, **kwargs):
     return scrapers.ScraperNYT(api_key=api_key, **kwargs)
 
 
+def cade_atas(**kwargs: Any) -> scrapers.ScraperCadeAtas:
+    """
+    Cria um raspador para os processos julgados pelo Tribunal do Cade, lidos das atas das sessões.
+
+    Uma linha por processo e por sessão, de 2018 em diante (antes, o site não tem as atas). As listas de
+    sessões e os PDFs ficam num cache local; as chamadas seguintes baixam só o que falta. A leitura dos
+    PDFs usa o pypdf: ``pip install "raspe[pdf]"``.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        cache_path: Pasta do cache (default: ``~/.cache/raspe/cade``).
+
+    Returns:
+        ScraperCadeAtas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.cade_atas().raspar(data_inicio="2019-01-01", data_fim="2019-12-31")
+        >>> decididos = df[df["decisao"].notna()]
+    """
+    return scrapers.ScraperCadeAtas(**kwargs)
+
+
 def folha(**kwargs):
     """
     Cria um raspador para a Folha de São Paulo.
@@ -3832,6 +3855,7 @@ __all__ = [
     "receita_textos",
     "cfm",
     "nyt",
+    "cade_atas",
     "folha",
     "capes",
     # Scrapers Browser (Playwright)

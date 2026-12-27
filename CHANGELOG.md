@@ -8,6 +8,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionado `raspe.cade_atas()`, com os processos das sessões de julgamento do Tribunal do Cade, lidos das atas em PDF:
+  uma linha por processo e sessão, com partes, relator, decisão e o texto inteiro, de 2018 em diante. As listas de
+  sessões e os PDFs ficam num cache local, e as chamadas seguintes baixam só o que falta. A leitura dos PDFs usa o
+  `pypdf`, no extra novo `raspe[pdf]`.
 - Adicionado `raspe.senado_discursos_arquivo()`, com o arquivo formatado (DOCX ou RTF) do texto de pronunciamentos do
   Senado, em bytes, e `raspe.senado_reunioes_documentos()`, com o endereço da pauta ou do resultado da última reunião
   de uma comissão, pela API oficial de Dados Abertos (#29).

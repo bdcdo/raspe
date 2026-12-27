@@ -76,6 +76,10 @@ _REGISTROS = (
     Registro(scrapers.ScraperIpea, schemas.InputIpea, schemas.OutputIpea, "ipea", _PAGINAS_HTML),
     Registro(scrapers.ScraperCapes, schemas.InputCapes, schemas.OutputCapes, "capes", _PAGINAS_HTML),
     Registro(scrapers.ScraperCFM, schemas.InputCFM, schemas.OutputCFM, "cfm", _PAGINAS_HTML),
+    Registro(
+        scrapers.ScraperCadeAtas, schemas.InputCadeAtas, schemas.OutputCadeAtas,
+        "cade_atas", ("raspar/ata_262.pdf", "raspar/ata_144.pdf"),
+    ),
     Registro(scrapers.ScraperFolha, schemas.InputFolha, schemas.OutputFolha, "folha", _PAGINAS_HTML),
     Registro(
         scrapers.ScraperNYT, schemas.InputNYT, schemas.OutputNYT,
