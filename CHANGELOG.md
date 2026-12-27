@@ -12,6 +12,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   todos os filtros do portal), e `raspe.carf_inteiro_teor()`, com o PDF do inteiro teor em bytes. `exportacao=True`
   traz até 100 mil acórdãos num pedido só. Um aviso lembra que o filtro de data deixa de fora os acórdãos que o
   portal cadastrou sem ela (#201).
+- Adicionado `raspe.drj()`, com as ementas dos acórdãos das Delegacias de Julgamento da Receita Federal (DRJ) e dos
+  demais atos decisórios, e todos os filtros do portal.
 - Adicionado `raspe.senado_discursos_arquivo()`, com o arquivo formatado (DOCX ou RTF) do texto de pronunciamentos do
   Senado, em bytes, e `raspe.senado_reunioes_documentos()`, com o endereço da pauta ou do resultado da última reunião
   de uma comissão, pela API oficial de Dados Abertos (#29).
@@ -383,6 +385,7 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `UserWarning` avisa quando ela toma o lugar de uma coluna de mesmo nome.
 - Corrigido `raspe.remove_duplicates()`, que descartava as linhas de `link` nulo e juntava numa só as de `link` vazio,
   quando havia mais de uma: agora ficam todas.
+- Corrigido `raspe.receita()` com data em branco (`data_fim=" "`), que levantava `ValueError` em vez de não filtrar.
 - Corrigidas as colunas de texto que saíam `object` (no resultado vazio, quando vêm todas nulas e na busca por lista
   que junta uma dessas a uma com texto), em todas as fontes: saem com o dtype de texto do pandas (`str` no pandas 3),
   como as demais; o nulo delas passa a ser `nan`, como nas outras colunas de texto (#29).

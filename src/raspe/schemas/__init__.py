@@ -115,6 +115,7 @@ from .capes import InputCapes, OutputCapes
 from .carf import InputCarf, InputCarfInteiroTeor, OutputCarf, OutputCarfInteiroTeor
 from .cfm import InputCFM, OutputCFM
 from .datalegis import InputDatalegis, OutputDatalegis
+from .drj import InputDRJ, OutputDRJ
 from .folha import InputFolha, OutputFolha
 from .ipea import InputIpea, OutputIpea
 from .nyt import InputNYT, OutputNYT
@@ -402,6 +403,7 @@ __all__ = [
     "InputCapes",
     "InputCarf",
     "InputCarfInteiroTeor",
+    "InputDRJ",
     "InputDatalegis",
     "InputFolha",
     "InputIpea",
@@ -537,6 +539,7 @@ __all__ = [
     "OutputCapes",
     "OutputCarf",
     "OutputCarfInteiroTeor",
+    "OutputDRJ",
     "OutputDatalegis",
     "OutputFolha",
     "OutputIpea",

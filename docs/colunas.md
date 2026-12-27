@@ -1008,6 +1008,20 @@ Schema: `OutputCFM`.
 | `link` | texto | Endereço do texto da norma, como o portal o devolve. | /normas/2350-2023.pdf |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.drj()`
+
+Schema: `OutputDRJ`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador do ato no portal. | 2720831 |
+| `tipo` | texto | Tipo do ato. | Acórdão |
+| `unidade` | texto | Sigla da unidade que decidiu. | DRJ08 |
+| `numero` | texto | Número do ato, que se repete entre unidades e anos. | 36883 |
+| `data_ato` | texto | Data do ato, em YYYY-MM-DD. | 2023-03-22 |
+| `ementa` | texto | Ementa inteira, com o assunto e o período de apuração, sem as marcas de HTML. | Assunto: Processo Administrativo Fiscal |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
 ## `raspe.folha()`
 
 Schema: `OutputFolha`.
