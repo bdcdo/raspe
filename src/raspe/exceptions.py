@@ -36,6 +36,14 @@ class RateLimitError(ScraperError):
         self.retry_after = retry_after
 
 
+class CaptchaError(ScraperError):
+    """Exceção para o portal que pede captcha, que o raspe não resolve.
+
+    Diferente de :class:`RateLimitError`, não passa com espera: tentar de novo dá no mesmo.
+    A busca por lista para nela, e o que já foi coletado volta com aviso.
+    """
+
+
 class APIError(ScraperError):
     """Exceção para erros genéricos de API.
 

@@ -16,7 +16,7 @@ from typing import Any, Literal
 import pandas as pd
 import requests
 
-from ..api_scraper import APIScraper, Rota
+from ..api_scraper import DocumentoPorId, Rota
 from ..base_scraper import BaseScraper
 from ..corpo_json import TRECHO, exigir_json, ler_json
 from ..exceptions import APIError, ValidationError
@@ -94,6 +94,8 @@ class ScraperCarf(_RecusaDoCarf):
 
     schema_entrada = InputCarf
     schema_saida = OutputCarf
+    coluna_id = 'id'
+    unidade = "acórdãos"
 
     # O máximo da API.
     ITENS_POR_PAGINA = 100
@@ -111,8 +113,6 @@ class ScraperCarf(_RecusaDoCarf):
         self._api_method = 'POST'
         # Sugestões já pedidas, por campo e nome.
         self._sugestoes: dict[tuple[str, str], list[str]] = {}
-        # Acórdãos que a busca em curso deve trazer, de _find_n_pags.
-        self._esperados = 0
 
     @property
     def api_base(self) -> str:
@@ -275,9 +275,9 @@ class ScraperCarf(_RecusaDoCarf):
         if not total:
             self._avisar_se_parcial(corpo)
         if 'pagina' not in corpo:
-            self._esperados = total
+            self._total_esperado = total
             return min(total, 1)
-        self._esperados = min(total, self.MAX_RESULTADOS)
+        self._total_esperado = min(total, self.MAX_RESULTADOS)
         return self._paginas_para(
             total, self.ITENS_POR_PAGINA, self.MAX_RESULTADOS, "por período, ou use exportacao=True"
         )
@@ -296,31 +296,6 @@ class ScraperCarf(_RecusaDoCarf):
         corpo = super()._gravar_pagina(r, arquivo)
         self._avisar_se_parcial(corpo)
         return corpo
-
-    def _coletar(self, **kwargs) -> pd.DataFrame:
-        """Coleta a busca, tira o acórdão que voltou noutra página e confere a contagem.
-
-        Args:
-            **kwargs: Parâmetros já validados, com um termo só.
-
-        Returns:
-            pd.DataFrame: Um acórdão por linha.
-
-        Warns:
-            UserWarning: Se a busca inteira trouxer mais ou menos acórdãos do que o portal informou:
-                a base mudou durante a coleta, e as páginas se deslocaram.
-        """
-        df = super()._coletar(**kwargs)
-        if not kwargs['exportacao']:
-            # Fora de coluna_id, porque o id é nulo em todas as linhas da exportação.
-            df = df.drop_duplicates(subset='id', ignore_index=True)
-        if kwargs['paginas'] is None and len(df) != self._esperados:
-            warnings.warn(
-                f"{self.nome_buscador}: o portal informou {self._esperados} acórdãos, e vieram {len(df)}. A base "
-                "pode ter mudado durante a coleta, ou uma página não pôde ser lida; rode de novo para conferir.",
-                stacklevel=nivel_de_pilha_fora_do_pacote(),
-            )
-        return df
 
     def _avisar_sobre(self, resultado: pd.DataFrame, parametros: dict[str, Any]) -> None:
         """Avisa que o filtro de data deixa de fora os acórdãos sem a data, que o portal não conta.
@@ -409,7 +384,7 @@ def _tirar_do_pgcopy(corpo: bytes) -> bytes:
     return valor if len(valor) == tamanho else b""
 
 
-class ScraperCarfInteiroTeor(_RecusaDoCarf, APIScraper):
+class ScraperCarfInteiroTeor(_RecusaDoCarf, DocumentoPorId):
     """PDF do inteiro teor de acórdãos do CARF (``/documentos/{arquivo}``), uma linha por arquivo.
 
     Regras do portal, vistas ao vivo em 2026-12-27:
@@ -429,11 +404,6 @@ class ScraperCarfInteiroTeor(_RecusaDoCarf, APIScraper):
         super().__init__(debug)
         self.session.headers.update({"Accept": "application/pdf"})
         self.sleep_time = 1
-
-    @property
-    def type(self) -> Literal['JSON', 'HTML']:
-        # A resposta não é JSON: a página vai gravada como .html, o outro tipo que a base conhece.
-        return 'HTML'
 
     def _find_n_pags(self, r0: requests.Response) -> int:
         """Um arquivo, ou nenhum se o portal não o tiver (404).
@@ -459,20 +429,6 @@ class ScraperCarfInteiroTeor(_RecusaDoCarf, APIScraper):
             )
         return 1
 
-    def _coletar(self, **kwargs: Any) -> pd.DataFrame:
-        """Coleta um PDF; o que o portal não tem dá a linha com ``conteudo`` nulo.
-
-        Args:
-            **kwargs: Parâmetros já validados, com um arquivo só.
-
-        Returns:
-            pd.DataFrame: Uma linha.
-        """
-        df = super()._coletar(**kwargs)
-        if not df.empty:
-            return df
-        return self._com_ids(pd.DataFrame([dict.fromkeys(self.colunas)]), kwargs)
-
     def _avisar_sobre(self, resultado: pd.DataFrame, parametros: dict[str, Any]) -> None:
         """Avisa dos arquivos que o portal não tem.
 
@@ -490,11 +446,6 @@ class ScraperCarfInteiroTeor(_RecusaDoCarf, APIScraper):
                 f"'conteudo' nulo: {faltando[:5]}{'...' if len(faltando) > 5 else ''}",
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )
-
-    def _gravar_pagina(self, r: requests.Response, arquivo: str) -> None:
-        """Grava os bytes da resposta, sem decodificar."""
-        with open(arquivo, "wb") as pagina:
-            pagina.write(r.content)
 
     def _parse_page(self, path: str) -> pd.DataFrame:
         """O PDF inteiro numa linha, fora do invólucro."""

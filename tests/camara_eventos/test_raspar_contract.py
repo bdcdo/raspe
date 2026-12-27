@@ -63,7 +63,7 @@ class TestEventos:
         _eventos("/eventos", "page_01", 161, 1, **COMISSOES)
         _eventos("/eventos", "page_02", 161, 2, **COMISSOES)
 
-        with pytest.warns(UserWarning, match="informou 161 registros.*trouxeram 160"):
+        with pytest.warns(UserWarning, match="informou 161 registros em .*, e vieram 160"):
             ScraperCamaraEventos(debug=False).raspar(cod_tipo_orgao=2, data_inicio="2024-06-01", data_fim="2024-06-15")
 
     @responses.activate(assert_all_requests_are_fired=True)

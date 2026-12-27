@@ -18,7 +18,7 @@ from responses import matchers, registries
 
 import raspe
 from raspe.base_scraper import BaseScraper
-from raspe.exceptions import APIError, RateLimitError, ScraperError
+from raspe.exceptions import APIError, CaptchaError, RateLimitError, ScraperError
 
 
 class _DummyHTTPScraper(BaseScraper):
@@ -342,6 +342,23 @@ def _termo_ok(termo: str) -> None:
     )
 
 
+class TestLinhasRepetidas:
+    """``coluna_id`` tira a linha que voltou noutra página; sem chave nenhuma, não há como dizer que se repete."""
+
+    @pytest.mark.parametrize("chave", ["a", ("a", "b")], ids=["simples", "composta"])
+    @responses.activate
+    def test_so_a_chave_toda_nula_nao_conta_como_repetida(self, mocker, chave):
+        class _ComId(_DummyHTTPScraper):
+            coluna_id = chave
+
+            def _parse_page(self, path: str) -> pd.DataFrame:
+                return pd.DataFrame({"a": ["1", "1", None, None], "b": None, "linha": range(4)})
+
+        _termo_ok("x")
+
+        assert _ComId().raspar(termo="x")["linha"].tolist() == [0, 2, 3]
+
+
 class TestRasparListaTermos:
     @responses.activate
     def test_lista_de_termos_concatena_resultados(self, mocker):
@@ -421,6 +438,27 @@ class TestRasparListaTermos:
             df = _DummyHTTPScraper().raspar(termo=["a", "b", "c", "d"])
         assert list(df["termo_busca"]) == ["a"]
         assert not any("q=c" in call.request.url for call in responses.calls)
+
+    def test_captcha_interrompe_a_lista_e_diz_o_motivo(self, mocker):
+        """O captcha para a lista como o 429, mas o aviso não fala em rate limit, que passa com espera."""
+        scraper = _DummyHTTPScraper()
+        coletado = pd.DataFrame({"content": ["x"]})
+        coletar = mocker.patch.object(scraper, "_coletar", side_effect=[coletado, CaptchaError("pediu captcha")])
+
+        with pytest.warns(UserWarning, match=r"CaptchaError: .*do captcha, ficaram sem coletar: \['c'\]") as avisos:
+            df = scraper.raspar(termo=["a", "b", "c"])
+
+        assert list(df["termo_busca"]) == ["a"]
+        assert coletar.call_count == 2
+        assert "rate limit" not in str(avisos[0].message)
+
+    @pytest.mark.parametrize("bloqueio", [RateLimitError("429"), CaptchaError("captcha")], ids=["429", "captcha"])
+    def test_sem_nada_coletado_sobe_o_bloqueio_e_nao_o_primeiro_erro(self, mocker, bloqueio):
+        scraper = _DummyHTTPScraper()
+        mocker.patch.object(scraper, "_coletar", side_effect=[ScraperError("recusou"), bloqueio])
+
+        with pytest.raises(type(bloqueio)):
+            scraper.raspar(termo=["a", "b", "c"])
 
     @responses.activate
     def test_valores_repetidos_contam_cada_falha(self, mocker):

@@ -524,6 +524,7 @@ class AbstractScraper(ABC):
                 HTTP sem ``schema_entrada``.
             RateLimitError: Nos raspadores HTTP, se alguma requisição esbarrar em
                 rate limit (429) persistente.
+            CaptchaError: Se o portal pedir captcha, nos raspadores que detectam isso.
             APIError: Nos raspadores HTTP, se alguma requisição esbarrar em erro de
                 servidor (5xx) persistente.
             requests.RequestException: Nos raspadores HTTP, se uma página falhar
@@ -537,7 +538,7 @@ class AbstractScraper(ABC):
             UserWarning: Se parte das páginas baixadas não render linhas. Nos
                 raspadores HTTP, também no modo lista, quando parte dos valores
                 falha: os que deram certo voltam no resultado; se todos falharem,
-                o primeiro erro sobe.
+                sobe o do bloqueio (429 ou captcha) ou, sem ele, o primeiro.
         """
         kwargs = self._validar_parametros(**kwargs)
         resultado = normalizar_quebras_de_linha(self._raspar(**kwargs))

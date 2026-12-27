@@ -12,7 +12,7 @@ import responses
 from responses import matchers
 from responses.registries import OrderedRegistry
 
-from raspe.exceptions import APIError, ScraperError, ValidationError
+from raspe.exceptions import APIError, CaptchaError, ScraperError, ValidationError
 from raspe.schemas.drj import OutputDRJ
 from raspe.scrapers.drj import ScraperDRJ
 from tests._helpers import load_sample, load_sample_bytes
@@ -264,7 +264,7 @@ class TestRespostasInesperadas:
         assert original in corpo
         _resposta(corpo.replace(original, novo))
 
-        with pytest.raises(ScraperError, match="pediu captcha"):
+        with pytest.raises(CaptchaError, match="pediu captcha"):
             scraper.raspar(pesquisa=[TEXTO, "outro"])
 
         assert len(responses.calls) == 2

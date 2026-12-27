@@ -64,7 +64,6 @@ class _PorEncontro(SenadoAPIScraper):
         """
         if r0.status_code == 404 and self._404_do_registro(r0):
             self._conferir_encontro()
-            self._total_esperado = None
             return 0
         return super()._find_n_pags(r0)
 

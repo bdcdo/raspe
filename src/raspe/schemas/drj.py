@@ -48,12 +48,9 @@ class InputDRJ(PaginasMixin, AnoMixin, IntervaloDatasMixin, PesquisaComOperadore
             )
 
     @model_validator(mode="after")
-    def _exigir_criterio(self) -> "InputDRJ":
+    def _conferir_busca(self) -> "InputDRJ":
         """Recusa a busca sem critério nenhum, a que o portal responde zero atos."""
-        termos = [self.pesquisa] if isinstance(self.pesquisa, str) else self.pesquisa
-        filtros = self.model_dump(exclude={"pesquisa", "paginas"}).values()
-        if any(not termo.strip() for termo in termos) and not any(str(filtro or "").strip() for filtro in filtros):
-            raise ValueError("informe 'pesquisa' ou ao menos um filtro: sem nenhum, o portal responde zero atos.")
+        self._exigir_criterio("sem nenhum, o portal responde zero atos.")
         return self
 
 

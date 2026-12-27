@@ -69,6 +69,13 @@ class TestRasparContract:
         assert df["codigo_pronunciamento"].tolist() == [SEM_TEXTO, 510287]
         assert df["texto"].isna().tolist() == [True, False]
 
+    @responses.activate
+    def test_byte_invalido_nao_perde_o_texto(self, scraper):
+        corpo = b"antes \xff depois"
+        responses.add(responses.GET, f"{API}/510287", body=corpo, content_type="text/plain;charset=UTF-8")
+
+        assert scraper.raspar(codigo_pronunciamento=510287).loc[0, "texto"] == "antes \ufffd depois"
+
 
 class TestErros:
     @pytest.mark.parametrize(

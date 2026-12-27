@@ -319,7 +319,6 @@ class ScraperSenadoContratacoesDiretas(SenadoAdmAPIScraper):
     def _find_n_pags(self, r0: requests.Response) -> int:
         """Conta as páginas como a base, com o 412 sem corpo da busca por ``ano`` como busca sem registros."""
         if r0.status_code == 412 and not r0.content and "ano=" in r0.url:
-            self._total_esperado = None
             return 0
         return super()._find_n_pags(r0)
 

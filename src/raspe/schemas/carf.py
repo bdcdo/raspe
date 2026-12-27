@@ -136,18 +136,16 @@ class InputCarf(PaginasMixin, IntervaloDatasMixin, PesquisaComOperadoresMixin):
     @model_validator(mode="after")
     def _conferir_busca(self) -> "InputCarf":
         """Recusa o período de sessão invertido, a exportação incompleta e a busca sem critério nenhum."""
-        inicio, fim = str(self.data_sessao_inicio or "").strip(), str(self.data_sessao_fim or "").strip()
-        if inicio and fim and inicio > fim:
-            raise ValueError(f"'data_sessao_inicio' ({inicio}) não pode ser posterior a 'data_sessao_fim' ({fim}).")
-        if self.exportacao and not (inicio and fim):
+        self._recusar_invertido("data_sessao_inicio", "data_sessao_fim")
+        if self.exportacao and not all(str(d or "").strip() for d in (self.data_sessao_inicio, self.data_sessao_fim)):
             raise ValueError("a exportação do portal exige 'data_sessao_inicio' e 'data_sessao_fim'.")
         if self.exportacao and self.paginas is not None:
             raise ValueError("'paginas' não vale com 'exportacao': o portal exporta a busca inteira.")
-        termos = [self.pesquisa] if isinstance(self.pesquisa, str) else self.pesquisa
-        filtros = self.model_dump(exclude={"pesquisa", "paginas", "exportacao"}).values()
-        if any(not termo.strip() for termo in termos) and not any(str(filtro or "").strip() for filtro in filtros):
-            raise ValueError("informe 'pesquisa' ou ao menos um filtro: a base inteira tem centenas de milhares de "
-                             "acórdãos, e o portal só entrega os 20 mil primeiros de cada busca.")
+        self._exigir_criterio(
+            "a base inteira tem centenas de milhares de acórdãos, e o portal só entrega os 20 mil primeiros de "
+            "cada busca.",
+            "exportacao",
+        )
         return self
 
 
