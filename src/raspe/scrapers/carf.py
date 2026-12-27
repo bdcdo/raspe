@@ -22,7 +22,7 @@ from ..corpo_json import TRECHO, exigir_json, ler_json
 from ..exceptions import APIError, ValidationError
 from ..schemas.base import sem_caixa_nem_acento
 from ..schemas.carf import InputCarf, InputCarfInteiroTeor, OutputCarf, OutputCarfInteiroTeor
-from ..utils import com_aspas_retas, nivel_de_pilha_fora_do_pacote
+from ..utils import montar_busca, nivel_de_pilha_fora_do_pacote
 
 URL_PORTAL = "https://acordaos.economia.gov.br"
 
@@ -72,6 +72,8 @@ class ScraperCarf(_RecusaDoCarf):
       dá 47.096 acórdãos, contra 1.320 com aspas retas; o raspador as troca. Aspas ou parênteses sem
       fechar e operador sem termo são descartados sem erro (``stock AND`` busca só ``stock``), e o
       raspador os recusa.
+    - ``AND`` e ``OR`` misturados sem parênteses perdem um lado do ``OR``: ``stock AND options OR
+      drawback`` dá 260 acórdãos, e só ``stock AND options``, 257. O raspador põe os parênteses.
     - Dos 590.562 acórdãos, 48.933 não têm data de publicação plausível (de 1927 até hoje), e 33.806,
       data de sessão. O filtro de data, ano ou mês os deixa de fora, e o raspador avisa.
     - A página tem no máximo 100 acórdãos (284 KB, 0,4 s), e a busca entrega os 20 mil primeiros.
@@ -212,7 +214,7 @@ class ScraperCarf(_RecusaDoCarf):
         }
         exportacao = kwargs['exportacao']
         corpo = {
-            'texto': com_aspas_retas(kwargs['pesquisa']).strip(),
+            'texto': montar_busca(kwargs['pesquisa']),
             'filtros': {campo: valores for campo, valores in filtros.items() if any(valores)},
             'datas': {campo: periodo for campo, periodo in datas.items() if periodo},
             'formato': 'json' if exportacao else None,

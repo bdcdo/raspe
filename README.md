@@ -1180,7 +1180,7 @@ for pdf in pdfs.dropna().itertuples():
     Path(pdf.arquivo_pdf).write_bytes(pdf.conteudo)
 ```
 
-`pesquisa` procura no inteiro teor e na ementa, com os operadores do portal: `"frase exata"`, `-termo` (tira), `termo*` (começo da palavra), `(a OR b) c`. Palavras soltas têm de aparecer todas: `stock options` é o mesmo que `stock AND options`. O `OR` só vale em maiúsculas: em minúsculas, é mais uma palavra que o acórdão precisa ter. As aspas curvas (`“ ”`) valem como retas. Aspas ou parênteses que não fecham e operador sem termo levantam `ValidationError`, porque o portal os descarta sem avisar.
+`pesquisa` procura no inteiro teor e na ementa, com os operadores do portal: `"frase exata"`, `-termo` (tira), `termo*` (começo da palavra), `(a OR b) c`. Palavras soltas têm de aparecer todas: `stock options` é o mesmo que `stock AND options`. O `OR` só vale em maiúsculas: em minúsculas, é mais uma palavra que o acórdão precisa ter. Com os dois na mesma busca, o `AND` vale antes: `stock options OR drawback` é o mesmo que `(stock AND options) OR drawback`. As aspas curvas (`“ ”`) valem como retas. Aspas ou parênteses que não fecham e operador sem termo levantam `ValidationError`, porque o portal os descarta sem avisar.
 
 Os filtros de data deixam de fora os acórdãos que o portal cadastrou sem a data: em dezembro de 2026, 8% da base não tinha data de publicação válida, e 6%, data de sessão. Um aviso lembra disso. Para achá-los, busque sem o filtro de data e veja as linhas com `data_publicacao` ou `data_sessao` nula ou de um ano impossível (há sessões de 2998).
 

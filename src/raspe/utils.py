@@ -154,8 +154,10 @@ def expand(expression: str) -> list[str]:
     return sorted(set(combinacoes))
 
 
-# Os que ligam dois termos nos portais que buscam com o Solr, e o que nega o seguinte.
-_LIGAM_TERMOS = ("AND", "OR", "&&", "||")
+# Os operadores dos portais que buscam com o Solr. NOT nega o termo seguinte, como o - colado nele.
+_LIGAM_COM_E = ("AND", "&&")
+_LIGAM_COM_OU = ("OR", "||")
+_LIGAM_TERMOS = _LIGAM_COM_E + _LIGAM_COM_OU
 
 
 def com_aspas_retas(texto: str) -> str:
@@ -195,10 +197,10 @@ def ler_busca(texto: str) -> list[str]:
     texto = com_aspas_retas(texto)
     if texto.count('"') % 2:
         raise ValueError(f"as aspas da busca {texto!r} não fecham.")
-    pedacos: list[str] = re.findall(r'[()]|(?:"[^"]*"|[^\s()"])+', texto)
+    pedacos: list[str] = re.findall(r'[-+]?\(|\)|(?:"[^"]*"|[^\s()"])+', texto)
     abertos = 0
     for pedaco in pedacos:
-        abertos += (pedaco == "(") - (pedaco == ")")
+        abertos += pedaco.endswith("(") - (pedaco == ")")
         if abertos < 0:
             break
     if abertos:
@@ -206,9 +208,56 @@ def ler_busca(texto: str) -> list[str]:
     # Os parênteses em volta fazem o começo e o fim da busca valerem como os de um grupo.
     cercados = ["(", *pedacos, ")"] if pedacos else []
     for antes, depois in zip(cercados, cercados[1:]):
-        if antes in ("(", "NOT", *_LIGAM_TERMOS) and depois in (")", *_LIGAM_TERMOS):
+        if antes in ("(", "-(", "+(", "NOT", *_LIGAM_TERMOS) and depois in (")", *_LIGAM_TERMOS):
             raise ValueError(f"falta um termo entre {antes!r} e {depois!r} na busca {texto!r}.")
     return pedacos
+
+
+def montar_busca(texto: str) -> str:
+    """Escreve a busca com todos os ``AND`` e parênteses que os portais com Solr deixam subentendidos.
+
+    Palavras soltas têm de aparecer todas, e o ``AND`` vale antes do ``OR``. Sem isso, o portal pode
+    trazer qualquer uma das palavras, ou descartar um dos lados do ``OR``.
+
+    Args:
+        texto: Texto da busca, em branco ou não.
+
+    Returns:
+        str: A busca por extenso; a de um termo só sai como veio, com aspas retas.
+
+    Raises:
+        ValueError: Os erros de :func:`ler_busca`.
+
+    Examples:
+        >>> montar_busca("imposto de renda")
+        'imposto AND de AND renda'
+        >>> montar_busca("stock options OR drawback")
+        '(stock AND options) OR drawback'
+        >>> montar_busca('(ações OR quotas) "ganho de capital" -renda')
+        '(ações OR quotas) AND "ganho de capital" -renda'
+    """
+    pedacos = iter(ler_busca(texto))
+
+    def ler_grupo() -> str:
+        alternativas: list[list[str]] = [[]]
+        for pedaco in pedacos:
+            if pedaco == ")":
+                break
+            if pedaco in _LIGAM_COM_OU:
+                alternativas.append([])
+                continue
+            nega = pedaco == "NOT" or (pedaco[0] == "-" and len(pedaco) > 1)
+            if pedaco.endswith("("):
+                pedaco = f"{pedaco}{ler_grupo()})"
+            alternativa = alternativas[-1]
+            if alternativa and not nega and not {pedaco, alternativa[-1]} & {"NOT", *_LIGAM_COM_E}:
+                alternativa.append("AND")
+            alternativa.append(pedaco)
+        if len(alternativas) == 1:
+            return " ".join(alternativas[0])
+        return " OR ".join(f"({' '.join(a)})" if len(a) > 1 else a[0] for a in alternativas)
+
+    return ler_grupo()
 
 
 def remove_duplicates(df: pd.DataFrame) -> pd.DataFrame:

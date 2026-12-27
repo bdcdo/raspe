@@ -4,6 +4,7 @@ Cobre as funções públicas exportadas em ``raspe.utils``:
 
 * ``expand`` — converte expressão de busca em lista de combinações
 * ``ler_busca`` — separa e confere uma busca com ``AND``, ``OR``, aspas e parênteses
+* ``montar_busca`` — escreve a busca com os ``AND`` e os parênteses subentendidos
 * ``remove_duplicates`` — dedup por coluna ``link`` agregando ``termo_busca``
 * ``start_session`` — cria ``requests.Session`` com headers padrão
 * ``extract`` — coleta texto de cada URL em uma coluna do DataFrame
@@ -26,6 +27,7 @@ from raspe.utils import (
     expand,
     extract,
     ler_busca,
+    montar_busca,
     remove_duplicates,
     start_session,
     validar_data,
@@ -545,3 +547,21 @@ class TestLerBusca:
     def test_operador_sem_termo(self, texto):
         with pytest.raises(ValueError, match="falta um termo entre"):
             ler_busca(texto)
+
+
+@pytest.mark.parametrize(
+    ("texto", "por_extenso"),
+    [
+        (" ", ""),
+        ('"a b"', '"a b"'),
+        ("a - b", "a AND - AND b"),
+        ("a -b NOT c d", "a -b NOT c AND d"),
+        ("a AND b OR c", "(a AND b) OR c"),
+        ("a OR b", "a OR b"),
+        ("a && b || c", "(a && b) OR c"),
+        ("(a b OR c) d", "((a AND b) OR c) AND d"),
+        ("a -(b c)", "a -(b AND c)"),
+    ],
+)
+def test_montar_busca(texto, por_extenso):
+    assert montar_busca(texto) == por_extenso
