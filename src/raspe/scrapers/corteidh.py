@@ -13,6 +13,7 @@ import os
 import re
 import time
 import warnings
+from datetime import date
 from pathlib import Path
 from typing import Any, Literal
 from urllib.parse import quote, unquote, urljoin, urlsplit, urlunsplit
@@ -23,7 +24,7 @@ from bs4 import Tag
 from tqdm import tqdm
 
 from ..base_scraper import BaseScraper
-from ..exceptions import ScraperError, ValidationError
+from ..exceptions import APIError, ScraperError, ValidationError
 from ..html_scraper import HTMLScraper
 from ..schemas.base import grafias_do_portal, sem_caixa_nem_acento, sugestao_parecida
 from ..schemas.corteidh import InputCorteIDH, OutputCorteIDH
@@ -37,7 +38,7 @@ LISTAS = {
 }
 # Por quanto tempo, em segundos, as listas do cache valem sem novo pedido.
 VALIDADE_DAS_LISTAS = 24 * 60 * 60
-# Falhas seguidas de PDF que encerram o download: insistir num site com defeito só gera pedidos.
+# Falhas seguidas de PDF que encerram o download: insistir num site com defeito só gera pedidos. O 404 não conta.
 FALHAS_SEGUIDAS = 3
 
 # Trecho do título de cada tabela -> situação dos casos dela.
@@ -60,16 +61,17 @@ def _data(texto: str) -> str:
     """Passa a data por extenso em espanhol para YYYY-MM-DD.
 
     Raises:
-        ValueError: Se o texto não é uma data por extenso.
+        ValueError: Se o texto não é uma data por extenso ou se o dia não existe.
 
     Examples:
         >>> _data("27 de agosto de 1998")
         '1998-08-27'
     """
-    partes = re.fullmatch(r"(\d{1,2})\D{0,2} de (\w+) de (\d{4})", texto.lower())
-    if partes is None or partes[2] not in _MESES:
+    partes = re.fullmatch(r"(\d{1,2})\D{0,2} del? (\w+) del? (\d{4})", texto.lower())
+    mes = partes[2].replace("setiembre", "septiembre") if partes else ""
+    if partes is None or mes not in _MESES:
         raise ValueError(f"data em formato inesperado: {texto!r}")
-    return f"{partes[3]}-{_MESES.index(partes[2]) + 1:02d}-{int(partes[1]):02d}"
+    return date(int(partes[3]), _MESES.index(mes) + 1, int(partes[1])).isoformat()
 
 
 def _endereco(href: str) -> str:
@@ -85,7 +87,7 @@ def _endereco(href: str) -> str:
     partes = urlsplit(urljoin(f"{URL_CORTE}/", href.strip()))
     if (partes.hostname or "").removeprefix("www.") != "corteidh.or.cr":
         return partes.geturl()
-    return urlunsplit(("https", "www.corteidh.or.cr", quote(unquote(partes.path)), partes.query, ""))
+    return urlunsplit(("https", "www.corteidh.or.cr", quote(partes.path, safe="/%"), partes.query, ""))
 
 
 def _link(no: Tag, seletor: str = "a[href]") -> str | None:
@@ -116,7 +118,16 @@ def _gravar(destino: Path, corpo: bytes) -> None:
 
 
 class _SemPDF(ScraperError):
-    """Um documento que o site não entregou como PDF; os demais seguem."""
+    """Um documento que o site não tem ou não entregou como PDF; os demais seguem.
+
+    Args:
+        motivo: Por que não veio.
+        definitivo: Se a culpa é do link, e não do site; não conta em :data:`FALHAS_SEGUIDAS`.
+    """
+
+    def __init__(self, motivo: str, definitivo: bool = False):
+        super().__init__(motivo)
+        self.definitivo = definitivo
 
 
 class ScraperCorteIDH(HTMLScraper, BaseScraper):
@@ -210,7 +221,10 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
         return self._com_pdfs(df) if kwargs['baixar_pdfs'] else df
 
     def _download_data(self, **kwargs) -> str:
-        """Põe no cache as listas que faltam, que passaram da validade ou que ``atualizar`` pede.
+        """Põe no cache as duas listas, se uma falta ou passou da validade ou se ``atualizar`` pede.
+
+        As duas são trocadas juntas, e só depois de lidas: com uma lista mais velha que a outra, o caso
+        arquivado nesse intervalo sairia duas vezes, ou nenhuma.
 
         Args:
             **kwargs: Parâmetros já validados por ``raspar()``.
@@ -219,23 +233,38 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
             str: A pasta do cache, com as duas listas.
 
         Raises:
-            ScraperError: Se a resposta não é a lista de casos; a do cache fica como estava.
-            requests.RequestException: Se o pedido falhar com erro HTTP ou de rede.
+            ScraperError: Se uma resposta não é a lista de casos; as do cache ficam como estavam.
+            requests.RequestException: Se um pedido falhar com erro HTTP ou de rede.
         """
-        for nome, url in LISTAS.items():
-            destino = self.cache_path / f"{nome}.html"
-            if not kwargs['atualizar'] and self._na_validade(destino):
-                self.logger.debug(f"Lista do cache: {destino}")
-                continue
-            r = self._pedir(url)
-            r.raise_for_status()
-            if b"ver_detalle_estado_lnk" not in r.content:
-                raise ScraperError(
-                    f"{self.nome_buscador}: {url} não trouxe a lista de casos. O site pode estar em manutenção "
-                    "ou ter mudado de layout."
-                )
-            _gravar(destino, r.content)
+        destinos = {nome: self.cache_path / f"{nome}.html" for nome in LISTAS}
+        if not kwargs['atualizar'] and all(map(self._na_validade, destinos.values())):
+            self.logger.debug(f"Listas do cache: {self.cache_path}")
+            return str(self.cache_path)
+        paginas = {destinos[nome]: self._pedir_lista(url) for nome, url in LISTAS.items()}
+        for destino, pagina in paginas.items():
+            _gravar(destino, pagina)
         return str(self.cache_path)
+
+    def _pedir_lista(self, url: str) -> bytes:
+        """Pede uma lista e confere que ela pode ser lida.
+
+        Raises:
+            ScraperError: Se a resposta não é a lista de casos.
+        """
+        r = self._pedir(url)
+        r.raise_for_status()
+        pagina: bytes = r.content
+        try:
+            # Os avisos da leitura saem depois, quando a lista do cache é lida.
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                self._ler_lista(pagina, url)
+        except (ScraperError, UnicodeDecodeError) as erro:
+            raise ScraperError(
+                f"{self.nome_buscador}: {url} não trouxe a lista de casos ({erro}). O site pode estar em "
+                "manutenção ou ter mudado de layout."
+            ) from erro
+        return pagina
 
     @staticmethod
     def _na_validade(lista: Path) -> bool:
@@ -281,42 +310,60 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
             ScraperError: Se a página não tem casos ou tem uma tabela desconhecida.
 
         Warns:
-            UserWarning: Se um caso não pôde ser lido ou se o total de um país não bate.
+            UserWarning: Se um caso ou a data de uma resolução não pôde ser lido ou se o total de um
+                país não bate.
         """
-        soup = self.soup_it(Path(path).read_text(encoding="utf-8"))
+        return self._ler_lista(Path(path).read_bytes(), path)
+
+    def _ler_lista(self, pagina: bytes, origem: str) -> pd.DataFrame:
+        """Lê os bytes de uma lista; ``origem`` só identifica a página nas mensagens (ver :meth:`_parse_page`)."""
+        # Decodificada aqui: a página é UTF-8, mas a <meta> dela diz iso-8859-1.
+        soup = self.soup_it(pagina.decode("utf-8"))
         linhas: list[dict[str, Any]] = []
         erros: list[Exception] = []
         divergentes: list[str] = []
-        situacao = pais = ""
-        vistos = 0
-        for tr in soup.find_all("tr"):
-            if not str(tr.get("id", "")).startswith("tr_pais_"):
-                estado = tr.select_one("a.ver_detalle_estado_lnk")
-                if estado is not None:
-                    pais, vistos = _texto(estado), 0
-                elif _texto(tr).startswith("Lista de "):
-                    situacao = self._situacao(_texto(tr))
+        for tabela in soup.find_all("table"):
+            if tabela.select_one("a.ver_detalle_estado_lnk") is None:
                 continue
-            if total := re.search(r"Total de casos de .*: (\d+)$", _texto(tr)):
-                if int(total[1]) != vistos:
-                    divergentes.append(f"{pais} ({vistos} de {total[1]})")
-                continue
-            vistos += 1
-            try:
-                linhas.append({**self._parse_caso(tr), 'pais': pais, 'situacao': situacao})
-            except Exception as e:
-                self.logger.error(f"Erro ao ler um caso de {pais}: {e!r}")
-                erros.append(e)
-        self._conferir_itens(path, erros, len(linhas))
+            situacao = self._situacao(_texto(tabela.find_all("tr")[0]))
+            pais, vistos = "", 0
+            for tr in tabela.find_all("tr"):
+                if not str(tr.get("id", "")).startswith("tr_pais_"):
+                    if estado := tr.select_one("a.ver_detalle_estado_lnk"):
+                        pais, vistos = _texto(estado), 0
+                    continue
+                if total := re.search(r"Total de casos de .*: (\d+)$", _texto(tr)):
+                    if int(total[1]) != vistos:
+                        divergentes.append(f"{pais} ({vistos} de {total[1]})")
+                    continue
+                vistos += 1
+                try:
+                    linhas.append({**self._parse_caso(tr), 'pais': pais, 'situacao': situacao})
+                except Exception as e:
+                    self.logger.error(f"Erro ao ler um caso de {pais}: {e!r}")
+                    erros.append(e)
+        self._conferir_itens(origem, erros, len(linhas))
         if not linhas:
-            raise ScraperError(f"{self.nome_buscador}: nenhum caso em {path}. O site pode ter mudado de layout.")
+            raise ScraperError(f"{self.nome_buscador}: nenhum caso em {origem}. O site pode ter mudado de layout.")
         if divergentes:
-            warnings.warn(
-                f"{self.nome_buscador}: em {os.path.basename(path)}, o número de casos lidos difere do total que a "
-                f"Corte informa: {'; '.join(divergentes)}. O resultado pode estar incompleto.",
-                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            self._avisar(
+                f"em {os.path.basename(origem)}, o número de casos lidos difere do total que a Corte informa: "
+                f"{'; '.join(divergentes)}. O resultado pode estar incompleto."
             )
+        if sem_data := [linha['caso'] for linha in linhas if any(r['data'] is None for r in linha['resolucoes'])]:
+            self._avisar(f"resoluções com data ilegível, que sai nula, nos casos: {'; '.join(sem_data)}.")
         return pd.DataFrame(linhas, columns=self.colunas).astype({'serie_c': 'Int64'})
+
+    def _avisar(self, mensagem: str) -> None:
+        warnings.warn(f"{self.nome_buscador}: {mensagem}", stacklevel=nivel_de_pilha_fora_do_pacote())
+
+    def _data_da_resolucao(self, texto: str) -> str | None:
+        """A data da resolução, ou ``None`` se ilegível: um rótulo com defeito não tira o caso do resultado."""
+        try:
+            return _data(texto)
+        except ValueError as erro:
+            self.logger.error(f"Resolução com data ilegível: {erro}")
+            return None
 
     def _situacao(self, titulo: str) -> str:
         """Situação dos casos da tabela com este título."""
@@ -342,7 +389,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
             'url_sentenca': url_sentenca,
             'arquivo_sentenca': None,
             'resolucoes': [
-                {'data': _data(_texto(a)), 'url': _endereco(str(a["href"])), 'arquivo': None}
+                {'data': self._data_da_resolucao(_texto(a)), 'url': _endereco(str(a["href"])), 'arquivo': None}
                 for a in resolucoes.select("a[href]")
             ],
             'url_medidas_cumpridas': urls_medidas.get("Declaradas cumplidas"),
@@ -385,37 +432,36 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
             pd.DataFrame: Os casos com ``arquivo_sentenca`` e o ``arquivo`` de cada resolução.
 
         Raises:
-            ScraperError: Se o site bloqueou o acesso ou se :data:`FALHAS_SEGUIDAS` PDFs falharam em
-                seguida; os já baixados ficam no cache, e a próxima chamada continua dali.
+            ScraperError: Se o site bloqueou o acesso; os já baixados ficam no cache, e a próxima
+                chamada continua dali.
+            RateLimitError: Se o rate limit (429) persistir após todas as tentativas.
 
         Warns:
-            UserWarning: Se algum PDF não pôde ser baixado; o caminho dele sai nulo.
+            UserWarning: Se algum PDF não pôde ser baixado; o caminho dele sai nulo. Depois de
+                :data:`FALHAS_SEGUIDAS` falhas seguidas do site, os que faltam não são pedidos.
         """
         urls = dict.fromkeys(
             url for caso in df.to_dict("records")
             for url in (caso['url_sentenca'], *(r['url'] for r in caso['resolucoes']))
         )
-        arquivos: dict[str, str | None] = {}
+        arquivos: dict[str, str | None] = dict.fromkeys(urls)
         falhas: list[str] = []
         seguidas = 0
-        for url in tqdm(urls, desc="Baixando PDFs"):
+        for feitos, url in enumerate(tqdm(urls, desc="Baixando PDFs"), start=1):
             try:
                 arquivos[url] = str(self._pdf(url))
                 seguidas = 0
-            except _SemPDF as erro:
-                arquivos[url] = None
+            except (_SemPDF, APIError, requests.RequestException) as erro:
                 falhas.append(f"{url} ({erro})")
-                seguidas += 1
+                if not (isinstance(erro, _SemPDF) and erro.definitivo):
+                    seguidas += 1
             if seguidas == FALHAS_SEGUIDAS:
-                raise ScraperError(
-                    f"{self.nome_buscador}: {seguidas} PDFs seguidos falharam, e o download parou: "
-                    f"{'; '.join(falhas[-seguidas:])}. Os já baixados estão em {self.cache_path}."
-                )
+                falhas.append(f"o download parou depois de {seguidas} falhas seguidas, sem pedir {len(urls) - feitos}")
+                break
         if falhas:
-            warnings.warn(
-                f"{self.nome_buscador}: {len(falhas)} de {len(urls)} PDFs não puderam ser baixados: "
-                f"{'; '.join(falhas)}.",
-                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            self._avisar(
+                f"{sum(a is None for a in arquivos.values())} de {len(urls)} PDFs não foram baixados: "
+                f"{'; '.join(falhas)}. Repita a chamada para tentar só esses."
             )
         return df.assign(
             arquivo_sentenca=df['url_sentenca'].map(arquivos),
@@ -432,13 +478,13 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
         """
         caminho = unquote(urlsplit(url).path)
         if not url.startswith(f"{URL_CORTE}/docs/") or ".." in caminho or "\\" in caminho:
-            raise _SemPDF("endereço fora do acervo da Corte")
+            raise _SemPDF("endereço fora do acervo da Corte", definitivo=True)
         destino = self.cache_path / caminho.lstrip("/")
         if destino.is_file():
             return destino
         r = self._pedir(url)
         if r.status_code != 200:
-            raise _SemPDF(f"HTTP {r.status_code}")
+            raise _SemPDF(f"HTTP {r.status_code}", definitivo=r.status_code in (404, 410))
         if b"%PDF-" not in r.content[:1024]:
             raise _SemPDF("a resposta não é um PDF")
         _gravar(destino, r.content)

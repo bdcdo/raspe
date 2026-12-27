@@ -78,8 +78,8 @@ class OutputCorteIDH(OutputRaiz):
     )
     resolucoes: list[dict[str, Any]] = Field(
         description=(
-            "Resoluções da Corte sobre o caso, da mais recente para a mais antiga, cada uma com `data` (YYYY-MM-DD), "
-            "`url` e `arquivo` (como em `arquivo_sentenca`). Lista vazia se não há nenhuma."
+            "Resoluções da Corte sobre o caso, da mais recente para a mais antiga, cada uma com `data` (YYYY-MM-DD, "
+            "nula se ilegível), `url` e `arquivo` (como em `arquivo_sentenca`). Lista vazia se não há nenhuma."
         ),
         examples=[
             [

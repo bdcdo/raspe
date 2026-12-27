@@ -134,13 +134,13 @@ class TestCacheDasListas:
         assert primeiro.equals(segundo)
 
     @responses.activate
-    def test_so_a_lista_vencida_e_pedida(self, raspador):
+    def test_com_uma_vencida_as_duas_sao_pedidas(self, raspador):
         _registrar_listas()
         raspador.raspar()
         vencida = time.time() - VALIDADE_DAS_LISTAS - 1
         os.utime(raspador.cache_path / "arquivados.html", (vencida, vencida))
         raspador.raspar()
-        assert _pedidos()[2:] == [LISTAS["arquivados"]]
+        assert _pedidos()[2:] == list(LISTAS.values())
 
     @responses.activate
     def test_atualizar_pede_as_duas(self, raspador):
@@ -156,6 +156,7 @@ class TestCacheDasListas:
             ({"status": 403, "body": "negado"}, "antirrobô"),
             ({"body": '<script src="/.bunny-shield/assets/shield-challenge.js">'}, "antirrobô"),
             ({"body": "<html>Em manutenção</html>"}, "não trouxe a lista de casos"),
+            ({"body": "<script>$('.ver_detalle_estado_lnk')</script>"}, "não trouxe a lista de casos"),
         ],
     )
     def test_resposta_que_nao_e_a_lista_para_e_preserva_o_cache(self, raspador, resposta, mensagem):
@@ -208,13 +209,29 @@ class TestPDFs:
         assert _pedidos()[6:] == MAYAGNA[1:3]
 
     @responses.activate
-    def test_falhas_seguidas_param_o_download(self, raspador):
+    @pytest.mark.parametrize("falha", [
+        {"status": 500},
+        {"body": requests.ReadTimeout("lento")},
+        {"body": "<html>manutenção</html>"},
+    ])
+    def test_falhas_seguidas_do_site_param_e_devolvem_o_que_veio(self, raspador, falha):
         _registrar_listas()
         for url in MAYAGNA:
+            responses.add(responses.GET, url, **falha)
+        with pytest.warns(UserWarning, match=r"4 de 4 PDFs .*3 falhas seguidas, sem pedir 1"):
+            df = raspador.raspar(caso="mayagna", baixar_pdfs=True)
+        assert len(df) == 1
+        assert MAYAGNA[3] not in _pedidos()
+
+    @responses.activate
+    def test_links_mortos_nao_param_o_download(self, raspador):
+        _registrar_listas()
+        for url in MAYAGNA[:3]:
             responses.add(responses.GET, url, status=404)
-        with pytest.raises(ScraperError, match="3 PDFs seguidos falharam"):
-            raspador.raspar(caso="mayagna", baixar_pdfs=True)
-        assert _pedidos()[2:] == MAYAGNA[:3]
+        responses.add(responses.GET, MAYAGNA[3], body=PDF)
+        with pytest.warns(UserWarning, match="3 de 4 PDFs"):
+            df = raspador.raspar(caso="mayagna", baixar_pdfs=True)
+        assert df["resolucoes"][0][2]["arquivo"]
 
     @responses.activate
     def test_bloqueio_para_no_primeiro_e_guarda_o_que_veio(self, raspador):
@@ -264,6 +281,15 @@ class TestLeituraDaLista:
         with pytest.raises(ScraperError, match="tabela desconhecida"):
             self._ler(raspador, tmp_path, "excluyendo aquellos", "de otro tipo")
 
+    def test_tabela_sem_o_titulo_nao_herda_a_situacao_da_anterior(self, raspador, tmp_path):
+        with pytest.raises(ScraperError, match="tabela desconhecida"):
+            self._ler(raspador, tmp_path, "Lista de casos en etapa de supervisión, en los cuales", "Casos en que")
+
+    def test_resolucao_com_data_ilegivel_mantem_o_caso(self, raspador, tmp_path):
+        with pytest.warns(UserWarning, match="data ilegível.*Cayos Cochinos"):
+            df = self._ler(raspador, tmp_path, "11 de septiembre de 2026", "Resolución")
+        assert df["resolucoes"][0][0]["data"] is None
+
     def test_pagina_sem_casos_levanta(self, raspador, tmp_path):
         (tmp_path / "vazia.html").write_text("<table></table>", encoding="utf-8")
         with pytest.raises(ScraperError, match="nenhum caso"):
@@ -274,14 +300,15 @@ class TestLeituraDaLista:
     ("27 de agosto de 1998", "1998-08-27"),
     ("1º de julio de 2006", "2006-07-01"),
     ("5 de Febrero de 2001", "2001-02-05"),
+    ("24 de setiembre del 2026", "2026-09-24"),
 ])
 def test_data_por_extenso(texto, esperada):
     assert _data(texto) == esperada
 
 
-@pytest.mark.parametrize("texto", ["", "2001-02-05", "5 de brumario de 2001"])
-def test_data_em_outro_formato_levanta(texto):
-    with pytest.raises(ValueError, match="data em formato inesperado"):
+@pytest.mark.parametrize("texto", ["", "2001-02-05", "5 de brumario de 2001", "31 de febrero de 2001"])
+def test_data_que_nao_se_le_levanta(texto):
+    with pytest.raises(ValueError):
         _data(texto)
 
 
@@ -291,6 +318,7 @@ def test_data_em_outro_formato_levanta(texto):
     ("docs/a.docx", "https://www.corteidh.or.cr/docs/a.docx"),
     ("http://corteidh.or.cr/docs/valle_ peña.pdf", "https://www.corteidh.or.cr/docs/valle_%20pe%C3%B1a.pdf"),
     ("http://corteidh.or.cr/docs/blake_%2027.pdf", "https://www.corteidh.or.cr/docs/blake_%2027.pdf"),
+    ("docs/pe%F1a.pdf", "https://www.corteidh.or.cr/docs/pe%F1a.pdf"),
     ("https://outro.site/a.pdf", "https://outro.site/a.pdf"),
 ])
 def test_endereco_unico_do_documento(href, esperado):

@@ -990,7 +990,7 @@ Schema: `OutputCorteIDH`.
 | `serie_c` | inteiro ou nulo | Número da sentença na Série C da jurisprudência. | 125 |
 | `url_sentenca` | texto | Endereço do PDF da sentença, em espanhol. | https://www.corteidh.or.cr/docs/casos/articulos/seriec_125_esp.pdf |
 | `arquivo_sentenca` | texto ou nulo | Caminho do PDF da sentença no cache; nulo sem `baixar_pdfs` ou se o download falhou. | None |
-| `resolucoes` | lista de objetos | Resoluções da Corte sobre o caso, da mais recente para a mais antiga, cada uma com `data` (YYYY-MM-DD), `url` e `arquivo` (como em `arquivo_sentenca`). Lista vazia se não há nenhuma. | [{'data': '2007-12-14', 'url': 'https://www.corteidh.or.cr/docs/supervisiones/sawhoyamaxa_14_12_07.pdf', 'arquivo': None}] |
+| `resolucoes` | lista de objetos | Resoluções da Corte sobre o caso, da mais recente para a mais antiga, cada uma com `data` (YYYY-MM-DD, nula se ilegível), `url` e `arquivo` (como em `arquivo_sentenca`). Lista vazia se não há nenhuma. | [{'data': '2007-12-14', 'url': 'https://www.corteidh.or.cr/docs/supervisiones/sawhoyamaxa_14_12_07.pdf', 'arquivo': None}] |
 | `url_medidas_cumpridas` | texto ou nulo | Endereço do PDF com as reparações declaradas cumpridas. | https://www.corteidh.or.cr/docs/supervisiones/SCS/paraguay/yakyeaxa/yakyeaxac.pdf |
 | `url_medidas_pendentes` | texto ou nulo | Endereço do PDF com as reparações pendentes de cumprimento. | https://www.corteidh.or.cr/docs/supervisiones/SCS/paraguay/yakyeaxa/yakyeaxap.pdf |
 | `url_ficha` | texto ou nulo | Endereço da ficha técnica do caso, que os casos mais recentes ainda não têm. | https://www.corteidh.or.cr/ver_ficha_tecnica.cfm?nId_Ficha=258&lang=es |
