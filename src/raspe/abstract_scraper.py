@@ -27,7 +27,8 @@ from raspe.utils import nivel_de_pilha_fora_do_pacote, normalizar_quebras_de_lin
 # Como dividir uma busca que passa do teto da fonte, no aviso de _avisar_teto.
 _DICA_PADRAO = "por período, por exemplo"
 
-# Parâmetros que trazem o termo buscado, para a coluna termo_busca (vale o primeiro dos kwargs).
+# Parâmetros que podem trazer o termo buscado, para a coluna termo_busca. Vale o primeiro desta ordem:
+# na fonte com ``pesquisa``, os demais são filtros como outros quaisquer (o assunto de um ato).
 _PARAMETROS_DO_TERMO = ('pesquisa', 'assunto', 'termo', 'q', 'query')
 
 # Fora da classe porque, dentro dela, o nome 'type' é a propriedade abstrata
@@ -587,7 +588,7 @@ class AbstractScraper(ABC):
         """
         result = self._coletar(**kwargs)
 
-        termo_param = next((k for k in kwargs if k in _PARAMETROS_DO_TERMO), None)
+        termo_param = next((nome for nome in _PARAMETROS_DO_TERMO if nome in kwargs), None)
         if termo_param and self._com_termo_busca():
             termo_busca = str(kwargs[termo_param])
             result = result.assign(termo_busca=termo_busca)

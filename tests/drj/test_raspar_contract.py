@@ -190,12 +190,14 @@ class TestFiltros:
     @pytest.mark.parametrize(
         ("parametros", "campos"),
         [
+            ({"pesquisa": "stock options"}, {"inpTextoPesquisavel": "stock AND options"}),
+            ({"pesquisa": "“stock options” renda"}, {"inpTextoPesquisavel": '"stock options" AND renda'}),
             ({"numero": " 36883 "}, {"numeroAto": "36883"}),
             ({"ano": 2023}, {"anoAto": "2023"}),
             ({"data_inicio": "2024-01-02"}, {"dataAtoInicial_input": "02/01/2024"}),
             ({"tipo": "solucao de divergencia"}, {"selectTipoAto": _valor("selectTipoAto", "Solução de Divergência")}),
             ({"unidade": "DRJ/SPO"}, {"selectUnidade": _valor("selectUnidade", "DRJ/SPO")}),
-            ({"tema": "irpf"}, {"selectAssunto": _valor("selectAssunto", "Imposto sobre a Renda de Pessoa Física")}),
+            ({"assunto": "irpf"}, {"selectAssunto": _valor("selectAssunto", "Imposto sobre a Renda de Pessoa Física")}),
         ],
         ids=lambda valor: next(iter(valor)),
     )
@@ -221,6 +223,19 @@ class TestFiltros:
         """O portal responde zero atos à busca sem critério."""
         with pytest.raises(ValidationError, match="informe 'pesquisa' ou ao menos um filtro"):
             scraper.raspar(**parametros)
+
+        assert not responses.calls
+
+
+    @pytest.mark.parametrize(
+        ("busca", "mensagem"),
+        [('"stock options', "aspas"), ("imposto: renda", "':' na busca"), ("stock [options]", "'\\[' na busca")],
+    )
+    @responses.activate
+    def test_busca_que_o_portal_nao_entende(self, scraper, busca, mensagem):
+        """O portal responde zero atos, sem acusar o erro."""
+        with pytest.raises(ValidationError, match=mensagem):
+            scraper.raspar(pesquisa=["renda", busca])
 
         assert not responses.calls
 

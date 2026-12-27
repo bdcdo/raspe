@@ -24,7 +24,7 @@ from ..exceptions import APIError, RateLimitError, ScraperError, ValidationError
 from ..html_scraper import HTMLScraper
 from ..schemas.base import sem_caixa_nem_acento, sugestao_parecida
 from ..schemas.drj import InputDRJ, OutputDRJ
-from ..utils import nivel_de_pilha_fora_do_pacote, texto_exibido
+from ..utils import montar_busca, nivel_de_pilha_fora_do_pacote, texto_exibido
 from .receita import _data_do_portal, _data_iso
 
 _FORM = "formPrincipal"
@@ -58,8 +58,15 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
       ``"previdência privada"`` tem 13.651.
     - Com um campo inválido (``numero="36.883"``), o portal manda uma mensagem e repete a lista da
       busca anterior da sessão. Por isso qualquer mensagem vira ``ScraperError``.
-    - Palavras soltas se somam (OU): ``stock options`` dá 237 atos, os mesmos de ``stock``, e
-      ``stock AND options``, 234.
+    - Para o portal, palavras soltas se somam (OU): ``stock options`` dá 237 atos, os mesmos de
+      ``stock``, e ``imposto de renda``, 1.380.881, contra 622.560 com ``AND``. O raspador liga as
+      palavras com ``AND``, como a maioria dos portais; quem quer qualquer uma escreve ``OR``.
+    - ``AND`` e ``OR`` misturados sem parênteses perdem um lado do ``OR``: ``stock AND options OR
+      drawback`` dá 234, e só ``drawback``, 1.293. O raspador põe os parênteses.
+    - A busca que o portal não entende dá zero atos, sem erro: aspas ou parênteses sem fechar,
+      operador sem termo e ``: [ ] { }`` fora das aspas. O raspador a recusa. Também dá zero a busca só
+      com negação (``-stock``). As aspas curvas não valem como aspas, e o raspador as troca.
+    - Os acentos e as maiúsculas não mudam o resultado.
     - A tabela do site tem 100 atos por página, com a ementa inteira, mas o pedido de página aceita
       outro tamanho: 1.000 atos vieram em 0,3 s (1,5 MB). O raspador junta o clique em pesquisar e o
       pedido da página 1 num envio só, e a busca de até 1.000 atos sai em dois pedidos.
@@ -202,7 +209,7 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
             dict: Campos do formulário, comuns a todas as páginas.
 
         Raises:
-            ValidationError: Se o tipo, a unidade ou o tema não existir no portal.
+            ValidationError: Se o tipo, a unidade ou o assunto não existir no portal.
             ScraperError: Os erros de :meth:`_abrir_formulario`.
             requests.RequestException: Idem.
         """
@@ -210,14 +217,14 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
         if self._formulario is None:
             self._formulario = self._abrir_formulario()
         campos = {
-            'inpTextoPesquisavel': kwargs['pesquisa'].strip(),
+            'inpTextoPesquisavel': montar_busca(kwargs['pesquisa']),
             'numeroAto': kwargs['numero'],
             'dataAtoInicial_input': _data_do_portal(kwargs['data_inicio']),
             'dataAtoFinal_input': _data_do_portal(kwargs['data_fim']),
             'anoAto': str(kwargs['ano'] or ''),
             'selectTipoAto': self._valor_da_opcao(self._formulario, 'tipo', 'selectTipoAto', kwargs['tipo']),
             'selectUnidade': self._valor_da_opcao(self._formulario, 'unidade', 'selectUnidade', kwargs['unidade']),
-            'selectAssunto': self._valor_da_opcao(self._formulario, 'tema', 'selectAssunto', kwargs['tema']),
+            'selectAssunto': self._valor_da_opcao(self._formulario, 'assunto', 'selectAssunto', kwargs['assunto']),
         }
         return {
             _FORM: _FORM,

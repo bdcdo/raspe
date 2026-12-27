@@ -1,11 +1,14 @@
 """Schemas de ``raspe.drj().raspar()``: atos decisórios da Receita Federal."""
 
-from pydantic import Field, model_validator
+import re
 
-from .base import AnoMixin, IntervaloDatasMixin, OutputBase, PaginasMixin, PesquisaOpcionalMixin, TextoAparado
+from pydantic import Field, field_validator, model_validator
+
+from ..utils import com_aspas_retas
+from .base import AnoMixin, IntervaloDatasMixin, OutputBase, PaginasMixin, PesquisaComOperadoresMixin, TextoAparado
 
 
-class InputDRJ(PaginasMixin, AnoMixin, IntervaloDatasMixin, PesquisaOpcionalMixin):
+class InputDRJ(PaginasMixin, AnoMixin, IntervaloDatasMixin, PesquisaComOperadoresMixin):
     """Parâmetros de ``ScraperDRJ.raspar()``.
 
     ``data_inicio`` e ``data_fim`` (do mixin) filtram pela data do ato.
@@ -28,11 +31,24 @@ class InputDRJ(PaginasMixin, AnoMixin, IntervaloDatasMixin, PesquisaOpcionalMixi
         ),
         examples=["DRJ08", "Coordenação-Geral de Tributação"],
     )
-    tema: TextoAparado = Field(
+    assunto: TextoAparado = Field(
         default="",
         description="Assunto do ato, pelo nome ou pela sigla do portal; vazio não filtra.",
         examples=["IRPF", "Processo Administrativo Fiscal"],
     )
+
+    @field_validator("pesquisa")
+    @classmethod
+    def _recusar_pontuacao_do_portal(cls, pesquisa: str | list[str]) -> str | list[str]:
+        """Recusa, fora das aspas, a pontuação que faz o portal responder zero atos sem acusar o erro."""
+        for termo in [pesquisa] if isinstance(pesquisa, str) else pesquisa:
+            achada = re.search(r"[][{}:]", re.sub('"[^"]*"', "", com_aspas_retas(termo)))
+            if achada:
+                raise ValueError(
+                    f"{achada[0]!r} na busca {termo!r} faz o portal responder zero atos; tire-o ou ponha o trecho "
+                    "entre aspas."
+                )
+        return pesquisa
 
     @model_validator(mode="after")
     def _exigir_criterio(self) -> "InputDRJ":
