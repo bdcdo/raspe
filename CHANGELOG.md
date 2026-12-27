@@ -364,6 +364,18 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigido `raspe.expand()`, que cortava em silêncio os termos de mais de uma palavra: `"inteligência artificial E
+  saúde"` dava `['inteligência']`. Palavras seguidas sem operador agora formam um termo só, o que está entre aspas fica
+  inteiro, e a expressão que não pode ser lida até o fim (operador sem termo, termo e parêntese sem operador entre
+  eles, aspas que não fecham, texto em branco) levanta `ValueError`.
+- Corrigido `raspe.extract()`, que tomava página de erro (404, 503) e PDF ou DOCX como o texto do link, não tinha
+  limite de tempo e só imprimia as falhas. O link que falha continua com texto vazio, sem interromper a coleta, e agora sai um
+  `UserWarning` com quantos e quais falharam, contando também os links `file://` e as linhas sem link.
+- Corrigido `raspe.check()`, que dava 0 para palavra buscada com maiúscula (`SUS`) ou com pontuação encostada, como a
+  vírgula que `raspe.remove_duplicates()` põe entre os termos. A coluna da contagem sai sem essa pontuação, e um
+  `UserWarning` avisa quando ela toma o lugar de uma coluna de mesmo nome.
+- Corrigido `raspe.remove_duplicates()`, que descartava as linhas de `link` nulo e juntava numa só as de `link` vazio,
+  quando havia mais de uma: agora ficam todas.
 - Corrigidas as colunas de texto que saíam `object` (no resultado vazio, quando vêm todas nulas e na busca por lista
   que junta uma dessas a uma com texto), em todas as fontes: saem com o dtype de texto do pandas (`str` no pandas 3),
   como as demais; o nulo delas passa a ser `nan`, como nas outras colunas de texto (#29).

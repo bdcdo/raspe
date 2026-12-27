@@ -3,6 +3,7 @@ import inspect
 import os
 import re
 import time
+import warnings
 from datetime import datetime
 from typing import Any
 
@@ -54,127 +55,130 @@ def nivel_de_pilha_fora_do_pacote() -> int:
     return nivel
 
 
-def expand(expression: str) -> list[str]:
-    """
-    Transforms a complex search expression with logical operators into a list
-    of all possible combinations that, when searched together, are equivalent
-    to the original expression.
+# O trecho entre aspas (retas ou curvas) é um pedaço só, mesmo com espaço, parêntese ou operador
+# dentro. Aspa reta depois de letra ou número (5") não abre trecho; a que abre e não fecha sai como
+# token à parte, que expand recusa.
+_TOKEN_DE_BUSCA = re.compile(r'''[()]|(?:(?<!\w)"[^"]*"|“[^”]*”|(?<=\w)"|[^\s()"“])+|["“]''')
+# "AND" e "OR" já eram aceitos, embora só "E" e "OU" estejam documentados.
+_OPERADORES_E = ("E", "AND")
+_OPERADORES_OU = ("OU", "OR")
 
-    Handles nested parentheses, AND (E) and OR (OU) operators.
-    Supports multi-line expressions and flexible spacing.
+
+def expand(expression: str) -> list[str]:
+    """Abre uma expressão de busca com operadores nas combinações de termos equivalentes a ela.
+
+    Aceita parênteses aninhados, quebras de linha e espaços a mais. Palavras seguidas, sem
+    operador entre elas, formam um termo só. Os operadores são ``E`` e ``OU``, em maiúsculas;
+    dentro de aspas, eles e os parênteses fazem parte do termo.
 
     Args:
-        expression: A search expression string with operators "E" (AND) and "OU" (OR)
-                   and parentheses for grouping. Can include newlines and extra spaces.
+        expression: Expressão de busca com ``E``, ``OU`` e parênteses.
 
     Returns:
-        List of strings representing all possible term combinations
+        Lista das combinações, sem repetição e em ordem alfabética.
 
-    Example:
+    Raises:
+        ValueError: Se a expressão não puder ser lida inteira: parênteses vazios ou
+            desequilibrados, aspas que não fecham, operador sem termo de um dos lados, ou
+            termo e parêntese sem operador entre eles.
+
+    Examples:
         >>> expr = "(((doença OU doenças) E (rara OU raras)) OU ((medicamento) E (órfão)))"
         >>> expand(expr)
         ['doença rara', 'doença raras', 'doenças rara', 'doenças raras', 'medicamento órfão']
 
-        Multi-line example:
+        >>> expand("(inteligência artificial OU IA) E saúde")
+        ['IA saúde', 'inteligência artificial saúde']
+
+        Em várias linhas:
+
         >>> expr_multiline = '''
         ... (((doença OU síndrome) E (rara OU ultrarrara)) OU (medicamento E órfão))
         ... '''
         >>> expand(expr_multiline)
         ['doença rara', 'doença ultrarrara', 'medicamento órfão', 'síndrome rara', 'síndrome ultrarrara']
     """
-    # Normaliza a expressão: remove quebras de linha e normaliza espaços
-    expression = re.sub(r'\s+', ' ', expression)
-
-    # Valida parênteses
-    if '()' in expression:
+    tokens: list[str] = _TOKEN_DE_BUSCA.findall(re.sub(r'\s+', ' ', expression))
+    if ("(", ")") in zip(tokens, tokens[1:]):
         raise ValueError("Parênteses vazios não permitidos")
-    if expression.count('(') != expression.count(')'):
+    if tokens.count("(") != tokens.count(")"):
         raise ValueError("Parênteses desequilibrados na expressão")
+    if '"' in tokens or "“" in tokens:
+        raise ValueError("Aspas sem fechamento na expressão")
 
-    # Normalize the expression: convert to standard symbols
-    expr = expression.replace(" E ", " AND ").replace(" OU ", " OR ")
+    posicao = 0
 
-    def tokenize(expression: str) -> list[str]:
-        """Convert expression to a list of tokens (terms, operators, parentheses)"""
-        # First, insert spaces around parentheses to make them separate tokens
-        expr_with_spaces = re.sub(r'([()])', r' \1 ', expression)
-        # Split by whitespace and filter out empty strings
-        tokens = [token for token in expr_with_spaces.split() if token]
-        return tokens
+    def atual() -> str | None:
+        return tokens[posicao] if posicao < len(tokens) else None
 
-    def parse_expression(tokens: list[str]) -> list[str]:
-        """Parse expression using a recursive descent parser"""
-        def parse_or() -> list[str]:
-            left = parse_and()
-            while i[0] < len(tokens) and tokens[i[0]] == "OR":
-                i[0] += 1  # Consume "OR"
-                right = parse_and()
-                left = left + right  # Union of sets for OR operation
-            return left
+    def erro(problema: str) -> ValueError:
+        onde = f"antes de {' '.join(tokens[posicao:])!r}" if posicao < len(tokens) else "no fim"
+        return ValueError(f"Expressão de busca inválida: {problema} {onde}")
 
-        def parse_and() -> list[str]:
-            left = parse_primary()
-            while i[0] < len(tokens) and tokens[i[0]] == "AND":
-                i[0] += 1  # Consume "AND"
-                right = parse_primary()
-                # Cartesian product for AND operation
-                product_result = []
-                for left_term in left:
-                    for right_term in right:
-                        product_result.append(f"{left_term} {right_term}")
-                left = product_result
-            return left
+    def ler_ou() -> list[str]:
+        nonlocal posicao
+        termos = ler_e()
+        while atual() in _OPERADORES_OU:
+            posicao += 1
+            termos = termos + ler_e()
+        return termos
 
-        def parse_primary() -> list[str]:
-            if i[0] >= len(tokens):
-                return []
+    def ler_e() -> list[str]:
+        nonlocal posicao
+        termos = ler_termo()
+        while atual() in _OPERADORES_E:
+            posicao += 1
+            direita = ler_termo()
+            termos = [f"{termo} {outro}" for termo in termos for outro in direita]
+        return termos
 
-            if tokens[i[0]] == "(":
-                i[0] += 1  # Consume "("
-                result = parse_or()
-                if i[0] < len(tokens) and tokens[i[0]] == ")":
-                    i[0] += 1  # Consume ")"
-                return result
-            else:
-                # It's a term (a word)
-                term = tokens[i[0]]
-                i[0] += 1
-                return [term]
+    def ler_termo() -> list[str]:
+        nonlocal posicao
+        if atual() == "(":
+            posicao += 1
+            termos = ler_ou()
+            if atual() != ")":
+                raise erro("falta um operador (E ou OU)")
+            posicao += 1
+            return termos
+        inicio = posicao
+        while atual() not in (None, "(", ")", *_OPERADORES_E, *_OPERADORES_OU):
+            posicao += 1
+        if posicao == inicio:
+            raise erro("falta um termo")
+        return [" ".join(tokens[inicio:posicao])]
 
-        # Use a mutable index
-        i = [0]
-        return parse_or()
-
-    # Clean up the tokens
-    tokens = tokenize(expr)
-
-    # Parse the expression
-    result = parse_expression(tokens)
-
-    # Remove duplicates and sort
-    return sorted(list(set(result)))
+    combinacoes = ler_ou()
+    if atual() is not None:
+        raise erro("falta um operador (E ou OU)")
+    return sorted(set(combinacoes))
 
 
-def remove_duplicates(df: pd.DataFrame):
-    df_copy = df.copy()
+def remove_duplicates(df: pd.DataFrame) -> pd.DataFrame:
+    """Junta as linhas de mesmo ``link`` numa só, com os termos de busca separados por vírgula.
 
-    # Identificar linhas duplicadas pela coluna 'link'
-    duplicatas = df_copy[df_copy.duplicated(subset='link', keep=False)]
+    Nas demais colunas fica o primeiro valor não nulo. Linhas sem link (nulo ou vazio) ficam
+    todas: sem ele, não dá para saber se são o mesmo resultado.
+
+    Args:
+        df: DataFrame com as colunas ``link`` e ``termo_busca``.
+
+    Returns:
+        Novo DataFrame, com as linhas que não se repetem antes das que foram juntadas.
+    """
+    sem_link = df['link'].isna() | (df['link'] == '')
+    repetidas = df.duplicated(subset='link', keep=False) & ~sem_link
 
     # First, create the aggregation dictionary
     agg_dict = {'termo_busca': ', '.join}
     # Add other columns with 'first' aggregation
-    agg_dict.update({col: 'first' for col in duplicatas.columns if col not in ['link', 'termo_busca']})
+    agg_dict.update({col: 'first' for col in df.columns if col not in ['link', 'termo_busca']})
 
     # Now use the aggregation dictionary
-    duplicatas_agrupadas = duplicatas.groupby('link').agg(agg_dict).reset_index()
+    duplicatas_agrupadas = df[repetidas].groupby('link').agg(agg_dict).reset_index()
 
-    # Excluir as duplicatas do DataFrame original
-    df_sem_duplicatas = df_copy.drop_duplicates(subset='link', keep=False)
-
-    # Concatenar o DataFrame original com as duplicatas agrupadas
-    novo_df = pd.concat([df_sem_duplicatas, duplicatas_agrupadas], ignore_index=True)
-
+    # Concatenar as linhas sem repetição com as duplicatas agrupadas
+    novo_df: pd.DataFrame = pd.concat([df[~repetidas], duplicatas_agrupadas], ignore_index=True)
     return novo_df
 
 
@@ -191,48 +195,125 @@ def start_session():
     return session
 
 
-def extract(df, col):
+# (conexão, leitura) em segundos, como o padrão do BaseScraper.
+_TIMEOUT_EXTRACT = (10, 30)
+_TIPO_DE_TEXTO = re.compile(r'text/(?!rtf).+|application/(.+\+)?(json|xml)')
+
+
+def _baixar_texto(session: requests.Session, link: Any) -> str:
+    """Baixa um link e devolve o texto da página.
+
+    Raises:
+        ValueError: Se não houver link, se ele for de arquivo local ou se a resposta não for texto.
+        requests.RequestException: Se a requisição falhar ou voltar com status de erro.
+    """
+    if pd.isna(link) or not link:
+        raise ValueError("linha sem link")
+    if link.startswith('file://'):
+        raise ValueError("arquivo local, que não é baixado")
+    try:
+        resposta = session.get(url=link, timeout=_TIMEOUT_EXTRACT)
+    finally:
+        time.sleep(1)
+    resposta.raise_for_status()
+    tipo = resposta.headers.get('Content-Type', '').split(';')[0].strip().lower()
+    # O BeautifulSoup "lê" um PDF ou uma imagem e devolve os bytes como se fossem texto.
+    if tipo and not _TIPO_DE_TEXTO.fullmatch(tipo):
+        raise ValueError(f"a resposta não é uma página de texto ({tipo})")
+    return bs(resposta.content).text.strip()
+
+
+def extract(df: pd.DataFrame, col: str) -> pd.DataFrame:
+    """Baixa o texto da página de cada link de uma coluna.
+
+    O link que falha não interrompe a coleta: a linha fica com texto vazio e entra no aviso do
+    fim. Contam como falha o erro de conexão, a resposta com status de erro (404, 503), a que
+    não é texto (um PDF, por exemplo), o link ``file://`` e a linha sem link.
+
+    Args:
+        df: DataFrame com os links, alterado no lugar.
+        col: Nome da coluna dos links.
+
+    Returns:
+        O mesmo ``df``, com o texto de cada página na coluna ``{col}_content``.
+
+    Warns:
+        UserWarning: Se algum link falhou, com a quantidade, os links e os motivos.
+    """
     session = start_session()
 
     lista_infos = []
+    falhas = []
     n_items = len(df)
-    i = 1
 
-    for link in df[col]:
+    for i, link in enumerate(df[col], start=1):
         try:
-            # Verifica se é um link do tipo file://
-            if link.startswith('file://'):
-                print(f'Pulando link de arquivo local: {link}')
-                lista_infos.append('')  # Adiciona string vazia para manter o alinhamento dos dados
-            else:
-                requisicao = session.get(url=link)
-                lista_infos.append(bs(requisicao.content).text.strip())
-
-            time.sleep(1)
-            print(f'{i}/{n_items}')
-            i += 1
+            lista_infos.append(_baixar_texto(session, link))
         except Exception as e:
-            print(f'Erro ao processar link {link}: {str(e)}')
-            lista_infos.append('')  # Adiciona string vazia em caso de erro
+            falhas.append(f"{link!r} ({type(e).__name__}: {e})")
+            lista_infos.append('')  # Adiciona string vazia para manter o alinhamento dos dados
+
+        print(f'{i}/{n_items}')
 
     df[f'{col}_content'] = lista_infos
+
+    if falhas:
+        warnings.warn(
+            f"extract: {len(falhas)} de {n_items} links falharam e ficaram com texto vazio em "
+            f"'{col}_content': " + "; ".join(falhas),
+            stacklevel=nivel_de_pilha_fora_do_pacote(),
+        )
 
     return df
 
 
-def check(df):
+# Pontuação em volta das palavras de ``termo_busca`` que não faz parte delas: a vírgula com que
+# remove_duplicates junta os termos e as aspas da busca, por exemplo.
+_PONTUACAO_DO_TERMO = '.,:;?![]"\'“”‘’'
+
+
+def _sem_pontuacao_em_volta(palavra: str) -> str:
+    """Tira de uma palavra a pontuação e os parênteses da busca, sem mexer nos dela (``município(s)``)."""
+    palavra = palavra.lstrip(_PONTUACAO_DO_TERMO + '(').rstrip(_PONTUACAO_DO_TERMO)
+    while palavra.endswith(')') and palavra.count(')') > palavra.count('('):
+        palavra = palavra[:-1].rstrip(_PONTUACAO_DO_TERMO)
+    return palavra
+
+
+def check(df: pd.DataFrame) -> pd.DataFrame:
+    """Conta, em cada texto de ``link_content``, as ocorrências de cada palavra buscada.
+
+    Só conta a palavra inteira, sem distinguir maiúsculas de minúsculas. O texto vazio dá 0, também
+    quando ele está vazio porque o link falhou em :func:`extract`.
+
+    Args:
+        df: DataFrame com as colunas ``termo_busca`` e ``link_content``.
+
+    Returns:
+        Cópia de ``df`` com uma coluna de contagem por palavra de ``termo_busca``.
+
+    Warns:
+        UserWarning: Se uma palavra buscada tem o nome de uma coluna de ``df``, que a contagem
+            substitui no resultado.
+    """
     df_count = df.copy()
 
-    set_of_words = set(' '.join(df_count.termo_busca.unique()).split())
+    palavras = {_sem_pontuacao_em_volta(palavra) for palavra in ' '.join(df['termo_busca'].unique()).split()}
+    palavras.discard('')
 
-    for word in set_of_words:
-        # Regex melhorado para garantir que a palavra seja encontrada como palavra completa
-        # Usa lookahead e lookbehind negativos para garantir que não há caracteres alfanuméricos antes ou depois
-        pattern = r'(?<!\w)' + re.escape(word) + r'(?!\w)'
-        df_count[word] = df_count.apply(
-            lambda row, _pattern=pattern: len(re.findall(_pattern, row['link_content'].lower())),
-            axis=1,
+    substituidas = sorted(palavras & set(df.columns))
+    if substituidas:
+        warnings.warn(
+            f"check: as palavras {substituidas} têm o nome de colunas do DataFrame, e a contagem ficou no lugar "
+            "delas no resultado. Para manter as duas, renomeie as colunas antes de chamar check().",
+            stacklevel=nivel_de_pilha_fora_do_pacote(),
         )
+
+    textos = [texto.lower() for texto in df['link_content']]
+    for palavra in palavras:
+        # Usa lookahead e lookbehind negativos para garantir que não há caracteres alfanuméricos antes ou depois
+        padrao = re.compile(r'(?<!\w)' + re.escape(palavra.lower()) + r'(?!\w)')
+        df_count[palavra] = [len(padrao.findall(texto)) for texto in textos]
 
     return df_count
 
