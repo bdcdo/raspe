@@ -66,6 +66,7 @@ from .camara_votacoes import (
 )
 from .capes import ScraperCapes
 from .cfm import ScraperCFM
+from .corteidh import ScraperCorteIDH
 from .datalegis import ScraperDatalegis
 from .folha import ScraperFolha
 from .ipea import IpeaScraper, ScraperIpea
@@ -260,6 +261,7 @@ __all__ = [
     "ScraperCamaraVotos",
     "ScraperCapes",
     "ScraperCFM",
+    "ScraperCorteIDH",
     "ScraperFolha",
     "ScraperIpea",
     "ScraperNYT",

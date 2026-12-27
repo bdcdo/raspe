@@ -8,6 +8,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionado `raspe.corteidh()`, com os casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento
+  de sentença e os já arquivados: país, data e número da sentença, resoluções e endereços dos documentos. Filtra por
+  `pais`, `caso` e período e, com `baixar_pdfs=True`, baixa os PDFs das sentenças e das resoluções. As listas e os PDFs
+  ficam num cache local, e as chamadas seguintes baixam só o que falta. Casos sem supervisão não entram.
 - Adicionado `raspe.senado_discursos_arquivo()`, com o arquivo formatado (DOCX ou RTF) do texto de pronunciamentos do
   Senado, em bytes, e `raspe.senado_reunioes_documentos()`, com o endereço da pauta ou do resultado da última reunião
   de uma comissão, pela API oficial de Dados Abertos (#29).

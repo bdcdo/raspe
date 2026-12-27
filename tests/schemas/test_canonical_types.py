@@ -86,6 +86,10 @@ def test_pesquisa_na_entrada_se_e_so_se_termo_busca_na_saida(classe):
     assert ("pesquisa" in ENTRADAS[classe].model_fields) == com_termo
 
 
+# Campos cuja lista é filtro que o próprio raspador aplica, sem consulta por item.
+FILTROS_DO_RASPADOR = {"InputCorteIDH.pais", "InputCorteIDH.caso"}
+
+
 def _lista_de_ids(anotacao) -> bool:
     """Diz se o campo aceita lista de ids: ``X | list[X]``, com ``X`` que não é ``Literal`` (opção, e não id)."""
     listas = [parte for parte in get_args(anotacao) if get_origin(parte) is list]
@@ -96,7 +100,9 @@ def _lista_de_ids(anotacao) -> bool:
 def test_id_que_aceita_lista_sai_de_campo_de_ids(schema):
     """O id montado à mão diverge na frase sobre a lista, nos exemplos e no default; ``campo_de_ids`` os fixa."""
     for nome, campo in schema.model_fields.items():
-        if nome == "pesquisa" or not _lista_de_ids(campo.annotation):
+        if nome == "pesquisa" or f"{schema.__name__}.{nome}" in FILTROS_DO_RASPADOR:
+            continue
+        if not _lista_de_ids(campo.annotation):
             continue
         exemplo = campo.examples[0] if campo.examples else None
         assert (

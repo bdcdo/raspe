@@ -1,0 +1,445 @@
+"""Casos da Corte Interamericana de Direitos Humanos com supervisão de cumprimento de sentença.
+
+A Corte publica duas páginas: a dos casos em supervisão e a dos arquivados por cumprimento.
+O raspador guarda as duas, e os PDFs que baixa, num cache local.
+
+Exemplo:
+    >>> import raspe
+    >>> casos = raspe.corteidh().raspar(pais="Ecuador", data_inicio="2010-01-01")
+    >>> com_pdfs = raspe.corteidh().raspar(caso="Yakye Axa", baixar_pdfs=True)
+"""
+
+import os
+import re
+import time
+import warnings
+from pathlib import Path
+from typing import Any, Literal
+from urllib.parse import quote, unquote, urljoin, urlsplit, urlunsplit
+
+import pandas as pd
+import requests
+from bs4 import Tag
+from tqdm import tqdm
+
+from ..base_scraper import BaseScraper
+from ..exceptions import ScraperError, ValidationError
+from ..html_scraper import HTMLScraper
+from ..schemas.base import grafias_do_portal, sem_caixa_nem_acento, sugestao_parecida
+from ..schemas.corteidh import InputCorteIDH, OutputCorteIDH
+from ..utils import nivel_de_pilha_fora_do_pacote
+
+URL_CORTE = "https://www.corteidh.or.cr"
+# Nome da lista no cache -> página.
+LISTAS = {
+    "supervisao": f"{URL_CORTE}/casos_en_supervision_por_pais.cfm",
+    "arquivados": f"{URL_CORTE}/casos_en_supervision_por_pais_archivados.cfm",
+}
+# Por quanto tempo, em segundos, as listas do cache valem sem novo pedido.
+VALIDADE_DAS_LISTAS = 24 * 60 * 60
+# Falhas seguidas de PDF que encerram o download: insistir num site com defeito só gera pedidos.
+FALHAS_SEGUIDAS = 3
+
+# Trecho do título de cada tabela -> situação dos casos dela.
+_SITUACOES = {
+    "archivados por cumplimiento": "arquivado",
+    "excluyendo aquellos": "supervisao",
+    "en los cuales se ha aplicado el articulo 65": "supervisao_artigo_65",
+}
+_MESES = (
+    "enero", "febrero", "marzo", "abril", "mayo", "junio",
+    "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
+)
+
+
+def _texto(no: Tag) -> str:
+    return " ".join(no.get_text(" ").split())
+
+
+def _data(texto: str) -> str:
+    """Passa a data por extenso em espanhol para YYYY-MM-DD.
+
+    Raises:
+        ValueError: Se o texto não é uma data por extenso.
+
+    Examples:
+        >>> _data("27 de agosto de 1998")
+        '1998-08-27'
+    """
+    partes = re.fullmatch(r"(\d{1,2})\D{0,2} de (\w+) de (\d{4})", texto.lower())
+    if partes is None or partes[2] not in _MESES:
+        raise ValueError(f"data em formato inesperado: {texto!r}")
+    return f"{partes[3]}-{_MESES.index(partes[2]) + 1:02d}-{int(partes[1]):02d}"
+
+
+def _endereco(href: str) -> str:
+    """Completa o link e o põe na forma única do site.
+
+    As listas misturam ``http`` e ``https``, com e sem ``www``, e espaços soltos no mesmo
+    documento; sem isso, ele seria baixado mais de uma vez, ou com redirecionamento.
+
+    Examples:
+        >>> _endereco("http://corteidh.or.cr/docs/medidas/castro_se_05.pdf ")
+        'https://www.corteidh.or.cr/docs/medidas/castro_se_05.pdf'
+    """
+    partes = urlsplit(urljoin(f"{URL_CORTE}/", href.strip()))
+    if (partes.hostname or "").removeprefix("www.") != "corteidh.or.cr":
+        return partes.geturl()
+    return urlunsplit(("https", "www.corteidh.or.cr", quote(unquote(partes.path)), partes.query, ""))
+
+
+def _link(no: Tag, seletor: str = "a[href]") -> str | None:
+    """Endereço do primeiro link de ``no`` que casa com ``seletor``, ou ``None``."""
+    ancora = no.select_one(seletor)
+    return _endereco(str(ancora["href"])) if ancora is not None else None
+
+
+def _filtro(valor: str | list[str]) -> frozenset[str] | None:
+    """Os valores de um filtro, sem caixa nem acentos e sem os vazios; ``None`` é sem filtro.
+
+    A lista sem valores não é falta de filtro: não casa com nenhum caso, como nas demais fontes.
+    """
+    if isinstance(valor, str):
+        return frozenset({sem_caixa_nem_acento(valor)}) if valor else None
+    return frozenset(sem_caixa_nem_acento(v) for v in valor if v)
+
+
+def _gravar(destino: Path, corpo: bytes) -> None:
+    """Grava ``corpo`` num arquivo ao lado e o renomeia, para o cache nunca ter arquivo pela metade."""
+    destino.parent.mkdir(parents=True, exist_ok=True)
+    parcial = destino.with_name(f"{destino.name}.{os.getpid()}.parcial")
+    try:
+        parcial.write_bytes(corpo)
+        parcial.replace(destino)
+    finally:
+        parcial.unlink(missing_ok=True)
+
+
+class _SemPDF(ScraperError):
+    """Um documento que o site não entregou como PDF; os demais seguem."""
+
+
+class ScraperCorteIDH(HTMLScraper, BaseScraper):
+    """Casos em supervisão de cumprimento e casos arquivados, um por linha.
+
+    **Casos sem supervisão não entram**: as listas só têm sentença com reparações cujo
+    cumprimento a Corte acompanha ou já deu por encerrado. Ficam fora, por exemplo, as sentenças que não
+    acharam violação, as opiniões consultivas e as medidas provisórias sem caso. O raspador não
+    substitui a busca de jurisprudência da Corte, que exige verificação antirrobô.
+
+    O que se viu no site em 2026-12-27:
+
+    - As duas páginas vêm inteiras num GET, sem paginação: 340 casos em supervisão (24 deles com o artigo 65)
+      e 62 arquivados. Cada país termina com o total de casos, que o raspador confere.
+    - Elas não informam ``ETag`` nem ``Last-Modified``: para saber o que mudou, é preciso baixá-las
+      de novo. As do cache valem por um dia (``atualizar=True`` as pede antes disso).
+    - O PDF que já está no cache não é pedido de novo. A lista nova traz as resoluções novas, e só
+      elas são baixadas. Se a Corte trocar um PDF sem mudar o endereço, apague-o do cache.
+
+    Args:
+        debug: Se True, ativa logs de depuração.
+        cache_path: Pasta do cache. ``None`` usa ``$XDG_CACHE_HOME/raspe/corteidh`` ou, sem a
+            variável, ``~/.cache/raspe/corteidh``.
+    """
+
+    schema_entrada = InputCorteIDH
+    schema_saida = OutputCorteIDH
+
+    def __init__(self, debug: bool = True, cache_path: str | Path | None = None):
+        super().__init__("CORTEIDH", debug)
+        if cache_path is None:
+            cache_path = Path(os.environ.get("XDG_CACHE_HOME") or "~/.cache") / "raspe" / "corteidh"
+        self.cache_path = Path(cache_path).expanduser()
+        # O site tem proteção antirrobô: um pedido a cada 2 segundos, no máximo.
+        self.sleep_time = 2
+
+    @property
+    def api_base(self) -> str:
+        return URL_CORTE
+
+    @property
+    def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS']:
+        return 'HTML'
+
+    @property
+    def query_page_name(self) -> str:
+        return ''
+
+    @property
+    def api_method(self) -> Literal['GET', 'POST']:
+        return 'GET'
+
+    def _set_query_base(self, **kwargs) -> dict[str, Any]:
+        """As listas não têm query: os filtros são aplicados aqui, depois da leitura."""
+        return {}
+
+    def _find_n_pags(self, r0: requests.Response) -> int:
+        """Cada lista é uma página só."""
+        return 1
+
+    def _validar_parametros(self, **kwargs) -> dict[str, Any]:
+        """Valida os parâmetros e troca ``pais`` e ``caso`` pelos conjuntos de :func:`_filtro`.
+
+        Como conjunto, a lista não dispara a busca por item de :meth:`BaseScraper._raspar`: aqui ela é
+        só um filtro sobre as mesmas páginas, e o caso que casa com dois nomes sai uma vez.
+
+        Args:
+            **kwargs: Parâmetros de ``raspar()``.
+
+        Returns:
+            dict: Parâmetros validados.
+
+        Raises:
+            ValidationError: Se algum parâmetro for inválido.
+        """
+        kwargs = super()._validar_parametros(**kwargs)
+        return {**kwargs, 'pais': _filtro(kwargs['pais']), 'caso': _filtro(kwargs['caso'])}
+
+    def _coletar(self, **kwargs) -> pd.DataFrame:
+        """Lê as listas, filtra os casos e, se pedido, baixa os PDFs deles.
+
+        Args:
+            **kwargs: Parâmetros já validados por ``raspar()``.
+
+        Returns:
+            pd.DataFrame: Os casos que passam por todos os filtros.
+        """
+        pasta = Path(self._download_data(**kwargs))
+        df = pd.concat([self._parse_page(str(pasta / f"{nome}.html")) for nome in LISTAS], ignore_index=True)
+        df = self._filtrar(df, **kwargs)
+        return self._com_pdfs(df) if kwargs['baixar_pdfs'] else df
+
+    def _download_data(self, **kwargs) -> str:
+        """Põe no cache as listas que faltam, que passaram da validade ou que ``atualizar`` pede.
+
+        Args:
+            **kwargs: Parâmetros já validados por ``raspar()``.
+
+        Returns:
+            str: A pasta do cache, com as duas listas.
+
+        Raises:
+            ScraperError: Se a resposta não é a lista de casos; a do cache fica como estava.
+            requests.RequestException: Se o pedido falhar com erro HTTP ou de rede.
+        """
+        for nome, url in LISTAS.items():
+            destino = self.cache_path / f"{nome}.html"
+            if not kwargs['atualizar'] and self._na_validade(destino):
+                self.logger.debug(f"Lista do cache: {destino}")
+                continue
+            r = self._pedir(url)
+            r.raise_for_status()
+            if b"ver_detalle_estado_lnk" not in r.content:
+                raise ScraperError(
+                    f"{self.nome_buscador}: {url} não trouxe a lista de casos. O site pode estar em manutenção "
+                    "ou ter mudado de layout."
+                )
+            _gravar(destino, r.content)
+        return str(self.cache_path)
+
+    @staticmethod
+    def _na_validade(lista: Path) -> bool:
+        return lista.is_file() and time.time() - lista.stat().st_mtime < VALIDADE_DAS_LISTAS
+
+    def _pedir(self, url: str) -> requests.Response:
+        """Faz o GET e para na verificação antirrobô, sem insistir.
+
+        Raises:
+            ScraperError: Se o site recusou o acesso ou pediu a verificação antirrobô.
+        """
+        r = self._com_retry(lambda: self._get_inteiro(url))
+        if r.status_code == 403 or b"shield-challenge" in r.content:
+            raise ScraperError(
+                f"{self.nome_buscador}: o site da Corte recusou {url} ou pediu verificação antirrobô "
+                f"(HTTP {r.status_code}). Espere algumas horas antes de repetir a chamada: o que já foi baixado está "
+                f"em {self.cache_path} e não será pedido de novo."
+            )
+        return r
+
+    def _get_inteiro(self, url: str) -> requests.Response:
+        """Faz o GET e confere o tamanho do corpo, que o urllib3 1.x não confere.
+
+        Raises:
+            requests.exceptions.ChunkedEncodingError: Se o corpo veio cortado.
+        """
+        r = self.session.get(url, timeout=self.timeout)
+        anunciado = r.headers.get("Content-Length")
+        if anunciado and not r.headers.get("Content-Encoding") and len(r.content) != int(anunciado):
+            raise requests.exceptions.ChunkedEncodingError(f"vieram {len(r.content)} de {anunciado} bytes")
+        return r
+
+    def _parse_page(self, path: str) -> pd.DataFrame:
+        """Lê uma das duas listas.
+
+        Args:
+            path: A página gravada.
+
+        Returns:
+            pd.DataFrame: Um caso por linha.
+
+        Raises:
+            ScraperError: Se a página não tem casos ou tem uma tabela desconhecida.
+
+        Warns:
+            UserWarning: Se um caso não pôde ser lido ou se o total de um país não bate.
+        """
+        soup = self.soup_it(Path(path).read_text(encoding="utf-8"))
+        linhas: list[dict[str, Any]] = []
+        erros: list[Exception] = []
+        divergentes: list[str] = []
+        situacao = pais = ""
+        vistos = 0
+        for tr in soup.find_all("tr"):
+            if not str(tr.get("id", "")).startswith("tr_pais_"):
+                estado = tr.select_one("a.ver_detalle_estado_lnk")
+                if estado is not None:
+                    pais, vistos = _texto(estado), 0
+                elif _texto(tr).startswith("Lista de "):
+                    situacao = self._situacao(_texto(tr))
+                continue
+            if total := re.search(r"Total de casos de .*: (\d+)$", _texto(tr)):
+                if int(total[1]) != vistos:
+                    divergentes.append(f"{pais} ({vistos} de {total[1]})")
+                continue
+            vistos += 1
+            try:
+                linhas.append({**self._parse_caso(tr), 'pais': pais, 'situacao': situacao})
+            except Exception as e:
+                self.logger.error(f"Erro ao ler um caso de {pais}: {e!r}")
+                erros.append(e)
+        self._conferir_itens(path, erros, len(linhas))
+        if not linhas:
+            raise ScraperError(f"{self.nome_buscador}: nenhum caso em {path}. O site pode ter mudado de layout.")
+        if divergentes:
+            warnings.warn(
+                f"{self.nome_buscador}: em {os.path.basename(path)}, o número de casos lidos difere do total que a "
+                f"Corte informa: {'; '.join(divergentes)}. O resultado pode estar incompleto.",
+                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            )
+        return pd.DataFrame(linhas, columns=self.colunas).astype({'serie_c': 'Int64'})
+
+    def _situacao(self, titulo: str) -> str:
+        """Situação dos casos da tabela com este título."""
+        simples = sem_caixa_nem_acento(titulo)
+        for trecho, situacao in _SITUACOES.items():
+            if trecho in simples:
+                return situacao
+        raise ScraperError(f"{self.nome_buscador}: tabela desconhecida na lista de casos: {titulo!r}")
+
+    def _parse_caso(self, tr: Tag) -> dict[str, Any]:
+        """Lê a linha de um caso, menos o país e a situação, que vêm dos títulos acima dela."""
+        _, nome, sentenca, resolucoes, medidas, *escritos = tr.find_all("td", recursive=False)
+        url_sentenca = _link(sentenca)
+        if url_sentenca is None:
+            raise ValueError(f"o caso {_texto(nome)!r} não tem link da sentença")
+        serie_c = re.search(r"/seriec_(\d+)_", url_sentenca, re.IGNORECASE)
+        urls_medidas = {_texto(linha): _link(linha) for linha in medidas.find_all("tr")}
+        return {
+            'id_expediente': int(str(tr["id"]).rsplit("_", 1)[1]),
+            'caso': _texto(nome),
+            'data_sentenca': _data(_texto(sentenca)),
+            'serie_c': int(serie_c[1]) if serie_c else None,
+            'url_sentenca': url_sentenca,
+            'arquivo_sentenca': None,
+            'resolucoes': [
+                {'data': _data(_texto(a)), 'url': _endereco(str(a["href"])), 'arquivo': None}
+                for a in resolucoes.select("a[href]")
+            ],
+            'url_medidas_cumpridas': urls_medidas.get("Declaradas cumplidas"),
+            'url_medidas_pendentes': urls_medidas.get("Pendientes de cumplimiento"),
+            'url_ficha': _link(nome),
+            'url_escritos': _link(escritos[0]) if escritos else None,
+        }
+
+    def _filtrar(self, df: pd.DataFrame, **kwargs) -> pd.DataFrame:
+        """Aplica os filtros de ``raspar()``.
+
+        Raises:
+            ValidationError: Se um país de ``pais`` não está nas listas.
+        """
+        fica = pd.Series(True, index=df.index)
+        if (paises := kwargs['pais']) is not None:
+            conhecidos = grafias_do_portal(df['pais'].unique())
+            if fora := sorted(paises - conhecidos.keys()):
+                raise ValidationError(
+                    f"{type(self).__name__}.raspar(): o país {fora[0]!r} não está nas listas da Corte"
+                    f"{sugestao_parecida(fora[0], conhecidos)}. Os que estão: {', '.join(sorted(conhecidos.values()))}."
+                )
+            fica &= df['pais'].map(sem_caixa_nem_acento).isin(paises)
+        if (casos := kwargs['caso']) is not None:
+            fica &= df['caso'].map(sem_caixa_nem_acento).map(lambda nome: any(caso in nome for caso in casos))
+        if inicio := str(kwargs['data_inicio'] or "").strip():
+            fica &= df['data_sentenca'] >= inicio
+        if fim := str(kwargs['data_fim'] or "").strip():
+            fica &= df['data_sentenca'] <= fim
+        filtrados: pd.DataFrame = df.loc[fica]
+        return filtrados.reset_index(drop=True)
+
+    def _com_pdfs(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Baixa os PDFs da sentença e das resoluções e põe no resultado o caminho de cada um.
+
+        Args:
+            df: Os casos, já filtrados.
+
+        Returns:
+            pd.DataFrame: Os casos com ``arquivo_sentenca`` e o ``arquivo`` de cada resolução.
+
+        Raises:
+            ScraperError: Se o site bloqueou o acesso ou se :data:`FALHAS_SEGUIDAS` PDFs falharam em
+                seguida; os já baixados ficam no cache, e a próxima chamada continua dali.
+
+        Warns:
+            UserWarning: Se algum PDF não pôde ser baixado; o caminho dele sai nulo.
+        """
+        urls = dict.fromkeys(
+            url for caso in df.to_dict("records")
+            for url in (caso['url_sentenca'], *(r['url'] for r in caso['resolucoes']))
+        )
+        arquivos: dict[str, str | None] = {}
+        falhas: list[str] = []
+        seguidas = 0
+        for url in tqdm(urls, desc="Baixando PDFs"):
+            try:
+                arquivos[url] = str(self._pdf(url))
+                seguidas = 0
+            except _SemPDF as erro:
+                arquivos[url] = None
+                falhas.append(f"{url} ({erro})")
+                seguidas += 1
+            if seguidas == FALHAS_SEGUIDAS:
+                raise ScraperError(
+                    f"{self.nome_buscador}: {seguidas} PDFs seguidos falharam, e o download parou: "
+                    f"{'; '.join(falhas[-seguidas:])}. Os já baixados estão em {self.cache_path}."
+                )
+        if falhas:
+            warnings.warn(
+                f"{self.nome_buscador}: {len(falhas)} de {len(urls)} PDFs não puderam ser baixados: "
+                f"{'; '.join(falhas)}.",
+                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            )
+        return df.assign(
+            arquivo_sentenca=df['url_sentenca'].map(arquivos),
+            resolucoes=[[{**r, 'arquivo': arquivos[r['url']]} for r in lista] for lista in df['resolucoes']],
+        )
+
+    def _pdf(self, url: str) -> Path:
+        """Caminho do PDF no cache, baixado agora se ainda não está lá.
+
+        O cache repete as pastas do site (``docs/supervisiones/...``).
+
+        Raises:
+            _SemPDF: Se o endereço não é do acervo da Corte ou não devolveu um PDF.
+        """
+        caminho = unquote(urlsplit(url).path)
+        if not url.startswith(f"{URL_CORTE}/docs/") or ".." in caminho or "\\" in caminho:
+            raise _SemPDF("endereço fora do acervo da Corte")
+        destino = self.cache_path / caminho.lstrip("/")
+        if destino.is_file():
+            return destino
+        r = self._pedir(url)
+        if r.status_code != 200:
+            raise _SemPDF(f"HTTP {r.status_code}")
+        if b"%PDF-" not in r.content[:1024]:
+            raise _SemPDF("a resposta não é um PDF")
+        _gravar(destino, r.content)
+        return destino

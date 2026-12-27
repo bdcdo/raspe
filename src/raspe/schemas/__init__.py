@@ -112,6 +112,7 @@ from .camara_votacoes import (
 )
 from .capes import InputCapes, OutputCapes
 from .cfm import InputCFM, OutputCFM
+from .corteidh import InputCorteIDH, OutputCorteIDH
 from .datalegis import InputDatalegis, OutputDatalegis
 from .folha import InputFolha, OutputFolha
 from .ipea import InputIpea, OutputIpea
@@ -398,6 +399,7 @@ __all__ = [
     "InputCamaraProposicoes",
     "InputCamaraVotacoes",
     "InputCapes",
+    "InputCorteIDH",
     "InputDatalegis",
     "InputFolha",
     "InputIpea",
@@ -531,6 +533,7 @@ __all__ = [
     "OutputCamaraVotacoesDetalhes",
     "OutputCamaraVotos",
     "OutputCapes",
+    "OutputCorteIDH",
     "OutputDatalegis",
     "OutputFolha",
     "OutputIpea",

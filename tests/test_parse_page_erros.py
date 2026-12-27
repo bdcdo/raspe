@@ -21,6 +21,7 @@ from raspe.schemas.documentacao import descobrir_raspadores, fabricas_por_raspad
 from raspe.scrapers.camara import ScraperCamaraDeputados
 from raspe.scrapers.capes import ScraperCapes
 from raspe.scrapers.cfm import ScraperCFM
+from raspe.scrapers.corteidh import ScraperCorteIDH
 from raspe.scrapers.folha import ScraperFolha
 from raspe.scrapers.ipea import ScraperIpea
 from raspe.scrapers.nyt import ScraperNYT
@@ -142,6 +143,7 @@ ITENS: dict[type[AbstractScraper], tuple[str, Quebrar]] = {
     ScraperCamaraDeputados: ("camara", _quebrar_tag("find", _e_li)),
     ScraperCapes: ("capes", _quebrar_metodo(ScraperCapes, "_parse_card")),
     ScraperCFM: ("cfm", _quebrar_metodo(ScraperCFM, "_parse_article")),
+    ScraperCorteIDH: ("corteidh", _quebrar_metodo(ScraperCorteIDH, "_parse_caso")),
     ScraperFolha: ("folha", _quebrar_tag("find", _e_li)),
     ScraperIpea: ("ipea", _quebrar_tag("find", lambda t: "row" in (t.get("class") or []))),
     ScraperPresidencia: ("presidencia", _quebrar_tag("select_one", lambda t: t.name == "div")),

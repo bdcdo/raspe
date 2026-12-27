@@ -3440,6 +3440,29 @@ def nyt(api_key: str | None = None, **kwargs):
     return scrapers.ScraperNYT(api_key=api_key, **kwargs)
 
 
+def corteidh(**kwargs: Any) -> scrapers.ScraperCorteIDH:
+    """
+    Cria um raspador para os casos da Corte Interamericana de Direitos Humanos em supervisão.
+
+    Traz os casos em supervisão de cumprimento de sentença e os já arquivados, com a sentença e
+    as resoluções da Corte. **Casos sem supervisão não entram.** As listas e os PDFs ficam num
+    cache local; as chamadas seguintes baixam só o que falta.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        cache_path: Pasta do cache (default: ``~/.cache/raspe/corteidh``).
+
+    Returns:
+        ScraperCorteIDH: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.corteidh().raspar(pais="Ecuador", data_inicio="2010-01-01")
+        >>> df = raspe.corteidh().raspar(caso="Yakye Axa", baixar_pdfs=True)
+    """
+    return scrapers.ScraperCorteIDH(**kwargs)
+
+
 def folha(**kwargs):
     """
     Cria um raspador para a Folha de São Paulo.
@@ -3832,6 +3855,7 @@ __all__ = [
     "receita_textos",
     "cfm",
     "nyt",
+    "corteidh",
     "folha",
     "capes",
     # Scrapers Browser (Playwright)

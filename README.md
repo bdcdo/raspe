@@ -236,6 +236,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
 | Receita Federal | `raspe.receita()` | Atos do portal de normas da Receita: instruções normativas, portarias, soluções de consulta e outros |
 | Receita Federal (por ato) | `raspe.receita_textos()`, `receita_relacoes()` | Texto integral de cada ato e os atos que ele altera ou revoga, ou que o alteram ou revogam |
+| Corte Interamericana (CorteIDH) | `raspe.corteidh()` | Casos em supervisão de cumprimento de sentença e casos arquivados, com os PDFs das sentenças e das resoluções como opção |
 | CAPES | `raspe.capes()` | Metadados de artigos do Portal de Periódicos da CAPES |
 | NYT | `raspe.nyt(api_key="...")` | Artigos do New York Times (requer API key) |
 | **SaudeLegis** | `raspe.saudelegis()` | Normas do Ministério da Saúde (requer browser) |
@@ -418,6 +419,20 @@ Tabela em HTML entra com o texto dela; anexo em PDF, Word ou imagem, só com o n
 O ato que o portal não abre fica fora do resultado, e um aviso diz qual foi. Alguns atos muito longos demoram minutos: se um deles passar do limite, aumente-o antes da coleta, com `raspador.timeout = (10, 600)`.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Corte Interamericana: casos em supervisão
+
+`raspe.corteidh()` lê as duas listas que a [Corte Interamericana de Direitos Humanos](https://www.corteidh.or.cr/casos_en_supervision_por_pais.cfm) publica: a dos casos em supervisão de cumprimento de sentença e a dos arquivados. Cada linha é um caso.
+
+```python
+df = raspe.corteidh().raspar(pais=["Ecuador", "Paraguay"], data_inicio="2005-01-01", data_fim="2015-12-31")
+df = raspe.corteidh().raspar(caso="Yakye Axa", baixar_pdfs=True)
+```
+
+- **Casos sem supervisão não entram.** O raspador não substitui a busca de jurisprudência da Corte: ficam fora, por exemplo, as sentenças que não acharam violação e as opiniões consultivas. A coluna `situacao` diz em que lista o caso está.
+- `pais` é o nome em espanhol, e `caso`, o nome do caso ou parte dele; os dois aceitam lista e não diferenciam caixa nem acentos. O período filtra a data da sentença que determinou as reparações.
+- As listas e os PDFs ficam em `~/.cache/raspe/corteidh` (mude com `raspe.corteidh(cache_path="...")`). As listas valem por um dia; `atualizar=True` as pede antes disso. O PDF que já está no cache não é pedido de novo.
+- `baixar_pdfs=True` baixa a sentença e as resoluções dos casos encontrados, um pedido a cada 2 segundos, e põe o caminho de cada arquivo em `arquivo_sentenca` e em `resolucoes`. Sem filtro, são mais de mil arquivos: filtre antes. Se o site pedir verificação antirrobô, o raspador para, e a chamada seguinte continua de onde parou.
 
 ### Senado: votações pela API oficial
 
