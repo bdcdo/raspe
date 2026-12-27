@@ -154,6 +154,63 @@ def expand(expression: str) -> list[str]:
     return sorted(set(combinacoes))
 
 
+# Os que ligam dois termos nos portais que buscam com o Solr, e o que nega o seguinte.
+_LIGAM_TERMOS = ("AND", "OR", "&&", "||")
+
+
+def com_aspas_retas(texto: str) -> str:
+    """Troca as aspas curvas (as do Word) por retas, as únicas que os portais leem como frase exata.
+
+    Args:
+        texto: Texto da busca.
+
+    Returns:
+        str: O texto com aspas retas.
+
+    Examples:
+        >>> com_aspas_retas("“stock options” OR ações")
+        '"stock options" OR ações'
+    """
+    return re.sub("[“”]", '"', texto)
+
+
+def ler_busca(texto: str) -> list[str]:
+    """Separa uma busca com ``AND``, ``OR``, ``NOT``, aspas e parênteses nos seus pedaços.
+
+    O portal não acusa a busca malformada: responde zero, ou descarta o pedaço que não entendeu.
+
+    Args:
+        texto: Texto da busca, em branco ou não.
+
+    Returns:
+        list[str]: Os termos, as frases entre aspas (com elas), os operadores e os parênteses.
+
+    Raises:
+        ValueError: Se as aspas ou os parênteses não fecharem, ou se um operador ficar sem termo.
+
+    Examples:
+        >>> ler_busca('("stock options" OR ações) AND renda')
+        ['(', '"stock options"', 'OR', 'ações', ')', 'AND', 'renda']
+    """
+    texto = com_aspas_retas(texto)
+    if texto.count('"') % 2:
+        raise ValueError(f"as aspas da busca {texto!r} não fecham.")
+    pedacos: list[str] = re.findall(r'[()]|(?:"[^"]*"|[^\s()"])+', texto)
+    abertos = 0
+    for pedaco in pedacos:
+        abertos += (pedaco == "(") - (pedaco == ")")
+        if abertos < 0:
+            break
+    if abertos:
+        raise ValueError(f"os parênteses da busca {texto!r} não fecham.")
+    # Os parênteses em volta fazem o começo e o fim da busca valerem como os de um grupo.
+    cercados = ["(", *pedacos, ")"] if pedacos else []
+    for antes, depois in zip(cercados, cercados[1:]):
+        if antes in ("(", "NOT", *_LIGAM_TERMOS) and depois in (")", *_LIGAM_TERMOS):
+            raise ValueError(f"falta um termo entre {antes!r} e {depois!r} na busca {texto!r}.")
+    return pedacos
+
+
 def remove_duplicates(df: pd.DataFrame) -> pd.DataFrame:
     """Junta as linhas de mesmo ``link`` numa só, com os termos de busca separados por vírgula.
 

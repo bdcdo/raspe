@@ -3,6 +3,7 @@
 Cobre as funções públicas exportadas em ``raspe.utils``:
 
 * ``expand`` — converte expressão de busca em lista de combinações
+* ``ler_busca`` — separa e confere uma busca com ``AND``, ``OR``, aspas e parênteses
 * ``remove_duplicates`` — dedup por coluna ``link`` agregando ``termo_busca``
 * ``start_session`` — cria ``requests.Session`` com headers padrão
 * ``extract`` — coleta texto de cada URL em uma coluna do DataFrame
@@ -24,6 +25,7 @@ from raspe.utils import (
     dividir_periodo,
     expand,
     extract,
+    ler_busca,
     remove_duplicates,
     start_session,
     validar_data,
@@ -513,3 +515,33 @@ class TestDividirPeriodo:
     def test_janela_sem_tamanho_levanta_em_vez_de_nao_terminar(self):
         with pytest.raises(ValueError, match="'meses' precisa ser pelo menos 1"):
             dividir_periodo("2020-01-01", "2020-07-15", 0)
+
+
+class TestLerBusca:
+    @pytest.mark.parametrize(
+        ("texto", "pedacos"),
+        [
+            ("", []),
+            ("stock options", ["stock", "options"]),
+            ('"a (b" -c*', ['"a (b"', "-c*"]),
+            ("“a b” OR (c AND NOT d)", ['"a b"', "OR", "(", "c", "AND", "NOT", "d", ")"]),
+            ('"a b"~5', ['"a b"~5']),
+        ],
+    )
+    def test_separa_os_pedacos(self, texto, pedacos):
+        assert ler_busca(texto) == pedacos
+
+    @pytest.mark.parametrize("texto", ['"a b', '"a" "b', "“a b"])
+    def test_aspas_abertas(self, texto):
+        with pytest.raises(ValueError, match="aspas .* não fecham"):
+            ler_busca(texto)
+
+    @pytest.mark.parametrize("texto", ["(a", "a)", ")a(", "((a) OR b"])
+    def test_parenteses_abertos(self, texto):
+        with pytest.raises(ValueError, match="parênteses .* não fecham"):
+            ler_busca(texto)
+
+    @pytest.mark.parametrize("texto", ["a AND", "OR a", "a AND || b", "()", "a (OR b)", "a NOT"])
+    def test_operador_sem_termo(self, texto):
+        with pytest.raises(ValueError, match="falta um termo entre"):
+            ler_busca(texto)

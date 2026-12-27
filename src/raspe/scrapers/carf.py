@@ -22,7 +22,7 @@ from ..corpo_json import TRECHO, exigir_json, ler_json
 from ..exceptions import APIError, ValidationError
 from ..schemas.base import sem_caixa_nem_acento
 from ..schemas.carf import InputCarf, InputCarfInteiroTeor, OutputCarf, OutputCarfInteiroTeor
-from ..utils import nivel_de_pilha_fora_do_pacote
+from ..utils import com_aspas_retas, nivel_de_pilha_fora_do_pacote
 
 URL_PORTAL = "https://acordaos.economia.gov.br"
 
@@ -68,6 +68,12 @@ class ScraperCarf(_RecusaDoCarf):
       do portal. ``OR`` funciona, só em maiúsculas: até 20/04/2023, ``"stock options"`` dá 152
       acórdãos, ``"opção de compra de ações"`` dá 224, os dois juntos dão 129, e um ``OR`` outro,
       247 (152 + 224 - 129). Em minúsculas, ``or`` é uma palavra a mais, que o acórdão precisa ter.
+    - Palavras soltas têm de aparecer todas. Aspas curvas não valem como aspas: ``“compra de ações”``
+      dá 47.096 acórdãos, contra 1.320 com aspas retas; o raspador as troca. Aspas ou parênteses sem
+      fechar e operador sem termo são descartados sem erro (``stock AND`` busca só ``stock``), e o
+      raspador os recusa.
+    - Dos 590.562 acórdãos, 48.933 não têm data de publicação plausível (de 1927 até hoje), e 33.806,
+      data de sessão. O filtro de data, ano ou mês os deixa de fora, e o raspador avisa.
     - A página tem no máximo 100 acórdãos (284 KB, 0,4 s), e a busca entrega os 20 mil primeiros.
     - A ordem das páginas é estável também sem texto: 595 acórdãos em 6 páginas, nenhum repetido.
     - A exportação devolve até 100 mil num pedido só (acima disso, o portal recusa e diz a contagem),
@@ -206,7 +212,7 @@ class ScraperCarf(_RecusaDoCarf):
         }
         exportacao = kwargs['exportacao']
         corpo = {
-            'texto': kwargs['pesquisa'].strip(),
+            'texto': com_aspas_retas(kwargs['pesquisa']).strip(),
             'filtros': {campo: valores for campo, valores in filtros.items() if any(valores)},
             'datas': {campo: periodo for campo, periodo in datas.items() if periodo},
             'formato': 'json' if exportacao else None,
@@ -311,6 +317,27 @@ class ScraperCarf(_RecusaDoCarf):
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )
         return df
+
+    def _avisar_sobre(self, resultado: pd.DataFrame, parametros: dict[str, Any]) -> None:
+        """Avisa que o filtro de data deixa de fora os acórdãos sem a data, que o portal não conta.
+
+        Args:
+            resultado: O que :meth:`raspar` vai devolver.
+            parametros: Os parâmetros validados.
+        """
+        filtros = {
+            "publicação": ('data_inicio', 'data_fim', 'ano_publicacao', 'mes_publicacao'),
+            "sessão": ('data_sessao_inicio', 'data_sessao_fim', 'ano_sessao'),
+        }
+        datas = [data for data, nomes in filtros.items() if any(parametros[nome] for nome in nomes)]
+        if datas:
+            warnings.warn(
+                f"{self.nome_buscador}: a busca filtra pela data de {' e pela de '.join(datas)}, e os acórdãos que o "
+                "portal cadastrou sem ela, ou com ela errada, ficaram de fora (em dezembro de 2026, 8% da base sem a "
+                "de publicação e 6% sem a de sessão). Para achá-los, busque sem o filtro de data e veja as linhas "
+                "com 'data_publicacao' ou 'data_sessao' nula ou de um ano impossível.",
+                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            )
 
     def _parse_page(self, path: str) -> pd.DataFrame:
         """Lê uma página da busca, ou a exportação, um acórdão por linha.

@@ -12,7 +12,7 @@ from .base import (
     OutputBase,
     OutputRaiz,
     PaginasMixin,
-    PesquisaOpcionalMixin,
+    PesquisaComOperadoresMixin,
     TextoAparado,
     campo_de_ids,
     na_grafia_do_portal,
@@ -31,10 +31,11 @@ Secao = Literal[
 ]
 
 
-class InputCarf(PaginasMixin, IntervaloDatasMixin, PesquisaOpcionalMixin):
+class InputCarf(PaginasMixin, IntervaloDatasMixin, PesquisaComOperadoresMixin):
     """Parâmetros de ``ScraperCarf.raspar()``.
 
-    ``data_inicio`` e ``data_fim`` (do mixin) filtram pela data de publicação do acórdão.
+    ``data_inicio`` e ``data_fim`` (do mixin) filtram pela data de publicação do acórdão. Os
+    acórdãos sem a data (cerca de 8% da base) ficam fora desse filtro.
     """
 
     processo: TextoAparado = Field(
@@ -76,14 +77,22 @@ class InputCarf(PaginasMixin, IntervaloDatasMixin, PesquisaOpcionalMixin):
         examples=["stock options"],
     )
     ano_sessao: int | None = Field(
-        default=None, ge=1000, le=9999, description="Ano da sessão de julgamento.", examples=[2021]
+        default=None,
+        ge=1000,
+        le=9999,
+        description="Ano da sessão de julgamento; deixa de fora os acórdãos sem essa data.",
+        examples=[2021],
     )
     ano_publicacao: int | None = Field(
-        default=None, ge=1000, le=9999, description="Ano da publicação.", examples=[2021]
+        default=None,
+        ge=1000,
+        le=9999,
+        description="Ano da publicação; deixa de fora os acórdãos sem essa data.",
+        examples=[2021],
     )
     mes_publicacao: TextoAparado = Field(
         default="",
-        description="Mês da publicação, em AAAAMM; vazio não filtra.",
+        description="Mês da publicação, em AAAAMM; deixa de fora os acórdãos sem essa data. Vazio não filtra.",
         examples=["202110"],
     )
     data_sessao_inicio: Dia | None = Field(

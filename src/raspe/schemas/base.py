@@ -31,7 +31,7 @@ from pydantic import field_validator, model_validator
 from pydantic_core import ErrorDetails, PydanticUndefined
 
 from raspe.exceptions import ValidationError
-from raspe.utils import ler_dia, nivel_de_pilha_fora_do_pacote
+from raspe.utils import ler_busca, ler_dia, nivel_de_pilha_fora_do_pacote
 
 # Filtro de texto sem os espaços das pontas: em branco, vale como ausente. Um autor em branco
 # dá erro 500 na API da Câmara.
@@ -252,6 +252,18 @@ class PesquisaOpcionalMixin(InputBase):
         description=_DESCRICAO_PESQUISA + " Vazio busca só pelos demais filtros.",
         examples=["doenças raras", ["doenças raras", "medicamentos órfãos"]],
     )
+
+
+class PesquisaComOperadoresMixin(PesquisaOpcionalMixin):
+    """``pesquisa`` opcional, para portais com ``AND``, ``OR``, aspas e parênteses."""
+
+    @field_validator("pesquisa")
+    @classmethod
+    def _conferir_operadores(cls, pesquisa: str | list[str]) -> str | list[str]:
+        """Recusa a busca malformada, que o portal responde sem acusar o erro."""
+        for termo in [pesquisa] if isinstance(pesquisa, str) else pesquisa:
+            ler_busca(termo)
+        return pesquisa
 
 
 class PesquisaNavegadorMixin(InputBase):

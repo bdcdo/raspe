@@ -22,6 +22,9 @@ TEXTO = '"stock options"'
 ATE_2023 = {"dt_publicacao": {"ate": "2023-04-20"}}
 PDF = "10925723207201149_6489966.pdf"
 
+# O aviso sobre os acórdãos sem data sai em toda busca com data; test_filtro_de_data_avisa o confere.
+pytestmark = pytest.mark.filterwarnings("ignore:CARF. a busca filtra pela data:UserWarning")
+
 
 def _registrar(corpo: dict, amostra: str | dict, rota: str = "busca") -> None:
     """Registra uma resposta, que só casa com o corpo JSON completo do pedido."""
@@ -180,6 +183,33 @@ class TestFiltros:
         assert len(responses.calls) == 1
 
     @responses.activate
+    @pytest.mark.parametrize(
+        ("filtro", "datas"),
+        [
+            ({"data_fim": "2023-04-20"}, "de publicação,"),
+            ({"mes_publicacao": "202110"}, "de publicação,"),
+            ({"data_sessao_inicio": "2021-01-01"}, "de sessão,"),
+            ({"ano_sessao": 2021, "ano_publicacao": 2021}, "de publicação e pela de sessão,"),
+        ],
+    )
+    def test_filtro_de_data_avisa(self, scraper, filtro, datas):
+        """O portal deixa de fora os acórdãos cadastrados sem a data, e o aviso sai uma vez, também na lista."""
+        responses.add(responses.POST, f"{PORTAL}/api/busca", body=load_sample("carf", "raspar/no_results.json"))
+
+        with pytest.warns(UserWarning, match=f"filtra pela data {datas}") as avisos:
+            scraper.raspar(pesquisa=["xqzwvk", "xqzwvj"], **filtro)
+
+        assert len(avisos) == 1
+
+    @responses.activate
+    def test_sem_filtro_de_data_nao_avisa(self, scraper, recwarn):
+        _registrar(_pagina(1, texto=TEXTO), "single_page")
+
+        scraper.raspar(pesquisa="“stock options”")
+
+        assert not recwarn.list
+
+    @responses.activate
     def test_sugestoes_cortadas_pelo_portal(self, scraper, mocker):
         """O portal para em 20 nomes: uma grafia pode ter ficado de fora, e o nome ausente pode existir."""
         mocker.patch("time.sleep")
@@ -198,6 +228,7 @@ class TestFiltros:
         [
             ({}, "informe 'pesquisa' ou ao menos um filtro"),
             ({"pesquisa": ["multa", " "]}, "informe 'pesquisa' ou ao menos um filtro"),
+            ({"pesquisa": ["multa", '"stock options']}, "aspas .* não fecham"),
             ({"mes_publicacao": "2021-10"}, "vai em AAAAMM"),
             ({"ano_sessao": 21}, "ano_sessao"),
             ({"data_sessao_inicio": "2021-02-01", "data_sessao_fim": "2021-01-01"}, "não pode ser posterior"),

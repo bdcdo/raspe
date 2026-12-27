@@ -1180,7 +1180,11 @@ for pdf in pdfs.dropna().itertuples():
     Path(pdf.arquivo_pdf).write_bytes(pdf.conteudo)
 ```
 
-`pesquisa` procura no inteiro teor e na ementa, com os operadores do portal: `"frase exata"`, `-termo` (tira), `termo*` (começo da palavra), `(a OR b) c`. O `OR` só vale em maiúsculas: em minúsculas, é mais uma palavra que o acórdão precisa ter. Os filtros:
+`pesquisa` procura no inteiro teor e na ementa, com os operadores do portal: `"frase exata"`, `-termo` (tira), `termo*` (começo da palavra), `(a OR b) c`. Palavras soltas têm de aparecer todas: `stock options` é o mesmo que `stock AND options`. O `OR` só vale em maiúsculas: em minúsculas, é mais uma palavra que o acórdão precisa ter. As aspas curvas (`“ ”`) valem como retas. Aspas ou parênteses que não fecham e operador sem termo levantam `ValidationError`, porque o portal os descarta sem avisar.
+
+Os filtros de data deixam de fora os acórdãos que o portal cadastrou sem a data: em dezembro de 2026, 8% da base não tinha data de publicação válida, e 6%, data de sessão. Um aviso lembra disso. Para achá-los, busque sem o filtro de data e veja as linhas com `data_publicacao` ou `data_sessao` nula ou de um ano impossível (há sessões de 2998).
+
+Os filtros:
 
 - `data_inicio` e `data_fim`: data de publicação; `data_sessao_inicio` e `data_sessao_fim`: data do julgamento. Há também `ano_publicacao`, `mes_publicacao` (AAAAMM) e `ano_sessao`.
 - `processo`, `acordao`, `secao`, `texto_decisao` (palavras do texto da decisão).
