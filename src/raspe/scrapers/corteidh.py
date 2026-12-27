@@ -90,9 +90,9 @@ def _endereco(href: str) -> str:
     return urlunsplit(("https", "www.corteidh.or.cr", quote(partes.path, safe="/%"), partes.query, ""))
 
 
-def _link(no: Tag, seletor: str = "a[href]") -> str | None:
-    """Endereço do primeiro link de ``no`` que casa com ``seletor``, ou ``None``."""
-    ancora = no.select_one(seletor)
+def _link(no: Tag) -> str | None:
+    """Endereço do primeiro link de ``no``, ou ``None``."""
+    ancora = no.select_one("a[href]")
     return _endereco(str(ancora["href"])) if ancora is not None else None
 
 
