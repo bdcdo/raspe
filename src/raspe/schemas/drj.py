@@ -4,7 +4,7 @@ import re
 
 from pydantic import Field, field_validator, model_validator
 
-from ..utils import com_aspas_retas
+from ..utils import com_aspas_retas, montar_busca
 from .base import AnoMixin, IntervaloDatasMixin, OutputBase, PaginasMixin, PesquisaComOperadoresMixin, TextoAparado
 
 
@@ -39,9 +39,10 @@ class InputDRJ(PaginasMixin, AnoMixin, IntervaloDatasMixin, PesquisaComOperadore
 
     @field_validator("pesquisa")
     @classmethod
-    def _recusar_pontuacao_do_portal(cls, pesquisa: str | list[str]) -> str | list[str]:
-        """Recusa, fora das aspas, a pontuação que faz o portal responder zero atos sem acusar o erro."""
+    def _recusar_o_que_o_portal_nao_entende(cls, pesquisa: str | list[str]) -> str | list[str]:
+        """Recusa a pontuação fora das aspas e a negação sozinha: o portal responde zero atos, sem erro."""
         for termo in [pesquisa] if isinstance(pesquisa, str) else pesquisa:
+            montar_busca(termo, so_negacao=False)
             achada = re.search(r"[][{}:]", re.sub('"[^"]*"', "", com_aspas_retas(termo)))
             if achada:
                 raise ValueError(

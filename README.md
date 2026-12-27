@@ -435,7 +435,7 @@ df = raspe.drj().raspar(unidade="DRJ08", assunto="IRPF", ano=2023)
 ```
 
 - `pesquisa`: palavras da ementa. As aspas buscam a frase exata, e as palavras soltas têm de aparecer todas: `stock options` é o mesmo que `stock AND options`. No site da Receita, elas se somam (qualquer uma serve); para isso, escreva `stock OR options`. `-termo` tira os atos com o termo, `termo*` busca pelo começo da palavra, e os parênteses agrupam: `(ações OR quotas) renda`. Com `AND` e `OR` juntos, o `AND` vale antes. Os operadores só valem em maiúsculas. Se o texto tem dígitos, o portal traz também os atos com aquele número.
-- A busca que o portal não entende (aspas ou parênteses que não fecham, operador sem termo, `:`, `[ ]` ou `{ }` fora das aspas) levanta `ValidationError`: ele responderia zero atos, sem avisar.
+- A busca que o portal não entende (aspas ou parênteses que não fecham, operador sem termo, parte só com negação, `:`, `[ ]` ou `{ }` fora das aspas) levanta `ValidationError`: ele responderia zero atos, sem avisar.
 - `data_inicio` e `data_fim`: data do ato. Há também `ano` e `numero`, este só com dígitos.
 - `paginas`: páginas de 100 atos, como no site. Sem ele, a busca vem inteira, em pedidos de 1.000 atos.
 - `tipo`, `unidade` e `assunto`: o nome ou a sigla que o formulário do portal usa, sem diferenciar maiúsculas nem acentos. As delegacias têm duas séries de siglas, as por cidade (`DRJ/SPO`) e as numeradas (`DRJ08`).

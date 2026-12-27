@@ -64,8 +64,9 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
     - ``AND`` e ``OR`` misturados sem parênteses perdem um lado do ``OR``: ``stock AND options OR
       drawback`` dá 234, e só ``drawback``, 1.293. O raspador põe os parênteses.
     - A busca que o portal não entende dá zero atos, sem erro: aspas ou parênteses sem fechar,
-      operador sem termo e ``: [ ] { }`` fora das aspas. O raspador a recusa. Também dá zero a busca só
-      com negação (``-stock``). As aspas curvas não valem como aspas, e o raspador as troca.
+      operador sem termo e ``: [ ] { }`` fora das aspas. A parte só com negação dá zero (``-stock``)
+      ou é descartada (``stock OR (NOT options)`` dá os 237 de ``stock``). O raspador recusa todas.
+    - As aspas curvas não valem como aspas, e o raspador as troca por retas.
     - Os acentos e as maiúsculas não mudam o resultado.
     - A tabela do site tem 100 atos por página, com a ementa inteira, mas o pedido de página aceita
       outro tamanho: 1.000 atos vieram em 0,3 s (1,5 MB). O raspador junta o clique em pesquisar e o
@@ -217,7 +218,7 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
         if self._formulario is None:
             self._formulario = self._abrir_formulario()
         campos = {
-            'inpTextoPesquisavel': montar_busca(kwargs['pesquisa']),
+            'inpTextoPesquisavel': montar_busca(kwargs['pesquisa'], so_negacao=False),
             'numeroAto': kwargs['numero'],
             'dataAtoInicial_input': _data_do_portal(kwargs['data_inicio']),
             'dataAtoFinal_input': _data_do_portal(kwargs['data_fim']),
@@ -304,6 +305,8 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
         if mensagens:
             erro = _SessaoVencida if "sessão expirada" in mensagens.lower() else ScraperError
             raise erro(f"{self.nome_buscador}: o portal recusou a busca: {mensagens}")
+        if "ViewExpiredException" in resposta.text:
+            raise _SessaoVencida(f"{self.nome_buscador}: o portal descartou a sessão do formulário.")
         if _LISTA not in pedacos:
             raise APIError(
                 f"{self.nome_buscador}: a resposta do portal não traz a lista de atos (HTTP {resposta.status_code}). "

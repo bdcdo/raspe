@@ -152,11 +152,14 @@ class TestRasparContract:
         with pytest.warns(UserWarning, match="informou 168 atos, e vieram 100"):
             scraper.raspar(pesquisa=TEXTO)
 
-    @responses.activate(registry=OrderedRegistry, assert_all_requests_are_fired=True)
-    def test_sessao_vencida_abre_outro_formulario(self, scraper):
-        vencida = load_sample("drj", "raspar/single_page.xml").replace(
+    @pytest.mark.parametrize("vencida", [
+        load_sample("drj", "raspar/single_page.xml").replace(
             'aria-live="polite"></div>', 'aria-live="polite">Sessão expirada. Favor refazer a operação.</div>',
-        )
+        ),
+        "<partial-response><error><error-name>ViewExpiredException</error-name></error></partial-response>",
+    ], ids=["mensagem", "erro_do_jsf"])
+    @responses.activate(registry=OrderedRegistry, assert_all_requests_are_fired=True)
+    def test_sessao_vencida_abre_outro_formulario(self, scraper, vencida):
         _formulario()
         _pagina("single_page", _campos(inpTextoPesquisavel=TEXTO))
         _resposta(vencida)
@@ -229,7 +232,10 @@ class TestFiltros:
 
     @pytest.mark.parametrize(
         ("busca", "mensagem"),
-        [('"stock options', "aspas"), ("imposto: renda", "':' na busca"), ("stock [options]", "'\\[' na busca")],
+        [
+            ('"stock options', "aspas"), ("imposto: renda", "':' na busca"),
+            ("renda OR -stock", "só com negação"), ("stock [options]", "'\\[' na busca"),
+        ],
     )
     @responses.activate
     def test_busca_que_o_portal_nao_entende(self, scraper, busca, mensagem):
@@ -278,9 +284,9 @@ class TestRespostasInesperadas:
     def test_resposta_sem_a_lista(self, scraper):
         """O JSF responde 200 também quando falha, com um erro no lugar da tabela."""
         _formulario()
-        _resposta("<partial-response><error><error-name>ViewExpiredException</error-name></error></partial-response>")
+        _resposta("<partial-response><error><error-name>FacesException</error-name></error></partial-response>")
 
-        with pytest.raises(APIError, match="não traz a lista de atos.*ViewExpiredException"):
+        with pytest.raises(APIError, match="não traz a lista de atos.*FacesException"):
             scraper.raspar(pesquisa=TEXTO)
 
     @responses.activate
