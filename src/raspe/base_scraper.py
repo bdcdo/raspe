@@ -143,14 +143,14 @@ class BaseScraper(AbstractScraper):
             dfs: list[pd.DataFrame] = []
             erros: list[tuple[Any, Exception]] = []
             nao_tentados: list[Any] = []
-            self._preparar_lista(kwargs[key])
+            prontos = self._preparar_lista(kwargs[key])
             for i, val in enumerate(kwargs[key]):
                 self.logger.info(f"Iniciando raspagem para {key}={val}")
                 loop_kwargs = {**static_kwargs, key: val}
                 # Um termo que falha não descarta os já coletados: segue para os demais
                 # e avisa no fim. Erros de programação (fora destas classes) sobem direto.
                 try:
-                    df = self._coletar(**loop_kwargs)
+                    df = prontos.pop(val) if val in prontos else self._coletar(**loop_kwargs)
                 except (ScraperError, requests.RequestException) as e:
                     self.logger.error(f"Raspagem de {key}={val} falhou: {e}")
                     erros.append((val, e))
@@ -183,15 +183,17 @@ class BaseScraper(AbstractScraper):
             return pd.concat([df for df in dfs if not df.empty] or dfs, ignore_index=True)
         return super()._raspar(**kwargs)
 
-    def _preparar_lista(self, valores: list[Any] | tuple[Any, ...]) -> None:
-        """Roda antes da busca por lista; por padrão, não faz nada.
-
-        A subclasse sobrescreve quando a fonte dá de uma vez o que a lista pediria item a item.
-        O que ela não preparar segue item a item, em :meth:`_coletar`.
+    def _preparar_lista(self, valores: list[Any] | tuple[Any, ...]) -> dict[Any, pd.DataFrame]:
+        """O que a fonte dá de uma vez, antes da busca por lista; por padrão, nada.
 
         Args:
             valores: Os valores da lista, na ordem em que vieram.
+
+        Returns:
+            dict: Valor -> DataFrame, igual ao que :meth:`_coletar` daria. O valor que ficar de
+            fora segue item a item.
         """
+        return {}
 
     def _resultado_da_lista_vazia(self) -> pd.DataFrame:
         """O resultado da busca por lista sem nenhum DataFrame coletado (a lista vazia), sem linhas.

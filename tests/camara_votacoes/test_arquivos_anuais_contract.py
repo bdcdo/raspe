@@ -14,13 +14,14 @@ import pytest
 import responses
 from responses import matchers
 
+from raspe.exceptions import RateLimitError
 from raspe.scrapers.camara_votacoes import ScraperCamaraOrientacoes, ScraperCamaraVotos
-from tests._helpers import amostra_api
+from tests._helpers import amostra_api, registrar_404_camara
 
 RAIZ = "https://dadosabertos.camara.leg.br"
 VOTACOES = f"{RAIZ}/api/v2/votacoes"
 PRIMEIRA, SEGUNDA, SIMBOLICA = "1713431-120", "1713431-127", "2196833-397"
-IDS = [PRIMEIRA, SIMBOLICA, SEGUNDA]
+IDS = [SIMBOLICA, PRIMEIRA, SEGUNDA]
 AMOSTRAS = {PRIMEIRA: "votacao_01", SEGUNDA: "votacao_02", SIMBOLICA: "no_results"}
 VOTOS = {PRIMEIRA: 44, SEGUNDA: 53, SIMBOLICA: 0}
 
@@ -29,9 +30,9 @@ def _dados(tabela: str, id_votacao: str) -> list[dict]:
     return json.loads(amostra_api(f"{tabela}/{AMOSTRAS[id_votacao]}.json"))["dados"]
 
 
-def _registrar_csv(arquivo: str, linhas: list[dict]) -> None:
+def _registrar_csv(arquivo: str, linhas: list[dict], ano: int = 2023) -> None:
     corpo = pd.DataFrame(linhas).to_csv(sep=";", index=False, quoting=csv.QUOTE_ALL).encode("utf-8-sig")
-    responses.add(responses.GET, f"{RAIZ}/arquivos/{arquivo}/csv/{arquivo}-2023.csv", body=corpo)
+    responses.add(responses.GET, f"{RAIZ}/arquivos/{arquivo}/csv/{arquivo}-{ano}.csv", body=corpo)
 
 
 def _registrar_votacoes(contagem: dict[str, int], data: str = "2023-05-30") -> None:
@@ -74,7 +75,7 @@ def _pedidos(sufixo: str) -> list[str]:
 
 @pytest.fixture(autouse=True)
 def api(mocker):
-    """A API com as três votações e o detalhe da primeira, que dá o ano; hoje é 01/06/2024."""
+    """A API com as três votações e o detalhe da do meio da lista, que dá o ano; hoje é 01/06/2024."""
     mocker.patch("time.sleep")
     mocker.patch("raspe.scrapers.camara_votacoes.date", wraps=date).today.return_value = date(2024, 6, 1)
     with responses.mock:
@@ -92,10 +93,10 @@ def api(mocker):
         responses.reset()
 
 
-def _raspar(classe, mocker, minimo: int) -> pd.DataFrame:
+def _raspar(classe, mocker, minimo: int, ids: list[str] | None = None) -> pd.DataFrame:
     mocker.patch.object(classe, "MINIMO_PARA_ARQUIVO", minimo)
     mocker.patch.object(ScraperCamaraVotos, "MINIMO_DE_NOMINAIS", minimo)
-    return classe(debug=False).raspar(id_votacao=IDS)
+    return classe(debug=False).raspar(id_votacao=ids or IDS)
 
 
 class TestVotos:
@@ -129,7 +130,7 @@ class TestVotos:
 
         do_arquivo = _raspar(ScraperCamaraVotos, mocker, minimo=2)
 
-        assert _pedidos("/votos") == [SEGUNDA, PRIMEIRA, SEGUNDA]
+        assert _pedidos("/votos") == [SEGUNDA, PRIMEIRA]
         pd.testing.assert_frame_equal(do_arquivo, _raspar(ScraperCamaraVotos, mocker, minimo=4))
 
     def test_votacao_com_votos_fora_da_contagem_vai_a_api(self, mocker):
@@ -139,6 +140,71 @@ class TestVotos:
 
         assert len(_raspar(ScraperCamaraVotos, mocker, minimo=2)) == 97
         assert _pedidos("/votos") == [SEGUNDA, PRIMEIRA]
+
+    def test_maior_votacao_sem_votos_no_arquivo_nao_impede_o_uso(self, mocker):
+        """A votação secreta tem contagem e nenhum voto no arquivo (103 em 2009): a conferida é outra."""
+        _registrar_votacoes({**VOTOS, SIMBOLICA: 500})
+        _registrar_arquivo_de_votos()
+        _registrar_deputados()
+
+        assert len(_raspar(ScraperCamaraVotos, mocker, minimo=2)) == 97
+        assert _pedidos("/votos") == [SEGUNDA, SIMBOLICA]
+
+    def test_arquivo_de_votos_que_falha_nao_perde_as_simbolicas(self, mocker):
+        _registrar_votacoes(VOTOS)
+        registrar_404_camara(f"{RAIZ}/arquivos/votacoesVotos/csv/votacoesVotos-2023.csv")
+
+        assert len(_raspar(ScraperCamaraVotos, mocker, minimo=2)) == 97
+        assert _pedidos("/votos") == [PRIMEIRA, SEGUNDA]
+
+    def test_rate_limit_no_arquivo_interrompe_a_coleta(self, mocker):
+        responses.add(responses.GET, f"{RAIZ}/arquivos/votacoes/csv/votacoes-2023.csv", status=429)
+
+        with pytest.raises(RateLimitError):
+            _raspar(ScraperCamaraVotos, mocker, minimo=2)
+        assert _pedidos("/votos") == []
+
+    def test_id_invalido_no_meio_da_lista_nao_impede_o_uso(self, mocker):
+        """O detalhe do id inexistente dá 404: o ano sai da próxima votação."""
+        _registrar_votacoes(VOTOS)
+        _registrar_arquivo_de_votos()
+        _registrar_deputados()
+        registrar_404_camara(f"{VOTACOES}/nao-existe")
+        registrar_404_camara(f"{VOTACOES}/nao-existe/votos")
+
+        with pytest.warns(UserWarning, match="nao-existe"):
+            df = _raspar(ScraperCamaraVotos, mocker, minimo=2, ids=[SIMBOLICA, PRIMEIRA, "nao-existe", SEGUNDA])
+        assert len(df) == 97
+        assert _pedidos("/votos") == [SEGUNDA, "nao-existe"]
+
+    def test_ano_com_poucos_ids_nao_impede_o_uso_do_seguinte(self, mocker):
+        """A votação do meio é de 2022, só ela: o raspador segue e lê 2023."""
+        _registrar_votacoes(VOTOS)
+        _registrar_arquivo_de_votos()
+        _registrar_deputados()
+        detalhe = json.loads(amostra_api("camara_votacoes_detalhes/votacao_01.json"))
+        detalhe["dados"].update(id="de-2022", data="2022-05-30")
+        responses.add(responses.GET, f"{VOTACOES}/de-2022", json=detalhe)
+        responses.add(responses.GET, f"{VOTACOES}/de-2022/votos", json={"dados": []})
+        _registrar_csv("votacoes", [
+            {"id": "de-2022", "data": "2022-05-30", "votosSim": 0, "votosNao": 0, "votosOutros": 0}
+        ], ano=2022)
+
+        df = _raspar(ScraperCamaraVotos, mocker, minimo=2, ids=[SIMBOLICA, PRIMEIRA, "de-2022", SEGUNDA])
+        assert len(df) == 97
+        assert _pedidos("/votos") == [SEGUNDA, "de-2022"]
+
+    def test_arquivos_seguem_a_pasta_e_a_sessao_do_raspador(self, mocker, tmp_path):
+        _registrar_votacoes(VOTOS)
+        mocker.patch.object(ScraperCamaraVotos, "MINIMO_PARA_ARQUIVO", 2)
+        raspador = ScraperCamaraVotos(debug=True)
+        raspador.download_path = str(tmp_path)
+        raspador.session.headers["X-Teste"] = "sim"
+
+        raspador.raspar(id_votacao=IDS)
+
+        assert list(tmp_path.glob("CAMARA_ARQUIVOS/*/votacoes-2023.csv"))
+        assert all(chamada.request.headers.get("X-Teste") == "sim" for chamada in responses.calls)
 
 
 class TestOrientacoes:
