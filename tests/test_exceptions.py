@@ -10,6 +10,7 @@ from raspe.exceptions import (
     APIError,
     APIKeyError,
     BrowserError,
+    CaptchaError,
     DriverNotInstalledError,
     RateLimitError,
     ScraperError,
@@ -64,6 +65,14 @@ class TestRateLimitError:
     def test_mensagem_preserved(self):
         exc = RateLimitError("excedeu limite", retry_after=30)
         assert "excedeu limite" in str(exc)
+
+
+class TestCaptchaError:
+    """Quem trata RateLimitError esperando não pode apanhar o captcha, que não passa com espera."""
+
+    def test_nao_e_rate_limit(self):
+        assert issubclass(CaptchaError, ScraperError)
+        assert not issubclass(CaptchaError, RateLimitError)
 
 
 class TestAPIError:

@@ -14,6 +14,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   portal cadastrou sem ela (#201).
 - Adicionado `raspe.drj()`, com as ementas dos acórdãos das Delegacias de Julgamento da Receita Federal (DRJ) e dos
   demais atos decisórios, e todos os filtros do portal.
+- Adicionada a exceção `raspe.CaptchaError`, levantada quando o portal pede captcha (hoje, em `raspe.drj()`). Ela não
+  herda de `RateLimitError`, porque o captcha não passa com espera; a busca com vários termos para nela, e o que já
+  foi coletado volta com aviso.
 - Adicionado `raspe.senado_discursos_arquivo()`, com o arquivo formatado (DOCX ou RTF) do texto de pronunciamentos do
   Senado, em bytes, e `raspe.senado_reunioes_documentos()`, com o endereço da pauta ou do resultado da última reunião
   de uma comissão, pela API oficial de Dados Abertos (#29).
@@ -373,6 +376,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigida a busca por lista em que nenhum valor deu resultado e o rate limit (429) parou a coleta: sobe o
+  `RateLimitError`, e não o erro de um valor anterior.
 - Corrigido `raspe.expand()`, que cortava em silêncio os termos de mais de uma palavra: `"inteligência artificial E
   saúde"` dava `['inteligência']`. Palavras seguidas sem operador agora formam um termo só, o que está entre aspas fica
   inteiro, e a expressão que não pode ser lida até o fim (operador sem termo, termo e parêntese sem operador entre

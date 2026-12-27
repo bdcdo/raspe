@@ -85,8 +85,7 @@ class InputSenadoSenadoresLegislatura(InputSenadoSenadores):
             )
         if self.legislatura is None and (inicio is None or fim is None):
             raise ValueError("informe 'legislatura' ou o intervalo inteiro ('legislatura_inicio' e 'legislatura_fim').")
-        if inicio is not None and fim is not None and inicio > fim:
-            raise ValueError(f"'legislatura_inicio' ({inicio}) não pode ser posterior a 'legislatura_fim' ({fim}).")
+        self._recusar_invertido("legislatura_inicio", "legislatura_fim")
         return self
 
 

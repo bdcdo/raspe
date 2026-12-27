@@ -1455,7 +1455,7 @@ class TestLeitura:
                       json={"dados": [{"id": 1, "dataHoraInicio": "2024-01-01"}]})
         scraper = _Camara(debug=False)
 
-        with pytest.raises(UserWarning, match="a API informou 3 registros"):
+        with pytest.raises(UserWarning, match="a fonte informou 3 registros"):
             scraper.raspar()
 
         assert scraper._planos == {}

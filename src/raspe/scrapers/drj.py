@@ -11,7 +11,6 @@ Exemplo:
 """
 
 import re
-import warnings
 from typing import Any, Literal
 
 import pandas as pd
@@ -20,11 +19,11 @@ from bs4 import BeautifulSoup, Tag
 
 from ..base_scraper import BaseScraper
 from ..corpo_json import TRECHO
-from ..exceptions import APIError, RateLimitError, ScraperError, ValidationError
+from ..exceptions import APIError, CaptchaError, ScraperError, ValidationError
 from ..html_scraper import HTMLScraper
 from ..schemas.base import sem_caixa_nem_acento, sugestao_parecida
 from ..schemas.drj import InputDRJ, OutputDRJ
-from ..utils import montar_busca, nivel_de_pilha_fora_do_pacote, texto_exibido
+from ..utils import montar_busca, texto_exibido
 from .receita import _data_do_portal, _data_iso
 
 _FORM = "formPrincipal"
@@ -75,7 +74,7 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
       avisar: do ato 100 em diante, em páginas de 1.000, 697 atos viraram 597.
     - Abrir um ato da lista pede captcha ("Informe um valor para o captcha."). O raspador não o
       abre, e o inteiro teor fica de fora. A lista não pediu captcha em nenhuma das buscas; se
-      passar a pedir, a coleta para com ``RateLimitError``.
+      passar a pedir, a coleta para com ``CaptchaError``.
     - ``"stock options"`` até 18/04/2023 dá 168 atos com aspas e 171 sem.
     - Os dígitos do texto pesquisado também procuram o número do ato, mesmo entre aspas ou colados a
       letras: ``termoinexistentexyz123`` trouxe os 126 atos de número 123.
@@ -84,6 +83,7 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
     schema_entrada = InputDRJ
     schema_saida = OutputDRJ
     coluna_id = 'id'
+    unidade = "atos"
 
     ATOS_POR_PAGINA = 1000
     # Com ``paginas``, a página é a do site: o tamanho dela faz parte do que o usuário pede.
@@ -98,8 +98,6 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
         self._por_pagina = self.ATOS_POR_PAGINA
         # Página do formulário da sessão em curso, com o estado dela e as opções dos filtros.
         self._formulario: BeautifulSoup | None = None
-        # Atos que a busca em curso deve trazer, de _find_n_pags.
-        self._esperados = 0
 
     @property
     def api_base(self) -> str:
@@ -290,7 +288,7 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
             str: As linhas da tabela.
 
         Raises:
-            RateLimitError: Se o portal pedir captcha: a busca com vários termos para ali.
+            CaptchaError: Se o portal pedir captcha: a busca com vários termos para ali.
             ScraperError: Se o portal recusar a busca com uma mensagem.
             APIError: Se a resposta for de erro ou não trouxer a tabela (manutenção, por exemplo).
         """
@@ -298,9 +296,9 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
         mensagens = self.soup_it(pedacos.get(f"{_FORM}:messages", "")).get_text(" ", strip=True)
         painel = self.soup_it(pedacos.get(_PAINEL_CAPTCHA, "")).find(id=_PAINEL_CAPTCHA)
         if "captcha" in mensagens.lower() or (isinstance(painel, Tag) and painel.contents):
-            raise RateLimitError(
+            raise CaptchaError(
                 f"{self.nome_buscador}: o portal pediu captcha, que o raspe não resolve, e a coleta parou. "
-                "Espere antes de tentar de novo."
+                f"Repetir a busca não resolve: faça-a no navegador, em {self.api_base}."
             )
         if mensagens:
             erro = _SessaoVencida if "sessão expirada" in mensagens.lower() else ScraperError
@@ -332,34 +330,13 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
         total = _TOTAL.search(r0.text)
         if total is None:
             raise ScraperError(f"{self.nome_buscador}: a resposta do portal não traz a contagem de atos.")
-        self._esperados = int(total[1])
-        return self._paginas_para(self._esperados, self._por_pagina)
+        self._total_esperado = int(total[1])
+        return self._paginas_para(self._total_esperado, self._por_pagina)
 
     def _gravar_pagina(self, r: requests.Response, arquivo: str) -> None:
         """Grava a página, depois de conferir que ela traz a tabela."""
         self._lista(r)
         super()._gravar_pagina(r, arquivo)
-
-    def _coletar(self, **kwargs) -> pd.DataFrame:
-        """Coleta a busca e confere se vieram todos os atos que o portal contou.
-
-        Args:
-            **kwargs: Parâmetros já validados, com um termo só.
-
-        Returns:
-            pd.DataFrame: Um ato por linha.
-
-        Warns:
-            UserWarning: Se a busca inteira trouxer mais ou menos atos do que o portal informou.
-        """
-        df = super()._coletar(**kwargs)
-        if kwargs['paginas'] is None and len(df) != self._esperados:
-            warnings.warn(
-                f"{self.nome_buscador}: o portal informou {self._esperados} atos, e vieram {len(df)}. A base pode "
-                "ter mudado durante a coleta; rode a busca de novo para conferir.",
-                stacklevel=nivel_de_pilha_fora_do_pacote(),
-            )
-        return df
 
     def _parse_page(self, path: str) -> pd.DataFrame:
         """Lê uma página de resultados, um ato por linha.

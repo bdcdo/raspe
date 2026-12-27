@@ -36,7 +36,7 @@ from tqdm import tqdm
 
 from raspe.abstract_scraper import AbstractScraper
 from raspe.corpo_json import exigir_json
-from raspe.exceptions import APIError, RateLimitError, ScraperError
+from raspe.exceptions import APIError, CaptchaError, RateLimitError, ScraperError
 from raspe.intervalo import IntervaloEntrePedidos
 from raspe.utils import dividir_periodo, nivel_de_pilha_fora_do_pacote, start_session
 
@@ -71,6 +71,8 @@ class BaseScraper(AbstractScraper):
     # páginas nem entre as consultas de uma busca dividida (ver _coletar). Uma tupla de colunas
     # é a chave composta. ``None`` não tira repetição.
     coluna_id: ClassVar[str | tuple[str, ...] | None] = None
+    # Como o aviso de contagem chama os registros da fonte (ver _conferir_total).
+    unidade: ClassVar[str] = "registros"
 
     @classmethod
     def colunas_id(cls) -> list[str]:
@@ -93,6 +95,9 @@ class BaseScraper(AbstractScraper):
         self.old_page_name: str | None = None
         self.max_retries: int = 3
         self.max_retry_after: int = 300
+        # Registros que a consulta em curso deve trazer. A fonte que informa o total o põe aqui em
+        # _find_n_pags, e _conferir_total o compara com o que veio; ``None`` não confere.
+        self._total_esperado: int | None = None
 
         # Propriedades a serem definidas pelas subclasses
         self._api_base: str
@@ -143,6 +148,7 @@ class BaseScraper(AbstractScraper):
             dfs: list[pd.DataFrame] = []
             erros: list[tuple[Any, Exception]] = []
             nao_tentados: list[Any] = []
+            bloqueio: RateLimitError | CaptchaError | None = None
             prontos = self._preparar_lista(kwargs[key])
             for i, val in enumerate(kwargs[key]):
                 self.logger.info(f"Iniciando raspagem para {key}={val}")
@@ -154,8 +160,9 @@ class BaseScraper(AbstractScraper):
                 except (ScraperError, requests.RequestException) as e:
                     self.logger.error(f"Raspagem de {key}={val} falhou: {e}")
                     erros.append((val, e))
-                    if isinstance(e, RateLimitError):
+                    if isinstance(e, (RateLimitError, CaptchaError)):
                         # Insistir nos demais valores só agravaria o bloqueio.
+                        bloqueio = e
                         nao_tentados = list(kwargs[key][i + 1:])
                         break
                     continue
@@ -166,15 +173,17 @@ class BaseScraper(AbstractScraper):
                 dfs.append(df)
             if erros:
                 if not dfs:
-                    # Nenhum termo foi coletado: não há resultado parcial a preservar.
-                    raise erros[0][1]
+                    # Nenhum termo foi coletado: não há resultado parcial a preservar. O bloqueio, que
+                    # parou a lista, vem antes dos outros erros.
+                    raise bloqueio or erros[0][1]
                 aviso = (
                     f"{self.nome_buscador}: {len(erros)} de {len(kwargs[key])} valores de '{key}' falharam "
                     "e ficaram fora do resultado: "
                     + "; ".join(f"{val!r} ({type(e).__name__}: {e})" for val, e in erros)
                 )
                 if nao_tentados:
-                    aviso += f". Por causa do rate limit, ficaram sem coletar: {nao_tentados!r}"
+                    motivo = "captcha" if isinstance(bloqueio, CaptchaError) else "rate limit"
+                    aviso += f". Por causa do {motivo}, ficaram sem coletar: {nao_tentados!r}"
                 warnings.warn(aviso, stacklevel=nivel_de_pilha_fora_do_pacote())
             if not dfs:
                 return self._resultado_da_lista_vazia()
@@ -244,30 +253,70 @@ class BaseScraper(AbstractScraper):
         """Baixa e lê cada consulta de :meth:`_dividir_busca` e junta as linhas sem repetir.
 
         A consulta que falha interrompe a busca: seguir sem ela devolveria um
-        período com um buraco. Linha repetida é a que tem o mesmo valor em
-        ``coluna_id`` (em todas as colunas dela, se for composta); sem ela, nada é tirado.
+        período com um buraco. A linha repetida sai com :meth:`_sem_repetidas`, também na
+        consulta única: a paginação deslocada por registro novo repete linha.
 
         Args:
             **kwargs: Parâmetros já validados por :meth:`AbstractScraper.raspar`.
 
         Returns:
             pd.DataFrame: As linhas de todas as consultas.
+
+        Warns:
+            UserWarning: Se uma consulta inteira, sem ``paginas``, trouxer mais ou menos linhas do
+                que o total que a fonte informou (ver :meth:`_conferir_total`).
         """
         consultas = self._dividir_busca(**kwargs)
-        if len(consultas) == 1:
-            juntas = super()._coletar(**consultas[0])
-        else:
+        if len(consultas) > 1:
             self.logger.info(f"Busca dividida em {len(consultas)} consultas")
-            dfs: list[pd.DataFrame] = []
-            for consulta in consultas:
-                dfs.append(super()._coletar(**consulta))
-            # Como na busca por lista: consulta vazia só entra se todas vierem vazias.
-            juntas = pd.concat([df for df in dfs if not df.empty] or dfs[:1], ignore_index=True)
-        # Também na consulta única: paginação deslocada por registro novo repete linha.
+        dfs: list[pd.DataFrame] = []
+        for consulta in consultas:
+            df = self._sem_repetidas(super()._coletar(**consulta))
+            if consulta.get('paginas') is None:
+                self._conferir_total(len(df))
+            dfs.append(df)
+        if len(dfs) == 1:
+            return dfs[0]
+        # Como na busca por lista: consulta vazia só entra se todas vierem vazias.
+        return self._sem_repetidas(pd.concat([df for df in dfs if not df.empty] or dfs[:1], ignore_index=True))
+
+    def _sem_repetidas(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Tira as linhas com o mesmo valor em ``coluna_id`` (em todas as colunas dela, se for composta).
+
+        A linha com a chave toda nula fica: sem o id, não há como dizer que ela se repete.
+
+        Args:
+            df: Linhas coletadas.
+
+        Returns:
+            pd.DataFrame: A primeira linha de cada chave; sem ``coluna_id``, ``df`` como veio.
+        """
         ids = self.colunas_id()
-        if not ids or juntas.empty:
-            return juntas
-        return juntas.drop_duplicates(subset=ids, ignore_index=True)
+        if not ids or df.empty:
+            return df
+        ficam = ~df.duplicated(ids) | df[ids].isna().all(axis=1)
+        unicas: pd.DataFrame = df.loc[ficam].reset_index(drop=True)
+        return unicas
+
+    def _conferir_total(self, recebidos: int, onde: str = "") -> None:
+        """Confere quantos registros vieram contra o total que a fonte informou.
+
+        Args:
+            recebidos: Registros que vieram, sem os repetidos.
+            onde: Complemento do aviso com o endereço da consulta (`` em https://...``).
+
+        Warns:
+            UserWarning: Se vieram mais ou menos: a base mudou durante a coleta, a paginação
+                pulou ou repetiu registros, ou uma página não pôde ser lida.
+        """
+        if self._total_esperado in (None, recebidos):
+            return
+        warnings.warn(
+            f"{self.nome_buscador}: a fonte informou {self._total_esperado} {self.unidade}{onde}, e vieram "
+            f"{recebidos}. A base pode ter mudado durante a coleta, ou uma página não pôde ser lida, e o resultado "
+            "pode estar incompleto ou repetido; rode a busca de novo para conferir.",
+            stacklevel=nivel_de_pilha_fora_do_pacote(),
+        )
 
     def _levantar_se_recusada(self, r0: requests.Response) -> None:
         """Levanta ``APIError`` se a API recusou a consulta, com o motivo de :meth:`_motivo_da_recusa`.
@@ -346,6 +395,7 @@ class BaseScraper(AbstractScraper):
         self.logger.debug("Definindo n_pags")
         r0 = self._request_with_retry(self._set_query_atual(query_base, 1))
         self.logger.debug(f"Encontrando n_pags (status: {r0.status_code})")
+        self._total_esperado = None
         n_pags = self._find_n_pags(r0)
         self.logger.debug(f"Encontradas {n_pags} páginas")
         return query_base, r0, n_pags

@@ -209,6 +209,10 @@ O `"*"` não conta os metadados do XML convertido (`Metadados`, `noNamespaceSche
 objeto e coleção vazia que some da resposta já são tratados. Número que chega como texto vira
 inteiro se o schema o declara `int`. Nenhuma rota do Senado vista até aqui pagina.
 
+A tabela de um documento por id (PDF, DOCX, texto) herda também de `DocumentoPorId`, antes da base da API: a página
+vai gravada com os bytes da resposta, e o id que a fonte não tem (`_find_n_pags` devolve 0) sai numa linha com as
+demais colunas nulas.
+
 A API administrativa do Senado tem a base `SenadoAdmAPIScraper` (raiz `API_SENADO_ADM`, que para
 antes da versão: os caminhos começam em `/v1` ou `/v2`; os registros em `data`, ou `registros = ()`
 quando a resposta já é a lista). Onde a API publica a mesma consulta em CSV (`.../csv`), a rota

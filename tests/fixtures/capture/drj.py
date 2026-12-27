@@ -70,7 +70,7 @@ def main() -> None:
             if raspador._find_n_pags(resposta) != len(arquivos) * (arquivo != "no_results.xml"):
                 raise RuntimeError(f"{arquivo}: o número de páginas mudou; revise o cenário.")
             (saida / arquivo).write_bytes(_ementas_curtas(resposta.content))
-            print(f"{arquivo}: {len(resposta.content)} bytes recebidos, {raspador._esperados} atos na busca")
+            print(f"{arquivo}: {len(resposta.content)} bytes recebidos, {raspador._total_esperado} atos na busca")
 
 
 if __name__ == "__main__":

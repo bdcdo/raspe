@@ -100,6 +100,7 @@ class TestExports:
         """As exceções customizadas são acessíveis pelo pacote raiz."""
         assert raspe.ScraperError is not None
         assert raspe.RateLimitError is not None
+        assert raspe.CaptchaError is not None
         assert raspe.APIError is not None
         assert raspe.ValidationError is not None
         assert raspe.BrowserError is not None

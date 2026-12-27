@@ -38,7 +38,6 @@ import csv
 import glob
 import os
 import re
-import warnings
 from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
 from datetime import date, timedelta
@@ -53,7 +52,7 @@ from .base_scraper import BaseScraper
 from .corpo_json import TRECHO, exigir_csv, exigir_ical, exigir_json, ler_json
 from .exceptions import APIError, ValidationError
 from .schemas.base import _aceita_nulo, _tipos, campos_de_dia
-from .utils import API_CAMARA, API_SENADO, API_SENADO_ADM, nivel_de_pilha_fora_do_pacote
+from .utils import API_CAMARA, API_SENADO, API_SENADO_ADM
 
 #: Filtro de período mais comum das duas APIs: ``data_inicio`` -> ``dataInicio``, ``data_fim`` -> ``dataFim``.
 FILTROS_DE_DATA = {'data_inicio': 'dataInicio', 'data_fim': 'dataFim'}
@@ -544,7 +543,6 @@ class APIScraper(BaseScraper):
         self._url = self.api_raiz
         self._rota_atual: Rota | None = None
         self._formato = FORMATO_PADRAO
-        self._total_esperado: int | None = None
         # Registros achatados de cada página gravada na consulta em curso: a conferência do total e o parser os
         # leem daqui, sem decodificar o arquivo de novo nem achatar duas vezes.
         self._planos: dict[str, list[dict[str, Any]]] = {}
@@ -925,7 +923,6 @@ class APIScraper(BaseScraper):
                 consulta em CSV não vier em CSV (uma página de manutenção, por exemplo).
         """
         self._levantar_se_recusada(r0)
-        self._total_esperado = None
         if self._rota_atual is not None and self._rota_atual.corpo_vazio_sem_registros and not r0.content.strip():
             return 0
         if self.type == 'CSV':
@@ -969,17 +966,11 @@ class APIScraper(BaseScraper):
             # a contagem bruta ainda bate. Por isso conta os ids distintos, onde a tabela declara um.
             # As colunas da chave são as do schema: conta pelo registro achatado, como o parser.
             ids = self.colunas_id()
-            if ids:
-                recebidos = len({tuple(str(plano.get(c)) for c in ids) for plano in planos})
-            else:
-                recebidos = len(planos)
-            if recebidos != self._total_esperado:
-                warnings.warn(
-                    f"{self.nome_buscador}: a API informou {self._total_esperado} registros em {self._url}, mas as "
-                    f"páginas trouxeram {recebidos}. A base pode ter mudado durante a coleta, e o resultado pode "
-                    "estar incompleto ou repetido; rode a busca de novo para conferir.",
-                    stacklevel=nivel_de_pilha_fora_do_pacote(),
-                )
+            recebidos = len(self._sem_repetidas(pd.DataFrame(planos, columns=ids)) if ids else planos)
+            self._conferir_total(recebidos, f" em {self._url}")
+            # Conferido: a base não reconta com as linhas prontas, que podem ser mais (um registro em várias)
+            # ou menos (o corte do período).
+            self._total_esperado = None
         return pasta
 
     def _gravar_pagina(self, r: requests.Response, arquivo: str) -> Any:
@@ -1144,6 +1135,38 @@ class APIScraper(BaseScraper):
                 )
             df[coluna] = df[coluna].astype(dtype)
         return df
+
+
+class DocumentoPorId(APIScraper):
+    """Base das tabelas de um documento por id (PDF, DOCX, texto), uma linha por id pedido.
+
+    A subclasse lê o documento em ``_parse_page`` e, em ``_find_n_pags``, devolve 0 para o que a
+    fonte não tem: a linha dele sai com as demais colunas nulas. A página é gravada com os bytes da
+    resposta, como ``.html``, o tipo que a base conhece para o que não é JSON.
+    """
+
+    @property
+    def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS']:
+        return 'HTML'
+
+    def _coletar(self, **kwargs: Any) -> pd.DataFrame:
+        """Coleta um documento; o que a fonte não tem dá a linha com as demais colunas nulas.
+
+        Args:
+            **kwargs: Parâmetros já validados, com um id só.
+
+        Returns:
+            pd.DataFrame: Uma linha.
+        """
+        df = super()._coletar(**kwargs)
+        if not df.empty:
+            return df
+        return self._com_ids(pd.DataFrame([dict.fromkeys(self.colunas)]), kwargs)
+
+    def _gravar_pagina(self, r: requests.Response, arquivo: str) -> None:
+        """Grava os bytes da resposta, sem decodificar."""
+        with open(arquivo, "wb") as pagina:
+            pagina.write(r.content)
 
 
 class CamaraAPIScraper(APIScraper):
@@ -1562,7 +1585,6 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
     def _find_n_pags(self, r0: requests.Response) -> int:
         """Conta as páginas como :class:`APIScraper`, com o 404 sem corpo como consulta sem registros."""
         if r0.status_code == 404 and not r0.content:
-            self._total_esperado = None
             return 0
         return super()._find_n_pags(r0)
 
