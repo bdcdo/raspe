@@ -21,7 +21,7 @@ O raspe automatiza a coleta de dados de 13 fontes:
 - 📋 **Câmara dos Deputados** - Legislação federal na busca da Câmara
 - 📜 **Senado Federal** - Legislação federal na busca do Senado
 - ⚖️ **CARF** - Acórdãos do Conselho Administrativo de Recursos Fiscais, com o inteiro teor em PDF
-- 🧾 **Receita Federal** - Instruções normativas, portarias, soluções de consulta e outros atos
+- 🧾 **Receita Federal** - Instruções normativas, portarias, soluções de consulta e outros atos, e as ementas dos acórdãos das Delegacias de Julgamento (DRJ)
 
 **Saúde**
 - 🩺 **CFM** - Normas do Conselho Federal de Medicina e dos CRMs
@@ -238,6 +238,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Folha | `raspe.folha()` | Notícias da Folha de São Paulo |
 | Receita Federal | `raspe.receita()` | Atos do portal de normas da Receita: instruções normativas, portarias, soluções de consulta e outros |
 | Receita Federal (por ato) | `raspe.receita_textos()`, `receita_relacoes()` | Texto integral de cada ato e os atos que ele altera ou revoga, ou que o alteram ou revogam |
+| Receita Federal (julgamentos) | `raspe.drj()` | Ementas dos acórdãos das Delegacias de Julgamento (DRJ), das câmaras e turmas recursais e do CEJUL, e das soluções de consulta e de divergência |
 | CAPES | `raspe.capes()` | Metadados de artigos do Portal de Periódicos da CAPES |
 | NYT | `raspe.nyt(api_key="...")` | Artigos do New York Times (requer API key) |
 | **SaudeLegis** | `raspe.saudelegis()` | Normas do Ministério da Saúde (requer browser) |
@@ -418,6 +419,28 @@ completo = atos.merge(textos.drop(columns=["data_publicacao", "vigente"]), left_
 Tabela em HTML entra com o texto dela; anexo em PDF, Word ou imagem, só com o nome do arquivo. Nas relações, `direcao` diz se o ato pedido fez (`feita`) ou sofreu (`sofrida`) a alteração, revogação ou retificação; a mesma relação aparece nos dois atos, e quem pede os dois recebe duas linhas.
 
 O ato que o portal não abre fica fora do resultado, e um aviso diz qual foi. Alguns atos muito longos demoram minutos: se um deles passar do limite, aumente-o antes da coleta, com `raspador.timeout = (10, 600)`.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Receita Federal: atos decisórios (DRJ)
+
+`raspe.drj()` consulta a [pesquisa de ementas dos atos decisórios da Receita](https://atosdecisorios.receita.fazenda.gov.br/consultaweb/index.jsf): acórdãos das Delegacias de Julgamento (DRJ), das câmaras e turmas recursais e do CEJUL, decisões e soluções de consulta e de divergência.
+
+```python
+import raspe
+
+df = raspe.drj().raspar(pesquisa='"stock options"', data_fim="2023-04-18")
+df = raspe.drj().raspar(tipo="Solução de Divergência")
+df = raspe.drj().raspar(unidade="DRJ08", assunto="IRPF", ano=2023)
+```
+
+- `pesquisa`: palavras da ementa. As aspas buscam a frase exata, e as palavras soltas têm de aparecer todas: `stock options` é o mesmo que `stock AND options`. No site da Receita, elas se somam (qualquer uma serve); para isso, escreva `stock OR options`. `-termo` tira os atos com o termo, `termo*` busca pelo começo da palavra, e os parênteses agrupam: `(ações OR quotas) renda`. Com `AND` e `OR` juntos, o `AND` vale antes. Os operadores só valem em maiúsculas. Se o texto tem dígitos, o portal traz também os atos com aquele número.
+- A busca que o portal não entende (aspas ou parênteses que não fecham, operador sem termo, parte só com negação, `:`, `[ ]` ou `{ }` fora das aspas) levanta `ValidationError`: ele responderia zero atos, sem avisar.
+- `data_inicio` e `data_fim`: data do ato. Há também `ano` e `numero`, este só com dígitos.
+- `paginas`: páginas de 100 atos, como no site. Sem ele, a busca vem inteira, em pedidos de 1.000 atos.
+- `tipo`, `unidade` e `assunto`: o nome ou a sigla que o formulário do portal usa, sem diferenciar maiúsculas nem acentos. As delegacias têm duas séries de siglas, as por cidade (`DRJ/SPO`) e as numeradas (`DRJ08`).
+
+A busca precisa de `pesquisa` ou de algum filtro. A coluna `ementa` traz a ementa inteira. O inteiro teor fica de fora, porque o portal pede captcha para abrir cada ato.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

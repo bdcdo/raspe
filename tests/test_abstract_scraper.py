@@ -421,6 +421,10 @@ class TestRasparDaBase:
         df = _DummyScraper(f"base_{parametro}").raspar(**{parametro: "x"})
         assert list(df["termo_busca"]) == ["x"]
 
+    def test_pesquisa_vale_mais_que_um_filtro_de_assunto(self):
+        df = _DummyScraper("base_assunto").raspar(assunto="IRPF", pesquisa="x")
+        assert list(df["termo_busca"]) == ["x"]
+
     def test_sem_parametro_de_termo_nao_poe_a_coluna(self):
         df = _DummyScraper("base_sem_termo").raspar(ano=2024)
         assert "termo_busca" not in df.columns

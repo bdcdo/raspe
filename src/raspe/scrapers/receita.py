@@ -31,7 +31,7 @@ def _data_iso(data: str) -> str:
 
 def _data_do_portal(data: str | None) -> str:
     """Converte a data já validada (YYYY-MM-DD) para a do portal; sem data, texto vazio."""
-    return datetime.strptime(data, "%Y-%m-%d").strftime("%d/%m/%Y") if data else ""
+    return datetime.strptime(data, "%Y-%m-%d").strftime("%d/%m/%Y") if data and data.strip() else ""
 
 
 # Filtro de ``raspar()`` -> catálogo na API, campo do identificador e campos em que o valor é procurado.

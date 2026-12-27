@@ -3366,6 +3366,27 @@ def receita(**kwargs: Any) -> scrapers.ScraperReceita:
     return scrapers.ScraperReceita(**kwargs)
 
 
+def drj(**kwargs: Any) -> scrapers.ScraperDRJ:
+    """
+    Cria um raspador para os atos decisórios da Receita Federal, como os acórdãos das DRJ.
+
+    Busca as ementas dos acórdãos das Delegacias de Julgamento, das câmaras e turmas
+    recursais e do CEJUL, das decisões e das soluções de consulta e de divergência. O
+    inteiro teor não vem, porque o portal pede captcha para abrir cada ato.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperDRJ: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.drj().raspar(pesquisa='"stock options"', data_fim="2023-04-18")
+    """
+    return scrapers.ScraperDRJ(**kwargs)
+
+
 def receita_textos(**kwargs: Any) -> scrapers.ScraperReceitaTextos:
     """
     Cria um raspador para o texto integral dos atos do portal de normas da Receita Federal.
@@ -3869,6 +3890,7 @@ __all__ = [
     "camara_deputados_ocupacoes",
     "camara_deputados_orgaos",
     "camara_deputados_profissoes",
+    "drj",
     "receita",
     "receita_relacoes",
     "receita_textos",

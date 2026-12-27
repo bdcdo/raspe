@@ -10,6 +10,7 @@ import ast
 import inspect
 import textwrap
 from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 from bs4 import BeautifulSoup, Tag
@@ -22,6 +23,7 @@ from raspe.scrapers.camara import ScraperCamaraDeputados
 from raspe.scrapers.capes import ScraperCapes
 from raspe.scrapers.carf import ScraperCarfInteiroTeor
 from raspe.scrapers.cfm import ScraperCFM
+from raspe.scrapers.drj import ScraperDRJ
 from raspe.scrapers.folha import ScraperFolha
 from raspe.scrapers.ipea import ScraperIpea
 from raspe.scrapers.nyt import ScraperNYT
@@ -143,6 +145,7 @@ ITENS: dict[type[AbstractScraper], tuple[str, Quebrar]] = {
     ScraperCamaraDeputados: ("camara", _quebrar_tag("find", _e_li)),
     ScraperCapes: ("capes", _quebrar_metodo(ScraperCapes, "_parse_card")),
     ScraperCFM: ("cfm", _quebrar_metodo(ScraperCFM, "_parse_article")),
+    ScraperDRJ: ("drj", _quebrar_metodo(ScraperDRJ, "_parse_ato")),
     ScraperFolha: ("folha", _quebrar_tag("find", _e_li)),
     ScraperIpea: ("ipea", _quebrar_tag("find", lambda t: "row" in (t.get("class") or []))),
     ScraperPresidencia: ("presidencia", _quebrar_tag("select_one", lambda t: t.name == "div")),
@@ -236,7 +239,9 @@ def test_senado_diagnostico_quebrado_preserva_erro_e_linhas(mocker, tmp_path):
 
 def _pagina(tmp_path, pasta: str) -> str:
     caminho = tmp_path / "pagina_00001.html"
-    caminho.write_text(load_sample(pasta, "raspar/page_01.html"), encoding="utf-8")
+    # A extensão da amostra é a da resposta do portal: .html, ou .xml na DRJ.
+    amostra = next((Path(__file__).parent / pasta / "samples" / "raspar").glob("page_01.*"))
+    caminho.write_text(load_sample(pasta, f"raspar/{amostra.name}"), encoding="utf-8")
     return str(caminho)
 
 

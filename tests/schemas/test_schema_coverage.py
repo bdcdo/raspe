@@ -590,6 +590,10 @@ _REGISTROS = (
     ),
     Registro(scrapers.ScraperReceita, schemas.InputReceita, schemas.OutputReceita, "receita", _PAGINAS_JSON),
     Registro(
+        scrapers.ScraperDRJ, schemas.InputDRJ, schemas.OutputDRJ,
+        "drj", ("raspar/page_01.xml", "raspar/page_02.xml", "raspar/single_page.xml"),
+    ),
+    Registro(
         scrapers.ScraperReceitaTextos, schemas.InputReceitaPorAto, schemas.OutputReceitaTextos,
         "receita_atos", _amostras("receita_textos", "ato_01", "ato_02", "anexo_html", "so_original"),
     ),
