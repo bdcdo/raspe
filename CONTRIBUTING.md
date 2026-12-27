@@ -1,11 +1,23 @@
 # Contribuindo com o raspe
 
 As regras gerais do projeto (idioma, estilo, hooks, testes, CHANGELOG, Git) estão no
-[`CLAUDE.md`](CLAUDE.md). Este documento trata das tabelas das APIs de Dados Abertos da
-Câmara e do Senado (issue #29): aonde a série quer chegar, quando uma tabela está pronta e
-como acrescentar uma.
+[`CLAUDE.md`](CLAUDE.md). Este documento diz que fontes entram no raspe e trata das tabelas das
+APIs de Dados Abertos da Câmara e do Senado (issue #29): aonde a série quer chegar, quando uma
+tabela está pronta e como acrescentar uma.
 
-## Estado-alvo
+## Que fontes entram
+
+Decisão de 26/12/2026, que substitui o critério da issue #27 (só fontes com busca):
+
+- Entram as fontes que não são de tribunal, também as que só publicam listas ou arquivos para
+  baixar. Tribunal, inclusive de contas, vai para o
+  [juscraper](https://github.com/jtrecenti/juscraper).
+- Fonte que publica os dados em arquivos (CSV, ZIP, dump): se o que a pesquisa pede está neles, o
+  raspador os usa em vez de raspar a busca. Ele baixa tudo uma vez, guarda num cache local e, nas
+  chamadas seguintes, baixa só o que é novo ou mudou no portal. O `camara_arquivos` é anterior a
+  esta regra e não guarda cache entre chamadas.
+
+## Estado-alvo das tabelas da Câmara e do Senado
 
 Todo endpoint GET não descontinuado das APIs de Dados Abertos da Câmara
 (`dadosabertos.camara.leg.br/api/v2`) e do Senado (`legis.senado.leg.br/dadosabertos`) tem
@@ -23,7 +35,7 @@ gastos e benefícios dos senadores, servidores, contratações e as versões em 
   palavra-chave.
 - Os arquivos anuais da Câmara entram em `camara_arquivos(...)`, exceção à regra do schema de
   saída (as colunas variam por arquivo; ver [a exceção](#a-exceção-camara_arquivos)).
-- Fora do escopo: cache, rate limit configurável, async, helpers de join e CLI.
+- Fora do escopo destas tabelas: cache, rate limit configurável, async, helpers de join e CLI.
 
 ## A série de PRs
 
