@@ -48,6 +48,11 @@ def _e_html(r: requests.Response) -> bool:
     return r.headers.get("Content-Type", "").startswith("text/html")
 
 
+def _tamanho(caminho: str) -> int:
+    """Os bytes de um arquivo; 0 se ele não existe."""
+    return os.path.getsize(caminho) if os.path.exists(caminho) else 0
+
+
 # O que pode explicar o 404, pelo parâmetro que separa o arquivo.
 _DICA_404 = {
     'ano': "Os arquivos anuais só existem para os anos com registros, a partir do primeiro ano de cada arquivo.",
@@ -82,12 +87,19 @@ class ScraperCamaraArquivos(BaseScraper):
       ``COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA``.
     - Os arquivos grandes passam de 50 MB (``proposicoes`` de 2024, a cota descompactada).
       O download vai direto para o disco; com ``debug=True`` (o padrão), o arquivo fica na
-      pasta de downloads. A conexão às vezes cai no meio (``votacoesVotos`` de 2024): o
-      download recomeça, em até ``max_retries`` (três) tentativas no total.
+      pasta de downloads. Numa conexão lenta, a Câmara corta o download perto dos 20
+      segundos (``votacoesVotos`` de 2021 e de 2024): o pedido seguinte continua de onde o
+      anterior parou, se o arquivo não mudou nesse meio tempo.
     """
 
     nome = "CAMARA_ARQUIVOS"
     schema_entrada = InputCamaraArquivos
+
+    # O que uma rodada de ``max_retries`` pedidos precisa trazer para o download cortado seguir em outra. Limita
+    # os pedidos a um servidor que corta sempre no começo: o maior arquivo visto tem 107 MB.
+    MINIMO_POR_RODADA = 5_000_000
+    # Bytes gravados por vez. Pequeno: o bloco incompleto quando a conexão cai se perde.
+    BLOCO = 1 << 16
 
     def __init__(self, debug: bool = True):
         super().__init__(self.nome, debug)
@@ -190,9 +202,10 @@ class ScraperCamaraArquivos(BaseScraper):
     def _baixar(self, url: str, destino: str, dica_404: str) -> None:
         """Grava o corpo de ``url`` em ``destino``, aos pedaços.
 
-        Num arquivo de dezenas de MB, a Câmara às vezes fecha a conexão antes do fim
-        (``ChunkedEncodingError``, visto ao vivo em ``votacoesVotos`` de 2024). O pedido e a
-        gravação vão juntos ao :meth:`_com_retry`, que recomeça o download do zero.
+        A Câmara corta o download que passa de uns 20 segundos (``ChunkedEncodingError``). O
+        pedido e a gravação vão juntos ao :meth:`_com_retry`, e cada tentativa continua o que a
+        anterior gravou. Esgotadas as tentativas, começa outra rodada enquanto o arquivo
+        avançar ao menos ``MINIMO_POR_RODADA`` bytes.
 
         Args:
             url: Endereço do arquivo.
@@ -202,9 +215,18 @@ class ScraperCamaraArquivos(BaseScraper):
         Raises:
             ScraperError: Se a Câmara não publica o arquivo (404) ou devolve uma página HTML.
             requests.RequestException: Se o pedido falhar com outro erro HTTP, ou se a conexão
-                cair em todas as tentativas.
+                cair em todas as tentativas de uma rodada que quase não avançou.
         """
-        r = self._com_retry(lambda: self._pedir_e_gravar(url, destino))
+        retomada: dict[str, str] = {}
+        while True:
+            antes = _tamanho(destino)
+            try:
+                r = self._com_retry(lambda: self._pedir_e_gravar(url, destino, retomada))
+                break
+            except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError):
+                if not retomada or _tamanho(destino) - antes < self.MINIMO_POR_RODADA:
+                    raise
+                self.logger.warning(f"A conexão caiu com {_tamanho(destino)} bytes de {url}; continuando dali")
         if r.status_code == 404:
             raise ScraperError(f"{self.nome_buscador}: a Câmara não publica {url} (HTTP 404). {dica_404}")
         r.raise_for_status()
@@ -214,24 +236,47 @@ class ScraperCamaraArquivos(BaseScraper):
                 "(manutenção ou bloqueio). Tente mais tarde."
             )
 
-    def _pedir_e_gravar(self, url: str, destino: str) -> requests.Response:
-        """Pede o arquivo e, se ele veio, grava o corpo em ``destino``; a resposta sai fechada.
+    def _pedir_e_gravar(self, url: str, destino: str, retomada: dict[str, str]) -> requests.Response:
+        """Pede o arquivo, ou o que falta dele, e grava o corpo em ``destino``; a resposta sai fechada.
+
+        Args:
+            url: Endereço do arquivo.
+            destino: Onde gravar.
+            retomada: O ``If-Range`` com o ETag do que já está em ``destino``, preenchido aqui para
+                o pedido seguinte. Vazio, o arquivo vem do começo. Se o arquivo mudou no servidor,
+                o ``If-Range`` faz vir o novo inteiro (200), e não o fim dele (206).
 
         Raises:
             requests.exceptions.ChunkedEncodingError: Se o corpo veio de tamanho diferente do
-                ``Content-Length``, conferido aqui para o urllib3 1.x, que não o confere.
+                ``Content-Length``, conferido aqui para o urllib3 1.x, que não o confere, ou se
+                veio um trecho que não é a continuação do gravado.
         """
-        with self.session.get(url, timeout=self.timeout, stream=True) as r:
-            if r.status_code != 200 or _e_html(r):
+        inicio = _tamanho(destino) if retomada else 0
+        cabecalhos = {**retomada, "Range": f"bytes={inicio}-"} if inicio else {}
+        with self.session.get(url, headers=cabecalhos, timeout=self.timeout, stream=True) as r:
+            continua = r.status_code == 206 and r.headers.get("Content-Range", "").startswith(f"bytes {inicio}-")
+            if r.status_code == 416 or (r.status_code == 206 and not continua):
+                retomada.clear()
+                raise requests.exceptions.ChunkedEncodingError(
+                    f"o servidor não continuou o arquivo do byte {inicio} (HTTP {r.status_code})"
+                )
+            if r.status_code not in (200, 206) or _e_html(r):
                 return r
+            # Com Content-Encoding, o Content-Length e o Range contam o corpo comprimido, e o iter_content entrega
+            # o descomprimido. O ETag fraco (W/) não garante os mesmos bytes.
+            comprimido = r.headers.get("Content-Encoding")
+            etag = r.headers.get("ETag", "")
+            if not continua:
+                retomada.clear()
+                if etag.startswith('"') and not comprimido:
+                    retomada["If-Range"] = etag
             gravados = 0
-            with open(destino, "wb") as f:
-                for bloco in r.iter_content(chunk_size=1 << 20):
+            with open(destino, "ab" if continua else "wb") as f:
+                for bloco in r.iter_content(chunk_size=self.BLOCO):
                     f.write(bloco)
                     gravados += len(bloco)
             anunciado = r.headers.get("Content-Length")
-            # Com Content-Encoding, o Content-Length é o do corpo comprimido, e o iter_content entrega o descomprimido.
-            if anunciado and not r.headers.get("Content-Encoding") and gravados != int(anunciado):
+            if anunciado and not comprimido and gravados != int(anunciado):
                 raise requests.exceptions.ChunkedEncodingError(f"vieram {gravados} de {anunciado} bytes")
             return r
 

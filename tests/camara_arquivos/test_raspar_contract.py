@@ -164,6 +164,99 @@ def test_corpo_menor_que_o_content_length_recomeca(mocker):
     assert len(responses.calls) == 2
 
 
+class ServidorQueCorta:
+    """Serve ``legislaturas.csv`` com ``Range`` e ``If-Range``, como a Câmara, e corta cada resposta em ``corte`` bytes.
+
+    ``versoes`` são o ETag e o corpo de cada pedido; a última vale para os seguintes.
+    """
+
+    def __init__(self, corte: int, *versoes: tuple[str | None, bytes]):
+        self.corte, self.versoes = corte, list(versoes)
+        self.ranges: list[str | None] = []
+        responses.add_callback(responses.GET, f"{ARQUIVOS}/legislaturas/csv/legislaturas.csv", self.responder)
+
+    def responder(self, pedido):
+        etag, corpo = self.versoes.pop(0) if len(self.versoes) > 1 else self.versoes[0]
+        faixa = pedido.headers.get("Range")
+        self.ranges.append(faixa)
+        inicio, status, cabecalhos = 0, HTTPStatus.OK, {"ETag": etag} if etag else {}
+        if faixa and pedido.headers["If-Range"] == etag:
+            inicio, status = int(faixa.removeprefix("bytes=").removesuffix("-")), HTTPStatus.PARTIAL_CONTENT
+            cabecalhos["Content-Range"] = f"bytes {inicio}-{len(corpo) - 1}/{len(corpo)}"
+        cabecalhos["Content-Length"] = str(len(corpo) - inicio)
+        return status, cabecalhos, corpo[inicio:inicio + self.corte]
+
+
+LEGISLATURAS = load_sample_bytes(PASTA, "raspar/legislaturas.csv")
+
+
+@pytest.fixture
+def corta(mocker):
+    """Sem esperas, e com blocos que cabem no sample: o bloco incompleto na queda se perde."""
+    mocker.patch("time.sleep")
+    mocker.patch.object(ScraperCamaraArquivos, "BLOCO", 1)
+
+
+@responses.activate
+def test_download_cortado_continua_ate_o_fim(mocker, corta):
+    """Mais cortes que ``max_retries``: cada pedido traz uma parte, e nenhum byte vem duas vezes."""
+    mocker.patch.object(ScraperCamaraArquivos, "MINIMO_POR_RODADA", 1000)
+    corte = len(LEGISLATURAS) // 7
+    servidor = ServidorQueCorta(corte, ('"v1"', LEGISLATURAS))
+
+    df = raspar(arquivo="legislaturas")
+
+    assert servidor.ranges == [None, *(f"bytes={corte * i}-" for i in range(1, 8))]
+    responses.reset()
+    registrar(f"{ARQUIVOS}/legislaturas/csv/legislaturas.csv", "legislaturas.csv")
+    pd.testing.assert_frame_equal(df, raspar(arquivo="legislaturas"))
+
+
+@responses.activate
+def test_arquivo_que_muda_durante_o_download_vem_inteiro(corta):
+    servidor = ServidorQueCorta(5000, ('"v1"', b"x" * 9000), ('"v2"', LEGISLATURAS[:4000]))
+
+    assert raspar(arquivo="legislaturas")["id_legislatura"].iloc[0] == "58"
+    assert servidor.ranges == [None, "bytes=5000-"]
+
+
+@responses.activate
+@pytest.mark.parametrize("etag", [None, 'W/"v1"'])
+def test_sem_etag_forte_o_download_recomeca_e_desiste(mocker, corta, etag):
+    mocker.patch.object(ScraperCamaraArquivos, "MINIMO_POR_RODADA", 1)
+    servidor = ServidorQueCorta(1000, (etag, LEGISLATURAS))
+
+    with pytest.raises(requests.exceptions.ChunkedEncodingError):
+        raspar(arquivo="legislaturas")
+    assert servidor.ranges == [None] * 3
+
+
+@responses.activate
+def test_download_que_quase_nao_avanca_desiste(corta):
+    servidor = ServidorQueCorta(10, ('"v1"', LEGISLATURAS))
+
+    with pytest.raises(requests.exceptions.ChunkedEncodingError):
+        raspar(arquivo="legislaturas")
+    assert servidor.ranges == [None, "bytes=10-", "bytes=20-"]
+
+
+@responses.activate
+@pytest.mark.parametrize(
+    ("status", "faixa"), [(416, "bytes */1"), (206, "bytes 0-9/10")], ids=["416", "outro trecho"]
+)
+def test_trecho_que_nao_continua_o_gravado_recomeca_do_zero(corta, status, faixa):
+    url = f"{ARQUIVOS}/legislaturas/csv/legislaturas.csv"
+    responses.add(
+        responses.GET, url, body=LEGISLATURAS[:1000], auto_calculate_content_length=False,
+        headers={"Content-Length": str(len(LEGISLATURAS)), "ETag": '"v1"'},
+    )
+    responses.add(responses.GET, url, body=b"0123456789", status=status, headers={"Content-Range": faixa})
+    registrar(url, "legislaturas.csv")
+
+    assert len(raspar(arquivo="legislaturas")) == 58
+    assert [chamada.request.headers.get("Range") for chamada in responses.calls] == [None, "bytes=1000-", None]
+
+
 @responses.activate(assert_all_requests_are_fired=True)
 def test_pagina_html_anunciada_como_html_levanta_antes_de_gravar():
     registrar(f"{ARQUIVOS}/legislaturas/csv/legislaturas.csv", "404.html", content_type="text/html")

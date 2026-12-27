@@ -255,6 +255,11 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
 
 ### Modificado
+- Modificado o download de `raspe.camara_arquivos()`: o pedido que a Câmara corta (perto dos 20 segundos) continua de
+  onde parou, em vez de recomeçar do zero, e segue enquanto o arquivo avançar. Vale também para as tabelas que leem os
+  arquivos anuais.
+- Modificadas `raspe.camara_proposicoes_autores()` e `raspe.camara_proposicoes_temas()`: a lista de 20 proposições ou
+  mais usa os arquivos anuais da Câmara, com o mesmo resultado, e só pede à API o que eles não trazem.
 - Modificadas `raspe.camara_votos()` e `raspe.camara_orientacoes()`: a lista de 20 votações ou mais usa os arquivos
   anuais da Câmara, com o mesmo resultado, e só pede à API o que eles não trazem. Os votos das 10.372 votações de 2024
   saem em 13 requisições (era uma por votação).

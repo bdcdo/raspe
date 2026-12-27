@@ -28,7 +28,12 @@ Exemplo:
     >>> autores = raspe.camara_proposicoes_autores().raspar(id_proposicao=list(proposicoes["id"]))
 """
 
+from collections.abc import Iterator
+
+import pandas as pd
+
 from ..api_scraper import FILTROS_DE_DATA, CamaraAPIScraper, Rota
+from ..schemas.base import sem_caixa_nem_acento
 from ..schemas.camara_proposicoes_detalhes import (
     InputCamaraPorProposicao,
     InputCamaraTramitacoes,
@@ -38,6 +43,8 @@ from ..schemas.camara_proposicoes_detalhes import (
     OutputCamaraProposicoesTemas,
     OutputCamaraProposicoesTramitacoes,
 )
+from .camara_lista_por_arquivo import _ListaPorArquivo
+from .camara_proposicoes import ScraperCamaraProposicoes
 
 
 class ScraperCamaraProposicoesDetalhes(CamaraAPIScraper):
@@ -49,13 +56,86 @@ class ScraperCamaraProposicoesDetalhes(CamaraAPIScraper):
     rotas = {'id_proposicao': Rota("/proposicoes/{id}")}
 
 
-class ScraperCamaraProposicoesAutores(CamaraAPIScraper):
-    """Autores de proposições da Câmara (``/proposicoes/{id}/autores``)."""
+class _PorProposicaoComArquivo(_ListaPorArquivo):
+    """Base das tabelas por proposição que leem os arquivos anuais (ver :class:`_ListaPorArquivo`)."""
+
+    schema_entrada = InputCamaraPorProposicao
+    parametro = 'id_proposicao'
+    raspador_de_detalhes = ScraperCamaraProposicoesDetalhes
+    # Lido o arquivo, faltam só dois pedidos: o das recentes e o da conferência.
+    MINIMO_NO_ANO = 3
+
+    def __init__(self, debug: bool = True):
+        super().__init__(debug)
+        # Dia -> menor id apresentado desde ele: a lista de vários anos o pede uma vez só.
+        self._primeira_recente: dict[str, float] = {}
+
+    def _ano_do_arquivo(self, detalhe: pd.Series) -> int:
+        """O ano da proposição ou, na que não tem (parecer, emenda de Plenário), o da apresentação.
+
+        O projeto do Senado de 2020 que chegou à Câmara em 2026 está nos arquivos de 2020.
+        """
+        ano, apresentacao = detalhe['ano'], detalhe['data_apresentacao']
+        if pd.isna(ano) or (ano == 0 and pd.isna(apresentacao)):
+            raise ValueError(f"a proposição {detalhe['id']} veio sem ano e sem data de apresentação")
+        return int(ano) or int(apresentacao[:4])
+
+    def _sem_recentes(self, linhas: pd.DataFrame, limite: str) -> pd.DataFrame:
+        """Tira as proposições apresentadas de ``limite`` em diante.
+
+        Os arquivos de autores e de temas não trazem a data. O id cresce com a apresentação, e a
+        lista da API, que sai por id, dá na primeira linha o menor deles.
+        """
+        if limite not in self._primeira_recente:
+            recentes = self._pedir_a(
+                ScraperCamaraProposicoes(debug=self.debug), data_inicio=limite, paginas=range(1, 2)
+            )
+            self._primeira_recente[limite] = float("inf") if recentes.empty else int(recentes['id'].min())
+        antigas: pd.DataFrame = linhas[linhas['id_proposicao'] < self._primeira_recente[limite]]
+        return antigas
+
+    def _no_ano(self, ids: list[int], ano: int) -> pd.DataFrame:
+        """As linhas de ``proposicoesAutores`` das proposições pedidas.
+
+        Toda proposição do ano está nele: as 8.735 com tema em 2020 e as de 2023 também estão.
+        """
+        autores = self._arquivo('proposicoesAutores', ano)
+        autores['id_proposicao'] = autores['id_proposicao'].astype(int)
+        pedidos: pd.DataFrame = autores[autores['id_proposicao'].isin(ids)]
+        return pedidos
+
+
+class ScraperCamaraProposicoesAutores(_PorProposicaoComArquivo):
+    """Autores de proposições da Câmara (``/proposicoes/{id}/autores``).
+
+    A lista longa sai do arquivo ``proposicoesAutores``, com os mesmos campos. Comparadas 20
+    proposições de 2020 e 2023 com a API, em 2026-12-27, a diferença foi o endereço de quem
+    assina como ``Senador(a)``: nulo no arquivo, preenchido ou vazio na API. Essas proposições
+    (5% das de 2020) vão à API.
+    """
 
     nome = "CAMARA_PROPOSICOES_AUTORES"
-    schema_entrada = InputCamaraPorProposicao
     schema_saida = OutputCamaraProposicoesAutores
     rotas = {'id_proposicao': Rota("/proposicoes/{id}/autores")}
+
+    def _ler_do_arquivo(self, linhas: pd.DataFrame, ano: int) -> Iterator[dict[int, pd.DataFrame]]:
+        """Os autores de cada proposição, na ordem alfabética da API.
+
+        Args:
+            linhas: Os autores das proposições pedidas.
+            ano: Ano do arquivo.
+
+        Yields:
+            dict: Proposição -> autores. Ficam de fora, para a API, a proposição com autor sem
+            endereço ou sem nome e a que tem dois autores de mesmo nome, cuja ordem o arquivo não diz.
+        """
+        autores = linhas.rename(columns={
+            'uri_autor': 'uri', 'nome_autor': 'nome', 'cod_tipo_autor': 'cod_tipo', 'tipo_autor': 'tipo',
+        }).assign(chave=lambda df: df['nome'].map(sem_caixa_nem_acento, na_action='ignore'))
+        incertas = autores[['uri', 'nome']].isna().any(axis=1) | autores.duplicated(['id_proposicao', 'chave'])
+        autores = autores[~autores['id_proposicao'].isin(autores.loc[incertas, 'id_proposicao'])]
+        autores = self._tipar(autores.sort_values('chave')[OutputCamaraProposicoesAutores.colunas()])
+        yield self._conferido(self._por_id(autores), ano)
 
 
 class ScraperCamaraProposicoesRelacionadas(CamaraAPIScraper):
@@ -67,13 +147,45 @@ class ScraperCamaraProposicoesRelacionadas(CamaraAPIScraper):
     rotas = {'id_proposicao': Rota("/proposicoes/{id}/relacionadas")}
 
 
-class ScraperCamaraProposicoesTemas(CamaraAPIScraper):
-    """Áreas temáticas de proposições da Câmara (``/proposicoes/{id}/temas``)."""
+class ScraperCamaraProposicoesTemas(_PorProposicaoComArquivo):
+    """Áreas temáticas de proposições da Câmara (``/proposicoes/{id}/temas``).
+
+    A lista longa sai do arquivo ``proposicoesTemas``, igual à API, inclusive na ordem, em 20
+    proposições de 2020 e 2023 (visto em 2026-12-27). Ele só traz a proposição com tema (8.735
+    das 29.780 de 2020): a que falta é tida como sem tema só se estiver em
+    ``proposicoesAutores`` do mesmo ano.
+    """
 
     nome = "CAMARA_PROPOSICOES_TEMAS"
-    schema_entrada = InputCamaraPorProposicao
     schema_saida = OutputCamaraProposicoesTemas
     rotas = {'id_proposicao': Rota("/proposicoes/{id}/temas")}
+
+    def _no_ano(self, ids: list[int], ano: int) -> pd.DataFrame:
+        """Os temas das proposições pedidas e, se faltarem muitas, uma linha sem tema por proposição que não os tem."""
+        temas = self._arquivo('proposicoesTemas', ano)
+        temas['id_proposicao'] = temas['uri_proposicao'].str.rsplit("/", n=1).str[-1].astype(int)
+        pedidos: pd.DataFrame = temas[temas['id_proposicao'].isin(ids)]
+        faltam = list(set(ids) - set(pedidos['id_proposicao']))
+        if len(faltam) < self.MINIMO_PARA_ARQUIVO:
+            return pedidos
+        sem_tema = super()._no_ano(faltam, ano)[['id_proposicao']].drop_duplicates()
+        juntas: pd.DataFrame = pd.concat([pedidos, sem_tema])
+        return juntas
+
+    def _ler_do_arquivo(self, linhas: pd.DataFrame, ano: int) -> Iterator[dict[int, pd.DataFrame]]:
+        """Os temas de cada proposição, na ordem do arquivo, que é a da API.
+
+        Args:
+            linhas: As de :meth:`_no_ano`, sem as recentes.
+            ano: Ano do arquivo.
+
+        Yields:
+            dict: Proposição -> temas, sem linhas na que não os tem.
+        """
+        sem_tema = linhas['cod_tema'].isna()
+        temas = self._por_id(self._tipar(linhas.loc[~sem_tema, OutputCamaraProposicoesTemas.colunas()]))
+        vazias = dict.fromkeys(linhas.loc[sem_tema, 'id_proposicao'].tolist(), self._resultado_da_lista_vazia())
+        yield self._conferido({**temas, **vazias}, ano)
 
 
 class ScraperCamaraProposicoesTramitacoes(CamaraAPIScraper):
