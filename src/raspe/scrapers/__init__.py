@@ -66,6 +66,7 @@ from .camara_votacoes import (
     ScraperCamaraVotos,
 )
 from .capes import ScraperCapes
+from .capes_docentes import ScraperCapesDocentes
 from .carf import ScraperCarf, ScraperCarfInteiroTeor
 from .cfm import ScraperCFM
 from .cgu import ScraperCGUPedidos, ScraperCGUPedidosTextos, ScraperCGURecursos, ScraperCGURecursosTextos
@@ -263,6 +264,7 @@ __all__ = [
     "ScraperCamaraVotacoesDetalhes",
     "ScraperCamaraVotos",
     "ScraperCapes",
+    "ScraperCapesDocentes",
     "ScraperCarf",
     "ScraperCarfInteiroTeor",
     "ScraperCFM",

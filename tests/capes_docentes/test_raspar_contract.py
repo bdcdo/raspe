@@ -1,0 +1,166 @@
+"""Contratos offline dos docentes da pós-graduação (``raspe.capes_docentes()``).
+
+Samples de ``tests/fixtures/capture/capes_docentes.py``: o catálogo e poucas linhas dos arquivos de 2015, 2016 e
+2024, com os dados da pessoa trocados por valores fixos.
+"""
+
+import json
+
+import pytest
+import requests
+import responses
+from responses import matchers
+
+from raspe.exceptions import ScraperError, ValidationError
+from raspe.schemas import OutputCapesDocentes
+from raspe.scrapers.capes_docentes import ScraperCapesDocentes
+from tests._helpers import load_sample_bytes
+
+CATALOGO = "https://dadosabertos.capes.gov.br/api/3/action/package_search"
+SO_2016 = {"ano_inicio": 2016, "ano_fim": 2016}
+
+
+@pytest.fixture(autouse=True)
+def _sem_espera(mocker):
+    mocker.patch("time.sleep")
+
+
+@pytest.fixture
+def raspador(tmp_path):
+    return ScraperCapesDocentes(debug=False, pasta_cache=tmp_path)
+
+
+def _amostra(nome: str) -> bytes:
+    return load_sample_bytes("capes_docentes", f"raspar/{nome}")
+
+
+def _url(ano: int) -> str:
+    recursos = [r for c in json.loads(_amostra("catalogo.json"))["result"]["results"] for r in c["resources"]]
+    return next(r["url"] for r in recursos if f"docente-{ano}-" in r["url"] and r["url"].endswith(".csv"))
+
+
+def registrar(*anos: int, catalogo: bytes | None = None, amostra: str | None = None) -> None:
+    """Registra o catálogo e, uma vez, o arquivo de cada ano."""
+    responses.add(
+        responses.GET, CATALOGO, body=catalogo or _amostra("catalogo.json"), content_type="application/json",
+        match=[matchers.query_param_matcher({"q": "title:docentes", "rows": "100"})],
+    )
+    for ano in anos:
+        responses.add(responses.GET, _url(ano), body=_amostra(amostra or f"{ano}.csv"), content_type="text/csv")
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_typical_junta_os_anos(raspador):
+    """2015 tem um espaço no cabeçalho, e 2016, a coluna que os anos de 2017 em diante não têm."""
+    registrar(2015, 2016)
+
+    df = raspador.raspar(ano_inicio=2015, ano_fim=2016)
+
+    assert list(df.columns) == OutputCapesDocentes.colunas()
+    assert df["an_base"].value_counts().to_dict() == {2016: 4, 2015: 2}
+    assert df["cd_entidade_emec"].notna().any() and df["ds_clientela_quadrienal_2017"].notna().all()
+    assert df["nm_docente"][0] == 'DOCENTE FICTÍCIO 1 "D\'ÁVILA"'
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_single_page_sem_ano_fim_vai_ate_o_ultimo_publicado(raspador):
+    registrar(2024)
+
+    df = raspador.raspar(ano_inicio=2024)
+
+    assert list(df.columns) == OutputCapesDocentes.colunas()
+    assert set(df["an_base"]) == {2024}
+    assert df["ds_clientela_quadrienal_2017"].isna().all()
+    assert df["nm_entidade_ensino"].str.contains("–").any()
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_no_results_so_com_cabecalho(raspador):
+    registrar(2016, amostra="no_results.csv")
+
+    df = raspador.raspar(**SO_2016)
+
+    assert df.empty and list(df.columns) == OutputCapesDocentes.colunas()
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_documento_do_docente_nao_sai(raspador):
+    registrar(2016)
+    assert "DOCUMENTO FICTÍCIO" in _amostra("2016.csv").decode("cp1252")
+
+    df = raspador.raspar(**SO_2016)
+
+    assert not any("documento" in coluna for coluna in df.columns)
+    assert not (df == "DOCUMENTO FICTÍCIO").any(axis=None)
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_filtros(raspador):
+    registrar(2016)
+    responses.add(responses.GET, CATALOGO, body=_amostra("catalogo.json"), content_type="application/json")
+    todos = raspador.raspar(**SO_2016)
+    visitante = todos[todos["ds_categoria_docente"] == "VISITANTE"].iloc[0]
+
+    def ids(**filtros) -> set[int]:
+        return set(raspador.raspar(**SO_2016, **filtros)["id_pessoa"])
+
+    def esperado(linhas) -> set[int]:
+        return set(todos[linhas]["id_pessoa"])
+
+    assert ids(categoria="visitante") == {visitante["id_pessoa"]}
+    assert ids(area_avaliacao="Direito") == esperado(todos["nm_area_avaliacao"] == "DIREITO")
+    assert ids(uf="sp") == esperado(todos["sg_uf_programa"] == "SP")
+    sigla, nome = visitante["sg_entidade_ensino"], visitante["nm_entidade_ensino"]
+    da_instituicao = esperado(todos["sg_entidade_ensino"] == sigla)
+    assert ids(instituicao=sigla.lower()) == ids(instituicao=nome) == da_instituicao
+    # Um pedaço da sigla não casa com ela.
+    assert visitante["id_pessoa"] not in ids(instituicao=f"{sigla}X")
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_cache_vale_ate_a_data_do_catalogo_mudar(raspador):
+    registrar(2016)
+    raspador.raspar(**SO_2016)
+    raspador.raspar(**SO_2016)
+    assert [c.request.url for c in responses.calls].count(_url(2016)) == 1
+
+    novo = json.loads(_amostra("catalogo.json"))
+    for conjunto in novo["result"]["results"]:
+        for recurso in conjunto["resources"]:
+            recurso["last_modified"] = "2027-01-05T00:00:00"
+    responses.reset()
+    registrar(2016, catalogo=json.dumps(novo).encode(), amostra="no_results.csv")
+
+    assert raspador.raspar(**SO_2016).empty
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_repete_o_pedido_sem_resposta(raspador):
+    responses.add(responses.GET, CATALOGO, body=requests.ReadTimeout("20 s"))
+    registrar(2016)
+    assert len(raspador.raspar(**SO_2016)) == 4
+
+
+@responses.activate
+def test_ano_ainda_nao_publicado(raspador):
+    registrar()
+    with pytest.raises(ScraperError, match="2013 a 2024"):
+        raspador.raspar(ano_inicio=2025)
+
+
+@responses.activate
+def test_catalogo_sem_arquivo_anual(raspador):
+    registrar(catalogo=b'{"result": {"results": []}}')
+    with pytest.raises(ScraperError, match="nenhum arquivo anual"):
+        raspador.raspar(**SO_2016)
+
+
+@pytest.mark.parametrize("parametros", [
+    {}, {"ano_inicio": 2012}, {"ano_inicio": 2016, "ano_fim": 2015}, {"ano_inicio": 2016, "uf": "XX"},
+    {"ano_inicio": 2016, "categoria": "titular"},
+])
+@responses.activate
+def test_recusa_antes_do_pedido(raspador, parametros):
+    with pytest.raises(ValidationError):
+        raspador.raspar(**parametros)
+    assert not responses.calls

@@ -870,6 +870,10 @@ _REGISTROS = (
         ("raspar/Arquivos_csv_2025.zip", "raspar/Arquivos_csv_2015.zip"),
     ),
     Registro(
+        scrapers.ScraperCapesDocentes, schemas.InputCapesDocentes, schemas.OutputCapesDocentes, "capes_docentes",
+        ("raspar/2016.csv", "raspar/2024.csv"),
+    ),
+    Registro(
         scrapers.ScraperANSNip, schemas.InputANSNip, schemas.OutputANSNip, "ans_nip",
         ("raspar/2011.csv", "raspar/2012.csv", "raspar/2014.csv"),
     ),

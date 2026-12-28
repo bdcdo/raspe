@@ -246,6 +246,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | ANS (reclamações) | `raspe.ans_nip()` | Demandas de consumidores contra operadoras de planos de saúde tratadas pela NIP, de 2011 em diante, pelos dados abertos da ANS |
 | CGU (Fala.BR) | `raspe.cgu_pedidos()`, `raspe.cgu_recursos()` | Todos os pedidos de acesso à informação e os recursos, de 2012 em diante, pelos dados abertos da CGU |
 | CGU (Busca LAI) | `raspe.cgu_pedidos_textos()`, `raspe.cgu_recursos_textos()` | Os pedidos e recursos publicados na Busca LAI, com o texto do pedido e da resposta, de 2015 em diante |
+| CAPES (docentes da pós-graduação) | `raspe.capes_docentes()` | Os docentes de cada programa de mestrado e doutorado, com a categoria do vínculo, de 2013 em diante, pelos dados abertos da CAPES |
 | **ANVISA** | `raspe.anvisa()` | Atos da Agência de Vigilância Sanitária (requer browser) |
 
 **Paginação e vários termos.** Os raspadores HTTP de busca por termo aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: coletam todas as páginas até um limite interno e recebem um termo por chamada.
@@ -1239,6 +1240,22 @@ import raspe
 df = raspe.capes().raspar(pesquisa="natjus")
 df.to_excel("artigos_capes.xlsx", index=False)
 ```
+
+### CAPES: docentes da pós-graduação
+
+Uma linha por vínculo entre docente e programa em cada ano, dos [dados abertos da CAPES](https://dadosabertos.capes.gov.br):
+
+```python
+df = raspe.capes_docentes().raspar(ano_inicio=2016, ano_fim=2024, area_avaliacao="direito")
+permanentes = df[df["ds_categoria_docente"] == "PERMANENTE"]
+permanentes.groupby("an_base")["id_pessoa"].nunique()  # pessoas, e não vínculos
+```
+
+- **Filtros.** `ano_inicio` é obrigatório; sem `ano_fim`, vai até o último ano publicado (2024, em dezembro de 2026). `area_avaliacao` aceita parte do nome; `instituicao`, a sigla inteira ou parte do nome; `uf`, a do programa; `categoria`, `"permanente"`, `"colaborador"` ou `"visitante"`.
+- **Vínculos e pessoas.** Quem atua em dois programas aparece em duas linhas. Para contar pessoas, use `id_pessoa`.
+- **De 2004 a 2012** a CAPES publica um arquivo só, com outras colunas. O raspador não o lê.
+- **Cache.** Cada ano tem de 37 a 52 MB, baixados na primeira busca e guardados em `~/.cache/raspe`; para usar outra pasta, passe `pasta_cache="..."`. O arquivo só é baixado de novo quando a data dele muda no catálogo.
+- **Dados pessoais.** A tabela traz nome, ano de nascimento e nacionalidade dos docentes. O CPF mascarado e o número do passaporte ficam fora dela, mas continuam no arquivo original do cache: não o compartilhe.
 
 ### CARF (Conselho Administrativo de Recursos Fiscais)
 

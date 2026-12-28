@@ -113,6 +113,7 @@ from .camara_votacoes import (
     OutputCamaraVotos,
 )
 from .capes import InputCapes, OutputCapes
+from .capes_docentes import InputCapesDocentes, OutputCapesDocentes
 from .carf import InputCarf, InputCarfInteiroTeor, OutputCarf, OutputCarfInteiroTeor
 from .cfm import InputCFM, OutputCFM
 from .cgu import InputCGU, OutputCGUPedidos, OutputCGUPedidosTextos, OutputCGURecursos, OutputCGURecursosTextos
@@ -405,6 +406,7 @@ __all__ = [
     "InputCamaraProposicoes",
     "InputCamaraVotacoes",
     "InputCapes",
+    "InputCapesDocentes",
     "InputCarf",
     "InputCarfInteiroTeor",
     "InputDRJ",
@@ -546,6 +548,7 @@ __all__ = [
     "OutputCamaraVotacoesDetalhes",
     "OutputCamaraVotos",
     "OutputCapes",
+    "OutputCapesDocentes",
     "OutputCarf",
     "OutputCarfInteiroTeor",
     "OutputDRJ",

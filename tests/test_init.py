@@ -63,7 +63,7 @@ FABRICAS = [
     *[(nome, {}) for nome in (
         "presidencia", "ipea", "senado", "senado_processos", "camara", "camara_proposicoes", "cfm", "folha",
         "capes", "carf", "receita", "drj",
-        "saudelegis", "ans", "ans_nip", "cgu_pedidos", "cgu_recursos", "cgu_pedidos_textos",
+        "saudelegis", "ans", "ans_nip", "capes_docentes", "cgu_pedidos", "cgu_recursos", "cgu_pedidos_textos",
         "cgu_recursos_textos", "anvisa",
     )],
     ("nyt", {"api_key": "chave-de-teste"}),

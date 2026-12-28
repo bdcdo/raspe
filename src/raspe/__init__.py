@@ -3590,6 +3590,27 @@ def ans(**kwargs):
     return scrapers.ScraperANS(**kwargs)
 
 
+def capes_docentes(**kwargs: Any) -> scrapers.ScraperCapesDocentes:
+    """
+    Cria um raspador para os docentes da pós-graduação stricto sensu, dos dados abertos da CAPES.
+
+    Lê os arquivos anuais, de 2013 em diante, com uma linha por vínculo entre docente e programa: área de
+    avaliação, instituição, categoria e titulação. Eles ficam num cache local.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperCapesDocentes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.capes_docentes().raspar(ano_inicio=2016, ano_fim=2016, area_avaliacao="direito")
+    """
+    return scrapers.ScraperCapesDocentes(**kwargs)
+
+
 def cgu_pedidos(**kwargs: Any) -> scrapers.ScraperCGUPedidos:
     """
     Cria um raspador para os pedidos de acesso à informação do Fala.BR, dos dados abertos da CGU.
@@ -4009,6 +4030,7 @@ __all__ = [
     "nyt",
     "folha",
     "capes",
+    "capes_docentes",
     # Scrapers Browser (Playwright)
     "saudelegis",
     "ans",

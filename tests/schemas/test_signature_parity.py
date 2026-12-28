@@ -25,8 +25,8 @@ import pytest
 from raspe.abstract_scraper import AbstractScraper
 from raspe.api_scraper import APIScraper
 from raspe.arquivo_scraper import ArquivosAnuaisScraper
-from raspe.base_scraper import BaseScraper
 from raspe.scrapers.camara_arquivos import ScraperCamaraArquivos
+from raspe.scrapers.capes_docentes import ScraperCapesDocentes
 from tests.schemas.test_schema_coverage import ENTRADAS
 
 
@@ -100,13 +100,15 @@ SOBRESCRITAS: dict[type[AbstractScraper], tuple[str, set[str]]] = {
     ScraperCamaraArquivos: ("_download_data", {"paginas"}),
     # Lê do cache os arquivos anuais: o _coletar próprio nem chama o _download_data.
     ArquivosAnuaisScraper: ("_coletar", {"paginas"}),
+    # Busca por ano, e não por data.
+    ScraperCapesDocentes: ("_anos_da_busca", {"data_inicio", "data_fim"}),
 }
 
 
 @pytest.mark.parametrize("classe", list(SOBRESCRITAS), ids=lambda classe: classe.__name__)
 def test_sobrescrita_ainda_vale(classe):
     metodo, _ = SOBRESCRITAS[classe]
-    assert getattr(classe, metodo) is not getattr(BaseScraper, metodo)
+    assert metodo in vars(classe)
     # Com super(), a leitura da base voltaria a valer, e a exceção a esconderia.
     assert f"super().{metodo}(" not in inspect.getsource(getattr(classe, metodo))
 

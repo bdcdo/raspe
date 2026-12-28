@@ -244,6 +244,20 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         """O nome, no schema de saída, de uma coluna do cabeçalho do arquivo."""
         ...
 
+    def _anos_da_busca(self, publicados: dict[int, ArquivoDoAno], **kwargs) -> range:
+        """Os anos pedidos; aqui, os de ``data_inicio`` a ``data_fim``, no máximo até o corrente.
+
+        Args:
+            publicados: Os arquivos da fonte, para a que vai só até o último deles.
+            **kwargs: Parâmetros já validados por ``raspar()``.
+
+        Returns:
+            range: Os anos, em ordem.
+        """
+        hoje = date.today().isoformat()
+        fim = min(kwargs.get('data_fim') or hoje, hoje)
+        return range(int(kwargs['data_inicio'][:4]), int(fim[:4]) + 1)
+
     def _arquivos_da_busca(self, **kwargs) -> dict[int, ArquivoDoAno]:
         """Os arquivos dos anos do período, em ordem.
 
@@ -259,10 +273,8 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         Warns:
             UserWarning: Se só parte dos anos do período tem arquivo.
         """
-        hoje = date.today().isoformat()
-        fim = min(kwargs.get('data_fim') or hoje, hoje)
-        anos = range(int(kwargs['data_inicio'][:4]), int(fim[:4]) + 1)
         publicados = self._publicados()
+        anos = self._anos_da_busca(publicados, **kwargs)
         faltam = [ano for ano in anos if ano not in publicados]
         if len(faltam) == len(anos):
             raise ScraperError(
@@ -311,6 +323,17 @@ class ArquivosAnuaisScraper(ArquivoScraper):
             path: O arquivo, ainda fora do lugar definitivo.
         """
 
+    def _ajustar_colunas(self, bloco: pd.DataFrame) -> pd.DataFrame:
+        """Tira ou completa colunas antes de o cabeçalho ser conferido; aqui, nada.
+
+        Args:
+            bloco: Linhas do arquivo, já com os nomes de :meth:`_nome_da_coluna`.
+
+        Returns:
+            pd.DataFrame: As linhas, com as colunas do schema de saída.
+        """
+        return bloco
+
     def _blocos(self, path: str) -> Iterator[pd.DataFrame]:
         """Lê o CSV, ``LINHAS_POR_BLOCO`` linhas por vez, com as colunas do schema de saída.
 
@@ -329,6 +352,7 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         ) as leitor:
             for bloco in leitor:
                 bloco.columns = bloco.columns.map(self._nome_da_coluna)
+                bloco = self._ajustar_colunas(bloco)
                 if sorted(bloco.columns) != sorted(self.colunas):
                     raise ValueError(f"o cabeçalho mudou: {list(bloco.columns)}")
                 yield bloco
