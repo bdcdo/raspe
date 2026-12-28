@@ -31,7 +31,7 @@ class InputCapesDocentes(InputBase):
     )
     instituicao: TextoAparado = Field(
         default="",
-        description="Sigla da instituição do programa, inteira, ou parte do nome dela; vazio não filtra.",
+        description="Sigla da instituição do programa, inteira, ou palavras seguidas do nome dela; vazio não filtra.",
         examples=["USP", "universidade federal"],
     )
     uf: Annotated[UF, BeforeValidator(na_grafia_do_portal(UF))] = Field(

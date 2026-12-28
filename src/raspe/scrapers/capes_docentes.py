@@ -9,6 +9,8 @@ Exemplo:
     >>> df[df["ds_categoria_docente"] == "PERMANENTE"]["id_pessoa"].nunique()
 """
 
+import csv
+import os
 import re
 from collections.abc import Callable
 
@@ -22,7 +24,7 @@ from ..schemas.base import sem_caixa_nem_acento
 from ..schemas.capes_docentes import InputCapesDocentes, OutputCapesDocentes
 
 _ARQUIVO = re.compile(r".*/br-capes-colsucup-docente-(\d{4})-\d{4}-\d\d-\d\d\.csv")
-# O CPF mascarado e, nos estrangeiros, o número inteiro do passaporte: ficam fora da tabela.
+# O CPF mascarado e, nos estrangeiros, o número inteiro do passaporte: ficam fora do cache e da tabela.
 _DOCUMENTO = ["tp_documento_docente", "nr_documento_docente"]
 # Coluna que só os arquivos de 2013 a 2016 trazem.
 _SO_ATE_2016 = "ds_clientela_quadrienal_2017"
@@ -94,9 +96,11 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
         """
         publicados: dict[int, ArquivoDoAno] = {}
         for conjunto in exigir_json(r, self.nome_buscador)["result"]["results"]:
-            for recurso in conjunto["resources"]:
+            # Do mais antigo ao mais novo: se um ano tiver dois arquivos, vale o último.
+            for recurso in sorted(conjunto["resources"], key=lambda recurso: recurso["last_modified"] or ""):
                 if nome := _ARQUIVO.fullmatch(recurso["url"]):
-                    publicados[int(nome[1])] = ArquivoDoAno(recurso["url"], recurso["last_modified"])
+                    ano = int(nome[1])
+                    publicados[ano] = ArquivoDoAno(recurso["url"], recurso["last_modified"], f"docentes_{ano}.csv")
         if not publicados:
             raise ScraperError(f"{self.nome_buscador}: o catálogo não trouxe nenhum arquivo anual de docentes.")
         return publicados
@@ -105,8 +109,36 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
         """Os anos pedidos; sem ``ano_fim``, até o último publicado."""
         return range(kwargs['ano_inicio'], (kwargs.get('ano_fim') or max(publicados)) + 1)
 
+    def _antes_de_guardar(self, path: str) -> None:
+        """Refaz o CSV sem os documentos dos docentes, que assim não ficam no cache.
+
+        Args:
+            path: O CSV baixado.
+
+        Raises:
+            ScraperError: Se o arquivo não é um CSV na codificação esperada.
+        """
+        limpo = f"{path}.limpo"
+        try:
+            with (
+                open(path, encoding=self.CODIFICACAO, newline="") as origem,
+                open(limpo, "w", encoding=self.CODIFICACAO, newline="") as saida,
+            ):
+                linhas = csv.reader(origem, delimiter=";")
+                cabecalho = next(linhas, [])
+                ficam = [i for i, coluna in enumerate(cabecalho) if self._nome_da_coluna(coluna) not in _DOCUMENTO]
+                escritor = csv.writer(saida, delimiter=";")
+                escritor.writerow([cabecalho[i] for i in ficam])
+                escritor.writerows([linha[i] for i in ficam] for linha in linhas if linha)
+        except (UnicodeDecodeError, IndexError, csv.Error) as erro:
+            raise ScraperError(
+                f"{self.nome_buscador}: a CAPES devolveu um arquivo que não pôde ser lido como CSV "
+                f"({type(erro).__name__}: {erro})."
+            ) from erro
+        os.replace(limpo, path)
+
     def _ajustar_colunas(self, bloco: pd.DataFrame) -> pd.DataFrame:
-        """Tira os documentos dos docentes e cria, vazia, a coluna que só os arquivos até 2016 trazem."""
+        """Cria, vazia, a coluna que só os arquivos até 2016 trazem, e tira os documentos do arquivo original."""
         ajustado = bloco.drop(columns=_DOCUMENTO, errors="ignore")
         return ajustado if _SO_ATE_2016 in ajustado else ajustado.assign(**{_SO_ATE_2016: None})
 
@@ -125,7 +157,9 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
             ficam &= contem(bloco['nm_area_avaliacao'], area)
         if instituicao := kwargs.get('instituicao'):
             siglas = bloco['sg_entidade_ensino'].fillna("").map(sem_caixa_nem_acento)
-            ficam &= (siglas == sem_caixa_nem_acento(instituicao)) | contem(bloco['nm_entidade_ensino'], instituicao)
+            ficam &= (siglas == sem_caixa_nem_acento(instituicao)) | contem(
+                bloco['nm_entidade_ensino'], instituicao, palavras_inteiras=True
+            )
         if uf := kwargs.get('uf'):
             ficam &= bloco['sg_uf_programa'] == uf
         if categoria := kwargs.get('categoria'):

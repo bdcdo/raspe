@@ -1251,11 +1251,11 @@ permanentes = df[df["ds_categoria_docente"] == "PERMANENTE"]
 permanentes.groupby("an_base")["id_pessoa"].nunique()  # pessoas, e não vínculos
 ```
 
-- **Filtros.** `ano_inicio` é obrigatório; sem `ano_fim`, vai até o último ano publicado (2024, em dezembro de 2026). `area_avaliacao` aceita parte do nome; `instituicao`, a sigla inteira ou parte do nome; `uf`, a do programa; `categoria`, `"permanente"`, `"colaborador"` ou `"visitante"`.
+- **Filtros.** `ano_inicio` é obrigatório; sem `ano_fim`, vai até o último ano publicado (2024, em dezembro de 2026). `area_avaliacao` aceita parte do nome; `instituicao`, a sigla inteira ou palavras seguidas do nome; `uf`, a do programa; `categoria`, `"permanente"`, `"colaborador"` ou `"visitante"`.
 - **Vínculos e pessoas.** Quem atua em dois programas aparece em duas linhas. Para contar pessoas, use `id_pessoa`.
 - **De 2004 a 2012** a CAPES publica um arquivo só, com outras colunas. O raspador não o lê.
 - **Cache.** Cada ano tem de 37 a 52 MB, baixados na primeira busca e guardados em `~/.cache/raspe`; para usar outra pasta, passe `pasta_cache="..."`. O arquivo só é baixado de novo quando a data dele muda no catálogo.
-- **Dados pessoais.** A tabela traz nome, ano de nascimento e nacionalidade dos docentes. O CPF mascarado e o número do passaporte ficam fora dela, mas continuam no arquivo original do cache: não o compartilhe.
+- **Dados pessoais.** A tabela traz nome, ano de nascimento e nacionalidade dos docentes. O CPF mascarado e o número do passaporte, que vêm no arquivo da CAPES, são retirados antes de ele entrar no cache.
 
 ### CARF (Conselho Administrativo de Recursos Fiscais)
 

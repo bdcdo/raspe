@@ -84,7 +84,7 @@ def test_no_results_so_com_cabecalho(raspador):
 
 
 @responses.activate(assert_all_requests_are_fired=True)
-def test_documento_do_docente_nao_sai(raspador):
+def test_documento_do_docente_nao_sai_nem_fica_no_cache(raspador, tmp_path):
     registrar(2016)
     assert "DOCUMENTO FICTÍCIO" in _amostra("2016.csv").decode("cp1252")
 
@@ -92,6 +92,8 @@ def test_documento_do_docente_nao_sai(raspador):
 
     assert not any("documento" in coluna for coluna in df.columns)
     assert not (df == "DOCUMENTO FICTÍCIO").any(axis=None)
+    guardado, = tmp_path.rglob("*.csv")
+    assert "DOCUMENTO" not in guardado.read_text("cp1252")
 
 
 @responses.activate(assert_all_requests_are_fired=True)
@@ -113,12 +115,13 @@ def test_filtros(raspador):
     sigla, nome = visitante["sg_entidade_ensino"], visitante["nm_entidade_ensino"]
     da_instituicao = esperado(todos["sg_entidade_ensino"] == sigla)
     assert ids(instituicao=sigla.lower()) == ids(instituicao=nome) == da_instituicao
-    # Um pedaço da sigla não casa com ela.
-    assert visitante["id_pessoa"] not in ids(instituicao=f"{sigla}X")
+    # A sigla não casa com um pedaço dela nem com o meio de uma palavra do nome ("ITA" em "Itajubá").
+    assert ids(instituicao="FMA") == ids(instituicao="IVERSI") == set()
 
 
 @responses.activate(assert_all_requests_are_fired=True)
-def test_cache_vale_ate_a_data_do_catalogo_mudar(raspador):
+def test_versao_nova_substitui_a_do_cache(raspador, tmp_path):
+    """O nome do arquivo leva a data: o novo, mesmo listado antes do antigo, entra no lugar dele."""
     registrar(2016)
     raspador.raspar(**SO_2016)
     raspador.raspar(**SO_2016)
@@ -127,11 +130,16 @@ def test_cache_vale_ate_a_data_do_catalogo_mudar(raspador):
     novo = json.loads(_amostra("catalogo.json"))
     for conjunto in novo["result"]["results"]:
         for recurso in conjunto["resources"]:
-            recurso["last_modified"] = "2027-01-05T00:00:00"
+            if recurso["url"] == _url(2016):
+                url = recurso["url"].replace("2023-08-01", "2027-01-05")
+                conjunto["resources"].insert(0, {**recurso, "url": url, "last_modified": "2027-01-05T00:00:00"})
+                break
     responses.reset()
-    registrar(2016, catalogo=json.dumps(novo).encode(), amostra="no_results.csv")
+    registrar(catalogo=json.dumps(novo).encode())
+    responses.add(responses.GET, url, body=_amostra("no_results.csv"), content_type="text/csv")
 
     assert raspador.raspar(**SO_2016).empty
+    assert len(list(tmp_path.rglob("*.csv"))) == 1
 
 
 @responses.activate(assert_all_requests_are_fired=True)
@@ -139,6 +147,15 @@ def test_repete_o_pedido_sem_resposta(raspador):
     responses.add(responses.GET, CATALOGO, body=requests.ReadTimeout("20 s"))
     registrar(2016)
     assert len(raspador.raspar(**SO_2016)) == 4
+
+
+@responses.activate
+def test_arquivo_ilegivel_nao_entra_no_cache(raspador, tmp_path):
+    registrar()
+    responses.add(responses.GET, _url(2016), body=b"\x81", content_type="text/csv")
+    with pytest.raises(ScraperError, match="UnicodeDecodeError"):
+        raspador.raspar(**SO_2016)
+    assert not list(tmp_path.rglob("*.csv"))
 
 
 @responses.activate

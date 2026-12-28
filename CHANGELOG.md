@@ -18,7 +18,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   não são lidos nem guardados (#216).
 - Adicionado `raspe.capes_docentes()`, com os docentes dos programas de pós-graduação stricto sensu e a categoria do
   vínculo (permanente, colaborador ou visitante), dos arquivos anuais de dados abertos da CAPES (de 2013 em diante),
-  com filtro de ano, área de avaliação, instituição, UF e categoria. O documento do docente fica fora da tabela (#215).
+  com filtro de ano, área de avaliação, instituição, UF e categoria. O documento do docente é retirado antes de o
+  arquivo entrar no cache (#215).
 - Adicionado `raspe.carf()`, com os acórdãos do CARF e dos antigos Conselhos de Contribuintes (ementa, decisão e
   todos os filtros do portal), e `raspe.carf_inteiro_teor()`, com o PDF do inteiro teor em bytes. `exportacao=True`
   traz até 100 mil acórdãos num pedido só. Um aviso lembra que o filtro de data deixa de fora os acórdãos que o

@@ -8,6 +8,7 @@ cache local e só baixa de novo o que mudou no portal.
 import contextlib
 import csv
 import os
+import re
 import shutil
 import tempfile
 import time
@@ -192,10 +193,12 @@ class ArquivoDoAno(NamedTuple):
         url: Endereço do arquivo.
         versao: O que muda quando o portal refaz o arquivo (a data dele na listagem). Sem ela, vale o
             ETag da resposta, conferido num pedido por arquivo.
+        nome_local: Nome no cache, para a fonte que muda o do arquivo a cada versão; sem ele, o do endereço.
     """
 
     url: str
     versao: str | None = None
+    nome_local: str | None = None
 
 
 class ArquivosAnuaisScraper(ArquivoScraper):
@@ -204,7 +207,8 @@ class ArquivosAnuaisScraper(ArquivoScraper):
     Cada arquivo fica em ``{pasta_cache}/{nome}/``, ao lado de um ``.versao`` com a versão baixada.
     Se o portal ainda tem essa versão, a leitura sai do cache. O ``debug`` não muda o cache.
 
-    O schema de entrada traz ``data_inicio``, obrigatória, e ``data_fim``.
+    O schema de entrada traz ``data_inicio``, obrigatória, e ``data_fim``. A fonte que se busca por outro período
+    sobrescreve :meth:`_anos_da_busca` e :meth:`_filtrar`, os únicos que leem as datas e a ``coluna_data``.
 
     Args:
         debug: Se True, ativa logs de depuração.
@@ -435,7 +439,7 @@ class ArquivosAnuaisScraper(ArquivoScraper):
             Path: O arquivo no cache.
         """
         pasta = self.pasta_cache / (self.pasta_da_fonte or self.nome.lower())
-        local = pasta / arquivo.url.rsplit("/", 1)[1]
+        local = pasta / (arquivo.nome_local or arquivo.url.rsplit("/", 1)[1])
         registro = self._registro(local)
         no_cache = registro.read_text(encoding="utf-8") if local.is_file() and registro.is_file() else None
         # O registro vazio é o da cópia que veio sem ETag: vale pelas mesmas horas, e depois é baixada de novo.
@@ -488,7 +492,7 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         return local.with_name(f"{local.name}.versao")
 
 
-def contem(coluna: pd.Series, termo: str) -> pd.Series:
+def contem(coluna: pd.Series, termo: str, palavras_inteiras: bool = False) -> pd.Series:
     """Diz que linhas trazem ``termo`` na coluna, sem contar caixa, acentos, espaços repetidos e tipo de traço.
 
     Compara cada valor distinto uma vez só: as colunas de categoria têm poucos valores em muitas linhas.
@@ -496,6 +500,7 @@ def contem(coluna: pd.Series, termo: str) -> pd.Series:
     Args:
         coluna: Coluna de texto; o nulo não casa.
         termo: O trecho procurado.
+        palavras_inteiras: Se True, o trecho não casa no meio de uma palavra ("ita" em "Itajubá").
 
     Returns:
         pd.Series: Booleanos, no índice da coluna.
@@ -503,5 +508,6 @@ def contem(coluna: pd.Series, termo: str) -> pd.Series:
     def comparavel(texto: str) -> str:
         return " ".join(sem_caixa_nem_acento(texto).translate(_TRACOS).split())
 
-    procurado = comparavel(termo)
-    return coluna.isin([valor for valor in coluna.dropna().unique() if procurado in comparavel(valor)])
+    borda = (r"(?<!\w)", r"(?!\w)") if palavras_inteiras else ("", "")
+    procurado = re.compile(re.escape(comparavel(termo)).join(borda))
+    return coluna.isin([valor for valor in coluna.dropna().unique() if procurado.search(comparavel(valor))])
