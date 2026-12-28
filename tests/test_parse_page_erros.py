@@ -20,6 +20,7 @@ from raspe.abstract_scraper import AbstractScraper
 from raspe.exceptions import ScraperError
 from raspe.schemas.documentacao import descobrir_raspadores, fabricas_por_raspador
 from raspe.scrapers.camara import ScraperCamaraDeputados
+from raspe.scrapers.camara_proposicoes_inteiro_teor import ScraperCamaraProposicoesInteiroTeor
 from raspe.scrapers.capes import ScraperCapes
 from raspe.scrapers.carf import ScraperCarfInteiroTeor
 from raspe.scrapers.cfm import ScraperCFM
@@ -35,8 +36,10 @@ from tests._helpers import load_sample
 # Todo raspador com fábrica pública, inclusive os que herdam o _parse_page (ANS e ANVISA, do
 # ScraperDatalegis), para um raspador novo não ficar fora.
 RASPADORES = [classe for classe in descobrir_raspadores() if classe.__name__ in fabricas_por_raspador()]
-# O arquivo dos discursos e o PDF do CARF saem em bytes, sem decodificar: neles não há página ilegível.
-DECODIFICAM = [classe for classe in RASPADORES if classe not in (ScraperCarfInteiroTeor, ScraperSenadoDiscursosArquivo)]
+# O arquivo dos discursos, o PDF do CARF e o inteiro teor da Câmara saem em bytes, sem decodificar: neles não há página
+# que falhe com UnicodeDecodeError.
+EM_BYTES = (ScraperCamaraProposicoesInteiroTeor, ScraperCarfInteiroTeor, ScraperSenadoDiscursosArquivo)
+DECODIFICAM = [classe for classe in RASPADORES if classe not in EM_BYTES]
 
 TODOS = 10**6
 

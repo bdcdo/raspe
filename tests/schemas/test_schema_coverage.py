@@ -681,6 +681,13 @@ _REGISTROS = (
         "camara_proposicoes_detalhes", _amostras("camara_proposicoes_autores", *_POR_PROPOSICAO),
     ),
     Registro(
+        scrapers.ScraperCamaraProposicoesInteiroTeor,
+        schemas.InputCamaraProposicoesInteiroTeor, schemas.OutputCamaraProposicoesInteiroTeor,
+        "camara_proposicoes_inteiro_teor", tuple(
+            f"camara_proposicoes_inteiro_teor/{arquivo}" for arquivo in ("1867127.pdf", "61528.html")
+        ),
+    ),
+    Registro(
         scrapers.ScraperCamaraProposicoesRelacionadas,
         schemas.InputCamaraPorProposicao, schemas.OutputCamaraProposicoesRelacionadas,
         "camara_proposicoes_detalhes", _amostras("camara_proposicoes_relacionadas", *_POR_PROPOSICAO),

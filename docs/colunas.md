@@ -810,6 +810,19 @@ Schema: `OutputCamaraProposicoesDetalhes`.
 | `texto` | texto ou nulo | Texto da proposição; a API o deixa nulo. | None |
 | `justificativa` | texto ou nulo | Justificativa; a API a deixa nula. | None |
 
+## `raspe.camara_proposicoes_inteiro_teor()`
+
+Schema: `OutputCamaraProposicoesInteiroTeor`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro ou nulo | Proposição pedida em `id_proposicao`, ou nulo. | 2239462 |
+| `url_inteiro_teor` | texto ou nulo | Endereço do inteiro teor, o pedido ou o que a API dá; nulo se a proposição não o tem. | https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127 |
+| `situacao` | texto | `arquivo` (a Câmara tem o arquivo, em `conteudo`), `diario` (o texto só está no Diário digitalizado, em `url_diario`), `sem_endereco` (a API não dá o endereço) ou `nao_encontrado` (o site não acha o arquivo). | arquivo |
+| `formato` | texto ou nulo | Formato visto no começo do arquivo: `pdf`, `doc`, `docx`, `rtf` ou `zip`; nulo sem arquivo. | pdf |
+| `conteudo` | bytes ou nulo | O arquivo, em bytes, pronto para gravar em disco; nulo sem arquivo. | b'%PDF-1.5' |
+| `url_diario` | texto ou nulo | Endereço da página do Diário digitalizado em que a proposição foi publicada, ou nulo. | http://imagem.camara.gov.br/dc_20.asp?selCodColecaoCsv=D&Datain=07/01/2000&txpagina=151&altura=650&largura=800 |
+
 ## `raspe.camara_proposicoes_relacionadas()`
 
 Schema: `OutputCamaraProposicoesRelacionadas`.

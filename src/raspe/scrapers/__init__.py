@@ -57,6 +57,7 @@ from .camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesTemas,
     ScraperCamaraProposicoesTramitacoes,
 )
+from .camara_proposicoes_inteiro_teor import ScraperCamaraProposicoesInteiroTeor
 from .camara_referencias import ScraperCamaraReferencias
 from .camara_votacoes import (
     ScraperCamaraOrientacoes,
@@ -243,6 +244,7 @@ __all__ = [
     "ScraperCamaraDiscursos",
     "ScraperCamaraProposicoesAutores",
     "ScraperCamaraProposicoesDetalhes",
+    "ScraperCamaraProposicoesInteiroTeor",
     "ScraperCamaraProposicoesRelacionadas",
     "ScraperCamaraProposicoesTemas",
     "ScraperCamaraProposicoesTramitacoes",

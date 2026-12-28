@@ -8,6 +8,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionado `raspe.camara_proposicoes_inteiro_teor()`, com o arquivo do inteiro teor das proposições da Câmara, em
+  bytes. A coluna `situacao` separa o arquivo do endereço que só leva ao Diário digitalizado (as proposições até 2002), e
+  o que já está em `pasta` não é baixado de novo (#205).
 - Adicionado `raspe.carf()`, com os acórdãos do CARF e dos antigos Conselhos de Contribuintes (ementa, decisão e
   todos os filtros do portal), e `raspe.carf_inteiro_teor()`, com o PDF do inteiro teor em bytes. `exportacao=True`
   traz até 100 mil acórdãos num pedido só. Um aviso lembra que o filtro de data deixa de fora os acórdãos que o

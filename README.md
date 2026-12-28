@@ -197,6 +197,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Câmara | `raspe.camara()` | Legislação federal na busca da Câmara |
 | Câmara (proposições) | `raspe.camara_proposicoes()` | Projetos de lei, PECs e demais proposições, pela API oficial de Dados Abertos |
 | Câmara (proposições, detalhes) | `raspe.camara_proposicoes_detalhes()`, `camara_proposicoes_autores()`, `camara_proposicoes_relacionadas()`, `camara_proposicoes_temas()`, `camara_proposicoes_tramitacoes()` | Status, autores, proposições relacionadas, temas e tramitação de cada proposição, pela API oficial de Dados Abertos |
+| Câmara (proposições, inteiro teor) | `raspe.camara_proposicoes_inteiro_teor()` | O arquivo do inteiro teor das proposições, em bytes |
 | Senado | `raspe.senado()` | Legislação federal na busca do Senado |
 | Senado (processos) | `raspe.senado_processos()` | Projetos de lei, PECs e demais processos legislativos, pela API oficial de Dados Abertos |
 | Câmara (votações) | `raspe.camara_votacoes()`, `camara_votacoes_detalhes()`, `camara_votos()`, `camara_orientacoes()` | Votações, voto de cada deputado e orientação de cada partido, pela API oficial de Dados Abertos |
@@ -332,6 +333,24 @@ tramitacoes = raspe.camara_proposicoes_tramitacoes().raspar(id_proposicao=ids, d
 Com 20 proposições ou mais na lista, `camara_proposicoes_autores()` e `camara_proposicoes_temas()` leem os arquivos anuais da Câmara (até 45 MB por ano) e só pedem à API o que falta neles, com o mesmo resultado. Com `debug=True`, os arquivos ficam na pasta de downloads.
 
 Sem data, `camara_proposicoes_tramitacoes()` traz o histórico inteiro; as datas contam dias inteiros. As votações de uma proposição estão em `raspe.camara_votacoes().raspar(id_proposicao=...)`.
+
+`raspe.camara_proposicoes_inteiro_teor()` baixa o arquivo do inteiro teor, um pedido por endereço (`url_inteiro_teor`), ou dois por proposição (`id_proposicao`), porque o raspe precisa achar o endereço antes. Numa lista longa, prefira os endereços: eles estão em `camara_proposicoes_detalhes()` e, um ano inteiro num pedido, em `camara_arquivos(arquivo="proposicoes")`.
+
+```python
+proposicoes = raspe.camara_arquivos().raspar(arquivo="proposicoes", ano=2015)
+pls = proposicoes[proposicoes["sigla_tipo"] == "PL"]
+textos = raspe.camara_proposicoes_inteiro_teor(pasta="textos").raspar(
+    url_inteiro_teor=pls["url_inteiro_teor"].dropna().head(50).tolist()
+)
+for texto in textos[textos["situacao"] == "arquivo"].itertuples():
+    print(texto.url_inteiro_teor, texto.formato, len(texto.conteudo))
+```
+
+Com `pasta`, cada arquivo fica guardado, com o código dele no nome (`1867127.pdf`), e não é baixado de novo: dá para retomar uma coleta interrompida. A pasta guarda também o endereço de cada proposição pedida por id; se o texto dela mudar na Câmara, apague `proposicao_<id>.txt` para o raspe procurar de novo. A coluna `situacao` diz o que veio:
+
+- `arquivo`: o arquivo está em `conteudo`, e o formato, visto nos primeiros bytes, em `formato`.
+- `diario`: o endereço leva ao Diário digitalizado, e não ao arquivo. É o caso das proposições até o começo de abril de 2002; nas amostras de 18/04/2002 em diante, todos os endereços levaram ao arquivo, quase sempre PDF. `url_diario` traz a página do Diário.
+- `sem_endereco`: a API não dá o endereço. `nao_encontrado`: o site não acha o arquivo.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

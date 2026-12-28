@@ -14,6 +14,7 @@ Exemplo de uso:
     dados = raspe.camara(pesquisa="educação")
 """
 
+import os
 from importlib.metadata import version
 from typing import Any
 
@@ -422,6 +423,30 @@ def camara_proposicoes_autores(**kwargs: Any) -> scrapers.ScraperCamaraProposico
         >>> df = raspe.camara_proposicoes_autores().raspar(id_proposicao=[2239462, 2350000])
     """
     return scrapers.ScraperCamaraProposicoesAutores(**kwargs)
+
+
+def camara_proposicoes_inteiro_teor(
+    pasta: str | os.PathLike[str] | None = None, **kwargs: Any
+) -> scrapers.ScraperCamaraProposicoesInteiroTeor:
+    """
+    Cria um raspador para o arquivo do inteiro teor das proposições da Câmara.
+
+    ``raspar()`` aceita ``id_proposicao`` ou ``url_inteiro_teor``, um valor ou uma lista, e devolve o
+    arquivo em bytes na coluna ``conteudo``. Das proposições anteriores a abril de 2002, a Câmara só tem o
+    Diário digitalizado: a linha traz o endereço dele em ``url_diario``.
+
+    Args:
+        pasta: Onde guardar os arquivos. O que já está nela não é baixado de novo.
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraProposicoesInteiroTeor: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_proposicoes_inteiro_teor(pasta="textos").raspar(id_proposicao=[2239462, 2190788])
+    """
+    return scrapers.ScraperCamaraProposicoesInteiroTeor(pasta=pasta, **kwargs)
 
 
 def camara_proposicoes_relacionadas(**kwargs: Any) -> scrapers.ScraperCamaraProposicoesRelacionadas:
@@ -3879,6 +3904,7 @@ __all__ = [
     "camara_discursos",
     "camara_proposicoes_detalhes",
     "camara_proposicoes_autores",
+    "camara_proposicoes_inteiro_teor",
     "camara_proposicoes_relacionadas",
     "camara_proposicoes_temas",
     "camara_proposicoes_tramitacoes",

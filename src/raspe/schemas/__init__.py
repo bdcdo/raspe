@@ -102,6 +102,7 @@ from .camara_proposicoes_detalhes import (
     OutputCamaraProposicoesTemas,
     OutputCamaraProposicoesTramitacoes,
 )
+from .camara_proposicoes_inteiro_teor import InputCamaraProposicoesInteiroTeor, OutputCamaraProposicoesInteiroTeor
 from .camara_referencias import InputCamaraReferencias, OutputCamaraReferencias
 from .camara_votacoes import (
     InputCamaraPorVotacao,
@@ -392,6 +393,7 @@ __all__ = [
     "InputCamaraPorOrgao",
     "InputCamaraDiscursos",
     "InputCamaraPorProposicao",
+    "InputCamaraProposicoesInteiroTeor",
     "InputCamaraTramitacoes",
     "InputCamaraDeputados",
     "InputCamaraDeputadosOrgaos",
@@ -519,6 +521,7 @@ __all__ = [
     "OutputCamaraDiscursos",
     "OutputCamaraProposicoesAutores",
     "OutputCamaraProposicoesDetalhes",
+    "OutputCamaraProposicoesInteiroTeor",
     "OutputCamaraProposicoesRelacionadas",
     "OutputCamaraProposicoesTemas",
     "OutputCamaraProposicoesTramitacoes",
