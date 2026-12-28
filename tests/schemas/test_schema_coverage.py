@@ -88,6 +88,11 @@ _REGISTROS = (
         "camara_proposicoes", _PAGINAS_JSON,
     ),
     Registro(
+        scrapers.ScraperCamaraProposicoesBusca,
+        schemas.InputCamaraProposicoesBusca, schemas.OutputCamaraProposicoesBusca,
+        "camara_proposicoes_busca", _PAGINAS_JSON,
+    ),
+    Registro(
         scrapers.ScraperSenadoProcessos, schemas.InputSenadoProcessos, schemas.OutputSenadoProcessos,
         "senado_processos", _JANELAS_JSON,
     ),

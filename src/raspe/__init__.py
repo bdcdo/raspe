@@ -92,6 +92,8 @@ def camara_proposicoes(**kwargs: Any) -> scrapers.ScraperCamaraProposicoes:
 
     Lista projetos de lei, PECs, requerimentos e demais proposições, tenham
     virado norma ou não. Para a legislação já publicada, use ``raspe.camara()``.
+    ``pesquisa`` procura na ementa e nas palavras-chave; para procurar também no inteiro
+    teor, use :func:`camara_proposicoes_busca`.
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
@@ -104,6 +106,26 @@ def camara_proposicoes(**kwargs: Any) -> scrapers.ScraperCamaraProposicoes:
         >>> df = raspe.camara_proposicoes().raspar(pesquisa="telemedicina", ano=2020)
     """
     return scrapers.ScraperCamaraProposicoes(**kwargs)
+
+
+def camara_proposicoes_busca(**kwargs: Any) -> scrapers.ScraperCamaraProposicoesBusca:
+    """
+    Cria um raspador para a busca de proposições do site da Câmara, que procura também no inteiro teor.
+
+    Acha mais do que :func:`camara_proposicoes` numa busca por termo, e traz a situação, os
+    autores e os relatores de cada proposição. A rota do site não é documentada e pode mudar.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperCamaraProposicoesBusca: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.camara_proposicoes_busca().raspar(pesquisa='"jogos de azar"', sigla_tipo="PL,PDL", ano=2019)
+    """
+    return scrapers.ScraperCamaraProposicoesBusca(**kwargs)
 
 
 def camara_arquivos(**kwargs: Any) -> scrapers.ScraperCamaraArquivos:
@@ -3846,6 +3868,7 @@ __all__ = [
     "senado_orientacoes",
     "camara",
     "camara_proposicoes",
+    "camara_proposicoes_busca",
     "camara_votacoes",
     "camara_votacoes_detalhes",
     "camara_votos",

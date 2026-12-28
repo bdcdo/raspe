@@ -768,6 +768,37 @@ Schema: `OutputCamaraProposicoesAutores`.
 | `ordem_assinatura` | inteiro | Ordem de assinatura. | 1 |
 | `proponente` | inteiro | 1 se é proponente, 0 se só apoiou. | 1 |
 
+## `raspe.camara_proposicoes_busca()`
+
+Schema: `OutputCamaraProposicoesBusca`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador da proposição na Câmara. | 2239462 |
+| `uri` | texto | Endereço da proposição na API, que devolve os detalhes dela. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2239462 |
+| `sigla_tipo` | texto | Sigla do tipo de proposição. | PL |
+| `cod_tipo` | inteiro | Código numérico do tipo de proposição. | 139 |
+| `numero` | inteiro | Número da proposição. | 696 |
+| `ano` | inteiro | Ano da identificação da proposição, que pode diferir do ano de `data_apresentacao`. | 2020 |
+| `ementa` | texto | Ementa da proposição. | Dispõe sobre o uso da telemedicina durante a crise causada pelo coronavírus |
+| `data_apresentacao` | texto | Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve. | 2020-03-18T10:54 |
+| `titulo` | texto | Título da proposição, com a identificação anterior, se ela foi renumerada. | PL 696/2020 |
+| `explicacao_ementa` | texto ou nulo | Explicação da ementa, ou nulo. | Altera a Lei nº 7.210 de 1984. |
+| `palavras_chave` | texto ou nulo | Termos com que a Câmara indexou a proposição, ou nulo. | Autorização, Telemedicina, período, pandemia, coronavírus, emergência social. |
+| `temas` | lista de textos | Temas da proposição no site. | ['Saúde'] |
+| `situacao` | texto ou nulo | Situação no dia da coleta, por extenso, ou nulo. | Transformado em Norma Jurídica |
+| `tipo_situacao` | texto ou nulo | Tipo da situação no dia da coleta, ou nulo. | Tramitando em Conjunto |
+| `em_tramitacao` | booleano ou nulo | Se a proposição tramitava no dia da coleta. | True |
+| `data_ultima_tramitacao` | texto ou nulo | Data e hora da última tramitação, em ISO 8601 sem fuso. | 2023-02-17T09:37 |
+| `apreciacao` | texto ou nulo | Forma de apreciação, ou nulo. | Proposição Sujeita à Apreciação do Plenário |
+| `regime` | texto ou nulo | Regime de tramitação, ou nulo. | Ordinário (Art. 151, III, RICD) |
+| `autores` | lista de objetos | Autores, na ordem da Câmara, cada um com `id` (o do deputado na API, nulo nos demais), `nome`, `tipo`, `sigla_partido`, `sigla_uf` e `exibido` (se o site o mostra entre os autores). | [{'id': 204528, 'nome': 'Adriana Ventura', 'tipo': 'Deputado(a)', 'sigla_partido': 'NOVO', 'sigla_uf': 'SP', 'exibido': True}] |
+| `relatores` | lista de objetos | Relatores designados, cada um com `id` (o do deputado na API), `nome`, `sigla_partido`, `sigla_uf`, `comissao` e `data_inicio`. Vazia sem relator. | [{'id': 204518, 'nome': 'Dr. Frederico', 'sigla_partido': 'PATRIOTA', 'sigla_uf': 'MG', 'comissao': 'CSAUDE', 'data_inicio': '2020-03-25T19:00'}] |
+| `encontrado_em` | lista de textos | Campos em que o site destacou os termos da busca: `ementa`, `palavras_chave` e `inteiro_teor`. Vazia sem `pesquisa`, ou quando o site não destaca nada. | ['inteiro_teor'] |
+| `trechos` | lista de textos | Trechos do inteiro teor com os termos da busca, como o site os corta. | ['Ademais, \ntal direito é Constitucionalmente protegido, razão pela qual o agravamento da \npena pela venda de produtos abortivos se justifica.'] |
+| `url_inteiro_teor` | texto ou nulo | Endereço do inteiro teor, ou nulo se a Câmara não o tem. | https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127 |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
 ## `raspe.camara_proposicoes_detalhes()`
 
 Schema: `OutputCamaraProposicoesDetalhes`.

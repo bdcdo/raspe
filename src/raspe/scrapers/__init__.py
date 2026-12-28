@@ -50,6 +50,7 @@ from .camara_partidos import (
     ScraperCamaraPartidosMembros,
 )
 from .camara_proposicoes import ScraperCamaraProposicoes
+from .camara_proposicoes_busca import ScraperCamaraProposicoesBusca
 from .camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesAutores,
     ScraperCamaraProposicoesDetalhes,
@@ -257,6 +258,7 @@ __all__ = [
     "ScraperCamaraListaDeputados",
     "ScraperCamaraOrientacoes",
     "ScraperCamaraProposicoes",
+    "ScraperCamaraProposicoesBusca",
     "ScraperCamaraVotacoes",
     "ScraperCamaraVotacoesDetalhes",
     "ScraperCamaraVotos",

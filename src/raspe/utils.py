@@ -201,7 +201,7 @@ def ler_busca(texto: str) -> list[str]:
     return pedacos
 
 
-def montar_busca(texto: str, *, so_negacao: bool = True) -> str:
+def montar_busca(texto: str, *, so_negacao: bool = True, ligacao: str = " AND ") -> str:
     """Escreve a busca com todos os ``AND`` e parênteses que os portais com Solr deixam subentendidos.
 
     Palavras soltas têm de aparecer todas, e o ``AND`` vale antes do ``OR``. Sem isso, o portal pode
@@ -210,6 +210,7 @@ def montar_busca(texto: str, *, so_negacao: bool = True) -> str:
     Args:
         texto: Texto da busca, em branco ou não.
         so_negacao: Se o portal entende a busca, ou o grupo dela, que só tem negação (``-stock``).
+        ligacao: O que vai entre os termos que têm de aparecer todos; um espaço, no portal em que ele já é um ``AND``.
 
     Returns:
         str: A busca por extenso; a de um termo só sai como veio, com aspas retas.
@@ -247,7 +248,7 @@ def montar_busca(texto: str, *, so_negacao: bool = True) -> str:
             negada = bool(termos) and all(termo.startswith(("-", "NOT ")) for termo in termos)
             if negada and not so_negacao:
                 raise ValueError(f"a busca {texto!r} tem uma parte só com negação, e o portal responde zero a ela.")
-            escrita = " AND ".join(termos)
+            escrita = ligacao.join(termos)
             escritas.append(f"({escrita})" if len(alternativas) > 1 and (negada or len(termos) > 1) else escrita)
         return " OR ".join(escritas)
 
