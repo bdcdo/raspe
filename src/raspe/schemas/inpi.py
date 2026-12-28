@@ -2,9 +2,10 @@
 
 from typing import Annotated
 
-from pydantic import Field, model_validator
+from pydantic import BeforeValidator, Field, model_validator
 
-from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, TextoMaiusculo
+from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, TextoMaiusculo, na_grafia_do_portal
+from .capes_docentes import UF
 
 _Classe = Annotated[int, Field(ge=1, le=45)]
 
@@ -69,7 +70,7 @@ class InputINPIPessoas(_ComFiltro):
         description="Parte do nome do depositante ou inventor, sem contar caixa e acentos; vazio não filtra.",
         examples=["universidade federal"],
     )
-    uf: TextoMaiusculo = Field(
+    uf: Annotated[UF, BeforeValidator(na_grafia_do_portal(UF))] = Field(
         default="", description="Sigla da UF do domicílio, só dos residentes no Brasil; vazio não filtra.",
         examples=["SP"],
     )
@@ -106,14 +107,16 @@ class InputINPIPatentesIPC(_ComFiltro):
     )
 
 
-class _PorPatente(OutputRaiz):
-    """A chave que liga as tabelas de patentes."""
+class _PorPedido(OutputRaiz):
+    """A chave que liga as tabelas do mesmo ativo."""
 
-    no_pedido: str = Field(description="Número do pedido, que liga as tabelas de patentes.", examples=["PI0300001"])
+    no_pedido: str = Field(
+        description="Número do pedido, que liga as tabelas do mesmo ativo.", examples=["PI0300001"]
+    )
 
 
 class _PorPatenteDesde2012(OutputRaiz):
-    """A mesma chave, com um exemplo da numeração que vale desde 2012."""
+    """A chave de patentes, com um exemplo da numeração que vale desde 2012."""
 
     no_pedido: str = Field(description="Número do pedido, que liga as tabelas de patentes.", examples=["102012000001"])
 
@@ -140,7 +143,7 @@ class _Deposito(OutputRaiz):
     )
 
 
-class OutputINPIPatentes(_Deposito, _PorPatente):
+class OutputINPIPatentes(_Deposito, _PorPedido):
     """Pedidos de patente depositados desde 2000, um por linha."""
 
     nm_titulo_patente: str | None = Field(description="Título do pedido.", examples=["FILTRO FICTÍCIO 1"])
@@ -158,14 +161,6 @@ class OutputINPIMarcas(_Deposito, _PorMarca):
     cd_apresen_marca: str = Field(
         description="Apresentação: M (mista), D (nominativa), F (figurativa), T (tridimensional) ou O.",
         examples=["M", "D"],
-    )
-
-
-class _PorPedido(OutputRaiz):
-    """A chave das tabelas que têm as mesmas colunas em patentes e em marcas."""
-
-    no_pedido: str = Field(
-        description="Número do pedido, que liga as tabelas do mesmo ativo.", examples=["PI0300001"]
     )
 
 
@@ -212,7 +207,7 @@ class _Despacho(OutputRaiz):
     dt_publicacao: str = Field(description="Data da revista, em YYYY-MM-DD.", examples=["2010-03-02"])
 
 
-class OutputINPIPatentesDespachos(_Despacho, _PorPatente):
+class OutputINPIPatentesDespachos(_Despacho, _PorPedido):
     """Despachos dos pedidos de patente, um por linha."""
 
     cd_despach_rpi: str = Field(description="Código do despacho na RPI.", examples=["16.1"])

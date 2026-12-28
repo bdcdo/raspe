@@ -16,7 +16,7 @@ import warnings
 import zipfile
 import zlib
 from abc import abstractmethod
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from datetime import date
 from pathlib import Path
 from typing import IO, Any, ClassVar, Literal, NamedTuple
@@ -38,7 +38,7 @@ _TRACOS = str.maketrans("–—", "--")
 ERROS_DE_ZIP = (zipfile.BadZipFile, zlib.error, EOFError)
 
 
-class _NaoPublicado(ScraperError):
+class NaoPublicadoError(ScraperError):
     """A fonte respondeu 404: o arquivo não existe nela."""
 
 
@@ -107,23 +107,50 @@ class ArquivoScraper(BaseScraper):
                 cair em todas as tentativas de uma rodada que quase não avançou.
         """
         retomada: dict[str, str] = {}
-        while True:
-            antes = _tamanho(destino)
-            try:
-                r = self._com_retry(lambda: self._pedir_e_gravar(url, destino, retomada, etag_local))
-                break
-            except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError):
-                if not retomada or _tamanho(destino) - antes < self.MINIMO_POR_RODADA:
-                    raise
-                self.logger.warning(f"A conexão caiu com {_tamanho(destino)} bytes de {url}; continuando dali")
-        if r.status_code == 404:
-            raise _NaoPublicado(f"{self.nome_buscador}: {self.publicador} não publica {url} (HTTP 404). {dica_404}")
-        r.raise_for_status()
+        r = self._em_rodadas(
+            url, lambda: self._pedir_e_gravar(url, destino, retomada, etag_local),
+            lambda: _tamanho(destino) if retomada else 0, dica_404,
+        )
         if _e_html(r):
             raise ScraperError(
                 f"{self.nome_buscador}: {self.publicador} devolveu uma página HTML em vez de {url} "
                 "(manutenção ou bloqueio). Tente mais tarde."
             )
+        return r
+
+    def _em_rodadas(
+        self, url: str, pedir: Callable[[], requests.Response], posicao: Callable[[], int], dica_404: str
+    ) -> requests.Response:
+        """Repete um download que continua de onde parou, uma rodada de tentativas por vez, enquanto ele avança.
+
+        Args:
+            url: Endereço do arquivo, para as mensagens.
+            pedir: Pede o que falta e o grava.
+            posicao: Até que byte o arquivo está gravado; sem como continuar dali, 0.
+            dica_404: Ver :meth:`_baixar`.
+
+        Returns:
+            requests.Response: A última resposta, já fechada.
+
+        Raises:
+            ScraperError: Se a fonte não publica o arquivo (404).
+            requests.RequestException: Se o pedido falhar com outro erro HTTP, ou se a conexão
+                cair em todas as tentativas de uma rodada que quase não avançou.
+        """
+        while True:
+            antes = posicao()
+            try:
+                r = self._com_retry(pedir)
+                break
+            except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError):
+                if posicao() - antes < self.MINIMO_POR_RODADA:
+                    raise
+                self.logger.warning(f"A conexão caiu no byte {posicao()} de {url}; continuando dali")
+        if r.status_code == 404:
+            raise NaoPublicadoError(
+                f"{self.nome_buscador}: {self.publicador} não publica {url} (HTTP 404). {dica_404}"
+            )
+        r.raise_for_status()
         return r
 
     def _conferir_resposta(self, r: requests.Response) -> None:
@@ -347,7 +374,7 @@ class ArquivosEmCacheScraper(ArquivoScraper):
         for ano, arquivo in self._arquivos_da_busca(**kwargs).items():
             try:
                 caminho = self._em_cache(arquivo)
-            except _NaoPublicado as erro:
+            except NaoPublicadoError as erro:
                 # Na virada do ano, o arquivo novo demora a sair, e a falta dele não derruba os anos já lidos.
                 if not blocos or ano != date.today().year:
                     raise

@@ -1291,7 +1291,7 @@ Schema: `OutputINPIPatentes`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `no_pedido` | texto | Número do pedido, que liga as tabelas de patentes. | PI0300001 |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas do mesmo ativo. | PI0300001 |
 | `ano` | inteiro | Ano de entrada no INPI. | 2003 |
 | `dt_entrada_inpi` | texto | Data do depósito no INPI ou da entrada na fase nacional, em YYYY-MM-DD. | 2003-03-01 |
 | `dt_deposito` | texto | Data do primeiro depósito, em YYYY-MM-DD: no pedido que veio por tratado internacional, a da fase internacional. | 2003-03-01 |
@@ -1303,7 +1303,7 @@ Schema: `OutputINPIPatentesDespachos`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `no_pedido` | texto | Número do pedido, que liga as tabelas de patentes. | PI0300001 |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas do mesmo ativo. | PI0300001 |
 | `no_rpi` | inteiro | Número da Revista da Propriedade Industrial (RPI). | 2000 |
 | `dt_publicacao` | texto | Data da revista, em YYYY-MM-DD. | 2010-03-02 |
 | `cd_despach_rpi` | texto | Código do despacho na RPI. | 16.1 |

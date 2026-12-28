@@ -14,6 +14,7 @@ Exemplo:
 
 import codecs
 import csv
+import functools
 import io
 import os
 import re
@@ -24,13 +25,13 @@ import zipfile
 from collections.abc import Collection
 from dataclasses import dataclass
 from pathlib import Path
-from typing import IO, Any, ClassVar
+from typing import IO, ClassVar
 
 import pandas as pd
 import requests
 from bs4 import BeautifulSoup
 
-from ..arquivo_scraper import ERROS_DE_ZIP, ArquivoDoAno, ArquivosEmCacheScraper, contem
+from ..arquivo_scraper import ERROS_DE_ZIP, ArquivoDoAno, ArquivosEmCacheScraper, NaoPublicadoError, contem
 from ..exceptions import ScraperError
 from ..schemas.inpi import (
     InputINPI,
@@ -60,10 +61,14 @@ _CNPJ = re.compile(r"[0-9A-Z]{12}[0-9]{2}")
 _PESOS_DO_CNPJ = (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 
 
+def _valores(pedidos: object) -> Collection[object]:
+    """O que se pediu num filtro que aceita um valor ou uma lista, que o schema passa a ``frozenset``."""
+    return pedidos if isinstance(pedidos, frozenset) else (pedidos,)
+
+
 def _um_de(coluna: pd.Series, pedidos: object) -> pd.Series:
-    """Diz que linhas trazem na coluna o valor pedido, ou um deles, se o schema recebeu uma lista."""
-    valores: Collection[object] = pedidos if isinstance(pedidos, frozenset) else (pedidos,)
-    achados: pd.Series = coluna.str.strip().isin({str(valor) for valor in valores})
+    """Diz que linhas trazem na coluna um dos :func:`_valores` pedidos."""
+    achados: pd.Series = coluna.str.strip().isin({str(valor) for valor in _valores(pedidos)})
     return achados
 
 
@@ -73,6 +78,7 @@ def _so(bloco: pd.DataFrame, ficam: pd.Series) -> pd.DataFrame:
     return cortado
 
 
+@functools.lru_cache(maxsize=1 << 16)
 def _e_cnpj(documento: str) -> bool:
     """Diz se é um CNPJ, também o alfanumérico: o CPF completado com zeros não fecha os dígitos verificadores."""
     if not _CNPJ.fullmatch(documento) or not documento.strip("0"):
@@ -240,9 +246,8 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
     def _baixar_trecho(self, url: str, destino: str, trecho: _Trecho, dica_404: str) -> requests.Response:
         """Grava um trecho de ``url`` na mesma posição em ``destino``.
 
-        Como no ``_baixar`` da base, a tentativa seguinte continua do último byte gravado, e começa outra rodada
-        enquanto a anterior avançar ao menos ``MINIMO_POR_RODADA`` bytes. Sem ETag, quem acusa o arquivo trocado no
-        meio é a soma de conferência do ZIP.
+        A tentativa seguinte continua do último byte gravado. Sem ETag, quem acusa o arquivo trocado no meio é a
+        soma de conferência do ZIP.
 
         Args:
             url: Endereço do arquivo.
@@ -257,21 +262,14 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
             ScraperError: Se o INPI não publica o arquivo ou não manda o trecho.
             requests.RequestException: Se o pedido falhar com outro erro HTTP ou de rede.
         """
-        while True:
-            antes = trecho.inicio
-            try:
-                r = self._com_retry(lambda: self._pedir_trecho(url, destino, trecho))
-                break
-            except self.FALHAS_DE_REDE:
-                if antes is None or trecho.inicio is None or trecho.inicio - antes < self.MINIMO_POR_RODADA:
-                    raise
-                self.logger.warning(f"A conexão caiu no byte {trecho.inicio} de {url}; continuando dali")
-        if r.status_code == 404:
+        try:
+            return self._em_rodadas(
+                url, lambda: self._pedir_trecho(url, destino, trecho), lambda: trecho.inicio or 0, dica_404
+            )
+        except NaoPublicadoError:
             # O endereço pode ter mudado depois que a página foi guardada.
             self._pagina.unlink(missing_ok=True)
-            raise ScraperError(f"{self.nome_buscador}: {self.publicador} não publica {url} (HTTP 404). {dica_404}")
-        r.raise_for_status()
-        return r
+            raise
 
     def _pedir_trecho(self, url: str, destino: str, trecho: _Trecho) -> requests.Response:
         """Faz o pedido de :meth:`_baixar_trecho` e grava o corpo.
@@ -472,9 +470,10 @@ class _Despachos(_TabelaBADEPI):
         """Corta também pela data da revista e pelo código do despacho."""
         bloco = super()._filtrar(bloco, **kwargs)
         if data_inicio := str(kwargs.get('data_inicio') or '').strip():
-            bloco = _so(bloco, bloco['dt_publicacao'].str[:10] >= data_inicio)
+            bloco = _so(bloco, bloco['dt_publicacao'] >= data_inicio)
         if data_fim := str(kwargs.get('data_fim') or '').strip():
-            bloco = _so(bloco, bloco['dt_publicacao'].str[:10] <= data_fim)
+            # A coluna traz a hora depois do dia, e o ``~`` vem depois de tudo o que ela pode ter.
+            bloco = _so(bloco, bloco['dt_publicacao'] < f"{data_fim}~")
         if codigo := kwargs.get('codigo_despacho'):
             bloco = _so(bloco, _um_de(bloco['cd_despach_rpi'], codigo))
         return bloco
@@ -530,8 +529,7 @@ class ScraperINPIPatentesDespachos(_Despachos):
         Warns:
             UserWarning: Se a busca pede o código da concessão.
         """
-        codigos: Any = kwargs.get('codigo_despacho') or ()
-        if codigos == self.CONCESSAO or (isinstance(codigos, frozenset) and self.CONCESSAO in codigos):
+        if self.CONCESSAO in _valores(kwargs.get('codigo_despacho')):
             warnings.warn(
                 f"{self.nome_buscador}: a base só tem pedidos que chegaram ao INPI desde 2000. O número de concessões "
                 "por ano e o tempo até a concessão saem menores que os reais, sobretudo nos primeiros anos.",

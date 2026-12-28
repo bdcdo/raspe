@@ -22,7 +22,7 @@ import io
 import re
 import tempfile
 import zipfile
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from pathlib import Path
 
 from bs4 import BeautifulSoup
@@ -41,10 +41,9 @@ from raspe.scrapers.inpi import (
     ScraperINPIPatentesPrioridades,
     _TabelaBADEPI,
 )
-from tests.fixtures.capture._util import pasta_saida
+from tests.fixtures.capture._util import pasta_saida, primeiros_e
 
 Caso = Callable[[dict], bool]
-PRIMEIROS = 2
 
 
 def _igual(coluna: str, valor: str) -> Caso:
@@ -86,22 +85,6 @@ TABELAS: dict[type[_TabelaBADEPI], tuple[Caso, ...]] = {
     ScraperINPIMarcasClasses: (lambda linha: linha["CD_CLASSE_NICE"] == "41" and linha["REV_CLASSE_NICE"] == "11"
                                and linha["ST_CLASSE_NICE"] == "Y",),
 }
-
-
-def _escolher(linhas: Iterable[dict], casos: tuple[Caso, ...]) -> list[dict]:
-    """As primeiras linhas e a primeira de cada caso, sem guardar as demais: há tabela com 1 GB."""
-    faltam = list(casos)
-    escolhidas: list[dict] = []
-    for i, linha in enumerate(linhas):
-        achados = [caso for caso in faltam if caso(linha)]
-        if i < PRIMEIROS or achados:
-            escolhidas.append(linha)
-        faltam = [caso for caso in faltam if caso not in achados]
-        if i >= PRIMEIROS and not faltam:
-            break
-    if faltam:
-        raise RuntimeError(f"{len(faltam)} casos não aparecem na tabela; revise os cenários.")
-    return escolhidas
 
 
 def _titulo(original: str, n: int, marca: bool) -> str:
@@ -179,7 +162,7 @@ def main() -> None:
             with io.TextIOWrapper(raspador._abrir(baixado), raspador.CODIFICACAO, newline="") as f:
                 leitor = csv.DictReader(f, delimiter=";")
                 cabecalho = list(leitor.fieldnames or [])
-                linhas = _escolher(leitor, casos)
+                linhas = primeiros_e(leitor, *casos, primeiros=2)
         pedidos: dict[str, int] = {}
         ficticias = [_ficticia(linha, pedidos, n) for n, linha in enumerate(linhas, 1)]
         zips.setdefault(nome.split("_")[1], {})[nome] = _csv(cabecalho, ficticias, raspador.CODIFICACAO)

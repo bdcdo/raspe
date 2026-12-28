@@ -54,6 +54,8 @@ def sem_caixa_nem_acento(texto: str) -> str:
         >>> sem_caixa_nem_acento(" Lei Ordinária ")
         'lei ordinaria'
     """
+    if texto.isascii():
+        return texto.strip().lower()
     decomposto = unicodedata.normalize("NFKD", texto.strip().casefold())
     return "".join(c for c in decomposto if not unicodedata.combining(c))
 
