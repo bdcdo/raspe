@@ -14,7 +14,7 @@ O **raspe** foi desenvolvido para **pesquisadores** que precisam coletar grandes
 
 ## 🎯 O que o raspe faz?
 
-O raspe automatiza a coleta de dados de 13 fontes:
+O raspe automatiza a coleta de dados de 14 fontes:
 
 **Legislação federal**
 - 🏛️ **Presidência da República** - Leis, decretos e legislação federal
@@ -166,7 +166,7 @@ Três notebooks explicam esses exemplos célula por célula:
 
 O [`14_cruzando_tabelas.ipynb`](notebooks/14_cruzando_tabelas.ipynb) cruza as tabelas das APIs da Câmara e do Senado com `pd.merge`: senador com processos e votações, deputado com a cota parlamentar e a cota dos senadores com a lista de senadores.
 
-Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 13 fontes (a ANS, o CARF e a Receita ainda não têm).
+Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 14 fontes (a ANS, a BDTD, o CARF e a Receita ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
 

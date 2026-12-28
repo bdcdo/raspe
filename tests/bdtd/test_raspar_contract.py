@@ -114,6 +114,7 @@ def test_query(scraper, parametros, lookfor, filtros):
 
 @pytest.mark.parametrize("parametros", [
     {}, {"campo": "titulo"}, {"pesquisa": '"ensino jurídico'}, {"pesquisa": "ensino AND"},
+    {"pesquisa": "-"}, {"pesquisa": ["ensino", "."]},
     {"pesquisa": "x", "tipo": "monografia"}, {"pesquisa": "x", "ano_inicio": 2014, "ano_fim": 2004},
 ])
 @responses.activate
@@ -121,6 +122,18 @@ def test_recusa_antes_do_pedido(scraper, parametros):
     with pytest.raises(ValidationError):
         scraper.raspar(**parametros)
     assert not responses.calls
+
+
+@responses.activate
+def test_documentos_nao_vao_para_o_disco(tmp_path):
+    amostra = json.loads(load_sample("bdtd", "raspar/single_page.json"))
+    amostra["records"][0]["rawData"]["dc.contributor.advisor1ID.fl_str_mv"] = ["DOCUMENTO"]
+    _registrar(amostra, lookfor=TEXTO, type="Title")
+    scraper = ScraperBDTD()
+    scraper.download_path = str(tmp_path)
+    assert len(scraper.raspar(pesquisa=TEXTO, campo="titulo")) == 14
+    pagina, = tmp_path.rglob("*.json")
+    assert "DOCUMENTO" not in pagina.read_text("utf-8")
 
 
 class TestTrabalho:
@@ -144,8 +157,8 @@ class TestTrabalho:
         assert (linha["orientador"], linha["coorientador"]) == ("Silva, Ana; Souza, Rui", "Lima, Eva; Reis, Leo")
 
     def test_campos_ausentes_saem_nulos(self):
-        linha = self._ler(url=None, topic=None, publishDate=["s.d."], description=None)
-        assert [linha[c] for c in ("link", "outros_links", "assuntos", "ano", "resumo")] == [None] * 5
+        linha = self._ler(url=None, topic=None, publishDate=["s.d."], description=None, title=None)
+        assert [linha[c] for c in ("link", "outros_links", "assuntos", "ano", "resumo", "titulo")] == [None] * 6
 
     def test_mais_de_um_link(self):
         linha = self._ler(url=["http://a", "http://b", "http://c"])

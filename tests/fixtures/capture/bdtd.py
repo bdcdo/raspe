@@ -20,15 +20,11 @@ import json
 
 import requests
 
-from raspe.scrapers.bdtd import _COORIENTADOR, _ORIENTADOR, ScraperBDTD
+from raspe.scrapers.bdtd import ScraperBDTD, _so_as_lidas
 from tests.fixtures.capture._util import capturar_cenarios, json_compacto, pasta_saida
 
 BUSCA = {"pesquisa": '"ensino jurídico"', "campo": "titulo"}
 MAX_RESUMO = 300
-LIDAS = {
-    "id", "format", "title", "author", "publishDate", "instname_str", "instacron_str",
-    "dc.publisher.program.fl_str_mv", "topic", "language", "description", "url",
-}
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
 CENARIOS = (
@@ -41,15 +37,11 @@ CENARIOS = (
 
 def _so_o_que_se_le(corpo: bytes) -> bytes:
     """Tira de cada registro as chaves que o raspador não lê e corta o resumo."""
-    resposta = json.loads(corpo)
+    resposta = _so_as_lidas(json.loads(corpo))
     for registro in resposta.get("records", []):
-        dados = {
-            chave: valor for chave, valor in registro["rawData"].items()
-            if chave in LIDAS or _ORIENTADOR.fullmatch(chave) or _COORIENTADOR.fullmatch(chave)
-        }
+        dados = registro["rawData"]
         if dados.get("description"):
             dados["description"] = dados["description"][:MAX_RESUMO]
-        registro["rawData"] = dados
     return json_compacto(resposta)
 
 

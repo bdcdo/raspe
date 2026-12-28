@@ -261,6 +261,7 @@ __all__ = [
     "ScraperCamaraVotacoes",
     "ScraperCamaraVotacoesDetalhes",
     "ScraperCamaraVotos",
+    "ScraperBDTD",
     "ScraperCapes",
     "ScraperCarf",
     "ScraperCarfInteiroTeor",
@@ -395,7 +396,6 @@ __all__ = [
     # Raspadores Playwright
     "ScraperANS",
     "ScraperANVISA",
-    "ScraperBDTD",
     "ScraperDatalegis",
     "ScraperSaudeLegis",
     # Alias de retrocompatibilidade

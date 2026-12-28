@@ -240,9 +240,10 @@ def test_senado_diagnostico_quebrado_preserva_erro_e_linhas(mocker, tmp_path):
 
 
 def _pagina(tmp_path, pasta: str) -> str:
-    caminho = tmp_path / "pagina_00001.html"
-    # A extensão da amostra é a da resposta do portal: .html, ou .xml na DRJ.
+    # A extensão da amostra é a da resposta do portal: .html, .json na BDTD ou .xml na DRJ, que o raspador lê
+    # como HTML.
     amostra = next((Path(__file__).parent / pasta / "samples" / "raspar").glob("page_01.*"))
+    caminho = tmp_path / f"pagina_00001{'.json' if amostra.suffix == '.json' else '.html'}"
     caminho.write_text(load_sample(pasta, f"raspar/{amostra.name}"), encoding="utf-8")
     return str(caminho)
 
@@ -253,7 +254,7 @@ class TestErroDeItem:
         raspador = _construir(classe)
         pasta, quebrar = ITENS[classe]
         quebrar(mocker, TODOS, _pagina(tmp_path, pasta))
-        padrao = r"pagina_00001\.html \(ScraperError: \d+ de \d+ itens não puderam ser lidos \(o primeiro: "
+        padrao = r"pagina_00001\.\w+ \(ScraperError: \d+ de \d+ itens não puderam ser lidos \(o primeiro: "
         with pytest.raises(ScraperError, match=padrao) as e:
             raspador._parse_data(str(tmp_path))
         assert isinstance(e.value.__cause__, ScraperError)
@@ -265,6 +266,6 @@ class TestErroDeItem:
         caminho = _pagina(tmp_path, pasta)
         inteira = len(raspador._parse_page(caminho))
         quebrar(mocker, 1, caminho)
-        with pytest.warns(UserWarning, match=r"em pagina_00001\.html, 1 de \d+ itens não puderam ser lidos"):
+        with pytest.warns(UserWarning, match=r"em pagina_00001\.\w+, 1 de \d+ itens não puderam ser lidos"):
             df = raspador._parse_page(caminho)
         assert len(df) == inteira - 1

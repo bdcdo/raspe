@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import BeforeValidator, Field, model_validator
 
+from ..utils import montar_busca
 from .base import OutputBase, PaginasMixin, PesquisaComOperadoresMixin, na_grafia_do_portal
 
 CampoDaBusca = Literal["todos", "titulo", "autor", "assunto"]
@@ -32,6 +33,12 @@ class InputBDTD(PaginasMixin, PesquisaComOperadoresMixin):
         default=None, ge=1000, le=9999, description="Último ano de publicação, incluído.", examples=[2014]
     )
 
+    @classmethod
+    def _conferir_termo(cls, termo: str) -> None:
+        """Recusa também o termo só com pontuação solta, que iria vazio e traria a base inteira."""
+        if termo.strip() and not montar_busca(termo):
+            raise ValueError(f"a busca {termo!r} não tem nenhuma palavra.")
+
     @model_validator(mode="after")
     def _conferir_busca(self) -> "InputBDTD":
         """Recusa o período invertido e a busca sem critério, que traria a base inteira."""
@@ -50,7 +57,9 @@ class OutputBDTD(OutputBase):
         description="Identificador do registro na BDTD.", examples=["PUC_MINS_e572c6e973f3a6d5a2f95e9e26d03d54"]
     )
     tipo: str = Field(description="`Tese` ou `Dissertação`.", examples=["Tese", "Dissertação"])
-    titulo: str = Field(description="Título do trabalho.", examples=["O ensino jurídico na pós-modernidade"])
+    titulo: str | None = Field(
+        description="Título do trabalho, quando informado.", examples=["O ensino jurídico na pós-modernidade"]
+    )
     autor: str | None = Field(description="Autor, com o sobrenome na frente.", examples=["Ferreira, Mateus de Moura"])
     orientador: str | None = Field(
         description="Orientadores, separados por `; `. Nulo se o repositório não os identifica como tais.",

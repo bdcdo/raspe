@@ -6,6 +6,7 @@ Exemplo:
     >>> df[["tipo", "titulo", "autor", "ano", "instituicao", "link"]].head()
 """
 
+import json
 import re
 from collections.abc import Iterable
 from typing import Any, Literal
@@ -27,6 +28,11 @@ _TIPOS = {formato: tipo for tipo, formato in _FORMATOS.items()}
 # ID, Lattes ou ORCID trazem documentos deles, até CPF, e não casam.
 _ORIENTADOR = re.compile(r"dc\.contributor\.advisor\d*\..+")
 _COORIENTADOR = re.compile(r"dc\.contributor\.advisor-?co\d*\..+")
+# As demais chaves de ``rawData`` que viram coluna.
+_LIDAS = {
+    "id", "format", "title", "author", "publishDate", "instname_str", "instacron_str",
+    "dc.publisher.program.fl_str_mv", "topic", "language", "description", "url",
+}
 
 
 def _juntar(valores: Iterable[str] | None, separador: str = "; ") -> str | None:
@@ -37,6 +43,16 @@ def _juntar(valores: Iterable[str] | None, separador: str = "; ") -> str | None:
 def _nomes(dados: dict[str, Any], chave: re.Pattern[str]) -> str | None:
     """Junta os nomes de todas as chaves do registro que casam com ``chave``."""
     return _juntar(nome for campo in sorted(dados) if chave.fullmatch(campo) for nome in dados[campo] or ())
+
+
+def _so_as_lidas(corpo: Any) -> Any:
+    """Tira de cada trabalho da resposta as chaves que o raspador não lê, entre elas as dos documentos."""
+    for registro in corpo.get('records', []):
+        registro['rawData'] = {
+            chave: valor for chave, valor in registro['rawData'].items()
+            if chave in _LIDAS or _ORIENTADOR.fullmatch(chave) or _COORIENTADOR.fullmatch(chave)
+        }
+    return corpo
 
 
 class ScraperBDTD(BaseScraper):
@@ -54,8 +70,9 @@ class ScraperBDTD(BaseScraper):
       trabalhos, e ``(ensino AND jurídico) OR drawback``, 213. O raspador põe os parênteses.
     - O servidor responde 503 de vez em quando (sete de 25 consultas, uma a cada 2 s) e volta na seguinte: por
       isso são cinco tentativas, e não três.
+    - A negação vale também sozinha: ``-jurídico`` no título traz o resto da base. A ordem se repete entre pedidos.
     - Só ``rawData`` traz o orientador, o programa e o nome da instituição. Ele traz também documentos de autores
-      e orientadores, até CPF, que o raspador não lê.
+      e orientadores, até CPF, que o raspador não lê nem grava.
     - Repositórios diferentes informam o mesmo trabalho com ids diferentes (nove pares de título e autor iguais
       nos 147 de ``"ensino jurídico"`` no título, seis deles com anos diferentes). O raspador não os junta.
     """
@@ -117,6 +134,13 @@ class ScraperBDTD(BaseScraper):
         self._total_esperado = total
         return self._paginas_para(total, self.ITENS_POR_PAGINA)
 
+    def _gravar_pagina(self, r: requests.Response, arquivo: str) -> Any:
+        """Grava só o que o raspador lê: os documentos de autores e orientadores não vão para o disco."""
+        corpo = _so_as_lidas(exigir_json(r, self.nome_buscador))
+        with open(arquivo, "w", encoding="utf-8") as f:
+            json.dump(corpo, f, ensure_ascii=False)
+        return corpo
+
     def _parse_page(self, path: str) -> pd.DataFrame:
         registros = []
         erros: list[Exception] = []
@@ -137,7 +161,7 @@ class ScraperBDTD(BaseScraper):
         return {
             'id': dados['id'],
             'tipo': _TIPOS.get(formato, formato),
-            'titulo': dados['title'].strip(),
+            'titulo': _juntar([dados.get('title') or ""]),
             'autor': _juntar(dados.get('author')),
             'orientador': _nomes(dados, _ORIENTADOR),
             'coorientador': _nomes(dados, _COORIENTADOR),

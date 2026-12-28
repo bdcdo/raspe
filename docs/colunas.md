@@ -24,7 +24,7 @@ Schema: `OutputBDTD`.
 | --- | --- | --- | --- |
 | `id` | texto | Identificador do registro na BDTD. | PUC_MINS_e572c6e973f3a6d5a2f95e9e26d03d54 |
 | `tipo` | texto | `Tese` ou `Dissertação`. | Tese |
-| `titulo` | texto | Título do trabalho. | O ensino jurídico na pós-modernidade |
+| `titulo` | texto ou nulo | Título do trabalho, quando informado. | O ensino jurídico na pós-modernidade |
 | `autor` | texto ou nulo | Autor, com o sobrenome na frente. | Ferreira, Mateus de Moura |
 | `orientador` | texto ou nulo | Orientadores, separados por `; `. Nulo se o repositório não os identifica como tais. | Andrade, Vera Regina Pereira de |
 | `coorientador` | texto ou nulo | Coorientadores, separados por `; `, quando o repositório os informa. | Schiocchet, Taysa |
