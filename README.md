@@ -1192,7 +1192,7 @@ df = raspe.capes().raspar(
 )
 ```
 
-- Filtros: `idioma`, `tipo`, `ano_inicio`, `ano_fim`, `acesso_aberto`, `producao_nacional` e `revisado_por_pares`. Eles se somam. Idioma ou tipo que o portal não conhece é recusado antes do pedido, porque o portal responderia vazio sem avisar.
+- Filtros: `idioma`, `tipo`, `ano_inicio`, `ano_fim`, `acesso_aberto`, `producao_nacional` e `revisado_por_pares`. Eles se somam. Tipo desconhecido é recusado antes do pedido, e idioma fora da lista do raspe vai ao portal com aviso, porque o portal responde vazio, sem dizer nada, ao valor que não conhece.
 - A tabela não tem a coluna de idioma. O registro sem idioma no portal fica fora de qualquer `idioma` (menos de 0,1% da base em 28/12/2026).
 - `acesso_aberto`, `producao_nacional` e `revisado_por_pares` aceitam `True` ou `False`. Uns 0,4% da base não têm a marca de produção nacional e ficam fora dos dois valores.
 

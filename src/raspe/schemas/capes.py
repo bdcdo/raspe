@@ -1,34 +1,38 @@
 """Schemas de ``raspe.capes().raspar()``: metadados do Portal de Periódicos da CAPES."""
 
-from typing import Annotated, Literal
+import warnings
+from typing import Annotated, Literal, get_args
 
-from pydantic import BeforeValidator, Field, model_validator
+from pydantic import BeforeValidator, Field, field_validator, model_validator
 
-from .base import OutputBase, PaginasMixin, PesquisaObrigatoriaMixin, na_grafia_do_portal
+from ..utils import nivel_de_pilha_fora_do_pacote
+from .base import OutputBase, PaginasMixin, PesquisaObrigatoriaMixin, TextoAparado, na_grafia_do_portal
 
-# As opções dos filtros laterais do buscador, que só mostra as presentes no resultado: esta é a união das
-# buscas por ``*`` (74.881.361 registros) e por ``saúde`` (29.075.264), em 2026-12-28. O portal não avisa do
-# valor que não conhece: volta vazio.
+# As opções dos filtros laterais do buscador, que só mostra parte delas em cada busca: esta é a união das vistas
+# nas buscas por ``*`` (74.881.361 registros), ``saúde`` (29.075.264) e ``tamil`` (14.575), em 2026-12-28. O portal
+# não avisa do valor que não conhece: volta vazio. O tipo ``Paratexto``, do formulário, não tem nenhum registro.
 OpcoesIdioma = Literal[
     "", "Africâner", "Albanês", "Alemão", "Basco", "Bretão", "Búlgaro", "Catalão", "Chinês", "Coreano", "Croata",
     "Dinamarquês", "Eslovaco", "Esloveno", "Espanhol", "Esperanto", "Estoniano", "Finlandês", "Francês", "Galego",
     "Galês", "Grego", "Hebraico", "Hindi", "Holandês", "Húngaro", "Indonésio", "Inglês", "Islandês", "Italiano",
     "Iídiche", "Japonês", "Latim", "Letão", "Lituano", "Macedônio", "Malaio", "Malayalam", "Malgaxe", "Mongol",
-    "Múltiplos", "Norueguês", "Norueguês (Nynorsk)", "Não Identificado", "Persa", "Polonês", "Português", "Romeno",
-    "Russo", "Somali", "Sueco", "Suaíli", "Sérvio", "Tagalog", "Tailandês", "Tcheco", "Turco", "Ucraniano", "Urdu",
-    "Vietnamita", "Árabe",
+    "Múltiplos", "Nepali", "Norueguês",
+    "Norueguês (Nynorsk)", "Não Identificado", "Persa", "Polonês", "Português", "Romeno",
+    "Russo", "Somali", "Sueco", "Suaíli", "Sérvio", "Tagalog", "Tailandês", "Tcheco", "Turco", "Tâmil", "Ucraniano",
+    "Urdu", "Vietnamita", "Árabe",
 ]
 OpcoesTipo = Literal[
     "", "Artigo", "Base", "Capítulo de livro", "Carta", "Conjunto de dados", "Dissertação", "Editorial",
     "Entrada de Referência", "Errata", "Livro", "Materiais Suplementares", "Norma", "Outro", "Periodico", "Pré-print",
     "Relatório", "Revisão", "Revisão por Pares",
 ]
-IdiomaDoPortal = Annotated[OpcoesIdioma, BeforeValidator(na_grafia_do_portal(OpcoesIdioma))]
+IdiomaDoPortal = Annotated[TextoAparado, BeforeValidator(na_grafia_do_portal(OpcoesIdioma))]
 TipoDoPortal = Annotated[OpcoesTipo, BeforeValidator(na_grafia_do_portal(OpcoesTipo))]
 
 # Primeiro ano que o filtro aceita. O portal monta um gráfico com todos os anos do intervalo e dá erro 500 no
 # que começa em 1000; no que começa em 1800, responde (visto ao vivo em 2026-12-28).
 PRIMEIRO_ANO = 1800
+ULTIMO_ANO = 2100
 
 
 class InputCapes(PaginasMixin, PesquisaObrigatoriaMixin):
@@ -37,7 +41,8 @@ class InputCapes(PaginasMixin, PesquisaObrigatoriaMixin):
     idioma: IdiomaDoPortal = Field(
         default="",
         description=(
-            "Idioma do registro, sem contar caixa e acentos; vazio não filtra. Os poucos registros sem idioma no "
+            "Idioma do registro, sem contar caixa e acentos; vazio não filtra. O que o raspe não conhece vai ao portal "
+            "como veio, com aviso. Os poucos registros sem idioma no "
             "portal ficam de fora de qualquer idioma, e `Não Identificado` é uma das opções."
         ),
         examples=["Português"],
@@ -50,14 +55,14 @@ class InputCapes(PaginasMixin, PesquisaObrigatoriaMixin):
     ano_inicio: int | None = Field(
         default=None,
         ge=PRIMEIRO_ANO,
-        le=2100,
+        le=ULTIMO_ANO,
         description=f"Primeiro ano de publicação, a partir de {PRIMEIRO_ANO}.",
         examples=[2015],
     )
     ano_fim: int | None = Field(
         default=None,
         ge=PRIMEIRO_ANO,
-        le=2100,
+        le=ULTIMO_ANO,
         description=f"Último ano de publicação, incluído. Sem `ano_inicio`, a busca começa em {PRIMEIRO_ANO}.",
         examples=[2020],
     )
@@ -79,6 +84,19 @@ class InputCapes(PaginasMixin, PesquisaObrigatoriaMixin):
         description="`True` traz só os revisados por pares, e `False`, só os demais; sem valor, não filtra.",
         examples=[True],
     )
+
+    @field_validator("idioma")
+    @classmethod
+    def _avisar_idioma_desconhecido(cls, idioma: str) -> str:
+        """Avisa do idioma fora da lista, que pode existir no portal: ele não publica a lista inteira."""
+        if idioma not in get_args(OpcoesIdioma):
+            warnings.warn(
+                f"O raspe não conhece o idioma {idioma!r}. A busca segue com ele, mas o portal responde vazio se a "
+                f"grafia não for a dele. Conhecidos: {', '.join(get_args(OpcoesIdioma)[1:])}.",
+                UserWarning,
+                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            )
+        return idioma
 
     @model_validator(mode="after")
     def _anos_em_ordem(self) -> "InputCapes":

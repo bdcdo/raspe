@@ -12,7 +12,6 @@ Exemplo:
 """
 
 import re
-from datetime import date
 from typing import Any, Literal
 from urllib.parse import urljoin
 
@@ -20,7 +19,7 @@ import pandas as pd
 
 from ..base_scraper import BaseScraper
 from ..html_scraper import HTMLScraper
-from ..schemas.capes import PRIMEIRO_ANO, InputCapes, OutputCapes
+from ..schemas.capes import PRIMEIRO_ANO, ULTIMO_ANO, InputCapes, OutputCapes
 from ..utils import texto_exibido
 
 _BASE_DOMAIN = "https://www.periodicos.capes.gov.br"
@@ -103,8 +102,7 @@ class ScraperCapes(BaseScraper, HTMLScraper):
                 query[f'{campo}[]'] = f'{campo}=={int(valor) if isinstance(valor, bool) else valor}'
         inicio, fim = kwargs.get('ano_inicio'), kwargs.get('ano_fim')
         if inicio or fim:
-            # Sem o fim, vai até o ano que vem, o de publicações já datadas à frente.
-            query['publishyear'] = f"{inicio or PRIMEIRO_ANO}:{fim or max(date.today().year + 1, inicio or 0)}"
+            query['publishyear'] = f"{inicio or PRIMEIRO_ANO}:{fim or ULTIMO_ANO}"
         return query
 
     def _find_n_pags(self, r0) -> int:

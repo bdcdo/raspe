@@ -10,7 +10,7 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ### Adicionado
 - Adicionados a `raspe.capes()` os filtros do Portal de Periódicos: `idioma`, `tipo`, `ano_inicio`, `ano_fim`,
   `acesso_aberto`, `producao_nacional` e `revisado_por_pares`. A busca filtrada pede menos páginas ao portal, e o
-  idioma ou tipo que ele não conhece é recusado antes do pedido (#214).
+  tipo que ele não conhece é recusado antes do pedido, e idioma fora da lista do raspe vai com aviso (#214).
 - Adicionado `raspe.carf()`, com os acórdãos do CARF e dos antigos Conselhos de Contribuintes (ementa, decisão e
   todos os filtros do portal), e `raspe.carf_inteiro_teor()`, com o PDF do inteiro teor em bytes. `exportacao=True`
   traz até 100 mil acórdãos num pedido só. Um aviso lembra que o filtro de data deixa de fora os acórdãos que o

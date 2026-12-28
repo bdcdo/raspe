@@ -10,7 +10,7 @@ Termos de busca e contagens de cada sample: ``tests/fixtures/capture/capes.py``.
 """
 
 import os
-from datetime import date, datetime
+from datetime import datetime
 
 import pytest
 import responses
@@ -171,22 +171,33 @@ class TestFiltros:
         assert df["ano"].between("2015", "2020").all()
         assert df[["acesso_aberto", "producao_nacional", "revisado_por_pares"]].all(axis=None)
 
+    @responses.activate
+    def test_filtros_vao_em_todas_as_paginas(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        _registrar("natjus OR nat-jus", "page_01", "page_02",
+                   filtros={"language[]": "language==Português", "publishyear": "2015:2100"})
+        assert len(scraper.raspar(pesquisa="natjus OR nat-jus", idioma="português", ano_inicio=2015)) == 41
+
+    def test_idioma_desconhecido_vai_com_aviso(self, scraper):
+        """O portal não publica a lista inteira dos idiomas."""
+        with pytest.warns(UserWarning, match="não conhece o idioma 'Klingon'"):
+            query = scraper._set_query_base(**scraper._validar_parametros(pesquisa="natjus", idioma=" Klingon"))
+        assert query["language[]"] == "language==Klingon"
+
     @pytest.mark.parametrize(("parametros", "esperado"), [
         pytest.param({}, {}, id="sem-filtro"),
         pytest.param({"idioma": "", "tipo": ""}, {}, id="em-branco"),
         pytest.param({"acesso_aberto": False}, {"open_access[]": "open_access==0"}, id="falso-filtra"),
         pytest.param({"ano_fim": 2014}, {"publishyear": "1800:2014"}, id="so-ano-fim"),
-        pytest.param({"ano_inicio": 2015}, {"publishyear": "2015:2027"}, id="so-ano-inicio"),
-        pytest.param({"ano_inicio": 2030}, {"publishyear": "2030:2030"}, id="inicio-no-futuro"),
+        pytest.param({"ano_inicio": 2015}, {"publishyear": "2015:2100"}, id="so-ano-inicio"),
     ])
-    def test_query(self, scraper, mocker, parametros, esperado):
+    def test_query(self, scraper, parametros, esperado):
         """Sem filtro, a query é a de sempre; o período sai sempre com os dois anos."""
-        mocker.patch("raspe.scrapers.capes.date").today.return_value = date(2026, 12, 28)
         query = scraper._set_query_base(**scraper._validar_parametros(pesquisa="natjus", **parametros))
         assert query == {"q": "all:contains(natjus)", "mode": "advanced", "source": "all", **esperado}
 
     @pytest.mark.parametrize("parametros", [
-        {"idioma": "klingon"}, {"tipo": "tese"}, {"ano_inicio": 1000}, {"ano_inicio": 2020, "ano_fim": 2015},
+        {"tipo": "tese"}, {"ano_inicio": 1000}, {"ano_inicio": 2020, "ano_fim": 2015},
     ])
     @responses.activate
     def test_recusa_antes_do_pedido(self, scraper, parametros):
