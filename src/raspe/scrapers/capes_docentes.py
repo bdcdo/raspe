@@ -12,7 +12,6 @@ Exemplo:
 import csv
 import os
 import re
-from collections.abc import Callable
 
 import pandas as pd
 import requests
@@ -40,8 +39,8 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
     - De 2004 a 2012 há um arquivo só, com 33 colunas, e 21 delas não existem nos demais. O raspador não o lê.
     - O nome do arquivo leva a data da versão. O endereço sai do catálogo do portal, num pedido por busca, com a
       data em que o arquivo mudou: a cópia do cache vale enquanto ela for a mesma.
-    - O portal às vezes não responde, e o pedido seguinte volta em menos de um segundo. Por isso a espera
-      esgotada conta como falha de rede e é repetida.
+    - O portal às vezes não responde, e em geral o pedido seguinte volta em menos de um segundo. Por isso a
+      espera esgotada conta como falha de rede e é repetida.
     """
 
     nome = "CAPES_DOCENTES"
@@ -49,6 +48,7 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
     schema_saida = OutputCapesDocentes
     publicador = "a CAPES"
     CODIFICACAO = "cp1252"
+    FALHAS_DE_REDE = (*ArquivosAnuaisScraper.FALHAS_DE_REDE, requests.ReadTimeout)
 
     @property
     def api_base(self) -> str:
@@ -58,17 +58,6 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
     def _nome_da_coluna(cabecalho: str) -> str:
         """Passa o cabeçalho para minúsculas, sem o espaço que o de 2015 traz antes de ``CD_ENTIDADE_EMEC``."""
         return cabecalho.strip().lower()
-
-    def _com_retry(
-        self, enviar: Callable[[], requests.Response], max_retries: int | None = None
-    ) -> requests.Response:
-        """O da base, que repete também o pedido que o portal deixou sem resposta."""
-        def enviar_ou_cair() -> requests.Response:
-            try:
-                return enviar()
-            except requests.ReadTimeout as erro:
-                raise requests.ConnectionError(f"o portal não respondeu: {erro}") from erro
-        return super()._com_retry(enviar_ou_cair, max_retries)
 
     def _pedir_catalogo(self) -> requests.Response:
         """Pede ao catálogo os conjuntos de docentes, com os arquivos de cada um."""
@@ -116,7 +105,7 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
             path: O CSV baixado.
 
         Raises:
-            ScraperError: Se o arquivo não é um CSV na codificação esperada.
+            ScraperError: Se o arquivo não é um CSV na codificação esperada, ou se traz coluna desconhecida.
         """
         limpo = f"{path}.limpo"
         try:
@@ -126,11 +115,15 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
             ):
                 linhas = csv.reader(origem, delimiter=";")
                 cabecalho = next(linhas, [])
-                ficam = [i for i, coluna in enumerate(cabecalho) if self._nome_da_coluna(coluna) not in _DOCUMENTO]
+                nomes = [self._nome_da_coluna(coluna) for coluna in cabecalho]
+                # Coluna que o raspador não conhece pode ser o documento com outro nome.
+                if novas := set(nomes) - set(self.colunas) - set(_DOCUMENTO):
+                    raise ValueError(f"o cabeçalho mudou: {sorted(novas)}")
+                ficam = [i for i, nome in enumerate(nomes) if nome not in _DOCUMENTO]
                 escritor = csv.writer(saida, delimiter=";")
                 escritor.writerow([cabecalho[i] for i in ficam])
                 escritor.writerows([linha[i] for i in ficam] for linha in linhas if linha)
-        except (UnicodeDecodeError, IndexError, csv.Error) as erro:
+        except (ValueError, IndexError, csv.Error) as erro:
             raise ScraperError(
                 f"{self.nome_buscador}: a CAPES devolveu um arquivo que não pôde ser lido como CSV "
                 f"({type(erro).__name__}: {erro})."
@@ -156,8 +149,10 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
         if area := kwargs.get('area_avaliacao'):
             ficam &= contem(bloco['nm_area_avaliacao'], area)
         if instituicao := kwargs.get('instituicao'):
-            siglas = bloco['sg_entidade_ensino'].fillna("").map(sem_caixa_nem_acento)
-            ficam &= (siglas == sem_caixa_nem_acento(instituicao)) | contem(
+            siglas = bloco['sg_entidade_ensino']
+            pedida = sem_caixa_nem_acento(instituicao)
+            iguais = [sigla for sigla in siglas.dropna().unique() if sem_caixa_nem_acento(sigla) == pedida]
+            ficam &= siglas.isin(iguais) | contem(
                 bloco['nm_entidade_ensino'], instituicao, palavras_inteiras=True
             )
         if uf := kwargs.get('uf'):

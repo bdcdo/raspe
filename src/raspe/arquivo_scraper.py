@@ -508,6 +508,6 @@ def contem(coluna: pd.Series, termo: str, palavras_inteiras: bool = False) -> pd
     def comparavel(texto: str) -> str:
         return " ".join(sem_caixa_nem_acento(texto).translate(_TRACOS).split())
 
-    borda = (r"(?<!\w)", r"(?!\w)") if palavras_inteiras else ("", "")
-    procurado = re.compile(re.escape(comparavel(termo)).join(borda))
+    padrao = re.escape(comparavel(termo))
+    procurado = re.compile(rf"(?<!\w){padrao}(?!\w)" if palavras_inteiras else padrao)
     return coluna.isin([valor for valor in coluna.dropna().unique() if procurado.search(comparavel(valor))])

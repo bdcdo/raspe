@@ -149,11 +149,16 @@ def test_repete_o_pedido_sem_resposta(raspador):
     assert len(raspador.raspar(**SO_2016)) == 4
 
 
+@pytest.mark.parametrize(("corpo", "erro"), [
+    pytest.param(b"\x81", "UnicodeDecodeError", id="codificacao"),
+    pytest.param(_amostra("2016.csv").replace(b"NR_DOCUMENTO", b"DOCUMENTO"), "o cabeçalho mudou", id="coluna-nova"),
+    pytest.param(_amostra("no_results.csv") + b"2016;1\r\n", "IndexError", id="linha-cortada"),
+])
 @responses.activate
-def test_arquivo_ilegivel_nao_entra_no_cache(raspador, tmp_path):
+def test_arquivo_estranho_nao_entra_no_cache(raspador, tmp_path, corpo, erro):
     registrar()
-    responses.add(responses.GET, _url(2016), body=b"\x81", content_type="text/csv")
-    with pytest.raises(ScraperError, match="UnicodeDecodeError"):
+    responses.add(responses.GET, _url(2016), body=corpo, content_type="text/csv")
+    with pytest.raises(ScraperError, match=erro):
         raspador.raspar(**SO_2016)
     assert not list(tmp_path.rglob("*.csv"))
 

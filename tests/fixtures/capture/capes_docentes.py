@@ -6,9 +6,10 @@ Faz requisições reais, fora do CI, a partir da raiz do repositório:
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.capes_docentes --saida "$saida"
 
-Baixa pelo cache do raspador, que evita repetir o download numa captura seguinte. **Nenhuma pessoa real entra no
-sample:** de cada linha passam só as colunas do programa, a categoria, o vínculo e o regime; o resto, da pessoa,
-vira valor fixo (:data:`FICTICIAS`). Cenários de 28/12/2026:
+Baixa três arquivos (uns 140 MB) para uma pasta temporária, porque o cache do raspador já não tem os documentos,
+que os samples trazem para testar que são retirados. **Nenhuma pessoa real entra no sample:** de cada linha passam só
+as colunas do programa, a categoria, o vínculo e o regime; o resto, da pessoa, vira valor fixo (:data:`FICTICIAS`).
+Cenários de 28/12/2026:
 
 - ``catalogo.json`` — os conjuntos de docentes do catálogo, só com o nome, a data e o endereço dos arquivos.
 - ``2015.csv``, ``2016.csv`` e ``2024.csv`` — o primeiro vínculo de cada ano e os dos casos de ``CASOS``. Em 2015 o
@@ -17,11 +18,12 @@ vira valor fixo (:data:`FICTICIAS`). Cenários de 28/12/2026:
 """
 
 import csv
-import json
+import tempfile
 from collections.abc import Callable
+from pathlib import Path
 
 from raspe.scrapers.capes_docentes import ScraperCapesDocentes
-from tests.fixtures.capture._util import json_compacto, pasta_saida, primeiros_e
+from tests.fixtures.capture._util import enxugar_json, pasta_saida, primeiros_e
 
 Caso = Callable[[dict], bool]
 PERMANENTE_DIREITO: Caso = lambda linha: (
@@ -59,7 +61,8 @@ def _ficticia(linha: dict, numero: int) -> dict:
     }
 
 
-def _catalogo_enxuto(corpo: bytes) -> bytes:
+@enxugar_json
+def _catalogo_enxuto(resposta: dict) -> dict:
     """O catálogo só com o que o raspador lê e o nome dos arquivos."""
     conjuntos = [
         {
@@ -69,15 +72,20 @@ def _catalogo_enxuto(corpo: bytes) -> bytes:
                 for recurso in conjunto["resources"]
             ],
         }
-        for conjunto in json.loads(corpo)["result"]["results"]
+        for conjunto in resposta["result"]["results"]
     ]
-    return json_compacto({"success": True, "result": {"count": len(conjuntos), "results": conjuntos}})
+    return {"success": True, "result": {"count": len(conjuntos), "results": conjuntos}}
 
 
-def main() -> None:
-    saida = pasta_saida(__file__, __doc__, "raspar")
-    saida.mkdir(parents=True, exist_ok=True)
-    raspador = ScraperCapesDocentes(debug=False)
+class _ArquivoOriginal(ScraperCapesDocentes):
+    """O raspador, que guarda o arquivo como veio."""
+
+    def _antes_de_guardar(self, path: str) -> None:
+        pass
+
+
+def _capturar(raspador: ScraperCapesDocentes, saida: Path) -> None:
+    """Grava os samples em ``saida``."""
     catalogo = raspador._pedir_catalogo()
     (saida / "catalogo.json").write_bytes(_catalogo_enxuto(catalogo.content))
     publicados = raspador._ler_catalogo(catalogo)
@@ -96,6 +104,13 @@ def main() -> None:
                 for linha in registros:
                     numero += 1
                     escritor.writerow(_ficticia(linha, numero))
+
+
+def main() -> None:
+    saida = pasta_saida(__file__, __doc__, "raspar")
+    saida.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as pasta:
+        _capturar(_ArquivoOriginal(debug=False, pasta_cache=pasta), saida)
 
 
 if __name__ == "__main__":
