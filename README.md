@@ -32,6 +32,7 @@ O raspe automatiza a coleta de dados de 13 fontes:
 **Pesquisa acadêmica**
 - 📊 **IPEA** - Estudos e pesquisas econômicas aplicadas
 - 🎓 **CAPES** - Metadados acadêmicos do Portal de Periódicos
+- 📚 **BDTD** - Teses e dissertações das universidades brasileiras
 
 **Imprensa**
 - 📰 **Folha de São Paulo** - Notícias e artigos do jornal brasileiro
@@ -240,6 +241,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | Receita Federal (por ato) | `raspe.receita_textos()`, `receita_relacoes()` | Texto integral de cada ato e os atos que ele altera ou revoga, ou que o alteram ou revogam |
 | Receita Federal (julgamentos) | `raspe.drj()` | Ementas dos acórdãos das Delegacias de Julgamento (DRJ), das câmaras e turmas recursais e do CEJUL, e das soluções de consulta e de divergência |
 | CAPES | `raspe.capes()` | Metadados de artigos do Portal de Periódicos da CAPES |
+| BDTD | `raspe.bdtd()` | Teses e dissertações da Biblioteca Digital do IBICT, com orientador, instituição, resumo e o link do repositório |
 | NYT | `raspe.nyt(api_key="...")` | Artigos do New York Times (requer API key) |
 | **SaudeLegis** | `raspe.saudelegis()` | Normas do Ministério da Saúde (requer browser) |
 | **ANS** | `raspe.ans()` | Atos da Agência Nacional de Saúde (requer browser) |
@@ -1186,6 +1188,23 @@ import raspe
 df = raspe.capes().raspar(pesquisa="natjus")
 df.to_excel("artigos_capes.xlsx", index=False)
 ```
+
+### BDTD (teses e dissertações)
+
+`raspe.bdtd()` consulta a [Biblioteca Digital Brasileira de Teses e Dissertações](https://bdtd.ibict.br), do IBICT, com mais de um milhão de trabalhos.
+
+```python
+import raspe
+
+df = raspe.bdtd().raspar(pesquisa='"ensino jurídico"', campo="titulo", ano_inicio=2004, ano_fim=2014)
+df = raspe.bdtd().raspar(pesquisa="pretuguês", tipo="tese")
+```
+
+- A busca lê os metadados (título, resumo, assunto, autor), e não o texto do trabalho. Quem espera o resultado do Google Acadêmico acha menos. O PDF fica no repositório de cada universidade, no endereço da coluna `link`.
+- `campo` diz onde procurar: `todos` (o padrão), `titulo`, `autor` ou `assunto`. Dá para buscar também só por `tipo` e período.
+- Palavras soltas têm de aparecer todas; aspas buscam a expressão exata, e `OR` aceita qualquer uma. Aspas ou parênteses que não fecham são recusados.
+- O mesmo trabalho pode sair em mais de uma linha, com `id` diferente, quando mais de um repositório o informa: foram nove pares nos 147 trabalhos com "ensino jurídico" no título. Para contar trabalhos, compare título e autor; o ano pode mudar de um repositório para o outro.
+- `orientador`, `coorientador` e `programa` só vêm quando o repositório os informa: em 100 trabalhos sobre ensino jurídico, 72 tinham o orientador e 36, o programa.
 
 ### CARF (Conselho Administrativo de Recursos Fiscais)
 

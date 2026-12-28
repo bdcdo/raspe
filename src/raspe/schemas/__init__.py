@@ -22,6 +22,7 @@ from .base import (
     descrever_tipo,
     validar_entrada,
 )
+from .bdtd import InputBDTD, OutputBDTD
 from .camara import InputCamara, OutputCamara
 from .camara_arquivos import InputCamaraArquivos
 from .camara_deputados import (
@@ -369,6 +370,7 @@ from .senado_votacoes import (
 
 __all__ = [
     "AnoMixin",
+    "InputBDTD",
     "InputBase",
     "InputCFM",
     "InputCamara",
@@ -488,6 +490,7 @@ __all__ = [
     "InputSenadoVotacoes",
     "InputSenadoVotacoesComissao",
     "IntervaloDatasMixin",
+    "OutputBDTD",
     "OutputBase",
     "OutputCFM",
     "OutputCamara",

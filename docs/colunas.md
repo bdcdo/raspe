@@ -16,6 +16,29 @@ Schema: `OutputDatalegis`.
 | `situacao` | texto ou nulo | Situação do ato (vigente, revogado etc.), ou nulo quando o portal não a traz. | Em vigor |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.bdtd()`
+
+Schema: `OutputBDTD`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | texto | Identificador do registro na BDTD. | PUC_MINS_e572c6e973f3a6d5a2f95e9e26d03d54 |
+| `tipo` | texto | `Tese` ou `Dissertação`. | Tese |
+| `titulo` | texto | Título do trabalho. | O ensino jurídico na pós-modernidade |
+| `autor` | texto ou nulo | Autor, com o sobrenome na frente. | Ferreira, Mateus de Moura |
+| `orientador` | texto ou nulo | Orientadores, separados por `; `. Nulo se o repositório não os identifica como tais. | Andrade, Vera Regina Pereira de |
+| `coorientador` | texto ou nulo | Coorientadores, separados por `; `, quando o repositório os informa. | Schiocchet, Taysa |
+| `ano` | inteiro ou nulo | Ano de publicação. | 2013 |
+| `instituicao` | texto ou nulo | Instituição do repositório de origem. | Pontifícia Universidade Católica de Minas Gerais (PUC Minas) |
+| `sigla_instituicao` | texto ou nulo | Sigla da instituição na BDTD. | PUC_MINS |
+| `programa` | texto ou nulo | Programa de pós-graduação, quando o repositório o informa. | Programa de Estudos Pós-Graduados em Educação: Currículo |
+| `assuntos` | texto ou nulo | Assuntos, separados por `; `. | Direito -; Educação; Extensão universitária |
+| `idioma` | texto ou nulo | Idioma, no código de três letras da BDTD; mais de um, separados por `; `. | por |
+| `resumo` | texto ou nulo | Resumo, ou a nota que o repositório pôs no lugar dele. | Dissertação (mestrado) - Universidade Federal de Santa Catarina, Centro de Ciências Jurídicas, Programa de Pós-Graduação em Direito, Florianópolis, 2014. |
+| `link` | texto ou nulo | Endereço do trabalho no repositório de origem. | http://bib.pucminas.br/teses/Direito_FerreiraMM_1.pdf |
+| `outros_links` | texto ou nulo | Os demais endereços do trabalho, separados por espaço. | http://repositorio.unb.br/handle/10482/2671 |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
 ## `raspe.camara()`
 
 Schema: `OutputCamara`.

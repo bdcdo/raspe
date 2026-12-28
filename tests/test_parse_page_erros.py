@@ -19,6 +19,7 @@ from pytest_mock import MockerFixture
 from raspe.abstract_scraper import AbstractScraper
 from raspe.exceptions import ScraperError
 from raspe.schemas.documentacao import descobrir_raspadores, fabricas_por_raspador
+from raspe.scrapers.bdtd import ScraperBDTD
 from raspe.scrapers.camara import ScraperCamaraDeputados
 from raspe.scrapers.capes import ScraperCapes
 from raspe.scrapers.carf import ScraperCarfInteiroTeor
@@ -143,6 +144,7 @@ def _e_li(tag: Tag) -> bool:
 # Raspador -> (pasta dos samples, como quebrar os itens da página típica).
 ITENS: dict[type[AbstractScraper], tuple[str, Quebrar]] = {
     ScraperCamaraDeputados: ("camara", _quebrar_tag("find", _e_li)),
+    ScraperBDTD: ("bdtd", _quebrar_metodo(ScraperBDTD, "_parse_trabalho")),
     ScraperCapes: ("capes", _quebrar_metodo(ScraperCapes, "_parse_card")),
     ScraperCFM: ("cfm", _quebrar_metodo(ScraperCFM, "_parse_article")),
     ScraperDRJ: ("drj", _quebrar_metodo(ScraperDRJ, "_parse_ato")),

@@ -3429,6 +3429,27 @@ def receita_relacoes(**kwargs: Any) -> scrapers.ScraperReceitaRelacoes:
     return scrapers.ScraperReceitaRelacoes(**kwargs)
 
 
+def bdtd(**kwargs: Any) -> scrapers.ScraperBDTD:
+    """Cria um raspador para a Biblioteca Digital Brasileira de Teses e Dissertações (BDTD), do IBICT.
+
+    A busca lê os metadados (título, resumo, assunto, autor), e não o texto do trabalho. O PDF fica no repositório
+    de cada universidade, no endereço de ``link``.
+
+    Args:
+        debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).
+
+    Returns:
+        ScraperBDTD: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.bdtd().raspar(
+        ...     pesquisa='"ensino jurídico"', campo="titulo", tipo="tese", ano_inicio=2004, ano_fim=2014
+        ... )
+    """
+    return scrapers.ScraperBDTD(**kwargs)
+
+
 def carf(**kwargs: Any) -> scrapers.ScraperCarf:
     """
     Cria um raspador para os acórdãos do CARF (Conselho Administrativo de Recursos Fiscais).
@@ -3901,6 +3922,7 @@ __all__ = [
     "nyt",
     "folha",
     "capes",
+    "bdtd",
     # Scrapers Browser (Playwright)
     "saudelegis",
     "ans",

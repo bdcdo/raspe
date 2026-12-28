@@ -8,6 +8,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionado `raspe.bdtd()`, com as teses e dissertações da Biblioteca Digital Brasileira de Teses e Dissertações
+  (IBICT): busca em todos os metadados, no título, no autor ou no assunto, com filtro de tipo e de período (#213).
 - Adicionado `raspe.carf()`, com os acórdãos do CARF e dos antigos Conselhos de Contribuintes (ementa, decisão e
   todos os filtros do portal), e `raspe.carf_inteiro_teor()`, com o PDF do inteiro teor em bytes. `exportacao=True`
   traz até 100 mil acórdãos num pedido só. Um aviso lembra que o filtro de data deixa de fora os acórdãos que o

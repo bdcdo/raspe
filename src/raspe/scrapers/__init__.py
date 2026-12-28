@@ -11,6 +11,7 @@ efetivamente aberto.
 
 from .ans import ScraperANS
 from .anvisa import ScraperANVISA
+from .bdtd import ScraperBDTD
 from .camara import ScraperCamaraDeputados
 from .camara_arquivos import ScraperCamaraArquivos
 from .camara_deputados import (
@@ -394,6 +395,7 @@ __all__ = [
     # Raspadores Playwright
     "ScraperANS",
     "ScraperANVISA",
+    "ScraperBDTD",
     "ScraperDatalegis",
     "ScraperSaudeLegis",
     # Alias de retrocompatibilidade

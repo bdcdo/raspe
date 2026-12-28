@@ -75,6 +75,7 @@ _REGISTROS = (
     ),
     Registro(scrapers.ScraperIpea, schemas.InputIpea, schemas.OutputIpea, "ipea", _PAGINAS_HTML),
     Registro(scrapers.ScraperCapes, schemas.InputCapes, schemas.OutputCapes, "capes", _PAGINAS_HTML),
+    Registro(scrapers.ScraperBDTD, schemas.InputBDTD, schemas.OutputBDTD, "bdtd", _PAGINAS_JSON),
     Registro(scrapers.ScraperCFM, schemas.InputCFM, schemas.OutputCFM, "cfm", _PAGINAS_HTML),
     Registro(scrapers.ScraperFolha, schemas.InputFolha, schemas.OutputFolha, "folha", _PAGINAS_HTML),
     Registro(
