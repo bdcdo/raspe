@@ -24,10 +24,10 @@ API = "https://dadosabertos.camara.leg.br/api/v2/legislaturas"
 ARQUIVO = "https://dadosabertos.camara.leg.br/arquivos/legislaturasMesas/csv/legislaturasMesas.csv"
 
 
-def _registrar_arquivo_das_mesas() -> None:
-    responses.add(
-        responses.GET, ARQUIVO, body=load_sample_bytes("camara_legislaturas", "camara_mesa/legislaturasMesas.csv")
-    )
+def _registrar_arquivo_das_mesas(de: str = "", para: str = "") -> None:
+    """Registra o arquivo, com ``de`` trocado por ``para``."""
+    corpo = load_sample_bytes("camara_legislaturas", "camara_mesa/legislaturasMesas.csv")
+    responses.add(responses.GET, ARQUIVO, body=corpo.replace(de.encode(), para.encode()) if de else corpo)
 
 
 class TestLegislaturas:
@@ -134,9 +134,8 @@ class TestMesa:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_avisa(self):
         registrar_api(f"{API}/48/mesa", "camara_mesa/no_results")
-        _registrar_arquivo_das_mesas()
 
-        with pytest.warns(UserWarning, match=r"Mesa das legislaturas \[48\]"):
+        with pytest.warns(UserWarning, match=r"não têm a Mesa das legislaturas \[48\]"):
             df = ScraperCamaraMesa(debug=False).raspar(id_legislatura=48)
 
         assert df.empty
@@ -144,14 +143,14 @@ class TestMesa:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_legislatura_que_a_api_omite_sai_do_arquivo(self, mocker):
-        """Uma lista com a 48ª (nenhuma fonte tem), a 51ª (só o arquivo) e a 57ª (a API) pede o arquivo uma vez."""
+        """Uma lista com a 48ª (nenhuma fonte tem), a 51ª (só o arquivo) e a 57ª (a API) pede o arquivo só pela 51ª."""
         mocker.patch("time.sleep")
         registrar_api(f"{API}/48/mesa", "camara_mesa/no_results")
         registrar_api(f"{API}/51/mesa", "camara_mesa/no_results")
         registrar_api(f"{API}/57/mesa", "camara_mesa/legislatura_01")
         _registrar_arquivo_das_mesas()
 
-        with pytest.warns(UserWarning, match=r"Mesa das legislaturas \[48\]"):
+        with pytest.warns(UserWarning, match=r"não têm a Mesa das legislaturas \[48\]"):
             df = ScraperCamaraMesa(debug=False).raspar(id_legislatura=[48, 51, 57])
 
         assert list(df.columns) == ScraperCamaraMesa.schema_saida.colunas()
@@ -160,6 +159,23 @@ class TestMesa:
         michel_temer = df.loc[0, ["id", "nome", "titulo", "cod_titulo", "data_inicio", "data_fim"]].tolist()
         assert michel_temer == [73552, "Michel Temer", "Presidente", 1, "1999-02-02", "2001-02-14"]
         assert pd.isna(df.loc[0, "uri_partido"]) and df["cod_titulo"].notna().all()
+
+    @responses.activate
+    @pytest.mark.parametrize("de, para, mensagem", [
+        ('"cargo"', '"funcao"', r"veio sem \['cargo'\]"),
+        ("1º Secretário", "Primeiro-Secretário", "cargos desconhecidos"),
+    ])
+    def test_arquivo_fora_do_formato_nao_derruba_a_lista(self, mocker, de, para, mensagem):
+        mocker.patch("time.sleep")
+        registrar_api(f"{API}/57/mesa", "camara_mesa/legislatura_01")
+        registrar_api(f"{API}/51/mesa", "camara_mesa/no_results")
+        _registrar_arquivo_das_mesas(de, para)
+
+        with pytest.warns(UserWarning, match=mensagem) as avisos:
+            df = ScraperCamaraMesa(debug=False).raspar(id_legislatura=[57, 51])
+
+        assert len(avisos) == 1  # a que falhou não é anunciada como inexistente
+        assert set(df["id_legislatura"]) == {57}
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_cargos_do_arquivo_tem_os_codigos_da_api(self, mocker):

@@ -98,4 +98,4 @@ class OutputCamaraMesa(_PorLegislatura):
     data_inicio: str = Field(description="Início no cargo, AAAA-MM-DD.", examples=["2023-02-01"])
     data_fim: str | None = Field(description="Fim no cargo, ou nulo se segue nele.", examples=["2025-02-01"])
     titulo: str = Field(description="Cargo na Mesa.", examples=["2º Vice-Presidente"])
-    cod_titulo: int | None = Field(description="Código do cargo.", examples=[3])
+    cod_titulo: int = Field(description="Código do cargo.", examples=[3])

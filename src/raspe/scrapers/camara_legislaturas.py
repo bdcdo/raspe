@@ -30,11 +30,12 @@ Exemplo:
 """
 
 import warnings
-from typing import Any
+from typing import Any, ClassVar
 
 import pandas as pd
 
 from ..api_scraper import ORDEM_POR_ID, CamaraAPIScraper, Rota
+from ..exceptions import ScraperError
 from ..schemas.camara_legislaturas import (
     InputCamaraLegislaturas,
     InputCamaraPorLegislatura,
@@ -109,10 +110,10 @@ _CODIGO_DO_CARGO = {
 class ScraperCamaraMesa(CamaraAPIScraper):
     """Mesa Diretora de uma legislatura (``/legislaturas/{id}/mesa``).
 
-    A legislatura que a API devolve vazia sai do arquivo ``legislaturasMesas`` (ver
-    :class:`~raspe.scrapers.camara_arquivos.ScraperCamaraArquivos`), pedido uma vez por instância. Em
-    2026-12-27, ele ia da 51ª (1999) à 57ª, e só a 51ª faltava na API. Nas demais, a API é a melhor
-    fonte: o arquivo troca o dia e o mês de datas da 52ª e da 53ª, e põe a Mesa eleita em 2007 na 52ª.
+    A 51ª (1999 a 2003), que a API devolve vazia, sai do arquivo ``legislaturasMesas`` (ver
+    :class:`~raspe.scrapers.camara_arquivos.ScraperCamaraArquivos`). Em 2026-12-27, ele ia da 51ª à 57ª. Nas
+    demais, só a API serve: o arquivo troca o dia e o mês de datas da 52ª e da 53ª, e põe a Mesa eleita em
+    2007 na 52ª.
     """
 
     nome = "CAMARA_MESA"
@@ -120,9 +121,13 @@ class ScraperCamaraMesa(CamaraAPIScraper):
     schema_saida = OutputCamaraMesa
     rotas = {'id_legislatura': Rota("/legislaturas/{id}/mesa")}
 
+    # A legislatura que só o arquivo tem, a primeira dos dados abertos.
+    SO_NO_ARQUIVO: ClassVar[int] = 51
+
     def __init__(self, debug: bool = True):
         super().__init__(debug)
-        self._mesas_do_arquivo: pd.DataFrame | None = None
+        # As legislaturas da busca em curso que a fonte devolveu vazias, para o aviso.
+        self._sem_mesa: list[int] = []
 
     def _coletar(self, **kwargs) -> pd.DataFrame:
         """Coleta a Mesa pela API ou, se ela vier vazia, pelo arquivo.
@@ -138,16 +143,33 @@ class ScraperCamaraMesa(CamaraAPIScraper):
             requests.RequestException: Idem.
         """
         df = super()._coletar(**kwargs)
-        if not df.empty:
-            return df
-        if self._mesas_do_arquivo is None:
-            self._mesas_do_arquivo = self._pedir_a(ScraperCamaraArquivos(debug=self.debug), arquivo='legislaturasMesas')
-        mesas = self._mesas_do_arquivo
+        if df.empty and kwargs['id_legislatura'] == self.SO_NO_ARQUIVO:
+            df = self._do_arquivo(**kwargs)
+        if df.empty:
+            self._sem_mesa.append(kwargs['id_legislatura'])
+        return df
+
+    def _do_arquivo(self, **kwargs) -> pd.DataFrame:
+        """A Mesa da legislatura no arquivo ``legislaturasMesas``, nulas as colunas que ele não traz.
+
+        Args:
+            **kwargs: Parâmetros já validados, com uma legislatura só.
+
+        Returns:
+            pd.DataFrame: Uma linha por deputado, cargo e período.
+
+        Raises:
+            ScraperError: Se o arquivo falhar, ou se vier sem uma das colunas ou com um cargo desconhecido.
+        """
+        mesas = self._pedir_a(ScraperCamaraArquivos(debug=self.debug), arquivo='legislaturasMesas')
+        faltam = sorted({'id_legislatura', *_COLUNAS_DO_ARQUIVO.values()} - set(mesas.columns))
+        if faltam:
+            raise ScraperError(f"{self.nome_buscador}: o arquivo legislaturasMesas da Câmara veio sem {faltam}.")
         linhas = mesas[mesas['id_legislatura'] == str(kwargs['id_legislatura'])].reset_index(drop=True)
-        if linhas.empty:
-            return df
-        # As colunas que o arquivo não traz ficam nulas.
-        df = pd.DataFrame({coluna: linhas[origem] for coluna, origem in _COLUNAS_DO_ARQUIVO.items()})
+        estranhos = sorted(set(linhas['cargo'].dropna()) - set(_CODIGO_DO_CARGO))
+        if estranhos:
+            raise ScraperError(f"{self.nome_buscador}: cargos desconhecidos no arquivo legislaturasMesas: {estranhos}.")
+        df = pd.DataFrame({coluna: linhas[origem] for coluna, origem in _COLUNAS_DO_ARQUIVO.items()}, dtype=object)
         df['cod_titulo'] = df['titulo'].map(_CODIGO_DO_CARGO)
         # O arquivo põe a hora ("1999-02-02T00:00:00"); a API, só o dia.
         for coluna in ('data_inicio', 'data_fim'):
@@ -155,22 +177,19 @@ class ScraperCamaraMesa(CamaraAPIScraper):
         return self._com_ids(df.reindex(columns=self.colunas), kwargs)
 
     def _avisar_sobre(self, resultado: pd.DataFrame, parametros: dict[str, Any]) -> None:
-        """Avisa das legislaturas pedidas de que nenhuma das fontes tem a Mesa.
+        """Avisa das legislaturas pedidas de que a Câmara não tem a Mesa; a que falhou já saiu no aviso da base.
 
         Args:
             resultado: O resultado, já conferido.
             parametros: Os parâmetros validados.
 
         Warns:
-            UserWarning: Se alguma legislatura ficou sem linhas.
+            UserWarning: Se alguma legislatura veio vazia.
         """
-        pedidas = parametros['id_legislatura']
-        pedidas = pedidas if isinstance(pedidas, list) else [pedidas]
-        com_mesa = set(resultado['id_legislatura'])
-        faltando = [legislatura for legislatura in pedidas if legislatura not in com_mesa]
-        if faltando:
+        sem_mesa, self._sem_mesa = self._sem_mesa, []
+        if sem_mesa:
             warnings.warn(
-                f"{self.nome_buscador}: o resultado não traz a Mesa das legislaturas {faltando}. Os dados abertos da "
-                "Câmara só têm a Mesa da 51ª legislatura (1999) em diante.",
+                f"{self.nome_buscador}: os dados abertos da Câmara não têm a Mesa das legislaturas {sem_mesa}, "
+                f"que ficaram fora do resultado. Eles começam na {self.SO_NO_ARQUIVO}ª (1999).",
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )

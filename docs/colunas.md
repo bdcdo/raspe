@@ -584,7 +584,7 @@ Schema: `OutputCamaraMesa`.
 | `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2023-02-01 |
 | `data_fim` | texto ou nulo | Fim no cargo, ou nulo se segue nele. | 2025-02-01 |
 | `titulo` | texto | Cargo na Mesa. | 2º Vice-Presidente |
-| `cod_titulo` | inteiro ou nulo | Código do cargo. | 3 |
+| `cod_titulo` | inteiro | Código do cargo. | 3 |
 
 ## `raspe.camara_orgaos()`
 
