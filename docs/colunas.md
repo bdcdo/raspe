@@ -577,14 +577,14 @@ Schema: `OutputCamaraMesa`.
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/178947 |
 | `nome` | texto | Nome parlamentar. | Sóstenes Cavalcante |
 | `sigla_partido` | texto ou nulo | Sigla do partido. | PL |
-| `uri_partido` | texto ou nulo | Partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
+| `uri_partido` | texto ou nulo | Partido na API; nulo na 51ª legislatura. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
 | `sigla_uf` | texto ou nulo | Unidade da federação. | RJ |
-| `url_foto` | texto ou nulo | Endereço da foto. | https://www.camara.leg.br/internet/deputado/bandep/178947.jpg |
+| `url_foto` | texto ou nulo | Endereço da foto; nulo na 51ª legislatura. | https://www.camara.leg.br/internet/deputado/bandep/178947.jpg |
 | `email` | texto ou nulo | E-mail do gabinete (a API manda nulo). | None |
 | `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2023-02-01 |
 | `data_fim` | texto ou nulo | Fim no cargo, ou nulo se segue nele. | 2025-02-01 |
 | `titulo` | texto | Cargo na Mesa. | 2º Vice-Presidente |
-| `cod_titulo` | inteiro | Código do cargo. | 3 |
+| `cod_titulo` | inteiro ou nulo | Código do cargo. | 3 |
 
 ## `raspe.camara_orgaos()`
 

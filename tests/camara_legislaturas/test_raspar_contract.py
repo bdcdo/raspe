@@ -5,16 +5,29 @@ Samples reais de ``tests/fixtures/capture/camara_legislaturas.py``.
 
 import json
 
+import pandas as pd
 import pytest
 import responses
 from responses.matchers import query_param_matcher
 
 from raspe.api_scraper import ORDEM_POR_ID
 from raspe.exceptions import APIError, ValidationError
-from raspe.scrapers.camara_legislaturas import ScraperCamaraLegislaturas, ScraperCamaraLideres, ScraperCamaraMesa
-from tests._helpers import amostra_api, registrar_404_camara, registrar_api, registrar_pagina_api
+from raspe.scrapers.camara_legislaturas import (
+    _CODIGO_DO_CARGO,
+    ScraperCamaraLegislaturas,
+    ScraperCamaraLideres,
+    ScraperCamaraMesa,
+)
+from tests._helpers import amostra_api, load_sample_bytes, registrar_404_camara, registrar_api, registrar_pagina_api
 
 API = "https://dadosabertos.camara.leg.br/api/v2/legislaturas"
+ARQUIVO = "https://dadosabertos.camara.leg.br/arquivos/legislaturasMesas/csv/legislaturasMesas.csv"
+
+
+def _registrar_arquivo_das_mesas() -> None:
+    responses.add(
+        responses.GET, ARQUIVO, body=load_sample_bytes("camara_legislaturas", "camara_mesa/legislaturasMesas.csv")
+    )
 
 
 class TestLegislaturas:
@@ -119,13 +132,44 @@ class TestMesa:
         assert len(df) == 22 and "2º Vice-Presidente" in df["titulo"].tolist()
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_no_results(self):
-        registrar_api(f"{API}/51/mesa", "camara_mesa/no_results")
+    def test_no_results_avisa(self):
+        registrar_api(f"{API}/48/mesa", "camara_mesa/no_results")
+        _registrar_arquivo_das_mesas()
 
-        df = ScraperCamaraMesa(debug=False).raspar(id_legislatura=51)
+        with pytest.warns(UserWarning, match=r"Mesa das legislaturas \[48\]"):
+            df = ScraperCamaraMesa(debug=False).raspar(id_legislatura=48)
 
         assert df.empty
         assert list(df.columns) == ScraperCamaraMesa.schema_saida.colunas()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_legislatura_que_a_api_omite_sai_do_arquivo(self, mocker):
+        """Uma lista com a 48ª (nenhuma fonte tem), a 51ª (só o arquivo) e a 57ª (a API) pede o arquivo uma vez."""
+        mocker.patch("time.sleep")
+        registrar_api(f"{API}/48/mesa", "camara_mesa/no_results")
+        registrar_api(f"{API}/51/mesa", "camara_mesa/no_results")
+        registrar_api(f"{API}/57/mesa", "camara_mesa/legislatura_01")
+        _registrar_arquivo_das_mesas()
+
+        with pytest.warns(UserWarning, match=r"Mesa das legislaturas \[48\]"):
+            df = ScraperCamaraMesa(debug=False).raspar(id_legislatura=[48, 51, 57])
+
+        assert list(df.columns) == ScraperCamaraMesa.schema_saida.colunas()
+        assert df["id_legislatura"].value_counts().to_dict() == {51: 23, 57: 22}
+        assert sum(chamada.request.url == ARQUIVO for chamada in responses.calls) == 1
+        michel_temer = df.loc[0, ["id", "nome", "titulo", "cod_titulo", "data_inicio", "data_fim"]].tolist()
+        assert michel_temer == [73552, "Michel Temer", "Presidente", 1, "1999-02-02", "2001-02-14"]
+        assert pd.isna(df.loc[0, "uri_partido"]) and df["cod_titulo"].notna().all()
+
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_cargos_do_arquivo_tem_os_codigos_da_api(self, mocker):
+        mocker.patch("time.sleep")
+        registrar_api(f"{API}/57/mesa", "camara_mesa/legislatura_01")
+        registrar_api(f"{API}/53/mesa", "camara_mesa/legislatura_02")
+
+        df = ScraperCamaraMesa(debug=False).raspar(id_legislatura=[57, 53])
+
+        assert dict(zip(df["titulo"], df["cod_titulo"])) == _CODIGO_DO_CARGO
 
     @responses.activate
     def test_legislatura_inexistente_levanta_com_a_explicacao_da_api(self):

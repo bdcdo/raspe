@@ -817,7 +817,9 @@ def camara_mesa(**kwargs: Any) -> scrapers.ScraperCamaraMesa:
     """
     Cria um raspador para a Mesa Diretora de legislaturas da Câmara (API de Dados Abertos).
 
-    ``raspar(id_legislatura=...)`` aceita um id ou uma lista; há dados da 52ª legislatura em diante.
+    ``raspar(id_legislatura=...)`` aceita um id ou uma lista. Os dados abertos da Câmara têm a Mesa da 51ª
+    legislatura (1999) em diante; das anteriores, o raspador avisa. A 51ª, que a API omite, sai do arquivo
+    ``legislaturasMesas``.
 
     Args:
         debug: Se True, ativa logs de depuração e mantém arquivos baixados (default: True).

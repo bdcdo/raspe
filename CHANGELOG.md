@@ -381,6 +381,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigido `raspe.camara_mesa()`, que omitia sem aviso as legislaturas sem Mesa na API. A 51ª (1999 a 2003) agora sai
+  do arquivo `legislaturasMesas`, e um aviso diz quais das pedidas os dados abertos não têm (as anteriores a 1999) (#198).
 - Corrigida a busca por lista em que nenhum valor deu resultado e o rate limit (429) parou a coleta: sobe o
   `RateLimitError`, e não o erro de um valor anterior.
 - Corrigido `raspe.expand()`, que cortava em silêncio os termos de mais de uma palavra: `"inteligência artificial E
