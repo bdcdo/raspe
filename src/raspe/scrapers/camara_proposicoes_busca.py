@@ -27,7 +27,7 @@ _SIM_NAO = {"Sim": True, "Não": False}
 # Campo do destaque na resposta -> como a coluna ``encontrado_em`` o chama.
 _CAMPOS_DO_DESTAQUE = {'ementa': 'ementa', 'indexacao': 'palavras_chave', 'inteiroTeor': 'inteiro_teor'}
 # Uma frase entre aspas ou um caractere que a sintaxe do site leria como operador.
-_FRASE_OU_OPERADOR = re.compile(r'"[^"]*"|[\\/:\[\]{}^~!]')
+_FRASE_OU_OPERADOR = re.compile(r'"[^"]*"|[\\/:\[\]{}^~!?]')
 
 
 def _escapar(busca: str) -> str:
@@ -55,8 +55,8 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
     - Palavras soltas têm de aparecer todas. ``OR``, ``NOT``, ``-termo``, ``termo*`` e aspas
       funcionam. O site junta o filtro de tipo ao texto sem parênteses, e o ``OR`` perde um lado
       (``jogos OR azar`` dá 390 PLs; entre parênteses, 2.193): o raspador põe os parênteses.
-    - Barra, dois-pontos e colchetes são operadores, e ``lei 11.340/2006`` dá erro 400: o raspador
-      os escapa.
+    - Barra, dois-pontos, colchetes e interrogação são operadores: ``lei 11.340/2006`` dá erro 400, e
+      ``loteria?``, 21 dos 88 PLs de 2015. O raspador os escapa.
     - O firewall do site recusa (403) alguns textos com parênteses, como ``(jogos OR azar) -bingo``;
       ``-bingo (jogos OR azar)`` passa.
     - A página aceita até 1.000 itens (parâmetro ``size``; ``itensPorPagina`` é ignorado), e a busca
@@ -109,8 +109,8 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
         filtros = {
             'tiposDeProposicao': kwargs['sigla_tipo'],
             'ano': kwargs['ano'],
-            'dataInicial': kwargs['data_inicio'],
-            'dataFinal': kwargs['data_fim'],
+            'dataInicial': (kwargs['data_inicio'] or "").strip(),
+            'dataFinal': (kwargs['data_fim'] or "").strip(),
         }
         return {
             'q': f"({busca})" if busca else "",
@@ -122,6 +122,17 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
     def _set_r(self, query_atual: dict[str, Any]) -> requests.Response:
         """Envia a consulta como JSON."""
         return self.session.post(self.api_base, json=query_atual, timeout=self.timeout)
+
+    def _request_with_retry(self, query: dict[str, Any], max_retries: int | None = None) -> requests.Response:
+        """Pede uma página e confere, em todas, a recusa e o aviso de busca parcial.
+
+        Raises:
+            APIError: Se o site recusar a consulta, ou se a resposta não for JSON.
+        """
+        r = super()._request_with_retry(query, max_retries)
+        self._levantar_se_recusada(r)
+        self._avisar_se_parcial(exigir_json(r, self.nome_buscador))
+        return r
 
     def _motivo_da_recusa(self, r0: requests.Response) -> str:
         """O começo do corpo do erro; no 403, o que costuma causá-lo."""
@@ -143,28 +154,18 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
             int: Número de páginas (0 sem resultados).
 
         Raises:
-            APIError: Se o site recusar a consulta ou responder sem a contagem.
+            APIError: Se o site responder sem a contagem.
         """
-        self._levantar_se_recusada(r0)
-        corpo = exigir_json(r0, self.nome_buscador)
         try:
-            total = int(corpo['hits']['total']['value'])
+            total = int(exigir_json(r0, self.nome_buscador)['hits']['total']['value'])
         except (KeyError, TypeError, ValueError) as e:
             raise APIError(
                 f"{self.nome_buscador}: resposta do site sem a contagem de resultados ('hits.total.value')",
                 status_code=r0.status_code,
                 response_text=r0.text,
             ) from e
-        if not total:
-            self._avisar_se_parcial(corpo)
         self._total_esperado = min(total, self.MAX_RESULTADOS)
         return self._paginas_para(total, self.ITENS_POR_PAGINA, self.MAX_RESULTADOS, "por período, ano ou tipo")
-
-    def _gravar_pagina(self, r: requests.Response, arquivo: str) -> Any:
-        """Grava a página, e avisa se o site a marcou como parcial."""
-        corpo = super()._gravar_pagina(r, arquivo)
-        self._avisar_se_parcial(corpo)
-        return corpo
 
     def _avisar_se_parcial(self, corpo: dict[str, Any]) -> None:
         """Avisa se a busca do site estourou o tempo ou falhou em parte da base."""
@@ -185,7 +186,7 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
             pd.DataFrame: DataFrame com as colunas de ``self.colunas``.
 
         Raises:
-            KeyError: Se uma proposição vier sem um campo que todas têm. O site mudou de
+            KeyError: Se uma proposição vier sem um dos campos que a identificam. O site mudou de
                 formato, e :meth:`_parse_data` leva o erro a quem chamou.
         """
         registros = [self._ler_item(item) for item in ler_json(path)['hits']['hits']]
@@ -195,13 +196,13 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
     def _ler_item(item: dict[str, Any]) -> dict[str, Any]:
         """Uma proposição da resposta, com os nomes de coluna do schema.
 
-        O site omite os campos que a proposição não tem; os lidos com colchetes estão em todas.
+        O site omite os campos que a proposição não tem; os lidos com colchetes, que a identificam, são obrigatórios.
         """
         fonte = item['_source']
         destaque = item.get('highlight') or {}
-        # O mesmo trecho vem em "inteiroTeor" e em "inteiroTeor.exact", o destaque do termo sem flexão.
         campos = {campo.split(".")[0] for campo in destaque}
-        trechos = [trecho for campo in ('inteiroTeor', 'inteiroTeor.exact') for trecho in destaque.get(campo, [])]
+        # "inteiroTeor.exact", o destaque do termo sem flexão, repete as passagens com outro corte.
+        trechos = destaque.get('inteiroTeor') or destaque.get('inteiroTeor.exact') or []
         return {
             'id': int(fonte['id']),
             'uri': f"{API_CAMARA}/proposicoes/{fonte['id']}",
@@ -215,12 +216,12 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
             'explicacao_ementa': (fonte.get('explicacaoEmenta') or "").strip() or None,
             'palavras_chave': (fonte.get('indexacao') or "").strip() or None,
             'temas': fonte.get('temaPortal') or [],
-            'situacao': fonte['situacaoAtual'] or None,
-            'tipo_situacao': fonte['tipoSituacaoProposicao'] or None,
-            'em_tramitacao': _SIM_NAO.get(fonte['emTramitacao']),
-            'data_ultima_tramitacao': _minuto(fonte['dataDaUltimaTramitacao']),
-            'apreciacao': fonte['txtApreciacao'] or None,
-            'regime': fonte['txtRegime'] or None,
+            'situacao': fonte.get('situacaoAtual') or None,
+            'tipo_situacao': fonte.get('tipoSituacaoProposicao') or None,
+            'em_tramitacao': _SIM_NAO.get(fonte.get('emTramitacao')),
+            'data_ultima_tramitacao': _minuto(fonte.get('dataDaUltimaTramitacao')),
+            'apreciacao': fonte.get('txtApreciacao') or None,
+            'regime': fonte.get('txtRegime') or None,
             'autores': [
                 {
                     'id': autor.get('ideCadastro'),
@@ -228,9 +229,8 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
                     'tipo': autor.get('tipoAutor'),
                     'sigla_partido': autor.get('siglaPartido'),
                     'sigla_uf': autor.get('siglaUF'),
-                    'exibido': autor.get('bolAutorExibir'),
                 }
-                for autor in fonte['autores']
+                for autor in fonte.get('autores') or []
             ],
             'relatores': [
                 {
@@ -244,7 +244,7 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
                 for relator in fonte.get('relatores') or []
             ],
             'encontrado_em': [nome for campo, nome in _CAMPOS_DO_DESTAQUE.items() if campo in campos],
-            'trechos': list(dict.fromkeys(re.sub(r"</?span[^>]*>", "", trecho) for trecho in trechos)),
+            'trechos': [re.sub(r"</?span[^>]*>", "", trecho) for trecho in trechos],
             'url_inteiro_teor': (
                 f"https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor={fonte['codArquivoTeor']}"
                 if fonte.get('codArquivoTeor') else None

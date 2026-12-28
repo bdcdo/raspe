@@ -4,6 +4,7 @@ from typing import Any
 
 from pydantic import Field, field_validator, model_validator
 
+from ..utils import ler_busca
 from .base import AnoMixin, IntervaloDatasMixin, OutputBase, PaginasMixin, PesquisaComOperadoresMixin, TextoMaiusculo
 from .camara_proposicoes import _Proposicao
 
@@ -35,6 +36,12 @@ class InputCamaraProposicoesBusca(PaginasMixin, AnoMixin, IntervaloDatasMixin, P
     def _sem_espacos_na_lista(cls, siglas: str) -> str:
         """Tira os espaços em volta das vírgulas, com que o site perde resultados sem avisar."""
         return ",".join(sigla.strip() for sigla in siglas.split(",") if sigla.strip())
+
+    @classmethod
+    def _conferir_termo(cls, termo: str) -> None:
+        """Recusa também o termo só com pontuação solta, que viraria uma busca sem texto."""
+        if not ler_busca(termo) and termo.strip():
+            raise ValueError(f"a busca {termo!r} não tem nenhuma palavra.")
 
     @model_validator(mode="after")
     def _conferir_busca(self) -> "InputCamaraProposicoesBusca":
@@ -77,11 +84,11 @@ class OutputCamaraProposicoesBusca(OutputBase, _Proposicao):
     autores: list[dict[str, Any]] = Field(
         description=(
             "Autores, na ordem da Câmara, cada um com `id` (o do deputado na API, nulo nos demais), `nome`, `tipo`, "
-            "`sigla_partido`, `sigla_uf` e `exibido` (se o site o mostra entre os autores)."
+            "`sigla_partido` e `sigla_uf`."
         ),
         examples=[[{
             "id": 204528, "nome": "Adriana Ventura", "tipo": "Deputado(a)", "sigla_partido": "NOVO",
-            "sigla_uf": "SP", "exibido": True,
+            "sigla_uf": "SP",
         }]],
     )
     relatores: list[dict[str, Any]] = Field(

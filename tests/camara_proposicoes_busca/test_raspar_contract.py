@@ -84,7 +84,7 @@ class TestRasparContract:
         assert linha["url_inteiro_teor"].endswith("?codteor=1867127")
         assert linha["autores"][0] == {
             "id": 204528, "nome": "Adriana Ventura", "tipo": "Deputado(a)", "sigla_partido": "NOVO",
-            "sigla_uf": "SP", "exibido": True,
+            "sigla_uf": "SP",
         }
 
     @responses.activate(assert_all_requests_are_fired=True)
@@ -107,6 +107,7 @@ class TestConsulta:
         ("-bingo (jogos OR azar)", "(-bingo (jogos OR azar))"),
         # Fora das aspas, a barra e os dois-pontos são operadores do site.
         ("lei 11.340/2006", r"(lei 11.340\/2006)"),
+        ("quem pode loteria?", r"(quem pode loteria\?)"),
         ('"11.340/2006" ementa: loter*', r'("11.340/2006" ementa\: loter*)'),
     ])
     def test_texto_da_busca(self, scraper, pesquisa, q):
@@ -121,7 +122,14 @@ class TestConsulta:
         )
         assert scraper.raspar(sigla_tipo="pl, pdl", data_inicio="01/02/2019", data_fim="28/02/2019").empty
 
-    @pytest.mark.parametrize("parametros", [{}, {"pesquisa": '"jogos de azar'}, {"pesquisa": "jogos OR"}])
+    @responses.activate(assert_all_requests_are_fired=True)
+    def test_data_em_branco_nao_filtra(self, scraper):
+        _registrar({"q": "(aborto)"}, "no_results")
+        assert scraper.raspar(pesquisa="aborto", data_inicio=" ", data_fim="").empty
+
+    @pytest.mark.parametrize("parametros", [
+        {}, {"pesquisa": '"jogos de azar'}, {"pesquisa": "jogos OR"}, {"pesquisa": " - "},
+    ])
     def test_busca_malformada_ou_sem_criterio_recusa(self, scraper, parametros):
         with pytest.raises(ValidationError):
             scraper.raspar(**parametros)
@@ -156,6 +164,15 @@ class TestErros:
             scraper.raspar(pesquisa="(jogos OR azar) -bingo")
 
     @responses.activate
+    def test_firewall_na_pagina_2_tambem_explica(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        scraper.ITENS_POR_PAGINA = 20
+        _registrar(ABORTO, "page_01", 1, size=20)
+        responses.add(responses.POST, URL, status=403, body="<!DOCTYPE html>")
+        with pytest.raises(APIError, match="firewall"):
+            scraper.raspar(pesquisa="aborto", sigla_tipo="PL", ano=2019)
+
+    @responses.activate
     def test_recusa_traz_o_corpo(self, scraper):
         responses.add(responses.POST, URL, status=400, body="ErrorCause: Failed to parse query")
         with pytest.raises(APIError, match="Failed to parse query"):
@@ -168,9 +185,22 @@ class TestErros:
             scraper.raspar(pesquisa="aborto")
 
     @responses.activate
-    def test_proposicao_sem_campo_esperado_levanta(self, scraper):
+    def test_campo_descritivo_ausente_sai_nulo(self, scraper):
         corpo = _amostra("single_page")
-        del corpo["hits"]["hits"][0]["_source"]["situacaoAtual"]
+        fonte = corpo["hits"]["hits"][0]["_source"]
+        for campo in ("situacaoAtual", "txtRegime", "emTramitacao", "autores", "codArquivoTeor"):
+            del fonte[campo]
+        _registrar({"q": "(aborto)"}, corpo)
+
+        linha = scraper.raspar(pesquisa="aborto").loc[0]
+
+        assert linha[["situacao", "regime", "em_tramitacao", "url_inteiro_teor"]].isna().all()
+        assert linha["autores"] == []
+
+    @responses.activate
+    def test_proposicao_sem_campo_de_identificacao_levanta(self, scraper):
+        corpo = _amostra("single_page")
+        del corpo["hits"]["hits"][0]["_source"]["titulo"]
         _registrar({"q": "(aborto)"}, corpo)
         with pytest.raises(ScraperError):
             scraper.raspar(pesquisa="aborto")
