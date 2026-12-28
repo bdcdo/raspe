@@ -65,6 +65,9 @@ FABRICAS = [
         "capes", "carf", "receita", "drj",
         "saudelegis", "ans", "ans_nip", "capes_docentes", "cgu_pedidos", "cgu_recursos", "cgu_pedidos_textos",
         "cgu_recursos_textos", "anvisa",
+        "inpi_patentes", "inpi_patentes_depositantes", "inpi_patentes_inventores", "inpi_patentes_despachos",
+        "inpi_patentes_ipc", "inpi_patentes_pct", "inpi_patentes_prioridades", "inpi_marcas",
+        "inpi_marcas_depositantes", "inpi_marcas_despachos", "inpi_marcas_classes",
     )],
     ("nyt", {"api_key": "chave-de-teste"}),
 ]

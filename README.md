@@ -247,6 +247,7 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | CGU (Fala.BR) | `raspe.cgu_pedidos()`, `raspe.cgu_recursos()` | Todos os pedidos de acesso à informação e os recursos, de 2012 em diante, pelos dados abertos da CGU |
 | CGU (Busca LAI) | `raspe.cgu_pedidos_textos()`, `raspe.cgu_recursos_textos()` | Os pedidos e recursos publicados na Busca LAI, com o texto do pedido e da resposta, de 2015 em diante |
 | CAPES (docentes da pós-graduação) | `raspe.capes_docentes()` | Os docentes de cada programa de mestrado e doutorado, com a categoria do vínculo, de 2013 em diante, pelos dados abertos da CAPES |
+| INPI | `raspe.inpi_patentes()`, `raspe.inpi_marcas()` e as tabelas ligadas a elas | Pedidos de patente e de marca de 2000 em diante, com depositantes, inventores, despachos e classificações, pelos microdados do INPI (BADEPI) |
 | **ANVISA** | `raspe.anvisa()` | Atos da Agência de Vigilância Sanitária (requer browser) |
 
 **Paginação e vários termos.** Os raspadores HTTP de busca por termo aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: coletam todas as páginas até um limite interno e recebem um termo por chamada.
@@ -1256,6 +1257,37 @@ permanentes.groupby("an_base")["id_pessoa"].nunique()  # pessoas, e não víncul
 - **De 2004 a 2012** a CAPES publica um arquivo só, com outras colunas. O raspador não o lê.
 - **Cache.** Cada ano tem de 37 a 52 MB, baixados na primeira busca e guardados em `~/.cache/raspe`; para usar outra pasta, passe `pasta_cache="..."`. O arquivo só é baixado de novo quando a data dele muda no catálogo.
 - **Dados pessoais.** A tabela traz nome, ano de nascimento e nacionalidade dos docentes. O CPF mascarado e o número do passaporte, que vêm no arquivo da CAPES, são retirados antes de ele entrar no cache.
+
+### INPI: patentes e marcas
+
+Os microdados do INPI (BADEPI) saem uma vez por ano. Cada tabela é uma fábrica, e `no_pedido` liga umas às outras:
+
+| Patentes | Marcas | O que traz | Filtros, além de `no_pedido` |
+|---|---|---|---|
+| `inpi_patentes()` | `inpi_marcas()` | Um pedido por linha: título, ano e datas | `ano_inicio`, `ano_fim`, `titulo` |
+| `inpi_patentes_depositantes()` | `inpi_marcas_depositantes()` | Nome, domicílio e CNPJ | `nome`, `uf` |
+| `inpi_patentes_inventores()` | | Nome e domicílio | `nome`, `uf` |
+| `inpi_patentes_despachos()` | `inpi_marcas_despachos()` | Código, data e número da RPI | `codigo_despacho`, `data_inicio`, `data_fim` |
+| `inpi_patentes_ipc()` | `inpi_marcas_classes()` | Classificação (IPC ou Nice) | `ipc` ou `classe_nice` |
+| `inpi_patentes_pct()` | | Pedido e publicação internacionais, só da numeração de 2012 em diante | |
+| `inpi_patentes_prioridades()` | | Número e país do pedido de origem, só da numeração de 2012 em diante | |
+
+```python
+# Depósitos de patente por ano
+pedidos = raspe.inpi_patentes().raspar(ano_inicio=2010, ano_fim=2013)
+pedidos["ano"].value_counts()
+
+# As marcas de um depositante: a lista de pedidos é lida de uma vez
+clube = raspe.inpi_marcas_depositantes().raspar(nome="sociedade esportiva palmeiras")
+marcas = raspe.inpi_marcas().raspar(no_pedido=clube["no_pedido"].tolist())
+```
+
+- **Só pedidos de 2000 em diante.** A contagem de depósitos por ano sai certa. O número de concessões por ano e o tempo até a concessão saem **menores que os reais**, sobretudo nos primeiros anos, porque faltam os pedidos feitos antes de 2000. Em 2010, a base tem 3.073 concessões, e um artigo que usou a estatística do INPI conta 3.609. A busca por `codigo_despacho="16.1"`, a concessão, avisa disso.
+- **Filtro.** As tabelas têm até milhões de linhas, e a busca pede ao menos um filtro. As de PCT e de prioridades dispensam.
+- **Número do pedido.** Na grafia do INPI, sem `BR`, espaços nem dígito verificador: `102012000290`, `PI0300001`.
+- **Cache.** A primeira busca baixa só a tabela pedida, de 3 a 146 MB, e a guarda em `~/.cache/raspe`; para usar outra pasta, passe `pasta_cache="..."`. A página do INPI é conferida uma vez por dia, e a tabela só é baixada de novo quando a versão da base ou o endereço muda. Se o INPI corrigir o arquivo sem mudar nenhum dos dois, apague a pasta `inpi` do cache.
+- **Dados pessoais.** As tabelas de depositantes e inventores trazem o nome de pessoas físicas. O CPF, que o INPI publica mascarado, é retirado antes de o arquivo entrar no cache; fica só o CNPJ.
+- **Ainda fora.** Desenhos industriais, contratos, programas de computador, indicações geográficas, topografias e a base de PI e gênero.
 
 ### CARF (Conselho Administrativo de Recursos Fiscais)
 

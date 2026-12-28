@@ -50,6 +50,9 @@ class Registro:
 _PAGINAS_HTML = ("raspar/page_01.html", "raspar/page_02.html", "raspar/single_page.html")
 _PAGINAS_JSON = ("raspar/page_01.json", "raspar/page_02.json", "raspar/single_page.json")
 _PARSE_HTML = ("parse/typical.html",)
+# Cada ZIP traz todas as tabelas do ativo.
+_INPI_PATENTES = ("raspar/badepiv12_ptn.zip",)
+_INPI_MARCAS = ("raspar/badepiv12_mrc.zip",)
 # A API do Senado não pagina: as amostras são as consultas de uma busca dividida por período.
 _JANELAS_JSON = ("raspar/janela_01.json", "raspar/janela_02.json", "raspar/single_page.json")
 # Tabelas das APIs de Dados Abertos: uma pasta por área, uma subpasta de samples por fábrica.
@@ -876,6 +879,35 @@ _REGISTROS = (
     Registro(
         scrapers.ScraperANSNip, schemas.InputANSNip, schemas.OutputANSNip, "ans_nip",
         ("raspar/2011.csv", "raspar/2012.csv", "raspar/2014.csv"),
+    ),
+    Registro(
+        scrapers.ScraperINPIPatentes, schemas.InputINPIDepositos, schemas.OutputINPIPatentes, "inpi", _INPI_PATENTES,
+    ),
+    Registro(
+        scrapers.ScraperINPIPatentesDepositantes, schemas.InputINPIPessoas, schemas.OutputINPIDepositantes, "inpi", _INPI_PATENTES,
+    ),
+    Registro(
+        scrapers.ScraperINPIPatentesInventores, schemas.InputINPIPessoas, schemas.OutputINPIInventores, "inpi", _INPI_PATENTES,
+    ),
+    Registro(
+        scrapers.ScraperINPIPatentesDespachos, schemas.InputINPIDespachos, schemas.OutputINPIPatentesDespachos, "inpi", _INPI_PATENTES,
+    ),
+    Registro(
+        scrapers.ScraperINPIPatentesIPC, schemas.InputINPIPatentesIPC, schemas.OutputINPIPatentesIPC, "inpi", _INPI_PATENTES,
+    ),
+    Registro(scrapers.ScraperINPIPatentesPCT, schemas.InputINPI, schemas.OutputINPIPatentesPCT, "inpi", _INPI_PATENTES),
+    Registro(
+        scrapers.ScraperINPIPatentesPrioridades, schemas.InputINPI, schemas.OutputINPIPatentesPrioridades, "inpi", _INPI_PATENTES,
+    ),
+    Registro(scrapers.ScraperINPIMarcas, schemas.InputINPIDepositos, schemas.OutputINPIMarcas, "inpi", _INPI_MARCAS),
+    Registro(
+        scrapers.ScraperINPIMarcasDepositantes, schemas.InputINPIPessoas, schemas.OutputINPIDepositantes, "inpi", _INPI_MARCAS,
+    ),
+    Registro(
+        scrapers.ScraperINPIMarcasDespachos, schemas.InputINPIDespachos, schemas.OutputINPIMarcasDespachos, "inpi", _INPI_MARCAS,
+    ),
+    Registro(
+        scrapers.ScraperINPIMarcasClasses, schemas.InputINPIMarcasClasses, schemas.OutputINPIMarcasClasses, "inpi", _INPI_MARCAS,
     ),
     Registro(scrapers.ScraperANVISA, schemas.InputDatalegis, schemas.OutputDatalegis, "datalegis", _PARSE_HTML),
 )

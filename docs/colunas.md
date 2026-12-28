@@ -1231,6 +1231,133 @@ Schema: `OutputFolha`.
 | `data` | texto | Data e hora de publicação, como a busca as mostra. | 13.ago.2026 às 14h20 |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.inpi_marcas()`
+
+Schema: `OutputINPIMarcas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de marcas. | 900000001 |
+| `ano` | inteiro | Ano de entrada no INPI. | 2003 |
+| `dt_entrada_inpi` | texto | Data do depósito no INPI ou da entrada na fase nacional, em YYYY-MM-DD. | 2003-03-01 |
+| `dt_deposito` | texto | Data do primeiro depósito, em YYYY-MM-DD: no pedido que veio por tratado internacional, a da fase internacional. | 2003-03-01 |
+| `tp_entrada` | texto | Via do pedido: M (direta) ou T (Protocolo de Madri). | M |
+| `nm_titulo_marca` | texto ou nulo | Nome da marca; nulo na que é só figura. | MARCA FICTÍCIA 1 |
+| `cd_naturez_marca` | texto | Código da natureza da marca. | 2 |
+| `ds_naturez_marca` | texto | Natureza da marca. | Marca de Serviço |
+| `cd_apresen_marca` | texto | Apresentação: M (mista), D (nominativa), F (figurativa), T (tridimensional) ou O. | M |
+
+## `raspe.inpi_marcas_classes()`
+
+Schema: `OutputINPIMarcasClasses`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de marcas. | 900000001 |
+| `cd_classe_nice` | inteiro | Classe de Nice, de 1 a 45. | 41 |
+| `rev_classe_nice` | inteiro | Edição da classificação de Nice; 0 quando não há. | 11 |
+| `st_classe_nice` | texto | Situação da classe: L (da lista oficial), P (provisória), Y (confirmada), I (indefinida), N (não se aplica) ou C. | Y |
+
+## `raspe.inpi_marcas_depositantes()` e `raspe.inpi_patentes_depositantes()`
+
+Schema: `OutputINPIDepositantes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas do mesmo ativo. | PI0300001 |
+| `no_ordem` | inteiro ou nulo | Ordem no pedido; o primeiro define a origem dele. Vem vazia em boa parte das marcas. | 1 |
+| `nm_complet_pfpj` | texto ou nulo | Nome, inclusive de pessoas físicas; no inventor que pediu sigilo, um aviso no lugar dele. | PESSOA FICTÍCIA 1 |
+| `cd_pais_pfpj` | texto ou nulo | Sigla do país de domicílio ou sede. | BR |
+| `cd_uf_pfpj` | texto ou nulo | UF, só dos residentes no Brasil. | SP |
+| `nm_cidade_pfpj` | texto ou nulo | Município ou cidade. | São Paulo |
+| `cd_ibge_cidade` | texto ou nulo | Código do município no IBGE; `0000000` quando não há. | 3550308 |
+| `cd_tipo_pfpj` | texto ou nulo | F (pessoa física) ou J (jurídica); vazio na maioria dos estrangeiros. | J |
+| `no_cnpj` | texto ou nulo | CNPJ da pessoa jurídica. O documento de pessoa física fica fora. | 11222333000181 |
+
+## `raspe.inpi_marcas_despachos()`
+
+Schema: `OutputINPIMarcasDespachos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de marcas. | 900000001 |
+| `no_rpi` | inteiro | Número da Revista da Propriedade Industrial (RPI). | 2000 |
+| `dt_publicacao` | texto | Data da revista, em YYYY-MM-DD. | 2010-03-02 |
+| `cd_despach_rpi` | texto | Código do despacho na RPI. | IPAS158 |
+
+## `raspe.inpi_patentes()`
+
+Schema: `OutputINPIPatentes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de patentes. | PI0300001 |
+| `ano` | inteiro | Ano de entrada no INPI. | 2003 |
+| `dt_entrada_inpi` | texto | Data do depósito no INPI ou da entrada na fase nacional, em YYYY-MM-DD. | 2003-03-01 |
+| `dt_deposito` | texto | Data do primeiro depósito, em YYYY-MM-DD: no pedido que veio por tratado internacional, a da fase internacional. | 2003-03-01 |
+| `nm_titulo_patente` | texto ou nulo | Título do pedido. | FILTRO FICTÍCIO 1 |
+
+## `raspe.inpi_patentes_despachos()`
+
+Schema: `OutputINPIPatentesDespachos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de patentes. | PI0300001 |
+| `no_rpi` | inteiro | Número da Revista da Propriedade Industrial (RPI). | 2000 |
+| `dt_publicacao` | texto | Data da revista, em YYYY-MM-DD. | 2010-03-02 |
+| `cd_despach_rpi` | texto | Código do despacho na RPI. | 16.1 |
+| `ds_tipo_despach` | texto | Descrição do código, às vezes cortada pelo INPI. | Arquivamento - Art.86 da LPI |
+
+## `raspe.inpi_patentes_inventores()`
+
+Schema: `OutputINPIInventores`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas do mesmo ativo. | PI0300001 |
+| `no_ordem` | inteiro ou nulo | Ordem no pedido; o primeiro define a origem dele. Vem vazia em boa parte das marcas. | 1 |
+| `nm_complet_pfpj` | texto ou nulo | Nome, inclusive de pessoas físicas; no inventor que pediu sigilo, um aviso no lugar dele. | PESSOA FICTÍCIA 1 |
+| `cd_pais_pfpj` | texto ou nulo | Sigla do país de domicílio ou sede. | BR |
+| `cd_uf_pfpj` | texto ou nulo | UF, só dos residentes no Brasil. | SP |
+| `nm_cidade_pfpj` | texto ou nulo | Município ou cidade. | São Paulo |
+| `cd_ibge_cidade` | texto ou nulo | Código do município no IBGE; `0000000` quando não há. | 3550308 |
+| `cd_anonima` | texto | S se o inventor pediu sigilo do nome, N se não. | N |
+
+## `raspe.inpi_patentes_ipc()`
+
+Schema: `OutputINPIPatentesIPC`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de patentes. | 102012000001 |
+| `no_ordem_classe` | inteiro | Ordem da classificação no pedido. | 1 |
+| `cd_classif` | texto ou nulo | Código da IPC; nulo no pedido ainda sem classificação. | A61K 8/18 |
+| `version_indicator` | texto ou nulo | Versão da IPC, em ano e mês. | 2006.01 |
+| `campo_tec` | inteiro ou nulo | Campo tecnológico da OMPI, de 1 a 35 (16 é o de produtos farmacêuticos). | 14 |
+
+## `raspe.inpi_patentes_pct()`
+
+Schema: `OutputINPIPatentesPCT`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de patentes. | 102012000001 |
+| `no_pct` | texto ou nulo | Número do pedido internacional. | BR2010000001 |
+| `dt_pct` | texto | Data do depósito internacional, em YYYY-MM-DD. | 2010-03-02 |
+| `cd_ompi` | texto ou nulo | Número da publicação internacional. | 2010/000001 |
+| `dt_ompi` | texto ou nulo | Data da publicação internacional, em YYYY-MM-DD. | 2010-09-02 |
+
+## `raspe.inpi_patentes_prioridades()`
+
+Schema: `OutputINPIPatentesPrioridades`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de patentes. | 102012000001 |
+| `no_pedido_origem` | texto | Número do pedido no país de origem. | 10/000001 |
+| `cd_pais` | texto | Sigla do país ou do escritório de origem. | US |
+
 ## `raspe.ipea()`
 
 Schema: `OutputIpea`.

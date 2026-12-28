@@ -73,6 +73,19 @@ from .cgu import ScraperCGUPedidos, ScraperCGUPedidosTextos, ScraperCGURecursos,
 from .datalegis import ScraperDatalegis
 from .drj import ScraperDRJ
 from .folha import ScraperFolha
+from .inpi import (
+    ScraperINPIMarcas,
+    ScraperINPIMarcasClasses,
+    ScraperINPIMarcasDepositantes,
+    ScraperINPIMarcasDespachos,
+    ScraperINPIPatentes,
+    ScraperINPIPatentesDepositantes,
+    ScraperINPIPatentesDespachos,
+    ScraperINPIPatentesInventores,
+    ScraperINPIPatentesIPC,
+    ScraperINPIPatentesPCT,
+    ScraperINPIPatentesPrioridades,
+)
 from .ipea import IpeaScraper, ScraperIpea
 from .nyt import ScraperNYT
 from .presidencia import ScraperPresidencia
@@ -270,6 +283,17 @@ __all__ = [
     "ScraperCFM",
     "ScraperDRJ",
     "ScraperFolha",
+    "ScraperINPIMarcas",
+    "ScraperINPIMarcasClasses",
+    "ScraperINPIMarcasDepositantes",
+    "ScraperINPIMarcasDespachos",
+    "ScraperINPIPatentes",
+    "ScraperINPIPatentesDepositantes",
+    "ScraperINPIPatentesDespachos",
+    "ScraperINPIPatentesIPC",
+    "ScraperINPIPatentesInventores",
+    "ScraperINPIPatentesPCT",
+    "ScraperINPIPatentesPrioridades",
     "ScraperIpea",
     "ScraperNYT",
     "ScraperPresidencia",

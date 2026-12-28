@@ -20,6 +20,12 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   vínculo (permanente, colaborador ou visitante), dos arquivos anuais de dados abertos da CAPES (de 2013 em diante),
   com filtro de ano, área de avaliação, instituição, UF e categoria. O documento do docente é retirado antes de o
   arquivo entrar no cache (#215).
+- Adicionados `raspe.inpi_patentes()` e `raspe.inpi_marcas()`, com os pedidos de patente e de marca de 2000 em diante dos
+  microdados do INPI (BADEPI), e as tabelas ligadas a eles pelo número do pedido: `inpi_patentes_depositantes()`,
+  `inpi_patentes_inventores()`, `inpi_patentes_despachos()`, `inpi_patentes_ipc()`, `inpi_patentes_pct()`,
+  `inpi_patentes_prioridades()`, `inpi_marcas_depositantes()`, `inpi_marcas_despachos()` e `inpi_marcas_classes()`. Só a
+  tabela pedida é baixada, uma vez por versão da base. O CPF mascarado é retirado antes de a tabela entrar no cache
+  (#202).
 - Adicionado `raspe.carf()`, com os acórdãos do CARF e dos antigos Conselhos de Contribuintes (ementa, decisão e
   todos os filtros do portal), e `raspe.carf_inteiro_teor()`, com o PDF do inteiro teor em bytes. `exportacao=True`
   traz até 100 mil acórdãos num pedido só. Um aviso lembra que o filtro de data deixa de fora os acórdãos que o

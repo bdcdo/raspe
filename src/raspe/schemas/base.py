@@ -588,7 +588,7 @@ def descrever_tipo(anotacao: Any) -> str:
         return descrever_tipo(get_args(anotacao)[0])
     if origem is Literal:
         return "um de " + ", ".join(repr(valor) for valor in get_args(anotacao))
-    if origem is list:
+    if origem in (list, frozenset):
         (item,) = get_args(anotacao)
         return f"lista de {descrever_tipo(item)}s"
     if anotacao is dict or origem is dict:

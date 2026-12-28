@@ -1,8 +1,8 @@
 """Bases dos raspadores que leem arquivos publicados, e não uma busca.
 
 :class:`ArquivoScraper` baixa um arquivo grande para o disco e continua o download que a conexão
-cortou. :class:`ArquivosAnuaisScraper` serve às fontes com um arquivo por ano: guarda cada um num
-cache local e só baixa de novo o que mudou no portal.
+cortou. :class:`ArquivosEmCacheScraper` guarda cada arquivo num cache local e só baixa de novo o que mudou no
+portal. :class:`ArquivosAnuaisScraper` serve às fontes com um arquivo por ano.
 """
 
 import contextlib
@@ -187,7 +187,7 @@ class ArquivoScraper(BaseScraper):
 
 
 class ArquivoDoAno(NamedTuple):
-    """Um arquivo anual no portal.
+    """Um arquivo no portal: o de um ano, ou o da fonte que publica um só.
 
     Atributos:
         url: Endereço do arquivo.
@@ -201,14 +201,11 @@ class ArquivoDoAno(NamedTuple):
     nome_local: str | None = None
 
 
-class ArquivosAnuaisScraper(ArquivoScraper):
-    """Base das fontes que publicam um CSV por ano, com cache local entre chamadas.
+class ArquivosEmCacheScraper(ArquivoScraper):
+    """Base das fontes que publicam CSVs inteiros, com cache local entre chamadas.
 
     Cada arquivo fica em ``{pasta_cache}/{nome}/``, ao lado de um ``.versao`` com a versão baixada.
     Se o portal ainda tem essa versão, a leitura sai do cache. O ``debug`` não muda o cache.
-
-    O schema de entrada traz ``data_inicio``, obrigatória, e ``data_fim``. A fonte que se busca por outro período
-    sobrescreve :meth:`_anos_da_busca` e :meth:`_filtrar`, os únicos que leem as datas e a ``coluna_data``.
 
     Args:
         debug: Se True, ativa logs de depuração.
@@ -218,8 +215,6 @@ class ArquivosAnuaisScraper(ArquivoScraper):
     nome: ClassVar[str]
     # Pasta do cache, quando várias tabelas leem os mesmos arquivos; vazia, é o nome da tabela.
     pasta_da_fonte: ClassVar[str] = ""
-    # Coluna do dia em que o registro entrou, em YYYY-MM-DD: o ano dela diz em que arquivo ele está.
-    coluna_data: ClassVar[str]
     CODIFICACAO: ClassVar[str] = "utf-8-sig"
     # Como o CSV usa as aspas (constante do módulo ``csv``).
     ASPAS: ClassVar[Literal[0, 3]] = csv.QUOTE_MINIMAL
@@ -234,67 +229,20 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         self.pasta_cache = Path(pasta_cache) if pasta_cache is not None else Path.home() / ".cache" / "raspe"
 
     @abstractmethod
-    def _publicados(self) -> dict[int, ArquivoDoAno]:
-        """Os arquivos que a fonte publica: ano -> arquivo.
-
-        Returns:
-            dict[int, ArquivoDoAno]: Ao menos um.
-        """
-        ...
-
-    @staticmethod
-    @abstractmethod
-    def _nome_da_coluna(cabecalho: str) -> str:
-        """O nome, no schema de saída, de uma coluna do cabeçalho do arquivo."""
-        ...
-
-    def _anos_da_busca(self, publicados: dict[int, ArquivoDoAno], **kwargs) -> range:
-        """Os anos pedidos; aqui, os de ``data_inicio`` a ``data_fim``, no máximo até o corrente.
-
-        Args:
-            publicados: Os arquivos da fonte, para a que vai só até o último deles.
-            **kwargs: Parâmetros já validados por ``raspar()``.
-
-        Returns:
-            range: Os anos, em ordem.
-        """
-        hoje = date.today().isoformat()
-        fim = min(kwargs.get('data_fim') or hoje, hoje)
-        return range(int(kwargs['data_inicio'][:4]), int(fim[:4]) + 1)
-
     def _arquivos_da_busca(self, **kwargs) -> dict[int, ArquivoDoAno]:
-        """Os arquivos dos anos do período, em ordem.
+        """Os arquivos que a busca lê, em ordem.
 
         Args:
             **kwargs: Parâmetros já validados por ``raspar()``.
 
         Returns:
-            dict[int, ArquivoDoAno]: Ano -> arquivo, ao menos um.
-
-        Raises:
-            ScraperError: Se nenhum ano do período tem arquivo.
-
-        Warns:
-            UserWarning: Se só parte dos anos do período tem arquivo.
+            dict[int, ArquivoDoAno]: Ano (na fonte de um arquivo só, número da versão) -> arquivo; ao menos um.
         """
-        publicados = self._publicados()
-        anos = self._anos_da_busca(publicados, **kwargs)
-        faltam = [ano for ano in anos if ano not in publicados]
-        if len(faltam) == len(anos):
-            raise ScraperError(
-                f"{self.nome_buscador}: {self.publicador} só publica arquivos de {min(publicados)} a "
-                f"{max(publicados)}, fora do período pedido."
-            )
-        if faltam:
-            warnings.warn(
-                f"{self.nome_buscador}: {self.publicador} não publica arquivo de {', '.join(map(str, faltam))}; o "
-                "resultado não traz registros desses anos.",
-                stacklevel=nivel_de_pilha_fora_do_pacote(),
-            )
-        return {ano: publicados[ano] for ano in anos if ano in publicados}
+        ...
 
+    @abstractmethod
     def _filtrar(self, bloco: pd.DataFrame, **kwargs) -> pd.DataFrame:
-        """As linhas de um bloco que a busca pede; aqui, as do período.
+        """As linhas de um bloco que a busca pede.
 
         Args:
             bloco: Linhas do arquivo, com as colunas do schema de saída, em texto.
@@ -303,11 +251,13 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         Returns:
             pd.DataFrame: As linhas que passam nos filtros.
         """
-        dia = bloco[self.coluna_data]
-        do_periodo: pd.DataFrame = bloco[
-            (dia >= kwargs['data_inicio']) & (dia <= (kwargs.get('data_fim') or "9999-12-31"))
-        ]
-        return do_periodo
+        ...
+
+    @staticmethod
+    @abstractmethod
+    def _nome_da_coluna(cabecalho: str) -> str:
+        """O nome, no schema de saída, de uma coluna do cabeçalho do arquivo."""
+        ...
 
     def _abrir(self, path: str) -> IO[bytes]:
         """Abre o CSV; a fonte que o publica num zip devolve o arquivo de dentro.
@@ -490,6 +440,87 @@ class ArquivosAnuaisScraper(ArquivoScraper):
     def _registro(local: Path) -> Path:
         """O ``.versao`` com a versão de um arquivo do cache."""
         return local.with_name(f"{local.name}.versao")
+
+
+class ArquivosAnuaisScraper(ArquivosEmCacheScraper):
+    """Base das fontes que publicam um CSV por ano.
+
+    O schema de entrada traz ``data_inicio``, obrigatória, e ``data_fim``. A fonte que se busca por outro período
+    sobrescreve :meth:`_anos_da_busca` e :meth:`_filtrar`, os únicos que leem as datas e a ``coluna_data``.
+    """
+
+    # Coluna do dia em que o registro entrou, em YYYY-MM-DD: o ano dela diz em que arquivo ele está.
+    coluna_data: ClassVar[str]
+
+    @abstractmethod
+    def _publicados(self) -> dict[int, ArquivoDoAno]:
+        """Os arquivos que a fonte publica: ano -> arquivo.
+
+        Returns:
+            dict[int, ArquivoDoAno]: Ao menos um.
+        """
+        ...
+
+    def _anos_da_busca(self, publicados: dict[int, ArquivoDoAno], **kwargs) -> range:
+        """Os anos pedidos; aqui, os de ``data_inicio`` a ``data_fim``, no máximo até o corrente.
+
+        Args:
+            publicados: Os arquivos da fonte, para a que vai só até o último deles.
+            **kwargs: Parâmetros já validados por ``raspar()``.
+
+        Returns:
+            range: Os anos, em ordem.
+        """
+        hoje = date.today().isoformat()
+        fim = min(kwargs.get('data_fim') or hoje, hoje)
+        return range(int(kwargs['data_inicio'][:4]), int(fim[:4]) + 1)
+
+    def _arquivos_da_busca(self, **kwargs) -> dict[int, ArquivoDoAno]:
+        """Os arquivos dos anos do período, em ordem.
+
+        Args:
+            **kwargs: Parâmetros já validados por ``raspar()``.
+
+        Returns:
+            dict[int, ArquivoDoAno]: Ano -> arquivo, ao menos um.
+
+        Raises:
+            ScraperError: Se nenhum ano do período tem arquivo.
+
+        Warns:
+            UserWarning: Se só parte dos anos do período tem arquivo.
+        """
+        publicados = self._publicados()
+        anos = self._anos_da_busca(publicados, **kwargs)
+        faltam = [ano for ano in anos if ano not in publicados]
+        if len(faltam) == len(anos):
+            raise ScraperError(
+                f"{self.nome_buscador}: {self.publicador} só publica arquivos de {min(publicados)} a "
+                f"{max(publicados)}, fora do período pedido."
+            )
+        if faltam:
+            warnings.warn(
+                f"{self.nome_buscador}: {self.publicador} não publica arquivo de {', '.join(map(str, faltam))}; o "
+                "resultado não traz registros desses anos.",
+                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            )
+        return {ano: publicados[ano] for ano in anos if ano in publicados}
+
+    def _filtrar(self, bloco: pd.DataFrame, **kwargs) -> pd.DataFrame:
+        """As linhas de um bloco que a busca pede; aqui, as do período.
+
+        Args:
+            bloco: Linhas do arquivo, com as colunas do schema de saída, em texto.
+            **kwargs: Parâmetros já validados por ``raspar()``.
+
+        Returns:
+            pd.DataFrame: As linhas que passam nos filtros.
+        """
+        dia = bloco[self.coluna_data]
+        do_periodo: pd.DataFrame = bloco[
+            (dia >= kwargs['data_inicio']) & (dia <= (kwargs.get('data_fim') or "9999-12-31"))
+        ]
+        return do_periodo
 
 
 def contem(coluna: pd.Series, termo: str, palavras_inteiras: bool = False) -> pd.Series:

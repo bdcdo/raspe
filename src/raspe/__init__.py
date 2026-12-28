@@ -3719,6 +3719,237 @@ def ans_nip(**kwargs: Any) -> scrapers.ScraperANSNip:
     return scrapers.ScraperANSNip(**kwargs)
 
 
+def inpi_patentes(**kwargs: Any) -> scrapers.ScraperINPIPatentes:
+    """
+    Cria um raspador para os pedidos de patente, dos microdados do INPI (BADEPI).
+
+    Um pedido por linha, com o título e as datas de depósito e de entrada no INPI.
+    A tabela inteira fica num cache local.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperINPIPatentes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.inpi_patentes().raspar(ano_inicio=2010, ano_fim=2013)
+    """
+    return scrapers.ScraperINPIPatentes(**kwargs)
+
+
+def inpi_patentes_depositantes(**kwargs: Any) -> scrapers.ScraperINPIPatentesDepositantes:
+    """
+    Cria um raspador para os depositantes dos pedidos de patente, dos microdados do INPI (BADEPI).
+
+    Traz o nome, também de pessoas físicas, o domicílio e o CNPJ. O documento de pessoa física fica fora.
+    A tabela inteira fica num cache local.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperINPIPatentesDepositantes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.inpi_patentes_depositantes().raspar(nome="universidade federal", uf="MG")
+    """
+    return scrapers.ScraperINPIPatentesDepositantes(**kwargs)
+
+
+def inpi_patentes_inventores(**kwargs: Any) -> scrapers.ScraperINPIPatentesInventores:
+    """
+    Cria um raspador para os inventores dos pedidos de patente, dos microdados do INPI (BADEPI).
+
+    Traz o nome e o domicílio. São pessoas físicas: o CPF, que o INPI mascara, fica fora.
+    A tabela inteira fica num cache local.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperINPIPatentesInventores: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.inpi_patentes_inventores().raspar(no_pedido="102012000290")
+    """
+    return scrapers.ScraperINPIPatentesInventores(**kwargs)
+
+
+def inpi_patentes_despachos(**kwargs: Any) -> scrapers.ScraperINPIPatentesDespachos:
+    """
+    Cria um raspador para os despachos dos pedidos de patente na RPI, dos microdados do INPI (BADEPI).
+
+    A concessão tem o código 16.1. Como só entram pedidos feitos desde 2000, faltam concessões nos primeiros anos.
+    A tabela inteira fica num cache local.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperINPIPatentesDespachos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.inpi_patentes_despachos().raspar(codigo_despacho="16.1", data_inicio="2020-01-01")
+    """
+    return scrapers.ScraperINPIPatentesDespachos(**kwargs)
+
+
+def inpi_patentes_ipc(**kwargs: Any) -> scrapers.ScraperINPIPatentesIPC:
+    """
+    Cria um raspador para as classificações (IPC) dos pedidos de patente, dos microdados do INPI (BADEPI).
+
+    Uma classificação por linha, com o campo tecnológico.
+    A tabela inteira fica num cache local.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperINPIPatentesIPC: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.inpi_patentes_ipc().raspar(ipc="A61K")
+    """
+    return scrapers.ScraperINPIPatentesIPC(**kwargs)
+
+
+def inpi_patentes_pct(**kwargs: Any) -> scrapers.ScraperINPIPatentesPCT:
+    """
+    Cria um raspador para os pedidos de patente que vieram pelo PCT, dos microdados do INPI (BADEPI).
+
+    Traz o número e as datas do pedido internacional e da publicação dele. Dispensa filtro.
+    A tabela inteira fica num cache local.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperINPIPatentesPCT: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.inpi_patentes_pct().raspar()
+    """
+    return scrapers.ScraperINPIPatentesPCT(**kwargs)
+
+
+def inpi_patentes_prioridades(**kwargs: Any) -> scrapers.ScraperINPIPatentesPrioridades:
+    """
+    Cria um raspador para as prioridades unionistas dos pedidos de patente, dos microdados do INPI (BADEPI).
+
+    Traz o número e o país do pedido de origem; a data não vem na base. Dispensa filtro.
+    A tabela inteira fica num cache local.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperINPIPatentesPrioridades: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.inpi_patentes_prioridades().raspar()
+    """
+    return scrapers.ScraperINPIPatentesPrioridades(**kwargs)
+
+
+def inpi_marcas(**kwargs: Any) -> scrapers.ScraperINPIMarcas:
+    """
+    Cria um raspador para os pedidos de registro de marca, dos microdados do INPI (BADEPI).
+
+    Um pedido por linha, com o nome da marca, a natureza, a apresentação e as datas.
+    A tabela inteira fica num cache local.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperINPIMarcas: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.inpi_marcas().raspar(ano_inicio=2024, titulo="café")
+    """
+    return scrapers.ScraperINPIMarcas(**kwargs)
+
+
+def inpi_marcas_depositantes(**kwargs: Any) -> scrapers.ScraperINPIMarcasDepositantes:
+    """
+    Cria um raspador para os depositantes dos pedidos de marca, dos microdados do INPI (BADEPI).
+
+    Traz o nome, também de pessoas físicas, o domicílio e o CNPJ. O documento de pessoa física fica fora.
+    A tabela inteira fica num cache local.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperINPIMarcasDepositantes: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.inpi_marcas_depositantes().raspar(nome="sociedade esportiva palmeiras")
+    """
+    return scrapers.ScraperINPIMarcasDepositantes(**kwargs)
+
+
+def inpi_marcas_despachos(**kwargs: Any) -> scrapers.ScraperINPIMarcasDespachos:
+    """
+    Cria um raspador para os despachos dos pedidos de marca na RPI, dos microdados do INPI (BADEPI).
+
+    A base traz só o código do despacho, sem a descrição.
+    A tabela inteira fica num cache local.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperINPIMarcasDespachos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.inpi_marcas_despachos().raspar(data_inicio="2025-01-01", data_fim="2025-01-31")
+    """
+    return scrapers.ScraperINPIMarcasDespachos(**kwargs)
+
+
+def inpi_marcas_classes(**kwargs: Any) -> scrapers.ScraperINPIMarcasClasses:
+    """
+    Cria um raspador para as classes de Nice dos pedidos de marca, dos microdados do INPI (BADEPI).
+
+    Uma classe por linha, com a edição da classificação e a situação.
+    A tabela inteira fica num cache local.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperINPIMarcasClasses: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.inpi_marcas_classes().raspar(classe_nice=41)
+    """
+    return scrapers.ScraperINPIMarcasClasses(**kwargs)
+
+
 def anvisa(**kwargs):
     """
     Cria um raspador para o portal ANVISALegis da ANVISA.
@@ -4039,6 +4270,17 @@ __all__ = [
     "cgu_recursos",
     "cgu_pedidos_textos",
     "cgu_recursos_textos",
+    "inpi_patentes",
+    "inpi_patentes_depositantes",
+    "inpi_patentes_inventores",
+    "inpi_patentes_despachos",
+    "inpi_patentes_ipc",
+    "inpi_patentes_pct",
+    "inpi_patentes_prioridades",
+    "inpi_marcas",
+    "inpi_marcas_depositantes",
+    "inpi_marcas_despachos",
+    "inpi_marcas_classes",
     "anvisa",
     # Utilitários
     "expand",

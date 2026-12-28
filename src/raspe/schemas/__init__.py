@@ -120,6 +120,24 @@ from .cgu import InputCGU, OutputCGUPedidos, OutputCGUPedidosTextos, OutputCGURe
 from .datalegis import InputDatalegis, OutputDatalegis
 from .drj import InputDRJ, OutputDRJ
 from .folha import InputFolha, OutputFolha
+from .inpi import (
+    InputINPI,
+    InputINPIDepositos,
+    InputINPIDespachos,
+    InputINPIMarcasClasses,
+    InputINPIPatentesIPC,
+    InputINPIPessoas,
+    OutputINPIDepositantes,
+    OutputINPIInventores,
+    OutputINPIMarcas,
+    OutputINPIMarcasClasses,
+    OutputINPIMarcasDespachos,
+    OutputINPIPatentes,
+    OutputINPIPatentesDespachos,
+    OutputINPIPatentesIPC,
+    OutputINPIPatentesPCT,
+    OutputINPIPatentesPrioridades,
+)
 from .ipea import InputIpea, OutputIpea
 from .nyt import InputNYT, OutputNYT
 from .presidencia import InputPresidencia, OutputPresidencia
@@ -412,6 +430,12 @@ __all__ = [
     "InputDRJ",
     "InputDatalegis",
     "InputFolha",
+    "InputINPI",
+    "InputINPIDepositos",
+    "InputINPIDespachos",
+    "InputINPIMarcasClasses",
+    "InputINPIPatentesIPC",
+    "InputINPIPessoas",
     "InputIpea",
     "InputNYT",
     "InputPresidencia",
@@ -554,6 +578,16 @@ __all__ = [
     "OutputDRJ",
     "OutputDatalegis",
     "OutputFolha",
+    "OutputINPIDepositantes",
+    "OutputINPIInventores",
+    "OutputINPIMarcas",
+    "OutputINPIMarcasClasses",
+    "OutputINPIMarcasDespachos",
+    "OutputINPIPatentes",
+    "OutputINPIPatentesDespachos",
+    "OutputINPIPatentesIPC",
+    "OutputINPIPatentesPCT",
+    "OutputINPIPatentesPrioridades",
     "OutputIpea",
     "OutputNYT",
     "OutputRaiz",
