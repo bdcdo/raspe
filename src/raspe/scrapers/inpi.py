@@ -18,9 +18,11 @@ import io
 import os
 import re
 import shutil
+import tempfile
 import warnings
 import zipfile
 from collections.abc import Collection
+from dataclasses import dataclass
 from pathlib import Path
 from typing import IO, Any, ClassVar
 
@@ -54,6 +56,7 @@ _VERSAO = re.compile(r"BADEPI em sua versão (\d+)[.\d]*")
 _DRIVE = re.compile(r"https://inpidrive\.inpi\.gov\.br/index\.php/s/\w+")
 # O fim do ZIP que traz o índice dele, com folga: o de patentes, o maior, tem menos de 1 KB.
 _FIM_DO_ZIP = 65_536
+_CNPJ = re.compile(r"[0-9A-Z]{12}[0-9]{2}")
 _PESOS_DO_CNPJ = (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 
 
@@ -71,14 +74,25 @@ def _so(bloco: pd.DataFrame, ficam: pd.Series) -> pd.DataFrame:
 
 
 def _e_cnpj(documento: str) -> bool:
-    """Diz se são 14 dígitos com os verificadores do CNPJ: o CPF completado com zeros não os fecha."""
-    if len(documento) != 14 or not documento.isdecimal() or not documento.strip("0"):
+    """Diz se é um CNPJ, também o alfanumérico: o CPF completado com zeros não fecha os dígitos verificadores."""
+    if not _CNPJ.fullmatch(documento) or not documento.strip("0"):
         return False
     for tamanho in (12, 13):
-        soma = sum(int(d) * peso for d, peso in zip(documento[:tamanho], _PESOS_DO_CNPJ[-tamanho:]))
+        soma = sum((ord(letra) - 48) * peso for letra, peso in zip(documento[:tamanho], _PESOS_DO_CNPJ[-tamanho:]))
         if soma * 10 % 11 % 10 != int(documento[tamanho]):
             return False
     return True
+
+
+@dataclass
+class _Trecho:
+    """A faixa de bytes que falta baixar; sem ``inicio``, são os últimos ``fim`` bytes do arquivo."""
+
+    inicio: int | None
+    fim: int
+
+    def __str__(self) -> str:
+        return f"bytes={'' if self.inicio is None else self.inicio}-{self.fim}"
 
 
 class _TabelaBADEPI(ArquivosEmCacheScraper):
@@ -144,12 +158,19 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
     def _arquivos_da_busca(self, **kwargs) -> dict[int, ArquivoDoAno]:
         """O ZIP do ativo, pela página da BADEPI."""
         if self._pagina.is_file() and self._conferido_ha_pouco(self._pagina):
-            return self._ler_pagina(self._pagina.read_bytes())
+            try:
+                return self._ler_pagina(self._pagina.read_bytes())
+            except ScraperError:
+                self.logger.warning(f"{self._pagina} não traz o arquivo de {self.ativo}; pedindo a página de novo")
         corpo = self._pedir_pagina().content
         # Lida antes de gravar: a página de manutenção não fica no cache.
         arquivos = self._ler_pagina(corpo)
         self._pagina.parent.mkdir(parents=True, exist_ok=True)
-        self._pagina.write_bytes(corpo)
+        # Gravada ao lado e trocada de uma vez: outro processo não lê a página pela metade.
+        with tempfile.TemporaryDirectory(suffix=".parcial", dir=self._pagina.parent) as pasta:
+            nova = Path(pasta) / self._pagina.name
+            nova.write_bytes(corpo)
+            nova.replace(self._pagina)
         return arquivos
 
     def _ler_pagina(self, html: bytes) -> dict[int, ArquivoDoAno]:
@@ -194,14 +215,16 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
                 tabela.
             requests.RequestException: Se o pedido falhar com outro erro HTTP ou de rede.
         """
-        self._baixar_trecho(url, destino, f"-{_FIM_DO_ZIP}", dica_404)
+        self._baixar_trecho(url, destino, _Trecho(None, _FIM_DO_ZIP), dica_404)
         try:
             with zipfile.ZipFile(destino) as z:
                 inicio = self._membro(z).header_offset
                 fim = min((i.header_offset for i in z.infolist() if i.header_offset > inicio), default=z.start_dir)
         except (*ERROS_DE_ZIP, ValueError) as erro:
-            raise ScraperError(f"{self.nome_buscador}: {url} não é um zip com a tabela {self.tabela} ({erro}).") from erro
-        return self._baixar_trecho(url, destino, f"{inicio}-{fim - 1}", dica_404)
+            raise ScraperError(
+                f"{self.nome_buscador}: {url} não é um zip com a tabela {self.tabela} ({erro})."
+            ) from erro
+        return self._baixar_trecho(url, destino, _Trecho(inicio, fim - 1), dica_404)
 
     def _membro(self, z: zipfile.ZipFile) -> zipfile.ZipInfo:
         """O CSV da tabela no ZIP, cujo nome começa pela versão (``badepiv12_ptn_deposito.csv``).
@@ -214,46 +237,71 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
             raise ValueError(f"o zip traz {len(achados)} arquivos {self.tabela}, e não um")
         return achados[0]
 
-    def _baixar_trecho(self, url: str, destino: str, faixa: str, dica_404: str) -> requests.Response:
+    def _baixar_trecho(self, url: str, destino: str, trecho: _Trecho, dica_404: str) -> requests.Response:
         """Grava um trecho de ``url`` na mesma posição em ``destino``.
+
+        Como no ``_baixar`` da base, a tentativa seguinte continua do último byte gravado, e começa outra rodada
+        enquanto a anterior avançar ao menos ``MINIMO_POR_RODADA`` bytes. Sem ETag, quem acusa o arquivo trocado no
+        meio é a soma de conferência do ZIP.
 
         Args:
             url: Endereço do arquivo.
             destino: Onde gravar; é criado, com o tamanho do arquivo inteiro, se não existe.
-            faixa: A faixa de bytes, como no cabeçalho ``Range``.
+            trecho: A faixa de bytes; o começo dela anda com o que foi gravado.
             dica_404: Ver :meth:`_baixar`.
 
         Returns:
-            requests.Response: A resposta, já fechada.
+            requests.Response: A última resposta, já fechada.
 
         Raises:
             ScraperError: Se o INPI não publica o arquivo ou não manda o trecho.
             requests.RequestException: Se o pedido falhar com outro erro HTTP ou de rede.
         """
-        r = self._com_retry(lambda: self._pedir_trecho(url, destino, faixa))
+        while True:
+            antes = trecho.inicio
+            try:
+                r = self._com_retry(lambda: self._pedir_trecho(url, destino, trecho))
+                break
+            except self.FALHAS_DE_REDE:
+                if antes is None or trecho.inicio is None or trecho.inicio - antes < self.MINIMO_POR_RODADA:
+                    raise
+                self.logger.warning(f"A conexão caiu no byte {trecho.inicio} de {url}; continuando dali")
         if r.status_code == 404:
             # O endereço pode ter mudado depois que a página foi guardada.
             self._pagina.unlink(missing_ok=True)
             raise ScraperError(f"{self.nome_buscador}: {self.publicador} não publica {url} (HTTP 404). {dica_404}")
         r.raise_for_status()
-        if r.status_code != 206:
-            raise ScraperError(
-                f"{self.nome_buscador}: {self.publicador} não devolveu o trecho pedido de {url} "
-                f"(HTTP {r.status_code}; manutenção ou bloqueio). Tente mais tarde."
-            )
         return r
 
-    def _pedir_trecho(self, url: str, destino: str, faixa: str) -> requests.Response:
-        """Faz o pedido de :meth:`_baixar_trecho` e grava o corpo, se ele é o trecho."""
-        cabecalhos = {"Range": f"bytes={faixa}", "Accept-Encoding": "identity"}
+    def _pedir_trecho(self, url: str, destino: str, trecho: _Trecho) -> requests.Response:
+        """Faz o pedido de :meth:`_baixar_trecho` e grava o corpo.
+
+        Raises:
+            ScraperError: Se a resposta é de sucesso, mas não é o trecho pedido.
+            requests.exceptions.ChunkedEncodingError: Se vieram menos bytes que o anunciado, o que o urllib3 1.x não
+                confere.
+        """
+        cabecalhos = {"Range": str(trecho), "Accept-Encoding": "identity"}
         with self.session.get(url, headers=cabecalhos, timeout=self.timeout, stream=True) as r:
-            posicao = re.fullmatch(r"bytes (\d+)-\d+/(\d+)", r.headers.get("Content-Range", ""))
-            if r.status_code == 206 and posicao:
-                with open(destino, "r+b" if os.path.exists(destino) else "w+b") as f:
-                    f.truncate(int(posicao[2]))
-                    f.seek(int(posicao[1]))
-                    for bloco in r.iter_content(chunk_size=self.BLOCO):
-                        f.write(bloco)
+            if r.status_code >= 400:
+                return r
+            faixa = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", r.headers.get("Content-Range", ""))
+            if r.status_code != 206 or faixa is None or trecho.inicio not in (None, int(faixa[1])):
+                raise ScraperError(
+                    f"{self.nome_buscador}: {self.publicador} não devolveu o trecho pedido de {url} "
+                    f"(HTTP {r.status_code}; manutenção ou bloqueio). Tente mais tarde."
+                )
+            posicao, ultimo, tamanho = map(int, faixa.groups())
+            with open(destino, "r+b" if os.path.exists(destino) else "w+b") as f:
+                f.truncate(tamanho)
+                f.seek(posicao)
+                for bloco in r.iter_content(chunk_size=self.BLOCO):
+                    f.write(bloco)
+                    posicao += len(bloco)
+                    if trecho.inicio is not None:
+                        trecho.inicio = posicao
+            if posicao != ultimo + 1:
+                raise requests.exceptions.ChunkedEncodingError(f"faltaram {ultimo + 1 - posicao} bytes de {url}")
             return r
 
     def _antes_de_guardar(self, path: str) -> None:
@@ -370,6 +418,11 @@ class _Pessoas(_TabelaBADEPI):
 
     schema_entrada = InputINPIPessoas
 
+    def _ajustar_colunas(self, bloco: pd.DataFrame) -> pd.DataFrame:
+        """Chama a coluna do documento de ``no_cnpj`` ou, nos inventores, em que ela vem vazia, a tira."""
+        ajustado = bloco.rename(columns={"no_cnpj_cpf": "no_cnpj"})
+        return ajustado if "no_cnpj" in self.colunas else ajustado.drop(columns="no_cnpj", errors="ignore")
+
     def _copiar(self, de: IO[bytes], para: IO[bytes]) -> None:
         """Copia o CSV sem os documentos que não são CNPJ de pessoa jurídica.
 
@@ -393,7 +446,9 @@ class _Pessoas(_TabelaBADEPI):
             tipo = nomes.index("cd_tipo_pfpj") if "cd_tipo_pfpj" in nomes else None
             escritor = csv.writer(saida, delimiter=";")
             escritor.writerow(cabecalho)
-            for linha in linhas:
+            for linha in filter(None, linhas):
+                if len(linha) != len(nomes):
+                    raise ValueError(f"a linha {linhas.line_num} tem {len(linha)} campos, e não {len(nomes)}")
                 if tipo is None or linha[tipo] == "F" or not _e_cnpj(linha[documento].strip()):
                     linha[documento] = ""
                 escritor.writerow(linha)
@@ -408,16 +463,6 @@ class _Pessoas(_TabelaBADEPI):
         return bloco
 
 
-class _Depositantes(_Pessoas):
-    """A tabela de depositantes de um ativo."""
-
-    schema_saida = OutputINPIDepositantes
-
-    def _ajustar_colunas(self, bloco: pd.DataFrame) -> pd.DataFrame:
-        """Chama de ``no_cnpj`` a coluna do documento, que no cache só traz CNPJ."""
-        return bloco.rename(columns={"no_cnpj_cpf": "no_cnpj"})
-
-
 class _Despachos(_TabelaBADEPI):
     """A tabela de despachos publicados na RPI sobre os pedidos de um ativo."""
 
@@ -426,9 +471,9 @@ class _Despachos(_TabelaBADEPI):
     def _filtrar(self, bloco: pd.DataFrame, **kwargs) -> pd.DataFrame:
         """Corta também pela data da revista e pelo código do despacho."""
         bloco = super()._filtrar(bloco, **kwargs)
-        if data_inicio := kwargs.get('data_inicio'):
+        if data_inicio := str(kwargs.get('data_inicio') or '').strip():
             bloco = _so(bloco, bloco['dt_publicacao'].str[:10] >= data_inicio)
-        if data_fim := kwargs.get('data_fim'):
+        if data_fim := str(kwargs.get('data_fim') or '').strip():
             bloco = _so(bloco, bloco['dt_publicacao'].str[:10] <= data_fim)
         if codigo := kwargs.get('codigo_despacho'):
             bloco = _so(bloco, _um_de(bloco['cd_despach_rpi'], codigo))
@@ -445,10 +490,11 @@ class ScraperINPIPatentes(_Depositos):
     coluna_titulo = "nm_titulo_patente"
 
 
-class ScraperINPIPatentesDepositantes(_Depositantes):
+class ScraperINPIPatentesDepositantes(_Pessoas):
     """Depositantes dos pedidos de patente (861.190 linhas na versão 12)."""
 
     nome = "INPI_PATENTES_DEPOSITANTES"
+    schema_saida = OutputINPIDepositantes
     ativo = "Patentes"
     tabela = "ptn_depositante"
 
@@ -460,10 +506,6 @@ class ScraperINPIPatentesInventores(_Pessoas):
     schema_saida = OutputINPIInventores
     ativo = "Patentes"
     tabela = "ptn_inventor"
-
-    def _ajustar_colunas(self, bloco: pd.DataFrame) -> pd.DataFrame:
-        """Tira a coluna do documento, que no cache vem vazia."""
-        return bloco.drop(columns="no_cnpj_cpf")
 
 
 class ScraperINPIPatentesDespachos(_Despachos):
@@ -516,7 +558,7 @@ class ScraperINPIPatentesIPC(_TabelaBADEPI):
 
 
 class ScraperINPIPatentesPCT(_TabelaBADEPI):
-    """Pedidos de patente que vieram pelo PCT (281.840 linhas na versão 12), só os da numeração de 2012 em diante."""
+    """Pedidos de patente do PCT (281.840 linhas na versão 12), só os da numeração de 2012 em diante."""
 
     nome = "INPI_PATENTES_PCT"
     schema_saida = OutputINPIPatentesPCT
@@ -525,7 +567,7 @@ class ScraperINPIPatentesPCT(_TabelaBADEPI):
 
 
 class ScraperINPIPatentesPrioridades(_TabelaBADEPI):
-    """Prioridades unionistas dos pedidos de patente (387.410 linhas na versão 12), só os da numeração de 2012 em diante.
+    """Prioridades dos pedidos de patente (387.410 linhas na versão 12), só os da numeração de 2012 em diante.
 
     A coluna ``DT_PEDIDO_ORIGEM``, que seria a data da prioridade, repete o número do pedido de origem em todas as
     linhas. O raspador a deixa fora.
@@ -539,7 +581,7 @@ class ScraperINPIPatentesPrioridades(_TabelaBADEPI):
 
     def _ajustar_colunas(self, bloco: pd.DataFrame) -> pd.DataFrame:
         """Tira a coluna da data, que não traz data."""
-        return bloco.drop(columns="dt_pedido_origem")
+        return bloco.drop(columns="dt_pedido_origem", errors="ignore")
 
 
 class ScraperINPIMarcas(_Depositos):
@@ -552,10 +594,11 @@ class ScraperINPIMarcas(_Depositos):
     coluna_titulo = "nm_titulo_marca"
 
 
-class ScraperINPIMarcasDepositantes(_Depositantes):
+class ScraperINPIMarcasDepositantes(_Pessoas):
     """Depositantes dos pedidos de marca (5.207.702 linhas na versão 12)."""
 
     nome = "INPI_MARCAS_DEPOSITANTES"
+    schema_saida = OutputINPIDepositantes
     ativo = "Marcas"
     tabela = "mrc_depositante"
 

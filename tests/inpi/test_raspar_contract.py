@@ -12,11 +12,12 @@ import zipfile
 from collections.abc import Callable
 
 import pytest
+import requests
 import responses
 
 import raspe
 from raspe.exceptions import ScraperError, ValidationError
-from raspe.scrapers.inpi import _e_cnpj
+from raspe.scrapers.inpi import _e_cnpj, _Trecho
 from tests._helpers import load_sample_bytes
 
 PAGINA = "https://www.gov.br/inpi/pt-br/inpi-data/dados-e-series-temporais/badepi"
@@ -172,6 +173,7 @@ def test_filtros_das_demais_tabelas(raspador):
     despachos = raspador("inpi_marcas_despachos")
     assert despachos.raspar(codigo_despacho=["ipas158", "DESP000"])["cd_despach_rpi"].tolist() == ["DESP000", "IPAS158"]
     assert len(despachos.raspar(data_inicio="2010-03-02", data_fim="02/03/2010")) == 3
+    assert len(despachos.raspar(data_inicio="2010-03-02", data_fim=" ")) == 3
     assert despachos.raspar(data_inicio="2010-03-03").empty and despachos.raspar(data_fim="2010-03-01").empty
 
 
@@ -208,7 +210,8 @@ def test_documento_do_inventor_nao_sai_nem_fica_no_cache(raspador, tmp_path):
 
 @pytest.mark.parametrize(("documento", "valido"), [
     ("11222333000181", True), ("00000000000191", True), ("11222333000182", False), ("11222333000191", False),
-    ("00000000000000", False), ("00012345678909", False), ("12345678909", False), ("***000000**", False), ("", False),
+    ("00000000000000", False), ("00012345678909", False), ("12ABC34501DE35", True), ("12ABC34501DE36", False),
+    ("12345678909", False), ("***000000**", False), ("", False),
 ])
 def test_cnpj(documento, valido):
     assert _e_cnpj(documento) is valido
@@ -258,8 +261,15 @@ def test_resposta_que_nao_e_o_trecho(raspador, tmp_path):
 
 @pytest.mark.parametrize(("fabrica", "ptn", "erro"), [
     pytest.param("inpi_patentes_pct", b"nada" * 50, "não é um zip", id="nao-e-zip"),
-    pytest.param("inpi_patentes_inventores", _alterar("ptn_inventor", lambda corpo: corpo.replace(b"NO_CNPJ_CPF", b"DOCUMENTO")),
-                 "o cabeçalho mudou", id="coluna-nova-de-pessoa"),
+    pytest.param(
+        "inpi_patentes_inventores",
+        _alterar("ptn_inventor", lambda corpo: corpo.replace(b"NO_CNPJ_CPF", b"DOCUMENTO")),
+        "o cabeçalho mudou", id="coluna-nova-de-pessoa",
+    ),
+    pytest.param(
+        "inpi_patentes_inventores", _alterar("ptn_inventor", lambda corpo: corpo + b"PI0300009;1\r\n"),
+        "tem 2 campos", id="linha-cortada",
+    ),
     pytest.param("inpi_patentes", _alterar("ptn_deposito", lambda corpo: corpo.decode("cp1252").encode()),
                  "mudou de cp1252 para UTF-8", id="codificacao"),
 ])
@@ -281,6 +291,8 @@ def test_pagina_sem_o_arquivo_nao_fica_no_cache(raspador, tmp_path):
 
 @pytest.mark.parametrize(("fabrica", "parametros"), [
     ("inpi_patentes", {}), ("inpi_marcas", {"titulo": " "}), ("inpi_marcas_despachos", {}),
+    ("inpi_marcas_despachos", {"data_inicio": " "}), ("inpi_marcas_classes", {"classe_nice": 0}),
+    ("inpi_marcas_classes", {"classe_nice": [41, 46]}),
     ("inpi_patentes", {"ano_inicio": 1999}), ("inpi_patentes", {"ano_inicio": 2013, "ano_fim": 2010}),
     ("inpi_marcas_despachos", {"data_inicio": "2013-01-01", "data_fim": "2010-01-01"}),
 ])
@@ -294,3 +306,80 @@ def test_recusa_antes_do_pedido(raspador, fabrica, parametros):
 def test_erro_de_tipo_chama_o_conjunto_de_lista(raspador):
     with pytest.raises(ValidationError, match="lista de inteiros"):
         raspador("inpi_marcas_classes").raspar(classe_nice={"a": 1})
+
+
+@responses.activate
+def test_download_cortado_continua_de_onde_parou(raspador, mocker):
+    """A primeira resposta da tabela vem pela metade; a segunda tentativa pede só o resto."""
+    registrar()
+    zip_inteiro = _amostra("badepiv12_ptn.zip")
+    pct = raspador("inpi_patentes_pct")
+    pedir = pct.session.get
+    cortes = []
+
+    def get(url, **kwargs):
+        r = pedir(url, **kwargs)
+        faixa = kwargs.get("headers", {}).get("Range", "")
+        if url == PATENTES and not faixa.startswith("bytes=-") and not cortes:
+            cortes.append(faixa)
+            corpo = r.content
+            mocker.patch.object(r, "iter_content", return_value=iter([corpo[:50]]))
+        return r
+
+    mocker.patch.object(pct.session, "get", side_effect=get)
+    assert len(pct.raspar()) == 3
+    with zipfile.ZipFile(io.BytesIO(zip_inteiro)) as z:
+        inicio = z.getinfo("badepiv12_ptn_pct.csv").header_offset
+    assert [faixa.split("-")[0] for faixa in pedidos(PATENTES)[1:]] == [f"bytes={inicio}", f"bytes={inicio + 50}"]
+
+
+@responses.activate
+def test_corte_que_se_repete_segue_em_outra_rodada_so_se_avancar(raspador, mocker):
+    registrar()
+    pct = raspador("inpi_patentes_pct")
+    mocker.patch.object(pct, "MINIMO_POR_RODADA", 3)
+    trecho = _Trecho(0, 9)
+    vezes = []
+
+    def cortado(url, destino, trecho):
+        vezes.append(trecho.inicio)
+        trecho.inicio += 1 if trecho.inicio < 4 else 0
+        raise requests.exceptions.ChunkedEncodingError("corte")
+
+    mocker.patch.object(pct, "_pedir_trecho", side_effect=cortado)
+    with pytest.raises(requests.exceptions.ChunkedEncodingError):
+        pct._baixar_trecho(PATENTES, "destino", trecho, "")
+    assert vezes == [0, 1, 2, 3, 4, 4]
+
+
+@pytest.mark.parametrize("faixa", [None, "bytes 0-0/*"])
+@responses.activate
+def test_trecho_sem_content_range_e_erro_claro(raspador, faixa):
+    responses.add(responses.GET, PAGINA, body=_amostra("pagina.html"), content_type="text/html")
+    responses.add(responses.GET, PATENTES, status=206, body=b"x", headers={"Content-Range": faixa} if faixa else {})
+    with pytest.raises(ScraperError, match="não devolveu o trecho pedido"):
+        raspador("inpi_patentes_pct").raspar()
+
+
+@responses.activate
+def test_linha_em_branco_no_fim_nao_conta(raspador):
+    registrar(ptn=_alterar("ptn_inventor", lambda corpo: corpo + b"\r\n"))
+    assert len(raspador("inpi_patentes_inventores").raspar(nome="pessoa")) == 3
+
+
+@responses.activate
+def test_coluna_da_data_de_prioridade_com_outro_nome(raspador, tmp_path):
+    registrar(ptn=_alterar("ptn_prioridade", lambda corpo: corpo.replace(b"DT_PEDIDO_ORIGEM", b"DT_PRIORIDADE")))
+    with pytest.raises(ScraperError, match="o cabeçalho mudou"):
+        raspador("inpi_patentes_prioridades").raspar()
+    assert not list(tmp_path.rglob("ptn_prioridade.zip.versao"))
+
+
+@responses.activate
+def test_pagina_guardada_sem_o_ativo_e_pedida_de_novo(raspador, tmp_path):
+    registrar()
+    (tmp_path / "inpi").mkdir()
+    (tmp_path / "inpi" / "badepi.html").write_bytes(_amostra("pagina.html").replace(b">Patentes<", b"><"))
+    assert not raspador("inpi_patentes_pct").raspar().empty
+    assert len(pedidos(PAGINA)) == 1
+    assert not list(tmp_path.rglob("*.parcial"))

@@ -884,30 +884,38 @@ _REGISTROS = (
         scrapers.ScraperINPIPatentes, schemas.InputINPIDepositos, schemas.OutputINPIPatentes, "inpi", _INPI_PATENTES,
     ),
     Registro(
-        scrapers.ScraperINPIPatentesDepositantes, schemas.InputINPIPessoas, schemas.OutputINPIDepositantes, "inpi", _INPI_PATENTES,
+        scrapers.ScraperINPIPatentesDepositantes, schemas.InputINPIPessoas,
+        schemas.OutputINPIDepositantes, "inpi", _INPI_PATENTES,
     ),
     Registro(
-        scrapers.ScraperINPIPatentesInventores, schemas.InputINPIPessoas, schemas.OutputINPIInventores, "inpi", _INPI_PATENTES,
+        scrapers.ScraperINPIPatentesInventores, schemas.InputINPIPessoas,
+        schemas.OutputINPIInventores, "inpi", _INPI_PATENTES,
     ),
     Registro(
-        scrapers.ScraperINPIPatentesDespachos, schemas.InputINPIDespachos, schemas.OutputINPIPatentesDespachos, "inpi", _INPI_PATENTES,
+        scrapers.ScraperINPIPatentesDespachos, schemas.InputINPIDespachos,
+        schemas.OutputINPIPatentesDespachos, "inpi", _INPI_PATENTES,
     ),
     Registro(
-        scrapers.ScraperINPIPatentesIPC, schemas.InputINPIPatentesIPC, schemas.OutputINPIPatentesIPC, "inpi", _INPI_PATENTES,
+        scrapers.ScraperINPIPatentesIPC, schemas.InputINPIPatentesIPC,
+        schemas.OutputINPIPatentesIPC, "inpi", _INPI_PATENTES,
     ),
     Registro(scrapers.ScraperINPIPatentesPCT, schemas.InputINPI, schemas.OutputINPIPatentesPCT, "inpi", _INPI_PATENTES),
     Registro(
-        scrapers.ScraperINPIPatentesPrioridades, schemas.InputINPI, schemas.OutputINPIPatentesPrioridades, "inpi", _INPI_PATENTES,
+        scrapers.ScraperINPIPatentesPrioridades, schemas.InputINPI,
+        schemas.OutputINPIPatentesPrioridades, "inpi", _INPI_PATENTES,
     ),
     Registro(scrapers.ScraperINPIMarcas, schemas.InputINPIDepositos, schemas.OutputINPIMarcas, "inpi", _INPI_MARCAS),
     Registro(
-        scrapers.ScraperINPIMarcasDepositantes, schemas.InputINPIPessoas, schemas.OutputINPIDepositantes, "inpi", _INPI_MARCAS,
+        scrapers.ScraperINPIMarcasDepositantes, schemas.InputINPIPessoas,
+        schemas.OutputINPIDepositantes, "inpi", _INPI_MARCAS,
     ),
     Registro(
-        scrapers.ScraperINPIMarcasDespachos, schemas.InputINPIDespachos, schemas.OutputINPIMarcasDespachos, "inpi", _INPI_MARCAS,
+        scrapers.ScraperINPIMarcasDespachos, schemas.InputINPIDespachos,
+        schemas.OutputINPIMarcasDespachos, "inpi", _INPI_MARCAS,
     ),
     Registro(
-        scrapers.ScraperINPIMarcasClasses, schemas.InputINPIMarcasClasses, schemas.OutputINPIMarcasClasses, "inpi", _INPI_MARCAS,
+        scrapers.ScraperINPIMarcasClasses, schemas.InputINPIMarcasClasses,
+        schemas.OutputINPIMarcasClasses, "inpi", _INPI_MARCAS,
     ),
     Registro(scrapers.ScraperANVISA, schemas.InputDatalegis, schemas.OutputDatalegis, "datalegis", _PARSE_HTML),
 )

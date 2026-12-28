@@ -1,8 +1,12 @@
 """Schemas das tabelas do INPI com os microdados de patentes e marcas (``raspe.inpi_*()``)."""
 
+from typing import Annotated
+
 from pydantic import Field, model_validator
 
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, TextoMaiusculo
+
+_Classe = Annotated[int, Field(ge=1, le=45)]
 
 
 class InputINPI(InputBase):
@@ -24,7 +28,7 @@ class _ComFiltro(InputINPI):
     @model_validator(mode="after")
     def _exigir_filtro(self) -> "_ComFiltro":
         """Recusa a busca sem nenhum filtro; a lista vazia é filtro."""
-        if all(valor in (None, "") for valor in self.model_dump().values()):
+        if all(valor is None or not str(valor).strip() for valor in self.model_dump().values()):
             raise ValueError(
                 f"informe ao menos um filtro ({', '.join(type(self).model_fields)}): a tabela inteira pode não caber "
                 "na memória."
@@ -87,7 +91,7 @@ class InputINPIDespachos(_ComFiltro, IntervaloDatasMixin):
 class InputINPIMarcasClasses(_ComFiltro):
     """Parâmetros de ``ScraperINPIMarcasClasses.raspar()``."""
 
-    classe_nice: int | frozenset[int] | None = Field(
+    classe_nice: _Classe | frozenset[_Classe] | None = Field(
         default=None, description="Número da classe de Nice, de 1 a 45, ou uma lista deles.", examples=[41]
     )
 

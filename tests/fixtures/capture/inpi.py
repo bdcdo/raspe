@@ -77,7 +77,8 @@ TABELAS: dict[type[_TabelaBADEPI], tuple[Caso, ...]] = {
     ScraperINPIPatentesPCT: (_igual("DT_OMPI", ""),),
     ScraperINPIPatentesPrioridades: (),
     ScraperINPIMarcas: (
-        _igual("ANO", "2003"), _igual("TP_ENTRADA", "T"), _igual("DS_NATUREZ_MARCA", "Marca de Serviço"), _igual("CD_APRESEN_MARCA", "D"),
+        _igual("ANO", "2003"), _igual("TP_ENTRADA", "T"), _igual("DS_NATUREZ_MARCA", "Marca de Serviço"),
+        _igual("CD_APRESEN_MARCA", "D"),
         _igual("NM_TITULO_MARCA", ""), _titulo_com("\n"),
     ),
     ScraperINPIMarcasDepositantes: (FISICA, JURIDICA, _igual("NO_ORDEM", ""), _igual("NO_ORDEM", "2")),
@@ -105,7 +106,9 @@ def _escolher(linhas: Iterable[dict], casos: tuple[Caso, ...]) -> list[dict]:
 
 def _titulo(original: str, n: int, marca: bool) -> str:
     """Um título fictício com os caracteres do original que o CSV trata de modo especial."""
-    partes = {";": "; COM PONTO E VÍRGULA", '"': ' "COM ASPAS"', "\n": " \nSEGUNDA LINHA", "“": " “COM ASPAS CURVAS”"}
+    partes = {
+        ";": "; COM PONTO E VÍRGULA", '"': ' "COM ASPAS"', "\n": " \nSEGUNDA LINHA", "“": " “COM ASPAS CURVAS”",
+    }
     nome = "MARCA FICTÍCIA" if marca else "FILTRO FICTÍCIO"
     return f"{nome} {n}" + "".join(parte for sinal, parte in partes.items() if sinal in original)
 
