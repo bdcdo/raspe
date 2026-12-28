@@ -24,10 +24,9 @@ import pytest
 
 from raspe.abstract_scraper import AbstractScraper
 from raspe.api_scraper import APIScraper
+from raspe.arquivo_scraper import ArquivosAnuaisScraper
 from raspe.base_scraper import BaseScraper
-from raspe.scrapers.ans_nip import ScraperANSNip
 from raspe.scrapers.camara_arquivos import ScraperCamaraArquivos
-from raspe.scrapers.cgu import ScraperCGUPedidos, ScraperCGUPedidosTextos, ScraperCGURecursos, ScraperCGURecursosTextos
 from tests.schemas.test_schema_coverage import ENTRADAS
 
 
@@ -93,17 +92,14 @@ def _chaves_da_classe(base: type) -> set[str]:
     return {chave for chave in map(_chave_literal, ast.walk(arvore)) if chave is not None}
 
 
-# Raspador -> chaves que só um método da base lê, método que o raspador sobrescreve sem chamar a base.
+# Raspador, ou a base de vários -> chaves que só um método da base lê, método que ele sobrescreve sem chamar
+# a base.
 # A leitura de AST vê o fonte de toda a MRO e não sabe disso.
 SOBRESCRITAS: dict[type[AbstractScraper], tuple[str, set[str]]] = {
     # Um arquivo por pedido: o _download_data próprio não pagina.
     ScraperCamaraArquivos: ("_download_data", {"paginas"}),
     # Lê do cache os arquivos anuais: o _coletar próprio nem chama o _download_data.
-    ScraperANSNip: ("_coletar", {"paginas"}),
-    ScraperCGUPedidos: ("_coletar", {"paginas"}),
-    ScraperCGUPedidosTextos: ("_coletar", {"paginas"}),
-    ScraperCGURecursos: ("_coletar", {"paginas"}),
-    ScraperCGURecursosTextos: ("_coletar", {"paginas"}),
+    ArquivosAnuaisScraper: ("_coletar", {"paginas"}),
 }
 
 
@@ -118,7 +114,8 @@ def test_sobrescrita_ainda_vale(classe):
 @pytest.mark.parametrize("classe", list(ENTRADAS), ids=lambda classe: classe.__name__)
 def test_kwargs_lidos_sao_os_campos_do_schema(classe):
     campos = set(ENTRADAS[classe].model_fields)
-    lidas = parametros_lidos(classe) - SOBRESCRITAS.get(classe, ("", set()))[1]
+    sem_leitor = {chave for base in classe.__mro__ if base in SOBRESCRITAS for chave in SOBRESCRITAS[base][1]}
+    lidas = parametros_lidos(classe) - sem_leitor
     nome = classe.__name__
     assert lidas - campos == set(), f"{nome} lê kwargs que o schema não declara: {sorted(lidas - campos)}"
     assert campos - lidas == set(), f"o schema de {nome} declara campos que ninguém lê: {sorted(campos - lidas)}"

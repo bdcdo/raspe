@@ -259,6 +259,7 @@ def test_resposta_que_nao_e_zip_levanta_e_nao_fica_no_cache(tmp_path):
 @pytest.mark.parametrize(("corpo", "motivo"), [
     (lambda: _amostra("Recursos_Reclamacoes_csv_2025.zip"), "traz 0 arquivos Pedidos"),
     (lambda: _trocado("Pedidos_csv_2025.zip", "FoiProrrogado", "Prorrogado"), "o cabeçalho mudou"),
+    (lambda: _trocado("Pedidos_csv_2025.zip", "01/03/2025", "2025.03.01"), "data_registro fora do formato"),
 ])
 @responses.activate(assert_all_requests_are_fired=True)
 def test_zip_diferente_do_esperado_levanta(tmp_path, corpo, motivo):
@@ -275,7 +276,7 @@ def test_copia_estragada_no_cache_e_baixada_de_novo(tmp_path):
     raspador.raspar(**ANO_2025)
     (tmp_path / "cgu" / "Pedidos_csv_2025.zip").write_bytes(b"cortado")
 
-    with pytest.raises(ScraperError, match="não é um zip"):
+    with pytest.raises(ScraperError, match="BadZipFile"):
         raspador.raspar(**ANO_2025)
 
     assert len(raspador.raspar(**ANO_2025)) == 7

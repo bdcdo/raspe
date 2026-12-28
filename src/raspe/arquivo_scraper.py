@@ -125,6 +125,13 @@ class ArquivoScraper(BaseScraper):
             )
         return r
 
+    def _conferir_resposta(self, r: requests.Response) -> None:
+        """Levanta erro se a resposta é um bloqueio que a fonte reconhece pelos cabeçalhos; aqui, nada.
+
+        Args:
+            r: A resposta, ainda sem o corpo.
+        """
+
     def _pedir_e_gravar(
         self, url: str, destino: str, retomada: dict[str, str], etag_local: str = ""
     ) -> requests.Response:
@@ -144,10 +151,13 @@ class ArquivoScraper(BaseScraper):
                 veio um trecho que não é a continuação do gravado.
         """
         inicio = _tamanho(destino) if retomada else 0
-        cabecalhos = {"If-None-Match": etag_local} if etag_local else {}
+        cabecalhos: dict[str, str] = {}
         if inicio:
             cabecalhos = {**retomada, "Range": f"bytes={inicio}-"}
+        elif etag_local:
+            cabecalhos = {"If-None-Match": etag_local}
         with self.session.get(url, headers=cabecalhos, timeout=self.timeout, stream=True) as r:
+            self._conferir_resposta(r)
             continua = r.status_code == 206 and r.headers.get("Content-Range", "").startswith(f"bytes {inicio}-")
             if r.status_code == 416 or (r.status_code == 206 and not continua):
                 retomada.clear()
@@ -212,8 +222,6 @@ class ArquivosAnuaisScraper(ArquivoScraper):
     # Por quantas horas a cópia conferida pelo ETag vale sem novo pedido, na fonte que refaz os arquivos em hora certa.
     HORAS_SEM_CONFERIR: ClassVar[int] = 0
     DICA_404: ClassVar[str] = "O arquivo pode ter saído do portal."
-    # O registro da cópia que veio sem ETag: vale pelas mesmas horas, e depois o arquivo é baixado de novo.
-    SEM_ETAG = "sem ETag"
     # Linhas lidas por vez: o filtro corta cada bloco antes de juntá-los, e o ano inteiro não fica na memória.
     LINHAS_POR_BLOCO = 50_000
 
@@ -236,14 +244,14 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         """O nome, no schema de saída, de uma coluna do cabeçalho do arquivo."""
         ...
 
-    def _arquivos_da_busca(self, **kwargs) -> list[ArquivoDoAno]:
+    def _arquivos_da_busca(self, **kwargs) -> dict[int, ArquivoDoAno]:
         """Os arquivos dos anos do período, em ordem.
 
         Args:
             **kwargs: Parâmetros já validados por ``raspar()``.
 
         Returns:
-            list[ArquivoDoAno]: Ao menos um.
+            dict[int, ArquivoDoAno]: Ano -> arquivo, ao menos um.
 
         Raises:
             ScraperError: Se nenhum ano do período tem arquivo.
@@ -267,7 +275,7 @@ class ArquivosAnuaisScraper(ArquivoScraper):
                 "resultado não traz registros desses anos.",
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )
-        return [publicados[ano] for ano in anos if ano in publicados]
+        return {ano: publicados[ano] for ano in anos if ano in publicados}
 
     def _filtrar(self, bloco: pd.DataFrame, **kwargs) -> pd.DataFrame:
         """As linhas de um bloco que a busca pede; aqui, as do período.
@@ -358,15 +366,12 @@ class ArquivosAnuaisScraper(ArquivoScraper):
             UserWarning: Se o arquivo que falta é o do ano corrente e há outros no resultado.
         """
         blocos: list[pd.DataFrame] = []
-        arquivos = self._arquivos_da_busca(**kwargs)
-        ano_corrente = str(date.today().year)
-        for arquivo in arquivos:
+        for ano, arquivo in self._arquivos_da_busca(**kwargs).items():
             try:
                 caminho = self._em_cache(arquivo)
             except _NaoPublicado as erro:
                 # Na virada do ano, o arquivo novo demora a sair, e a falta dele não derruba os anos já lidos.
-                do_ano_corrente = arquivo is arquivos[-1] and (kwargs.get('data_fim') or ano_corrente) >= ano_corrente
-                if not blocos or not do_ano_corrente:
+                if not blocos or ano != date.today().year:
                     raise
                 warnings.warn(f"{erro} O resultado não traz registros desse ano.",
                               stacklevel=nivel_de_pilha_fora_do_pacote())
@@ -408,8 +413,11 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         pasta = self.pasta_cache / (self.pasta_da_fonte or self.nome.lower())
         local = pasta / arquivo.url.rsplit("/", 1)[1]
         registro = self._registro(local)
-        no_cache = registro.read_text(encoding="utf-8") if local.is_file() and registro.is_file() else ""
-        if no_cache and (arquivo.versao == no_cache or (arquivo.versao is None and self._conferido_ha_pouco(registro))):
+        no_cache = registro.read_text(encoding="utf-8") if local.is_file() and registro.is_file() else None
+        # O registro vazio é o da cópia que veio sem ETag: vale pelas mesmas horas, e depois é baixada de novo.
+        if no_cache is not None and (
+            no_cache == arquivo.versao if arquivo.versao else self._conferido_ha_pouco(registro)
+        ):
             self.logger.debug(f"{local.name} não mudou no portal; lendo do cache")
             return local
         pasta.mkdir(parents=True, exist_ok=True)
@@ -420,7 +428,7 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         parcial = os.path.join(temporaria, local.name)
         try:
             self.logger.info(f"Baixando {arquivo.url}")
-            etag_local = no_cache if arquivo.versao is None and no_cache != self.SEM_ETAG else ""
+            etag_local = "" if arquivo.versao else no_cache or ""
             r = self._baixar(arquivo.url, parcial, self.DICA_404, etag_local)
             if r.status_code == 304:
                 registro.touch()
@@ -429,7 +437,7 @@ class ArquivosAnuaisScraper(ArquivoScraper):
             # Sem o registro, o arquivo não vale como cache: uma queda entre os dois passos só o baixa de novo.
             registro.unlink(missing_ok=True)
             os.replace(parcial, local)
-            registro.write_text(arquivo.versao or r.headers.get("ETag") or self.SEM_ETAG, encoding="utf-8")
+            registro.write_text(arquivo.versao or r.headers.get("ETag", ""), encoding="utf-8")
         finally:
             shutil.rmtree(temporaria, ignore_errors=True)
         return local

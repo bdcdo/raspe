@@ -9,6 +9,7 @@ O erro de um item, que o ``_parse_page`` pula para não perder os demais, sobe p
 import ast
 import inspect
 import textwrap
+import zipfile
 from collections.abc import Callable
 from pathlib import Path
 
@@ -50,7 +51,7 @@ def _construir(classe: type[AbstractScraper]) -> AbstractScraper:
 def test_pagina_ilegivel_leva_o_erro_original_ao_scraper_error(classe: type[AbstractScraper], mocker, tmp_path):
     raspador = _construir(classe)
     # Bytes que não são UTF-8 nem ZIP: a leitura falha com UnicodeDecodeError ou, na CGU, ao abrir o ZIP.
-    esperado = ValueError if issubclass(classe, _TabelaCGU) else UnicodeDecodeError
+    esperado = zipfile.BadZipFile if issubclass(classe, _TabelaCGU) else UnicodeDecodeError
     (tmp_path / f"pagina_00001.{raspador.type.lower()}").write_bytes(b"\xff\xfe\x00 quebrado")
     with pytest.raises(ScraperError, match=rf"pagina_00001\.\w+ \({esperado.__name__}: ") as erro:
         raspador._parse_data(str(tmp_path))

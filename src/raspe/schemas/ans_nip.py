@@ -1,13 +1,11 @@
 """Schemas de ``raspe.ans_nip().raspar()``: demandas de consumidores tratadas pela NIP da ANS."""
 
-from datetime import date
+from pydantic import Field
 
-from pydantic import Field, model_validator
-
-from .base import Dia, IntervaloDatasMixin, OutputRaiz, TextoAparado
+from .base import Dia, OutputRaiz, PeriodoDeArquivosAnuaisMixin, TextoAparado
 
 
-class InputANSNip(IntervaloDatasMixin):
+class InputANSNip(PeriodoDeArquivosAnuaisMixin):
     """Parâmetros de ``ScraperANSNip.raspar()``.
 
     ``data_inicio`` é obrigatória: os arquivos de todos os anos somam mais de 1 GB.
@@ -20,11 +18,6 @@ class InputANSNip(IntervaloDatasMixin):
             "Obrigatória."
         ),
         examples=["2013-01-01"],
-    )
-    data_fim: Dia | None = Field(
-        default=None,
-        description="Último dia do período, nos mesmos formatos; sem ela, vai até hoje.",
-        examples=["2018-10-31"],
     )
     operadora: TextoAparado = Field(
         default="",
@@ -42,16 +35,6 @@ class InputANSNip(IntervaloDatasMixin):
         ),
         examples=["reembolso", "Mensalidades e Reajustes"],
     )
-
-    @model_validator(mode="after")
-    def _exigir_inicio(self) -> "InputANSNip":
-        """Recusa a busca sem ``data_inicio``, que baixaria todos os anos, e a que começa no futuro."""
-        inicio = str(self.data_inicio or "").strip()
-        if not inicio:
-            raise ValueError("informe 'data_inicio': os arquivos de todos os anos somam mais de 1 GB.")
-        if inicio > date.today().isoformat():
-            raise ValueError(f"'data_inicio' ({inicio}) está no futuro.")
-        return self
 
 
 class OutputANSNip(OutputRaiz):

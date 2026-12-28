@@ -31,6 +31,12 @@ from ..schemas.cgu import InputCGU, OutputCGUPedidos, OutputCGUPedidosTextos, Ou
 _TABELAS = re.compile(r"\d+_(Pedidos|Recursos|Recursos_Reclamacoes)_csv_\d+\.csv")
 
 
+def _em_iso(coluna: pd.Series) -> pd.Series:
+    """Passa de DD/MM/YYYY para YYYY-MM-DD; o que não é data fica como está."""
+    em_iso: pd.Series = coluna.str.replace(r"^(\d\d)/(\d\d)/(\d{4})$", r"\3-\2-\1", regex=True)
+    return em_iso
+
+
 class _TabelaCGU(ArquivosAnuaisScraper):
     """Um dos CSVs dos ZIPs anuais da CGU.
 
@@ -81,27 +87,20 @@ class _TabelaCGU(ArquivosAnuaisScraper):
         """Passa para snake_case (``IdPedido`` vira ``id_pedido``)."""
         return nome_de_coluna(cabecalho)
 
-    def _pedir_e_gravar(
-        self, url: str, destino: str, retomada: dict[str, str], etag_local: str = ""
-    ) -> requests.Response:
-        """O da base, que levanta ``RateLimitError`` se a resposta é o captcha do firewall.
+    def _conferir_resposta(self, r: requests.Response) -> None:
+        """Levanta ``RateLimitError`` se a resposta é o captcha do firewall.
 
         Args:
-            url: Endereço do arquivo.
-            destino: Onde gravar.
-            retomada: Ver a base.
-            etag_local: Ver a base.
+            r: A resposta, ainda sem o corpo.
 
         Raises:
             RateLimitError: Se o portal pediu captcha. Diferente de outros portais, aqui ele passa com espera.
         """
-        r = super()._pedir_e_gravar(url, destino, retomada, etag_local)
         if "x-amzn-waf-action" in r.headers:
             raise RateLimitError(
-                f"{self.nome_buscador}: a CGU pediu captcha em {url}, o que faz depois de muitos pedidos seguidos. "
+                f"{self.nome_buscador}: a CGU pediu captcha em {r.url}, o que faz depois de muitos pedidos seguidos. "
                 "Espere uns 10 minutos e rode a busca de novo: os anos já baixados estão no cache."
             )
-        return r
 
     def _antes_de_guardar(self, path: str) -> None:
         """Refaz o ZIP só com as tabelas que os raspadores leem, sem os dados dos solicitantes.
@@ -114,7 +113,11 @@ class _TabelaCGU(ArquivosAnuaisScraper):
         """
         limpo = f"{path}.limpo"
         try:
-            with zipfile.ZipFile(path) as origem, zipfile.ZipFile(limpo, "w", zipfile.ZIP_DEFLATED) as saida:
+            # Nível 1: o padrão (6) leva sete vezes mais tempo para um ZIP só um quarto menor.
+            with (
+                zipfile.ZipFile(path) as origem,
+                zipfile.ZipFile(limpo, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as saida,
+            ):
                 for item in origem.infolist():
                     if _TABELAS.fullmatch(item.filename):
                         with origem.open(item) as de, saida.open(item.filename, "w", force_zip64=True) as para:
@@ -135,30 +138,37 @@ class _TabelaCGU(ArquivosAnuaisScraper):
             IO[bytes]: O CSV.
 
         Raises:
-            ValueError: Se o arquivo não é um ZIP ou não traz a tabela.
+            zipfile.BadZipFile: Se o arquivo não é um ZIP.
+            ValueError: Se ele não traz a tabela.
         """
-        try:
-            with zipfile.ZipFile(path) as arquivo:
-                nomes = [nome for nome in arquivo.namelist() if re.fullmatch(rf"\d+_{self.membro}_csv_\d+\.csv", nome)]
-                if len(nomes) != 1:
-                    raise ValueError(f"o zip traz {len(nomes)} arquivos {self.membro}, e não um")
-                return arquivo.open(nomes[0])
-        except zipfile.BadZipFile as erro:
-            raise ValueError("não é um zip") from erro
+        with zipfile.ZipFile(path) as arquivo:
+            nomes = [nome for nome in arquivo.namelist() if (m := _TABELAS.fullmatch(nome)) and m[1] == self.membro]
+            if len(nomes) != 1:
+                raise ValueError(f"o zip traz {len(nomes)} arquivos {self.membro}, e não um")
+            return arquivo.open(nomes[0])
 
     def _blocos(self, path: str) -> Iterator[pd.DataFrame]:
-        """Os blocos da base, com as datas em YYYY-MM-DD.
+        """Os blocos da base, com a data que o filtro lê em YYYY-MM-DD.
 
         Args:
             path: O ZIP do cache.
 
         Yields:
             pd.DataFrame: Um bloco de linhas, em texto.
+
+        Raises:
+            ValueError: Se uma data de registro não é DD/MM/YYYY: o filtro a tiraria do resultado sem aviso.
         """
         for bloco in super()._blocos(path):
-            for coluna in ("data_registro", "prazo_atendimento", "data_resposta"):
-                bloco[coluna] = bloco[coluna].str.replace(r"^(\d\d)/(\d\d)/(\d{4})$", r"\3-\2-\1", regex=True)
+            dia = _em_iso(bloco[self.coluna_data])
+            if not dia.str.fullmatch(r"\d{4}-\d\d-\d\d").eq(True).all():
+                raise ValueError(f"há {self.coluna_data} fora do formato DD/MM/YYYY")
+            bloco[self.coluna_data] = dia
             yield bloco
+
+    def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
+        """O da base, com as outras datas em YYYY-MM-DD, convertidas só nas linhas que passaram no filtro."""
+        return super()._tipar(df.assign(**{nome: _em_iso(df[nome]) for nome in ("prazo_atendimento", "data_resposta")}))
 
     def _filtrar(self, bloco: pd.DataFrame, **kwargs) -> pd.DataFrame:
         """Corta pelo período e pelo órgão.

@@ -1,13 +1,11 @@
 """Schemas das tabelas da CGU com os pedidos de acesso à informação (``raspe.cgu_*()``)."""
 
-from datetime import date
+from pydantic import Field
 
-from pydantic import Field, model_validator
-
-from .base import Dia, IntervaloDatasMixin, OutputRaiz, TextoAparado
+from .base import Dia, OutputRaiz, PeriodoDeArquivosAnuaisMixin, TextoAparado
 
 
-class InputCGU(IntervaloDatasMixin):
+class InputCGU(PeriodoDeArquivosAnuaisMixin):
     """Parâmetros de ``raspar()`` nas tabelas da CGU: o período, com ``data_inicio`` obrigatória, e o órgão."""
 
     data_inicio: Dia | None = Field(
@@ -17,11 +15,6 @@ class InputCGU(IntervaloDatasMixin):
         ),
         examples=["2012-01-01"],
     )
-    data_fim: Dia | None = Field(
-        default=None,
-        description="Último dia do período, nos mesmos formatos; sem ela, vai até hoje.",
-        examples=["2016-12-31"],
-    )
     orgao: TextoAparado = Field(
         default="",
         description=(
@@ -29,16 +22,6 @@ class InputCGU(IntervaloDatasMixin):
         ),
         examples=["inss", "ministério da saúde"],
     )
-
-    @model_validator(mode="after")
-    def _exigir_inicio(self) -> "InputCGU":
-        """Recusa a busca sem ``data_inicio``, que baixaria todos os anos, e a que começa no futuro."""
-        inicio = str(self.data_inicio or "").strip()
-        if not inicio:
-            raise ValueError("informe 'data_inicio': cada ano do período é um arquivo a baixar.")
-        if inicio > date.today().isoformat():
-            raise ValueError(f"'data_inicio' ({inicio}) está no futuro.")
-        return self
 
 
 class _PedidoCGU(OutputRaiz):

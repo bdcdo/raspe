@@ -377,6 +377,26 @@ class IntervaloDatasMixin(InputBase):
         return self
 
 
+class PeriodoDeArquivosAnuaisMixin(IntervaloDatasMixin):
+    """Período nas fontes com um arquivo por ano (``ArquivosAnuaisScraper``): ``data_inicio`` é obrigatória."""
+
+    data_fim: Dia | None = Field(
+        default=None,
+        description="Último dia do período, nos mesmos formatos; sem ela, vai até hoje.",
+        examples=["2016-12-31"],
+    )
+
+    @model_validator(mode="after")
+    def _exigir_inicio(self) -> "PeriodoDeArquivosAnuaisMixin":
+        """Recusa a busca sem ``data_inicio``, que baixaria todos os anos, e a que começa no futuro."""
+        inicio = str(self.data_inicio or "").strip()
+        if not inicio:
+            raise ValueError("informe 'data_inicio': cada ano do período é um arquivo a baixar.")
+        if inicio > date.today().isoformat():
+            raise ValueError(f"'data_inicio' ({inicio}) está no futuro.")
+        return self
+
+
 class AnoMixin(InputBase):
     """Filtro por ano. Schemas concretos redeclaram o campo para dizer o que o ano filtra."""
 
