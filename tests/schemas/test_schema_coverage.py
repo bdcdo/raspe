@@ -854,6 +854,22 @@ _REGISTROS = (
     Registro(scrapers.ScraperSaudeLegis, schemas.InputSaudeLegis, schemas.OutputSaudeLegis, "saudelegis", _PARSE_HTML),
     Registro(scrapers.ScraperANS, schemas.InputDatalegis, schemas.OutputDatalegis, "datalegis", _PARSE_HTML),
     Registro(
+        scrapers.ScraperCGUPedidos, schemas.InputCGU, schemas.OutputCGUPedidos, "cgu",
+        ("raspar/Pedidos_csv_2024.zip", "raspar/Pedidos_csv_2025.zip"),
+    ),
+    Registro(
+        scrapers.ScraperCGURecursos, schemas.InputCGU, schemas.OutputCGURecursos, "cgu",
+        ("raspar/Recursos_Reclamacoes_csv_2025.zip", "raspar/Recursos_Reclamacoes_csv_2026.zip"),
+    ),
+    Registro(
+        scrapers.ScraperCGUPedidosTextos, schemas.InputCGU, schemas.OutputCGUPedidosTextos, "cgu",
+        ("raspar/Arquivos_csv_2025.zip", "raspar/Arquivos_csv_2015.zip"),
+    ),
+    Registro(
+        scrapers.ScraperCGURecursosTextos, schemas.InputCGU, schemas.OutputCGURecursosTextos, "cgu",
+        ("raspar/Arquivos_csv_2025.zip", "raspar/Arquivos_csv_2015.zip"),
+    ),
+    Registro(
         scrapers.ScraperANSNip, schemas.InputANSNip, schemas.OutputANSNip, "ans_nip",
         ("raspar/2011.csv", "raspar/2012.csv", "raspar/2014.csv"),
     ),

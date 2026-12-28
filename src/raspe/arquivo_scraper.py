@@ -5,15 +5,18 @@ cortou. :class:`ArquivosAnuaisScraper` serve às fontes com um arquivo por ano: 
 cache local e só baixa de novo o que mudou no portal.
 """
 
+import csv
 import os
 import shutil
+import string
 import tempfile
+import time
 import warnings
 from abc import abstractmethod
 from collections.abc import Iterator
 from datetime import date
 from pathlib import Path
-from typing import Any, ClassVar, Literal, NamedTuple
+from typing import IO, Any, ClassVar, Literal, NamedTuple
 
 import pandas as pd
 import requests
@@ -22,6 +25,9 @@ from .base_scraper import BaseScraper
 from .exceptions import ScraperError
 from .schemas.base import _dtype, sem_caixa_nem_acento
 from .utils import nivel_de_pilha_fora_do_pacote
+
+# O que não conta como texto nas pontas de uma célula: os espaços, o não separável e o caractere nulo.
+_BRANCOS = f"{string.whitespace}\xa0\x00"
 
 
 def _e_html(r: requests.Response) -> bool:
@@ -66,7 +72,7 @@ class ArquivoScraper(BaseScraper):
         """Um arquivo é uma página só."""
         return 1
 
-    def _baixar(self, url: str, destino: str, dica_404: str) -> None:
+    def _baixar(self, url: str, destino: str, dica_404: str, etag_local: str = "") -> requests.Response:
         """Grava o corpo de ``url`` em ``destino``, aos pedaços.
 
         A Câmara, por exemplo, corta o download que passa de uns 20 segundos (``ChunkedEncodingError``). O
@@ -78,6 +84,10 @@ class ArquivoScraper(BaseScraper):
             url: Endereço do arquivo.
             destino: Onde gravar.
             dica_404: O que dizer a quem pediu, se a fonte não publica o arquivo.
+            etag_local: ETag da cópia que quem chama já tem. Se ainda é a do servidor, nada vem (304).
+
+        Returns:
+            requests.Response: A última resposta, já fechada: 200 ou 206, ou 304 se a cópia local vale.
 
         Raises:
             ScraperError: Se a fonte não publica o arquivo (404) ou devolve uma página HTML.
@@ -88,7 +98,7 @@ class ArquivoScraper(BaseScraper):
         while True:
             antes = _tamanho(destino)
             try:
-                r = self._com_retry(lambda: self._pedir_e_gravar(url, destino, retomada))
+                r = self._com_retry(lambda: self._pedir_e_gravar(url, destino, retomada, etag_local))
                 break
             except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError):
                 if not retomada or _tamanho(destino) - antes < self.MINIMO_POR_RODADA:
@@ -102,8 +112,11 @@ class ArquivoScraper(BaseScraper):
                 f"{self.nome_buscador}: {self.publicador} devolveu uma página HTML em vez de {url} "
                 "(manutenção ou bloqueio). Tente mais tarde."
             )
+        return r
 
-    def _pedir_e_gravar(self, url: str, destino: str, retomada: dict[str, str]) -> requests.Response:
+    def _pedir_e_gravar(
+        self, url: str, destino: str, retomada: dict[str, str], etag_local: str = ""
+    ) -> requests.Response:
         """Pede o arquivo, ou o que falta dele, e grava o corpo em ``destino``; a resposta sai fechada.
 
         Args:
@@ -112,6 +125,7 @@ class ArquivoScraper(BaseScraper):
             retomada: O ``If-Range`` com o ETag do que já está em ``destino``, preenchido aqui para
                 o pedido seguinte. Vazio, o arquivo vem do começo. Se o arquivo mudou no servidor,
                 o ``If-Range`` faz vir o novo inteiro (200), e não o fim dele (206).
+            etag_local: Ver :meth:`_baixar`.
 
         Raises:
             requests.exceptions.ChunkedEncodingError: Se o corpo veio de tamanho diferente do
@@ -119,7 +133,9 @@ class ArquivoScraper(BaseScraper):
                 veio um trecho que não é a continuação do gravado.
         """
         inicio = _tamanho(destino) if retomada else 0
-        cabecalhos = {**retomada, "Range": f"bytes={inicio}-"} if inicio else {}
+        cabecalhos = {"If-None-Match": etag_local} if etag_local else {}
+        if inicio:
+            cabecalhos = {**retomada, "Range": f"bytes={inicio}-"}
         with self.session.get(url, headers=cabecalhos, timeout=self.timeout, stream=True) as r:
             continua = r.status_code == 206 and r.headers.get("Content-Range", "").startswith(f"bytes {inicio}-")
             if r.status_code == 416 or (r.status_code == 206 and not continua):
@@ -153,11 +169,12 @@ class ArquivoDoAno(NamedTuple):
 
     Atributos:
         url: Endereço do arquivo.
-        versao: O que muda quando o portal refaz o arquivo (a data dele na listagem).
+        versao: O que muda quando o portal refaz o arquivo (a data dele na listagem). Sem ela, vale o
+            ETag da resposta, conferido num pedido por arquivo.
     """
 
     url: str
-    versao: str
+    versao: str | None = None
 
 
 class ArquivosAnuaisScraper(ArquivoScraper):
@@ -174,9 +191,16 @@ class ArquivosAnuaisScraper(ArquivoScraper):
     """
 
     nome: ClassVar[str]
+    # Pasta do cache, quando várias tabelas leem os mesmos arquivos; vazia, é o nome da tabela.
+    pasta_da_fonte: ClassVar[str] = ""
     # Coluna do dia em que o registro entrou, em YYYY-MM-DD: o ano dela diz em que arquivo ele está.
     coluna_data: ClassVar[str]
     CODIFICACAO: ClassVar[str] = "utf-8-sig"
+    # Como o CSV usa as aspas (constante do módulo ``csv``).
+    ASPAS: ClassVar[Literal[0, 3]] = csv.QUOTE_MINIMAL
+    # Por quantas horas a cópia conferida pelo ETag vale sem novo pedido, na fonte que refaz os arquivos em hora certa.
+    HORAS_SEM_CONFERIR: ClassVar[int] = 0
+    DICA_404: ClassVar[str] = "O arquivo pode ter saído do portal."
     # Linhas lidas por vez: o filtro corta cada bloco antes de juntá-los, e o ano inteiro não fica na memória.
     LINHAS_POR_BLOCO = 50_000
 
@@ -248,6 +272,24 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         ]
         return do_periodo
 
+    def _abrir(self, path: str) -> IO[bytes]:
+        """Abre o CSV; a fonte que o publica num zip devolve o arquivo de dentro.
+
+        Args:
+            path: O arquivo do cache.
+
+        Returns:
+            IO[bytes]: O CSV.
+        """
+        return open(path, "rb")
+
+    def _antes_de_guardar(self, path: str) -> None:
+        """Muda o arquivo baixado antes de ele entrar no cache; aqui, nada.
+
+        Args:
+            path: O arquivo, ainda fora do lugar definitivo.
+        """
+
     def _blocos(self, path: str) -> Iterator[pd.DataFrame]:
         """Lê o CSV, ``LINHAS_POR_BLOCO`` linhas por vez, com as colunas do schema de saída.
 
@@ -260,13 +302,13 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         Raises:
             ValueError: Se o cabeçalho não é o esperado.
         """
-        with pd.read_csv(
-            path, sep=";", dtype=str, keep_default_na=False, na_values=[""], encoding=self.CODIFICACAO,
-            chunksize=self.LINHAS_POR_BLOCO,
+        with self._abrir(path) as arquivo, pd.read_csv(
+            arquivo, sep=";", dtype=str, keep_default_na=False, na_values=[""], encoding=self.CODIFICACAO,
+            quoting=self.ASPAS, chunksize=self.LINHAS_POR_BLOCO,
         ) as leitor:
             for bloco in leitor:
                 bloco.columns = bloco.columns.map(self._nome_da_coluna)
-                if list(bloco.columns) != self.colunas:
+                if sorted(bloco.columns) != sorted(self.colunas):
                     raise ValueError(f"o cabeçalho mudou: {list(bloco.columns)}")
                 yield bloco
 
@@ -276,13 +318,14 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         tipadas: dict[str, pd.Series] = {}
         for nome, campo in self.schema_saida.model_fields.items():
             dtype = _dtype(campo.annotation)
-            tipadas[nome] = self._aparar(df[nome]) if dtype is None else pd.to_numeric(df[nome]).astype(dtype)
+            aparada = self._aparar(df[nome])
+            tipadas[nome] = aparada if dtype is None else pd.to_numeric(aparada).astype(dtype)
         return pd.DataFrame(tipadas)
 
     @staticmethod
     def _aparar(coluna: pd.Series) -> pd.Series:
-        """Tira o espaço das pontas; o texto que fica vazio vira nulo."""
-        aparada: pd.Series = coluna.astype(object).str.strip()
+        """Tira das pontas o espaço e o caractere nulo, que a CGU põe na célula vazia; o texto vazio vira nulo."""
+        aparada: pd.Series = coluna.astype(object).str.strip(_BRANCOS)
         com_nulo: pd.Series = aparada.where(aparada != "", None)
         return com_nulo
 
@@ -335,10 +378,11 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         Returns:
             Path: O arquivo no cache.
         """
-        pasta = self.pasta_cache / self.nome.lower()
+        pasta = self.pasta_cache / (self.pasta_da_fonte or self.nome.lower())
         local = pasta / arquivo.url.rsplit("/", 1)[1]
         registro = self._registro(local)
-        if local.is_file() and registro.is_file() and registro.read_text(encoding="utf-8") == arquivo.versao:
+        no_cache = registro.read_text(encoding="utf-8") if local.is_file() and registro.is_file() else ""
+        if no_cache and (arquivo.versao == no_cache or (arquivo.versao is None and self._conferido_ha_pouco(registro))):
             self.logger.debug(f"{local.name} não mudou no portal; lendo do cache")
             return local
         pasta.mkdir(parents=True, exist_ok=True)
@@ -348,14 +392,22 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         parcial = os.path.join(temporaria, local.name)
         try:
             self.logger.info(f"Baixando {arquivo.url}")
-            self._baixar(arquivo.url, parcial, "O arquivo pode ter saído do portal.")
+            r = self._baixar(arquivo.url, parcial, self.DICA_404, no_cache if arquivo.versao is None else "")
+            if r.status_code == 304:
+                registro.touch()
+                return local
+            self._antes_de_guardar(parcial)
             # Sem o registro, o arquivo não vale como cache: uma queda entre os dois passos só o baixa de novo.
             registro.unlink(missing_ok=True)
             os.replace(parcial, local)
-            registro.write_text(arquivo.versao, encoding="utf-8")
+            registro.write_text(arquivo.versao or r.headers.get("ETag", ""), encoding="utf-8")
         finally:
             shutil.rmtree(temporaria, ignore_errors=True)
         return local
+
+    def _conferido_ha_pouco(self, registro: Path) -> bool:
+        """Diz se a cópia foi baixada ou conferida há menos de ``HORAS_SEM_CONFERIR`` horas."""
+        return time.time() - registro.stat().st_mtime < self.HORAS_SEM_CONFERIR * 3600
 
     @staticmethod
     def _registro(local: Path) -> Path:

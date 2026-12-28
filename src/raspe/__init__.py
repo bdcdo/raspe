@@ -3590,6 +3590,91 @@ def ans(**kwargs):
     return scrapers.ScraperANS(**kwargs)
 
 
+def cgu_pedidos(**kwargs: Any) -> scrapers.ScraperCGUPedidos:
+    """
+    Cria um raspador para os pedidos de acesso à informação do Fala.BR, dos dados abertos da CGU.
+
+    Lê os arquivos anuais, de 2012 em diante, com órgão, datas, decisão e motivo da negativa.
+    Eles ficam num cache local, sem os dados dos solicitantes.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperCGUPedidos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.cgu_pedidos().raspar(data_inicio="2012-01-01", data_fim="2016-12-31")
+    """
+    return scrapers.ScraperCGUPedidos(**kwargs)
+
+
+def cgu_recursos(**kwargs: Any) -> scrapers.ScraperCGURecursos:
+    """
+    Cria um raspador para os recursos e reclamações dos pedidos de acesso à informação, dos dados abertos da CGU.
+
+    Lê os arquivos anuais, de 2012 em diante, com instância, razão do recurso e resultado.
+    Eles ficam num cache local, sem os dados dos solicitantes.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperCGURecursos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.cgu_recursos().raspar(data_inicio="2016-01-01", data_fim="2016-12-31", orgao="inss")
+    """
+    return scrapers.ScraperCGURecursos(**kwargs)
+
+
+def cgu_pedidos_textos(**kwargs: Any) -> scrapers.ScraperCGUPedidosTextos:
+    """
+    Cria um raspador para os pedidos da Busca LAI, com o texto do pedido e da resposta, dos dados abertos da CGU.
+
+    Lê os arquivos anuais, de 2015 em diante. São parte do total de ``raspe.cgu_pedidos()``, e o
+    arquivo de um ano tem de 48 MB (2015) a 92 MB (2025).
+    Eles ficam num cache local, sem os dados dos solicitantes.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperCGUPedidosTextos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.cgu_pedidos_textos().raspar(data_inicio="2024-01-01", data_fim="2024-03-31")
+    """
+    return scrapers.ScraperCGUPedidosTextos(**kwargs)
+
+
+def cgu_recursos_textos(**kwargs: Any) -> scrapers.ScraperCGURecursosTextos:
+    """
+    Cria um raspador para os recursos da Busca LAI, com o texto do recurso e da resposta, dos dados abertos da CGU.
+
+    Lê os arquivos anuais, de 2015 em diante, do mesmo arquivo de ``raspe.cgu_pedidos_textos()``.
+    Eles ficam num cache local, sem os dados dos solicitantes.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperCGURecursosTextos: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.cgu_recursos_textos().raspar(data_inicio="2024-01-01", data_fim="2024-03-31")
+    """
+    return scrapers.ScraperCGURecursosTextos(**kwargs)
+
+
 def ans_nip(**kwargs: Any) -> scrapers.ScraperANSNip:
     """
     Cria um raspador para as demandas de consumidores tratadas pela NIP, dos dados abertos da ANS.
@@ -3928,6 +4013,10 @@ __all__ = [
     "saudelegis",
     "ans",
     "ans_nip",
+    "cgu_pedidos",
+    "cgu_recursos",
+    "cgu_pedidos_textos",
+    "cgu_recursos_textos",
     "anvisa",
     # Utilitários
     "expand",

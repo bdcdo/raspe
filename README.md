@@ -244,6 +244,8 @@ Todas as fontes seguem o mesmo padrão: crie o raspador e chame `.raspar(pesquis
 | **SaudeLegis** | `raspe.saudelegis()` | Normas do Ministério da Saúde (requer browser) |
 | **ANS** | `raspe.ans()` | Atos da Agência Nacional de Saúde (requer browser) |
 | ANS (reclamações) | `raspe.ans_nip()` | Demandas de consumidores contra operadoras de planos de saúde tratadas pela NIP, de 2011 em diante, pelos dados abertos da ANS |
+| CGU (Fala.BR) | `raspe.cgu_pedidos()`, `raspe.cgu_recursos()` | Todos os pedidos de acesso à informação e os recursos, de 2012 em diante, pelos dados abertos da CGU |
+| CGU (Busca LAI) | `raspe.cgu_pedidos_textos()`, `raspe.cgu_recursos_textos()` | Os pedidos e recursos publicados na Busca LAI, com o texto do pedido e da resposta, de 2015 em diante |
 | **ANVISA** | `raspe.anvisa()` | Atos da Agência de Vigilância Sanitária (requer browser) |
 
 **Paginação e vários termos.** Os raspadores HTTP de busca por termo aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: coletam todas as páginas até um limite interno e recebem um termo por chamada.
@@ -466,6 +468,33 @@ df = raspe.ans_nip().raspar(data_inicio="2024-01-01", operadora="326305")
 - **Lacunas.** `natureza_nip` vem nula até 2013 e em parte de 2014. `idade_beneficiario` vem como a ANS a publica, com valores impossíveis (negativos e acima de 110).
 - **Resposta do beneficiário.** `resposta_beneficiario` nula e `Ausência de resposta` querem dizer o mesmo: conte as duas ao calcular a taxa de resposta.
 - **Dados pessoais.** As linhas não trazem nome nem CPF, mas trazem idade, sexo, município e o número do processo. Em município pequeno, essa combinação pode identificar a pessoa: ao publicar, agregue ou retire essas colunas.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### CGU: pedidos de acesso à informação (Fala.BR)
+
+Quatro tabelas dos [arquivos anuais da CGU](https://buscalai.cgu.gov.br/DownloadDados/DownloadDados), uma linha por pedido ou recurso:
+
+```python
+import raspe
+
+# Todos os pedidos e recursos, sem os textos (de 2012 em diante)
+pedidos = raspe.cgu_pedidos().raspar(data_inicio="2012-01-01", data_fim="2016-12-31")
+recursos = raspe.cgu_recursos().raspar(data_inicio="2024-01-01", orgao="inss")
+
+# Os da Busca LAI, com o texto do pedido, do recurso e da resposta (de 2015 em diante)
+pedidos = raspe.cgu_pedidos_textos().raspar(data_inicio="2025-01-01", data_fim="2025-12-31", orgao="ministério da saúde")
+recursos = raspe.cgu_recursos_textos().raspar(data_inicio="2025-01-01", data_fim="2025-12-31")
+```
+
+- `data_inicio` (obrigatória) e `data_fim`: data de registro do pedido ou do recurso.
+- `orgao`: parte da sigla ou do nome do órgão que recebeu o pedido, sem contar caixa e acentos. Nos recursos, também é o órgão do pedido, e não o que julgou.
+- **Motivo da negativa.** Filtre `decisao == "Acesso Negado"` e use `especificacao_decisao`, que traz o motivo em todos os anos. `motivo_negativa_acesso` só aparece em parte dos negados, desde abril de 2025, em texto livre.
+- **Estados e municípios.** Desde 2020 `cgu_pedidos()` inclui pedidos a órgãos estaduais e municipais. Para comparar com anos anteriores, filtre `esfera == "Federal"`.
+- **A Busca LAI é parte do total:** 71.116 dos 102.423 pedidos de 2015. Para contar, use `cgu_pedidos()`. O ZIP do ano tem 48 MB em 2015 e 92 MB em 2025 e serve às duas tabelas de textos.
+- **Cache.** Os arquivos ficam em `~/.cache/raspe`; para usar outra pasta, passe `pasta_cache="..."`. A CGU os refaz todo dia, também os de anos fechados: a cópia vale por 12 horas e depois só é baixada de novo se mudou. Guarde a data da coleta.
+- **Captcha.** O portal pede captcha depois de umas dezenas de pedidos em poucos minutos, e a busca levanta `RateLimitError`. Espere uns 10 minutos e rode de novo: os anos já baixados estão no cache.
+- **Dados pessoais.** A CGU publica, no mesmo ZIP, nascimento, gênero, escolaridade, profissão e município dos solicitantes. O raspador não lê essa tabela e a retira antes de guardar o arquivo. Os textos da Busca LAI podem trazer dados pessoais que a CGU não tirou: reveja-os antes de publicar.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

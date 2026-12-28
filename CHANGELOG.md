@@ -11,6 +11,11 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionado `raspe.ans_nip()`, com as demandas de consumidores contra operadoras de planos de saúde tratadas pela NIP,
   dos arquivos anuais de dados abertos da ANS (de 2011 em diante), com filtro de período, operadora e assunto. Os
   arquivos ficam num cache local (`~/.cache/raspe`), e só o que mudou no portal é baixado de novo (#217).
+- Adicionados `raspe.cgu_pedidos()` e `raspe.cgu_recursos()`, com todos os pedidos de acesso à informação do Fala.BR e
+  os recursos, dos arquivos anuais de dados abertos da CGU (de 2012 em diante), e `raspe.cgu_pedidos_textos()` e
+  `raspe.cgu_recursos_textos()`, com os da Busca LAI e o texto do pedido, do recurso e da resposta (de 2015 em
+  diante). Todos filtram por período e órgão e usam o mesmo cache local; os dados dos solicitantes que vêm nos arquivos
+  não são lidos nem guardados (#216).
 - Adicionado `raspe.carf()`, com os acórdãos do CARF e dos antigos Conselhos de Contribuintes (ementa, decisão e
   todos os filtros do portal), e `raspe.carf_inteiro_teor()`, com o PDF do inteiro teor em bytes. `exportacao=True`
   traz até 100 mil acórdãos num pedido só. Um aviso lembra que o filtro de data deixa de fora os acórdãos que o
