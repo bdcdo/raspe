@@ -3,8 +3,7 @@
 from pydantic import Field
 
 from .base import InputBase, OutputRaiz, campo_de_ids
-
-_URL = "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127"
+from .camara_proposicoes_detalhes import _INTEIRO_TEOR
 
 
 class InputCamaraProposicoesInteiroTeor(InputBase):
@@ -18,7 +17,7 @@ class InputCamaraProposicoesInteiroTeor(InputBase):
     url_inteiro_teor: str | list[str] | None = campo_de_ids(
         "Endereço do inteiro teor, como a coluna `url_inteiro_teor` de `raspe.camara_proposicoes_detalhes()` e do "
         "arquivo `proposicoes` de `raspe.camara_arquivos()`.",
-        _URL,
+        _INTEIRO_TEOR,
     )
 
 
@@ -30,7 +29,7 @@ class OutputCamaraProposicoesInteiroTeor(OutputRaiz):
     )
     url_inteiro_teor: str | None = Field(
         description="Endereço do inteiro teor, o pedido ou o que a API dá; nulo se a proposição não o tem.",
-        examples=[_URL],
+        examples=[_INTEIRO_TEOR],
     )
     situacao: str = Field(
         description=(

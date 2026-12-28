@@ -16,11 +16,10 @@ Cenários capturados em 28/12/2026, com o código do arquivo no nome:
 - ``999999999.html`` — arquivo que não existe, só com o trecho do aviso.
 """
 
-from raspe.scrapers.camara_proposicoes_inteiro_teor import ScraperCamaraProposicoesInteiroTeor
+from raspe.scrapers.camara_proposicoes_inteiro_teor import _NAO_ENCONTRADO, ScraperCamaraProposicoesInteiroTeor
 from tests.fixtures.capture._util import capturar_tabela, pasta_saida
 
 URL = "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor="
-AVISO = "Inteiro teor não encontrado".encode()
 CENARIOS = tuple(
     (arquivo, {"url_inteiro_teor": URL + arquivo.split(".")[0]}, 1)
     for arquivo in ("1867127.pdf", "61528.html", "999999999.html")
@@ -29,9 +28,9 @@ CENARIOS = tuple(
 
 def _curto(corpo: bytes) -> bytes:
     """O começo do PDF, o trecho do aviso ou a página do Diário inteira."""
-    if AVISO in corpo:
-        inicio = corpo.index(AVISO)
-        return b"<!DOCTYPE html>\n" + corpo[corpo.rindex(b"<", 0, inicio):inicio + len(AVISO)] + b"\n"
+    if _NAO_ENCONTRADO in corpo:
+        inicio = corpo.index(_NAO_ENCONTRADO)
+        return b"<!DOCTYPE html>\n" + corpo[corpo.rindex(b"<", 0, inicio):inicio + len(_NAO_ENCONTRADO)] + b"\n"
     return corpo[:1024] if corpo.startswith(b"%PDF-") else corpo
 
 

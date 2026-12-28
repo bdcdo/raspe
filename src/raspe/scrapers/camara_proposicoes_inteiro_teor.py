@@ -44,6 +44,15 @@ def _formato(corpo: bytes) -> str | None:
     return formato or ("pdf" if b"%PDF-" in corpo[:1024] else None)
 
 
+def _ler_resposta(corpo: bytes) -> dict[str, Any] | None:
+    """A linha do que o site respondeu; ``None`` se não é nenhuma das respostas conhecidas."""
+    if formato := _formato(corpo):
+        return {'situacao': 'arquivo', 'formato': formato, 'conteudo': corpo}
+    if diario := _REDIRECIONA_AO_DIARIO.search(corpo):
+        return {'situacao': 'diario', 'url_diario': html.unescape(diario[1].decode("utf-8", "replace"))}
+    return {'situacao': 'nao_encontrado'} if _NAO_ENCONTRADO in corpo else None
+
+
 class ScraperCamaraProposicoesInteiroTeor(DocumentoPorId):
     """Arquivo do inteiro teor das proposições, uma linha por proposição ou endereço.
 
@@ -182,7 +191,7 @@ class ScraperCamaraProposicoesInteiroTeor(DocumentoPorId):
         """
         self._levantar_se_recusada(r0)
         corpo = r0.content
-        if not (_formato(corpo) or _REDIRECIONA_AO_DIARIO.search(corpo) or _NAO_ENCONTRADO in corpo):
+        if _ler_resposta(corpo) is None:
             raise APIError(
                 f"{self.nome_buscador}: a resposta de {self._url} não é um arquivo conhecido nem leva ao Diário "
                 f"({len(corpo)} bytes). Começo do corpo: {corpo[:60]!r}",
@@ -193,9 +202,9 @@ class ScraperCamaraProposicoesInteiroTeor(DocumentoPorId):
     def _gravar_pagina(self, r: requests.Response, arquivo: str) -> None:
         """Grava os bytes da resposta e, com ``pasta``, guarda-os nela; o que o site não achou não é guardado."""
         super()._gravar_pagina(r, arquivo)
-        formato = _formato(r.content)
-        if formato or _REDIRECIONA_AO_DIARIO.search(r.content):
-            self._guardar(f"{self._codteor(self._url)}.{formato or 'html'}", r.content)
+        linha = _ler_resposta(r.content)
+        if linha and linha['situacao'] != 'nao_encontrado':
+            self._guardar(f"{self._codteor(self._url)}.{linha.get('formato', 'html')}", r.content)
 
     def _parse_page(self, path: str) -> pd.DataFrame:
         """A linha do inteiro teor, conforme o que o site respondeu.
@@ -204,14 +213,8 @@ class ScraperCamaraProposicoesInteiroTeor(DocumentoPorId):
             ValueError: Se a página não é nenhuma das respostas de :meth:`_find_n_pags`.
         """
         corpo = Path(path).read_bytes()
-        linha: dict[str, Any]
-        if formato := _formato(corpo):
-            linha = {'situacao': 'arquivo', 'formato': formato, 'conteudo': corpo}
-        elif diario := _REDIRECIONA_AO_DIARIO.search(corpo):
-            linha = {'situacao': 'diario', 'url_diario': html.unescape(diario[1].decode("utf-8", "replace"))}
-        elif _NAO_ENCONTRADO in corpo:
-            linha = {'situacao': 'nao_encontrado'}
-        else:
+        linha = _ler_resposta(corpo)
+        if linha is None:
             raise ValueError(f"a página não é um arquivo conhecido, nem leva ao Diário: {corpo[:60]!r}")
         return pd.DataFrame([linha], columns=self.colunas)
 
