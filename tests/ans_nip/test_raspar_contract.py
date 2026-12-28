@@ -99,7 +99,7 @@ def test_no_results_so_com_cabecalho(raspador):
     ({"operadora": "bradesco saude"}, [1000015]),
     ({"operadora": "571"}, []),
     ({"assunto": "REEMBOLSO"}, [1000015]),
-    ({"assunto": "rede de atendimento", "operadora": "samp"}, [1000016]),
+    ({"assunto": "rede de  atendimento", "operadora": "samp"}, [1000016]),
 ])
 @responses.activate(assert_all_requests_are_fired=True)
 def test_filtros_de_operadora_e_assunto(raspador, filtros, demandas):
@@ -111,7 +111,7 @@ def test_filtros_de_operadora_e_assunto(raspador, filtros, demandas):
 
 
 @responses.activate(assert_all_requests_are_fired=True)
-def test_blocos_pequenos_dao_o_mesmo_resultado(raspador, tmp_path):
+def test_blocos_pequenos_dao_o_mesmo_resultado(raspador):
     registrar(2011, 2012)
     inteiro = raspador.raspar(**DOIS_ANOS)
     raspador.LINHAS_POR_BLOCO = 2
@@ -192,6 +192,51 @@ def test_cabecalho_novo_levanta(raspador):
 
     with pytest.raises(ScraperError, match="não pôde ser lido como CSV .*o cabeçalho mudou"):
         raspador.raspar(data_inicio="2012-01-01", data_fim="2012-12-31")
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_arquivo_ilegivel_nao_fica_no_cache(raspador):
+    """A página de bloqueio servida como texto não pode valer como o arquivo do ano nas buscas seguintes."""
+    responses.add(responses.GET, PASTA, body=_amostra("pasta.html"), content_type="text/html")
+    responses.add(responses.GET, _url(2012), body=b"Acesso negado", content_type="text/plain")
+    responses.add(responses.GET, _url(2012), body=_amostra("2012.csv"), content_type="text/csv")
+    ano = {"data_inicio": "2012-01-01", "data_fim": "2012-12-31"}
+
+    with pytest.raises(ScraperError, match="não pôde ser lido como CSV"):
+        raspador.raspar(**ano)
+
+    assert len(raspador.raspar(**ano)) == 8
+
+
+@pytest.mark.parametrize("idade", [b"ND", b"40.5"])
+@responses.activate(assert_all_requests_are_fired=True)
+def test_valor_que_nao_e_inteiro_levanta_com_o_nome_do_arquivo(raspador, idade):
+    responses.add(responses.GET, PASTA, body=_amostra("pasta.html"), content_type="text/html")
+    corpo = _amostra("2012.csv").replace(b';"40";', b';"' + idade + b'";', 1)
+    responses.add(responses.GET, _url(2012), body=corpo, content_type="text/csv")
+
+    with pytest.raises(ScraperError, match="nip-2012.csv não pôde ser lido como CSV"):
+        raspador.raspar(data_inicio="2012-01-01", data_fim="2012-12-31")
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_operadora_com_espaco_repetido_no_arquivo(raspador):
+    responses.add(responses.GET, PASTA, body=_amostra("pasta.html"), content_type="text/html")
+    corpo = _amostra("2012.csv").replace("BRADESCO SAÚDE".encode(), "BRADESCO  SAÚDE".encode())
+    responses.add(responses.GET, _url(2012), body=corpo, content_type="text/csv")
+
+    df = raspador.raspar(data_inicio="2012-01-01", data_fim="2012-12-31", operadora="bradesco saúde")
+
+    assert df["nr_demanda"].tolist() == [1000015]
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_listagem_sem_data_levanta(raspador):
+    """Sem a data, não há como saber se o arquivo mudou."""
+    registrar(listagem=_amostra("pasta.html").replace(b"2026-12-07 08:2", b""))
+
+    with pytest.raises(ScraperError, match="não listou nenhum arquivo anual"):
+        raspador.raspar(**DOIS_ANOS)
 
 
 @responses.activate(assert_all_requests_are_fired=True)

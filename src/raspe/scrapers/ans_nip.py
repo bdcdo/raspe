@@ -16,6 +16,7 @@ from collections.abc import Iterator
 from datetime import date
 
 import pandas as pd
+import requests
 from bs4 import BeautifulSoup
 
 from ..arquivo_scraper import ArquivoDoAno, ArquivosAnuaisScraper, contem
@@ -25,6 +26,8 @@ from ..schemas.base import sem_caixa_nem_acento
 from ..utils import nivel_de_pilha_fora_do_pacote
 
 _ARQUIVO = re.compile(r"pda-013-demandas_dos_consumidores_nip-(\d{4})\.csv")
+# A data de gravação e o tamanho na listagem, como em ``2026-12-07 08:25 11M``.
+_VERSAO = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d \S+")
 
 
 class ScraperANSNip(ArquivosAnuaisScraper):
@@ -73,7 +76,7 @@ class ScraperANSNip(ArquivosAnuaisScraper):
         hoje = date.today().isoformat()
         fim = min(kwargs.get('data_fim') or hoje, hoje)
         anos = range(int(kwargs['data_inicio'][:4]), int(fim[:4]) + 1)
-        publicados = self._listar()
+        publicados = self._ler_listagem(self._pedir_listagem().text)
         faltam = [ano for ano in anos if ano not in publicados]
         if len(faltam) == len(anos):
             raise ScraperError(
@@ -88,8 +91,17 @@ class ScraperANSNip(ArquivosAnuaisScraper):
             )
         return [publicados[ano] for ano in anos if ano in publicados]
 
-    def _listar(self) -> dict[int, ArquivoDoAno]:
+    def _pedir_listagem(self) -> requests.Response:
+        """Pede a listagem da pasta dos arquivos."""
+        r = self._com_retry(lambda: self.session.get(self.api_base, timeout=self.timeout))
+        r.raise_for_status()
+        return r
+
+    def _ler_listagem(self, html: str) -> dict[int, ArquivoDoAno]:
         """Lê a listagem da pasta: ano -> arquivo, com a data em que a ANS o gravou.
+
+        Args:
+            html: A página da pasta.
 
         Returns:
             dict[int, ArquivoDoAno]: Ao menos um.
@@ -97,18 +109,16 @@ class ScraperANSNip(ArquivosAnuaisScraper):
         Raises:
             ScraperError: Se a página não lista nenhum arquivo anual.
         """
-        r = self._com_retry(lambda: self.session.get(self.api_base, timeout=self.timeout))
-        r.raise_for_status()
         publicados: dict[int, ArquivoDoAno] = {}
-        for linha in BeautifulSoup(r.text, "html.parser").find_all("tr"):
+        for linha in BeautifulSoup(html, "html.parser").find_all("tr"):
             link = linha.find("a", href=_ARQUIVO)
-            if link is None:
+            # A data e o tamanho dizem se o arquivo mudou; sem a data, o cache nunca se renovaria.
+            versao = " ".join(linha.get_text(" ", strip=True).split()[-3:])
+            if link is None or not _VERSAO.fullmatch(versao):
                 continue
             arquivo = str(link["href"])
             ano = int(arquivo[-8:-4])
-            # As duas células depois da do nome: a data e o tamanho.
-            _, data, tamanho, *_ = [celula.get_text(strip=True) for celula in linha.find_all("td")][1:]
-            publicados[ano] = ArquivoDoAno(ano, self.api_base + arquivo, f"{data} {tamanho}")
+            publicados[ano] = ArquivoDoAno(ano, self.api_base + arquivo, versao)
         if not publicados:
             raise ScraperError(
                 f"{self.nome_buscador}: {self.api_base} não listou nenhum arquivo anual (manutenção ou layout novo)."

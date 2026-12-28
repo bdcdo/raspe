@@ -460,10 +460,11 @@ df = raspe.ans_nip().raspar(data_inicio="2024-01-01", operadora="326305")
 ```
 
 - `data_inicio` (obrigatória) e `data_fim`: data de abertura da demanda.
-- `operadora`: o registro na ANS, só com dígitos, ou parte da razão social. `assunto`: parte do assunto. Os dois ignoram caixa e acentos.
+- `operadora`: o registro na ANS, só com dígitos, ou parte da razão social. `assunto`: parte do assunto. Os dois ignoram caixa, acentos e espaços repetidos.
 - **Cache.** Os arquivos têm de 11 a 193 MB por ano e ficam em `~/.cache/raspe`; para usar outra pasta, `raspe.ans_nip(pasta_cache="...")`. Cada busca lê a listagem da pasta da ANS e só baixa o ano que falta ou que mudou. A pasta pode ser apagada a qualquer momento.
 - **Os números mudam.** A ANS refaz também os arquivos de anos fechados, e a contagem de um ano antigo pode diferir da publicada na época. Guarde a data da coleta.
 - **Lacunas.** `natureza_nip` vem nula até 2013 e em parte de 2014. `idade_beneficiario` vem como a ANS a publica, com valores impossíveis (negativos e acima de 110).
+- **Resposta do beneficiário.** `resposta_beneficiario` nula e `Ausência de resposta` querem dizer o mesmo: conte as duas ao calcular a taxa de resposta.
 - **Dados pessoais.** As linhas não trazem nome nem CPF, mas trazem idade, sexo, município e o número do processo. Em município pequeno, essa combinação pode identificar a pessoa: ao publicar, agregue ou retire essas colunas.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).

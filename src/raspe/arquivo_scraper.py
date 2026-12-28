@@ -7,6 +7,7 @@ cache local e só baixa de novo o que mudou no portal.
 
 import json
 import os
+import shutil
 import tempfile
 from abc import abstractmethod
 from collections.abc import Iterator
@@ -248,13 +249,16 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         for arquivo in self._arquivos_da_busca(**kwargs):
             caminho = self._em_cache(arquivo)
             try:
-                blocos += [self._filtrar(bloco, **kwargs) for bloco in self._blocos(str(caminho))]
-            except ValueError as erro:
-                # UnicodeDecodeError e o ParserError do pandas são ValueError.
+                blocos += [self._tipar(self._filtrar(bloco, **kwargs)) for bloco in self._blocos(str(caminho))]
+            except (ValueError, TypeError) as erro:
+                # UnicodeDecodeError e o ParserError do pandas são ValueError; o TypeError é o do número quebrado
+                # numa coluna inteira. Sem o registro, a próxima busca baixa o arquivo de novo.
+                self._registro(caminho).unlink(missing_ok=True)
                 raise ScraperError(
                     f"{self.nome_buscador}: {caminho} não pôde ser lido como CSV ({type(erro).__name__}: {erro})."
                 ) from erro
-        return self._tipar(pd.concat(blocos, ignore_index=True))
+        # Como na busca por lista: bloco vazio só entra se todos vierem vazios.
+        return pd.concat([bloco for bloco in blocos if not bloco.empty] or blocos[:1], ignore_index=True)
 
     def _parse_page(self, path: str) -> pd.DataFrame:
         """Lê um arquivo inteiro, sem filtro.
@@ -280,13 +284,15 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         """
         pasta = self.pasta_cache / self.nome.lower()
         local = pasta / arquivo.url.rsplit("/", 1)[1]
-        registro = local.with_name(f"{local.name}.json")
+        registro = self._registro(local)
         if local.is_file() and self._versao_em(registro) == arquivo.versao:
             self.logger.debug(f"{local.name} não mudou no portal; lendo do cache")
             return local
         pasta.mkdir(parents=True, exist_ok=True)
-        descritor, parcial = tempfile.mkstemp(prefix=f"{local.name}.", suffix=".parcial", dir=pasta)
-        os.close(descritor)
+        # Uma pasta por download: dois processos não escrevem no mesmo arquivo, e ele nasce com a permissão
+        # normal do usuário (o do mkstemp só abriria para o dono, e o cache pode ser compartilhado).
+        temporaria = tempfile.mkdtemp(prefix=f"{local.name}.", suffix=".parcial", dir=pasta)
+        parcial = os.path.join(temporaria, local.name)
         try:
             self.logger.info(f"Baixando {arquivo.url}")
             self._baixar(arquivo.url, parcial, "O arquivo pode ter saído do portal.")
@@ -295,8 +301,13 @@ class ArquivosAnuaisScraper(ArquivoScraper):
             os.replace(parcial, local)
             registro.write_text(json.dumps({"versao": arquivo.versao}), encoding="utf-8")
         finally:
-            Path(parcial).unlink(missing_ok=True)
+            shutil.rmtree(temporaria, ignore_errors=True)
         return local
+
+    @staticmethod
+    def _registro(local: Path) -> Path:
+        """O ``.json`` com a versão de um arquivo do cache."""
+        return local.with_name(f"{local.name}.json")
 
     @staticmethod
     def _versao_em(registro: Path) -> str | None:
@@ -309,7 +320,7 @@ class ArquivosAnuaisScraper(ArquivoScraper):
 
 
 def contem(coluna: pd.Series, termo: str) -> pd.Series:
-    """Diz que linhas trazem ``termo`` na coluna, sem contar caixa e acentos.
+    """Diz que linhas trazem ``termo`` na coluna, sem contar caixa, acentos e espaços repetidos.
 
     Compara cada valor distinto uma vez só: as colunas de categoria têm poucos valores em muitas linhas.
 
@@ -320,5 +331,8 @@ def contem(coluna: pd.Series, termo: str) -> pd.Series:
     Returns:
         pd.Series: Booleanos, no índice da coluna.
     """
-    procurado = sem_caixa_nem_acento(termo)
-    return coluna.isin([valor for valor in coluna.dropna().unique() if procurado in sem_caixa_nem_acento(valor)])
+    def comparavel(texto: str) -> str:
+        return " ".join(sem_caixa_nem_acento(texto).split())
+
+    procurado = comparavel(termo)
+    return coluna.isin([valor for valor in coluna.dropna().unique() if procurado in comparavel(valor)])

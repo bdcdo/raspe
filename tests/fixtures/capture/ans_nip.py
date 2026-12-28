@@ -56,10 +56,11 @@ def _sem_pessoa(linha: dict, numero: int) -> dict:
 def main() -> None:
     saida = pasta_saida(__file__, __doc__, "raspar")
     raspador = ScraperANSNip(debug=False)
-    dump_response(raspador.session.get(raspador.api_base, timeout=raspador.timeout), saida / "pasta.html")
+    listagem = raspador._pedir_listagem()
+    dump_response(listagem, saida / "pasta.html")
 
     numero = 1_000_000
-    for ano, arquivo in raspador._listar().items():
+    for ano, arquivo in raspador._ler_listagem(listagem.text).items():
         if ano not in ANOS:
             continue
         casos = (*CASOS, _com_natureza) if ano == 2014 else CASOS

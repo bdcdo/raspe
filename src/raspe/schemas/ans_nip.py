@@ -70,7 +70,8 @@ class OutputANSNip(OutputRaiz):
         examples=["Produto ou Plano >> Cobertura >> Reembolso"],
     )
     registro_operadora: str | None = Field(
-        description="Registro da operadora na ANS, com os zeros à esquerda.", examples=["005711"]
+        description="Registro da operadora na ANS, em geral com seis dígitos (há poucos com cinco).",
+        examples=["005711"],
     )
     razao_social_operadora: str | None = Field(
         description="Razão social da operadora.", examples=["BRADESCO SAÚDE S.A."]
@@ -82,7 +83,7 @@ class OutputANSNip(OutputRaiz):
         description="Tipo de contratação do plano.", examples=["Coletivo Empresarial"]
     )
     epoca_adesao_plano: str | None = Field(
-        description="Se o plano foi contratado antes ou depois de 1999; `-` quando a ANS não informa.",
+        description="Se o plano é anterior ou posterior a 1999; `-` ou `NÃO INFORMADO` quando a ANS não informa.",
         examples=["POSTERIOR A 1999"],
     )
     tipos_coberturas_contratadas: str | None = Field(
@@ -92,7 +93,7 @@ class OutputANSNip(OutputRaiz):
     idade_beneficiario: int | None = Field(
         description="Idade do beneficiário, como a ANS a publica: há valores negativos e acima de 110.", examples=[40]
     )
-    sexo_beneficiario: str | None = Field(description="Sexo do beneficiário (F ou M).", examples=["F"])
+    sexo_beneficiario: str | None = Field(description="Sexo do beneficiário: F, M e, raro, S.", examples=["F"])
     uf_beneficiario: str | None = Field(description="UF do beneficiário.", examples=["SP"])
     municipio_beneficiario: str | None = Field(
         description="Município do beneficiário, em maiúsculas e sem acentos.", examples=["SAO PAULO"]
@@ -120,6 +121,9 @@ class OutputANSNip(OutputRaiz):
         description="Número do processo administrativo na ANS, só com dígitos.", examples=["00000000000000000"]
     )
     resposta_beneficiario: str | None = Field(
-        description="Se o beneficiário disse que a demanda foi resolvida; nula quando ele não respondeu.",
+        description=(
+            "Resposta do beneficiário: `Sim, resolvido`, `Não resolvido`, `Cobertura dentro do prazo`, `Cobertura "
+            "fora do prazo` ou `Ausência de resposta`. A falta de resposta também vem nula."
+        ),
         examples=["Sim, resolvido", "Não resolvido"],
     )
