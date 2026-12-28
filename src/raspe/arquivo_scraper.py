@@ -5,12 +5,13 @@ cortou. :class:`ArquivosAnuaisScraper` serve às fontes com um arquivo por ano: 
 cache local e só baixa de novo o que mudou no portal.
 """
 
-import json
 import os
 import shutil
 import tempfile
+import warnings
 from abc import abstractmethod
 from collections.abc import Iterator
+from datetime import date
 from pathlib import Path
 from typing import Any, ClassVar, Literal, NamedTuple
 
@@ -19,7 +20,8 @@ import requests
 
 from .base_scraper import BaseScraper
 from .exceptions import ScraperError
-from .schemas.base import sem_caixa_nem_acento
+from .schemas.base import _dtype, sem_caixa_nem_acento
+from .utils import nivel_de_pilha_fora_do_pacote
 
 
 def _e_html(r: requests.Response) -> bool:
@@ -150,21 +152,21 @@ class ArquivoDoAno(NamedTuple):
     """Um arquivo anual no portal.
 
     Atributos:
-        ano: Ano dos registros.
         url: Endereço do arquivo.
         versao: O que muda quando o portal refaz o arquivo (a data dele na listagem).
     """
 
-    ano: int
     url: str
     versao: str
 
 
 class ArquivosAnuaisScraper(ArquivoScraper):
-    """Base das fontes que publicam um arquivo por ano, com cache local entre chamadas.
+    """Base das fontes que publicam um CSV por ano, com cache local entre chamadas.
 
-    Cada arquivo fica em ``{pasta_cache}/{nome}/``, ao lado de um ``.json`` com a versão baixada.
+    Cada arquivo fica em ``{pasta_cache}/{nome}/``, ao lado de um ``.versao`` com a versão baixada.
     Se o portal ainda tem essa versão, a leitura sai do cache. O ``debug`` não muda o cache.
+
+    O schema de entrada traz ``data_inicio``, obrigatória, e ``data_fim``.
 
     Args:
         debug: Se True, ativa logs de depuração.
@@ -172,6 +174,9 @@ class ArquivosAnuaisScraper(ArquivoScraper):
     """
 
     nome: ClassVar[str]
+    # Coluna do dia em que o registro entrou, em YYYY-MM-DD: o ano dela diz em que arquivo ele está.
+    coluna_data: ClassVar[str]
+    CODIFICACAO: ClassVar[str] = "utf-8-sig"
     # Linhas lidas por vez: o filtro corta cada bloco antes de juntá-los, e o ano inteiro não fica na memória.
     LINHAS_POR_BLOCO = 50_000
 
@@ -180,20 +185,55 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         self.pasta_cache = Path(pasta_cache) if pasta_cache is not None else Path.home() / ".cache" / "raspe"
 
     @abstractmethod
+    def _publicados(self) -> dict[int, ArquivoDoAno]:
+        """Os arquivos que a fonte publica: ano -> arquivo.
+
+        Returns:
+            dict[int, ArquivoDoAno]: Ao menos um.
+        """
+        ...
+
+    @staticmethod
+    @abstractmethod
+    def _nome_da_coluna(cabecalho: str) -> str:
+        """O nome, no schema de saída, de uma coluna do cabeçalho do arquivo."""
+        ...
+
     def _arquivos_da_busca(self, **kwargs) -> list[ArquivoDoAno]:
-        """Os arquivos que a busca precisa ler, em ordem de ano.
+        """Os arquivos dos anos do período, em ordem.
 
         Args:
             **kwargs: Parâmetros já validados por ``raspar()``.
 
         Returns:
             list[ArquivoDoAno]: Ao menos um.
-        """
-        ...
 
-    @abstractmethod
+        Raises:
+            ScraperError: Se nenhum ano do período tem arquivo.
+
+        Warns:
+            UserWarning: Se só parte dos anos do período tem arquivo.
+        """
+        hoje = date.today().isoformat()
+        fim = min(kwargs.get('data_fim') or hoje, hoje)
+        anos = range(int(kwargs['data_inicio'][:4]), int(fim[:4]) + 1)
+        publicados = self._publicados()
+        faltam = [ano for ano in anos if ano not in publicados]
+        if len(faltam) == len(anos):
+            raise ScraperError(
+                f"{self.nome_buscador}: {self.publicador} só publica arquivos de {min(publicados)} a "
+                f"{max(publicados)}, fora do período pedido."
+            )
+        if faltam:
+            warnings.warn(
+                f"{self.nome_buscador}: {self.publicador} não publica arquivo de {', '.join(map(str, faltam))}; o "
+                "resultado não traz registros desses anos.",
+                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            )
+        return [publicados[ano] for ano in anos if ano in publicados]
+
     def _filtrar(self, bloco: pd.DataFrame, **kwargs) -> pd.DataFrame:
-        """As linhas de um bloco que a busca pede.
+        """As linhas de um bloco que a busca pede; aqui, as do período.
 
         Args:
             bloco: Linhas do arquivo, com as colunas do schema de saída, em texto.
@@ -202,29 +242,42 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         Returns:
             pd.DataFrame: As linhas que passam nos filtros.
         """
-        ...
+        dia = bloco[self.coluna_data]
+        do_periodo: pd.DataFrame = bloco[
+            (dia >= kwargs['data_inicio']) & (dia <= (kwargs.get('data_fim') or "9999-12-31"))
+        ]
+        return do_periodo
 
-    @abstractmethod
     def _blocos(self, path: str) -> Iterator[pd.DataFrame]:
-        """Lê o arquivo baixado, ``LINHAS_POR_BLOCO`` linhas por vez, com as colunas do schema de saída.
+        """Lê o CSV, ``LINHAS_POR_BLOCO`` linhas por vez, com as colunas do schema de saída.
 
         Args:
             path: O arquivo baixado.
 
         Yields:
             pd.DataFrame: Um bloco de linhas, em texto; ao menos um, vazio se o arquivo só traz o cabeçalho.
+
+        Raises:
+            ValueError: Se o cabeçalho não é o esperado.
         """
-        ...
+        with pd.read_csv(
+            path, sep=";", dtype=str, keep_default_na=False, na_values=[""], encoding=self.CODIFICACAO,
+            chunksize=self.LINHAS_POR_BLOCO,
+        ) as leitor:
+            for bloco in leitor:
+                bloco.columns = bloco.columns.map(self._nome_da_coluna)
+                if list(bloco.columns) != self.colunas:
+                    raise ValueError(f"o cabeçalho mudou: {list(bloco.columns)}")
+                yield bloco
 
     def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Passa para inteiro as colunas que o schema de saída declara ``int`` e tira o espaço das pontas dos textos."""
-        inteiras = {
-            nome for nome, campo in self.schema_saida.model_fields.items() if campo.annotation in (int, int | None)
-        } if self.schema_saida else set()
-        return pd.DataFrame({
-            nome: pd.to_numeric(coluna).astype("Int64") if nome in inteiras else self._aparar(coluna)
-            for nome, coluna in df.items()
-        })
+        """Dá às colunas numéricas o tipo do schema de saída e tira o espaço das pontas dos textos."""
+        assert self.schema_saida is not None
+        tipadas: dict[str, pd.Series] = {}
+        for nome, campo in self.schema_saida.model_fields.items():
+            dtype = _dtype(campo.annotation)
+            tipadas[nome] = self._aparar(df[nome]) if dtype is None else pd.to_numeric(df[nome]).astype(dtype)
+        return pd.DataFrame(tipadas)
 
     @staticmethod
     def _aparar(coluna: pd.Series) -> pd.Series:
@@ -285,7 +338,7 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         pasta = self.pasta_cache / self.nome.lower()
         local = pasta / arquivo.url.rsplit("/", 1)[1]
         registro = self._registro(local)
-        if local.is_file() and self._versao_em(registro) == arquivo.versao:
+        if local.is_file() and registro.is_file() and registro.read_text(encoding="utf-8") == arquivo.versao:
             self.logger.debug(f"{local.name} não mudou no portal; lendo do cache")
             return local
         pasta.mkdir(parents=True, exist_ok=True)
@@ -299,24 +352,15 @@ class ArquivosAnuaisScraper(ArquivoScraper):
             # Sem o registro, o arquivo não vale como cache: uma queda entre os dois passos só o baixa de novo.
             registro.unlink(missing_ok=True)
             os.replace(parcial, local)
-            registro.write_text(json.dumps({"versao": arquivo.versao}), encoding="utf-8")
+            registro.write_text(arquivo.versao, encoding="utf-8")
         finally:
             shutil.rmtree(temporaria, ignore_errors=True)
         return local
 
     @staticmethod
     def _registro(local: Path) -> Path:
-        """O ``.json`` com a versão de um arquivo do cache."""
-        return local.with_name(f"{local.name}.json")
-
-    @staticmethod
-    def _versao_em(registro: Path) -> str | None:
-        """A versão do arquivo que está no cache; ``None`` se o registro falta ou está ilegível."""
-        try:
-            versao: str | None = json.loads(registro.read_text(encoding="utf-8"))["versao"]
-        except (OSError, ValueError, KeyError, TypeError):
-            return None
-        return versao
+        """O ``.versao`` com a versão de um arquivo do cache."""
+        return local.with_name(f"{local.name}.versao")
 
 
 def contem(coluna: pd.Series, termo: str) -> pd.Series:

@@ -11,9 +11,6 @@ Exemplo:
 """
 
 import re
-import warnings
-from collections.abc import Iterator
-from datetime import date
 
 import pandas as pd
 import requests
@@ -23,9 +20,8 @@ from ..arquivo_scraper import ArquivoDoAno, ArquivosAnuaisScraper, contem
 from ..exceptions import ScraperError
 from ..schemas.ans_nip import InputANSNip, OutputANSNip
 from ..schemas.base import sem_caixa_nem_acento
-from ..utils import nivel_de_pilha_fora_do_pacote
 
-_ARQUIVO = re.compile(r"pda-013-demandas_dos_consumidores_nip-(\d{4})\.csv")
+_ARQUIVO = re.compile(r"pda-013-demandas_dos_consumidores_nip-\d{4}\.csv")
 # A data de gravação e o tamanho na listagem, como em ``2026-12-07 08:25 11M``.
 _VERSAO = re.compile(r"\d{4}-\d\d-\d\d \d\d:\d\d \S+")
 
@@ -53,43 +49,20 @@ class ScraperANSNip(ArquivosAnuaisScraper):
     schema_entrada = InputANSNip
     schema_saida = OutputANSNip
     publicador = "a ANS"
+    coluna_data = "dt_abertura_demanda"
 
     @property
     def api_base(self) -> str:
         return "https://dadosabertos.ans.gov.br/FTP/PDA/demandas_dos_consumidores_nip/"
 
-    def _arquivos_da_busca(self, **kwargs) -> list[ArquivoDoAno]:
-        """Os arquivos dos anos do período, pela listagem da pasta.
+    @staticmethod
+    def _nome_da_coluna(cabecalho: str) -> str:
+        """Passa o cabeçalho para minúsculas, sem o acento de ``RAZÃO_SOCIAL_OPERADORA``."""
+        return sem_caixa_nem_acento(cabecalho)
 
-        Args:
-            **kwargs: Parâmetros já validados por ``raspar()``.
-
-        Returns:
-            list[ArquivoDoAno]: Ao menos um.
-
-        Raises:
-            ScraperError: Se a pasta não lista os arquivos, ou se nenhum ano do período tem arquivo.
-
-        Warns:
-            UserWarning: Se só parte dos anos do período tem arquivo.
-        """
-        hoje = date.today().isoformat()
-        fim = min(kwargs.get('data_fim') or hoje, hoje)
-        anos = range(int(kwargs['data_inicio'][:4]), int(fim[:4]) + 1)
-        publicados = self._ler_listagem(self._pedir_listagem().text)
-        faltam = [ano for ano in anos if ano not in publicados]
-        if len(faltam) == len(anos):
-            raise ScraperError(
-                f"{self.nome_buscador}: a ANS só publica arquivos de {min(publicados)} a {max(publicados)}, fora do "
-                "período pedido."
-            )
-        if faltam:
-            warnings.warn(
-                f"{self.nome_buscador}: a ANS não publica arquivo de {', '.join(map(str, faltam))}; o resultado não "
-                "traz demandas desses anos.",
-                stacklevel=nivel_de_pilha_fora_do_pacote(),
-            )
-        return [publicados[ano] for ano in anos if ano in publicados]
+    def _publicados(self) -> dict[int, ArquivoDoAno]:
+        """Os arquivos da pasta, pela listagem dela."""
+        return self._ler_listagem(self._pedir_listagem().text)
 
     def _pedir_listagem(self) -> requests.Response:
         """Pede a listagem da pasta dos arquivos."""
@@ -117,36 +90,12 @@ class ScraperANSNip(ArquivosAnuaisScraper):
             if link is None or not _VERSAO.fullmatch(versao):
                 continue
             arquivo = str(link["href"])
-            ano = int(arquivo[-8:-4])
-            publicados[ano] = ArquivoDoAno(ano, self.api_base + arquivo, versao)
+            publicados[int(arquivo[-8:-4])] = ArquivoDoAno(self.api_base + arquivo, versao)
         if not publicados:
             raise ScraperError(
                 f"{self.nome_buscador}: {self.api_base} não listou nenhum arquivo anual (manutenção ou layout novo)."
             )
         return publicados
-
-    def _blocos(self, path: str) -> Iterator[pd.DataFrame]:
-        """Lê o CSV, em UTF-8 e separado por ponto e vírgula, com os nomes das colunas do schema.
-
-        Args:
-            path: O arquivo baixado.
-
-        Yields:
-            pd.DataFrame: Um bloco de linhas, em texto.
-
-        Raises:
-            ValueError: Se o cabeçalho não é o esperado.
-        """
-        with pd.read_csv(
-            path, sep=";", dtype=str, keep_default_na=False, na_values=[""], encoding="utf-8-sig",
-            chunksize=self.LINHAS_POR_BLOCO,
-        ) as leitor:
-            for bloco in leitor:
-                # O cabeçalho traz RAZÃO_SOCIAL_OPERADORA, com acento.
-                bloco.columns = bloco.columns.map(sem_caixa_nem_acento)
-                if list(bloco.columns) != self.colunas:
-                    raise ValueError(f"o cabeçalho mudou: {list(bloco.columns)}")
-                yield bloco
 
     def _filtrar(self, bloco: pd.DataFrame, **kwargs) -> pd.DataFrame:
         """Corta pelo período, pela operadora e pelo assunto.
@@ -158,16 +107,14 @@ class ScraperANSNip(ArquivosAnuaisScraper):
         Returns:
             pd.DataFrame: As linhas que passam nos filtros.
         """
-        dia = bloco['dt_abertura_demanda']
-        ficam = dia >= kwargs['data_inicio']
-        if fim := kwargs.get('data_fim'):
-            ficam &= dia <= fim
+        do_periodo = super()._filtrar(bloco, **kwargs)
+        ficam = pd.Series(True, index=do_periodo.index)
         if operadora := kwargs.get('operadora'):
             if operadora.isdecimal():
-                ficam &= bloco['registro_operadora'].str.lstrip("0") == operadora.lstrip("0")
+                ficam &= do_periodo['registro_operadora'].str.lstrip("0") == operadora.lstrip("0")
             else:
-                ficam &= contem(bloco['razao_social_operadora'], operadora)
+                ficam &= contem(do_periodo['razao_social_operadora'], operadora)
         if assunto := kwargs.get('assunto'):
-            ficam &= contem(bloco['assunto'], assunto)
-        filtrado: pd.DataFrame = bloco[ficam]
+            ficam &= contem(do_periodo['assunto'], assunto)
+        filtrado: pd.DataFrame = do_periodo[ficam]
         return filtrado
