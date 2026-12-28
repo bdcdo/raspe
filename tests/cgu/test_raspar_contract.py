@@ -7,6 +7,7 @@ import io
 import os
 import time
 import zipfile
+from datetime import date
 from http import HTTPStatus
 
 import pytest
@@ -123,6 +124,7 @@ def test_no_results_so_com_cabecalho(tmp_path):
 
 @pytest.mark.parametrize(("orgao", "ids"), [
     ("uff", [1000002]),
+    ("INSS - Instituto Nacional", [1000006]),  # no arquivo, o traço é maior (–)
     ("PORTUARIA DE SANTOS", [1000001, 1000007]),
     ("inexistente", []),
 ])
@@ -165,9 +167,11 @@ def test_tabelas_de_textos_leem_o_mesmo_zip(tmp_path):
     assert set(recursos["desc_recurso"]) == {"Recurso fictício"}
 
 
+@pytest.mark.parametrize("nome", ["20251227_Solicitantes_csv_2025.csv", "20251227_perfil_csv_2025.csv"])
 @responses.activate(assert_all_requests_are_fired=True)
-def test_solicitantes_nao_entram_no_cache(tmp_path):
-    corpo = _com_membro("Pedidos_csv_2025.zip", "20251227_Solicitantes_Pedidos_csv_2025.csv", b"dado pessoal")
+def test_solicitantes_nao_entram_no_cache(tmp_path, nome):
+    """Nem com o nome que o CSV deles tem hoje, nem com outro."""
+    corpo = _com_membro("Pedidos_csv_2025.zip", nome, b"dado pessoal")
     registrar(f"{PEDIDOS}2025.zip", corpo)
 
     df = ScraperCGUPedidos(debug=False, pasta_cache=tmp_path).raspar(**ANO_2025)
@@ -275,6 +279,86 @@ def test_copia_estragada_no_cache_e_baixada_de_novo(tmp_path):
         raspador.raspar(**ANO_2025)
 
     assert len(raspador.raspar(**ANO_2025)) == 7
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_conteudo_estragado_no_cache_e_baixado_de_novo(tmp_path):
+    """O índice do ZIP está inteiro, e o erro só aparece ao ler o conteúdo."""
+    raspador = ScraperCGUPedidos(debug=False, pasta_cache=tmp_path)
+    registrar(f"{PEDIDOS}2025.zip", "Pedidos_csv_2025.zip")
+    raspador.raspar(**ANO_2025)
+    copia = tmp_path / "cgu" / "Pedidos_csv_2025.zip"
+    corpo = bytearray(copia.read_bytes())
+    corpo[200:210] = b"\xff" * 10
+    copia.write_bytes(corpo)
+
+    with pytest.raises(ScraperError, match="não pôde ser lido como CSV"):
+        raspador.raspar(**ANO_2025)
+
+    assert len(raspador.raspar(**ANO_2025)) == 7
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_download_estragado_levanta_e_nao_fica_no_cache(tmp_path):
+    corpo = bytearray(_amostra("Pedidos_csv_2025.zip"))
+    corpo[200:210] = b"\xff" * 10
+    registrar(f"{PEDIDOS}2025.zip", bytes(corpo))
+
+    with pytest.raises(ScraperError, match="está estragado"):
+        ScraperCGUPedidos(debug=False, pasta_cache=tmp_path).raspar(**ANO_2025)
+
+    assert not list((tmp_path / "cgu").iterdir())
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_resposta_sem_etag_vale_pelas_mesmas_horas(tmp_path):
+    raspador = ScraperCGUPedidos(debug=False, pasta_cache=tmp_path)
+    responses.add(responses.GET, f"{PEDIDOS}2025.zip", body=_amostra("Pedidos_csv_2025.zip"))
+    raspador.raspar(**ANO_2025)
+    raspador.raspar(**ANO_2025)
+    assert len(responses.calls) == 1
+    _envelhecer(tmp_path, 13)
+
+    raspador.raspar(**ANO_2025)
+
+    assert len(responses.calls) == 2
+    assert "If-None-Match" not in responses.calls[1].request.headers
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_sobra_de_download_interrompido_sai_do_cache(tmp_path):
+    """A pasta velha tem o ZIP com os solicitantes; a recente pode ser de outro processo."""
+    velha, recente = (tmp_path / "cgu" / f"Pedidos_csv_2025.zip.{nome}.parcial" for nome in ("velha", "recente"))
+    for pasta in (velha, recente):
+        pasta.mkdir(parents=True)
+        (pasta / "Pedidos_csv_2025.zip").write_bytes(b"dado pessoal")
+    os.utime(velha, (time.time() - 25 * 3600,) * 2)
+    registrar(f"{PEDIDOS}2025.zip", "Pedidos_csv_2025.zip")
+
+    ScraperCGUPedidos(debug=False, pasta_cache=tmp_path).raspar(**ANO_2025)
+
+    assert not velha.exists() and recente.exists()
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_ano_corrente_ainda_nao_publicado_avisa_e_devolve_os_outros(tmp_path):
+    ano = date.today().year
+    registrar(f"{PEDIDOS}{ano - 1}.zip", "Pedidos_csv_2025.zip")
+    responses.add(responses.GET, f"{PEDIDOS}{ano}.zip", status=HTTPStatus.NOT_FOUND)
+
+    with pytest.warns(UserWarning, match=f"não publica .*{ano}.zip .*não traz registros desse ano"):
+        df = ScraperCGUPedidos(debug=False, pasta_cache=tmp_path).raspar(data_inicio=f"{ano - 1}-01-01")
+
+    assert list(df.columns) == OutputCGUPedidos.colunas()
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_ano_fechado_que_sumiu_levanta(tmp_path):
+    registrar(f"{PEDIDOS}2024.zip", "Pedidos_csv_2024.zip")
+    responses.add(responses.GET, f"{PEDIDOS}2025.zip", status=HTTPStatus.NOT_FOUND)
+
+    with pytest.raises(ScraperError, match="HTTP 404"):
+        ScraperCGUPedidos(debug=False, pasta_cache=tmp_path).raspar(**DOIS_ANOS)
 
 
 @responses.activate(assert_all_requests_are_fired=True)

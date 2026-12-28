@@ -5,13 +5,15 @@ cortou. :class:`ArquivosAnuaisScraper` serve às fontes com um arquivo por ano: 
 cache local e só baixa de novo o que mudou no portal.
 """
 
+import contextlib
 import csv
 import os
 import shutil
-import string
 import tempfile
 import time
 import warnings
+import zipfile
+import zlib
 from abc import abstractmethod
 from collections.abc import Iterator
 from datetime import date
@@ -26,8 +28,17 @@ from .exceptions import ScraperError
 from .schemas.base import _dtype, sem_caixa_nem_acento
 from .utils import nivel_de_pilha_fora_do_pacote
 
-# O que não conta como texto nas pontas de uma célula: os espaços, o não separável e o caractere nulo.
-_BRANCOS = f"{string.whitespace}\xa0\x00"
+# O que não conta como texto nas pontas de uma célula: os espaços do Unicode, como no ``str.strip()``, e o
+# caractere nulo.
+_BRANCOS = "".join(letra for letra in map(chr, range(0x3001)) if letra.isspace()) + "\x00"
+_TRACOS = str.maketrans("–—", "--")
+
+#: O que um ZIP estragado levanta: no índice, na soma de conferência e no conteúdo comprimido.
+ERROS_DE_ZIP = (zipfile.BadZipFile, zlib.error, EOFError)
+
+
+class _NaoPublicado(ScraperError):
+    """A fonte respondeu 404: o arquivo não existe nela."""
 
 
 def _e_html(r: requests.Response) -> bool:
@@ -105,7 +116,7 @@ class ArquivoScraper(BaseScraper):
                     raise
                 self.logger.warning(f"A conexão caiu com {_tamanho(destino)} bytes de {url}; continuando dali")
         if r.status_code == 404:
-            raise ScraperError(f"{self.nome_buscador}: {self.publicador} não publica {url} (HTTP 404). {dica_404}")
+            raise _NaoPublicado(f"{self.nome_buscador}: {self.publicador} não publica {url} (HTTP 404). {dica_404}")
         r.raise_for_status()
         if _e_html(r):
             raise ScraperError(
@@ -201,6 +212,8 @@ class ArquivosAnuaisScraper(ArquivoScraper):
     # Por quantas horas a cópia conferida pelo ETag vale sem novo pedido, na fonte que refaz os arquivos em hora certa.
     HORAS_SEM_CONFERIR: ClassVar[int] = 0
     DICA_404: ClassVar[str] = "O arquivo pode ter saído do portal."
+    # O registro da cópia que veio sem ETag: vale pelas mesmas horas, e depois o arquivo é baixado de novo.
+    SEM_ETAG = "sem ETag"
     # Linhas lidas por vez: o filtro corta cada bloco antes de juntá-los, e o ano inteiro não fica na memória.
     LINHAS_POR_BLOCO = 50_000
 
@@ -340,13 +353,27 @@ class ArquivosAnuaisScraper(ArquivoScraper):
 
         Raises:
             ScraperError: Se a fonte não publica o arquivo, ou se ele não pôde ser lido como CSV.
+
+        Warns:
+            UserWarning: Se o arquivo que falta é o do ano corrente e há outros no resultado.
         """
         blocos: list[pd.DataFrame] = []
-        for arquivo in self._arquivos_da_busca(**kwargs):
-            caminho = self._em_cache(arquivo)
+        arquivos = self._arquivos_da_busca(**kwargs)
+        ano_corrente = str(date.today().year)
+        for arquivo in arquivos:
+            try:
+                caminho = self._em_cache(arquivo)
+            except _NaoPublicado as erro:
+                # Na virada do ano, o arquivo novo demora a sair, e a falta dele não derruba os anos já lidos.
+                do_ano_corrente = arquivo is arquivos[-1] and (kwargs.get('data_fim') or ano_corrente) >= ano_corrente
+                if not blocos or not do_ano_corrente:
+                    raise
+                warnings.warn(f"{erro} O resultado não traz registros desse ano.",
+                              stacklevel=nivel_de_pilha_fora_do_pacote())
+                continue
             try:
                 blocos += [self._tipar(self._filtrar(bloco, **kwargs)) for bloco in self._blocos(str(caminho))]
-            except (ValueError, TypeError) as erro:
+            except (ValueError, TypeError, *ERROS_DE_ZIP) as erro:
                 # UnicodeDecodeError e o ParserError do pandas são ValueError; o TypeError é o do número quebrado
                 # numa coluna inteira. Sem o registro, a próxima busca baixa o arquivo de novo.
                 self._registro(caminho).unlink(missing_ok=True)
@@ -386,13 +413,15 @@ class ArquivosAnuaisScraper(ArquivoScraper):
             self.logger.debug(f"{local.name} não mudou no portal; lendo do cache")
             return local
         pasta.mkdir(parents=True, exist_ok=True)
+        self._limpar_sobras(pasta)
         # Uma pasta por download: dois processos não escrevem no mesmo arquivo, e ele nasce com a permissão
         # normal do usuário (o do mkstemp só abriria para o dono, e o cache pode ser compartilhado).
         temporaria = tempfile.mkdtemp(prefix=f"{local.name}.", suffix=".parcial", dir=pasta)
         parcial = os.path.join(temporaria, local.name)
         try:
             self.logger.info(f"Baixando {arquivo.url}")
-            r = self._baixar(arquivo.url, parcial, self.DICA_404, no_cache if arquivo.versao is None else "")
+            etag_local = no_cache if arquivo.versao is None and no_cache != self.SEM_ETAG else ""
+            r = self._baixar(arquivo.url, parcial, self.DICA_404, etag_local)
             if r.status_code == 304:
                 registro.touch()
                 return local
@@ -400,10 +429,22 @@ class ArquivosAnuaisScraper(ArquivoScraper):
             # Sem o registro, o arquivo não vale como cache: uma queda entre os dois passos só o baixa de novo.
             registro.unlink(missing_ok=True)
             os.replace(parcial, local)
-            registro.write_text(arquivo.versao or r.headers.get("ETag", ""), encoding="utf-8")
+            registro.write_text(arquivo.versao or r.headers.get("ETag") or self.SEM_ETAG, encoding="utf-8")
         finally:
             shutil.rmtree(temporaria, ignore_errors=True)
         return local
+
+    @staticmethod
+    def _limpar_sobras(pasta: Path) -> None:
+        """Apaga as pastas ``.parcial`` de downloads interrompidos à força há mais de um dia.
+
+        Elas guardam o arquivo como veio do portal, antes do :meth:`_antes_de_guardar`. A mais nova pode ser de
+        outro processo que ainda baixa.
+        """
+        for sobra in pasta.glob("*.parcial"):
+            with contextlib.suppress(FileNotFoundError):  # outro processo pode apagar a mesma sobra
+                if time.time() - sobra.stat().st_mtime > 24 * 3600:
+                    shutil.rmtree(sobra, ignore_errors=True)
 
     def _conferido_ha_pouco(self, registro: Path) -> bool:
         """Diz se a cópia foi baixada ou conferida há menos de ``HORAS_SEM_CONFERIR`` horas."""
@@ -416,7 +457,7 @@ class ArquivosAnuaisScraper(ArquivoScraper):
 
 
 def contem(coluna: pd.Series, termo: str) -> pd.Series:
-    """Diz que linhas trazem ``termo`` na coluna, sem contar caixa, acentos e espaços repetidos.
+    """Diz que linhas trazem ``termo`` na coluna, sem contar caixa, acentos, espaços repetidos e tipo de traço.
 
     Compara cada valor distinto uma vez só: as colunas de categoria têm poucos valores em muitas linhas.
 
@@ -428,7 +469,7 @@ def contem(coluna: pd.Series, termo: str) -> pd.Series:
         pd.Series: Booleanos, no índice da coluna.
     """
     def comparavel(texto: str) -> str:
-        return " ".join(sem_caixa_nem_acento(texto).split())
+        return " ".join(sem_caixa_nem_acento(texto).translate(_TRACOS).split())
 
     procurado = comparavel(termo)
     return coluna.isin([valor for valor in coluna.dropna().unique() if procurado in comparavel(valor)])

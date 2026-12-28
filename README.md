@@ -489,6 +489,7 @@ recursos = raspe.cgu_recursos_textos().raspar(data_inicio="2025-01-01", data_fim
 
 - `data_inicio` (obrigatória) e `data_fim`: data de registro do pedido ou do recurso.
 - `orgao`: parte da sigla ou do nome do órgão que recebeu o pedido, sem contar caixa e acentos. Nos recursos, também é o órgão do pedido, e não o que julgou.
+- **Virada do ano.** Se o arquivo do ano corrente ainda não saiu, a busca avisa e devolve os outros anos.
 - **Motivo da negativa.** Filtre `decisao == "Acesso Negado"` e use `especificacao_decisao`, que traz o motivo em todos os anos. `motivo_negativa_acesso` só aparece em parte dos negados, desde abril de 2025, em texto livre.
 - **Estados e municípios.** Desde 2020 `cgu_pedidos()` inclui pedidos a órgãos estaduais e municipais. Para comparar com anos anteriores, filtre `esfera == "Federal"`.
 - **A Busca LAI é parte do total:** 71.116 dos 102.423 pedidos de 2015. Para contar, use `cgu_pedidos()`. O ZIP do ano tem 48 MB em 2015 e 92 MB em 2025 e serve às duas tabelas de textos.

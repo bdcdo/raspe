@@ -22,9 +22,13 @@ import pandas as pd
 import requests
 
 from ..api_scraper import nome_de_coluna
-from ..arquivo_scraper import ArquivoDoAno, ArquivosAnuaisScraper, contem
+from ..arquivo_scraper import ERROS_DE_ZIP, ArquivoDoAno, ArquivosAnuaisScraper, contem
 from ..exceptions import RateLimitError, ScraperError
 from ..schemas.cgu import InputCGU, OutputCGUPedidos, OutputCGUPedidosTextos, OutputCGURecursos, OutputCGURecursosTextos
+
+# As tabelas lidas, dentro dos ZIPs. Lista do que fica, e não do que sai: se a CGU mudar o nome do CSV de
+# solicitantes, ele continua fora do cache.
+_TABELAS = re.compile(r"\d+_(Pedidos|Recursos|Recursos_Reclamacoes)_csv_\d+\.csv")
 
 
 class _TabelaCGU(ArquivosAnuaisScraper):
@@ -40,7 +44,7 @@ class _TabelaCGU(ArquivosAnuaisScraper):
     - O portal pede captcha (HTTP 405, ``x-amzn-waf-action``) depois de 22 a 41 pedidos em poucos minutos,
       e volta a responder uns 6 minutos depois. Os anos já baixados ficam no cache.
     - Cada ZIP traz também um CSV de solicitantes (nascimento, gênero, escolaridade, profissão e
-      município). O raspador não o lê nem o guarda: ele sai do ZIP antes de entrar no cache.
+      município). O raspador não o lê nem o guarda: só as tabelas lidas ficam no cache.
     """
 
     schema_entrada = InputCGU
@@ -100,23 +104,25 @@ class _TabelaCGU(ArquivosAnuaisScraper):
         return r
 
     def _antes_de_guardar(self, path: str) -> None:
-        """Refaz o ZIP sem os dados dos solicitantes.
+        """Refaz o ZIP só com as tabelas que os raspadores leem, sem os dados dos solicitantes.
 
         Args:
             path: O ZIP baixado.
 
         Raises:
-            ScraperError: Se o arquivo não é um ZIP.
+            ScraperError: Se o arquivo não é um ZIP, ou se está estragado.
         """
         limpo = f"{path}.limpo"
         try:
             with zipfile.ZipFile(path) as origem, zipfile.ZipFile(limpo, "w", zipfile.ZIP_DEFLATED) as saida:
                 for item in origem.infolist():
-                    if "Solicitantes" not in item.filename:
+                    if _TABELAS.fullmatch(item.filename):
                         with origem.open(item) as de, saida.open(item.filename, "w", force_zip64=True) as para:
                             shutil.copyfileobj(de, para, 1 << 20)
-        except zipfile.BadZipFile as erro:
-            raise ScraperError(f"{self.nome_buscador}: a CGU devolveu um arquivo que não é zip.") from erro
+        except ERROS_DE_ZIP as erro:
+            raise ScraperError(
+                f"{self.nome_buscador}: a CGU devolveu um arquivo que não é zip ou está estragado."
+            ) from erro
         os.replace(limpo, path)
 
     def _abrir(self, path: str) -> IO[bytes]:
