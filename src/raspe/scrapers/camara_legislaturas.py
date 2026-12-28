@@ -124,11 +124,6 @@ class ScraperCamaraMesa(CamaraAPIScraper):
     # A legislatura que só o arquivo tem, a primeira dos dados abertos.
     SO_NO_ARQUIVO: ClassVar[int] = 51
 
-    def __init__(self, debug: bool = True):
-        super().__init__(debug)
-        # As legislaturas da busca em curso que a fonte devolveu vazias, para o aviso.
-        self._sem_mesa: list[int] = []
-
     def _coletar(self, **kwargs) -> pd.DataFrame:
         """Coleta a Mesa pela API ou, se ela vier vazia, pelo arquivo.
 
@@ -144,9 +139,7 @@ class ScraperCamaraMesa(CamaraAPIScraper):
         """
         df = super()._coletar(**kwargs)
         if df.empty and kwargs['id_legislatura'] == self.SO_NO_ARQUIVO:
-            df = self._do_arquivo(**kwargs)
-        if df.empty:
-            self._sem_mesa.append(kwargs['id_legislatura'])
+            return self._do_arquivo(**kwargs)
         return df
 
     def _do_arquivo(self, **kwargs) -> pd.DataFrame:
@@ -173,20 +166,22 @@ class ScraperCamaraMesa(CamaraAPIScraper):
         df['cod_titulo'] = df['titulo'].map(_CODIGO_DO_CARGO)
         # O arquivo põe a hora ("1999-02-02T00:00:00"); a API, só o dia.
         for coluna in ('data_inicio', 'data_fim'):
-            df[coluna] = df[coluna].str[:10]
+            df[coluna] = self._dias(df[coluna]).astype(object)
         return self._com_ids(df.reindex(columns=self.colunas), kwargs)
 
     def _avisar_sobre(self, resultado: pd.DataFrame, parametros: dict[str, Any]) -> None:
-        """Avisa das legislaturas pedidas de que a Câmara não tem a Mesa; a que falhou já saiu no aviso da base.
+        """Avisa das legislaturas pedidas anteriores à primeira dos dados abertos.
 
         Args:
             resultado: O resultado, já conferido.
             parametros: Os parâmetros validados.
 
         Warns:
-            UserWarning: Se alguma legislatura veio vazia.
+            UserWarning: Se alguma é anterior.
         """
-        sem_mesa, self._sem_mesa = self._sem_mesa, []
+        pedidas = parametros['id_legislatura']
+        pedidas = pedidas if isinstance(pedidas, list) else [pedidas]
+        sem_mesa = [legislatura for legislatura in pedidas if legislatura < self.SO_NO_ARQUIVO]
         if sem_mesa:
             warnings.warn(
                 f"{self.nome_buscador}: os dados abertos da Câmara não têm a Mesa das legislaturas {sem_mesa}, "
