@@ -16,12 +16,10 @@ O sample guarda, de cada registro, só as chaves que o raspador lê: as demais t
 orientadores, até CPF. Os resumos são cortados em ``MAX_RESUMO`` caracteres.
 """
 
-import json
-
 import requests
 
 from raspe.scrapers.bdtd import ScraperBDTD, _so_as_lidas
-from tests.fixtures.capture._util import capturar_cenarios, json_compacto, pasta_saida
+from tests.fixtures.capture._util import capturar_cenarios, enxugar_json, pasta_saida
 
 BUSCA = {"pesquisa": '"ensino jurídico"', "campo": "titulo"}
 MAX_RESUMO = 300
@@ -35,14 +33,14 @@ CENARIOS = (
 )
 
 
-def _so_o_que_se_le(corpo: bytes) -> bytes:
+@enxugar_json
+def _so_o_que_se_le(resposta: dict) -> dict:
     """Tira de cada registro as chaves que o raspador não lê e corta o resumo."""
-    resposta = _so_as_lidas(json.loads(corpo))
-    for registro in resposta.get("records", []):
+    for registro in _so_as_lidas(resposta).get("records", []):
         dados = registro["rawData"]
         if dados.get("description"):
             dados["description"] = dados["description"][:MAX_RESUMO]
-    return json_compacto(resposta)
+    return resposta
 
 
 class _ComRetry(ScraperBDTD):
