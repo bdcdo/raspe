@@ -3538,6 +3538,7 @@ def capes(**kwargs):
     Exemplo:
         >>> import raspe
         >>> df = raspe.capes().raspar(pesquisa="natjus")
+        >>> df = raspe.capes().raspar(pesquisa="natjus", idioma="Português", ano_inicio=2020, tipo="Artigo")
     """
     return scrapers.ScraperCapes(**kwargs)
 

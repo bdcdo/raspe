@@ -1185,7 +1185,16 @@ import raspe
 
 df = raspe.capes().raspar(pesquisa="natjus")
 df.to_excel("artigos_capes.xlsx", index=False)
+
+# Os filtros do portal cortam antes de baixar: 2 páginas em vez de 22 (visto em 27/12/2026)
+df = raspe.capes().raspar(
+    pesquisa='"terrorismo de Estado"', idioma="português", ano_inicio=2015, ano_fim=2020
+)
 ```
+
+- Filtros: `idioma`, `tipo`, `ano_inicio`, `ano_fim`, `acesso_aberto`, `producao_nacional` e `revisado_por_pares`. Eles se somam. Idioma ou tipo que o portal não conhece é recusado antes do pedido, porque o portal responderia vazio sem avisar.
+- A tabela não tem a coluna de idioma. O registro sem idioma no portal fica fora de qualquer `idioma` (menos de 0,1% da base em 28/12/2026).
+- `acesso_aberto`, `producao_nacional` e `revisado_por_pares` aceitam `True` ou `False`. Uns 0,4% da base não têm a marca de produção nacional e ficam fora dos dois valores.
 
 ### CARF (Conselho Administrativo de Recursos Fiscais)
 

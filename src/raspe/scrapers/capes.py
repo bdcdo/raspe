@@ -12,6 +12,7 @@ Exemplo:
 """
 
 import re
+from datetime import date
 from typing import Any, Literal
 from urllib.parse import urljoin
 
@@ -19,14 +20,24 @@ import pandas as pd
 
 from ..base_scraper import BaseScraper
 from ..html_scraper import HTMLScraper
-from ..schemas.capes import InputCapes, OutputCapes
+from ..schemas.capes import PRIMEIRO_ANO, InputCapes, OutputCapes
 from ..utils import texto_exibido
 
 _BASE_DOMAIN = "https://www.periodicos.capes.gov.br"
 
 
 class ScraperCapes(BaseScraper, HTMLScraper):
-    """Raspador HTTP para o buscador do Portal de Periódicos da CAPES."""
+    """Raspador HTTP para o buscador do Portal de Periódicos da CAPES.
+
+    Regras dos filtros laterais, vistas ao vivo em 2026-12-28:
+
+    - Cada um vai no formato ``campo[]=campo==valor``, e eles se somam: ``"terrorismo de Estado"`` tem 647
+      registros, 94 em português, 63 deles de produção nacional.
+    - ``publishyear`` precisa dos dois anos: ``2015:`` volta sem filtro, e ``:2014`` dá erro 500.
+    - ``num``, o tamanho da página no formulário, não tem efeito: ``num=100`` traz 30 registros.
+    - Depois de uns 15 pedidos em dois minutos, com três erros 500 no meio, o portal respondeu 403 por alguns
+      minutos.
+    """
 
     schema_entrada = InputCapes
     schema_saida = OutputCapes
@@ -75,11 +86,26 @@ class ScraperCapes(BaseScraper, HTMLScraper):
     def _set_query_base(self, **kwargs) -> dict[str, Any]:
         # O schema (PesquisaObrigatoriaMixin) já recusou pesquisa vazia.
         pesquisa = kwargs.get('pesquisa')
-        return {
+        query: dict[str, Any] = {
             'q': f'all:contains({pesquisa})',
             'mode': 'advanced',
             'source': 'all',
         }
+        filtros = {
+            'language': kwargs.get('idioma'),
+            'type': kwargs.get('tipo'),
+            'open_access': kwargs.get('acesso_aberto'),
+            'national_production': kwargs.get('producao_nacional'),
+            'peer_reviewed': kwargs.get('revisado_por_pares'),
+        }
+        for campo, valor in filtros.items():
+            if valor not in (None, ''):
+                query[f'{campo}[]'] = f'{campo}=={int(valor) if isinstance(valor, bool) else valor}'
+        inicio, fim = kwargs.get('ano_inicio'), kwargs.get('ano_fim')
+        if inicio or fim:
+            # Sem o fim, vai até o ano que vem, o de publicações já datadas à frente.
+            query['publishyear'] = f"{inicio or PRIMEIRO_ANO}:{fim or max(date.today().year + 1, inicio or 0)}"
+        return query
 
     def _find_n_pags(self, r0) -> int:
         r0.raise_for_status()
