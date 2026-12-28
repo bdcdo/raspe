@@ -16,6 +16,40 @@ Schema: `OutputDatalegis`.
 | `situacao` | texto ou nulo | Situação do ato (vigente, revogado etc.), ou nulo quando o portal não a traz. | Em vigor |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `raspe.ans_nip()`
+
+Schema: `OutputANSNip`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `nr_demanda` | inteiro | Identificador da demanda na ANS. | 1000001 |
+| `dt_abertura_demanda` | texto | Data em que a demanda foi registrada, em YYYY-MM-DD. | 2012-07-17 |
+| `ano_referencia` | inteiro | Ano do registro da demanda. | 2012 |
+| `mes_referencia` | inteiro | Mês do registro da demanda. | 7 |
+| `situacao_demanda` | texto ou nulo | Último evento da demanda. | Arquivamento |
+| `forma_contato_ans` | texto ou nulo | Meio do registro da demanda. | Telefone |
+| `assunto` | texto ou nulo | Eixo, tema e subtema da demanda, separados por `>>`. | Produto ou Plano >> Cobertura >> Reembolso |
+| `registro_operadora` | texto ou nulo | Registro da operadora na ANS, com os zeros à esquerda. | 005711 |
+| `razao_social_operadora` | texto ou nulo | Razão social da operadora. | BRADESCO SAÚDE S.A. |
+| `modalidade_operadora` | texto ou nulo | Modalidade da operadora. | Seguradora Especializada em Saúde |
+| `tipo_plano_contratado` | texto ou nulo | Tipo de contratação do plano. | Coletivo Empresarial |
+| `epoca_adesao_plano` | texto ou nulo | Se o plano foi contratado antes ou depois de 1999; `-` quando a ANS não informa. | POSTERIOR A 1999 |
+| `tipos_coberturas_contratadas` | texto ou nulo | Segmentação do plano. | Ambulatorial + Hospitalar c/ Obstetrícia (A) + (H) + (OB) |
+| `idade_beneficiario` | inteiro ou nulo | Idade do beneficiário, como a ANS a publica: há valores negativos e acima de 110. | 40 |
+| `sexo_beneficiario` | texto ou nulo | Sexo do beneficiário (F ou M). | F |
+| `uf_beneficiario` | texto ou nulo | UF do beneficiário. | SP |
+| `municipio_beneficiario` | texto ou nulo | Município do beneficiário, em maiúsculas e sem acentos. | SAO PAULO |
+| `uf_local_atendimento` | texto ou nulo | UF do local de atendimento. | SP |
+| `municipio_local_atendimento` | texto ou nulo | Município do local de atendimento. | SAO PAULO |
+| `cd_municipio_local_atendimento` | texto ou nulo | Código do município do local de atendimento, como a ANS o publica. | 355030 |
+| `classificacao_nip` | texto ou nulo | Classificação da NIP, como `INATIVA`, `NÚCLEO`, `NP` ou `RVE`. | INATIVA |
+| `natureza_nip` | texto ou nulo | `Assistencial` (cobertura) ou `Não Assistencial`; nula até 2013 e em parte de 2014. | Assistencial |
+| `situacao_nip` | texto ou nulo | Situação da NIP. | Demanda NIP Finalizada - Inativa |
+| `dt_auto` | texto ou nulo | Data do auto de infração, em YYYY-MM-DD. | 2013-12-04 |
+| `status_auto` | texto ou nulo | Situação do auto de infração. | Finalizado |
+| `nr_processo` | texto ou nulo | Número do processo administrativo na ANS, só com dígitos. | 00000000000000000 |
+| `resposta_beneficiario` | texto ou nulo | Se o beneficiário disse que a demanda foi resolvida; nula quando ele não respondeu. | Sim, resolvido |
+
 ## `raspe.camara()`
 
 Schema: `OutputCamara`.

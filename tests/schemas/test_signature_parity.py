@@ -25,6 +25,7 @@ import pytest
 from raspe.abstract_scraper import AbstractScraper
 from raspe.api_scraper import APIScraper
 from raspe.base_scraper import BaseScraper
+from raspe.scrapers.ans_nip import ScraperANSNip
 from raspe.scrapers.camara_arquivos import ScraperCamaraArquivos
 from tests.schemas.test_schema_coverage import ENTRADAS
 
@@ -96,6 +97,8 @@ def _chaves_da_classe(base: type) -> set[str]:
 SOBRESCRITAS: dict[type[AbstractScraper], tuple[str, set[str]]] = {
     # Um arquivo por pedido: o _download_data próprio não pagina.
     ScraperCamaraArquivos: ("_download_data", {"paginas"}),
+    # Lê do cache os arquivos anuais: o _coletar próprio nem chama o _download_data.
+    ScraperANSNip: ("_coletar", {"paginas"}),
 }
 
 

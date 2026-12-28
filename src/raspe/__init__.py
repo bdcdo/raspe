@@ -3590,6 +3590,29 @@ def ans(**kwargs):
     return scrapers.ScraperANS(**kwargs)
 
 
+def ans_nip(**kwargs: Any) -> scrapers.ScraperANSNip:
+    """
+    Cria um raspador para as demandas de consumidores tratadas pela NIP, dos dados abertos da ANS.
+
+    ``raspar()`` lê os arquivos anuais (de 2011 em diante) do período pedido, com filtro de operadora e de
+    assunto. Eles ficam num cache local, e as chamadas seguintes só baixam o que mudou no portal. As
+    linhas trazem idade, sexo e município do beneficiário, sem nome.
+
+    Args:
+        debug: Se True, ativa logs de depuração (default: True).
+        pasta_cache: Pasta do cache (default: ``~/.cache/raspe``).
+
+    Returns:
+        ScraperANSNip: Instância configurada do raspador.
+
+    Exemplo:
+        >>> import raspe
+        >>> df = raspe.ans_nip().raspar(data_inicio="2013-01-01", data_fim="2018-10-31")
+        >>> df = raspe.ans_nip().raspar(data_inicio="2024-01-01", operadora="unimed", assunto="reembolso")
+    """
+    return scrapers.ScraperANSNip(**kwargs)
+
+
 def anvisa(**kwargs):
     """
     Cria um raspador para o portal ANVISALegis da ANVISA.
@@ -3904,6 +3927,7 @@ __all__ = [
     # Scrapers Browser (Playwright)
     "saudelegis",
     "ans",
+    "ans_nip",
     "anvisa",
     # Utilitários
     "expand",

@@ -853,6 +853,10 @@ _REGISTROS = (
     ),
     Registro(scrapers.ScraperSaudeLegis, schemas.InputSaudeLegis, schemas.OutputSaudeLegis, "saudelegis", _PARSE_HTML),
     Registro(scrapers.ScraperANS, schemas.InputDatalegis, schemas.OutputDatalegis, "datalegis", _PARSE_HTML),
+    Registro(
+        scrapers.ScraperANSNip, schemas.InputANSNip, schemas.OutputANSNip, "ans_nip",
+        ("raspar/2011.csv", "raspar/2012.csv", "raspar/2014.csv"),
+    ),
     Registro(scrapers.ScraperANVISA, schemas.InputDatalegis, schemas.OutputDatalegis, "datalegis", _PARSE_HTML),
 )
 

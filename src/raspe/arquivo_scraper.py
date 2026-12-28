@@ -1,0 +1,324 @@
+"""Bases dos raspadores que leem arquivos publicados, e não uma busca.
+
+:class:`ArquivoScraper` baixa um arquivo grande para o disco e continua o download que a conexão
+cortou. :class:`ArquivosAnuaisScraper` serve às fontes com um arquivo por ano: guarda cada um num
+cache local e só baixa de novo o que mudou no portal.
+"""
+
+import json
+import os
+import tempfile
+from abc import abstractmethod
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any, ClassVar, Literal, NamedTuple
+
+import pandas as pd
+import requests
+
+from .base_scraper import BaseScraper
+from .exceptions import ScraperError
+from .schemas.base import sem_caixa_nem_acento
+
+
+def _e_html(r: requests.Response) -> bool:
+    """Diz se a resposta é página HTML (o 404, manutenção), e não o arquivo."""
+    return r.headers.get("Content-Type", "").startswith("text/html")
+
+
+def _tamanho(caminho: str) -> int:
+    """Os bytes de um arquivo; 0 se ele não existe."""
+    return os.path.getsize(caminho) if os.path.exists(caminho) else 0
+
+
+class ArquivoScraper(BaseScraper):
+    """Base dos raspadores cujo endereço é um arquivo inteiro, sem busca nem paginação."""
+
+    # Quem publica os arquivos, com o artigo, para as mensagens de erro.
+    publicador: ClassVar[str]
+
+    # O que uma rodada de ``max_retries`` pedidos precisa trazer para o download cortado seguir em outra. Limita
+    # os pedidos a um servidor que corta sempre no começo: o maior arquivo visto tem 107 MB.
+    MINIMO_POR_RODADA = 5_000_000
+    # Bytes gravados por vez. Pequeno: o bloco incompleto quando a conexão cai se perde.
+    BLOCO = 1 << 16
+
+    @property
+    def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS']:
+        return 'CSV'
+
+    @property
+    def query_page_name(self) -> str:
+        return ''
+
+    @property
+    def api_method(self) -> Literal['GET', 'POST']:
+        return 'GET'
+
+    def _set_query_base(self, **kwargs) -> dict[str, Any]:
+        """O arquivo não tem query: o endereço todo já diz o que pedir."""
+        return {}
+
+    def _find_n_pags(self, r0: requests.Response) -> int:
+        """Um arquivo é uma página só."""
+        return 1
+
+    def _baixar(self, url: str, destino: str, dica_404: str) -> None:
+        """Grava o corpo de ``url`` em ``destino``, aos pedaços.
+
+        A Câmara, por exemplo, corta o download que passa de uns 20 segundos (``ChunkedEncodingError``). O
+        pedido e a gravação vão juntos ao :meth:`_com_retry`, e cada tentativa continua o que a
+        anterior gravou. Esgotadas as tentativas, começa outra rodada enquanto o arquivo
+        avançar ao menos ``MINIMO_POR_RODADA`` bytes.
+
+        Args:
+            url: Endereço do arquivo.
+            destino: Onde gravar.
+            dica_404: O que dizer a quem pediu, se a fonte não publica o arquivo.
+
+        Raises:
+            ScraperError: Se a fonte não publica o arquivo (404) ou devolve uma página HTML.
+            requests.RequestException: Se o pedido falhar com outro erro HTTP, ou se a conexão
+                cair em todas as tentativas de uma rodada que quase não avançou.
+        """
+        retomada: dict[str, str] = {}
+        while True:
+            antes = _tamanho(destino)
+            try:
+                r = self._com_retry(lambda: self._pedir_e_gravar(url, destino, retomada))
+                break
+            except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError):
+                if not retomada or _tamanho(destino) - antes < self.MINIMO_POR_RODADA:
+                    raise
+                self.logger.warning(f"A conexão caiu com {_tamanho(destino)} bytes de {url}; continuando dali")
+        if r.status_code == 404:
+            raise ScraperError(f"{self.nome_buscador}: {self.publicador} não publica {url} (HTTP 404). {dica_404}")
+        r.raise_for_status()
+        if _e_html(r):
+            raise ScraperError(
+                f"{self.nome_buscador}: {self.publicador} devolveu uma página HTML em vez de {url} "
+                "(manutenção ou bloqueio). Tente mais tarde."
+            )
+
+    def _pedir_e_gravar(self, url: str, destino: str, retomada: dict[str, str]) -> requests.Response:
+        """Pede o arquivo, ou o que falta dele, e grava o corpo em ``destino``; a resposta sai fechada.
+
+        Args:
+            url: Endereço do arquivo.
+            destino: Onde gravar.
+            retomada: O ``If-Range`` com o ETag do que já está em ``destino``, preenchido aqui para
+                o pedido seguinte. Vazio, o arquivo vem do começo. Se o arquivo mudou no servidor,
+                o ``If-Range`` faz vir o novo inteiro (200), e não o fim dele (206).
+
+        Raises:
+            requests.exceptions.ChunkedEncodingError: Se o corpo veio de tamanho diferente do
+                ``Content-Length``, conferido aqui para o urllib3 1.x, que não o confere, ou se
+                veio um trecho que não é a continuação do gravado.
+        """
+        inicio = _tamanho(destino) if retomada else 0
+        cabecalhos = {**retomada, "Range": f"bytes={inicio}-"} if inicio else {}
+        with self.session.get(url, headers=cabecalhos, timeout=self.timeout, stream=True) as r:
+            continua = r.status_code == 206 and r.headers.get("Content-Range", "").startswith(f"bytes {inicio}-")
+            if r.status_code == 416 or (r.status_code == 206 and not continua):
+                retomada.clear()
+                raise requests.exceptions.ChunkedEncodingError(
+                    f"o servidor não continuou o arquivo do byte {inicio} (HTTP {r.status_code})"
+                )
+            if r.status_code not in (200, 206) or _e_html(r):
+                return r
+            # Com Content-Encoding, o Content-Length e o Range contam o corpo comprimido, e o iter_content entrega
+            # o descomprimido. O ETag fraco (W/) não garante os mesmos bytes.
+            comprimido = r.headers.get("Content-Encoding")
+            etag = r.headers.get("ETag", "")
+            if not continua:
+                retomada.clear()
+                if etag.startswith('"') and not comprimido:
+                    retomada["If-Range"] = etag
+            gravados = 0
+            with open(destino, "ab" if continua else "wb") as f:
+                for bloco in r.iter_content(chunk_size=self.BLOCO):
+                    f.write(bloco)
+                    gravados += len(bloco)
+            anunciado = r.headers.get("Content-Length")
+            if anunciado and not comprimido and gravados != int(anunciado):
+                raise requests.exceptions.ChunkedEncodingError(f"vieram {gravados} de {anunciado} bytes")
+            return r
+
+
+class ArquivoDoAno(NamedTuple):
+    """Um arquivo anual no portal.
+
+    Atributos:
+        ano: Ano dos registros.
+        url: Endereço do arquivo.
+        versao: O que muda quando o portal refaz o arquivo (a data dele na listagem).
+    """
+
+    ano: int
+    url: str
+    versao: str
+
+
+class ArquivosAnuaisScraper(ArquivoScraper):
+    """Base das fontes que publicam um arquivo por ano, com cache local entre chamadas.
+
+    Cada arquivo fica em ``{pasta_cache}/{nome}/``, ao lado de um ``.json`` com a versão baixada.
+    Se o portal ainda tem essa versão, a leitura sai do cache. O ``debug`` não muda o cache.
+
+    Args:
+        debug: Se True, ativa logs de depuração.
+        pasta_cache: Pasta do cache; por padrão, ``~/.cache/raspe``. Pode ser apagada a qualquer momento.
+    """
+
+    nome: ClassVar[str]
+    # Linhas lidas por vez: o filtro corta cada bloco antes de juntá-los, e o ano inteiro não fica na memória.
+    LINHAS_POR_BLOCO = 50_000
+
+    def __init__(self, debug: bool = True, pasta_cache: str | os.PathLike[str] | None = None):
+        super().__init__(self.nome, debug)
+        self.pasta_cache = Path(pasta_cache) if pasta_cache is not None else Path.home() / ".cache" / "raspe"
+
+    @abstractmethod
+    def _arquivos_da_busca(self, **kwargs) -> list[ArquivoDoAno]:
+        """Os arquivos que a busca precisa ler, em ordem de ano.
+
+        Args:
+            **kwargs: Parâmetros já validados por ``raspar()``.
+
+        Returns:
+            list[ArquivoDoAno]: Ao menos um.
+        """
+        ...
+
+    @abstractmethod
+    def _filtrar(self, bloco: pd.DataFrame, **kwargs) -> pd.DataFrame:
+        """As linhas de um bloco que a busca pede.
+
+        Args:
+            bloco: Linhas do arquivo, com as colunas do schema de saída, em texto.
+            **kwargs: Parâmetros já validados por ``raspar()``.
+
+        Returns:
+            pd.DataFrame: As linhas que passam nos filtros.
+        """
+        ...
+
+    @abstractmethod
+    def _blocos(self, path: str) -> Iterator[pd.DataFrame]:
+        """Lê o arquivo baixado, ``LINHAS_POR_BLOCO`` linhas por vez, com as colunas do schema de saída.
+
+        Args:
+            path: O arquivo baixado.
+
+        Yields:
+            pd.DataFrame: Um bloco de linhas, em texto; ao menos um, vazio se o arquivo só traz o cabeçalho.
+        """
+        ...
+
+    def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
+        """Passa para inteiro as colunas que o schema de saída declara ``int`` e tira o espaço das pontas dos textos."""
+        inteiras = {
+            nome for nome, campo in self.schema_saida.model_fields.items() if campo.annotation in (int, int | None)
+        } if self.schema_saida else set()
+        return pd.DataFrame({
+            nome: pd.to_numeric(coluna).astype("Int64") if nome in inteiras else self._aparar(coluna)
+            for nome, coluna in df.items()
+        })
+
+    @staticmethod
+    def _aparar(coluna: pd.Series) -> pd.Series:
+        """Tira o espaço das pontas; o texto que fica vazio vira nulo."""
+        aparada: pd.Series = coluna.astype(object).str.strip()
+        com_nulo: pd.Series = aparada.where(aparada != "", None)
+        return com_nulo
+
+    def _coletar(self, **kwargs) -> pd.DataFrame:
+        """Atualiza o cache dos anos pedidos e lê as linhas que passam nos filtros.
+
+        Args:
+            **kwargs: Parâmetros já validados por ``raspar()``.
+
+        Returns:
+            pd.DataFrame: As linhas, na ordem dos arquivos.
+
+        Raises:
+            ScraperError: Se a fonte não publica o arquivo, ou se ele não pôde ser lido como CSV.
+        """
+        blocos: list[pd.DataFrame] = []
+        for arquivo in self._arquivos_da_busca(**kwargs):
+            caminho = self._em_cache(arquivo)
+            try:
+                blocos += [self._filtrar(bloco, **kwargs) for bloco in self._blocos(str(caminho))]
+            except ValueError as erro:
+                # UnicodeDecodeError e o ParserError do pandas são ValueError.
+                raise ScraperError(
+                    f"{self.nome_buscador}: {caminho} não pôde ser lido como CSV ({type(erro).__name__}: {erro})."
+                ) from erro
+        return self._tipar(pd.concat(blocos, ignore_index=True))
+
+    def _parse_page(self, path: str) -> pd.DataFrame:
+        """Lê um arquivo inteiro, sem filtro.
+
+        Args:
+            path: O arquivo baixado.
+
+        Returns:
+            pd.DataFrame: As linhas, com as colunas e os tipos do schema de saída.
+        """
+        return self._tipar(pd.concat(self._blocos(path), ignore_index=True))
+
+    def _em_cache(self, arquivo: ArquivoDoAno) -> Path:
+        """O caminho local do arquivo, baixado agora se o cache não tem a versão do portal.
+
+        O arquivo novo é baixado ao lado e só entra no lugar do antigo quando está inteiro.
+
+        Args:
+            arquivo: O arquivo no portal.
+
+        Returns:
+            Path: O arquivo no cache.
+        """
+        pasta = self.pasta_cache / self.nome.lower()
+        local = pasta / arquivo.url.rsplit("/", 1)[1]
+        registro = local.with_name(f"{local.name}.json")
+        if local.is_file() and self._versao_em(registro) == arquivo.versao:
+            self.logger.debug(f"{local.name} não mudou no portal; lendo do cache")
+            return local
+        pasta.mkdir(parents=True, exist_ok=True)
+        descritor, parcial = tempfile.mkstemp(prefix=f"{local.name}.", suffix=".parcial", dir=pasta)
+        os.close(descritor)
+        try:
+            self.logger.info(f"Baixando {arquivo.url}")
+            self._baixar(arquivo.url, parcial, "O arquivo pode ter saído do portal.")
+            # Sem o registro, o arquivo não vale como cache: uma queda entre os dois passos só o baixa de novo.
+            registro.unlink(missing_ok=True)
+            os.replace(parcial, local)
+            registro.write_text(json.dumps({"versao": arquivo.versao}), encoding="utf-8")
+        finally:
+            Path(parcial).unlink(missing_ok=True)
+        return local
+
+    @staticmethod
+    def _versao_em(registro: Path) -> str | None:
+        """A versão do arquivo que está no cache; ``None`` se o registro falta ou está ilegível."""
+        try:
+            versao: str | None = json.loads(registro.read_text(encoding="utf-8"))["versao"]
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+        return versao
+
+
+def contem(coluna: pd.Series, termo: str) -> pd.Series:
+    """Diz que linhas trazem ``termo`` na coluna, sem contar caixa e acentos.
+
+    Compara cada valor distinto uma vez só: as colunas de categoria têm poucos valores em muitas linhas.
+
+    Args:
+        coluna: Coluna de texto; o nulo não casa.
+        termo: O trecho procurado.
+
+    Returns:
+        pd.Series: Booleanos, no índice da coluna.
+    """
+    procurado = sem_caixa_nem_acento(termo)
+    return coluna.isin([valor for valor in coluna.dropna().unique() if procurado in sem_caixa_nem_acento(valor)])
