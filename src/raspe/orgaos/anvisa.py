@@ -1,10 +1,10 @@
 """ANVISA (Agência Nacional de Vigilância Sanitária)."""
 
 from raspe import scrapers
-from raspe.orgao import OrgaoComNavegador, coleta
+from raspe.orgao import Orgao, coleta
 
 
-class ANVISA(OrgaoComNavegador):
+class ANVISA(Orgao):
     """ANVISA, a Agência Nacional de Vigilância Sanitária."""
 
     @coleta(scrapers.ScraperANVISA)

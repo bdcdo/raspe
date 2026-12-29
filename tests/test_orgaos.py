@@ -8,6 +8,7 @@ import pytest
 
 import raspe
 from raspe.exceptions import APIKeyError, ValidationError
+from raspe.orgao import Orgao, coleta
 from raspe.scraper_manager import classe_do_orgao, nomes_dos_orgaos
 from raspe.scrapers import ScraperANS, ScraperCamaraVotos, ScraperNYT, ScraperPresidencia
 
@@ -95,6 +96,26 @@ class TestOrgao:
         assert isinstance(raspador, ScraperANS)
         assert raspador._headless is False
         assert raspe.scraper("ans")._raspador("normas")._headless is True
+
+    def test_opcao_que_nenhuma_coleta_aceita_levanta_type_error_com_as_validas(self):
+        with pytest.raises(TypeError, match=r"^ANS não aceita sem_janela\. Opções: debug, .*headless"):
+            raspe.scraper("ans", sem_janela=True)
+
+    def test_opcao_so_vai_ao_raspador_que_a_aceita(self):
+        class Misto(Orgao):
+            """Órgão com uma coleta por navegador e outra por HTTP."""
+
+            @coleta(ScraperANS)
+            def normas(self):
+                """Com ``headless``."""
+
+            @coleta(ScraperPresidencia)
+            def legislacao(self):
+                """Sem ``headless``."""
+
+        misto = Misto(headless=False)
+        assert misto._raspador("normas")._headless is False
+        assert isinstance(misto._raspador("legislacao"), ScraperPresidencia)
 
     def test_nyt_pede_a_chave_na_criacao(self, monkeypatch):
         monkeypatch.delenv("NYT_API_KEY", raising=False)

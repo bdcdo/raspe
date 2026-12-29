@@ -86,14 +86,28 @@ class Orgao:
         download_path: Pasta das páginas baixadas. ``None`` usa uma pasta temporária por coleta.
         timeout: Limites de conexão e de leitura de cada pedido, em segundos. ``None`` mantém os de cada
             coleta; as que usam navegador não o leem.
+        **opcoes: As opções próprias do órgão: o que mais o construtor de algum raspador dele aceitar, como
+            ``headless`` nas fontes com navegador.
+
+    Raises:
+        TypeError: Se nenhuma coleta do órgão aceitar uma das opções.
     """
 
     def __init__(
-        self, *, debug: bool = True, download_path: str | None = None, timeout: tuple[int, int] | None = None
+        self,
+        *,
+        debug: bool = True,
+        download_path: str | None = None,
+        timeout: tuple[int, int] | None = None,
+        **opcoes: Any,
     ) -> None:
-        # Vão ao construtor do raspador que aceita cada uma. O órgão com opção própria (``headless``,
-        # ``api_key``) a acrescenta aqui.
-        self._opcoes: dict[str, Any] = {'debug': debug}
+        aceitas = {nome for classe in self.coletas().values() for nome in inspect.signature(classe).parameters}
+        if desconhecidas := sorted(set(opcoes) - aceitas):
+            validas = sorted({'debug', 'download_path', 'timeout'} | aceitas)
+            raise TypeError(
+                f"{type(self).__name__} não aceita {', '.join(desconhecidas)}. Opções: {', '.join(validas)}."
+            )
+        self._opcoes: dict[str, Any] = {'debug': debug, **opcoes}
         self._atributos = {
             nome: valor for nome, valor in (('download_path', download_path), ('timeout', timeout)) if valor is not None
         }
@@ -134,19 +148,3 @@ class Orgao:
                 setattr(raspador, atributo, valor)
             self._raspadores[nome] = raspador
         return self._raspadores[nome]
-
-
-class OrgaoComNavegador(Orgao):
-    """Órgão com coleta que usa navegador (Playwright).
-
-    Essas coletas precisam do extra ``browser`` (``pip install raspe[browser]``) e, sem ele, levantam
-    ``DriverNotInstalledError``.
-
-    Args:
-        headless: Se False, mostra a janela do navegador durante a coleta.
-        **opcoes: As opções de :class:`Orgao`.
-    """
-
-    def __init__(self, *, headless: bool = True, **opcoes: Any) -> None:
-        super().__init__(**opcoes)
-        self._opcoes['headless'] = headless

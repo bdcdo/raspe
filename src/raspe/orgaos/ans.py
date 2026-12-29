@@ -1,10 +1,10 @@
 """ANS (Agência Nacional de Saúde Suplementar)."""
 
 from raspe import scrapers
-from raspe.orgao import OrgaoComNavegador, coleta
+from raspe.orgao import Orgao, coleta
 
 
-class ANS(OrgaoComNavegador):
+class ANS(Orgao):
     """ANS, a Agência Nacional de Saúde Suplementar."""
 
     @coleta(scrapers.ScraperANS)

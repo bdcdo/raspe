@@ -1,10 +1,10 @@
 """SaudeLegis (Ministério da Saúde)."""
 
 from raspe import scrapers
-from raspe.orgao import OrgaoComNavegador, coleta
+from raspe.orgao import Orgao, coleta
 
 
-class SaudeLegis(OrgaoComNavegador):
+class SaudeLegis(Orgao):
     """SaudeLegis, a base de normas do Ministério da Saúde."""
 
     @coleta(scrapers.ScraperSaudeLegis)

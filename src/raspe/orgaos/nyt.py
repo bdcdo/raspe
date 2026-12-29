@@ -12,16 +12,15 @@ class NYT(Orgao):
     A API pede uma chave gratuita, de https://developer.nytimes.com/get-started.
 
     Args:
-        api_key: Chave da API. ``None`` lê a variável de ambiente ``NYT_API_KEY``.
-        **opcoes: As opções de :class:`raspe.orgao.Orgao`.
+        **opcoes: As opções de :class:`raspe.orgao.Orgao` e ``api_key``, a chave da API. Sem ela, vale a
+            variável de ambiente ``NYT_API_KEY``.
 
     Raises:
         APIKeyError: Se a chave não vier nem estiver na variável de ambiente.
     """
 
-    def __init__(self, *, api_key: str | None = None, **opcoes: Any) -> None:
+    def __init__(self, **opcoes: Any) -> None:
         super().__init__(**opcoes)
-        self._opcoes['api_key'] = api_key
         # Cria já o raspador, para a falta da chave aparecer aqui, e não na primeira busca.
         self._raspador('noticias')
 

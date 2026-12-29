@@ -52,10 +52,11 @@ def votos(self):
 
 O `@coleta` tira do `schema_entrada` a assinatura e as seções `Args` e `Returns`: não as escreva.
 
-**Órgão novo** é um arquivo novo, `src/raspe/orgaos/<orgao>.py`, com uma única subclasse de `Orgao`
-(ou de `OrgaoComNavegador`, que aceita `headless`). O nome do módulo é o que `raspe.scraper()` recebe.
+**Órgão novo** é um arquivo novo, `src/raspe/orgaos/<orgao>.py`, com uma única subclasse de `Orgao`.
+O nome do módulo é o que `raspe.scraper()` recebe.
 Não há registro central: nada a editar em `src/raspe/__init__.py`, em `scraper_manager.py` nem em
-lista de testes. Opção própria do órgão (como `api_key` no NYT) vai no `__init__` da subclasse.
+lista de testes. O que o construtor do raspador aceita além de `debug` (`headless`, `api_key`, a
+pasta de um cache) já vale como opção de `raspe.scraper()`, também sem código no órgão.
 
 **Qual é o órgão.** O que publica os dados, e não o sistema em que estão: as três bases da Receita
 Federal (normas, texto dos atos e DRJ) são `receita`, e o CARF, que é outro órgão, é `carf`. Fonte
@@ -136,7 +137,7 @@ edite o teste.
 src/raspe/
   __init__.py            # API pública: scraper(), utilitários e exceções
   scraper_manager.py     # scraper(nome): acha o órgão pelo nome do módulo em orgaos/
-  orgao.py               # Orgao, OrgaoComNavegador e o decorador @coleta
+  orgao.py               # a base Orgao e o decorador @coleta
   orgaos/<orgao>.py      # um objeto por órgão ou fonte, um método por coleta
   abstract_scraper.py    # interface mínima
   base_scraper.py        # BaseScraper: paginação, retry, montagem do DataFrame

@@ -239,7 +239,7 @@ dos valores) e escreva o que achou na docstring.
   ```
 
   A assinatura e as seções `Args` e `Returns` saem do schema de entrada; não as escreva. Órgão novo
-  é um módulo novo em `src/raspe/orgaos/`, com uma subclasse de `Orgao` (ou de `OrgaoComNavegador`),
+  é um módulo novo em `src/raspe/orgaos/`, com uma subclasse de `Orgao`,
   sem registro em mais lugar nenhum: `raspe.scraper()` acha o módulo pelo nome. As regras do nome do
   método estão em "Uma coleta nova num órgão", no [`CLAUDE.md`](CLAUDE.md).
 - `Registro` na tupla `REGISTROS` de `tests/<area>/registro.py`.

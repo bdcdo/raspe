@@ -291,7 +291,7 @@ class TestEmpresas:
         """A lista não traz todo fornecedor com contrato: o vazio pelo CNPJ não prova que não há contratação."""
         _registrar_vazia("contratacoes/empresas", cnpjCpfEquals="58295213000178")
 
-        with pytest.warns(UserWarning, match=r"senado_contratos\(\)"):
+        with pytest.warns(UserWarning, match=r"senado\.contratos\(\)"):
             assert scraper.raspar(cnpj_cpf="58.295.213/0001-78").empty
 
 
