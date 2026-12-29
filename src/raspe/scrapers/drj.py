@@ -6,7 +6,8 @@ decisões e as soluções de consulta e de divergência.
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.drj().raspar(pesquisa='"stock options"', data_fim="2023-04-18")
+    >>> receita = raspe.scraper("receita")
+    >>> df = receita.decisoes_drj(pesquisa='"stock options"', data_fim="2023-04-18")
     >>> df[["unidade", "numero", "data_ato", "ementa"]].head()
 """
 
@@ -169,7 +170,7 @@ class ScraperDRJ(HTMLScraper, BaseScraper):
         if len(achados) != 1:
             problema = "serve a mais de uma opção do portal" if achados else "não existe no portal"
             raise ValidationError(
-                f"{type(self).__name__}.raspar(): '{filtro}' {pedido!r} {problema}"
+                f"{self._metodo}: '{filtro}' {pedido!r} {problema}"
                 f"{'' if achados else sugestao_parecida(procurado, nomes)}. "
                 f"As opções estão no formulário de {self.api_base}"
             )

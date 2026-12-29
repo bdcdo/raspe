@@ -2,14 +2,14 @@
 
 Dez tabelas:
 
-- ``raspe.senado_contratacoes_itens()``, ``raspe.senado_contratacoes_garantias()`` e
-  ``raspe.senado_contratacoes_pagamentos()``: por contratação (``id_contratacao``), que é um
+- ``senado.contratacoes_itens()``, ``senado.contratacoes_garantias()`` e
+  ``senado.contratacoes_pagamentos()``: por contratação (``id_contratacao``), que é um
   contrato, uma ata de registro de preços ou uma nota de empenho.
-- ``raspe.senado_contratacoes_pagamentos_documentos()`` e
-  ``raspe.senado_contratacoes_pagamentos_empenhos()``: por pagamento (``id_pagamento``).
-- ``raspe.senado_contratos_aditivos()``, ``raspe.senado_atas_acionamentos()`` e
-  ``raspe.senado_licitacoes_detalhamentos()``: por contrato, ata e licitação.
-- ``raspe.senado_terceirizados()`` e ``raspe.senado_menores_aprendizes()``: as listas de pessoal
+- ``senado.contratacoes_pagamentos_documentos()`` e
+  ``senado.contratacoes_pagamentos_empenhos()``: por pagamento (``id_pagamento``).
+- ``senado.contratos_aditivos()``, ``senado.atas_acionamentos()`` e
+  ``senado.licitacoes_detalhamentos()``: por contrato, ata e licitação.
+- ``senado.terceirizados()`` e ``senado.menores_aprendizes()``: as listas de pessoal
   terceirizado, inteiras (a primeira também por contrato).
 
 Regras da API, vistas em 2026-12-24 nos 2.421 contratos, nas 713 atas e nas 4.129 notas de
@@ -45,11 +45,12 @@ listas de pessoal inteiras e em 176 contratações). Ele não traz a ``data_atua
 os dados da licitação nos detalhamentos (só o número). O dos aditivos traz a data de atualização
 sem o nome dela no cabeçalho. O dos pagamentos só traz o cabeçalho, mesmo nos seis contratos que
 os têm e com qualquer parâmetro testado (ano, período, página, id do pagamento; visto em
-2026-12-25): ``senado_contratacoes_pagamentos()`` avisa quando ele vem sem linhas.
+2026-12-25): ``senado.contratacoes_pagamentos()`` avisa quando ele vem sem linhas.
 
 Exemplo:
     >>> import raspe
-    >>> itens = raspe.senado_contratacoes_itens().raspar(id_contratacao=["contratos/9373", "notas_empenho/7593"])
+    >>> senado = raspe.scraper("senado")
+    >>> itens = senado.contratacoes_itens(id_contratacao=["contratos/9373", "notas_empenho/7593"])
 """
 
 import warnings

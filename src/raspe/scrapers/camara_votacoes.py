@@ -1,18 +1,19 @@
 """Votações da Câmara dos Deputados pela API oficial de Dados Abertos.
 
 Quatro tabelas, que se cruzam pela coluna ``id_votacao`` (ou ``id`` em
-``camara_votacoes()``):
+``camara.votacoes()``):
 
-- ``raspe.camara_votacoes()``: a lista de votações, por período, proposição,
+- ``camara.votacoes()``: a lista de votações, por período, proposição,
   órgão ou evento;
-- ``raspe.camara_votacoes_detalhes()``: os detalhes de cada votação;
-- ``raspe.camara_votos()``: como cada deputado votou, nas votações nominais;
-- ``raspe.camara_orientacoes()``: a orientação de cada partido ou bloco.
+- ``camara.votacoes_detalhes()``: os detalhes de cada votação;
+- ``camara.votos()``: como cada deputado votou, nas votações nominais;
+- ``camara.orientacoes()``: a orientação de cada partido ou bloco.
 
 Exemplo:
     >>> import raspe
-    >>> votacoes = raspe.camara_votacoes().raspar(id_proposicao=2239462)
-    >>> votos = raspe.camara_votos().raspar(id_votacao=list(votacoes["id"]))
+    >>> camara = raspe.scraper("camara")
+    >>> votacoes = camara.votacoes(id_proposicao=2239462)
+    >>> votos = camara.votos(id_votacao=list(votacoes["id"]))
 """
 
 from collections.abc import Iterator

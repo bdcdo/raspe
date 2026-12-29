@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.camara_proposicoes().raspar()``: proposições na API de Dados Abertos da Câmara."""
+"""Schemas de ``camara.proposicoes()``: proposições na API de Dados Abertos da Câmara."""
 
 from pydantic import Field
 

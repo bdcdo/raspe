@@ -1,14 +1,14 @@
 """Script ad-hoc para capturar samples das comissões e demais colegiados do Senado.
 
-Cobre ``raspe.senado_comissoes()``, ``senado_comissoes_detalhes()``, ``senado_comissoes_membros()``
-e ``senado_comissoes_mistas_membros()``. Faz requisições reais, fora do CI, a partir da raiz
+Cobre ``senado.comissoes()``, ``senado.comissoes_detalhes()``, ``senado.comissoes_membros()``
+e ``senado.comissoes_mistas_membros()``. Faz requisições reais, fora do CI, a partir da raiz
 do repositório:
 
     uv run python -m tests.fixtures.capture.senado_comissoes
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.senado_comissoes --saida "$saida"
 
-Sem ``--saida``, os samples vão para ``tests/senado_comissoes/samples/<fábrica>/`` e
+Sem ``--saida``, os samples vão para ``tests/senado_comissoes/samples/<tabela>/`` e
 sobrescrevem os commitados. As requisições saem da sessão, da rota e da query dos
 próprios raspadores. A API não pagina nem informa total; os totais abaixo são os
 registros de cada resposta, em 24/12/2026 (34 é a CCJ, 38 a CAE, 449 a CCAI, 1664 a

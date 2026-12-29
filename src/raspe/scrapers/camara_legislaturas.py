@@ -2,9 +2,9 @@
 
 Três tabelas:
 
-- ``raspe.camara_legislaturas()``: as legislaturas, com início e fim (``/legislaturas``, ``/legislaturas/{id}``);
-- ``raspe.camara_lideres()``: líderes, vice-líderes e representantes de cada legislatura;
-- ``raspe.camara_mesa()``: os deputados da Mesa Diretora de cada legislatura.
+- ``camara.legislaturas()``: as legislaturas, com início e fim (``/legislaturas``, ``/legislaturas/{id}``);
+- ``camara.lideres()``: líderes, vice-líderes e representantes de cada legislatura;
+- ``camara.mesa()``: os deputados da Mesa Diretora de cada legislatura.
 
 Regras da API, vistas ao vivo em 2026-12-23:
 
@@ -24,8 +24,9 @@ Regras da API, vistas ao vivo em 2026-12-23:
 
 Exemplo:
     >>> import raspe
-    >>> lideres = raspe.camara_lideres().raspar(id_legislatura=57)
-    >>> mesa = raspe.camara_mesa().raspar(id_legislatura=[56, 57])
+    >>> camara = raspe.scraper("camara")
+    >>> lideres = camara.lideres(id_legislatura=57)
+    >>> mesa = camara.mesa(id_legislatura=[56, 57])
 """
 
 import pandas as pd

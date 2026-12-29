@@ -1,7 +1,7 @@
 """Schemas das emendas ao orçamento na API de Dados Abertos do Senado.
 
-Servem a ``raspe.senado_orcamento_lotes()`` (os lotes de emendas que cada autor
-apresentou aos projetos de lei orçamentária) e a ``raspe.senado_orcamento_oficios()``
+Servem a ``senado.orcamento_lotes()`` (os lotes de emendas que cada autor
+apresentou aos projetos de lei orçamentária) e a ``senado.orcamento_oficios()``
 (os ofícios de apoio às emendas, com as emendas apoiadas).
 
 Os lotes são XML convertido e mandam os números como texto (``"2024"``), que o

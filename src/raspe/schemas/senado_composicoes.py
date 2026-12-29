@@ -1,7 +1,7 @@
 """Schemas das listas de comissões por tipo e das composições na API de Dados Abertos do Senado.
 
 Servem às sete tabelas de :mod:`raspe.scrapers.senado_composicoes`. O código do colegiado é o
-``codigo`` de ``raspe.senado_comissoes()``, e o do parlamentar, dentro das listas, o
+``codigo`` de ``senado.comissoes()``, e o do parlamentar, dentro das listas, o
 ``codigo_parlamentar`` das tabelas de senadores (``Http`` nas composições das comissões do Senado).
 
 As rotas são XML convertido: a API manda os números como texto, e o raspador os converte nas
@@ -45,7 +45,7 @@ class InputSenadoComissoesMistasComposicao(InputBase):
     """Parâmetros de ``ScraperSenadoComissoesMistasComposicao.raspar()``."""
 
     id_colegiado: int | list[int] = campo_de_ids(
-        "Código da comissão mista, como o `codigo_colegiado` de `raspe.senado_comissoes_mistas()` (1664 é a CMO).",
+        "Código da comissão mista, como o `codigo_colegiado` de `senado.comissoes_mistas()` (1664 é a CMO).",
         1664, obrigatorio=True,
     )
 
@@ -54,7 +54,7 @@ class InputSenadoComposicoes(InputBase):
     """Parâmetros de ``ScraperSenadoComposicoes.raspar()``."""
 
     tipo: TipoDeComposicao | list[TipoDeComposicao] = campo_de_ids(
-        "Tipo de comissão do Senado. Os conselhos e as CPMIs estão em `raspe.senado_composicoes_congresso()`.",
+        "Tipo de comissão do Senado. Os conselhos e as CPMIs estão em `senado.composicoes_congresso()`.",
         "permanente", obrigatorio=True,
     )
 
@@ -139,7 +139,7 @@ class OutputSenadoComissoesMistas(OutputRaiz):
     """Saída de ``ScraperSenadoComissoesMistas.raspar()``: uma comissão mista permanente por linha."""
 
     codigo_colegiado: int = Field(
-        description="Código da comissão mista, como o `codigo` de `raspe.senado_comissoes()`.",
+        description="Código da comissão mista, como o `codigo` de `senado.comissoes()`.",
         examples=[449],
     )
     nome_colegiado: str = Field(
@@ -296,7 +296,7 @@ class OutputSenadoMesaCongresso(OutputRaiz):
     """Saída de ``ScraperSenadoMesaCongresso.raspar()``: a mesa do Congresso, numa linha."""
 
     codigo_colegiado: int = Field(
-        description="Código da mesa do Congresso, como o `codigo` de `raspe.senado_comissoes()`.",
+        description="Código da mesa do Congresso, como o `codigo` de `senado.comissoes()`.",
         examples=[1616],
     )
     nome_colegiado: str = Field(
@@ -732,7 +732,7 @@ class OutputSenadoMesaSenado(OutputRaiz):
     """Saída de ``ScraperSenadoMesaSenado.raspar()``: a mesa do Senado, numa linha."""
 
     codigo_colegiado: int = Field(
-        description="Código da mesa do Senado, como o `codigo` de `raspe.senado_comissoes()`.",
+        description="Código da mesa do Senado, como o `codigo` de `senado.comissoes()`.",
         examples=[2015],
     )
     nome_colegiado: str = Field(description="Nome da mesa do Senado.", examples=["COMISSÃO DIRETORA DO SENADO FEDERAL"])

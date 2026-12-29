@@ -1,7 +1,7 @@
 """Schemas dos deputados e das despesas da Câmara na API de Dados Abertos.
 
-Servem a ``raspe.camara_deputados()``, ``raspe.camara_deputados_detalhes()``,
-``raspe.camara_despesas()`` e às tabelas por deputado (frentes, histórico,
+Servem a ``camara.deputados()``, ``camara.deputados_detalhes()``,
+``camara.deputados_despesas()`` e às tabelas por deputado (frentes, histórico,
 mandatos externos, ocupações, órgãos e profissões). As tabelas não têm busca
 por termo: a coluna ``id_deputado`` diz de qual deputado veio cada linha.
 """
@@ -23,7 +23,7 @@ _FOTO = "https://www.camara.leg.br/internet/deputado/bandep/74041.jpg"
 def _id_deputado() -> Any:
     """Campo obrigatório ``id_deputado``, que aceita valor ou lista."""
     return campo_de_ids(
-        "Identificador do deputado, como o `id` de `raspe.camara_deputados()`.", 74041, obrigatorio=True
+        "Identificador do deputado, como o `id` de `camara.deputados()`.", 74041, obrigatorio=True
     )
 
 
@@ -126,7 +126,7 @@ class OutputCamaraDeputados(OutputRaiz):
     """
 
     id: int = Field(
-        description="Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por "
+        description="Identificador do deputado: o `id` de `camara.deputados()` e o `id_deputado` das tabelas por "
         "deputado.",
         examples=[74041],
     )

@@ -5,8 +5,9 @@ cobre também os antigos Conselhos de Contribuintes e a Câmara Superior de Recu
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.carf().raspar(pesquisa='"stock options"', data_fim="2023-04-20")
-    >>> pdfs = raspe.carf_inteiro_teor().raspar(arquivo_pdf=list(df["arquivo_pdf"].dropna()))
+    >>> carf = raspe.scraper("carf")
+    >>> df = carf.acordaos(pesquisa='"stock options"', data_fim="2023-04-20")
+    >>> pdfs = carf.inteiro_teor(arquivo_pdf=list(df["arquivo_pdf"].dropna()))
 """
 
 import struct
@@ -175,7 +176,7 @@ class ScraperCarf(_RecusaDoCarf):
             )
             dica = f" Nomes parecidos: {sugestoes[:5]}." if sugestoes else ""
             raise ValidationError(
-                f"{type(self).__name__}.raspar(): '{campo}' {valor!r} {problema}; "
+                f"{self._metodo}: '{campo}' {valor!r} {problema}; "
                 f"o filtro pede o nome inteiro.{dica}"
             )
         if cortada:
