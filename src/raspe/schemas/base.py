@@ -622,6 +622,10 @@ def _mensagem_de_erro(exc: PydanticValidationError, schema: type[InputBase], met
             motivo = "parâmetro obrigatório ausente"
         elif "value_error" in tipos:
             motivo = _motivo_do_validador(next(erro for erro in erros if erro["type"] == "value_error"))
+        elif erros[0]["type"] == "greater_than_equal":
+            motivo = f"valor {erros[0]['input']!r} inválido; o mínimo é {erros[0]['ctx']['ge']}"
+        elif erros[0]["type"] == "less_than_equal":
+            motivo = f"valor {erros[0]['input']!r} inválido; o máximo é {erros[0]['ctx']['le']}"
         else:
             esperado = descrever_tipo(schema.model_fields[campo].annotation)
             motivo = f"valor {erros[0]['input']!r} inválido; esperado {esperado}"

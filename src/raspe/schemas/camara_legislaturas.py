@@ -77,16 +77,22 @@ class OutputCamaraLideres(_PorLegislatura):
 
 
 class OutputCamaraMesa(_PorLegislatura):
-    """Membros da Mesa Diretora numa legislatura (``/legislaturas/{id}/mesa``), um por cargo e período."""
+    """Membros da Mesa Diretora numa legislatura (``/legislaturas/{id}/mesa``), um por cargo e período.
+
+    A 51ª legislatura, que a API não tem, sai do arquivo ``legislaturasMesas``.
+    """
 
     id: int = Field(description="Deputado, o `id` de `camara.deputados()`.", examples=[178947])
     uri: str = Field(description="Endereço do deputado na API.", examples=[f"{API_CAMARA}/deputados/178947"])
     nome: str = Field(description="Nome parlamentar.", examples=["Sóstenes Cavalcante"])
     sigla_partido: str | None = Field(description="Sigla do partido.", examples=["PL"])
-    uri_partido: str | None = Field(description="Partido na API.", examples=[f"{API_CAMARA}/partidos/37906"])
+    uri_partido: str | None = Field(
+        description="Partido na API; nulo na 51ª legislatura.", examples=[f"{API_CAMARA}/partidos/37906"]
+    )
     sigla_uf: str | None = Field(description="Unidade da federação.", examples=["RJ"])
     url_foto: str | None = Field(
-        description="Endereço da foto.", examples=["https://www.camara.leg.br/internet/deputado/bandep/178947.jpg"]
+        description="Endereço da foto; nulo na 51ª legislatura.",
+        examples=["https://www.camara.leg.br/internet/deputado/bandep/178947.jpg"],
     )
     email: str | None = Field(description="E-mail do gabinete (a API manda nulo).", examples=[None])
     data_inicio: str = Field(description="Início no cargo, AAAA-MM-DD.", examples=["2023-02-01"])
