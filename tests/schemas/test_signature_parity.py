@@ -27,6 +27,7 @@ from raspe.api_scraper import APIScraper
 from raspe.arquivo_scraper import ArquivosAnuaisScraper
 from raspe.base_scraper import BaseScraper
 from raspe.scrapers.camara_arquivos import ScraperCamaraArquivos
+from raspe.scrapers.corteidh import ScraperCorteIDH
 from tests.schemas.test_schema_coverage import ENTRADAS
 
 
@@ -100,6 +101,8 @@ SOBRESCRITAS: dict[type[AbstractScraper], tuple[str, set[str]]] = {
     ScraperCamaraArquivos: ("_download_data", {"paginas"}),
     # Lê do cache os arquivos anuais: o _coletar próprio nem chama o _download_data.
     ArquivosAnuaisScraper: ("_coletar", {"paginas"}),
+    # As duas listas vêm inteiras, uma página cada.
+    ScraperCorteIDH: ("_download_data", {"paginas"}),
 }
 
 

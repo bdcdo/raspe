@@ -69,6 +69,7 @@ from .capes import ScraperCapes
 from .carf import ScraperCarf, ScraperCarfInteiroTeor
 from .cfm import ScraperCFM
 from .cgu import ScraperCGUPedidos, ScraperCGUPedidosTextos, ScraperCGURecursos, ScraperCGURecursosTextos
+from .corteidh import ScraperCorteIDH
 from .datalegis import ScraperDatalegis
 from .drj import ScraperDRJ
 from .folha import ScraperFolha
@@ -266,6 +267,7 @@ __all__ = [
     "ScraperCarf",
     "ScraperCarfInteiroTeor",
     "ScraperCFM",
+    "ScraperCorteIDH",
     "ScraperDRJ",
     "ScraperFolha",
     "ScraperIpea",

@@ -139,7 +139,8 @@ class BaseScraper(AbstractScraper):
         """
         self.logger.info(f"Iniciando raspagem com parâmetros {kwargs}")
         # Suporte a lista de valores de busca
-        list_keys = [k for k, v in kwargs.items() if isinstance(v, (list, tuple)) and k != "paginas"]
+        sem_busca_por_item = {"paginas"} | (self.schema_entrada.filtros_locais if self.schema_entrada else set())
+        list_keys = [k for k, v in kwargs.items() if isinstance(v, (list, tuple)) and k not in sem_busca_por_item]
         if list_keys:
             if len(list_keys) > 1:
                 raise ValueError("raspar() só suporta lista de valores de busca para um parâmetro")
@@ -586,15 +587,11 @@ class BaseScraper(AbstractScraper):
 
             # Rate limit (429)
             if r.status_code == 429:
-                retry_after = r.headers.get('Retry-After')
-                if retry_after:
-                    try:
-                        wait_time = int(retry_after)
-                    except ValueError:
-                        wait_time = 2 ** attempt
-                else:
-                    wait_time = 2 ** attempt
-                wait_time = min(wait_time, self.max_retry_after)
+                try:
+                    retry_after = int(r.headers.get('Retry-After', ''))
+                except ValueError:  # Ausente ou em data, que o HTTP também aceita.
+                    retry_after = None
+                wait_time = min(2 ** attempt if retry_after is None else retry_after, self.max_retry_after)
 
                 if attempt < retries - 1:
                     self.logger.warning(
@@ -606,7 +603,7 @@ class BaseScraper(AbstractScraper):
                 raise RateLimitError(
                     f"Rate limit excedido após {retries} tentativas. "
                     f"Aguarde alguns minutos antes de tentar novamente.",
-                    retry_after=int(retry_after) if retry_after else None
+                    retry_after=retry_after
                 )
 
             # Erro de servidor (5xx)
