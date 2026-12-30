@@ -112,7 +112,7 @@ class BaseScraper(AbstractScraper):
 
     @property
     @abstractmethod
-    def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS']:
+    def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS', 'XML']:
         ...
 
     @property
@@ -156,7 +156,7 @@ class BaseScraper(AbstractScraper):
             erros: list[tuple[Any, Exception]] = []
             nao_tentados: list[Any] = []
             bloqueio: RateLimitError | CaptchaError | None = None
-            prontos = self._preparar_lista(kwargs[key])
+            prontos = self._preparar_lista(kwargs[key], **static_kwargs)
             for i, val in enumerate(kwargs[key]):
                 self.logger.info(f"Iniciando raspagem para {key}={val}")
                 loop_kwargs = {**static_kwargs, key: val}
@@ -210,11 +210,14 @@ class BaseScraper(AbstractScraper):
         """
         return ()
 
-    def _preparar_lista(self, valores: list[Any] | tuple[Any, ...]) -> dict[Any, pd.DataFrame]:
+    def _preparar_lista(self, valores: list[Any] | tuple[Any, ...], **kwargs: Any) -> dict[Any, pd.DataFrame]:
         """O que a fonte dá de uma vez, antes da busca por lista; por padrão, nada.
+
+        O erro levantado aqui encerra a busca, sem passar aos demais valores.
 
         Args:
             valores: Os valores da lista, na ordem em que vieram.
+            **kwargs: Os demais parâmetros da busca, já validados.
 
         Returns:
             dict: Valor -> DataFrame, igual ao que :meth:`_coletar` daria. O valor que ficar de

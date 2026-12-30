@@ -32,12 +32,20 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   de sentença e os já arquivados: país, data e número da sentença, resoluções e endereços dos documentos. Filtra por
   `pais`, `caso` e período e, com `baixar_pdfs=True`, baixa os PDFs das sentenças e das resoluções. As listas e os PDFs
   ficam num cache local, e as chamadas seguintes baixam só o que falta. Casos sem supervisão não entram.
+- Adicionado `ojs.artigos()`, com os artigos de qualquer revista que use o Open Journal Systems (OJS), por termo e
+  período: título, autores, data, edição, resumo, palavras-chave, DOI, link e endereço do PDF. A revista vem inteira
+  pelo OAI-PMH, 100 artigos por pedido, e a busca é feita no que foi baixado. O raspador respeita o `robots.txt` do
+  site (#219).
 - Adicionado `carf.acordaos()`, com os acórdãos do CARF e dos antigos Conselhos de Contribuintes (ementa, decisão e
   todos os filtros do portal), e `carf.inteiro_teor()`, com o PDF do inteiro teor em bytes. `exportacao=True`
   traz até 100 mil acórdãos num pedido só. Um aviso lembra que o filtro de data deixa de fora os acórdãos que o
   portal cadastrou sem ela (#201).
 - Adicionado `receita.decisoes_drj()`, com as ementas dos acórdãos das Delegacias de Julgamento da Receita Federal
   (DRJ) e dos demais atos decisórios, e todos os filtros do portal.
+- Adicionado `ans.nip()`, com as demandas de consumidores contra operadoras de planos de saúde tratadas pela NIP,
+  dos arquivos anuais de dados abertos da ANS (de 2011 em diante), com filtro de período, operadora e assunto. Os
+  arquivos ficam num cache local (`~/.cache/raspe`, ou a pasta de `raspe.scraper("ans", pasta_cache="...")`), e só o
+  que mudou no portal é baixado de novo (#217).
 - Adicionada a exceção `raspe.CaptchaError`, levantada quando o portal pede captcha (hoje, em
   `receita.decisoes_drj()`). Ela não herda de `RateLimitError`, porque o captcha não passa com espera; a busca com
   vários termos para nela, e o que já foi coletado volta com aviso.

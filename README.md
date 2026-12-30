@@ -14,7 +14,7 @@ O **raspe** foi desenvolvido para **pesquisadores** que precisam coletar grandes
 
 ## 🎯 O que o raspe faz?
 
-O raspe automatiza a coleta de dados de 17 fontes:
+O raspe automatiza a coleta de dados de 18 fontes:
 
 **Legislação federal**
 - 🏛️ **Presidência da República** - Leis, decretos e legislação federal
@@ -32,7 +32,7 @@ O raspe automatiza a coleta de dados de 17 fontes:
 **Saúde**
 - 🩺 **CFM** - Normas do Conselho Federal de Medicina e dos CRMs
 - 💊 **SaudeLegis** - Normas sanitárias do Ministério da Saúde
-- 🏥 **ANS** - Atos da Agência Nacional de Saúde Suplementar
+- 🏥 **ANS** - Atos da Agência Nacional de Saúde Suplementar e reclamações de beneficiários de planos de saúde (NIP)
 - 🧪 **ANVISA** - Atos da Agência Nacional de Vigilância Sanitária
 
 **Economia e finanças**
@@ -42,6 +42,7 @@ O raspe automatiza a coleta de dados de 17 fontes:
 - 📊 **IPEA** - Estudos e pesquisas econômicas aplicadas
 - 🎓 **CAPES** - Metadados acadêmicos do Portal de Periódicos
 - 📚 **BDTD** - Teses e dissertações das universidades brasileiras
+- 📚 **Revistas em OJS** - Artigos de revistas acadêmicas que usam o Open Journal Systems
 
 **Imprensa**
 - 📰 **Folha de São Paulo** - Notícias e artigos do jornal brasileiro
@@ -175,7 +176,7 @@ Três notebooks explicam esses exemplos célula por célula:
 
 O [`14_cruzando_tabelas.ipynb`](notebooks/14_cruzando_tabelas.ipynb) cruza as tabelas das APIs da Câmara e do Senado com `pd.merge`: senador com processos e votações, deputado com a cota parlamentar e a cota dos senadores com a lista de senadores.
 
-Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 17 fontes (a ANS, o Banco Central, a BDTD, o CARF, a Corte Interamericana, o IBAMA e a Receita ainda não têm).
+Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 18 fontes (a ANS, o Banco Central, a BDTD, o CARF, a Corte Interamericana, o IBAMA, a Receita e as revistas em OJS ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
 
@@ -266,9 +267,11 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Corte Interamericana (CorteIDH) | `corteidh.casos()` | Casos em supervisão de cumprimento de sentença e casos arquivados, com os PDFs das sentenças e das resoluções como opção |
 | CAPES | `capes.periodicos()` | Metadados de artigos do Portal de Periódicos da CAPES |
 | BDTD | `bdtd.teses()` | Teses e dissertações da Biblioteca Digital do IBICT, com orientador, instituição, resumo e o link do repositório |
+| Revistas em OJS | `ojs.artigos()` | Artigos de revistas acadêmicas que usam o Open Journal Systems, por termo e período |
 | NYT | `nyt.noticias()` | Artigos do New York Times (requer API key: `raspe.scraper("nyt", api_key="...")`) |
 | **SaudeLegis** | `saudelegis.normas()` | Normas do Ministério da Saúde (requer browser) |
 | **ANS** | `ans.normas()` | Atos da Agência Nacional de Saúde (requer browser) |
+| ANS (reclamações) | `ans.nip()` | Demandas de consumidores contra operadoras de planos de saúde tratadas pela NIP, de 2011 em diante, pelos dados abertos da ANS |
 | **ANVISA** | `anvisa.normas()` | Atos da Agência de Vigilância Sanitária (requer browser) |
 
 **Paginação e vários termos.** Os raspadores HTTP de busca por termo aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: recebem um termo por chamada e coletam da primeira página até o limite da opção [`max_paginas`](#limite-de-páginas).
@@ -285,7 +288,7 @@ for fonte, coleta in [("presidencia", "legislacao"), ("cfm", "normas"), ("capes"
     resultados[fonte] = getattr(raspe.scraper(fonte), coleta)(pesquisa="doença rara", paginas=range(1, 2))
 ```
 
-Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ibama`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
+Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ibama`, `ipea`, `nyt`, `ojs`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
 
 | Opção | Onde vale | O que faz |
 | --- | --- | --- |
@@ -296,6 +299,7 @@ Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, 
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
 | `pasta` | `camara`, só em `proposicoes_inteiro_teor()` | onde guardar os arquivos do inteiro teor, que assim não são baixados de novo |
 | `headless` | `ans`, `anvisa` e `saudelegis` | `False` mostra a janela do navegador |
+| `pasta_cache` | `ans.nip()` | pasta dos arquivos anuais já baixados, no lugar de `~/.cache/raspe` |
 | `max_paginas` | `ans`, `anvisa` e `saudelegis` | máximo de páginas de resultado por busca (padrão: 100 na ANS e na ANVISA, 50 no SaudeLegis) |
 | `api_key` | `nyt` | chave da API do New York Times |
 | `cache_path` | `corteidh` | pasta do cache das listas e dos PDFs |
@@ -537,6 +541,29 @@ df = receita.decisoes_drj(unidade="DRJ08", assunto="IRPF", ano=2023)
 - `tipo`, `unidade` e `assunto`: o nome ou a sigla que o formulário do portal usa, sem diferenciar maiúsculas nem acentos. As delegacias têm duas séries de siglas, as por cidade (`DRJ/SPO`) e as numeradas (`DRJ08`).
 
 A busca precisa de `pesquisa` ou de algum filtro. A coluna `ementa` traz a ementa inteira. O inteiro teor fica de fora, porque o portal pede captcha para abrir cada ato.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### ANS: demandas de consumidores (NIP)
+
+`ans.nip()` lê os [arquivos anuais da ANS](https://dadosabertos.ans.gov.br/FTP/PDA/demandas_dos_consumidores_nip/) com as reclamações de beneficiários tratadas pela Notificação de Intermediação Preliminar (NIP). Não precisa de navegador.
+
+```python
+import raspe
+
+ans = raspe.scraper("ans")
+df = ans.nip(data_inicio="2013-01-01", data_fim="2018-10-31")
+df = ans.nip(data_inicio="2024-01-01", operadora="unimed", assunto="reembolso")
+df = ans.nip(data_inicio="2024-01-01", operadora="326305")
+```
+
+- `data_inicio` (obrigatória) e `data_fim`: data de abertura da demanda.
+- `operadora`: o registro na ANS, só com dígitos, ou parte da razão social. `assunto`: parte do assunto. Os dois ignoram caixa, acentos e espaços repetidos.
+- **Cache.** Os arquivos têm de 11 a 193 MB por ano e ficam em `~/.cache/raspe`; para usar outra pasta, `raspe.scraper("ans", pasta_cache="...")`. Cada busca lê a listagem da pasta da ANS e só baixa o ano que falta ou que mudou. A pasta pode ser apagada a qualquer momento.
+- **Os números mudam.** A ANS refaz também os arquivos de anos fechados, e a contagem de um ano antigo pode diferir da publicada na época. Guarde a data da coleta.
+- **Lacunas.** `natureza_nip` vem nula até 2013 e em parte de 2014. `idade_beneficiario` vem como a ANS a publica, com valores impossíveis (negativos e acima de 110).
+- **Resposta do beneficiário.** `resposta_beneficiario` nula e `Ausência de resposta` querem dizer o mesmo: conte as duas ao calcular a taxa de resposta.
+- **Dados pessoais.** As linhas não trazem nome nem CPF, mas trazem idade, sexo, município e o número do processo. Em município pequeno, essa combinação pode identificar a pessoa: ao publicar, agregue ou retire essas colunas.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
@@ -1374,6 +1401,27 @@ df = bdtd.teses(pesquisa="pretuguês", tipo="tese")
 - Palavras soltas têm de aparecer todas; aspas buscam a expressão exata, e `OR` aceita qualquer uma. Aspas ou parênteses que não fecham são recusados.
 - O mesmo trabalho pode sair em mais de uma linha, com `id` diferente, quando mais de um repositório o informa: foram nove pares nos 147 trabalhos com "ensino jurídico" no título. Para contar trabalhos, compare título e autor; o ano pode mudar de um repositório para o outro.
 - `orientador`, `coorientador` e `programa` só vêm quando o repositório os informa: em 100 trabalhos sobre ensino jurídico, 72 tinham o orientador e 36, o programa.
+
+### Revistas em OJS
+
+`ojs.artigos()` busca artigos em revistas que usam o Open Journal Systems (OJS), como boa parte das revistas jurídicas brasileiras. Informe o endereço da página inicial da revista:
+
+```python
+ojs = raspe.scraper("ojs")
+rbccrim = "https://publicacoes.ibccrim.org.br/index.php/RBCCRIM"
+
+df = ojs.artigos(revista=rbccrim, pesquisa="tráfico", data_inicio="2000-01-01", data_fim="2019-12-31")
+df = ojs.artigos(revista=rbccrim, pesquisa='trafic* OR "lei de drogas"')
+df = ojs.artigos(revista=rbccrim)  # a revista inteira
+```
+
+- **Coleta.** A primeira busca baixa os metadados da revista inteira pelo OAI-PMH, 100 artigos por pedido (a revista da Faculdade de Direito da USP, com 2,6 mil, levou quatro minutos). As buscas seguintes, com o mesmo `ojs`, usam o que já veio. Crie outro objeto (`raspe.scraper("ojs")`) para atualizar.
+- **Onde a busca procura.** No título, no resumo e nas palavras-chave, em todos os idiomas, e **não no texto do artigo**. Artigo antigo sem resumo cadastrado só aparece pelo título. Na RBCCRIM, "tráfico" de 2000 a 2019 deu 47 artigos, contra 48 na busca do site.
+- **Como escrever a busca.** Acentos e maiúsculas não contam. As palavras são inteiras (`tráfico` não acha "traficante"; `trafic*` acha), e as soltas têm de aparecer todas. Valem `AND`, `OR`, `NOT`, `-`, aspas e parênteses.
+- **Data.** O período filtra `data`, a de publicação no site. Quando a revista pôs números antigos no ar depois, essa data pode ser anos posterior à edição. O raspe avisa quando os anos de `data` e de `ano_edicao` discordam sobre o período; para filtrar pela edição, busque sem período e use `ano_edicao`.
+- **PDF.** A coluna `pdf` traz o endereço; o arquivo não é baixado.
+- **Registro com defeito.** Quando o servidor da revista falha numa página, o raspe divide a coleta até cercar os registros com defeito, traz os demais e avisa do que faltou. Com mais de dez defeitos, para com erro.
+- **Sites.** Testado em nove revistas com OJS 3.3, 3.4 e 3.5; nenhuma com OJS 2. O raspador lê o `robots.txt` do site e para com erro se ele vedar a coleta. A revista que desligou o OAI-PMH ou bloqueia robôs também dá erro.
 
 ### CARF (Conselho Administrativo de Recursos Fiscais)
 

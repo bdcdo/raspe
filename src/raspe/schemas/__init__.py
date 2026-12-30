@@ -7,6 +7,7 @@ devolve. Cada raspador aponta para os seus nos atributos de classe
 schemas de saída por :mod:`raspe.schemas.documentacao`.
 """
 
+from .ans_nip import InputANSNip, OutputANSNip
 from .base import (
     AnoMixin,
     InputBase,
@@ -134,6 +135,7 @@ from .folha import InputFolha, OutputFolha
 from .ibama import InputIbamaAutos, OutputIbamaAutos
 from .ipea import InputIpea, OutputIpea
 from .nyt import InputNYT, OutputNYT
+from .ojs import InputOJS, OutputOJS
 from .presidencia import InputPresidencia, OutputPresidencia
 from .receita import InputReceita, OutputReceita
 from .receita_atos import InputReceitaPorAto, OutputReceitaRelacoes, OutputReceitaTextos
@@ -384,6 +386,7 @@ from .senado_votacoes import (
 
 __all__ = [
     "AnoMixin",
+    "InputANSNip",
     "InputBDTD",
     "InputBase",
     "InputBcbJurosDiarios",
@@ -427,6 +430,7 @@ __all__ = [
     "InputCarfInteiroTeor",
     "InputCorteIDH",
     "InputDRJ",
+    "InputOJS",
     "InputDatalegis",
     "InputFolha",
     "InputIbamaAutos",
@@ -512,6 +516,7 @@ __all__ = [
     "InputSenadoVotacoes",
     "InputSenadoVotacoesComissao",
     "IntervaloDatasMixin",
+    "OutputANSNip",
     "OutputBDTD",
     "OutputBase",
     "OutputBcbJurosDiarios",
@@ -572,6 +577,7 @@ __all__ = [
     "OutputCarfInteiroTeor",
     "OutputCorteIDH",
     "OutputDRJ",
+    "OutputOJS",
     "OutputDatalegis",
     "OutputFolha",
     "OutputIbamaAutos",

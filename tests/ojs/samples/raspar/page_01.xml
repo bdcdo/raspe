@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="https://seer.ufrgs.br/lib/pkp/xml/oai2.xsl" ?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/
+		http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+	<responseDate>2026-12-28T18:03:21Z</responseDate>
+	<request verb="ListRecords" metadataPrefix="oai_dc">https://seer.ufrgs.br/index.php/redppc/oai</request>
+	<ListRecords>
+		<record>
+			<header status="deleted">
+				<identifier>oai:seer.ufrgs.br:article/43900</identifier>
+				<datestamp>2013-11-28T20:10:00Z</datestamp>
+				<setSpec>redppc:AC</setSpec>
+			</header>
+		</record>
+		<record>
+			<header status="deleted">
+				<identifier>oai:seer.ufrgs.br:article/43906</identifier>
+				<datestamp>2013-12-16T18:57:35Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+		</record>
+		<record>
+			<header status="deleted">
+				<identifier>oai:seer.ufrgs.br:article/43908</identifier>
+				<datestamp>2014-04-18T17:34:54Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+		</record>
+		<record>
+			<header status="deleted">
+				<identifier>oai:seer.ufrgs.br:article/43909</identifier>
+				<datestamp>2014-03-31T22:41:46Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/43911</identifier>
+				<datestamp>2022-08-09T22:47:07Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">Internal procedures of complaint as a measure of crime prevention in the enterprise</dc:title>
+	<dc:title xml:lang="pt-BR">Los procedimientos internos de denuncia como medida de prevención de delitos en la empresa</dc:title>
+	<dc:creator>Vallès, Ramon Ragués I</dc:creator>
+	<dc:subject xml:lang="pt-BR">Derecho penal</dc:subject>
+	<dc:subject xml:lang="pt-BR">personas jurídicas</dc:subject>
+	<dc:subject xml:lang="pt-BR">whistleblowers</dc:subject>
+	<dc:subject xml:lang="pt-BR">informantes</dc:subject>
+	<dc:subject xml:lang="pt-BR">denuncia</dc:subject>
+	<dc:subject xml:lang="en-US">Criminal law</dc:subject>
+	<dc:subject xml:lang="en-US">legal persons</dc:subject>
+	<dc:subject xml:lang="en-US">whistleblowers</dc:subject>
+	<dc:subject xml:lang="en-US">informants</dc:subject>
+	<dc:subject xml:lang="en-US">complaint</dc:subject>
+	<dc:description xml:lang="en-US">The increasing desire of public authorities to turn citizens into informers of State (whistleblowers), encouraging those who may have knowledge of crimes to report them is a characteristic feature of contemporary criminal policy. The paper addresses this phenomenon and discusses its origins, its treatment in other countries that already have some tradition in its use and its growing international expansion. Then the question will be part of the new Spanish criminal justice system criminal of legal persons, without forgetting the impact that the issue may have for individuals. Finally it will be answered the question about the design that have to have these procedures if it is desired to obtain from them the benefits expected of a criminal decision.
+ </dc:description>
+	<dc:description xml:lang="pt-BR">La creciente pretensión de los poderes públicos de convertir a los ciudadanos en informantes (whistleblowers) del Estado incentivando que denuncien aquellos delitos de los que puedan tener conocimiento es un rasgo característico de la política criminal contemporánea. El artículo se aproxima a dicho fenómeno y analiza sus orígenes, su tratamiento en otros países que tienen ya una cierta tradición en su utilización y su creciente expansión internacional. Posteriormente se enmarcará la cuestión en el nuevo sistema jurídico-penal español de responsabilidad penal de las personas jurídicas, aunque sin olvidar las repercusiones que el tema puede tener para las personas físicas. Finalmente se dará respuesta a la cuestión acerca del diseño que han de tener estos procedimientos si pretende obtenerse de ellos los beneficios esperados en caso de imputación o condena penal.
+ </dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2013-12-27</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/43911</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 1 No. 1 (2013); 87 - 120</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 1 Núm. 1 (2013); 87 - 120</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 1 n. 1 (2013); 87 - 120</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>spa</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/43911/28974</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2013 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header status="deleted">
+				<identifier>oai:seer.ufrgs.br:article/43912</identifier>
+				<datestamp>2014-04-25T16:24:12Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/44238</identifier>
+				<datestamp>2022-08-09T22:47:07Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">Serious human rights violations and international crimes: : from the ius (non) puniendi of the Nation-State to a duty to punish as an imperative of ius cogens?</dc:title>
+	<dc:title xml:lang="es-ES">Graves violaciones de derechos humanos y delitos internacionales: del ius (non) puniendi del Estado-Nación a un deber puniendi imperativo de ius cogens? Del ius (non) puniendi del Estado-Nación a un deber puniendi imperativo de ius cogens?</dc:title>
+	<dc:title xml:lang="pt-BR">Graves violaciones de derechos humanos y delitos internacionales: Del ius (non) puniendi del Estado-Nación a un deber puniendi imperativo de ius cogens?</dc:title>
+	<dc:creator>Vervaele, John A. E.</dc:creator>
+	<dc:subject xml:lang="pt-BR">nullum crimen</dc:subject>
+	<dc:subject xml:lang="pt-BR">ius cogens</dc:subject>
+	<dc:subject xml:lang="pt-BR">derechos humanos</dc:subject>
+	<dc:subject xml:lang="pt-BR">delitos internacionales</dc:subject>
+	<dc:subject xml:lang="en-US">nullum crimen</dc:subject>
+	<dc:subject xml:lang="en-US">ius cogens</dc:subject>
+	<dc:subject xml:lang="en-US">human rights</dc:subject>
+	<dc:subject xml:lang="en-US">international crimes</dc:subject>
+	<dc:description xml:lang="en-US">This article does not deal with the international responsibility of states for non-compliance with the imperatives, including jus cogens, of public international law, but with the content of this responsibility, through positive duties to investigate, prosecute and punish these crimes in the domestic criminal justice system and its link with criminal responsibility and punishability for violations of international crimes. The key question could be formulated as follows: What would be the duty puniendi of nation-states in relation to serious violations of human rights/international crimes derived from public international law and how would this duty be articulated with the ius puniendi of the nation-state and with the general principles of criminal law, especially the principle of legality? Does the duty puniendi oblige to convert the adagium nullum crimen, nulla poena sine lege into nullum crimen, nulla poena sine iure (customary international law - ius cogens)?</dc:description>
+	<dc:description xml:lang="es-ES">Title: Serious human rights violations and international crimes: from the ius to (non) punish of the nation-state to a duty to punish imperative of ius cogens?Resumen: El artículo trata a respecto del deber positivo de investigar, juzgar y sancionar delitos internacionales de graves violaciones de derechos humanos por la vía del ius cogens. En este sentido parte del adagium nullum crimen nulla poena sine lege y cuestiona si, para evitar la impunidad, él debe se convertir en nullum crimen nulla poena sine iure (derecho internacional consuetudinário).Palabras-clave: Derechos humanos; delitos internacionales; derecho penal internacional Abstract: The article discusses the positive duty to investigate, judge and punish the international crimes of serious violations of the human rights through jus cogens. In this sense, it takes as its starting point the adage nullum crimen nulla poena sine lege and inquires if, to avoid  impunity, the saying should be converted to nullum crimen nulla poena sine iure (consuetudinary international law).Keywords: Human rights; international crimes; international criminal law.</dc:description>
+	<dc:description xml:lang="pt-BR">Este artículo no trata de la responsabilidad internacional de los estados por incumplimiento con los imperativos, incluyendo de ius cogens, del derecho internacional público, pero del contenido de esta responsabilidad, a través de deberes positivos de investigar, juzgar y sancionar estos delitos en la justicia penal interna y su vínculo con la responsabilidad y punibilidad penal por violaciones de crimines internacionales. La pregunta clave se podría formular de esta manera: ¿Cuál sería el deber puniendi de los Estados-Naciones en relación con graves violaciones de derechos humanos/crimines internacionales derivado del derecho internacional público y como se articularía este deber con el ius puniendi del Estado-Nación y con los principios generales de derecho penal, especialmente el principio de legalidad? ¿Obliga el deber puniendi a convertir el adagium nullum crimen, nulla poena sine lege en nullum crimen, nulla poena sine iure (derecho internacional consuetudinario - ius cogens)?</dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2013-12-27</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/44238</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 1 No. 1 (2013); 3 - 36</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 1 Núm. 1 (2013); 3 - 36</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 1 n. 1 (2013); 3 - 36</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>spa</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/44238/28722</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2013 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/44239</identifier>
+				<datestamp>2022-08-09T22:47:07Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">Predictable developments in the Dogmatic of Criminal Law and Criminal Policy</dc:title>
+	<dc:title xml:lang="pt-BR">Desenvolvimentos previsíveis na Dogmática do Direito Penal e na Política Criminal</dc:title>
+	<dc:creator>Hassemer, Winfried</dc:creator>
+	<dc:subject xml:lang="pt-BR">Direito Penal</dc:subject>
+	<dc:subject xml:lang="pt-BR">Política Criminal</dc:subject>
+	<dc:subject xml:lang="pt-BR">alternativas ao Direito Penal</dc:subject>
+	<dc:subject xml:lang="pt-BR">Direito de Intervenção</dc:subject>
+	<dc:subject xml:lang="en-US">Criminal law</dc:subject>
+	<dc:subject xml:lang="en-US">Criminal policy</dc:subject>
+	<dc:subject xml:lang="en-US">alternatives to Criminal law</dc:subject>
+	<dc:subject xml:lang="en-US">Intervention law</dc:subject>
+	<dc:description xml:lang="en-US">This article examines, in general, the influence of the Contemporary Criminal Policy on the future development of Criminal Law and Criminal Procedure Law, as well as the problems that may arise with regard to the flexibilization of the substantive and procedural criminal guarantees. Therefore are analyzed the indispensable elements of Criminal Law and Criminal Procedure Law in the State based on law. Finally, it is presented alternatives to the maintenance of criminal law and its guarantees and that, otherwise, can absorb the situations that should not be embraced by the Criminal Law.
+Original title: Absehbare Entwicklungen in Strafrechtsdogmatik und Kriminalpolitik
+Translated by: Prof. Dr. Pablo Rodrigo Alflen (UFRGS)
+ </dc:description>
+	<dc:description xml:lang="pt-BR">O artigo analisa, de modo geral, os influxos da Política Criminal contemporânea sobre o desenvolvimento futuro do Direito Penal e do Direito Processual Penal, bem como os problemas que podem surgir disso no que diz respeito à flexibilização das garantias penais materiais e processuais. Analisa, por conseguinte, os elementos irrenunciáveis do Direito Penal e do Direito Processual Penal do Estado Direito. Por fim, apresenta alternativas que permitam a manutenção do Direito Penal e suas garantias e que, diferentemente, possam absorver as situações que não devem ser abarcadas pelo Direito Penal.
+Título original: Absehbare Entwicklungen in Strafrechtsdogmatik und Kriminalpolitik
+Tradução pelo: Prof. Dr. Pablo Rodrigo Alflen (UFRGS)
+ </dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2013-12-27</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/44239</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 1 No. 1 (2013); 37 - 46</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 1 Núm. 1 (2013); 37 - 46</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 1 n. 1 (2013); 37 - 46</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/44239/27787</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2013 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header status="deleted">
+				<identifier>oai:seer.ufrgs.br:article/46103</identifier>
+				<datestamp>2014-03-31T23:11:25Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/46105</identifier>
+				<datestamp>2022-08-09T22:47:07Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">The  challenges of cybercrime</dc:title>
+	<dc:title xml:lang="pt-BR">Os desafios do crime cibernético</dc:title>
+	<dc:creator>Herman, Susan N.</dc:creator>
+	<dc:subject xml:lang="pt-BR">Crime cibernético</dc:subject>
+	<dc:subject xml:lang="pt-BR">persecução</dc:subject>
+	<dc:subject xml:lang="pt-BR">crimes por computador</dc:subject>
+	<dc:subject xml:lang="en-US">Cybercrime</dc:subject>
+	<dc:subject xml:lang="en-US">prosecution</dc:subject>
+	<dc:subject xml:lang="en-US">computer crimes</dc:subject>
+	<dc:description xml:lang="en-US">The article presents an overview of the computer crimes in the light of American law. Therefore, it examines the main normative acts elaborated in the United States regulating the matter, as well as high-profile cases that were the subject of criminal prosecution. Finally, some problems are examined and is made a critical remark.</dc:description>
+	<dc:description xml:lang="pt-BR">O artigo apresenta um panorama sobre os crimes cibernéticos à luz do direito norte-americano. Nesse sentido, examina os principais atos normativos elaborados nos Estados Unidos, que regulamentam a matéria, bem como os casos de maior repercussão e que foram objeto de persecução penal em tal país, para, ao final, analisar alguns problemas e proceder a uma observação crítica.
+ </dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2013-12-27</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/46105</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 1 No. 1 (2013); 47 - 56</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 1 Núm. 1 (2013); 47 - 56</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 1 n. 1 (2013); 47 - 56</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/46105/28721</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2013 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/46426</identifier>
+				<datestamp>2022-08-09T22:47:07Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">The  constitutional presumption of innocence and its dual aspects: procedural and non-procedural : Processual e extraprocessual</dc:title>
+	<dc:title xml:lang="pt-BR">A presunção constitucional de inocência e sua dúplice dimensão: Processual e extraprocessual</dc:title>
+	<dc:creator>Sanguiné, Odone</dc:creator>
+	<dc:subject xml:lang="pt-BR">Presunção de inocência</dc:subject>
+	<dc:subject xml:lang="pt-BR">dimensão processual</dc:subject>
+	<dc:subject xml:lang="pt-BR">dimensão extraprocessual</dc:subject>
+	<dc:subject xml:lang="pt-BR">imprensa</dc:subject>
+	<dc:subject xml:lang="pt-BR">comunicação</dc:subject>
+	<dc:subject xml:lang="en-US">Presumption of innocence</dc:subject>
+	<dc:subject xml:lang="en-US">procedural dimension</dc:subject>
+	<dc:subject xml:lang="en-US">extra-procedural dimension</dc:subject>
+	<dc:subject xml:lang="en-US">press</dc:subject>
+	<dc:subject xml:lang="en-US">communication</dc:subject>
+	<dc:description xml:lang="en-US">The presumption of innocence is presented in criminal proceedings as evidence and treatment rule of the accused. Nevertheless, this constitutional fundamental right has two other dimensions, perhaps less widespread: procedural, establishing limits to the dissemination of news in the press about ongoing cases; extra-procedural, which prohibits statements of anticipated guilt by public authorities with the mass media. The article ses the doctrine and jurisprudence of the European Court of Human Rights (ECHR) on this important issue.
+ </dc:description>
+	<dc:description xml:lang="pt-BR">A presunção de inocência incide no processo penal como regra de prova e de tratamento do imputado. Não obstante, este direito fundamental constitucional possui outras duas dimensões, talvez menos difundida: processual, que estabelece limites à divulgação de notícias pela imprensa sobre processos em curso; extraprocessual, que proíbe afirmações de culpabilidade antecipada por parte das autoridades públicas perante os órgãos de comunicação. O artigo menciona doutrina e jurisprudência do Tribunal Europeu de Direitos Humanos (TEDH) sobre essa relevante questão.
+ </dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2013-12-27</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/46426</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 1 No. 1 (2013); 57 - 62</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 1 Núm. 1 (2013); 57 - 62</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 1 n. 1 (2013); 57 - 62</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/46426/28896</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2013 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/46430</identifier>
+				<datestamp>2022-08-09T22:47:07Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">Theory of Domination of Criminal Acts: : Incongruities of Brazilian doctrine and jurisprudence </dc:title>
+	<dc:title xml:lang="pt-BR">Teoria do domínio do fato: : Incongruências da doutrina e jurisprudência brasileiras</dc:title>
+	<dc:creator>Alflen, Pablo Rodrigo Alflen</dc:creator>
+	<dc:subject xml:lang="pt-BR">Domínio do fato</dc:subject>
+	<dc:subject xml:lang="pt-BR">domínio final do fato</dc:subject>
+	<dc:subject xml:lang="pt-BR">autoria</dc:subject>
+	<dc:subject xml:lang="pt-BR">participação</dc:subject>
+	<dc:subject xml:lang="en-US">Domination of criminal acts</dc:subject>
+	<dc:subject xml:lang="en-US">final domain of the fact</dc:subject>
+	<dc:subject xml:lang="en-US">authorship</dc:subject>
+	<dc:subject xml:lang="en-US">participation</dc:subject>
+	<dc:description xml:lang="en-US">The brazilian criminal doctrine has long conferred an absolutely incongruous treatment regarding the theory of domination of criminal acts, especially because has confused the concepts of domain of the fact of Welzel and Roxin, has mixed categories and dogmatic aspects incompatible. A thorough examination of national jurisprudence demonstrates that the mistakes of the brazilan criminal doctrine has influenced decisively the judicial practice. Thus, it is concluded that the inconsistencies identified in the judgment of the APN 470-STF are just an exemplo of an absolutely incongruous judicial praxis that comes from longtime.
+ </dc:description>
+	<dc:description xml:lang="pt-BR">A doutrina penal brasileira há muito tem dispensado um tratamento absolutamente incongruente no tocante à teoria do domínio do fato, sobretudo, por confundir as concepções de Welzel e de Roxin, bem como por misturar categorias e fundamentos dogmáticos incompatíveis entre si. Um exame aprofundado da jurisprudência nacional demonstra que tal problemática doutrinária também se reflete na prática jurisdicional e que, portanto, os déficits identificados no julgamento da APn 470 do STF são apenas expressão de uma práxis jurisdicional absolutamente incongruente que advém de longa data.
+ </dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2013-12-27</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/46430</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 1 No. 1 (2013); 63 - 86</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 1 Núm. 1 (2013); 63 - 86</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 1 n. 1 (2013); 63 - 86</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/46430/28970</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2013 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<resumptionToken expirationDate="2026-12-29T18:03:21Z"
+			completeListSize="24"
+			cursor="0">b5f2efe8ecd85b4c029936daf4b36246</resumptionToken>
+	</ListRecords>
+</OAI-PMH>

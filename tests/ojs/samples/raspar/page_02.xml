@@ -1,0 +1,550 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="https://seer.ufrgs.br/lib/pkp/xml/oai2.xsl" ?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/
+		http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+	<responseDate>2026-12-28T18:03:30Z</responseDate>
+	<request verb="ListRecords" metadataPrefix="oai_dc">https://seer.ufrgs.br/index.php/redppc/oai</request>
+	<ListRecords>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/93792</identifier>
+				<datestamp>2022-08-07T00:28:04Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">Bitcoin regulation and coping with money laundering crimes: Treatment in the United States, EU Legislative Proposals, GAFI Recommendations and Bill No. 2,303/2015</dc:title>
+	<dc:title xml:lang="pt-BR">Aplicabilidade da legislação de combate à lavagem de dinheiro ao Bitcoin: Tratamento nos Estados Unidos, propostas legislativas da União Europeia, recomendações do GAFI e o Projeto de Lei nº 2.303/2015</dc:title>
+	<dc:creator>Bueno, Thiago Augusto</dc:creator>
+	<dc:creator>Aguiar, Julio Cesar</dc:creator>
+	<dc:subject xml:lang="pt-BR">Bitcoin</dc:subject>
+	<dc:subject xml:lang="pt-BR">Lavagem de dinheiro</dc:subject>
+	<dc:subject xml:lang="pt-BR">Regulação</dc:subject>
+	<dc:subject xml:lang="en-US">Bitcoin</dc:subject>
+	<dc:subject xml:lang="en-US">Money laundering</dc:subject>
+	<dc:subject xml:lang="en-US">Regulation</dc:subject>
+	<dc:description xml:lang="en-US">This paper studies the bitcoin’s legal treatment, specifically about money laundering crimes. It analyses the USA law, theEuropean Union proposals and the FATF’s Recommendations as well. By this, the paper, using qualitative and exploratory research, compares the situation abroad and, then, examines the discussions in Brazilian National Congress about the subject (Projeto deLei nº 2.303/2015).</dc:description>
+	<dc:description xml:lang="pt-BR">O objeto do presente artigo é verificar a possibilidade de aplicação do atual cenário regulatório, sob o prisma do combate à prática de crimes de lavagem de dinheiro, ao bitcoin. Para tanto, são analisados, a partir de pesquisa qualitativa e exploratória, os marcos regulatórios do ordenamento jurídico estado-unidense, bem como as propostas do sistema da União Europeia e do GAFI, além dos caminhos adotados por Austrália, Canadá e Japão, no afã de adequadamente regular a matéria, cujos desafios se agigantam em razão das especificidades, tratadas no texto, que fazem do bitcoin uma ferramenta de movimentação de valores, em escala global, tão efetiva. Além disso, o quadro legislativo nacional é também estudado.</dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2019-12-30</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/93792</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 7 No. 2 (2019); 101 - 128</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 7 Núm. 2 (2019); 101 - 128</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 7 n. 2 (2019); 101 - 128</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/93792/55508</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2019 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/94566</identifier>
+				<datestamp>2022-07-30T23:36:51Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="pt-BR">Renda básica e cidadania e o Abolicionismo penal: Reflexos da implementação de uma renda básica universal no Sistema Punitivo Estatal</dc:title>
+	<dc:creator>Zamba, Edson Gabriel Souza</dc:creator>
+	<dc:description xml:lang="pt-BR">Este trabalho busca analisar os possíveis reflexos da implementação da Renda Básica da Cidadania no Sistema Punitivo Estatal. Seja em relação a prevenção de atos classificados como crime, seja na repressão de tais atos, nos limites do capitalismo e para além dele. O debate sobre a implementação de uma renda básica universal ganha destaque no momento no qual o capitalismo passa por uma crise estrutural. A competição entre os capitalistas conduz a substituição da força de trabalho humana pela mecanização e automação. Eleva-se, dessa forma, o desemprego, na mesma medida em que se diminui o número de potenciais consumidores. A ideia de uma renda básica universal encontra eco em diversos países, dividindo opiniões. A partir de uma pesquisa bibliográfica, centrada na criminologia crítica, buscar-se-á, utilizando o método hipotético-dedutivo, analisar os reflexos da implementação da Renda Básica de Cidadania, no Sistema Punitivo Estatal. A conclusão é que a implementação da Renda Básica de Cidadania levará a redução consecutiva na prática de atos classificados como crime. Verifica-se, ainda, que há depender de mudanças legislativas, pode-se modificar, também, a forma de cumprimento de penas e a repressão estatal.
+Palavras-chave: Abolicionismo Penal. Renda Básica de Cidadania. Opressão. Criminologia Crítica
+Title: Basic income of citizenship and criminal abolitionism: reflections of the implementation of a universal basic income in the state punitive system
+Abstract: This work searches the possible reflects of the implementation of a citizenship basic income at the State Punitive System. Even related to the prevention of actions classified as a crime, even in repression of this acts. The debate about the implementation of a universal basic income gain a highlight in the moment when the capitalism goes through a structural crisis. The competition among the capitalists leads the human workforce replacement for the mechanization and automation. Therefore, increases the unemployment, in the same way that decreases the number of potential consumers. The idea of a universal basic income divides the opnions. One of the arguments presented for the implementation of the citzenship basic income is the consecutive decrease in the practice of acts classified as a crime. Verify that, depending on legislative change, may be modified, also, the way of penalty compliance and the state repression. Searching, therefore, to point concrete and feasible actions that can assist the end of prisons and all types of punishment.
+Keywords: Penal abolitionism. Citizenship basic income. Oppression. Criminology. Criticism.</dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2019-07-02</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/94566</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 7 No. 1 (2019); 137 - 152</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 7 Núm. 1 (2019); 137 - 152</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 7 n. 1 (2019); 137 - 152</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/94566/54035</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2019 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/95530</identifier>
+				<datestamp>2022-08-07T00:28:04Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">Supermaximum-security prisons: Historical origin and current discussions</dc:title>
+	<dc:title xml:lang="pt-BR">Prisões de segurança máxima: Origem histórica e discussões atuais</dc:title>
+	<dc:creator>Fernandes, Rayneider Brunelli de Oliveira</dc:creator>
+	<dc:subject xml:lang="pt-BR">Prisões  de  segurança  máxima</dc:subject>
+	<dc:subject xml:lang="pt-BR">Prisões  dentro  de  prisões</dc:subject>
+	<dc:subject xml:lang="pt-BR">Modelo  de concentração</dc:subject>
+	<dc:subject xml:lang="en-US">Supermax Prisons. </dc:subject>
+	<dc:subject xml:lang="en-US">Jails within prisons</dc:subject>
+	<dc:subject xml:lang="en-US">Concentration model</dc:subject>
+	<dc:description xml:lang="en-US">The supermaximum-securityprisons (supermax) emerged in the United States,during the 1980s,and presentas their essential characteristics the concentration model and the long-term solitary confinementofinmates.Key to the tough on crime agenda, these prisons are questioned with regard to prisoners' conditionsof confinement, admission criteria, effectiveness in controlling prison misconduct and the fairness of the inclusion and transfer procedures. In brief overview, it’s exploredthe historical context that triggered the emergence of supermax prisons, as wellas discussions in the foreign legal literature and jurisprudence related to the theme.</dc:description>
+	<dc:description xml:lang="pt-BR">As penitenciárias de segurança máxima (supermax) surgiram nos Estados Unidos durante a década de 1980, e possuem como características essenciais o modelo de concentração e o isolamento individual prolongado. Peças-chave da agenda de endurecimento contra o crime (“tough on crime”), esses estabelecimentos penais são questionados em relação às condições de confinamento dos presos, aos critérios de admissão, à eficácia no controle do mau comportamento carcerário e no tocante à justiça dos procedimentos de inclusão e transferência.  Em breve análise, explora-se o contexto histórico que desencadeou o advento dos presídios supermax, além de discussões travadas na literatura jurídica e na jurisprudência estrangeiras referentes à temática.</dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2019-12-30</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/95530</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 7 No. 2 (2019); 146 - 160</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 7 Núm. 2 (2019); 146 - 160</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 7 n. 2 (2019); 146 - 160</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/95530/55543</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2019 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/96246</identifier>
+				<datestamp>2022-08-07T00:28:04Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">The possibility of the female transexual figure as a passivepole in the feminicide qualifier</dc:title>
+	<dc:title xml:lang="pt-BR">A possibilidade da transexual feminina figurar como polo passivo na qualificadora de feminicídio</dc:title>
+	<dc:creator>Schelive Correia, Italo</dc:creator>
+	<dc:creator>Piazza Pinheiro, Giovanna</dc:creator>
+	<dc:subject xml:lang="pt-BR">Proteção de gênero</dc:subject>
+	<dc:subject xml:lang="pt-BR">Feminicídio</dc:subject>
+	<dc:subject xml:lang="pt-BR">Transexual</dc:subject>
+	<dc:subject xml:lang="en-US">Gender protection</dc:subject>
+	<dc:subject xml:lang="en-US">Feminicide</dc:subject>
+	<dc:subject xml:lang="en-US">Transsexual</dc:subject>
+	<dc:description xml:lang="en-US">The female gender gave women a subversion character due to oppression. Femicide emerges as the ultimate form of violence against women and reinforces the existence of patriarchal ideals that place them in risky situations only because of what they are. The sanction of the law numbered 13.104/2015 as known as “Feminicide Law” in Brazil, has emerged as a boundary to curb oppression, qualifying gender-motivated homicide and bringing these murders to light, in order to seek an eradication of this violence against women. However, opportunities to discuss about which subjects would be covered by the protection of the feminine gender, conferred by the law and what criteria should be analyzed for an individual to be considered &quot;woman&quot; have arisen, also, if female transsexuals may or may not appear in the passive pole of the crime in discussion. Thus, by means of doctrinal, jurisprudential and juridical researches, the existing currents on the subject were analyzed, pondering the biological, psychological and juridical criteria of what isa &quot;woman&quot;, for law application purposes. Analyzing “gender&quot;, &quot;gender identity&quot; and &quot;transsexual&quot; concepts, as well as the constitutional principles of Human Dignity, Isonomy and Freedom, it was concluded that the law aims to protect the feminine gender and should consider beyond the biological criteria to assure such protection.</dc:description>
+	<dc:description xml:lang="pt-BR">O gênero feminino conferiu às mulheres um caráter de subversão em razão da opressão. O feminicídio surge como a forma máxima de violência contra a mulher e reforça a existência de ideais patriarcais que conferem à mulher situação de risco apenas por sua condição de mulher. A edição da Lei n° 13.104/2015 (Lei do Feminicídio) surgiu como um marco para coibir a opressão, qualificando o homicídio motivado pelo gênero e dando visibilidade a estes assassinatos, de modo a buscar a erradicação da violência contra a mulher. No entanto, surgiu espaço para discussão acerca de que sujeitos seriam abarcados pela proteção do gênero feminino conferida pela lei e quais critérios devem ser analisados para um indivíduo ser considerado “mulher”, se transexuais femininas podem ou não figurar no polo passivo do crime em comento. Deste modo, através de pesquisas doutrinárias, jurisprudenciais e jurídicas, analisou-se as correntes existentes sobre o assunto, ponderando os critérios biológicos, psicológicos e jurídicos do que é considerado “mulher” para fins aplicação da Lei. Em análise aos conceitos de “gênero”, “identidade de gênero” e “transexual”, bem como dos princípios constitucionais da Dignidade da Pessoa Humana, da Isonomia e da Liberdade, concluiu-se que a Lei visa proteger o gênero feminino e deve considerar além dos critérios biológicos para conferir tal proteção.Palavras-chave: Proteção de gênero; Feminicídio; Transexual.</dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2019-12-30</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/96246</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 7 No. 2 (2019); 161 - 192</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 7 Núm. 2 (2019); 161 - 192</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 7 n. 2 (2019); 161 - 192</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/96246/55544</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2019 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/96268</identifier>
+				<datestamp>2022-08-07T00:28:04Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">Approximation of procedural law and criminal material to the administrative judicial system as a hypothesis to the obscurity between the two legal areas</dc:title>
+	<dc:title xml:lang="pt-BR">Aproximação do Direito Processual e Material Penal ao sistema jurisdicional administrativo como hipótese à obscuridade existente entre os dois âmbitos jurídicos</dc:title>
+	<dc:creator>Vieira Lima, Paulo Natanael</dc:creator>
+	<dc:subject xml:lang="pt-BR">Direito Administrativo Sancionador</dc:subject>
+	<dc:subject xml:lang="pt-BR">Direito Penal</dc:subject>
+	<dc:subject xml:lang="pt-BR">Aproximação</dc:subject>
+	<dc:subject xml:lang="en-US">Sanctioning Administrative Law</dc:subject>
+	<dc:subject xml:lang="en-US">Penal Law</dc:subject>
+	<dc:subject xml:lang="en-US">Aproximation</dc:subject>
+	<dc:description xml:lang="en-US">The present article summarizes the obscurity that hovers the judicial penal system and the sanctioning administrative system, with all the possible effects produced. Will be shown explicit explanations for this situation and in the end, will be offered hypothetical solutions for the problem, which approaches the processual law and the penal material in the administrative route.</dc:description>
+	<dc:description xml:lang="pt-BR">O presente artigo sintetiza a obscuridade que paira entre o sistema jurisdicional penal e o administrativo sancionador, bem como os efeitos que ela produz. Serão apresentadas explicações para esse fenômeno e, ao final, oferecidas hipóteses para a solução desse problema, em que se destaca a aproximação do direito processual e material penal à via administrativa. </dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2019-12-30</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/96268</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 7 No. 2 (2019); 60 - 100</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 7 Núm. 2 (2019); 60 - 100</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 7 n. 2 (2019); 60 - 100</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/96268/55503</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2019 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/96353</identifier>
+				<datestamp>2022-08-07T00:28:04Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">Motherhood and prison: Empirical research in the tjsp after the collective hc 143,641 of the Supreme Court</dc:title>
+	<dc:title xml:lang="pt-BR">Maternidade e prisão: Pesquisa empírica no TJSP após o HC coletivo 143.641 do STF</dc:title>
+	<dc:creator>Ravagnani, Christopher Abreu</dc:creator>
+	<dc:creator>Ito, Josielly Lima</dc:creator>
+	<dc:creator>Neves, Bruno Humberto</dc:creator>
+	<dc:subject xml:lang="pt-BR">Maternidade</dc:subject>
+	<dc:subject xml:lang="pt-BR">Supremo Tribunal Federal</dc:subject>
+	<dc:subject xml:lang="pt-BR">Prisão domiciliar</dc:subject>
+	<dc:subject xml:lang="en-US">Motherhood</dc:subject>
+	<dc:subject xml:lang="en-US">Supreme Court</dc:subject>
+	<dc:subject xml:lang="en-US">House arrest</dc:subject>
+	<dc:description xml:lang="en-US">The paper aims to study theapplicability of the decision of the Federal Supreme Court in Habeas Corpus collective number 143,641.For that, we used an empirical methodology of qualitative approach, in decisions of the Court of Justice of São Paulo that dealt with requests for housearrest for pregnant preyand recent mothers. The analysis of the judgments allowed the conclusion that the rejection of house arrest, which is the exception according to the Supreme Court, has become the rule.</dc:description>
+	<dc:description xml:lang="pt-BR">O presente trabalho teve por objeto de estudo a aplicabilidade da decisão do Supremo Tribunal Federal no Habeas Corpus coletivo número 143.641. Para tanto, utilizou-se a metodologia empírica de abordagem qualitativa, em decisões do Tribunal de Justiça de São Paulo que versavam sobre pedidos de prisão domiciliar para presas grávidas e mães recentes. A análise dos acórdãos permitiu a conclusão de que o deferimento da prisão domiciliar se tornou exceção.</dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2019-12-30</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/96353</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 7 No. 2 (2019); 129 - 145</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 7 Núm. 2 (2019); 129 - 145</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 7 n. 2 (2019); 129 - 145</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/96353/55494</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2019 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/96370</identifier>
+				<datestamp>2022-08-07T00:28:04Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">Wolves and sheep: crossed between criminal knowledge, elimination of other and human dignity</dc:title>
+	<dc:title xml:lang="pt-BR">Lobos e ovelhas encruzilhada entre reprimenda penal, eliminação do outro e dignidade humana</dc:title>
+	<dc:creator>Leal, Valtecino Eufrásio</dc:creator>
+	<dc:subject xml:lang="pt-BR">Exclusão</dc:subject>
+	<dc:subject xml:lang="pt-BR">Pena </dc:subject>
+	<dc:subject xml:lang="pt-BR">Moral</dc:subject>
+	<dc:subject xml:lang="pt-BR">Dignidade humana</dc:subject>
+	<dc:subject xml:lang="en-US">Exclusion</dc:subject>
+	<dc:subject xml:lang="en-US">Criminal sanction</dc:subject>
+	<dc:subject xml:lang="en-US">Moral</dc:subject>
+	<dc:subject xml:lang="en-US">Human dignity</dc:subject>
+	<dc:description xml:lang="en-US">
+The purpose of this article is to question the applicability of the criminal reprimand that has the sole purpose of social control and pacification, or has as background the blockade of another, or offender, public living pact. My hypothesis is that the evolution of class society, fixes penalty mechanisms that have intelligence privileges or median wealth andexcludes vulnerable beings that do not conform to positive norms, are more susceptible to criminal prosecution and sanctions. A brief digression will also be made into the historical roots of the applicability of punishment in order to demonstrate the ambivalence of humanity over the centuries, in two necessarily excluding poles, one dominant and the other dominated, in an almost permanent tension for the maintenance of power and for survival.
+</dc:description>
+	<dc:description xml:lang="pt-BR">O objetivo deste artigo é questionar se a aplicabilidade da reprimenda penal possui o fim exclusivo de controle e pacificação social, ou se tem como pano de fundo a eliminação do outro, o infrator, do pacto de convivência comunitária. Minha hipótese é a de que a evolução da sociedade em classes, fixou mecanismos penalizadores que privilegiam possuidores de inteligências ou de riquezas medianas e excluem seres vulnerabilizados, que por não se adaptarem às normas positivadas, ficam mais suscetíveis às persecuções e sanções penais. Far-se-á também rápida digressão acerca das raízes históricas da aplicabilidade da pena, a fim de demonstrar a ambivalência da humanidade no curso dos séculos, em dois polos necessariamente excludentes, um dominante e outro dominado, numa tensão quase permanente pela manutenção do poderio e pela sobrevivência.</dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2019-12-30</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/96370</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 7 No. 2 (2019); 193 - 215</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 7 Núm. 2 (2019); 193 - 215</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 7 n. 2 (2019); 193 - 215</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/96370/55560</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2019 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/98476</identifier>
+				<datestamp>2022-08-07T00:28:04Z</datestamp>
+				<setSpec>redppc:RES</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">Conflicts and Subjectivities: Critical Review of the Work &quot;O Medo na Cidade do Rio de Janeiro&quot;, by Vera Malaguti</dc:title>
+	<dc:title xml:lang="pt-BR">Conflitos e Subjetividades: Resenha Crítica à Obra “O Medo na Cidade do Rio de Janeiro”, de Vera Malaguti</dc:title>
+	<dc:creator>Almeida, Saulo Nunes</dc:creator>
+	<dc:creator>Vasconcelos, Francisco José</dc:creator>
+	<dc:subject xml:lang="pt-BR">resenha</dc:subject>
+	<dc:subject xml:lang="pt-BR">conflitos e subjetividades</dc:subject>
+	<dc:subject xml:lang="pt-BR">Vera Malaguti</dc:subject>
+	<dc:subject xml:lang="en-US">review</dc:subject>
+	<dc:subject xml:lang="en-US">conflicts and subjectivities</dc:subject>
+	<dc:subject xml:lang="en-US">Vera Malaguti</dc:subject>
+	<dc:description xml:lang="en-US">The work &quot;O Medo na Cidade do Rio de Janeiro&quot;, published by Revan, 2003, by Vera Malaguti, is characterized by thoroughness and originality. The author focuses on fear and its diffusion in the city of Rio de Janeiro as a state policy of social distancing, seeking to neutralize and discipline the poorer layers of the city, imposing on them a conservatism coming from the hegemonic layers. In an attempt to understand this contemporary context, the author presents an analytical research of the city's public policies, going back to the 19th century until the end of the 20th century, with the main purpose of portraying multiple ruptures between administrators and the administered. It is worth mentioning that Malaguti's study introduces not only political and sociological dimensions, but also a strong historical and geographical perspective, as it deals with the characteristics of social control in the marvelous city, since the previous century.</dc:description>
+	<dc:description xml:lang="pt-BR">A minúcia e a originalidade pautam a obra “O Medo na Cidade do Rio de Janeiro”, editora Revan, 2003, de Vera Malaguti. A autora enfoca o medo e a difusão do mesmo na cidade do Rio de Janeiro como uma política estatal de distanciamento social, buscando por via da neutralização e da disciplina das camadas mais pobres da cidade, impondo-lhes um conservadorismo advindo das camadas hegemônicas. Na busca de se fazer entender este contexto contemporâneo, a autora apresenta uma pesquisa analítica das políticas publicas da cidade, remetendo-se ainda ao século XIX até o final do Século XX, no intuito precípuo de retratar múltiplas rupturas entre administradores e administrados. Adequado destacar que este estudo de Malaguti introduz dimensões não apenas políticas e sociológicas, mas traz consigo uma forte perspectiva histórica e geográfica, pois trata das características do controle social na cidade maravilhosa, desde o século antecedente.</dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2019-12-30</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/98476</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 7 No. 2 (2019); 1 - 5</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 7 Núm. 2 (2019); 1 - 5</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 7 n. 2 (2019); 1 - 5</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/98476/55491</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2019 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/98906</identifier>
+				<datestamp>2022-08-10T00:14:58Z</datestamp>
+				<setSpec>redppc:PE</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">The  typificationof the money laundering arising from the concealment of illicit capital by the confusion of capital</dc:title>
+	<dc:title xml:lang="pt-BR">A tipificação do delito de lavagem de dinheiro decorrente da ocultação do capital ilícito pela confusão de capitais</dc:title>
+	<dc:creator>da Silva Junior, Leonardo de Tajaribe  </dc:creator>
+	<dc:subject xml:lang="pt-BR">Lavagem   de   dinheiro</dc:subject>
+	<dc:subject xml:lang="pt-BR">mescla   de   bens</dc:subject>
+	<dc:subject xml:lang="pt-BR">crimes   financeiros</dc:subject>
+	<dc:subject xml:lang="pt-BR">propriedade criminosa</dc:subject>
+	<dc:subject xml:lang="pt-BR">processo penal</dc:subject>
+	<dc:subject xml:lang="en-US">Money  laundering</dc:subject>
+	<dc:subject xml:lang="en-US">mix  of  assets</dc:subject>
+	<dc:subject xml:lang="en-US">financial  crimes</dc:subject>
+	<dc:subject xml:lang="en-US">criminal  property</dc:subject>
+	<dc:subject xml:lang="en-US">criminal proceedings</dc:subject>
+	<dc:description xml:lang="en-US">The following paper aims at discussing the mixture of risk-derived assets and their potential in delineating money laundering in the light of comparative law, as well the legal provisions arising from the international conventions to which Brazil is a signatory, alternatives to fill a legislative gap and jurisprudence on the topic discussed.</dc:description>
+	<dc:description xml:lang="pt-BR">O trabalho a seguir objetiva a discussão acerca da mistura de ativos provenientes de crimes e sua potencial conformação típica ao delito de lavagem de dinheiro a luz do direito comparado, bem como as providências legais advindas das convenções internacionais de que o Brasil é signatário, desvelando alternativas para preencher a lacuna legislativa e jurisprudencial sobre o tema discutido. </dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2020-06-24</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/98906</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 8 No. 1 (2020); 182 - 203</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 8 Núm. 1 (2020); 182 - 203</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 8 n. 1 (2020); 182 - 203</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/98906/57333</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2020 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/99465</identifier>
+				<datestamp>2022-08-10T00:14:58Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">Maternity and prison: : An analysis of the judgments of the paraná court of justice after law 13.769 / 2018</dc:title>
+	<dc:title xml:lang="pt-BR">Maternidade e cárcere: : Uma análise das decisões do Tribunal de Justiça do Paraná frente à Lei 13.769/2018</dc:title>
+	<dc:creator>Tabuchi, Mariana Garcia</dc:creator>
+	<dc:subject xml:lang="pt-BR">maternidade</dc:subject>
+	<dc:subject xml:lang="pt-BR">cárcere</dc:subject>
+	<dc:subject xml:lang="pt-BR">lei 13.769/2018</dc:subject>
+	<dc:subject xml:lang="en-US">maternity</dc:subject>
+	<dc:subject xml:lang="en-US">prision</dc:subject>
+	<dc:subject xml:lang="en-US">Law 13.769/2018</dc:subject>
+	<dc:description xml:lang="en-US">This paper aims to analyze the treatment given by the judiciary, especially the Court of Justice of Paraná, in cases of application for house arrest by women mothers, especially after the promulgation of Law no. 13.769/2018, which amended the Code of Criminal Procedure, establishing objective criteria for the replacement of pre-trial detention by this modality. As specific objectives, we intend to investigate the relationships established between the Brazilian criminal justice system and motherhood and the recent phenomenon of female incarceration. In addition, we seek to analyze the collective HC 143,641, judged by the Federal Supreme Court, which changed and unified the understanding about the arrest of pregnant women and mothers, as well as Law 13.769/2018. As methodology adopted, the qualitative and quantitative research was used, through the documentary analysis of the judges of the TJPR from December 2018 to August 2019. As results obtained, it is pointed out that despite the Law 13.769 / 2018 bring considerable advances in the Commitment to women in jail, the deal given by the Judiciary, notably by the Court of the State of Paraná, does not go in the same direction, still based on alleged “exceptions”, which are, in fact, the rule.
+ </dc:description>
+	<dc:description xml:lang="pt-BR">O presente trabalho tem como escopo analisar a tratativa dada pelo Poder judiciário, em especial o Tribunal de Justiça do Paraná, nos casos de requerimento de prisão domiciliar pelas mulheres mães, sobretudo após a promulgação da Lei da Lei n. 13.769/2018, que alterou o Código de Processo Penal, estabelecendo critérios objetivos para a substituição da prisão preventiva por esta modalidade. Como objetivos específicos, intenciona-se averiguar as relações estabelecidas entre o sistema de justiça criminal brasileiro e a maternidade e o recente fenômeno do superencarceramento feminino. Além disso, busca-se analisar o HC coletivo 143.641, julgado pelo Supremo Tribunal Federal, que alterou e unificou o entendimento sobre a prisão de mulheres gestantes e mães, bem como a Lei 13.769/2018. Como metodologia adotada, utilizou-se a pesquisa qualitativa e quantitativa, através da análise documental dos julgados do TJPR no período entre dezembro de 2018 a agosto de 2019. Como resultados obtidos, aponta-se que apesar da Lei 13.769/2018 trazer avanços consideráveis no compromisso com as mulheres no cárcere, a tratativa dada pelo Poder Judiciário, notadamente pelo Tribunal de Justiça do Estado do Paraná, não caminha no mesmo sentido, ainda se pautando em supostas “exceções”, que são, em verdade, as regras de um sistema punitivo.
+ </dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2020-06-24</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/99465</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 8 No. 1 (2020); 133 - 152</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 8 Núm. 1 (2020); 133 - 152</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 8 n. 1 (2020); 133 - 152</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/99465/57334</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2020 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/100262</identifier>
+				<datestamp>2022-08-10T00:14:58Z</datestamp>
+				<setSpec>redppc:ART</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">Supermax prisons: : Controversial aspects in the light of the dogmatic of fundamental rights</dc:title>
+	<dc:title xml:lang="pt-BR">Prisões de segurança máxima: : Aspectos controversos à luz da dogmática dos direitos fundamentais</dc:title>
+	<dc:creator>Fernandes, Rayneider Brunelli de Oliveira</dc:creator>
+	<dc:subject xml:lang="pt-BR">Direitos fundamentais</dc:subject>
+	<dc:subject xml:lang="pt-BR">Execução penal</dc:subject>
+	<dc:subject xml:lang="pt-BR">Federalismo cooperativo</dc:subject>
+	<dc:subject xml:lang="pt-BR">Sistema Penitenciário Federal</dc:subject>
+	<dc:subject xml:lang="pt-BR">Standards probatórios</dc:subject>
+	<dc:subject xml:lang="en-US">Fundamental rights</dc:subject>
+	<dc:subject xml:lang="en-US">Penal execution</dc:subject>
+	<dc:subject xml:lang="en-US">Cooperative Federalism</dc:subject>
+	<dc:subject xml:lang="en-US">Federal Penitentiary System</dc:subject>
+	<dc:subject xml:lang="en-US">Standards of proof</dc:subject>
+	<dc:description xml:lang="en-US">The brazilian prison situation has undergone profound changes in the last decades and little has been studied about the reflection in Law. Among these transformations, there are the federal super maximum-security facilities, which are widely refuted under the fundamental rights approach. In this work, we discuss theoretical and judicial formulations, national and foreign judgments regarding the confinement in supermax prisons. We construct hypothesis which consists in the interpretation that the Federal Penitentiary System constitutes a mechanism of cooperative federalism and in reaffirming the duty of the Judiciary to articulate its argumentation, with principles and standards of proof, in order to try to limit its errors.
+ </dc:description>
+	<dc:description xml:lang="pt-BR">A realidade carcerária brasileira passou por profundas mudanças nas últimas décadas e pouco se tem estudado o reflexo na ciência do direito. Dentre essas transformações, surgiram os estabelecimentos penais federais de segurança máxima, que são amplamente contestados sob o enfoque dos direitos fundamentais. Neste trabalho, são discutidas formulações teóricas e decisões judiciais nacionais e estrangeiras referentes ao cumprimento da pena em presídios de segurança máxima. Constrói-se hipótese consistente na interpretação de que o Sistema Penitenciário Federal constitui mecanismo do federalismo cooperativo e na reafirmação do dever do Judiciário de articular sua argumentação, com princípios e standards probatórios, de forma a tentar limitar seus erros.
+ </dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2020-06-24</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:type xml:lang="pt-BR">Artigo avaliado por pares (Double blind peer review)</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/100262</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 8 No. 1 (2020); 70 - 108</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 8 Núm. 1 (2020); 70 - 108</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 8 n. 1 (2020); 70 - 108</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/100262/57331</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2020 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<record>
+			<header>
+				<identifier>oai:seer.ufrgs.br:article/101816</identifier>
+				<datestamp>2022-08-10T00:14:58Z</datestamp>
+				<setSpec>redppc:PE</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en-US">The  world was not made for women (neither the prisions): : An essay about the brazilian penitentiary system</dc:title>
+	<dc:title xml:lang="pt-BR">O mundo não foi feito para as mulheres (e nem as prisões):: Um ensaio sobre o sistema penitenciário brasileiro</dc:title>
+	<dc:creator>Santos, Bruna Fernanda Bispo e</dc:creator>
+	<dc:creator>Loiola, Ana Clara Bezerra</dc:creator>
+	<dc:subject xml:lang="pt-BR">Penitenciário Brasileiro</dc:subject>
+	<dc:subject xml:lang="pt-BR">Mulheres Presas</dc:subject>
+	<dc:subject xml:lang="pt-BR">Ressocialização</dc:subject>
+	<dc:subject xml:lang="pt-BR">Encarceramento</dc:subject>
+	<dc:subject xml:lang="pt-BR">Políticas Públicas</dc:subject>
+	<dc:subject xml:lang="en-US">Brazilian Penitentiary System</dc:subject>
+	<dc:subject xml:lang="en-US">Women incarcerated</dc:subject>
+	<dc:subject xml:lang="en-US">Resocialization</dc:subject>
+	<dc:subject xml:lang="en-US">Incarcerated</dc:subject>
+	<dc:subject xml:lang="en-US">Public Policies</dc:subject>
+	<dc:description xml:lang="en-US"> 
+The Federal Constitution of Brazil, also known as The Citizen Constitution, bring the ideal of equality between men and women. And highlights the needing of the material equality. The women, when incarcerated, are forgotten by the system, and their gender necessities are ignored, receiving the same treatment as male prisoners. The Penitentiary System believes in the consonant treatment to the prisoners, excluding their individualities, making that the desire for equality became closer to inequality and incapable to treat properly themes as menstruation and motherhood. This article has as main objective to analyze the Brazilian penitentiary system doing a gender cut, and inevitable, a race and class observation, trying to research the infraction of constitutional principle and the effectivity of the Criminal Procedure Law across bibliographic research and data analysis.</dc:description>
+	<dc:description xml:lang="pt-BR">A Constituição Federal de 1988, apelidada de Constituição Cidadã traz o ideal de igualdade entre homens e mulheres. E, busca, ainda, ressaltar a necessidade da igualdade material, que muito se assemelha com o ideal de equidade. As mulheres, quando encarceradas, não são apenas esquecidas pelo sistema, mas também tem suas necessidades de gênero ignoradas, recebendo tratamento similar aos homens encarcerados.  O Sistema Penitenciário acredita no tratamento cônsono entre os presos, excluindo suas individualidades, fazendo com que o desejo pela igualdade se aproxime ainda mais da desigualdade, tornando-se inapto a tratar adequadamente temas como menstruação e maternidade. O presente artigo tem como principal objetivo analisar o sistema penitenciário brasileiro fazendo um recorte de gênero e, inevitavelmente, de raça e classe buscando analisar a infração de princípios constitucionais e a eficácia do Direito Processual Penal através de pesquisa bibliográfica e análise de dados. 
+ </dc:description>
+	<dc:publisher xml:lang="pt-BR">Universidade Federal do Rio Grande do Sul</dc:publisher>
+	<dc:date>2020-06-24</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://seer.ufrgs.br/index.php/redppc/article/view/101816</dc:identifier>
+	<dc:source xml:lang="en-US">Revista Eletrônica de Direito Penal e Política Criminal; Vol. 8 No. 1 (2020); 204 - 216</dc:source>
+	<dc:source xml:lang="es-ES">Revista Electrónica de Derecho Penal y Política Criminal; Vol. 8 Núm. 1 (2020); 204 - 216</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Eletrônica de Direito Penal e Política Criminal; v. 8 n. 1 (2020); 204 - 216</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:source>2358-1956</dc:source>
+	<dc:language>por</dc:language>
+	<dc:relation>https://seer.ufrgs.br/index.php/redppc/article/view/101816/57335</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2020 Revista Eletrônica de Direito Penal e Política Criminal</dc:rights>
+	<dc:rights xml:lang="pt-BR">https://creativecommons.org/licenses/by-nc-nd/4.0</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+		<resumptionToken completeListSize="24" cursor="100" />
+	</ListRecords>
+</OAI-PMH>
