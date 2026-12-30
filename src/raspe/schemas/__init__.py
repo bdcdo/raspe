@@ -134,6 +134,7 @@ from .folha import InputFolha, OutputFolha
 from .ibama import InputIbamaAutos, OutputIbamaAutos
 from .ipea import InputIpea, OutputIpea
 from .nyt import InputNYT, OutputNYT
+from .ojs import InputOJS, OutputOJS
 from .presidencia import InputPresidencia, OutputPresidencia
 from .receita import InputReceita, OutputReceita
 from .receita_atos import InputReceitaPorAto, OutputReceitaRelacoes, OutputReceitaTextos
@@ -427,6 +428,7 @@ __all__ = [
     "InputCarfInteiroTeor",
     "InputCorteIDH",
     "InputDRJ",
+    "InputOJS",
     "InputDatalegis",
     "InputFolha",
     "InputIbamaAutos",
@@ -572,6 +574,7 @@ __all__ = [
     "OutputCarfInteiroTeor",
     "OutputCorteIDH",
     "OutputDRJ",
+    "OutputOJS",
     "OutputDatalegis",
     "OutputFolha",
     "OutputIbamaAutos",

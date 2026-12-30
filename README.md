@@ -14,7 +14,7 @@ O **raspe** foi desenvolvido para **pesquisadores** que precisam coletar grandes
 
 ## 🎯 O que o raspe faz?
 
-O raspe automatiza a coleta de dados de 16 fontes:
+O raspe automatiza a coleta de dados de 17 fontes:
 
 **Legislação federal**
 - 🏛️ **Presidência da República** - Leis, decretos e legislação federal
@@ -41,6 +41,7 @@ O raspe automatiza a coleta de dados de 16 fontes:
 **Pesquisa acadêmica**
 - 📊 **IPEA** - Estudos e pesquisas econômicas aplicadas
 - 🎓 **CAPES** - Metadados acadêmicos do Portal de Periódicos
+- 📚 **Revistas em OJS** - Artigos de revistas acadêmicas que usam o Open Journal Systems
 
 **Imprensa**
 - 📰 **Folha de São Paulo** - Notícias e artigos do jornal brasileiro
@@ -174,7 +175,7 @@ Três notebooks explicam esses exemplos célula por célula:
 
 O [`14_cruzando_tabelas.ipynb`](notebooks/14_cruzando_tabelas.ipynb) cruza as tabelas das APIs da Câmara e do Senado com `pd.merge`: senador com processos e votações, deputado com a cota parlamentar e a cota dos senadores com a lista de senadores.
 
-Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 16 fontes (a ANS, o Banco Central, o CARF, a Corte Interamericana, o IBAMA e a Receita ainda não têm).
+Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 17 fontes (a ANS, o Banco Central, o CARF, a Corte Interamericana, o IBAMA, a Receita e as revistas em OJS ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
 
@@ -264,6 +265,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Receita Federal (julgamentos) | `receita.decisoes_drj()` | Ementas dos acórdãos das Delegacias de Julgamento (DRJ), das câmaras e turmas recursais e do CEJUL, e das soluções de consulta e de divergência |
 | Corte Interamericana (CorteIDH) | `corteidh.casos()` | Casos em supervisão de cumprimento de sentença e casos arquivados, com os PDFs das sentenças e das resoluções como opção |
 | CAPES | `capes.periodicos()` | Metadados de artigos do Portal de Periódicos da CAPES |
+| Revistas em OJS | `ojs.artigos()` | Artigos de revistas acadêmicas que usam o Open Journal Systems, por termo e período |
 | NYT | `nyt.noticias()` | Artigos do New York Times (requer API key: `raspe.scraper("nyt", api_key="...")`) |
 | **SaudeLegis** | `saudelegis.normas()` | Normas do Ministério da Saúde (requer browser) |
 | **ANS** | `ans.normas()` | Atos da Agência Nacional de Saúde (requer browser) |
@@ -284,7 +286,7 @@ for fonte, coleta in [("presidencia", "legislacao"), ("cfm", "normas"), ("capes"
     resultados[fonte] = getattr(raspe.scraper(fonte), coleta)(pesquisa="doença rara", paginas=range(1, 2))
 ```
 
-Os nomes são `ans`, `anvisa`, `bcb`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ibama`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
+Os nomes são `ans`, `anvisa`, `bcb`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ibama`, `ipea`, `nyt`, `ojs`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
 
 | Opção | Onde vale | O que faz |
 | --- | --- | --- |
@@ -1378,6 +1380,27 @@ df = capes.periodicos(
 - Filtros: `idioma`, `tipo`, `ano_inicio`, `ano_fim`, `acesso_aberto`, `producao_nacional` e `revisado_por_pares`. Eles se somam. Tipo desconhecido é recusado antes do pedido, e idioma fora da lista do raspe vai ao portal com aviso, porque o portal responde vazio, sem dizer nada, ao valor que não conhece.
 - A tabela não tem a coluna de idioma. O registro sem idioma no portal fica fora de qualquer `idioma` (menos de 0,1% da base em 28/12/2026).
 - `acesso_aberto`, `producao_nacional` e `revisado_por_pares` aceitam `True` ou `False`. Uns 0,4% da base não têm a marca de produção nacional e ficam fora dos dois valores.
+
+### Revistas em OJS
+
+`ojs.artigos()` busca artigos em revistas que usam o Open Journal Systems (OJS), como boa parte das revistas jurídicas brasileiras. Informe o endereço da página inicial da revista:
+
+```python
+ojs = raspe.scraper("ojs")
+rbccrim = "https://publicacoes.ibccrim.org.br/index.php/RBCCRIM"
+
+df = ojs.artigos(revista=rbccrim, pesquisa="tráfico", data_inicio="2000-01-01", data_fim="2019-12-31")
+df = ojs.artigos(revista=rbccrim, pesquisa='trafic* OR "lei de drogas"')
+df = ojs.artigos(revista=rbccrim)  # a revista inteira
+```
+
+- **Coleta.** A primeira busca baixa os metadados da revista inteira pelo OAI-PMH, 100 artigos por pedido (a revista da Faculdade de Direito da USP, com 2,6 mil, levou quatro minutos). As buscas seguintes, com o mesmo `ojs`, usam o que já veio. Crie outro objeto (`raspe.scraper("ojs")`) para atualizar.
+- **Onde a busca procura.** No título, no resumo e nas palavras-chave, em todos os idiomas, e **não no texto do artigo**. Artigo antigo sem resumo cadastrado só aparece pelo título. Na RBCCRIM, "tráfico" de 2000 a 2019 deu 47 artigos, contra 48 na busca do site.
+- **Como escrever a busca.** Acentos e maiúsculas não contam. As palavras são inteiras (`tráfico` não acha "traficante"; `trafic*` acha), e as soltas têm de aparecer todas. Valem `AND`, `OR`, `NOT`, `-`, aspas e parênteses.
+- **Data.** O período filtra `data`, a de publicação no site. Quando a revista pôs números antigos no ar depois, essa data pode ser anos posterior à edição. O raspe avisa quando os anos de `data` e de `ano_edicao` discordam sobre o período; para filtrar pela edição, busque sem período e use `ano_edicao`.
+- **PDF.** A coluna `pdf` traz o endereço; o arquivo não é baixado.
+- **Registro com defeito.** Quando o servidor da revista falha numa página, o raspe divide a coleta até cercar os registros com defeito, traz os demais e avisa do que faltou. Com mais de dez defeitos, para com erro.
+- **Sites.** Testado em nove revistas com OJS 3.3, 3.4 e 3.5; nenhuma com OJS 2. O raspador lê o `robots.txt` do site e para com erro se ele vedar a coleta. A revista que desligou o OAI-PMH ou bloqueia robôs também dá erro.
 
 ### CARF (Conselho Administrativo de Recursos Fiscais)
 

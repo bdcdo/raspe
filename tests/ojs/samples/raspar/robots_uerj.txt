@@ -1,0 +1,82 @@
+# robots.txt do Portal de Publicações Eletrônicas
+#
+# Objetivo: manter o CONTEÚDO indexável pelos buscadores e indexadores que
+# importam para a visibilidade das revistas (Google, Google Scholar, Apple,
+# Bing, indexadores acadêmicos, preservação), manter todos longe das páginas
+# que custam caro e pedir aos demais robôs que não coletem o portal.
+#
+# Base: versão da EdUERJ de 03/11/2026. Revisado pela DIRTEC em 30/11/2026,
+# depois da abertura para a internet: robôs sem valor para as revistas
+# chegaram a um terço dos acessos e deixaram o portal lento para os leitores.
+# Este arquivo só vale para os robôs educados; os demais são barrados no
+# Traefik.
+
+# ---------------------------------------------------------------------------
+# 1. Liberados: buscadores, indexadores acadêmicos, preservação e prévias de
+#    link (WhatsApp, Facebook, X, LinkedIn, Telegram). O Google Scholar usa o
+#    próprio Googlebot.
+User-agent: Googlebot
+User-agent: Googlebot-Image
+User-agent: Applebot
+User-agent: bingbot
+User-agent: SemanticScholarBot
+User-agent: archive.org_bot
+User-agent: ia_archiver
+User-agent: LOCKSS
+User-agent: facebookexternalhit
+User-agent: Twitterbot
+User-agent: LinkedInBot
+User-agent: WhatsApp
+User-agent: TelegramBot
+
+# Páginas caras e sem valor de indexação.
+# A de cadastro é a mais cara do portal: monta a lista de todas as revistas
+# a cada acesso. Nenhum buscador precisa dela.
+Disallow: /*/user/register
+Disallow: /*/user/login
+Disallow: /*/user/lostPassword
+Disallow: /*/login
+Disallow: /*/search/
+Disallow: /*/gateway/
+Disallow: /*/$$$call$$$/
+Disallow: /cache/
+# Novas em 30/11/2026: paginação de "artigos semelhantes" (uma busca completa
+# a cada página) e a API interna (estatísticas e afins, usadas pelo navegador).
+Disallow: /*articlesBySimilarityPage=
+Disallow: /*/api/
+
+# O conteúdo continua liberado: artigos, PDFs, edições, páginas das revistas.
+# A página de manifesto do LOCKSS fica dentro de /gateway/ e precisa passar.
+Allow: /*/gateway/lockss
+Allow: /*/gateway/clockss
+Allow: /
+
+# Pausa entre requisições, para rastreadores que respeitam a diretiva
+# (o Google ignora; o Bing respeita).
+Crawl-delay: 5
+
+# ---------------------------------------------------------------------------
+# 2. Uso do acervo para treinar inteligência artificial: não autorizado.
+#    Google-Extended e Applebot-Extended não são robôs, são marcadores: o
+#    Google e a Apple continuam indexando pelo Googlebot e pelo Applebot, mas
+#    não usam o conteúdo para treinar IA. Ficam explícitos porque o grupo "*"
+#    abaixo pode não valer para eles.
+#    (A EdUERJ tinha deixado esta decisão pendente; decidido pela DIRTEC em
+#    30/11/2026.)
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: GPTBot
+User-agent: CCBot
+User-agent: ClaudeBot
+User-agent: Bytespider
+User-agent: meta-externalagent
+Disallow: /
+
+# ---------------------------------------------------------------------------
+# 3. Todos os demais robôs: não coletar o portal.
+#    Exceção: o OAI-PMH, por onde DOAJ, BASE, LA Referencia, OpenAlex e outros
+#    indexadores acadêmicos coletam os metadados.
+User-agent: *
+Allow: /index/oai
+Allow: /*/oai
+Disallow: /
