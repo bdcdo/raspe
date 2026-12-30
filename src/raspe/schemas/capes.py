@@ -6,7 +6,16 @@ from typing import Annotated, Literal, get_args
 from pydantic import BeforeValidator, Field, field_validator, model_validator
 
 from ..utils import nivel_de_pilha_fora_do_pacote
-from .base import OutputBase, PaginasMixin, PesquisaObrigatoriaMixin, TextoAparado, na_grafia_do_portal
+from .base import (
+    OutputBase,
+    PaginasMixin,
+    PesquisaObrigatoriaMixin,
+    TextoAparado,
+    grafias_do_portal,
+    na_grafia_do_portal,
+    sem_caixa_nem_acento,
+    sugestao_parecida,
+)
 
 # As opções dos filtros laterais do buscador, que só mostra parte delas em cada busca: esta é a união das vistas
 # nas buscas por ``*`` (74.881.361 registros), ``saúde`` (29.075.264) e ``tamil`` (14.575), em 2026-12-28. O portal
@@ -89,10 +98,12 @@ class InputCapes(PaginasMixin, PesquisaObrigatoriaMixin):
     @classmethod
     def _avisar_idioma_desconhecido(cls, idioma: str) -> str:
         """Avisa do idioma fora da lista, que pode existir no portal: ele não publica a lista inteira."""
-        if idioma not in get_args(OpcoesIdioma):
+        conhecidos = get_args(OpcoesIdioma)[1:]
+        if idioma and idioma not in conhecidos:
+            sugestao = sugestao_parecida(sem_caixa_nem_acento(idioma), grafias_do_portal(conhecidos))
             warnings.warn(
-                f"O raspe não conhece o idioma {idioma!r}. A busca segue com ele, mas o portal responde vazio se a "
-                f"grafia não for a dele. Conhecidos: {', '.join(get_args(OpcoesIdioma)[1:])}.",
+                f"O raspe não conhece o idioma {idioma!r}{sugestao}. A busca segue com ele, mas o portal responde "
+                f"vazio se a grafia não for a dele. Conhecidos: {', '.join(conhecidos)}.",
                 UserWarning,
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )

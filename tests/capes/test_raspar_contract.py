@@ -180,9 +180,22 @@ class TestFiltros:
 
     def test_idioma_desconhecido_vai_com_aviso(self, scraper):
         """O portal não publica a lista inteira dos idiomas."""
-        with pytest.warns(UserWarning, match="não conhece o idioma 'Klingon'"):
+        with pytest.warns(UserWarning, match=r"não conhece o idioma 'Klingon'\.") as avisos:
             query = scraper._set_query_base(**scraper._validar_parametros(pesquisa="natjus", idioma=" Klingon"))
         assert query["language[]"] == "language==Klingon"
+        assert avisos[0].filename == __file__
+
+    def test_idioma_digitado_errado_traz_sugestao(self, scraper):
+        with pytest.warns(UserWarning, match=r"'portugês' \(você quis dizer 'Português'\?\)"):
+            scraper._validar_parametros(pesquisa="natjus", idioma="portugês")
+
+    @pytest.mark.parametrize(("parametros", "limite"), [
+        ({"ano_fim": 1700}, "'ano_fim': valor 1700 inválido; o mínimo é 1800"),
+        ({"ano_inicio": 20150}, "'ano_inicio': valor 20150 inválido; o máximo é 2100"),
+    ])
+    def test_ano_fora_do_limite_diz_qual_e(self, scraper, parametros, limite):
+        with pytest.raises(ValidationError, match=limite):
+            scraper._validar_parametros(pesquisa="natjus", **parametros)
 
     @pytest.mark.parametrize(("parametros", "esperado"), [
         pytest.param({}, {}, id="sem-filtro"),

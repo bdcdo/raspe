@@ -417,6 +417,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigida a mensagem do parâmetro numérico fora do limite, que dizia só o tipo esperado: agora diz o mínimo ou o
+  máximo aceito (#225).
 - Corrigida a busca por lista em que nenhum valor deu resultado e o rate limit (429) parou a coleta: sobe o
   `RateLimitError`, e não o erro de um valor anterior.
 - Corrigido `raspe.expand()`, que cortava em silêncio os termos de mais de uma palavra: `"inteligência artificial E
