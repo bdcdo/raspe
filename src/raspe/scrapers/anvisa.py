@@ -22,6 +22,7 @@ class ScraperANVISA(ScraperDatalegis):
     Args:
         debug: Se True, mantém arquivos baixados.
         headless: Se True, executa em modo headless.
+        max_paginas: Máximo de páginas de resultado que a busca lê; o que passa dele sai num aviso.
 
     Exemplo:
         >>> scraper = ScraperANVISA()
@@ -48,10 +49,11 @@ class ScraperANVISA(ScraperDatalegis):
         "RES,RAM,RAU,REP,RHO,REN,RNC,RDC,TAP,EDC,TMS,VTO"
     )
 
-    def __init__(self, debug: bool = True, headless: bool = True):
+    def __init__(self, debug: bool = True, headless: bool = True, max_paginas: int = 100):
         """Inicializa o ScraperANVISA."""
         super().__init__(
             nome_buscador="ANVISA",
             debug=debug,
             headless=headless,
+            max_paginas=max_paginas,
         )
