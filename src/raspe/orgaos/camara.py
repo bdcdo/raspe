@@ -30,10 +30,24 @@ class Camara(Orgao):
 
         Lista projetos de lei, PECs, requerimentos e demais proposições, tenham
         virado norma ou não. Para a legislação já publicada, use ``camara.legislacao()``.
+        ``pesquisa`` procura na ementa e nas palavras-chave; para procurar também no inteiro teor,
+        use ``camara.proposicoes_busca()``.
 
         Examples:
             >>> camara = raspe.scraper("camara")
             >>> df = camara.proposicoes(pesquisa="telemedicina", ano=2020)
+        """
+
+    @coleta(scrapers.ScraperCamaraProposicoesBusca)
+    def proposicoes_busca(self):
+        """As proposições na busca do site da Câmara, que procura também no inteiro teor.
+
+        Acha mais do que ``camara.proposicoes()`` numa busca por termo, e traz a situação, os
+        autores e os relatores de cada proposição. A rota do site não é documentada e pode mudar.
+
+        Examples:
+            >>> camara = raspe.scraper("camara")
+            >>> df = camara.proposicoes_busca(pesquisa='"jogos de azar"', sigla_tipo="PL,PDL", ano=2019)
         """
 
     @coleta(scrapers.ScraperCamaraArquivos)
