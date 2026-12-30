@@ -170,6 +170,14 @@ class TestAvisoDeTeto:
 
 
 class TestMaxPaginas:
+    def test_erro_de_pagina_que_nao_abre_cita_o_total_da_busca(self, mocker):
+        """O total é o da busca (8), e não o do limite (2)."""
+        raspador = _raspador(mocker, classe=_MuitasPaginas)
+        raspador.pagina_falsa.content.return_value = "<html></html>"
+        mocker.patch.object(raspador, "_navegar_proxima_pagina", mocker.AsyncMock(return_value=False))
+        with pytest.raises(ScraperError, match="página 2 de 8"):
+            raspador.raspar(assunto="x")
+
     @pytest.mark.parametrize("valor", [0, -1, 2.0, "3", True, None, range(1, 4)])
     def test_valor_invalido_falha_na_criacao(self, valor):
         with pytest.raises(ValidationError, match="'max_paginas' deve ser um inteiro maior ou igual a 1; veio"):

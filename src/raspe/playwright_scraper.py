@@ -655,12 +655,11 @@ class PlaywrightScraper(AbstractScraper, HTMLScraper):
                 await asyncio.sleep(self.page_load_wait)
 
                 # Determina paginação
-                total_paginas = await self._encontrar_total_paginas()
-                self._total_paginas = total_paginas
-                total_paginas = min(total_paginas, self._max_pages)
-                self.logger.info(f"Total de páginas: {total_paginas}")
+                self._total_paginas = await self._encontrar_total_paginas()
+                a_ler = min(self._total_paginas, self._max_pages)
+                self.logger.info(f"Total de páginas: {self._total_paginas}; a ler: {a_ler}")
 
-                if total_paginas:
+                if a_ler:
                     # Salva primeira página
                     await self._salvar_html_pagina(1, download_dir)
                 else:
@@ -671,7 +670,7 @@ class PlaywrightScraper(AbstractScraper, HTMLScraper):
                     self.logger.warning("Nenhum resultado encontrado")
 
                 # Navega pelas páginas restantes
-                for pagina in range(2, total_paginas + 1):
+                for pagina in range(2, a_ler + 1):
                     self.logger.debug(f"Navegando para página {pagina}")
 
                     # A contagem diz que a página existe: parar aqui truncaria o
@@ -679,7 +678,7 @@ class PlaywrightScraper(AbstractScraper, HTMLScraper):
                     if not await self._navegar_proxima_pagina(pagina - 1):
                         raise ScraperError(
                             f"{self.nome_buscador}: não foi possível abrir a página {pagina} de "
-                            f"{total_paginas}, e o resultado ficaria incompleto. O site pode ter "
+                            f"{self._total_paginas}, e o resultado ficaria incompleto. O site pode ter "
                             "mudado o paginador ou demorado a responder. "
                             f"{self._onde_ficam_os_arquivos(download_dir)}"
                         )

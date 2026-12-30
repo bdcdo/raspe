@@ -1831,7 +1831,7 @@ Quando usar datas (como `data_inicio` e `data_fim`), você pode usar qualquer um
 
 ### "Quanto tempo leva para coletar os dados?"
 
-Depende da busca. Termos genéricos podem ter milhares de resultados e levar horas. Comece testando com `paginas=range(1, 6)` para ver uma amostra rápida (SaudeLegis, ANS e ANVISA não aceitam `paginas`).
+Depende da busca. Termos genéricos podem ter milhares de resultados e levar horas. Comece testando com `paginas=range(1, 6)` para ver uma amostra rápida (no SaudeLegis, na ANS e na ANVISA, use a opção [`max_paginas`](#limite-de-páginas)).
 
 ### "Os dados vêm em que formato?"
 
