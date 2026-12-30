@@ -2,14 +2,15 @@
 
 Quatro tabelas:
 
-- ``raspe.bcb_juros_diarios()``: a taxa média de cada instituição por modalidade, em janelas de cinco dias úteis;
-- ``raspe.bcb_juros_mensais()``: a taxa média mensal do financiamento imobiliário, que não tem taxa diária;
-- ``raspe.bcb_juros_modalidades()``: os códigos das modalidades e dos segmentos;
-- ``raspe.bcb_juros_periodos()``: as janelas e os meses com taxa publicada.
+- ``bcb.juros_diarios()``: a taxa média de cada instituição por modalidade, em janelas de cinco dias úteis;
+- ``bcb.juros_mensais()``: a taxa média mensal do financiamento imobiliário, que não tem taxa diária;
+- ``bcb.juros_modalidades()``: os códigos das modalidades e dos segmentos;
+- ``bcb.juros_periodos()``: as janelas e os meses com taxa publicada.
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.bcb_juros_diarios().raspar(
+    >>> bcb = raspe.scraper("bcb")
+    >>> df = bcb.juros_diarios(
     ...     codigo_modalidade="204101", instituicao_financeira=["DIGIO", "BCO DO BRASIL"],
     ...     data_inicio="2024-01-01", data_fim="2024-03-31",
     ... )
@@ -56,7 +57,7 @@ class ScraperBcbJurosDiarios(_ScraperBcbJuros):
       DIGIO``).
     - ``/ConsultaUnificada`` traz também o financiamento imobiliário mensal (códigos que começam com 90), com as
       mesmas linhas de ``/TaxasJurosMensalPorMes`` (117 de 117 no primeiro trimestre de 2024). Aqui ele fica de
-      fora, e sai em ``raspe.bcb_juros_mensais()``.
+      fora, e sai em ``bcb.juros_mensais()``.
     - O endpoint só das taxas diárias (``/TaxasJurosDiariaPorInicioPeriodo``) respondeu HTTP 500 a toda consulta.
     """
 

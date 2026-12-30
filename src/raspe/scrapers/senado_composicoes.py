@@ -3,18 +3,18 @@
 Sete tabelas, uma linha por colegiado, que se cruzam com as de :mod:`raspe.scrapers.senado_comissoes`
 pelo código do colegiado:
 
-- ``raspe.senado_comissoes_tipo()``: as comissões do Senado em atividade, por tipo;
-- ``raspe.senado_comissoes_mistas()``: as comissões mistas permanentes, com a composição;
-- ``raspe.senado_comissoes_mistas_composicao()``: a composição atual de uma comissão mista, por
+- ``senado.comissoes_tipo()``: as comissões do Senado em atividade, por tipo;
+- ``senado.comissoes_mistas()``: as comissões mistas permanentes, com a composição;
+- ``senado.comissoes_mistas_composicao()``: a composição atual de uma comissão mista, por
   dono da vaga (partido, bloco ou liderança), com as observações de cada vaga;
-- ``raspe.senado_composicoes()``: a composição das comissões do Senado, por tipo, com as subcomissões;
-- ``raspe.senado_composicoes_congresso()``: a composição dos colegiados do Congresso, por tipo;
-- ``raspe.senado_mesa_senado()`` e ``raspe.senado_mesa_congresso()``: as mesas diretoras.
+- ``senado.composicoes()``: a composição das comissões do Senado, por tipo, com as subcomissões;
+- ``senado.composicoes_congresso()``: a composição dos colegiados do Congresso, por tipo;
+- ``senado.mesa_senado()`` e ``senado.mesa_congresso()``: as mesas diretoras.
 
 Regras da API, vistas ao vivo em 2026-12-26:
 
 - Todas trazem só o que está em atividade hoje, sem período. O conteúdo repete, noutro recorte, o de
-  ``senado_comissoes()``, ``senado_comissoes_detalhes()`` e ``senado_comissoes_membros()``. A
+  ``senado.comissoes()``, ``senado.comissoes_detalhes()`` e ``senado.comissoes_membros()``. A
   composição por tipo traz a mais as vagas vazias, a data de nascimento e a foto dos senadores e, na
   das comissões permanentes, as subcomissões com os membros.
 - ``/comissao/lista/{tipo}``: 16 permanentes, 2 CPIs, 3 temporárias e nenhum ``orgaos``. O ``id`` da
@@ -22,7 +22,7 @@ Regras da API, vistas ao vivo em 2026-12-26:
   repetido em ``tipocolegiado``.
 - ``/composicao/lista/{tipo}`` responde em dois formatos: ``permanente`` (16), ``cpi`` (2) e
   ``temporaria`` (5) no do Senado; ``orgaos`` (7 conselhos e representações) e ``cpmi`` (nenhuma hoje) no
-  do Congresso. Por isso os dois últimos estão em ``senado_composicoes_congresso(tipo_geral=...)``.
+  do Congresso. Por isso os dois últimos estão em ``senado.composicoes_congresso(tipo_geral=...)``.
 - ``/composicao/lista/cn/{tipo}``: ``permanente`` (5), ``mpv`` (23) e ``mesa`` (1); ``cpmi``, ``veto``,
   ``mistaEspecial``, ``trabalhoCCS`` e ``representativa`` responderam só com os metadados, e a tabela
   sai vazia.
@@ -31,8 +31,9 @@ Regras da API, vistas ao vivo em 2026-12-26:
 
 Exemplo:
     >>> import raspe
-    >>> permanentes = raspe.senado_composicoes().raspar(tipo="permanente")
-    >>> mesa = raspe.senado_mesa_senado().raspar()
+    >>> senado = raspe.scraper("senado")
+    >>> permanentes = senado.composicoes(tipo="permanente")
+    >>> mesa = senado.mesa_senado()
 """
 
 from ..api_scraper import Rota, SenadoAPIScraper

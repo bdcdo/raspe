@@ -1,7 +1,7 @@
 """Tabelas de referência da Câmara dos Deputados (códigos e siglas) pela API oficial de Dados Abertos.
 
-``raspe.camara_referencias()`` traz os valores válidos dos filtros das demais
-tabelas: os tipos de evento (``cod_tipo_evento`` de ``raspe.camara_eventos()``),
+``camara.referencias()`` traz os valores válidos dos filtros das demais
+tabelas: os tipos de evento (``cod_tipo_evento`` de ``camara.eventos()``),
 de órgão, de proposição, os temas, as situações...
 
 Regras da API, vistas ao vivo em 2026-12-23:
@@ -21,7 +21,8 @@ Regras da API, vistas ao vivo em 2026-12-23:
 
 Exemplo:
     >>> import raspe
-    >>> tipos = raspe.camara_referencias().raspar(tabela="eventos/codTipoEvento")
+    >>> camara = raspe.scraper("camara")
+    >>> tipos = camara.referencias(tabela="eventos/codTipoEvento")
 """
 
 from typing import Any

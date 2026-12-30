@@ -1,11 +1,10 @@
-"""Contratos offline da lista longa em ``raspe.camara_votos()`` e ``raspe.camara_orientacoes()``.
+"""Contratos offline da lista longa em ``camara.votos()`` e ``camara.orientacoes()``.
 
 A lista longa sai dos arquivos anuais da Câmara, com o mesmo DataFrame de uma consulta por
 votação. Os CSVs são montados dos samples reais da API, com os cabeçalhos dos arquivos reais
 (lidos em 2026-12-27): assim, os dois caminhos partem dos mesmos votos.
 """
 
-import csv
 import json
 from datetime import date
 
@@ -16,7 +15,7 @@ from responses import matchers
 
 from raspe.exceptions import RateLimitError
 from raspe.scrapers.camara_votacoes import ScraperCamaraOrientacoes, ScraperCamaraVotos
-from tests._helpers import amostra_api, registrar_404_camara
+from tests._helpers import amostra_api, registrar_404_camara, registrar_csv_camara
 
 RAIZ = "https://dadosabertos.camara.leg.br"
 VOTACOES = f"{RAIZ}/api/v2/votacoes"
@@ -31,8 +30,7 @@ def _dados(tabela: str, id_votacao: str) -> list[dict]:
 
 
 def _registrar_csv(arquivo: str, linhas: list[dict], ano: int = 2023) -> None:
-    corpo = pd.DataFrame(linhas).to_csv(sep=";", index=False, quoting=csv.QUOTE_ALL).encode("utf-8-sig")
-    responses.add(responses.GET, f"{RAIZ}/arquivos/{arquivo}/csv/{arquivo}-{ano}.csv", body=corpo)
+    registrar_csv_camara(arquivo, linhas, ano)
 
 
 def _registrar_votacoes(contagem: dict[str, int], data: str = "2023-05-30") -> None:
@@ -77,7 +75,8 @@ def _pedidos(sufixo: str) -> list[str]:
 def api(mocker):
     """A API com as três votações e o detalhe da do meio da lista, que dá o ano; hoje é 01/06/2024."""
     mocker.patch("time.sleep")
-    mocker.patch("raspe.scrapers.camara_votacoes.date", wraps=date).today.return_value = date(2024, 6, 1)
+    for modulo in ("camara_votacoes", "camara_lista_por_arquivo"):
+        mocker.patch(f"raspe.scrapers.{modulo}.date", wraps=date).today.return_value = date(2024, 6, 1)
     with responses.mock:
         for tabela, sufixo in (("camara_votos", "votos"), ("camara_orientacoes", "orientacoes")):
             for id_votacao, amostra in AMOSTRAS.items():

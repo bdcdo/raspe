@@ -1,7 +1,7 @@
 """Schemas das comissões e demais colegiados na API de Dados Abertos do Senado.
 
-Servem a ``raspe.senado_comissoes()``, ``raspe.senado_comissoes_detalhes()``,
-``raspe.senado_comissoes_membros()`` e ``raspe.senado_comissoes_mistas_membros()``. As
+Servem a ``senado.comissoes()``, ``senado.comissoes_detalhes()``,
+``senado.comissoes_membros()`` e ``senado.comissoes_mistas_membros()``. As
 tabelas se cruzam pelo código do colegiado: ``codigo`` na lista, ``codigo_colegiado``
 nos detalhes e ``id_colegiado`` nas tabelas por colegiado. O código do membro é o
 ``codigo_parlamentar`` das tabelas de senadores.
@@ -34,7 +34,7 @@ class InputSenadoPorColegiado(InputBase):
     """Parâmetros de ``raspar()`` nos detalhes e na composição atual de colegiados."""
 
     id_colegiado: int | list[int] = campo_de_ids(
-        "Código do colegiado, como o `codigo` de `raspe.senado_comissoes()` (34 é a CCJ).", 34, obrigatorio=True
+        "Código do colegiado, como o `codigo` de `senado.comissoes()` (34 é a CCJ).", 34, obrigatorio=True
     )
 
 
@@ -46,7 +46,7 @@ class InputSenadoComissoesMistasMembros(IntervaloDatasMixin):
     """
 
     id_colegiado: int | list[int] = campo_de_ids(
-        "Código da comissão mista, como o `codigo` de `raspe.senado_comissoes()` (449 é a CCAI).", 449,
+        "Código da comissão mista, como o `codigo` de `senado.comissoes()` (449 é a CCAI).", 449,
         obrigatorio=True,
     )
 

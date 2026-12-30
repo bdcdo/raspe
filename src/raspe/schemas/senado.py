@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.senado().raspar()``: legislação federal na busca do Senado."""
+"""Schemas de ``senado.legislacao()``: legislação federal na busca do Senado."""
 
 from pydantic import Field
 

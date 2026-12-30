@@ -1,8 +1,8 @@
 """Schemas dos órgãos da Câmara (comissões, Mesa, Plenário...) na API de Dados Abertos.
 
-Servem a ``raspe.camara_orgaos()`` (a lista), ``camara_orgaos_detalhes()`` e
-``camara_orgaos_membros()``. O ``id`` da lista é o ``id_orgao`` das demais e o
-de ``raspe.camara_votacoes(id_orgao=...)``; o ``id`` dos membros é o do deputado.
+Servem a ``camara.orgaos()`` (a lista), ``camara.orgaos_detalhes()`` e
+``camara.orgaos_membros()``. O ``id`` da lista é o ``id_orgao`` das demais e o
+de ``camara.votacoes(id_orgao=...)``; o ``id`` dos membros é o do deputado.
 """
 
 from typing import Any
@@ -22,7 +22,7 @@ _RESUMIDO_CCJC = "Constituição e Justiça"
 
 def _id_orgao() -> Any:
     """Campo obrigatório ``id_orgao``, que aceita valor ou lista."""
-    return campo_de_ids("Identificador do órgão, como o `id` de `raspe.camara_orgaos()`.", 2003, obrigatorio=True)
+    return campo_de_ids("Identificador do órgão, como o `id` de `camara.orgaos()`.", 2003, obrigatorio=True)
 
 
 class _PorOrgao(OutputRaiz):

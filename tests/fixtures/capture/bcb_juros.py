@@ -1,13 +1,13 @@
 """Script ad-hoc para capturar samples das taxas de juros do Banco Central (serviço ``taxaJuros`` do Olinda).
 
-Cobre ``raspe.bcb_juros_diarios()``, ``bcb_juros_mensais()``, ``bcb_juros_modalidades()`` e
-``bcb_juros_periodos()``. Faz requisições reais, fora do CI, a partir da raiz do repositório:
+Cobre ``bcb.juros_diarios()``, ``bcb.juros_mensais()``, ``bcb.juros_modalidades()`` e
+``bcb.juros_periodos()``. Faz requisições reais, fora do CI, a partir da raiz do repositório:
 
     uv run python -m tests.fixtures.capture.bcb_juros
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.bcb_juros --saida "$saida"
 
-Sem ``--saida``, os samples vão para ``tests/bcb_juros/samples/<fábrica>/`` e sobrescrevem os commitados.
+Sem ``--saida``, os samples vão para ``tests/bcb_juros/samples/<tabela>/`` e sobrescrevem os commitados.
 
 A página de verdade tem 20 mil registros. Para o sample caber no repositório, a captura (e o contrato) usa
 páginas de ``ITENS_NO_SAMPLE``, e cada uma repete o último registro da anterior. O Olinda não informa o

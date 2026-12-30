@@ -2,12 +2,12 @@
 
 Seis tabelas:
 
-- ``raspe.camara_partidos()``: os partidos (``/partidos``);
-- ``raspe.camara_partidos_detalhes()``: a situação, o líder e as páginas de cada partido;
-- ``raspe.camara_partidos_membros()``: os deputados de cada partido;
-- ``raspe.camara_partidos_lideres()``: líderes e vice-líderes de cada partido na legislatura atual;
-- ``raspe.camara_blocos()``: os blocos e federações (``/blocos``, ``/blocos/{id}``);
-- ``raspe.camara_blocos_partidos()``: os partidos de cada bloco.
+- ``camara.partidos()``: os partidos (``/partidos``);
+- ``camara.partidos_detalhes()``: a situação, o líder e as páginas de cada partido;
+- ``camara.partidos_membros()``: os deputados de cada partido;
+- ``camara.partidos_lideres()``: líderes e vice-líderes de cada partido na legislatura atual;
+- ``camara.blocos()``: os blocos e federações (``/blocos``, ``/blocos/{id}``);
+- ``camara.blocos_partidos()``: os partidos de cada bloco.
 
 Regras da API, vistas ao vivo em 2026-12-23:
 
@@ -18,10 +18,10 @@ Regras da API, vistas ao vivo em 2026-12-23:
   legislatura da documentação não dão o histórico e ficam de fora: no Avante, de
   01/02/2023 a 23/12/2026 vêm os 11 de hoje, a 57ª legislatura dá os mesmos 11 e o
   dia 01/01/2024 sozinho dá 7. Para quem passou pelo partido numa legislatura, use
-  ``raspe.camara_deputados(id_legislatura=..., sigla_partido=...)``.
+  ``camara.deputados(id_legislatura=..., sigla_partido=...)``.
 - ``/partidos/{id}/lideres`` só tem a legislatura atual e não aceita filtro; os
   partidos extintos dão lista vazia. Os líderes de outras legislaturas estão em
-  ``raspe.camara_lideres()``.
+  ``camara.lideres()``.
 - ``/blocos`` sem filtro traz os blocos em vigor (4); com ``idLegislatura``,
   todos os da legislatura (7 na 57ª), e nada antes da 52ª.
 - ``/blocos/{id}/partidos`` lista os partidos só dos blocos em vigor, com o ``id``
@@ -34,8 +34,9 @@ Regras da API, vistas ao vivo em 2026-12-23:
 
 Exemplo:
     >>> import raspe
-    >>> partidos = raspe.camara_partidos().raspar(data_inicio="1990-01-01")
-    >>> blocos = raspe.camara_blocos().raspar(id_legislatura=57)
+    >>> camara = raspe.scraper("camara")
+    >>> partidos = camara.partidos(data_inicio="1990-01-01")
+    >>> blocos = camara.blocos(id_legislatura=57)
 """
 
 from ..api_scraper import FILTROS_DE_DATA, ORDEM_POR_ID, CamaraAPIScraper, Rota

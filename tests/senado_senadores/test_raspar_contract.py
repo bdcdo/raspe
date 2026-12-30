@@ -1,7 +1,7 @@
 """Contratos offline das listas de senadores do Senado.
 
-Cobre ``raspe.senado_senadores()``, ``senado_senadores_afastados()`` e
-``senado_senadores_legislatura()``. Samples reais, de
+Cobre ``senado.senadores()``, ``senado.senadores_afastados()`` e
+``senado.senadores_legislatura()``. Samples reais, de
 ``tests/fixtures/capture/senado_senadores.py``.
 """
 

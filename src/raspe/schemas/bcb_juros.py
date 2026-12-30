@@ -1,7 +1,7 @@
 """Schemas das taxas de juros por instituição financeira do Banco Central (serviço ``taxaJuros`` do Olinda).
 
-Servem a ``raspe.bcb_juros_diarios()``, ``bcb_juros_mensais()``, ``bcb_juros_modalidades()`` e
-``bcb_juros_periodos()``. O ``codigo_modalidade`` das taxas diárias é o da lista de modalidades.
+Servem a ``bcb.juros_diarios()``, ``bcb.juros_mensais()``, ``bcb.juros_modalidades()`` e
+``bcb.juros_periodos()``. O ``codigo_modalidade`` das taxas diárias é o da lista de modalidades.
 """
 
 import re
@@ -28,10 +28,10 @@ def _codigo_de_modalidade_diaria(codigo: str) -> str:
     if not re.fullmatch(r"\d{6,7}", codigo):
         raise ValueError(
             f"{codigo!r} não é código de modalidade (6 ou 7 dígitos, como '204101'); "
-            "a lista está em raspe.bcb_juros_modalidades()."
+            "a lista está em bcb.juros_modalidades()."
         )
     if codigo.startswith("90"):
-        raise ValueError(f"a modalidade {codigo!r} só tem taxa mensal: use raspe.bcb_juros_mensais().")
+        raise ValueError(f"a modalidade {codigo!r} só tem taxa mensal: use bcb.juros_mensais().")
     return codigo
 
 
@@ -65,7 +65,7 @@ class InputBcbJurosDiarios(_InstituicaoMixin, IntervaloDatasMixin):
     """Parâmetros de ``ScraperBcbJurosDiarios.raspar()``. O período filtra o início de cada janela."""
 
     codigo_modalidade: CodigoModalidadeDiaria | list[CodigoModalidadeDiaria] | None = campo_de_ids(
-        "Modalidade de crédito, como o `codigo_modalidade` de `raspe.bcb_juros_modalidades()`.", "204101",
+        "Modalidade de crédito, como o `codigo_modalidade` de `bcb.juros_modalidades()`.", "204101",
         numa_consulta=True,
     )
     codigo_segmento: CodigoSegmento | None = Field(

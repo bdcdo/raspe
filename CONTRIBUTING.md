@@ -14,48 +14,49 @@ Decisão de 26/12/2026, que substitui o critério da issue #27 (só fontes com b
   [juscraper](https://github.com/jtrecenti/juscraper).
 - Fonte que publica os dados em arquivos (CSV, ZIP, dump): se o que a pesquisa pede está neles, o
   raspador os usa em vez de raspar a busca. Ele baixa tudo uma vez, guarda num cache local e, nas
-  chamadas seguintes, baixa só o que é novo ou mudou no portal. O `camara_arquivos` é anterior a
+  chamadas seguintes, baixa só o que é novo ou mudou no portal. O `camara.arquivos()` é anterior a
   esta regra e não guarda cache entre chamadas.
 
 ## Estado-alvo das tabelas da Câmara e do Senado
 
 Todo endpoint GET não descontinuado das APIs de Dados Abertos da Câmara
 (`dadosabertos.camara.leg.br/api/v2`) e do Senado (`legis.senado.leg.br/dadosabertos`) tem
-uma fábrica no raspe, ou fica fora com o motivo escrito. A API de Dados Abertos Administrativos
+uma coleta no raspe, ou fica fora com o motivo escrito. A API de Dados Abertos Administrativos
 do Senado (`adm.senado.gov.br/adm-dadosabertos`) entra inteira também (decisão de 24/12/2026):
 gastos e benefícios dos senadores, servidores, contratações e as versões em CSV das rotas.
 
-- Uma fábrica plana por tabela (`raspe.camara_votos()`, `raspe.senado_votacoes()`), com
-  `raspar()`, schemas de entrada e de saída e contratos com samples reais.
+- Um método por tabela no objeto do órgão (`camara.votos()`, `senado.votacoes()`, com
+  `camara = raspe.scraper("camara")`), com schemas de entrada e de saída e contratos com samples
+  reais.
 - `id_*` aceita valor ou lista, e o id volta como coluna com o mesmo nome. Objetos aninhados
   viram colunas com prefixo; listas ficam na célula.
 - Onde a API tem janela padrão ou limite de período, o raspador exige o filtro ou divide o
   período. Nada de devolver a janela padrão sem avisar.
-- `raspe.camara()` e `raspe.senado()` ficam como estão (HTML): as APIs não buscam normas por
+- `camara.legislacao()` e `senado.legislacao()` ficam como estão (HTML): as APIs não buscam normas por
   palavra-chave.
-- Os arquivos anuais da Câmara entram em `camara_arquivos(...)`, exceção à regra do schema de
+- Os arquivos anuais da Câmara entram em `camara.arquivos(...)`, exceção à regra do schema de
   saída (as colunas variam por arquivo; ver [a exceção](#a-exceção-camara_arquivos)).
 - Fora do escopo destas tabelas: cache, rate limit configurável, async, helpers de join e CLI.
 
 ## A série de PRs
 
 Cada endpoint pendente está em `PENDENTES`, em
-[`tests/apis/test_cobertura_endpoints.py`](tests/apis/test_cobertura_endpoints.py), com a
-fábrica prevista e a posição na série: `"camara_despesas (PR 3)"`. A lista só encolhe.
+[`tests/apis/test_cobertura_endpoints.py`](tests/apis/test_cobertura_endpoints.py), com o
+método previsto e a posição na série: `"camara.deputados_despesas (PR 3)"`. A lista só encolhe.
 
 | PR | Câmara | Senado |
 | --- | --- | --- |
 | 1 | Fundação (`APIScraper`, cobertura, guardas) e votações | |
 | 2 | | Votações e orientações (plenário e comissões) |
 | 3 | Deputados e despesas | Senadores |
-| 4 | Proposições (detalhes, autores, tramitações...); `camara_proposicoes()` fica fora da base (`FORA_DA_BASE`) | |
-| 5 | | Processos (detalhes, documentos, emendas...) e `senado_processos()` na base declarativa |
+| 4 | Proposições (detalhes, autores, tramitações...); `camara.proposicoes()` fica fora da base (`FORA_DA_BASE`) | |
+| 5 | | Processos (detalhes, documentos, emendas...) e `senado.processos()` na base declarativa |
 | 6 | Discursos | Discursos |
 | 7 | Órgãos | Comissões, mesa, blocos, composição |
 | 8 | Eventos | Reuniões, plenário, requerimentos de CPI |
 | 9 | Blocos, frentes, grupos, partidos, legislaturas, referências | Referências |
 | 10 | | Vídeos, notas taquigráficas, autores e o resto |
-| último | `camara_arquivos(...)`, notebook de cruzamento das tabelas, fechamento da #29 | |
+| último | `camara.arquivos(...)`, notebook de cruzamento das tabelas, fechamento da #29 | |
 
 Da API de Dados Abertos Administrativos do Senado (`SenadoAdmAPIScraper`), os gastos e benefícios
 dos senadores vieram primeiro (CEAPS, auxílio-moradia e imóveis funcionais, escritórios de apoio,
@@ -66,8 +67,8 @@ que a API mostrou na cobertura, e como o raspe lida com cada um, estão em
 [`docs/defeitos_api_senado_adm.md`](docs/defeitos_api_senado_adm.md).
 
 A Câmara e o Senado podem andar em paralelo. Os dois lados mexem nos mesmos arquivos
-compartilhados (`src/raspe/__init__.py`, README, CHANGELOG, `docs/colunas.md`, `PENDENTES`):
-atualize a branch com a `main` antes de cada merge.
+compartilhados (`src/raspe/scrapers/__init__.py`, README, CHANGELOG, `docs/colunas.md`,
+`PENDENTES`): atualize a branch com a `main` antes de cada merge.
 
 ## Definição de pronto
 
@@ -76,19 +77,19 @@ atualize a branch com a `main` antes de cada merge.
    (raspador que não usa a base declarativa, com o motivo), contra a cópia do
    Swagger em `tests/apis/`. O teste `integration` do mesmo arquivo compara a cópia com o
    Swagger ao vivo (`pytest -m integration tests/apis`).
-2. **Schemas e contratos.** Cada fábrica tem schemas de entrada e de saída, entrada em
+2. **Schemas e contratos.** Cada coleta tem schemas de entrada e de saída, entrada em
    [`docs/colunas.md`](docs/colunas.md) e contratos com samples reais: typical (com paginação,
    onde houver), single_page e no_results.
 3. **Janelas.** Cada endpoint com janela padrão ou limite de período tem teste que prova que o
    resultado não sai cortado: as janelas cobrem o período sem buraco e respeitam o limite da API.
-4. **Chamada real.** Cada PR registra na descrição uma chamada real das fábricas novas (o que
+4. **Chamada real.** Cada PR registra na descrição uma chamada real das coletas novas (o que
    foi pedido, quantas linhas vieram, o total que a API informou) e atualiza README e CHANGELOG.
 5. **Sem repetir a base.** A tabela e os contratos usam o que a base e os helpers já declaram
    (passos 3 e 5); o `tests/apis/test_guardas_base.py` reprova a cópia local.
 
 ### A exceção: `camara_arquivos`
 
-`raspe.camara_arquivos()` não declara `schema_saida`, nem passa pela base declarativa. Os 33
+`camara.arquivos()` não declara `schema_saida`, nem passa pela base declarativa. Os 33
 arquivos têm colunas próprias, que a Câmara muda sem aviso, e um schema por arquivo repetiria em
 Python 33 cabeçalhos que o próprio CSV já traz. O raspador devolve as colunas do cabeçalho, em
 snake_case e como texto. O que faz as vezes do schema:
@@ -232,16 +233,31 @@ teste de cobertura. A base ainda não atende as funções com parâmetro obrigat
 
 ### 4. Ligações
 
-- Fábrica em `src/raspe/__init__.py`, com docstring e exemplo, e no `__all__`. O `scraper()` de
-  `raspe.scraper_manager` acha a fonte por ela, sem registro à parte.
-- Import em `src/raspe/scrapers/__init__.py`.
-- Registro em `_REGISTROS`, em `tests/schemas/test_schema_coverage.py`.
+- Import em `src/raspe/scrapers/__init__.py` e no `__all__` dele.
+- Método na classe do órgão, em `src/raspe/orgaos/<orgao>.py`, junto dos métodos afins e sem corpo:
+
+  ```python
+  @coleta(scrapers.ScraperCamaraVotos)
+  def votos(self):
+      """Os votos de cada deputado nas votações nominais, pela API oficial de Dados Abertos.
+
+      Examples:
+          >>> camara = raspe.scraper("camara")
+          >>> df = camara.votos(id_votacao="2265603-43")
+      """
+  ```
+
+  A assinatura e as seções `Args` e `Returns` saem do schema de entrada; não as escreva. Órgão novo
+  é um módulo novo em `src/raspe/orgaos/`, com uma subclasse de `Orgao`,
+  sem registro em mais lugar nenhum: `raspe.scraper()` acha o módulo pelo nome. As regras do nome do
+  método estão em "Uma coleta nova num órgão", no [`CLAUDE.md`](CLAUDE.md).
+- `Registro` na tupla `REGISTROS` de `tests/<area>/registro.py`.
 - Tire os endpoints atendidos de `PENDENTES`. O teste de cobertura reprova enquanto estiverem lá.
 
 ### 5. Samples e contratos
 
 - Script de captura por área, `tests/fixtures/capture/<area>.py`, que usa as classes do raspe
-  (o teste de proveniência confere) e grava em `tests/<area>/samples/<fabrica>/` com
+  (o teste de proveniência confere) e grava em `tests/<area>/samples/<tabela>/` com
   `capturar_tabela` e os helpers de `tests/fixtures/capture/_util.py` (ver o README da pasta).
   Escreva na docstring do script o total de cada cenário e a data da captura.
 - Nenhum CPF real nos samples: troque por `CPF_FICTICIO`, com o `sem_cpf` de `_util.py`, o CPF de
@@ -266,4 +282,4 @@ teste de cobertura. A base ainda não atende as funções com parâmetro obrigat
 - README (seção da área, com as regras da API que o usuário precisa saber) e CHANGELOG
   (`Adicionado`).
 - `pre-commit run --all-files` e `pytest`.
-- Chamada real das fábricas novas, registrada na descrição do PR.
+- Chamada real das coletas novas, registrada na descrição do PR.

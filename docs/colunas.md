@@ -1,10 +1,10 @@
-# Colunas devolvidas por `raspar()`
+# Colunas devolvidas por cada coleta
 
 <!-- Gerado por `python -m raspe.schemas.documentacao` a partir dos schemas de saída em `src/raspe/schemas/`. Não editar à mão. -->
 
-Cada raspador devolve um `pandas.DataFrame` com exatamente estas colunas, nesta ordem, inclusive quando a busca não tem resultado. A coluna `termo_busca` repete o termo pesquisado, o que permite empilhar buscas diferentes num mesmo DataFrame. Nas tabelas das APIs de Dados Abertos sem busca por termo, quem faz esse papel são as colunas de id (`id_votacao`, `id_proposicao`...), com o id pedido. Toda quebra de linha dos textos sai como `\n`, também onde a fonte manda `\r\n` ou `\r`. Os exemplos saem das amostras usadas nos testes do pacote.
+Cada seção é um método do objeto que `raspe.scraper()` devolve: `camara.votos()` é o método `votos` de `raspe.scraper("camara")`. Ele devolve um `pandas.DataFrame` com exatamente estas colunas, nesta ordem, inclusive quando a busca não tem resultado. A coluna `termo_busca` repete o termo pesquisado, o que permite empilhar buscas diferentes num mesmo DataFrame. Nas tabelas das APIs de Dados Abertos sem busca por termo, quem faz esse papel são as colunas de id (`id_votacao`, `id_proposicao`...), com o id pedido. Toda quebra de linha dos textos sai como `\n`, também onde a fonte manda `\r\n` ou `\r`. Os exemplos saem das amostras usadas nos testes do pacote.
 
-## `raspe.ans()` e `raspe.anvisa()`
+## `ans.normas()` e `anvisa.normas()`
 
 Schema: `OutputDatalegis`.
 
@@ -16,7 +16,7 @@ Schema: `OutputDatalegis`.
 | `situacao` | texto ou nulo | Situação do ato (vigente, revogado etc.), ou nulo quando o portal não a traz. | Em vigor |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
-## `raspe.bcb_juros_diarios()`
+## `bcb.juros_diarios()`
 
 Schema: `OutputBcbJurosDiarios`.
 
@@ -34,7 +34,7 @@ Schema: `OutputBcbJurosDiarios`.
 | `taxa_juros_ao_ano` | número | Taxa média ao ano, em %. | 10.43 |
 | `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 00360305 |
 
-## `raspe.bcb_juros_mensais()`
+## `bcb.juros_mensais()`
 
 Schema: `OutputBcbJurosMensais`.
 
@@ -49,7 +49,7 @@ Schema: `OutputBcbJurosMensais`.
 | `taxa_juros_ao_ano` | número | Taxa média ao ano, em %. | 10.43 |
 | `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 00360305 |
 
-## `raspe.bcb_juros_modalidades()`
+## `bcb.juros_modalidades()`
 
 Schema: `OutputBcbJurosModalidades`.
 
@@ -61,7 +61,7 @@ Schema: `OutputBcbJurosModalidades`.
 | `modalidade` | texto | Nome da modalidade. | Cartão de crédito - rotativo total - Prefixado |
 | `tipo_modalidade` | texto | `D` para as taxas diárias, e `M` para as mensais. | D |
 
-## `raspe.bcb_juros_periodos()`
+## `bcb.juros_periodos()`
 
 Schema: `OutputBcbJurosPeriodos`.
 
@@ -71,19 +71,7 @@ Schema: `OutputBcbJurosPeriodos`.
 | `fim_periodo` | texto | Último dia da janela, em YYYY-MM-DD. | 2017-06-07 |
 | `tipo_modalidade` | texto | `D` para as taxas diárias, e `M` para as mensais. | D |
 
-## `raspe.camara()`
-
-Schema: `OutputCamara`.
-
-| Coluna | Tipo | Descrição | Exemplo |
-| --- | --- | --- | --- |
-| `link` | texto | Endereço da norma no portal da Câmara. | https://www2.camara.leg.br/legin/fed/decret/1910-1919/decreto-8332-3-novembro-1910-498462-norma-pe.html |
-| `titulo` | texto | Tipo, número e data da norma. | Decreto nº 8.332, de 3 de Novembro de 1910 |
-| `ementa` | texto ou nulo | Ementa da norma, ou nulo quando o portal não a traz. | Approva o Codigo do Processo Civil e Commercial do Distrito Federal |
-| `situacao` | texto ou nulo | Situação da norma, ou nulo quando o portal não a preenche. | Revogada |
-| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
-
-## `raspe.camara_blocos()`
+## `camara.blocos()`
 
 Schema: `OutputCamaraBlocos`.
 
@@ -96,7 +84,7 @@ Schema: `OutputCamaraBlocos`.
 | `id_legislatura` | inteiro | Legislatura do bloco. | 57 |
 | `federacao` | booleano | Se é uma federação de partidos. | True |
 
-## `raspe.camara_blocos_partidos()`
+## `camara.blocos_partidos()`
 
 Schema: `OutputCamaraBlocosPartidos`.
 
@@ -108,13 +96,13 @@ Schema: `OutputCamaraBlocosPartidos`.
 | `nome` | texto | Nome do partido. | Partido da Social Democracia Brasileira |
 | `uri` | texto | Endereço montado pela API com o `id` acima; não é o do partido. | https://dadosabertos.camara.leg.br/api/v2/partidos/585 |
 
-## `raspe.camara_deputados()`
+## `camara.deputados()`
 
 Schema: `OutputCamaraDeputados`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `id` | inteiro | Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
+| `id` | inteiro | Identificador do deputado: o `id` de `camara.deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -124,7 +112,33 @@ Schema: `OutputCamaraDeputados`.
 | `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
 | `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
 
-## `raspe.camara_deputados_detalhes()`
+## `camara.deputados_despesas()`
+
+Schema: `OutputCamaraDespesas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
+| `ano` | inteiro | Ano da despesa. | 2025 |
+| `mes` | inteiro | Mês da despesa. | 3 |
+| `legislatura` | inteiro | Legislatura em que a despesa ocorreu. | 57 |
+| `tipo_despesa` | texto | Tipo de despesa, como a Câmara o registra. | TELEFONIA |
+| `cod_documento` | texto | Código do documento na Câmara ("0" quando não há). | 301709 |
+| `tipo_documento` | texto | Tipo de documento fiscal. | Nota Fiscal |
+| `cod_tipo_documento` | inteiro | Código do tipo de documento. | 0 |
+| `data_documento` | texto ou nulo | Data de emissão do documento, em ISO 8601 sem fuso, ou nulo. | 2025-01-10T12:00:00 |
+| `num_documento` | texto | Número do documento. | 9572214853237 |
+| `valor_documento` | número | Valor do documento, em reais. | 1490.67 |
+| `url_documento` | texto ou nulo | Endereço da imagem do documento, ou nulo. | https://www.camara.leg.br/cota-parlamentar/documentos/publ/3308/2023/7506338.pdf |
+| `nome_fornecedor` | texto | Nome do fornecedor. | RAMAL |
+| `cnpj_cpf_fornecedor` | texto | CNPJ ou CPF do fornecedor, só os números. Nos samples do raspe, o CPF de pessoa física é trocado por um fictício. | 00000000000006 |
+| `valor_liquido` | número | Valor líquido reembolsado, em reais, com o sinal trocado, como a API o publica: negativo, menos nas `PASSAGEM AÉREA - SIGEPA`, que vêm com o sinal certo. | -353.7 |
+| `valor_glosa` | número | Valor glosado (não reembolsado), em reais. | 0.0 |
+| `num_ressarcimento` | texto ou nulo | Número do ressarcimento, ou nulo. | 0 |
+| `cod_lote` | inteiro | Código do lote. | 0 |
+| `parcela` | inteiro | Parcela do documento (0 quando não é parcelado). | 0 |
+
+## `camara.deputados_detalhes()`
 
 Schema: `OutputCamaraDeputadosDetalhes`.
 
@@ -164,7 +178,7 @@ Schema: `OutputCamaraDeputadosDetalhes`.
 | `municipio_nascimento` | texto ou nulo | Município de nascimento, ou nulo. | Soledade |
 | `escolaridade` | texto ou nulo | Escolaridade declarada, ou nulo. | Superior |
 
-## `raspe.camara_deputados_frentes()`
+## `camara.deputados_frentes()`
 
 Schema: `OutputCamaraDeputadosFrentes`.
 
@@ -176,7 +190,7 @@ Schema: `OutputCamaraDeputadosFrentes`.
 | `titulo` | texto | Nome da frente. | Frente Parlamentar Mista do Serviço Exterior Brasileiro |
 | `id_legislatura` | inteiro | Legislatura da frente. | 57 |
 
-## `raspe.camara_deputados_historico()`
+## `camara.deputados_historico()`
 
 Schema: `OutputCamaraDeputadosHistorico`.
 
@@ -198,7 +212,7 @@ Schema: `OutputCamaraDeputadosHistorico`.
 | `condicao_eleitoral` | texto ou nulo | Condição eleitoral (titular ou suplente), ou nulo. | Titular |
 | `descricao_status` | texto ou nulo | Descrição da mudança, ou nulo. | Alteração de partido |
 
-## `raspe.camara_deputados_mandatos_externos()`
+## `camara.deputados_mandatos_externos()`
 
 Schema: `OutputCamaraDeputadosMandatosExternos`.
 
@@ -213,7 +227,7 @@ Schema: `OutputCamaraDeputadosMandatosExternos`.
 | `sigla_partido_eleicao` | texto ou nulo | Partido pelo qual foi eleito, ou nulo. | PT |
 | `uri_partido_eleicao` | texto ou nulo | Endereço desse partido na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/36844 |
 
-## `raspe.camara_deputados_ocupacoes()`
+## `camara.deputados_ocupacoes()`
 
 Schema: `OutputCamaraDeputadosOcupacoes`.
 
@@ -227,7 +241,7 @@ Schema: `OutputCamaraDeputadosOcupacoes`.
 | `ano_inicio` | inteiro ou nulo | Ano de início, ou nulo. | 1991 |
 | `ano_fim` | inteiro ou nulo | Ano de fim, ou nulo. | 1993 |
 
-## `raspe.camara_deputados_orgaos()`
+## `camara.deputados_orgaos()`
 
 Schema: `OutputCamaraDeputadosOrgaos`.
 
@@ -244,7 +258,7 @@ Schema: `OutputCamaraDeputadosOrgaos`.
 | `data_inicio` | texto | Início da participação, em ISO 8601 sem fuso. | 2003-02-26T00:00 |
 | `data_fim` | texto ou nulo | Fim da participação, em ISO 8601 sem fuso, ou nulo se ainda é membro. | 2004-02-15T23:59 |
 
-## `raspe.camara_deputados_profissoes()`
+## `camara.deputados_profissoes()`
 
 Schema: `OutputCamaraDeputadosProfissoes`.
 
@@ -255,33 +269,7 @@ Schema: `OutputCamaraDeputadosProfissoes`.
 | `cod_tipo_profissao` | inteiro ou nulo | Código da profissão (ver `/referencias/deputados/codTipoProfissao`), ou nulo. | 391 |
 | `titulo` | texto ou nulo | Profissão, ou nulo. | Professor |
 
-## `raspe.camara_despesas()`
-
-Schema: `OutputCamaraDespesas`.
-
-| Coluna | Tipo | Descrição | Exemplo |
-| --- | --- | --- | --- |
-| `id_deputado` | inteiro | Deputado pedido em `id_deputado`. | 74041 |
-| `ano` | inteiro | Ano da despesa. | 2025 |
-| `mes` | inteiro | Mês da despesa. | 3 |
-| `legislatura` | inteiro | Legislatura em que a despesa ocorreu. | 57 |
-| `tipo_despesa` | texto | Tipo de despesa, como a Câmara o registra. | TELEFONIA |
-| `cod_documento` | texto | Código do documento na Câmara ("0" quando não há). | 301709 |
-| `tipo_documento` | texto | Tipo de documento fiscal. | Nota Fiscal |
-| `cod_tipo_documento` | inteiro | Código do tipo de documento. | 0 |
-| `data_documento` | texto ou nulo | Data de emissão do documento, em ISO 8601 sem fuso, ou nulo. | 2025-01-10T12:00:00 |
-| `num_documento` | texto | Número do documento. | 9572214853237 |
-| `valor_documento` | número | Valor do documento, em reais. | 1490.67 |
-| `url_documento` | texto ou nulo | Endereço da imagem do documento, ou nulo. | https://www.camara.leg.br/cota-parlamentar/documentos/publ/3308/2023/7506338.pdf |
-| `nome_fornecedor` | texto | Nome do fornecedor. | RAMAL |
-| `cnpj_cpf_fornecedor` | texto | CNPJ ou CPF do fornecedor, só os números. Nos samples do raspe, o CPF de pessoa física é trocado por um fictício. | 00000000000006 |
-| `valor_liquido` | número | Valor líquido reembolsado, em reais, com o sinal trocado, como a API o publica: negativo, menos nas `PASSAGEM AÉREA - SIGEPA`, que vêm com o sinal certo. | -353.7 |
-| `valor_glosa` | número | Valor glosado (não reembolsado), em reais. | 0.0 |
-| `num_ressarcimento` | texto ou nulo | Número do ressarcimento, ou nulo. | 0 |
-| `cod_lote` | inteiro | Código do lote. | 0 |
-| `parcela` | inteiro | Parcela do documento (0 quando não é parcelado). | 0 |
-
-## `raspe.camara_discursos()`
+## `camara.discursos()`
 
 Schema: `OutputCamaraDiscursos`.
 
@@ -302,7 +290,7 @@ Schema: `OutputCamaraDiscursos`.
 | `sumario` | texto ou nulo | Resumo do discurso (às vezes vazio), ou nulo. | O Deputado celebrou os 47 anos de sua ordenação presbiteral |
 | `transcricao` | texto | Transcrição do discurso. | O SR. LUIZ COUTO (Bloco/PT - PB. Sem revisão do orador.) - Sr. Presidente |
 
-## `raspe.camara_eventos()`
+## `camara.eventos()`
 
 Schema: `OutputCamaraEventos`.
 
@@ -323,7 +311,7 @@ Schema: `OutputCamaraEventos`.
 | `local_camara_sala` | texto ou nulo | Sala (a API manda nulo). | None |
 | `local_camara_andar` | texto ou nulo | Andar (a API manda nulo). | None |
 | `url_registro` | texto ou nulo | Gravação em vídeo, ou nulo. | https://www.youtube.com/watch?v=9-j6A7NoNo4 |
-| `orgao_id` | inteiro ou nulo | Órgão que promove o evento, o `id` de `raspe.camara_orgaos()`; nulo se o evento vier sem órgão. | 2003 |
+| `orgao_id` | inteiro ou nulo | Órgão que promove o evento, o `id` de `camara.orgaos()`; nulo se o evento vier sem órgão. | 2003 |
 | `orgao_uri` | texto ou nulo | Endereço do órgão na API. | https://dadosabertos.camara.leg.br/api/v2/orgaos/2003 |
 | `orgao_sigla` | texto ou nulo | Sigla do órgão. | CCJC |
 | `orgao_nome` | texto ou nulo | Nome do órgão. | Comissão de Constituição e Justiça e de Cidadania |
@@ -333,14 +321,14 @@ Schema: `OutputCamaraEventos`.
 | `orgao_nome_publicacao` | texto ou nulo | Nome do órgão na publicação. | Comissão de Constituição e Justiça e de Cidadania |
 | `orgao_nome_resumido` | texto ou nulo | Nome resumido do órgão. | Constituição e Justiça |
 
-## `raspe.camara_eventos_deputados()`
+## `camara.eventos_deputados()`
 
 Schema: `OutputCamaraEventosDeputados`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_evento` | inteiro | Evento pedido em `id_evento`. | 72163 |
-| `id` | inteiro | Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
+| `id` | inteiro | Identificador do deputado: o `id` de `camara.deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -350,7 +338,7 @@ Schema: `OutputCamaraEventosDeputados`.
 | `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
 | `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
 
-## `raspe.camara_eventos_detalhes()`
+## `camara.eventos_detalhes()`
 
 Schema: `OutputCamaraEventosDetalhes`.
 
@@ -370,14 +358,14 @@ Schema: `OutputCamaraEventosDetalhes`.
 | `local_camara_sala` | texto ou nulo | Sala (a API manda nulo). | None |
 | `local_camara_andar` | texto ou nulo | Andar (a API manda nulo). | None |
 | `url_registro` | texto ou nulo | Gravação em vídeo, ou nulo. | https://www.youtube.com/watch?v=9-j6A7NoNo4 |
-| `orgaos` | lista de objetos | Órgãos que promovem o evento, cada um com `id`, `uri`, `sigla`, `nome`, `apelido`, `codTipoOrgao`, `tipoOrgao`, `nomePublicacao` e `nomeResumido`. A API às vezes repete o órgão; a lista sem repetição está em `raspe.camara_eventos_orgaos()`. | [{'id': 537870, 'uri': 'https://dadosabertos.camara.leg.br/api/v2/orgaos/537870', 'sigla': 'CMULHER', 'nome': 'Comissão de Defesa dos Direitos da Mulher', 'apelido': 'Defesa dos Direitos da Mulher', 'codTipoOrgao': 2, 'tipoOrgao': 'Comissão Permanente', 'nomePublicacao': 'Comissão de Defesa dos Direitos da Mulher', 'nomeResumido': 'Mulher'}] |
+| `orgaos` | lista de objetos | Órgãos que promovem o evento, cada um com `id`, `uri`, `sigla`, `nome`, `apelido`, `codTipoOrgao`, `tipoOrgao`, `nomePublicacao` e `nomeResumido`. A API às vezes repete o órgão; a lista sem repetição está em `camara.eventos_orgaos()`. | [{'id': 537870, 'uri': 'https://dadosabertos.camara.leg.br/api/v2/orgaos/537870', 'sigla': 'CMULHER', 'nome': 'Comissão de Defesa dos Direitos da Mulher', 'apelido': 'Defesa dos Direitos da Mulher', 'codTipoOrgao': 2, 'tipoOrgao': 'Comissão Permanente', 'nomePublicacao': 'Comissão de Defesa dos Direitos da Mulher', 'nomeResumido': 'Mulher'}] |
 | `requerimentos` | lista de objetos | Requerimentos que pediram o evento, cada um com `titulo` e `uri` (da proposição). | [{'titulo': 'REQ 123/2024 CE', 'uri': 'https://dadosabertos.camara.leg.br/api/v2/proposicoes/2433033'}] |
 | `url_documento_pauta` | texto ou nulo | Endereço da pauta na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/eventos/73020/pauta |
 | `uri_deputados` | texto ou nulo | A API manda nulo. | None |
 | `uri_convidados` | texto ou nulo | A API manda nulo. | None |
 | `fases` | lista de typing.Anys ou nulo | A API manda nulo. | None |
 
-## `raspe.camara_eventos_orgaos()`
+## `camara.eventos_orgaos()`
 
 Schema: `OutputCamaraEventosOrgaos`.
 
@@ -394,7 +382,7 @@ Schema: `OutputCamaraEventosOrgaos`.
 | `nome_publicacao` | texto ou nulo | Nome do órgão na publicação, ou nulo. | Comissão de Constituição e Justiça e de Cidadania |
 | `nome_resumido` | texto ou nulo | Nome resumido do órgão, ou nulo. | Constituição e Justiça |
 
-## `raspe.camara_eventos_pauta()`
+## `camara.eventos_pauta()`
 
 Schema: `OutputCamaraEventosPauta`.
 
@@ -414,7 +402,7 @@ Schema: `OutputCamaraEventosPauta`.
 | `proposicao_ano` | inteiro ou nulo | Ano da proposição (0 em parte dos pareceres). | 0 |
 | `proposicao_ementa` | texto ou nulo | Ementa da proposição. | Parecer do Relator |
 | `proposicao_data_apresentacao` | texto ou nulo | Data e hora da apresentação, ou nulo. | 2022-05-25T16:20 |
-| `relator_id` | inteiro ou nulo | Relator, o `id` de `raspe.camara_deputados()`; nulo sem relator. | 178963 |
+| `relator_id` | inteiro ou nulo | Relator, o `id` de `camara.deputados()`; nulo sem relator. | 178963 |
 | `relator_uri` | texto ou nulo | Endereço do relator na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/178963 |
 | `relator_nome` | texto ou nulo | Nome parlamentar do relator. | Covatti Filho |
 | `relator_sigla_partido` | texto ou nulo | Partido do relator. | PP |
@@ -435,7 +423,7 @@ Schema: `OutputCamaraEventosPauta`.
 | `uri_votacao` | texto ou nulo | Votação do item na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/votacoes/2175977-108/ |
 | `situacao_item` | texto ou nulo | O que aconteceu com o item. | Não deliberado em razão do cumprimento do prazo de vista |
 
-## `raspe.camara_frentes()`
+## `camara.frentes()`
 
 Schema: `OutputCamaraFrentes`.
 
@@ -446,7 +434,7 @@ Schema: `OutputCamaraFrentes`.
 | `titulo` | texto | Nome da frente. | FRENTE PLURISSETORIAL EM DEFESA DAS FORÇAS ARMADAS |
 | `id_legislatura` | inteiro | Legislatura da frente. | 52 |
 
-## `raspe.camara_frentes_detalhes()`
+## `camara.frentes_detalhes()`
 
 Schema: `OutputCamaraFrentesDetalhes`.
 
@@ -464,7 +452,7 @@ Schema: `OutputCamaraFrentesDetalhes`.
 | `situacao` | texto ou nulo | Andamento do registro da frente, em texto livre, ou nulo. | 27/10/2025 - Recebidos REQ 4415/2025, ata, estatuto e adesões. |
 | `url_website` | texto ou nulo | Página da frente, ou nulo. | None |
 | `url_documento` | texto ou nulo | Documento de criação, ou nulo. | https://www.camara.leg.br/internet/deputado/Frente_Parlamentar/55703-integra.pdf |
-| `coordenador_id` | inteiro ou nulo | Coordenador, o `id` de `raspe.camara_deputados()`, ou nulo. | 220686 |
+| `coordenador_id` | inteiro ou nulo | Coordenador, o `id` de `camara.deputados()`, ou nulo. | 220686 |
 | `coordenador_uri` | texto ou nulo | Coordenador na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/220686 |
 | `coordenador_nome` | texto ou nulo | Nome do coordenador. | Duarte Jr. |
 | `coordenador_sigla_partido` | texto ou nulo | Partido do coordenador. | AVANTE |
@@ -474,14 +462,14 @@ Schema: `OutputCamaraFrentesDetalhes`.
 | `coordenador_url_foto` | texto ou nulo | Foto do coordenador. | https://www.camara.leg.br/internet/deputado/bandep/220686.jpg |
 | `coordenador_email` | texto ou nulo | E-mail do coordenador. | dep.duartejr@camara.leg.br |
 
-## `raspe.camara_frentes_membros()`
+## `camara.frentes_membros()`
 
 Schema: `OutputCamaraFrentesMembros`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_frente` | inteiro | Frente pedida em `id_frente`. | 55703 |
-| `id` | inteiro ou nulo | Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por deputado. A API manda nulo nas frentes das legislaturas 52 e 53, que só listam o coordenador, e em alguns membros da 56. | 74041 |
+| `id` | inteiro ou nulo | Identificador do deputado: o `id` de `camara.deputados()` e o `id_deputado` das tabelas por deputado. A API manda nulo nas frentes das legislaturas 52 e 53, que só listam o coordenador, e em alguns membros da 56. | 74041 |
 | `uri` | texto ou nulo | Endereço do deputado na API, ou nulo, como o `id`. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -495,7 +483,7 @@ Schema: `OutputCamaraFrentesMembros`.
 | `data_inicio` | texto ou nulo | Início (a API manda nulo). | None |
 | `data_fim` | texto ou nulo | Fim (a API manda nulo). | None |
 
-## `raspe.camara_grupos()`
+## `camara.grupos()`
 
 Schema: `OutputCamaraGrupos`.
 
@@ -518,7 +506,7 @@ Schema: `OutputCamaraGrupos`.
 | `ultimo_status_oficio_titulo` | texto ou nulo | Ofício da mudança, ou nulo. | 2/2023 |
 | `ultimo_status_oficio_uri` | texto ou nulo | Ofício na API (em geral nulo). | None |
 
-## `raspe.camara_grupos_detalhes()`
+## `camara.grupos_detalhes()`
 
 Schema: `OutputCamaraGruposDetalhes`.
 
@@ -550,7 +538,7 @@ Schema: `OutputCamaraGruposDetalhes`.
 | `ultimo_status_oficio_data_apresentacao` | texto ou nulo | Apresentação do ofício. | 2023-02-02T00:00:00 |
 | `ultimo_status_oficio_data_publicacao` | texto ou nulo | Publicação do ofício. | 2023-02-02T00:00:00 |
 
-## `raspe.camara_grupos_historico()`
+## `camara.grupos_historico()`
 
 Schema: `OutputCamaraGruposHistorico`.
 
@@ -570,7 +558,7 @@ Schema: `OutputCamaraGruposHistorico`.
 | `presidente_uri` | texto ou nulo | Presidente na API, ou nulo (senador, por exemplo). | https://dadosabertos.camara.leg.br/api/v2/deputados/73792 |
 | `observacao` | texto ou nulo | Observação, ou vazio. |  |
 
-## `raspe.camara_grupos_membros()`
+## `camara.grupos_membros()`
 
 Schema: `OutputCamaraGruposMembros`.
 
@@ -586,7 +574,19 @@ Schema: `OutputCamaraGruposMembros`.
 | `uri` | texto ou nulo | Parlamentar na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/deputados/204372 |
 | `cargo` | texto ou nulo | Cargo no grupo, ou nulo. | Presidente |
 
-## `raspe.camara_legislaturas()`
+## `camara.legislacao()`
+
+Schema: `OutputCamara`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `link` | texto | Endereço da norma no portal da Câmara. | https://www2.camara.leg.br/legin/fed/decret/1910-1919/decreto-8332-3-novembro-1910-498462-norma-pe.html |
+| `titulo` | texto | Tipo, número e data da norma. | Decreto nº 8.332, de 3 de Novembro de 1910 |
+| `ementa` | texto ou nulo | Ementa da norma, ou nulo quando o portal não a traz. | Approva o Codigo do Processo Civil e Commercial do Distrito Federal |
+| `situacao` | texto ou nulo | Situação da norma, ou nulo quando o portal não a preenche. | Revogada |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `camara.legislaturas()`
 
 Schema: `OutputCamaraLegislaturas`.
 
@@ -598,14 +598,14 @@ Schema: `OutputCamaraLegislaturas`.
 | `data_inicio` | texto | Início, AAAA-MM-DD. | 2023-02-01 |
 | `data_fim` | texto | Fim, AAAA-MM-DD. | 2027-01-31 |
 
-## `raspe.camara_lideres()`
+## `camara.lideres()`
 
 Schema: `OutputCamaraLideres`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_legislatura` | inteiro | Legislatura pedida em `id_legislatura`. | 53 |
-| `parlamentar_id` | inteiro | Deputado, o `id` de `raspe.camara_deputados()`. | 73801 |
+| `parlamentar_id` | inteiro | Deputado, o `id` de `camara.deputados()`. | 73801 |
 | `parlamentar_uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/73801 |
 | `parlamentar_nome` | texto | Nome parlamentar. | RENILDO CALHEIROS |
 | `parlamentar_sigla_partido` | texto ou nulo | Partido do deputado. | PT |
@@ -621,14 +621,14 @@ Schema: `OutputCamaraLideres`.
 | `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2007-02-01 |
 | `data_fim` | texto ou nulo | Fim no cargo, ou nulo. | 2007-03-07 |
 
-## `raspe.camara_mesa()`
+## `camara.mesa()`
 
 Schema: `OutputCamaraMesa`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_legislatura` | inteiro | Legislatura pedida em `id_legislatura`. | 53 |
-| `id` | inteiro | Deputado, o `id` de `raspe.camara_deputados()`. | 178947 |
+| `id` | inteiro | Deputado, o `id` de `camara.deputados()`. | 178947 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/178947 |
 | `nome` | texto | Nome parlamentar. | Sóstenes Cavalcante |
 | `sigla_partido` | texto ou nulo | Sigla do partido. | PL |
@@ -641,7 +641,7 @@ Schema: `OutputCamaraMesa`.
 | `titulo` | texto | Cargo na Mesa. | 2º Vice-Presidente |
 | `cod_titulo` | inteiro | Código do cargo. | 3 |
 
-## `raspe.camara_orgaos()`
+## `camara.orgaos()`
 
 Schema: `OutputCamaraOrgaos`.
 
@@ -657,7 +657,7 @@ Schema: `OutputCamaraOrgaos`.
 | `nome_publicacao` | texto ou nulo | Nome do órgão na publicação, ou nulo. | Comissão de Constituição e Justiça e de Cidadania |
 | `nome_resumido` | texto ou nulo | Nome resumido do órgão, ou nulo. | Constituição e Justiça |
 
-## `raspe.camara_orgaos_detalhes()`
+## `camara.orgaos_detalhes()`
 
 Schema: `OutputCamaraOrgaosDetalhes`.
 
@@ -681,14 +681,14 @@ Schema: `OutputCamaraOrgaosDetalhes`.
 | `sala` | texto ou nulo | Sala de reunião, ou nulo. | Anexo II, Plenário 01 |
 | `url_website` | texto ou nulo | Página do órgão, ou nulo. | https://www.camara.leg.br/CCJC |
 
-## `raspe.camara_orgaos_membros()`
+## `camara.orgaos_membros()`
 
 Schema: `OutputCamaraOrgaosMembros`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_orgao` | inteiro | Órgão pedido em `id_orgao`. | 2003 |
-| `id` | inteiro | Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
+| `id` | inteiro | Identificador do deputado: o `id` de `camara.deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -702,7 +702,7 @@ Schema: `OutputCamaraOrgaosMembros`.
 | `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2023-03-15 |
 | `data_fim` | texto ou nulo | Fim no cargo, AAAA-MM-DD, ou nulo se segue nele. | 2024-03-06 |
 
-## `raspe.camara_orientacoes()`
+## `camara.orientacoes()`
 
 Schema: `OutputCamaraOrientacoes`.
 
@@ -715,7 +715,7 @@ Schema: `OutputCamaraOrientacoes`.
 | `cod_partido_bloco` | inteiro ou nulo | Identificador do partido ou bloco, ou nulo (blocos e lideranças de governo e minoria). | 37906 |
 | `uri_partido_bloco` | texto ou nulo | Endereço do partido ou bloco na API, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
 
-## `raspe.camara_partidos()`
+## `camara.partidos()`
 
 Schema: `OutputCamaraPartidos`.
 
@@ -726,7 +726,7 @@ Schema: `OutputCamaraPartidos`.
 | `nome` | texto | Nome do partido. | Avante |
 | `uri` | texto | Endereço do partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/36898 |
 
-## `raspe.camara_partidos_detalhes()`
+## `camara.partidos_detalhes()`
 
 Schema: `OutputCamaraPartidosDetalhes`.
 
@@ -755,14 +755,14 @@ Schema: `OutputCamaraPartidosDetalhes`.
 | `url_web_site` | texto ou nulo | Página do partido, ou nulo. | None |
 | `url_facebook` | texto ou nulo | Página no Facebook, ou nulo. | None |
 
-## `raspe.camara_partidos_lideres()`
+## `camara.partidos_lideres()`
 
 Schema: `OutputCamaraPartidosLideres`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_partido` | inteiro | Partido pedido em `id_partido`. | 36898 |
-| `id` | inteiro | Identificador do deputado, o `id` de `raspe.camara_deputados()`. | 178947 |
+| `id` | inteiro | Identificador do deputado, o `id` de `camara.deputados()`. | 178947 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/178947 |
 | `id_legislatura` | inteiro | Legislatura. | 57 |
 | `nome` | texto | Nome parlamentar. | Sóstenes Cavalcante |
@@ -776,14 +776,14 @@ Schema: `OutputCamaraPartidosLideres`.
 | `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2025-02-01 |
 | `data_fim` | texto ou nulo | Fim no cargo, ou nulo se segue nele. | None |
 
-## `raspe.camara_partidos_membros()`
+## `camara.partidos_membros()`
 
 Schema: `OutputCamaraPartidosMembros`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_partido` | inteiro | Partido pedido em `id_partido`. | 36898 |
-| `id` | inteiro | Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
+| `id` | inteiro | Identificador do deputado: o `id` de `camara.deputados()` e o `id_deputado` das tabelas por deputado. | 74041 |
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/74041 |
 | `nome` | texto | Nome parlamentar. | Luiz Couto |
 | `sigla_partido` | texto ou nulo | Sigla do partido, ou nulo. | PT |
@@ -793,7 +793,7 @@ Schema: `OutputCamaraPartidosMembros`.
 | `url_foto` | texto ou nulo | Endereço da foto, ou nulo. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
 | `email` | texto ou nulo | E-mail do gabinete, ou nulo (quase sempre nulo fora do mandato atual). | dep.luizcouto@camara.leg.br |
 
-## `raspe.camara_proposicoes()`
+## `camara.proposicoes()`
 
 Schema: `OutputCamaraProposicoes`.
 
@@ -809,7 +809,7 @@ Schema: `OutputCamaraProposicoes`.
 | `data_apresentacao` | texto | Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve. | 2020-03-18T10:54 |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
-## `raspe.camara_proposicoes_autores()`
+## `camara.proposicoes_autores()`
 
 Schema: `OutputCamaraProposicoesAutores`.
 
@@ -823,7 +823,7 @@ Schema: `OutputCamaraProposicoesAutores`.
 | `ordem_assinatura` | inteiro | Ordem de assinatura. | 1 |
 | `proponente` | inteiro | 1 se é proponente, 0 se só apoiou. | 1 |
 
-## `raspe.camara_proposicoes_detalhes()`
+## `camara.proposicoes_detalhes()`
 
 Schema: `OutputCamaraProposicoesDetalhes`.
 
@@ -865,7 +865,7 @@ Schema: `OutputCamaraProposicoesDetalhes`.
 | `texto` | texto ou nulo | Texto da proposição; a API o deixa nulo. | None |
 | `justificativa` | texto ou nulo | Justificativa; a API a deixa nula. | None |
 
-## `raspe.camara_proposicoes_relacionadas()`
+## `camara.proposicoes_relacionadas()`
 
 Schema: `OutputCamaraProposicoesRelacionadas`.
 
@@ -881,7 +881,7 @@ Schema: `OutputCamaraProposicoesRelacionadas`.
 | `ementa` | texto ou nulo | Ementa, ou nulo. | Parecer proferido em Plenário |
 | `data_apresentacao` | texto ou nulo | Data e hora da apresentação, em ISO 8601 sem fuso, ou nulo. | 2020-03-25T19:00 |
 
-## `raspe.camara_proposicoes_temas()`
+## `camara.proposicoes_temas()`
 
 Schema: `OutputCamaraProposicoesTemas`.
 
@@ -892,7 +892,7 @@ Schema: `OutputCamaraProposicoesTemas`.
 | `tema` | texto | Tema. | Saúde |
 | `relevancia` | inteiro ou nulo | Relevância do tema, como a API a registra, ou nulo. | 0 |
 
-## `raspe.camara_proposicoes_tramitacoes()`
+## `camara.proposicoes_tramitacoes()`
 
 Schema: `OutputCamaraProposicoesTramitacoes`.
 
@@ -914,7 +914,7 @@ Schema: `OutputCamaraProposicoesTramitacoes`.
 | `ambito` | texto ou nulo | Âmbito, ou nulo. | Regimental |
 | `apreciacao` | texto ou nulo | Forma de apreciação, ou nulo. | Proposição Sujeita à Apreciação do Plenário |
 
-## `raspe.camara_referencias()`
+## `camara.referencias()`
 
 Schema: `OutputCamaraReferencias`.
 
@@ -927,7 +927,7 @@ Schema: `OutputCamaraReferencias`.
 | `descricao` | texto | Descrição, quase sempre vazia. |  |
 | `lista` | texto ou nulo | Na consulta de uma área (`tabela="deputados"`), a lista da área de onde veio a linha, com o nome que a API lhe dá (`siglaUF`, `siglaSituacao`); nula nas demais. | siglaUF |
 
-## `raspe.camara_votacoes()`
+## `camara.votacoes()`
 
 Schema: `OutputCamaraVotacoes`.
 
@@ -948,7 +948,7 @@ Schema: `OutputCamaraVotacoes`.
 | `descricao` | texto | Descrição do resultado, como a Câmara a registra. | Rejeitado o Requerimento de Retirada de Pauta. |
 | `aprovacao` | inteiro ou nulo | 1 se aprovada, 0 se rejeitada, ou nulo quando a Câmara não registra. | 0 |
 
-## `raspe.camara_votacoes_detalhes()`
+## `camara.votacoes_detalhes()`
 
 Schema: `OutputCamaraVotacoesDetalhes`.
 
@@ -975,7 +975,7 @@ Schema: `OutputCamaraVotacoesDetalhes`.
 | `ultima_apresentacao_proposicao_uri_proposicao_citada` | texto ou nulo | Endereço da proposição citada nessa apresentação, ou nulo. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2372853 |
 | `objetos_possiveis` | lista de objetos | Proposições que poderiam ser objeto da votação, no mesmo formato de `proposicoes_afetadas`. | [{'id': 2366097, 'uri': 'https://dadosabertos.camara.leg.br/api/v2/proposicoes/2366097', 'siglaTipo': 'RPD', 'codTipo': 328, 'numero': 11, 'ano': 0, 'ementa': 'Requerimento de Retirada de Matéria da Pauta - PL 2932/2015', 'dataApresentacao': '2023-05-30T13:32'}] |
 
-## `raspe.camara_votos()`
+## `camara.votos()`
 
 Schema: `OutputCamaraVotos`.
 
@@ -994,7 +994,7 @@ Schema: `OutputCamaraVotos`.
 | `deputado_url_foto` | texto | Endereço da foto do deputado. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
 | `deputado_email` | texto ou nulo | E-mail do gabinete do deputado, ou nulo. | dep.luizcouto@camara.leg.br |
 
-## `raspe.capes()`
+## `capes.periodicos()`
 
 Schema: `OutputCapes`.
 
@@ -1017,7 +1017,7 @@ Schema: `OutputCapes`.
 | `revisado_por_pares` | booleano | O card traz o selo de revisão por pares. | True |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
-## `raspe.carf()`
+## `carf.acordaos()`
 
 Schema: `OutputCarf`.
 
@@ -1036,11 +1036,11 @@ Schema: `OutputCarf`.
 | `decisao` | texto ou nulo | Texto da decisão (o resultado do julgamento e a composição), com as quebras de linha. | Acordam os membros do colegiado, por unanimidade de votos, em não conhecer do Recurso Especial. |
 | `texto_indexado` | booleano ou nulo | Se o portal extraiu o texto do PDF; sem isso, `pesquisa` não alcança o inteiro teor. | True |
 | `sem_conteudo` | booleano ou nulo | Se o portal marca o acórdão como sem conteúdo. | False |
-| `arquivo_pdf` | texto ou nulo | Nome do PDF do inteiro teor, que `raspe.carf_inteiro_teor()` recebe. | 10925723207201149_6489966.pdf |
-| `url_pdf` | texto ou nulo | Endereço do PDF. O portal o entrega dentro de um invólucro que os leitores de PDF podem recusar; `raspe.carf_inteiro_teor()` o tira. | https://acordaos.economia.gov.br/documentos/10925723207201149_6489966.pdf |
+| `arquivo_pdf` | texto ou nulo | Nome do PDF do inteiro teor, que `carf.inteiro_teor()` recebe. | 10925723207201149_6489966.pdf |
+| `url_pdf` | texto ou nulo | Endereço do PDF. O portal o entrega dentro de um invólucro que os leitores de PDF podem recusar; `carf.inteiro_teor()` o tira. | https://acordaos.economia.gov.br/documentos/10925723207201149_6489966.pdf |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
-## `raspe.carf_inteiro_teor()`
+## `carf.inteiro_teor()`
 
 Schema: `OutputCarfInteiroTeor`.
 
@@ -1049,7 +1049,7 @@ Schema: `OutputCarfInteiroTeor`.
 | `arquivo_pdf` | texto | Nome do PDF pedido. | 10925723207201149_6489966.pdf |
 | `conteudo` | bytes ou nulo | O PDF, em bytes, pronto para gravar em disco; nulo se o portal não tem o arquivo. | b'%PDF-1.5' |
 
-## `raspe.cfm()`
+## `cfm.normas()`
 
 Schema: `OutputCFM`.
 
@@ -1063,21 +1063,7 @@ Schema: `OutputCFM`.
 | `link` | texto | Endereço do texto da norma, como o portal o devolve. | /normas/2350-2023.pdf |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
-## `raspe.drj()`
-
-Schema: `OutputDRJ`.
-
-| Coluna | Tipo | Descrição | Exemplo |
-| --- | --- | --- | --- |
-| `id` | inteiro | Identificador do ato no portal. | 2720831 |
-| `tipo` | texto | Tipo do ato. | Acórdão |
-| `unidade` | texto | Sigla da unidade que decidiu. | DRJ08 |
-| `numero` | texto | Número do ato, que se repete entre unidades e anos. | 36883 |
-| `data_ato` | texto | Data do ato, em YYYY-MM-DD. | 2023-03-22 |
-| `ementa` | texto | Ementa inteira, com o assunto e o período de apuração, sem as marcas de HTML. | Assunto: Processo Administrativo Fiscal |
-| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
-
-## `raspe.folha()`
+## `folha.noticias()`
 
 Schema: `OutputFolha`.
 
@@ -1089,7 +1075,7 @@ Schema: `OutputFolha`.
 | `data` | texto | Data e hora de publicação, como a busca as mostra. | 13.ago.2026 às 14h20 |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
-## `raspe.ipea()`
+## `ipea.publicacoes()`
 
 Schema: `OutputIpea`.
 
@@ -1102,7 +1088,7 @@ Schema: `OutputIpea`.
 | `assuntos` | texto | Assuntos, cada um uma vez, separados por vírgula. | Economia da Saúde |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
-## `raspe.nyt()`
+## `nyt.noticias()`
 
 Schema: `OutputNYT`.
 
@@ -1120,7 +1106,7 @@ Schema: `OutputNYT`.
 | `imagem_url` | texto | Endereço da imagem principal, ou vazio sem imagem. | https://www.nytimes.com/images/2024/01/15/climate.jpg |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
-## `raspe.presidencia()`
+## `presidencia.legislacao()`
 
 Schema: `OutputPresidencia`.
 
@@ -1134,7 +1120,21 @@ Schema: `OutputPresidencia`.
 | `rotulo` | texto | Selo que o portal põe ao lado do nome, como "Veto Parcial"; vazio quando não há. | Veto Parcial |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
-## `raspe.receita()`
+## `receita.decisoes_drj()`
+
+Schema: `OutputDRJ`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador do ato no portal. | 2720831 |
+| `tipo` | texto | Tipo do ato. | Acórdão |
+| `unidade` | texto | Sigla da unidade que decidiu. | DRJ08 |
+| `numero` | texto | Número do ato, que se repete entre unidades e anos. | 36883 |
+| `data_ato` | texto | Data do ato, em YYYY-MM-DD. | 2023-03-22 |
+| `ementa` | texto | Ementa inteira, com o assunto e o período de apuração, sem as marcas de HTML. | Assunto: Processo Administrativo Fiscal |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `receita.normas()`
 
 Schema: `OutputReceita`.
 
@@ -1153,13 +1153,13 @@ Schema: `OutputReceita`.
 | `url` | texto | Endereço da página do ato, com o texto integral. | https://normasinternet2.receita.fazenda.gov.br/#/consulta/externa/113050 |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
-## `raspe.receita_relacoes()`
+## `receita.normas_relacoes()`
 
 Schema: `OutputReceitaRelacoes`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `id_ato` | inteiro | Ato pedido em `id_ato`, o `id` de `raspe.receita()`. | 15453 |
+| `id_ato` | inteiro | Ato pedido em `id_ato`, o `id` de `receita.normas()`. | 15453 |
 | `direcao` | um de 'feita', 'sofrida' | `feita` quando o ato pedido altera, revoga etc. o outro; `sofrida` quando é o outro que o faz. | feita |
 | `sigla` | texto | Sigla da relação no portal. | ALT |
 | `relacao` | texto | Relação, por extenso. | Altera |
@@ -1169,13 +1169,13 @@ Schema: `OutputReceitaRelacoes`.
 | `data_publicacao_outro_ato` | texto | Data de publicação do outro ato, em YYYY-MM-DD. | 2005-12-20 |
 | `data_vigencia` | texto ou nulo | Data em que a relação passou a valer, em YYYY-MM-DD, ou nulo quando o portal não informa. | 2020-11-01 |
 
-## `raspe.receita_textos()`
+## `receita.normas_textos()`
 
 Schema: `OutputReceitaTextos`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `id_ato` | inteiro | Ato pedido em `id_ato`, o `id` de `raspe.receita()`. | 15453 |
+| `id_ato` | inteiro | Ato pedido em `id_ato`, o `id` de `receita.normas()`. | 15453 |
 | `titulo` | texto | Tipo, órgão, número e data do ato, por extenso. | Instrução Normativa SRF nº 537, de 18 de abril de 2005 |
 | `publicacao` | texto | Onde o ato foi publicado, como o portal descreve. | Publicado(a) no DOU de 20/04/2005, seção 1, página 24 |
 | `data_publicacao` | texto | Data de publicação, em YYYY-MM-DD. | 2005-04-20 |
@@ -1185,7 +1185,7 @@ Schema: `OutputReceitaTextos`.
 | `texto_compilado` | texto | Texto com a última redação de cada dispositivo, sem os que foram revogados nem anotações. No ato revogado, é a última redação antes da revogação. | Art. 2º Esta Instrução Normativa entra em vigor na data de sua publicação. |
 | `texto_anotado` | texto | Todas as redações de cada dispositivo, inclusive as superadas e as revogadas, com as anotações do portal entre colchetes. | [Revogado(a) pelo(a) Instrução Normativa SRF nº 577, de 5 de dezembro de 2005] |
 
-## `raspe.saudelegis()`
+## `saudelegis.normas()`
 
 Schema: `OutputSaudeLegis`.
 
@@ -1199,21 +1199,7 @@ Schema: `OutputSaudeLegis`.
 | `link_url` | texto | Endereço do texto completo, ou vazio quando o portal não o traz. | /doc/portaria-123-2024.pdf |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
-## `raspe.senado()`
-
-Schema: `OutputSenado`.
-
-| Coluna | Tipo | Descrição | Exemplo |
-| --- | --- | --- | --- |
-| `titulo` | texto | Tipo, número e data da norma e, entre parênteses, a versão do texto. | Decreto nº 10.558 de 03/12/2020 (Publicação Original) |
-| `link_norma` | texto | Endereço do texto da norma nessa versão. | https://legis.senado.leg.br/norma/32956034/publicacao/32957954 |
-| `link_detalhes` | texto ou nulo | Endereço da ficha da norma, ou nulo quando o resultado não traz o botão da ficha. | https://legis.senado.leg.br/norma/32956034 |
-| `ementa` | texto ou nulo | Ementa da norma, inteira (a página a mostra cortada quando é longa). | Institui o Comitê Interministerial de Doenças Raras. |
-| `data_norma` | texto ou nulo | Data da norma, em DD/MM/AAAA. | 03/12/2020 |
-| `trecho` | texto ou nulo | Trecho do texto da norma que a busca mostra, em geral em volta do termo pesquisado. | Institui o Comitê Interministerial de Doenças Raras. |
-| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
-
-## `raspe.senado_atas_acionamentos()`
+## `senado.atas_acionamentos()`
 
 Schema: `OutputSenadoAtasAcionamentos`.
 
@@ -1224,7 +1210,7 @@ Schema: `OutputSenadoAtasAcionamentos`.
 | `numero` | texto | Número da contratação: da nota de empenho, na maior parte, ou do contrato. | 020001000012017NE800475 |
 | `objeto` | texto ou nulo | Objeto da contratação. | fornecimento  de  medicamentos  para  uso  no  Serviço |
 
-## `raspe.senado_atas_registro_preco()` e `raspe.senado_notas_empenho()`
+## `senado.atas_registro_preco()` e `senado.notas_empenho()`
 
 Schema: `OutputSenadoAtasNotas`.
 
@@ -1250,7 +1236,7 @@ Schema: `OutputSenadoAtasNotas`.
 | `data_ultima_atualizacao` | texto | Dia da última atualização do registro. | 2017-03-10 |
 | `orgaos_gestores` | lista de objetos ou nulo | Órgãos gestores (`sigla`, `nome`, `tipo_gestao`). Nulo no CSV, que traz só as siglas, em texto. | [{'id': 120, 'sigla': 'COPEGE', 'nome': 'COMISSÃO PERMANENTE DE GESTÃO DE CONTRATOS - SECOM', 'tipo_gestao': 'Comissão'}] |
 
-## `raspe.senado_autores()`
+## `senado.autores()`
 
 Schema: `OutputSenadoAutores`.
 
@@ -1264,7 +1250,7 @@ Schema: `OutputSenadoAutores`.
 | `url_foto_parlamentar` | texto ou nulo | Foto oficial do parlamentar. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador4981.jpg |
 | `quantidade_materias` | inteiro | Processos em tramitação de autoria do parlamentar. | 30 |
 
-## `raspe.senado_auxilio_moradia()`
+## `senado.auxilio_moradia()`
 
 Schema: `OutputSenadoAuxilioMoradia`.
 
@@ -1276,7 +1262,7 @@ Schema: `OutputSenadoAuxilioMoradia`.
 | `auxilio_moradia` | texto | Se recebe auxílio-moradia (S ou N). | N |
 | `imovel_funcional` | texto | Se ocupa imóvel funcional (S ou N). | S |
 
-## `raspe.senado_blocos()`
+## `senado.blocos()`
 
 Schema: `OutputSenadoBlocos`.
 
@@ -1288,7 +1274,7 @@ Schema: `OutputSenadoBlocos`.
 | `data_criacao` | texto | Criação do bloco (YYYY-MM-DD). | 2023-03-20 |
 | `membros` | lista de objetos | Partidos que aderiram ao bloco, com a data de adesão e, nos que saíram, a de desligamento; vazia no bloco sem partidos. | [{'Partido': {'CodigoPartido': '577', 'SiglaPartido': 'PODE', 'NomePartido': 'Podemos'}, 'DataAdesao': '2025-02-18'}] |
 
-## `raspe.senado_blocos_detalhes()`
+## `senado.blocos_detalhes()`
 
 Schema: `OutputSenadoBlocosDetalhes`.
 
@@ -1303,9 +1289,9 @@ Schema: `OutputSenadoBlocosDetalhes`.
 | `sigla_bloco` | texto ou nulo | Sigla do bloco (nos da Câmara). | PMDB, PSDB, PP, PSD, PTN, PHS, PV, PTdoB |
 | `data_criacao` | texto | Criação do bloco, como a API a escreve (DD/MM/AAAA). | 01/02/2017 |
 | `composicao_bloco` | lista de objetos | Partidos do bloco, com os dados do partido, a adesão e o desligamento; vazia sem partidos. | [{'id': '812', 'idBloco': '346', 'idPartido': '418', 'partido': {'idPartido': '418', 'siglaPartido': 'PP', 'nomePartido': 'Progressistas', 'dataCriacao': '26/02/2003', 'indicadorPartidoMate': 'S'}, 'dataAdesao': '20/03/2023', 'idComposicaoBloco': '812', 'sequenciaOrdemDia': '1'}] |
-| `unidades_lideranca_bloco` | lista de objetos | Unidades de liderança do bloco, cada uma com as lideranças em `liderancas`, as encerradas também (sempre lista; vazia sem nenhuma). Em linhas, use `raspe.senado_liderancas(codigo_bloco=...)`. | [{'id': '673', 'idUnidadeLideranca': '673', 'idBloco': '239', 'sequenciaOrdem': '99', 'liderancas': []}] |
+| `unidades_lideranca_bloco` | lista de objetos | Unidades de liderança do bloco, cada uma com as lideranças em `liderancas`, as encerradas também (sempre lista; vazia sem nenhuma). Em linhas, use `senado.liderancas(codigo_bloco=...)`. | [{'id': '673', 'idUnidadeLideranca': '673', 'idBloco': '239', 'sequenciaOrdem': '99', 'liderancas': []}] |
 
-## `raspe.senado_ceaps()`
+## `senado.ceaps()`
 
 Schema: `OutputSenadoCeaps`.
 
@@ -1325,7 +1311,7 @@ Schema: `OutputSenadoCeaps`.
 | `detalhamento` | texto ou nulo | Detalhe da despesa, como o trecho e os passageiros da passagem. | Companhia Aérea: Aerotur Serviços, Localizador: SVEBEI. Passageiros: ANTONIO HAMILTON MARTINS MOURÃO (Matrícula 396397, PARLAMENTAR), Voo: 3432 - BSB/POA - 09/03/25 |
 | `valor_reembolsado` | número | Valor reembolsado, em reais. | 686.66 |
 
-## `raspe.senado_comissoes()`
+## `senado.comissoes()`
 
 Schema: `OutputSenadoComissoes`.
 
@@ -1342,7 +1328,7 @@ Schema: `OutputSenadoComissoes`.
 | `descricao_tipo_colegiado` | texto | Tipo de colegiado, por extenso. | Comissão Permanente |
 | `sigla_casa` | texto | Casa do colegiado: SF (Senado) ou CN (Congresso). | SF |
 
-## `raspe.senado_comissoes_detalhes()`
+## `senado.comissoes_detalhes()`
 
 Schema: `OutputSenadoComissoesDetalhes`.
 
@@ -1383,7 +1369,7 @@ Schema: `OutputSenadoComissoesDetalhes`.
 | `informacoes_secretaria_numero_fax` | texto ou nulo | Fax da secretaria. | 3303-4315 |
 | `informacoes_secretaria_agenda_reuniao` | texto ou nulo | Dia e hora das reuniões. | Quartas-Feiras 10:00 horas |
 
-## `raspe.senado_comissoes_membros()`
+## `senado.comissoes_membros()`
 
 Schema: `OutputSenadoComissoesMembros`.
 
@@ -1397,13 +1383,13 @@ Schema: `OutputSenadoComissoesMembros`.
 | `data_inicio_membro_vaga` | texto ou nulo | Início do membro na vaga (YYYY-MM-DD). | 2026-04-07 |
 | `data_fim_membro_vaga` | texto ou nulo | Fim do membro na vaga (YYYY-MM-DD). | 2025-02-19 |
 
-## `raspe.senado_comissoes_mistas()`
+## `senado.comissoes_mistas()`
 
 Schema: `OutputSenadoComissoesMistas`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `codigo_colegiado` | inteiro | Código da comissão mista, como o `codigo` de `raspe.senado_comissoes()`. | 449 |
+| `codigo_colegiado` | inteiro | Código da comissão mista, como o `codigo` de `senado.comissoes()`. | 449 |
 | `nome_colegiado` | texto | Nome da comissão mista. | Comissão Mista Permanente sobre Migrações Internacionais e Refugiados |
 | `sigla_colegiado` | texto | Sigla da comissão mista. | CMCVM |
 | `subtitulo` | texto ou nulo | Subtítulo (o ato de criação). | (Resolução nº 2, de 2013-CN - Art. 6º da Lei nº 9.883/1999) |
@@ -1432,7 +1418,7 @@ Schema: `OutputSenadoComissoesMistas`.
 | `membros_bloco_sf` | lista de objetos | Senadores membros, por bloco ou partido, com os membros de cada um em `Membros_sf` e os partidos do bloco em `PartidosBloco`, em listas. | [{'UnidadePartidaria': 'PSDB', 'Membros_sf': [], 'PartidosBloco': []}] |
 | `membros_bloco_cd` | lista de objetos | Deputados membros, por bloco ou partido, com os membros de cada um em `Membros_cd`. | [{'UnidadePartidaria': 'PL', 'Membros_cd': []}] |
 
-## `raspe.senado_comissoes_mistas_composicao()`
+## `senado.comissoes_mistas_composicao()`
 
 Schema: `OutputSenadoComissoesMistasComposicao`.
 
@@ -1456,7 +1442,7 @@ Schema: `OutputSenadoComissoesMistasComposicao`.
 | `membros_senadores` | lista de objetos | Senadores, por dono da vaga (partido, bloco ou liderança), com o parlamentar e a vaga de cada um em `Membros`. | [{'CodigoProprietario': '409', 'NomeProprietario': 'Presidente da Comissão de Relações Exteriores e Defesa Nacional', 'TipoProprietario': 'Outros', 'DataInicioProprietario': '1900-01-01', 'DataFimProprietario': '2027-04-05', 'ObservacoesProprietario': {}, 'Membros': [{'Parlamentar': {'NomeParlamentar': 'Nelsinho Trad', 'CodigoParlamentar': '5985', 'Indicado': 'INDICADO', 'TratamentoParlamentar': 'Senador', 'SiglaPartidoParlamentar': 'PSD', 'SiglaUfParlamentar': 'MS', 'RamaisParlamentar': '6767 / 6768', 'DataInicioMembroVaga': '2025-02-19'}, 'Vaga': {'CodigoTipoVaga': '1', 'TipoVaga': 'Titular', 'CodigoVaga': '62821', 'NumeroOrdemVaga': '1', 'DataInicioVaga': '2025-02-19', 'ObservacoesVaga': [{'TextoObservacao': '19/02/2025: Senador Nelsinho Trad eleito Presidente da Comissão de Relações Exteriores e Defesa Nacional.', 'DataInicioObservacao': '2025-02-19'}]}}]}] |
 | `membros_deputados` | lista de objetos | Deputados, por dono da vaga (partido, bloco ou liderança), com o parlamentar e a vaga de cada um em `Membros`. | [{'CodigoProprietario': '486', 'NomeProprietario': 'Deputado indicado pela Liderança da Maioria', 'TipoProprietario': 'Outros', 'DataInicioProprietario': '1900-01-01', 'DataFimProprietario': '2027-04-05', 'ObservacoesProprietario': {}, 'Membros': [{'Parlamentar': {'NomeParlamentar': 'Mário Negromonte Jr.', 'CodigoParlamentar': '5693', 'CodigoDeputadoNaCamara': '178858', 'Indicado': 'INDICADO', 'TratamentoParlamentar': 'Deputado', 'SiglaPartidoParlamentar': 'PSB', 'SiglaUfParlamentar': 'BA', 'RamaisParlamentar': '5424', 'DataInicioMembroVaga': '2023-09-12'}, 'Vaga': {'CodigoTipoVaga': '1', 'TipoVaga': 'Titular', 'CodigoVaga': '54061', 'NumeroOrdemVaga': '5', 'DataInicioVaga': '2023-02-02', 'ObservacoesVaga': [{'TextoObservacao': '12/09/2023: Designado o Deputado Mário Negromonte Jr. conforme Ofício n° 7/2023 da Liderança da Maioria na Câmara dos Deputados.', 'DataInicioObservacao': '2023-09-12'}]}}]}] |
 
-## `raspe.senado_comissoes_mistas_membros()`
+## `senado.comissoes_mistas_membros()`
 
 Schema: `OutputSenadoComissoesMistasMembros`.
 
@@ -1472,7 +1458,7 @@ Schema: `OutputSenadoComissoesMistasMembros`.
 | `data_inicio_membro_vaga` | texto | Início do membro na vaga (YYYY-MM-DD). | 2024-04-17 |
 | `data_fim_membro_vaga` | texto ou nulo | Fim do membro na vaga (YYYY-MM-DD); nulo se continua. | 2024-04-18 |
 
-## `raspe.senado_comissoes_tipo()`
+## `senado.comissoes_tipo()`
 
 Schema: `OutputSenadoComissoesTipo`.
 
@@ -1494,7 +1480,7 @@ Schema: `OutputSenadoComissoesTipo`.
 | `tipocolegiado_indicador_ativo` | texto | Se o tipo de comissão ainda é usado (S ou N). | S |
 | `tipocolegiado_codigo_natureza_colegiado` | inteiro | Código da natureza do tipo de comissão. | 1 |
 
-## `raspe.senado_composicoes()`
+## `senado.composicoes()`
 
 Schema: `OutputSenadoComposicoes`.
 
@@ -1531,7 +1517,7 @@ Schema: `OutputSenadoComposicoes`.
 | `sub_colegiados` | lista de objetos | Subcomissões das permanentes, com as mesmas coleções da comissão, sempre listas. | [{'CodigoColegiado': '2636', 'NomeColegiado': 'SUBCOMISSÃO PERMANENTE MUNICIPALISTA', 'DescricaoSubtitulo': 'Requerimento nº 160, de 2023/CAE - CAESM', 'SiglaColegiado': 'CAESM', 'Requerimentos': [{'IdentificacaoRequerimento': 'Requerimento 160, de 2023 - CAE'}], 'Finalidade': 'opinar sobre questões municipalistas, tais como: (a) desenvolvimento econômico-social; (b) políticas de financiamento das ações de competência municipal, inclusive mediante transferências constitucionais; (c) endividamento público; (d) política tributária; (e) viabilidade econômica e fiscal para criação, incorporação, fusão e desmembramento de municípios; (f) cooperação técnica e financeira com a União; (g) políticas de geração de emprego e renda; e (h) políticas de ordenamento territorial.', 'DataInicio': '2023-09-19', 'Titulares': '9', 'Suplentes': '9', 'MembrosBloco': [], 'SiglaCasa': 'SF', 'DescricaoTipoColegiado': 'Subcomissão Permanente', 'CodigoTipoColegiado': '66', 'Cargos': [], 'Eventos': [], 'Observacoes': [], 'ObservacoesColegiado': []}] |
 | `membros_bloco` | lista de objetos | Membros, por bloco ou partido, com os partidos em `PartidosBloco` e os senadores em `Membros` (código em `Http`; na vaga vazia, sem código). | [{'UnidadePartidaria': 'Bloco Parlamentar Vanguarda', 'NumeroMembros': '2', 'Membros': [{'NomeParlamentar': '    ', 'TipoVaga': 'Titular', 'Ordem': '1', 'CodigoPartidoBloco': '0', 'Url': 'http://www25.senado.leg.br/web/senadores/senador/-/perfil/', 'Foto': 'http://www.senado.leg.br/senadores/img/fotos-oficiais/senador.jpg'}, {'NomeParlamentar': '    ', 'TipoVaga': 'Suplente', 'Ordem': '1', 'CodigoPartidoBloco': '0', 'Url': 'http://www25.senado.leg.br/web/senadores/senador/-/perfil/', 'Foto': 'http://www.senado.leg.br/senadores/img/fotos-oficiais/senador.jpg'}], 'PartidosBloco': []}] |
 
-## `raspe.senado_composicoes_congresso()`
+## `senado.composicoes_congresso()`
 
 Schema: `OutputSenadoComposicoesCongresso`.
 
@@ -1571,13 +1557,13 @@ Schema: `OutputSenadoComposicoesCongresso`.
 | `membros_bloco_sf` | lista de objetos | Senadores membros, agrupados por bloco ou partido, com os partidos do bloco (`PartidosBloco`) e os membros (`MembrosSF`) em listas. | [{'PartidosBloco': [], 'MembrosSF': []}] |
 | `membros_bloco_cd` | lista de objetos | Deputados membros (comissões do Congresso), agrupados por partido, com os membros em `MembrosCD`. | [{'MembrosCD': []}] |
 
-## `raspe.senado_contratacoes_diretas()`
+## `senado.contratacoes_diretas()`
 
 Schema: `OutputSenadoContratacoesDiretas`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `id_contratacao` | inteiro | Código da contratação: o `id` de `senado_contratos` ou o de `senado_notas_empenho`, conforme o endereço em `links` (`/contratos/` ou `/notas-de-empenho/`). | 7985 |
+| `id_contratacao` | inteiro | Código da contratação: o `id` de `senado.contratos()` ou o de `senado.notas_empenho()`, conforme o endereço em `links` (`/contratos/` ou `/notas-de-empenho/`). | 7985 |
 | `numero_contratacao` | texto | Subespécie, número e ano. | TA 0017/2024 |
 | `status` | texto | Situação (`Vigente`, `Em Renovação`, `Encerrado`). | Vigente |
 | `cnpj_cpf_fornecedor` | texto ou nulo | CNPJ do fornecedor, ou o CPF com os dígitos do meio ocultos pela API (`123.***.***-45`). | 33.683.111/0002-80 |
@@ -1592,7 +1578,7 @@ Schema: `OutputSenadoContratacoesDiretas`.
 | `objeto` | texto | Objeto. | certificados digitais ICP-Brasil |
 | `links` | lista de objetos | Endereços no portal da transparência (`rel`, o que é, e `href`): a página da contratação. | [{'rel': 'detalhes', 'href': 'https://www6g.senado.leg.br/transparencia/licitacoes-e-contratos/contratos/7985'}] |
 
-## `raspe.senado_contratacoes_garantias()`
+## `senado.contratacoes_garantias()`
 
 Schema: `OutputSenadoContratacoesGarantias`.
 
@@ -1604,7 +1590,7 @@ Schema: `OutputSenadoContratacoesGarantias`.
 | `valor` | número ou nulo | Valor da garantia, em reais. | 795722.11 |
 | `data_vencimento` | texto ou nulo | Data de vencimento, em YYYY-MM-DD; nula em parte das garantias. | 2029-05-14 |
 
-## `raspe.senado_contratacoes_itens()`
+## `senado.contratacoes_itens()`
 
 Schema: `OutputSenadoContratacoesItens`.
 
@@ -1617,7 +1603,7 @@ Schema: `OutputSenadoContratacoesItens`.
 | `quantidade` | número | Quantidade contratada, que pode ser fracionada. | 2.0 |
 | `data_atualizacao` | texto ou nulo | Data de atualização, em YYYY-MM-DD: em todos os itens vistos, o dia da consulta. O CSV não a traz. | 2026-12-24 |
 
-## `raspe.senado_contratacoes_pagamentos()`
+## `senado.contratacoes_pagamentos()`
 
 Schema: `OutputSenadoContratacoesPagamentos`.
 
@@ -1630,9 +1616,9 @@ Schema: `OutputSenadoContratacoesPagamentos`.
 | `glosa` | número ou nulo | Glosa (valor recusado), em reais. | 0.0 |
 | `descricao_despesa` | texto ou nulo | Descrição da despesa. | Pagamento da COSERN, referente ao fornecimento de Energia |
 | `valor_cobrado` | número ou nulo | Valor cobrado, em reais. | 19187.39 |
-| `documentos_fiscais` | lista de objetos ou nulo | Documentos fiscais da contratação inteira (`id`, `numero`, `data_emissao`, `data_vencimento`), que a API repete iguais em todos os pagamentos dela. Os de cada pagamento estão em `raspe.senado_contratacoes_pagamentos_documentos()`. O CSV não os traz. | [{'id': 730, 'numero': '0001196936', 'data_emissao': None, 'data_vencimento': '2015-12-21'}] |
+| `documentos_fiscais` | lista de objetos ou nulo | Documentos fiscais da contratação inteira (`id`, `numero`, `data_emissao`, `data_vencimento`), que a API repete iguais em todos os pagamentos dela. Os de cada pagamento estão em `senado.contratacoes_pagamentos_documentos()`. O CSV não os traz. | [{'id': 730, 'numero': '0001196936', 'data_emissao': None, 'data_vencimento': '2015-12-21'}] |
 
-## `raspe.senado_contratacoes_pagamentos_documentos()`
+## `senado.contratacoes_pagamentos_documentos()`
 
 Schema: `OutputSenadoContratacoesPagamentosDocumentos`.
 
@@ -1644,7 +1630,7 @@ Schema: `OutputSenadoContratacoesPagamentosDocumentos`.
 | `data_emissao` | texto ou nulo | Data de emissão, em YYYY-MM-DD. | 2017-01-03 |
 | `data_vencimento` | texto ou nulo | Data de vencimento, em YYYY-MM-DD. | 2017-02-08 |
 
-## `raspe.senado_contratacoes_pagamentos_empenhos()`
+## `senado.contratacoes_pagamentos_empenhos()`
 
 Schema: `OutputSenadoContratacoesPagamentosEmpenhos`.
 
@@ -1657,14 +1643,14 @@ Schema: `OutputSenadoContratacoesPagamentosEmpenhos`.
 | `valor_empenhado` | número ou nulo | Valor empenhado, em reais. | 2632069.51 |
 | `valor_liquidado` | número ou nulo | Valor liquidado, em reais. | 2632069.51 |
 
-## `raspe.senado_contratos()`
+## `senado.contratos()`
 
 Schema: `OutputSenadoContratos`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `status` | texto | Situação pedida em `status`. | VIGENTE |
-| `id` | inteiro | Código do contrato, o dos sub-recursos de `contratos` na API. Na ata que também está em `senado_atas_registro_preco`, é o `id` de lá mais 10.000.000. | 5826 |
+| `id` | inteiro | Código do contrato, o dos sub-recursos de `contratos` na API. Na ata que também está em `senado.atas_registro_preco()`, é o `id` de lá mais 10.000.000. | 5826 |
 | `numero` | texto | Ano e sequência juntos; repete entre as subespécies (ver `numero_formatado`). | 20210108 |
 | `empresa_nome` | texto | Nome do fornecedor ou do parceiro. | REDE BRASIL EMPREENDIMENTOS FARMACEUTICOS LTDA - ME |
 | `empresa_cpf_cnpj` | texto ou nulo | CNPJ do fornecedor, ou o CPF com os dígitos do meio ocultos pela API (`123.***.***-45`). O estrangeiro vem com outro número ou sem nenhum. Nulo no CSV. | 03.359.898/0001-87 |
@@ -1686,7 +1672,7 @@ Schema: `OutputSenadoContratos`.
 | `unidade_gestora_nome` | texto | Nome da unidade gestora. | Senado Federal |
 | `orgaos_gestores` | lista de objetos ou nulo | Órgãos gestores (`sigla`, `nome`, `tipo_gestao`); o `id` de cada um repete o do contrato. Nulo no CSV. | [{'id': 541, 'sigla': 'COPEGE', 'nome': 'COMISSÃO PERMANENTE DE GESTÃO DE CONTRATOS - SECOM', 'tipo_gestao': 'Comissão'}] |
 
-## `raspe.senado_contratos_aditivos()`
+## `senado.contratos_aditivos()`
 
 Schema: `OutputSenadoContratosAditivos`.
 
@@ -1700,7 +1686,7 @@ Schema: `OutputSenadoContratosAditivos`.
 | `data_publicacao` | texto ou nulo | Data da publicação, em YYYY-MM-DD; a API usa `9999-09-09` em alguns. | 2023-05-23 |
 | `data_atualizacao` | texto ou nulo | Data da atualização, em YYYY-MM-DD. | 2024-05-15 |
 
-## `raspe.senado_diretores_coordenadores()`
+## `senado.diretores_coordenadores()`
 
 Schema: `OutputSenadoDiretoresCoordenadores`.
 
@@ -1725,13 +1711,13 @@ Schema: `OutputSenadoDiretoresCoordenadores`.
 | `substituto_data_inicio` | texto ou nulo | Início da substituição (DD/MM/AAAA). | 14/12/2026 |
 | `substituto_data_fim` | texto ou nulo | Fim da substituição (DD/MM/AAAA). | 31/12/2026 |
 
-## `raspe.senado_discursos()`
+## `senado.discursos()`
 
 Schema: `OutputSenadoDiscursos`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `codigo_pronunciamento` | inteiro | Código do pronunciamento, o de `raspe.senado_discursos_texto()`. | 452027 |
+| `codigo_pronunciamento` | inteiro | Código do pronunciamento, o de `senado.discursos_texto()`. | 452027 |
 | `tipo_uso_palavra_codigo` | inteiro | Código do tipo de uso da palavra. | 4819 |
 | `tipo_uso_palavra_sigla` | texto | Sigla do tipo de uso da palavra. | DIS |
 | `tipo_uso_palavra_descricao` | texto | Tipo de uso da palavra (discurso, pela ordem, como relator...). | Discurso |
@@ -1750,7 +1736,7 @@ Schema: `OutputSenadoDiscursos`.
 | `resumo` | texto ou nulo | Resumo do pronunciamento. | Registro sobre a proposta de reforma da previdência social |
 | `indexacao` | texto ou nulo | Termos de indexação, separados por vírgula (às vezes em mais de uma linha). | REGISTRO, PROPOSTA, REFORMA, PREVIDENCIA SOCIAL |
 | `texto_integral` | texto | Página do texto integral no site do Senado. | https://www25.senado.leg.br/web/atividade/pronunciamentos/-/p/texto/452027 |
-| `texto_integral_txt` | texto | Texto integral em texto puro, na API (o de `raspe.senado_discursos_texto()`). | https://legis.senado.leg.br/dadosabertos/discurso/texto-integral/452027 |
+| `texto_integral_txt` | texto | Texto integral em texto puro, na API (o de `senado.discursos_texto()`). | https://legis.senado.leg.br/dadosabertos/discurso/texto-integral/452027 |
 | `url_texto_binario` | texto | Texto integral em arquivo, na API. | https://legis.senado.leg.br/dadosabertos/discurso/texto-binario/452027 |
 | `publicacoes` | lista de objetos | Publicações no diário: tipo, data, fonte, páginas e endereço. | [{'TipoPublicacao': 'PUB', 'DataPublicacao': '2019-03-30', 'SiglaFonte': 'DSF', 'FontePublicacao': 'Diário do Senado Federal', 'PaginaInicial': '58', 'PaginaFinal': '60', 'UrlDiario': 'http://legis.senado.leg.br/diarios/BuscaDiario?tipDiario=1&datDiario=30/03/2019&paginaDireta=58'}] |
 | `apartes` | lista de textos | Nomes de quem aparteou o pronunciamento. | ['Paulo Paim'] |
@@ -1763,7 +1749,7 @@ Schema: `OutputSenadoDiscursos`.
 | `data_sessao` | texto | Dia da sessão (YYYY-MM-DD). | 2019-03-29 |
 | `hora_inicio` | texto | Hora de início da sessão. | 09:00:00 |
 
-## `raspe.senado_discursos_arquivo()`
+## `senado.discursos_arquivo()`
 
 Schema: `OutputSenadoDiscursosArquivo`.
 
@@ -1773,7 +1759,7 @@ Schema: `OutputSenadoDiscursosArquivo`.
 | `formato` | texto ou nulo | Formato do arquivo, visto no conteúdo: `docx` ou `rtf` (a API chama todos de `.rtf`). Nulo sem o arquivo ou em outro formato. | docx |
 | `conteudo` | bytes ou nulo | O arquivo inteiro, em bytes; nulo quando a API responde 404 (sem o texto). | b'{\\rtf1' |
 
-## `raspe.senado_discursos_texto()`
+## `senado.discursos_texto()`
 
 Schema: `OutputSenadoDiscursosTexto`.
 
@@ -1782,7 +1768,7 @@ Schema: `OutputSenadoDiscursosTexto`.
 | `codigo_pronunciamento` | inteiro | Pronunciamento pedido em `codigo_pronunciamento`. | 510287 |
 | `texto` | texto ou nulo | Texto integral, como a API o manda; nulo quando a API responde 404 (sem texto puro). | Primeiro homenageado, Rafael Cervone. |
 
-## `raspe.senado_distribuicao_autoria()`
+## `senado.distribuicao_autoria()`
 
 Schema: `OutputSenadoDistribuicaoAutoria`.
 
@@ -1800,7 +1786,7 @@ Schema: `OutputSenadoDistribuicaoAutoria`.
 | `foto` | texto ou nulo | Foto oficial do parlamentar. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5012.jpg |
 | `quantidade` | inteiro | Processos de autoria do senador em tramitação na comissão. | 4 |
 
-## `raspe.senado_distribuicao_relatoria()`
+## `senado.distribuicao_relatoria()`
 
 Schema: `OutputSenadoDistribuicaoRelatoria`.
 
@@ -1818,7 +1804,7 @@ Schema: `OutputSenadoDistribuicaoRelatoria`.
 | `url` | texto ou nulo | Página do parlamentar no portal do Senado. | http://www25.senado.leg.br/web/senadores/senador/-/perfil/5953 |
 | `foto` | texto ou nulo | Foto oficial do parlamentar. | http://www.senado.leg.br/senadores/img/fotos-oficiais/senador5953.jpg |
 
-## `raspe.senado_documentos()`
+## `senado.documentos()`
 
 Schema: `OutputSenadoDocumentos`.
 
@@ -1845,7 +1831,7 @@ Schema: `OutputSenadoDocumentos`.
 | `nome_colegiado_recebedor` | texto ou nulo | Colegiado recebedor. | Mesa Diretora do Congresso Nacional |
 | `url_documento` | texto | Documento, em PDF. | https://legis.senado.leg.br/sdleg-getter/dadosabertos/documento/c325ff8f-833d-4eb8-8d32-9ca7a7ed0554 |
 
-## `raspe.senado_emendas()`
+## `senado.emendas()`
 
 Schema: `OutputSenadoEmendas`.
 
@@ -1863,7 +1849,7 @@ Schema: `OutputSenadoEmendas`.
 | `codigo_colegiado` | inteiro | Colegiado em que a emenda foi apresentada. | 1998 |
 | `sigla_colegiado` | texto | Sigla do colegiado. | CCJ |
 | `nome_colegiado` | texto | Colegiado. | Plenário do Senado Federal |
-| `id_documento_emenda` | inteiro | Documento da emenda (o `id` de `raspe.senado_documentos()`). | 9838038 |
+| `id_documento_emenda` | inteiro | Documento da emenda (o `id` de `senado.documentos()`). | 9838038 |
 | `descricao_documento_emenda` | texto ou nulo | Descrição do documento. | Emenda  ao PL 182/2024 - Setores Estratégicos |
 | `url_documento_emenda` | texto | Documento da emenda, em PDF. | https://legis.senado.leg.br/sdleg-getter/dadosabertos/documento/c96657a0-9e1c-4513-aa78-0d254900a395 |
 | `id_ci_emenda` | inteiro | Identificador interno da emenda. | 7588221 |
@@ -1871,7 +1857,7 @@ Schema: `OutputSenadoEmendas`.
 | `decisoes` | lista de objetos ou nulo | Decisões sobre a emenda. | [{'casa': 'SF', 'codigoColegiado': 40, 'data': '2025-10-29', 'descricaoTipo': 'Aprovada', 'idTipo': 1, 'nomeColegiado': 'Comissão de Assuntos Sociais', 'siglaColegiado': 'CAS'}] |
 | `subemendas` | lista de objetos ou nulo | Subemendas. | [{'autoria': 'Comissão de Assuntos Sociais, Senadora Leila Barros (PDT/DF)', 'casa': 'SF', 'codigoColegiado': 40, 'dataApresentacao': '2025-10-29', 'decisoes': [{'casa': 'SF', 'codigoColegiado': 40, 'data': '2025-10-29', 'descricaoTipo': 'Aprovada', 'idTipo': 1, 'nomeColegiado': 'Comissão de Assuntos Sociais', 'siglaColegiado': 'CAS'}], 'descricaoDocumentoEmenda': None, 'id': 10088672, 'idCiEmenda': 7633398, 'idCiEmendado': 7587791, 'idDocumentoEmenda': 10088507, 'idProcesso': 8565454, 'identificacao': 'SUBEMENDA 1 / CAS - EMENDA 2 / CDH - PL 4974/2023', 'nomeColegiado': 'Comissão de Assuntos Sociais', 'numero': '1', 'siglaColegiado': 'CAS', 'subemendas': None, 'tipo': 'SUBEMENDA', 'turnoApresentacao': 'NORMAL', 'urlDocumentoEmenda': None}] |
 
-## `raspe.senado_empresas_contratadas()`
+## `senado.empresas_contratadas()`
 
 Schema: `OutputSenadoEmpresasContratadas`.
 
@@ -1880,9 +1866,9 @@ Schema: `OutputSenadoEmpresasContratadas`.
 | `id` | inteiro | Código da empresa. | 1401 |
 | `nome` | texto | Nome da empresa. | ZURICH MINAS BRASIL S.A. |
 | `cpf_cnpj` | texto ou nulo | CNPJ da empresa, ou o CPF com os dígitos do meio ocultos pela API (`123.***.***-45`). A empresa estrangeira pode não ter. | 17.197.385/0001-21 |
-| `contratos` | lista de objetos ou nulo | Contratos e atas da empresa, de qualquer situação, com os campos de `senado_contratos` e o mesmo `id`; as notas de `senado_notas_empenho` ficam de fora. Nulo no CSV. | [] |
+| `contratos` | lista de objetos ou nulo | Contratos e atas da empresa, de qualquer situação, com os campos de `senado.contratos()` e o mesmo `id`; as notas de `senado.notas_empenho()` ficam de fora. Nulo no CSV. | [] |
 
-## `raspe.senado_escritorios_apoio()`
+## `senado.escritorios_apoio()`
 
 Schema: `OutputSenadoEscritoriosApoio`.
 
@@ -1894,7 +1880,7 @@ Schema: `OutputSenadoEscritoriosApoio`.
 | `setor_endereco` | texto ou nulo | Endereço do escritório. | RIO BRANCO. |
 | `setor_telefone` | texto ou nulo | Telefone do escritório. | (79) 3303-4349 |
 
-## `raspe.senado_estagiarios()`
+## `senado.estagiarios()`
 
 Schema: `OutputSenadoEstagiarios`.
 
@@ -1905,7 +1891,7 @@ Schema: `OutputSenadoEstagiarios`.
 | `sigla_orgao` | texto | Sigla da unidade do estágio. | NGCTI |
 | `nome_orgao` | texto | Unidade do estágio. | NÚCLEO DE GESTÃO DE CONTRATOS DE TECNOLOGIA DA INFORMAÇÃO |
 
-## `raspe.senado_gabinetes()`
+## `senado.gabinetes()`
 
 Schema: `OutputSenadoGabinetes`.
 
@@ -1926,7 +1912,7 @@ Schema: `OutputSenadoGabinetes`.
 | `aniversario` | texto ou nulo | Dia e mês do aniversário. | 23/out |
 | `mandato` | texto ou nulo | Anos de início e de fim do mandato. | 2023 / 2031 |
 | `link_self` | texto ou nulo | Endereço do senador nesta API; só com `formato="hal"`. | https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/5672 |
-| `link_recursos_utilizados` | texto ou nulo | Endereço dos recursos utilizados no ano corrente (os de `raspe.senado_recursos_utilizados()`); só com `formato="hal"`. | https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/5672/recursos-utilizados?ano=2026&formato=json |
+| `link_recursos_utilizados` | texto ou nulo | Endereço dos recursos utilizados no ano corrente (os de `senado.recursos_utilizados()`); só com `formato="hal"`. | https://adm.senado.gov.br/adm-dadosabertos/api/v1/senadores/5672/recursos-utilizados?ano=2026&formato=json |
 | `link_perfil_legis` | texto ou nulo | Endereço do senador na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672 |
 | `link_discursos` | texto ou nulo | Endereço dos discursos na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/discursos |
 | `link_comissoes` | texto ou nulo | Endereço das comissões na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/comissoes |
@@ -1934,7 +1920,7 @@ Schema: `OutputSenadoGabinetes`.
 | `link_filiacoes` | texto ou nulo | Endereço das filiações partidárias na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/filiacoes |
 | `link_cargos` | texto ou nulo | Endereço dos cargos na API legislativa; só com `formato="hal"`. | https://legis.senado.leg.br/dadosabertos/senador/5672/cargos |
 
-## `raspe.senado_horas_extras()`
+## `senado.horas_extras()`
 
 Schema: `OutputSenadoHorasExtras`.
 
@@ -1947,7 +1933,21 @@ Schema: `OutputSenadoHorasExtras`.
 | `mes_ano_pagamento` | texto | Mês do pagamento, o pedido (MM/AAAA). | 11/2026 |
 | `horas_extras` | lista de objetos | As horas de cada dia: `dia` (DD/MM/AAAA), `quantidade` (`02h00`) e `setor_prestacao` (`sigla`, `nome`). | [{'dia': '15/10/2026', 'quantidade': '02h00', 'setor_prestacao': {'sigla': 'GSVENEZI', 'nome': 'Gabinete do Senador Veneziano Vital do Rêgo'}}] |
 
-## `raspe.senado_legislaturas()`
+## `senado.legislacao()`
+
+Schema: `OutputSenado`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `titulo` | texto | Tipo, número e data da norma e, entre parênteses, a versão do texto. | Decreto nº 10.558 de 03/12/2020 (Publicação Original) |
+| `link_norma` | texto | Endereço do texto da norma nessa versão. | https://legis.senado.leg.br/norma/32956034/publicacao/32957954 |
+| `link_detalhes` | texto ou nulo | Endereço da ficha da norma, ou nulo quando o resultado não traz o botão da ficha. | https://legis.senado.leg.br/norma/32956034 |
+| `ementa` | texto ou nulo | Ementa da norma, inteira (a página a mostra cortada quando é longa). | Institui o Comitê Interministerial de Doenças Raras. |
+| `data_norma` | texto ou nulo | Data da norma, em DD/MM/AAAA. | 03/12/2020 |
+| `trecho` | texto ou nulo | Trecho do texto da norma que a busca mostra, em geral em volta do termo pesquisado. | Institui o Comitê Interministerial de Doenças Raras. |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `senado.legislaturas()`
 
 Schema: `OutputSenadoLegislaturas`.
 
@@ -1960,7 +1960,7 @@ Schema: `OutputSenadoLegislaturas`.
 | `sessoes_legislativas` | lista de objetos | Sessões legislativas (preparatórias, ordinárias, extraordinárias), com o início e o fim. | [{'NumeroSessaoLegislativa': '1', 'TipoSessaoLegislativa': 'Ordinária', 'DataInicio': '2023-02-02', 'DataFim': '2023-12-22'}] |
 | `data` | texto ou nulo | Dia pedido em `data` (AAAA-MM-DD). | 2024-12-19 |
 
-## `raspe.senado_licitacoes()`
+## `senado.licitacoes()`
 
 Schema: `OutputSenadoLicitacoes`.
 
@@ -1977,7 +1977,7 @@ Schema: `OutputSenadoLicitacoes`.
 | `registro_preco` | booleano | Se é para registro de preços. | True |
 | `orgao_origem` | texto | Órgão que licitou. | Senado Federal |
 
-## `raspe.senado_licitacoes_convocacoes()`
+## `senado.licitacoes_convocacoes()`
 
 Schema: `OutputSenadoLicitacoesConvocacoes`.
 
@@ -1990,7 +1990,7 @@ Schema: `OutputSenadoLicitacoesConvocacoes`.
 | `data_convocacao` | texto | Dia da convocação (DD/MM/AAAA). | 03/12/2025 |
 | `links` | lista de objetos | Endereços no portal da transparência (`rel`, o que é, e `href`): a página e o edital. | [{'rel': 'edital', 'href': 'https://www6g.senado.leg.br/transparencia/licitacoes-e-contratos/sadcon/convocacoes-publicas/7/edital'}] |
 
-## `raspe.senado_licitacoes_credenciamentos()`
+## `senado.licitacoes_credenciamentos()`
 
 Schema: `OutputSenadoLicitacoesCredenciamentos`.
 
@@ -2004,7 +2004,7 @@ Schema: `OutputSenadoLicitacoesCredenciamentos`.
 | `retificado` | booleano | Se o edital foi retificado. | False |
 | `links` | lista de objetos | Endereços no portal da transparência (`rel`, o que é, e `href`): a página e o edital. | [{'rel': 'edital', 'href': 'https://www6g.senado.leg.br/transparencia/licitacoes-e-contratos/sadcon/credenciamentos/41/edital'}] |
 
-## `raspe.senado_licitacoes_detalhamentos()`
+## `senado.licitacoes_detalhamentos()`
 
 Schema: `OutputSenadoLicitacoesDetalhamentos`.
 
@@ -2027,7 +2027,7 @@ Schema: `OutputSenadoLicitacoesDetalhamentos`.
 | `descricao` | texto ou nulo | Descrição do documento; nula em parte deles. | 4ª Análise de Planilha - CONTATO ENGENHARIA |
 | `link` | texto ou nulo | Endereço do documento. | https://www6g.senado.gov.br/transparencia/licitacoes-e-contratos/licitacoes/202/detalhamento/322 |
 
-## `raspe.senado_liderancas()`
+## `senado.liderancas()`
 
 Schema: `OutputSenadoLiderancas`.
 
@@ -2059,7 +2059,7 @@ Schema: `OutputSenadoLiderancas`.
 | `data_termino` | texto ou nulo | Fim da liderança (YYYY-MM-DD); nulo na vigente. | 2015-01-31 |
 | `observacoes` | lista de objetos ou nulo | Observações da designação; nula sem observação. | [{'codigo': 5442, 'observacao': 'Conforme Of 5/2023 LidGovCN'}] |
 
-## `raspe.senado_menores_aprendizes()`
+## `senado.menores_aprendizes()`
 
 Schema: `OutputSenadoMenoresAprendizes`.
 
@@ -2072,13 +2072,13 @@ Schema: `OutputSenadoMenoresAprendizes`.
 | `orgao_sigla` | texto ou nulo | Sigla do setor em que ele trabalha. | SEMAIN |
 | `orgao_nome` | texto ou nulo | Nome do setor em que ele trabalha. | SERVIÇO DE MANUTENÇÃO INDUSTRIAL |
 
-## `raspe.senado_mesa_congresso()`
+## `senado.mesa_congresso()`
 
 Schema: `OutputSenadoMesaCongresso`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `codigo_colegiado` | inteiro | Código da mesa do Congresso, como o `codigo` de `raspe.senado_comissoes()`. | 1616 |
+| `codigo_colegiado` | inteiro | Código da mesa do Congresso, como o `codigo` de `senado.comissoes()`. | 1616 |
 | `nome_colegiado` | texto | Nome da mesa do Congresso. | Mesa Diretora do Congresso Nacional |
 | `sigla_colegiado` | texto | Sigla da mesa do Congresso. | Mesa |
 | `quantidades_membros_titulares` | inteiro | Número de membros da mesa do Congresso. | 7 |
@@ -2091,13 +2091,13 @@ Schema: `OutputSenadoMesaCongresso`.
 | `membros_bloco_sf` | lista de objetos | Senadores da mesa do Congresso: um item por vaga, com o membro em `Membros_sf`. | [{'NumeroMembros': '1', 'Membros_sf': [{'ProprietarioVaga': '2º Secretário', 'NomeParlamentar': 'Senador Confúcio Moura', 'CodigoParlamentar': '475', 'SiglaUf': 'RO', 'Partido': 'MDB', 'Ramais': '2470 / 2163', 'TipoVaga': 'Titular', 'NumeroOrdem': '1', 'OrigemParlamentar': 'Senado'}]}] |
 | `membros_bloco_cd` | lista de objetos | Deputados da mesa do Congresso: um item por vaga, com o membro em `Membros_cd`. | [{'NumeroMembros': '1', 'Membros_cd': [{'ProprietarioVaga': '1º Secretário', 'NomeParlamentar': 'Deputado Carlos Veras', 'CodigoParlamentar': '6131', 'CodigoDeputadoNaCamara': '204426', 'SiglaUf': 'PE', 'Partido': 'PT', 'Ramais': '5870', 'TipoVaga': 'Titular', 'NumeroOrdem': '1', 'OrigemParlamentar': 'Câmara'}]}] |
 
-## `raspe.senado_mesa_senado()`
+## `senado.mesa_senado()`
 
 Schema: `OutputSenadoMesaSenado`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `codigo_colegiado` | inteiro | Código da mesa do Senado, como o `codigo` de `raspe.senado_comissoes()`. | 2015 |
+| `codigo_colegiado` | inteiro | Código da mesa do Senado, como o `codigo` de `senado.comissoes()`. | 2015 |
 | `nome_colegiado` | texto | Nome da mesa do Senado. | COMISSÃO DIRETORA DO SENADO FEDERAL |
 | `sigla_colegiado` | texto | Sigla da mesa do Senado. | CDIR |
 | `data_inicio` | texto | Início da mesa do Senado (YYYY-MM-DD). | 1900-01-01 |
@@ -2108,13 +2108,13 @@ Schema: `OutputSenadoMesaSenado`.
 | `descricao_tipo_colegiado` | texto | Tipo de colegiado da mesa do Senado, por extenso. | Mesa |
 | `cargos` | lista de objetos | Cargos da mesa do Senado: o nome do cargo em `Cargo` (uma lista de textos) e o código do senador em `Http`. | [{'Cargo': ['1º SUPLENTE'], 'NomeParlamentar': 'Senador Chico Rodrigues', 'Bancada': '(PSB-RR)', 'Http': '470', 'NumeroOrdemImpressao': '8', 'Origem': 'P'}] |
 
-## `raspe.senado_normas()`
+## `senado.normas()`
 
 Schema: `OutputSenadoNormas`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `id` | inteiro | Código da norma; é o que `raspe.senado_normas_detalhes()` recebe em `codigo`. | 33382036 |
+| `id` | inteiro | Código da norma; é o que `senado.normas_detalhes()` recebe em `codigo`. | 33382036 |
 | `tipo` | texto | Tipo da norma, com o sufixo da numeração quando há (`LEI-n`, `MPV-ss`; `AILEI` sem). | LEI-n |
 | `descricao` | texto | Nome do tipo. | Lei Numerada |
 | `numero` | inteiro ou nulo | Número; nulo na norma sem número. | 14133 |
@@ -2126,7 +2126,7 @@ Schema: `OutputSenadoNormas`.
 | `apelido` | texto ou nulo | Identificação seguida dos apelidos da norma, separados por vírgula. | LEI-14133-2021-04-01 , Lei de Licitações e Contratos (2021) |
 | `anoassinatura` | inteiro | Ano da assinatura. | 2021 |
 
-## `raspe.senado_normas_detalhes()`
+## `senado.normas_detalhes()`
 
 Schema: `OutputSenadoNormasDetalhes`.
 
@@ -2135,7 +2135,7 @@ Schema: `OutputSenadoNormasDetalhes`.
 | `codigo` | inteiro ou nulo | Código pedido em `codigo`, ou nulo. | 35577651 |
 | `urn` | texto ou nulo | URN pedida em `urn`, ou nula. | urn:lex:br:federal:lei:2024-12-30;15082 |
 | `identificacao` | texto ou nulo | Identificação pedida em `identificacao`, ou nula. | LEI/14133/2021 |
-| `id` | inteiro | Código da norma; é o que `raspe.senado_normas_detalhes()` recebe em `codigo`. | 33382036 |
+| `id` | inteiro | Código da norma; é o que `senado.normas_detalhes()` recebe em `codigo`. | 33382036 |
 | `tipo` | texto | Tipo da norma, com o sufixo da numeração quando há (`LEI-n`, `MPV-ss`; `AILEI` sem). | LEI-n |
 | `descricao` | texto | Nome do tipo. | Lei Numerada |
 | `numero` | inteiro ou nulo | Número; nulo na norma sem número. | 14133 |
@@ -2156,7 +2156,7 @@ Schema: `OutputSenadoNormasDetalhes`.
 | `classes` | lista de textos | Classes temáticas, níveis separados por ` / `. | ['Jurídico / Direito de Trânsito'] |
 | `data_atualizacao` | texto ou nulo | Última atualização (ISO 8601). | 2025-11-24T18:54:24Z |
 
-## `raspe.senado_notas_taquigraficas()`
+## `senado.notas_taquigraficas()`
 
 Schema: `OutputSenadoNotasTaquigraficas`.
 
@@ -2195,7 +2195,7 @@ Schema: `OutputSenadoNotasTaquigraficas`.
 | `link_audio` | texto ou nulo | Endereço do áudio do quarto. | https://legis.senado.leg.br/escriba-servicosweb/sessao/audio?d=12&np=162&sc=SF&dt=20261112&hiq=174000 |
 | `itens` | lista de objetos | Falas e marcações do quarto, em ordem: tipo, orador (código, nome, papel e, na sessão, partido e UF), como a API as escreve. | [{'codigo': '15386790', 'sequencia': '1', 'tipo': 'Palavra', 'codigoOrador': '1146810', 'nomeOrador': 'Randolfe Rodrigues', 'papelPalavra': 'Presidente', 'inicioEncontro': 'false', 'removerParagrafoInicial': 'false', 'isParagrafoAdicionadoFim': 'true', 'codigoReuniaoComiss': '15014', 'orador': None}] |
 
-## `raspe.senado_orcamento_lotes()`
+## `senado.orcamento_lotes()`
 
 Schema: `OutputSenadoOrcamentoLotes`.
 
@@ -2213,7 +2213,7 @@ Schema: `OutputSenadoOrcamentoLotes`.
 | `quantidade_emendas` | inteiro | Emendas do lote. | 10 |
 | `data_operacao` | texto | Dia da apresentação do lote (AAAA-MM-DD). | 2023-11-29 |
 
-## `raspe.senado_orcamento_oficios()`
+## `senado.orcamento_oficios()`
 
 Schema: `OutputSenadoOrcamentoOficios`.
 
@@ -2229,14 +2229,14 @@ Schema: `OutputSenadoOrcamentoOficios`.
 | `data_inclusao` | texto | Data e hora da inclusão (ISO 8601). | 2026-12-21T18:48:12.000+00:00 |
 | `emendas` | lista de objetos | Emendas apoiadas, com número, ano, autor, tipo (como RP8 ou RP9), favorecido (nome e CNPJ), órgão, unidade orçamentária, ação e nota de empenho, como a API as escreve; parte delas só com tipo, favorecido e órgão. | [{'id': 2835, 'numero': '202360110003', 'ano': '2023', 'autor': 'COM. DESENV REGIONAL E TURISMO', 'tipo': 'RP8', 'cnpjFavorecido': '17963083000117', 'nomeFavorecido': 'MUNICIPIO DE ARACUAI', 'codOrgaoUge': 56000, 'nomeOrgaoUge': 'MINISTERIO DAS CIDADES', 'codUnidadeOrcamentaria': 56101, 'nomeUnidadeOrcamentaria': 'MINISTERIO DAS CIDADES', 'acaoOrcamentaria': '00T1', 'notaEmpenho': '175004000012023NE001262'}] |
 
-## `raspe.senado_orientacoes()`
+## `senado.orientacoes()`
 
 Schema: `OutputSenadoOrientacoes`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `codigo_votacao_sve` | inteiro | Código da votação no sistema eletrônico de votação. | 10646 |
-| `sequencial_votacao` | inteiro | Sequencial da votação (o `sequencial_votacao` de `raspe.senado_votacoes()`). | 4199 |
+| `sequencial_votacao` | inteiro | Sequencial da votação (o `sequencial_votacao` de `senado.votacoes()`). | 4199 |
 | `descricao_votacao` | texto ou nulo | O que foi votado, ou nulo. | Escolha da Senhora GILDA MOTTA SANTOS NEVES |
 | `data_inicio_votacao` | texto | Data e hora de abertura da votação, em ISO 8601 sem fuso. | 2024-12-10T16:39:46 |
 | `data_termino_votacao` | texto | Data e hora de encerramento da votação. | 2024-12-10T16:52:13 |
@@ -2259,7 +2259,7 @@ Schema: `OutputSenadoOrientacoes`.
 | `votos_parlamentar` | lista de objetos | Um dicionário por senador, com `nomeParlamentar`, `partido`, `uf` e `voto` (`SIM`, `NÃO`, `ABSTENÇÃO`, `SECRETO` na votação secreta). | [{'nomeParlamentar': 'Ivete da Silveira ', 'partido': 'MDB', 'voto': 'SECRETO', 'uf': 'SC'}] |
 | `votos_lideranca` | lista de objetos | Votos das lideranças, como a API os manda; vazia em todas as votações vistas. | [] |
 
-## `raspe.senado_prazos()`
+## `senado.prazos()`
 
 Schema: `OutputSenadoPrazos`.
 
@@ -2280,7 +2280,7 @@ Schema: `OutputSenadoPrazos`.
 | `sigla_colegiado` | texto ou nulo | Sigla do colegiado. | CE |
 | `nome_colegiado` | texto ou nulo | Colegiado. | Comissão de Direitos Humanos e Legislação Participativa |
 
-## `raspe.senado_previsao_aposentadoria()`
+## `senado.previsao_aposentadoria()`
 
 Schema: `OutputSenadoPrevisaoAposentadoria`.
 
@@ -2292,7 +2292,7 @@ Schema: `OutputSenadoPrevisaoAposentadoria`.
 | `mes_direito` | inteiro | Mês em que o direito é adquirido. | 2 |
 | `quantidade` | inteiro | Quantidade de servidores. | 1 |
 
-## `raspe.senado_processos()`
+## `senado.processos()`
 
 Schema: `OutputSenadoProcessos`.
 
@@ -2321,7 +2321,7 @@ Schema: `OutputSenadoProcessos`.
 | `url_documento` | texto ou nulo | Endereço do documento inicial do processo, ou nulo. | https://legis.senado.gov.br/sdleg-getter/dadosabertos/documento/aeb2ac05-c25d-40bb-ba82-710cef32ae5c |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
-## `raspe.senado_processos_detalhes()`
+## `senado.processos_detalhes()`
 
 Schema: `OutputSenadoProcessosDetalhes`.
 
@@ -2369,7 +2369,7 @@ Schema: `OutputSenadoProcessosDetalhes`.
 | `conteudo_assunto_geral` | texto ou nulo | Assunto geral. | Administrativo |
 | `conteudo_codigo_assunto_especifico` | inteiro ou nulo | Código do assunto específico. | 104 |
 | `conteudo_assunto_especifico` | texto ou nulo | Assunto específico. | Organização político-administrativa do Estado |
-| `documento_id` | inteiro | Documento inicial (o `id` de `raspe.senado_documentos()`). | 1392565 |
+| `documento_id` | inteiro | Documento inicial (o `id` de `senado.documentos()`). | 1392565 |
 | `documento_sigla_tipo` | texto | Sigla do tipo do documento inicial. | PROJETO_RESOLUCAO |
 | `documento_tipo` | texto | Tipo do documento inicial. | Projeto de Resolução |
 | `documento_data_apresentacao` | texto | Apresentação do documento inicial. | 1999-02-25 |
@@ -2415,7 +2415,7 @@ Schema: `OutputSenadoProcessosDetalhes`.
 | `apensado_a` | lista de objetos ou nulo | Processos a que este foi apensado. | [{'id': 1354215, 'identificacao': 'PRS 81/1999', 'tramitando': 'Não', 'tipoApensamento': 'Tramitação conjunta', 'dataApensamento': '2001-11-20', 'dataDesapensamento': '2003-01-20'}] |
 | `processos_apensados` | lista de objetos ou nulo | Processos apensados a este. | [{'id': 1433218, 'identificacao': 'PEC 17/1999', 'tramitando': 'Não', 'tipoApensamento': 'Tramitação conjunta', 'dataApensamento': '1999-06-22', 'dataDesapensamento': '2019-01-07'}] |
 
-## `raspe.senado_processos_em_tramitacao()`
+## `senado.processos_em_tramitacao()`
 
 Schema: `OutputSenadoProcessosEmTramitacao`.
 
@@ -2429,7 +2429,7 @@ Schema: `OutputSenadoProcessosEmTramitacao`.
 | `ano` | inteiro | Ano dos processos. | 2023 |
 | `quantidade` | inteiro | Processos do tipo e do ano no colegiado. | 23 |
 
-## `raspe.senado_quadro_cargos_efetivos()`
+## `senado.quadro_cargos_efetivos()`
 
 Schema: `OutputSenadoQuadroCargosEfetivos`.
 
@@ -2446,7 +2446,7 @@ Schema: `OutputSenadoQuadroCargosEfetivos`.
 | `variacao_ocupados` | número | Variação dos ocupados, em % (0 quando não havia nenhum). | 9.1 |
 | `variacao_vagos` | número | Variação dos vagos, em % (0 quando não havia nenhum). | -80.0 |
 
-## `raspe.senado_quadro_cargos_efetivos_categorias()`
+## `senado.quadro_cargos_efetivos_categorias()`
 
 Schema: `OutputSenadoQuadroCargosEfetivosCategorias`.
 
@@ -2460,9 +2460,9 @@ Schema: `OutputSenadoQuadroCargosEfetivosCategorias`.
 | `total_vagos_hoje` | inteiro | Vagos hoje. | 1 |
 | `variacao_ocupados` | número | Variação dos ocupados, em % (0 quando não havia nenhum). | 9.1 |
 | `variacao_vagos` | número | Variação dos vagos, em % (0 quando não havia nenhum). | -80.0 |
-| `cargos` | lista de objetos | As especialidades da categoria, com os campos de `senado_quadro_cargos_efetivos` como a API os escreve; vazia no total geral. | [{'categoria': 'ADVOGADO', 'nivel': 'III', 'especialidade': 'ADVOGADO', 'totalCargosHoje': 49, 'totalOcupadosAnt': 44, 'totalOcupadosHoje': 48, 'totalVagosAnt': 5, 'totalVagosHoje': 1, 'variacaoOcupados': 9.1, 'variacaoVagos': -80}] |
+| `cargos` | lista de objetos | As especialidades da categoria, com os campos de `senado.quadro_cargos_efetivos()` como a API os escreve; vazia no total geral. | [{'categoria': 'ADVOGADO', 'nivel': 'III', 'especialidade': 'ADVOGADO', 'totalCargosHoje': 49, 'totalOcupadosAnt': 44, 'totalOcupadosHoje': 48, 'totalVagosAnt': 5, 'totalVagosHoje': 1, 'variacaoOcupados': 9.1, 'variacaoVagos': -80}] |
 
-## `raspe.senado_quadro_estabilidade()`
+## `senado.quadro_estabilidade()`
 
 Schema: `OutputSenadoQuadroEstabilidade`.
 
@@ -2476,7 +2476,7 @@ Schema: `OutputSenadoQuadroEstabilidade`.
 | `qtd_nao_estaveis_hoje` | inteiro | Não estáveis hoje. | 452 |
 | `variacao_nao_estaveis` | número | Variação dos não estáveis, em %. | -14.4 |
 
-## `raspe.senado_quadro_funcoes_comissionadas()`
+## `senado.quadro_funcoes_comissionadas()`
 
 Schema: `OutputSenadoQuadroFuncoesComissionadas`.
 
@@ -2488,7 +2488,7 @@ Schema: `OutputSenadoQuadroFuncoesComissionadas`.
 | `ocupadas_e_bloqueadas_hoje` | inteiro | Ocupadas e bloqueadas hoje. | 359 |
 | `livre_hoje` | inteiro | Livres hoje. | 204 |
 
-## `raspe.senado_quantitativos_cargos_funcoes()`
+## `senado.quantitativos_cargos_funcoes()`
 
 Schema: `OutputSenadoQuantitativosCargosFuncoes`.
 
@@ -2503,7 +2503,7 @@ Schema: `OutputSenadoQuantitativosCargosFuncoes`.
 | `vago` | inteiro | Vagos. | 0 |
 | `total` | inteiro | Ocupados e vagos. | 2 |
 
-## `raspe.senado_quantitativos_pessoal()`
+## `senado.quantitativos_pessoal()`
 
 Schema: `OutputSenadoQuantitativosPessoal`.
 
@@ -2524,7 +2524,7 @@ Schema: `OutputSenadoQuantitativosPessoal`.
 | `total_inativo` | inteiro | Aposentados e instituidores de pensão no padrão. | 196 |
 | `beneficiarios_pensao` | inteiro | Beneficiários de pensão no padrão. | 40 |
 
-## `raspe.senado_quantitativos_senadores()`
+## `senado.quantitativos_senadores()`
 
 Schema: `OutputSenadoQuantitativosSenadores`.
 
@@ -2540,7 +2540,7 @@ Schema: `OutputSenadoQuantitativosSenadores`.
 | `total_inativo` | inteiro | Soma de aposentados e instituidores de pensão. | 139 |
 | `beneficiarios_pensao` | inteiro | Pessoas que recebem as pensões. | 83 |
 
-## `raspe.senado_recursos_utilizados()`
+## `senado.recursos_utilizados()`
 
 Schema: `OutputSenadoRecursosUtilizados`.
 
@@ -2558,7 +2558,7 @@ Schema: `OutputSenadoRecursosUtilizados`.
 | `beneficios` | lista de objetos | Uso do auxílio-moradia e do imóvel funcional (`beneficio`, `utilizacao`). | [{'beneficio': 'Auxílio-Moradia', 'utilizacao': 'Não utilizou'}] |
 | `pessoal` | lista de objetos | Pessoal do gabinete e dos escritórios de apoio, com a quantidade por vínculo. | [{'local': 'Gabinete', 'quantidade': 24, 'vinculos': [{'vinculo': 'Comissionado', 'quantidade': 21}, {'vinculo': 'Efetivo', 'quantidade': 3}], 'quantidadeTotalEscritorio': 24}] |
 
-## `raspe.senado_referencias()`
+## `senado.referencias()`
 
 Schema: `OutputSenadoReferencias`.
 
@@ -2599,7 +2599,7 @@ Schema: `OutputSenadoReferencias`.
 | `descricao_tipo` | texto ou nulo | Tipo do ente. | Ente Jurídico - não categorizado |
 | `tipo_atualizacao` | texto ou nulo | Tipo de atualização de processo (`processo/tipos-atualizacao`). | ALTERACAO_GERAL |
 
-## `raspe.senado_relatorias()`
+## `senado.relatorias()`
 
 Schema: `OutputSenadoRelatorias`.
 
@@ -2637,7 +2637,7 @@ Schema: `OutputSenadoRelatorias`.
 | `sigla_casa` | texto | Casa do colegiado. | SF |
 | `data_fim_colegiado` | texto ou nulo | Fim do colegiado, se extinto. | 2024-05-23 00:00:00 |
 
-## `raspe.senado_remuneracoes()`
+## `senado.remuneracoes()`
 
 Schema: `OutputSenadoRemuneracoes`.
 
@@ -2665,7 +2665,7 @@ Schema: `OutputSenadoRemuneracoes`.
 | `auxilios` | número ou nulo | Auxílios, em reais. | 0.0 |
 | `vantagens_indenizatorias` | número ou nulo | Vantagens indenizatórias, em reais. | 0.0 |
 
-## `raspe.senado_reunioes()`
+## `senado.reunioes()`
 
 Schema: `OutputSenadoReunioes`.
 
@@ -2675,7 +2675,7 @@ Schema: `OutputSenadoReunioes`.
 | `versao` | texto ou nulo | Última alteração do registro. | 2026-10-29T18:30:37.133 |
 | `descricao` | texto ou nulo | Descrição curta da reunião. | 35ª, Extraordinária - Semipresencial |
 | `titulo` | texto | Título da reunião. | 35ª Reunião Extraordinária Semipresencial |
-| `colegiado_criador_codigo` | inteiro | Colegiado que convocou a reunião, o `codigo` de `raspe.senado_comissoes()`. | 1363 |
+| `colegiado_criador_codigo` | inteiro | Colegiado que convocou a reunião, o `codigo` de `senado.comissoes()`. | 1363 |
 | `colegiado_criador_sigla` | texto | Sigla do colegiado. | CCT |
 | `colegiado_criador_nome` | texto ou nulo | Nome do colegiado. | Comissão de Ciência, Tecnologia, Inovação e Informática |
 | `colegiado_criador_sigla_casa` | texto ou nulo | Casa do colegiado: SF ou CN. | SF |
@@ -2761,7 +2761,7 @@ Schema: `OutputSenadoReunioes`.
 | `num_reuniao_conjunta` | inteiro ou nulo | Número da reunião conjunta. | 16 |
 | `id_reuniao` | inteiro ou nulo | Reunião pedida em `id_reuniao`, igual a `codigo`; nula na busca por período. | 12437 |
 
-## `raspe.senado_reunioes_documentos()`
+## `senado.reunioes_documentos()`
 
 Schema: `OutputSenadoReunioesDocumentos`.
 
@@ -2771,7 +2771,7 @@ Schema: `OutputSenadoReunioesDocumentos`.
 | `tipo_documento` | texto | Documento pedido em `tipo_documento`. | pauta |
 | `url` | texto | Endereço do documento (PDF). | https://legis.senado.leg.br/sdleg-getter/dadosabertos/documento/ |
 
-## `raspe.senado_reunioes_notas()`
+## `senado.reunioes_notas()`
 
 Schema: `OutputSenadoReunioesNotas`.
 
@@ -2781,7 +2781,7 @@ Schema: `OutputSenadoReunioesNotas`.
 | `indicador_notas_taquigraficas` | texto | Se a reunião tem notas taquigráficas: S ou N. | S |
 | `url_notas_taquigraficas` | texto ou nulo | Endereço da página das notas no portal do Senado; nulo sem notas. | https://www25.senado.leg.br/web/atividade/notas-taquigraficas/-/notas/r/15061 |
 
-## `raspe.senado_senadores()` e `raspe.senado_senadores_afastados()`
+## `senado.senadores()` e `senado.senadores_afastados()`
 
 Schema: `OutputSenadoSenadores`.
 
@@ -2819,14 +2819,14 @@ Schema: `OutputSenadoSenadores`.
 | `mandato_titular_nome_parlamentar` | texto ou nulo | Nome do titular, quando o senador é suplente. | Flávio Dino |
 | `mandato_titular_descricao_participacao` | texto ou nulo | Participação do titular. | Titular |
 
-## `raspe.senado_senadores_apartes()`
+## `senado.senadores_apartes()`
 
 Schema: `OutputSenadoSenadoresApartes`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
-| `codigo_pronunciamento` | inteiro | Código do pronunciamento aparteado, o de `raspe.senado_discursos_texto()`. | 508337 |
+| `codigo_pronunciamento` | inteiro | Código do pronunciamento aparteado, o de `senado.discursos_texto()`. | 508337 |
 | `tipo_uso_palavra_codigo` | inteiro | Código do tipo de uso da palavra. | 4819 |
 | `tipo_uso_palavra_sigla` | texto | Sigla do tipo de uso da palavra. | DIS |
 | `tipo_uso_palavra_descricao` | texto | Tipo de uso da palavra (discurso, pela ordem, como relator...). | Discurso |
@@ -2854,7 +2854,7 @@ Schema: `OutputSenadoSenadoresApartes`.
 | `orador_sigla_partido_parlamentar_na_data` | texto ou nulo | Partido do orador na data. | PSB |
 | `orador_uf_parlamentar_na_data` | texto ou nulo | UF do orador na data. | GO |
 
-## `raspe.senado_senadores_aposentados()`
+## `senado.senadores_aposentados()`
 
 Schema: `OutputSenadoSenadoresAposentados`.
 
@@ -2866,7 +2866,7 @@ Schema: `OutputSenadoSenadoresAposentados`.
 | `data_inicial` | texto | Início da aposentadoria (AAAA-MM-DD). | 1983-02-01 |
 | `remuneracao` | número ou nulo | Remuneração, em reais. A API não diz o mês nem se o valor é bruto. | 30416.22 |
 
-## `raspe.senado_senadores_aposentados_regime()`
+## `senado.senadores_aposentados_regime()`
 
 Schema: `OutputSenadoSenadoresAposentadosRegime`.
 
@@ -2877,7 +2877,7 @@ Schema: `OutputSenadoSenadoresAposentadosRegime`.
 | `tipo` | texto | O regime, como a API o escreve. | EX-SENADOR IPC |
 | `data_aposentadoria` | texto | Dia da aposentadoria (DD/MM/AAAA). | 01/02/2003 |
 
-## `raspe.senado_senadores_cargos()`
+## `senado.senadores_cargos()`
 
 Schema: `OutputSenadoSenadoresCargos`.
 
@@ -2893,7 +2893,7 @@ Schema: `OutputSenadoSenadoresCargos`.
 | `data_inicio` | texto | Início no cargo. | 2023-03-15 |
 | `data_fim` | texto ou nulo | Fim no cargo, se encerrado. | 2025-02-01 |
 
-## `raspe.senado_senadores_comissoes()`
+## `senado.senadores_comissoes()`
 
 Schema: `OutputSenadoSenadoresComissoes`.
 
@@ -2908,7 +2908,7 @@ Schema: `OutputSenadoSenadoresComissoes`.
 | `data_inicio` | texto | Início da participação. | 2026-03-17 |
 | `data_fim` | texto ou nulo | Fim da participação, se encerrada. | 2023-12-06 |
 
-## `raspe.senado_senadores_detalhes()`
+## `senado.senadores_detalhes()`
 
 Schema: `OutputSenadoSenadoresDetalhes`.
 
@@ -2933,14 +2933,14 @@ Schema: `OutputSenadoSenadoresDetalhes`.
 | `endereco_parlamentar` | texto ou nulo | Endereço do gabinete. | Ala Teotônio Vilela Gabinete 05 |
 | `telefones` | lista de objetos | Telefones do gabinete. | [{'NumeroTelefone': '33036333', 'OrdemPublicacao': '1', 'IndicadorFax': 'Não'}] |
 
-## `raspe.senado_senadores_discursos()`
+## `senado.senadores_discursos()`
 
 Schema: `OutputSenadoSenadoresDiscursos`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `id_senador` | inteiro | Senador pedido em `id_senador`. | 5672 |
-| `codigo_pronunciamento` | inteiro | Código do pronunciamento, o de `raspe.senado_discursos_texto()`. | 502944 |
+| `codigo_pronunciamento` | inteiro | Código do pronunciamento, o de `senado.discursos_texto()`. | 502944 |
 | `tipo_uso_palavra_codigo` | inteiro | Código do tipo de uso da palavra. | 4819 |
 | `tipo_uso_palavra_sigla` | texto | Sigla do tipo de uso da palavra. | DIS |
 | `tipo_uso_palavra_descricao` | texto | Tipo de uso da palavra (discurso, pela ordem, como relator...). | Discurso |
@@ -2965,7 +2965,7 @@ Schema: `OutputSenadoSenadoresDiscursos`.
 | `hora_inicio_sessao` | texto ou nulo | Hora de início da sessão. | 14:00:00 |
 | `aparteantes` | lista de objetos | Quem aparteou o discurso: código e nome do parlamentar. | [{'CodigoParlamentar': '5976', 'NomeAparteante': 'Eduardo Girão'}] |
 
-## `raspe.senado_senadores_filiacoes()`
+## `senado.senadores_filiacoes()`
 
 Schema: `OutputSenadoSenadoresFiliacoes`.
 
@@ -2980,7 +2980,7 @@ Schema: `OutputSenadoSenadoresFiliacoes`.
 | `ano_filiacao` | inteiro ou nulo | Ano da filiação, nas antigas sem data. | 1988 |
 | `ano_desfiliacao` | inteiro ou nulo | Ano da desfiliação, nas antigas sem data. | 1945 |
 
-## `raspe.senado_senadores_historico_academico()`
+## `senado.senadores_historico_academico()`
 
 Schema: `OutputSenadoSenadoresHistoricoAcademico`.
 
@@ -2992,7 +2992,7 @@ Schema: `OutputSenadoSenadoresHistoricoAcademico`.
 | `estabelecimento` | texto ou nulo | Instituição. | Universidade Federal do Amapá, UNIFAP |
 | `local` | texto ou nulo | Cidade da instituição. | Macapá |
 
-## `raspe.senado_senadores_legislatura()`
+## `senado.senadores_legislatura()`
 
 Schema: `OutputSenadoSenadoresLegislatura`.
 
@@ -3011,9 +3011,9 @@ Schema: `OutputSenadoSenadoresLegislatura`.
 | `sigla_partido_parlamentar` | texto ou nulo | Partido atual, ou o último. | REPUBLICANOS |
 | `uf_parlamentar` | texto ou nulo | UF do mandato atual, ou do último. | AC |
 | `forma_tratamento` | texto | Forma de tratamento, como a API escreve. | Senador |
-| `mandatos` | lista de objetos | Mandatos do senador na legislatura (quase sempre um) ou no intervalo, com os campos como a API os escreve; `Suplentes` e `Exercicios` são sempre listas. Os mesmos dados, em colunas, estão em `raspe.senado_senadores_mandatos()`. | [{'CodigoMandato': '570', 'UfParlamentar': 'SP', 'PrimeiraLegislaturaDoMandato': {'NumeroLegislatura': '56', 'DataInicio': '2019-02-01', 'DataFim': '2023-01-31'}, 'SegundaLegislaturaDoMandato': {'NumeroLegislatura': '57', 'DataInicio': '2023-02-01', 'DataFim': '2027-01-31'}, 'DescricaoParticipacao': '1º Suplente', 'Titular': {'DescricaoParticipacao': 'Titular', 'CodigoParlamentar': '5666', 'NomeParlamentar': 'Major Olimpio'}, 'Exercicios': [{'CodigoExercicio': '2966', 'DataInicio': '2021-03-31'}], 'Suplentes': []}] |
+| `mandatos` | lista de objetos | Mandatos do senador na legislatura (quase sempre um) ou no intervalo, com os campos como a API os escreve; `Suplentes` e `Exercicios` são sempre listas. Os mesmos dados, em colunas, estão em `senado.senadores_mandatos()`. | [{'CodigoMandato': '570', 'UfParlamentar': 'SP', 'PrimeiraLegislaturaDoMandato': {'NumeroLegislatura': '56', 'DataInicio': '2019-02-01', 'DataFim': '2023-01-31'}, 'SegundaLegislaturaDoMandato': {'NumeroLegislatura': '57', 'DataInicio': '2023-02-01', 'DataFim': '2027-01-31'}, 'DescricaoParticipacao': '1º Suplente', 'Titular': {'DescricaoParticipacao': 'Titular', 'CodigoParlamentar': '5666', 'NomeParlamentar': 'Major Olimpio'}, 'Exercicios': [{'CodigoExercicio': '2966', 'DataInicio': '2021-03-31'}], 'Suplentes': []}] |
 
-## `raspe.senado_senadores_licencas()`
+## `senado.senadores_licencas()`
 
 Schema: `OutputSenadoSenadoresLicencas`.
 
@@ -3028,7 +3028,7 @@ Schema: `OutputSenadoSenadoresLicencas`.
 | `sigla_tipo_afastamento` | texto | Tipo do afastamento. | LICENCA_ATIVIDADE_PARLAMENTAR |
 | `descricao_tipo_afastamento` | texto | Descrição do tipo. | Missão política ou cultural de interesse parlamentar |
 
-## `raspe.senado_senadores_mandatos()`
+## `senado.senadores_mandatos()`
 
 Schema: `OutputSenadoSenadoresMandatos`.
 
@@ -3051,7 +3051,7 @@ Schema: `OutputSenadoSenadoresMandatos`.
 | `exercicios` | lista de objetos | Períodos de exercício do mandato, com a causa do afastamento ao fim de cada um. | [{'CodigoExercicio': '2810', 'DataInicio': '2017-01-14', 'DataFim': '2023-01-31', 'SiglaCausaAfastamento': 'TER', 'DescricaoCausaAfastamento': 'Término do mandato'}] |
 | `partidos` | lista de objetos | Partidos do senador durante o mandato. | [{'CodigoPartido': '20', 'Sigla': 'PDT', 'Nome': 'Partido Democrático Trabalhista', 'DataFiliacao': '2009-11-05'}] |
 
-## `raspe.senado_senadores_pensionistas()`
+## `senado.senadores_pensionistas()`
 
 Schema: `OutputSenadoSenadoresPensionistas`.
 
@@ -3062,7 +3062,7 @@ Schema: `OutputSenadoSenadoresPensionistas`.
 | `data_inicio` | texto | Início da pensão (DD/MM/AAAA). | 25/12/2010 |
 | `data_fim` | texto | Fim da pensão (DD/MM/AAAA), ou `---` na pensão sem data para acabar. | --- |
 
-## `raspe.senado_senadores_profissoes()`
+## `senado.senadores_profissoes()`
 
 Schema: `OutputSenadoSenadoresProfissoes`.
 
@@ -3072,7 +3072,7 @@ Schema: `OutputSenadoSenadoresProfissoes`.
 | `nome_profissao` | texto | Profissão. | Empresário |
 | `indicador_atividade_principal` | texto | Se é a atividade principal (Sim ou Não). | Não |
 
-## `raspe.senado_servidores()`
+## `senado.servidores()`
 
 Schema: `OutputSenadoServidores`.
 
@@ -3097,7 +3097,7 @@ Schema: `OutputSenadoServidores`.
 | `cedido_orgao_destino` | texto ou nulo | Órgão de destino do cedido pelo Senado. | STF |
 | `ano_admissao` | inteiro | Ano da admissão. | 2011 |
 
-## `raspe.senado_servidores_aposentados()`
+## `senado.servidores_aposentados()`
 
 Schema: `OutputSenadoServidoresAposentados`.
 
@@ -3113,7 +3113,7 @@ Schema: `OutputSenadoServidoresAposentados`.
 | `data_aposentadoria` | texto | Dia da aposentadoria (DD/MM/AAAA). | 20/12/2016 |
 | `tipo_aposentadoria` | texto ou nulo | Tipo; a API escreve a voluntária com e sem acento. | VOLUNTARIA |
 
-## `raspe.senado_servidores_ativos()`
+## `senado.servidores_ativos()`
 
 Schema: `OutputSenadoServidoresAtivos`.
 
@@ -3130,7 +3130,7 @@ Schema: `OutputSenadoServidoresAtivos`.
 | `jornada_semanal` | texto | Jornada semanal. | 35 Horas |
 | `hierarquia_completa` | lista de objetos | Lotação, do Senado até a unidade: `nome` (sigla e nome), `prefixo` e `nivel` de cada degrau. | [{'nome': 'SF - Senado Federal', 'prefixo': '1.', 'nivel': 1}] |
 
-## `raspe.senado_servidores_cedidos_ao_senado()`
+## `senado.servidores_cedidos_ao_senado()`
 
 Schema: `OutputSenadoServidoresCedidosAoSenado`.
 
@@ -3143,7 +3143,7 @@ Schema: `OutputSenadoServidoresCedidosAoSenado`.
 | `lotacao` | texto | Lotação no Senado. | Secretaria de Relações Internacionais |
 | `orgao_origem` | texto ou nulo | Órgão de origem; só `cedidos/para-senado` o traz. | TRIBUNAL REGIONAL FEDERAL DA 1ª REGIÃO |
 
-## `raspe.senado_servidores_cedidos_pelo_senado()`
+## `senado.servidores_cedidos_pelo_senado()`
 
 Schema: `OutputSenadoServidoresCedidosPeloSenado`.
 
@@ -3155,7 +3155,7 @@ Schema: `OutputSenadoServidoresCedidosPeloSenado`.
 | `categoria` | texto | Categoria. | ANALISTA LEGISLATIVO |
 | `orgao` | texto | Órgão de destino, pelo nome ou pela sigla. | CÂMARA DOS DEPUTADOS |
 
-## `raspe.senado_servidores_exonerados()`
+## `senado.servidores_exonerados()`
 
 Schema: `OutputSenadoServidoresExonerados`.
 
@@ -3167,7 +3167,7 @@ Schema: `OutputSenadoServidoresExonerados`.
 | `data_exercicio` | texto | Dia do início do exercício (DD/MM/AAAA). | 27/03/2023 |
 | `data_vacancia` | texto | Dia da exoneração (DD/MM/AAAA). | 23/12/2026 |
 
-## `raspe.senado_servidores_pensionistas()`
+## `senado.servidores_pensionistas()`
 
 Schema: `OutputSenadoServidoresPensionistas`.
 
@@ -3187,7 +3187,7 @@ Schema: `OutputSenadoServidoresPensionistas`.
 | `data_obito` | texto ou nulo | Dia do óbito do instituidor (AAAA-MM-DD). | 2014-08-22 |
 | `data_inicio_pensao` | texto | Dia do início da pensão (AAAA-MM-DD). | 2014-08-22 |
 
-## `raspe.senado_servidores_referencias()`
+## `senado.servidores_referencias()`
 
 Schema: `OutputSenadoServidoresReferencias`.
 
@@ -3197,7 +3197,7 @@ Schema: `OutputSenadoServidoresReferencias`.
 | `sigla` | texto ou nulo | Sigla da lotação; nula nos cargos, que só têm nome. | ASCONT |
 | `nome` | texto | Nome. Nas lotações, vem com espaços à esquerda, como a API os escreve. | ASSESSORIA AO COMITÊ DE CONTRATAÇÕES |
 
-## `raspe.senado_sessoes()`
+## `senado.sessoes()`
 
 Schema: `OutputSenadoSessoes`.
 
@@ -3235,7 +3235,7 @@ Schema: `OutputSenadoSessoes`.
 | `tipo_presenca` | texto ou nulo | P (presencial), R (remota) ou S (semipresencial). | P |
 | `descricao_tipo_presenca` | texto ou nulo | Tipo de presença. | Presencial |
 
-## `raspe.senado_sessoes_congresso()`
+## `senado.sessoes_congresso()`
 
 Schema: `OutputSenadoSessoesCongresso`.
 
@@ -3272,7 +3272,7 @@ Schema: `OutputSenadoSessoesCongresso`.
 | `sigla_tipo_sessao` | texto ou nulo | SOL (solene), CNJ (conjunta) ou SDR (deliberativa remota). | CNJ |
 | `feriado` | texto ou nulo | Feriado ou recesso no dia da sessão. | Recesso Parlamentar |
 
-## `raspe.senado_sessoes_detalhes()`
+## `senado.sessoes_detalhes()`
 
 Schema: `OutputSenadoSessoesDetalhes`.
 
@@ -3329,7 +3329,7 @@ Schema: `OutputSenadoSessoesDetalhes`.
 | `leituras_materia` | lista de objetos | Matérias lidas na sessão; vazia sem. | [{'codLeituraMateria': '70994', 'sglTipoMateria': 'RQS', 'numMateria': '394', 'anoMateria': '2018', 'txtAutor': 'Senadora Vanessa Grazziotin', 'txtEmenta': 'Voto de pesar pelo falecimento do Sr. Waldir Pires ', 'txtDespacho': 'À publicação. Encaminhe-se', 'txtObservacao': None, 'codProtocolo': 'SF189455541639', 'indLeitura': 'E', 'codParteSessao': '70981', 'codLeituraLegis': '7751031', 'codItemPauta': None, 'idProcessoReferencia': None, 'txtIdentificacao': None, 'codEvento': '70993', 'evento': {'codEvento': '70993', 'dthEvento': '2018-06-28 11:28:44', 'dthRegistro': '2018-06-28 12:52:08', 'codOperador': '33352', 'indRevisado': None, 'indVerificado': None}}] |
 | `oradores` | lista de objetos | Oradores inscritos; vazia sem. | [{'codigo': '70966', 'codigoEncontroLegislativo': '70961', 'sequencial': '3', 'status': '0', 'oradorOrdia': 'S', 'sequencialInscricao': '3', 'codTipoOrador': '13', 'codUsoPalavra': None, 'dthInclusao': '2019-06-18 10:42:58', 'codItemPauta': None, 'itemPauta': None, 'codParlamentarInscricao': None, 'parlamentarInscricao': None, 'cancelado': 'N', 'permuta': None, 'txtTokenAutenticacao': None, 'agente': {'codigo': '13063', 'codigoParlamentar': '558', 'parlamentar': None, 'codigoConvidado': None, 'convidado': None}, 'codEvento': None, 'evento': None, 'codTipoUsoPalavra': '4819', 'tipoUsoPalavra': {'codigo': '4819', 'ativo': 'S', 'sequencial': '2', 'iri': 'http://www.senado.leg.br/eplenario#tipo-uso-palavra-discurso', 'codigoEscriba': '2', 'descricao': 'Discurso', 'apreciacao': 'N', 'mnemonico': 'DIS', 'palavraAta': 'S', 'fundamentacao': 'Discurso, como orador inscrito, durante o período do expediente (art. 14, I)\nDiscurso como orador inscrito, após Ordem do Dia (art. 14, XI e art. 176)', 'descricaoTipoUsoPalavra': 'Para discursar'}}] |
 | `segmentos` | lista de objetos | Partes da sessão de mais de um dia, uma por dia; vazia sem. | [{'codigo': '102', 'codigoEncontroLegislativo': '70643', 'dthInicioPrevista': '2018-06-26 11:00:00', 'dthTerminoPrevista': '2018-06-26 11:59:59', 'indHorarioDeterminado': 'S', 'txtInformacao': None, 'obsHorario': None, 'txtLocal': 'Plenário da Câmara dos Deputados', 'codSessaoOrdia': '70643', 'codigoEventoInicio': '70677', 'eventoInicio': {'codEvento': '70677', 'dthEvento': '2018-06-26 11:52:59', 'dthRegistro': '2018-06-26 11:54:20', 'codOperador': '16433', 'indRevisado': None, 'indVerificado': 'N'}, 'codEventoCriacao': '70791', 'eventoCriacao': {'codEvento': '70791', 'dthEvento': '2018-06-26 15:07:59', 'dthRegistro': '2018-06-26 15:28:26', 'codOperador': '33352', 'indRevisado': None, 'indVerificado': 'S'}, 'codigoEventoTermino': '70791', 'eventoTermino': {'codEvento': '70791', 'dthEvento': '2018-06-26 15:07:59', 'dthRegistro': '2018-06-26 15:28:26', 'codOperador': '33352', 'indRevisado': None, 'indVerificado': 'S'}, 'tipoSegmento': {'codigo': '1', 'nome': 'Primeira Parte'}, 'motivoTermino': {'codigo': '38', 'nome': 'Suspensa', 'realizada': 'S', 'ativo': 'S', 'definitiva': 'N', 'iri': 'http://www.senado.leg.br/eplenario#tipo-situacao-sessao-suspensa', 'codigoLegis': '4'}}] |
-| `itens_pauta` | lista de objetos | Itens da pauta, os de `raspe.senado_sessoes_pauta()`, com `itensResultado` em lista; vazia sem. | [{'codigo': '39188', 'codigoEncontroLegislativo': '39183', 'codMateria': '128877', 'codigoOrdia': '56805', 'idIdentificacao': '5237763', 'sequencial': '2', 'codigoTipoApreciacao': '1', 'identificacao': 'Projeto de Resolução nº 12, de 2017\n\n', 'cabecalho': None, 'apreciacao': 'Discussão, em turno único, do Projeto de Resolução nº 12, de 2017, da Comissão Diretora, que', 'ementa': 'consolida as alterações promovidas na estrutura administrativa do Senado Federal em 2016.', 'rodape': None, 'historico': None, 'pauta': 'S', 'temporario': 'N', 'retirado': 'N', 'codigoTipoItemAnterior': None, 'adiado': 'N', 'itensRelacionado': None, 'tipoItemPauta': {'codigo': '12077', 'descricao': 'Pauta', 'iri': 'http://www.senado.leg.br/eplenario#tipo-item_pauta-pauta', 'ativo': 'S', 'iriTipoParte': 'http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia', 'tipoPautaOrdia': 'O', 'seqTipoItemPauta': '2', 'temporario': 'N'}, 'materiaLegislativa': {'codigo': '5237763', 'codMateria': '128877', 'idDocumentoManifestacao': '5237748', 'idCI': '5237755', 'idTipoCI': '361', 'codigoNatureza': '361', 'siglaTipoCI': 'FUNCIONAMENTO_SF', 'identificacao': 'PRS 12/2017', 'siglaIdentificacao': 'PRS', 'descricaoSiglaIdentificacao': 'Projeto de Resolução do Senado', 'numeroIdentificacao': '00012', 'anoIdentificacao': '2017', 'numRepublicacao': None, 'apelidoDocumento': None, 'apelido': None, 'idTipoDocumentoManifestacao': '78', 'siglaTipoDocumentoManifestacao': 'PROJETO_RESOLUCAO', 'descricaoTipoDocumentoManifestacao': 'Projeto de Resolução', 'descricaoDocumentoManifestacao': 'Consolida as alterações promovidas na estrutura administrativa do Senado Federal em 2016.', 'ementa': 'Consolida as alterações promovidas na estrutura administrativa do Senado Federal em 2016.', 'explicacaoEmenta': None, 'qualidadeAutografo': 'N', 'descricaoTipoPapelProcesso': None, 'identificacaoEnteJuridico': '13594', 'nomeEnteJuridico': 'Secretaria de Atas e Diários', 'codigoColegiado': '1998', 'identificacaoProcesso': '5237763', 'descricaoIdentificacaoProcesso': 'PRS 12/2017', 'descricaoObjetivoProcesso': None, 'idProcesso': '5237773', 'siglaIdentificacaoProcesso': 'PRS', 'numeroIdentificacaoProcesso': '00012', 'anoIdentificacaoProcesso': '2017', 'siglaMateBasica': 'PRS', 'numeroIdentBasica': '00012', 'anoIdentBasica': '2017', 'numeroRepublicacaoProcesso': None, 'numeroRepublicacaoMPV': None, 'codigoTramitacao': None, 'numeroSedol': 'SF173588147846', 'tipoEnteJuridico': '13588', 'siglaCasaLeitrura': 'SF', 'siglaCasaIdentificacao': 'SF', 'siglCasaIniciadora': 'SF', 'siglaCasaIdentBasica': 'SF', 'identificacaoExterna': None, 'descricaoIdentificacaoExterna': None, 'siglaIdentificacaoExterna': None, 'siglaMateOrigem': None, 'numeroIdentificacaoExterna': None, 'numeroOrigemExterna': None, 'anoIdentificacaoExterna': None, 'anoOrigemExterna': None, 'consolidacao': 'N', 'ehCodigo': 'N', 'orcamentaria': 'N', 'complementar': 'N', 'codigoProcessado': '0'}, 'itensResultado': []}] |
+| `itens_pauta` | lista de objetos | Itens da pauta, os de `senado.sessoes_pauta()`, com `itensResultado` em lista; vazia sem. | [{'codigo': '39188', 'codigoEncontroLegislativo': '39183', 'codMateria': '128877', 'codigoOrdia': '56805', 'idIdentificacao': '5237763', 'sequencial': '2', 'codigoTipoApreciacao': '1', 'identificacao': 'Projeto de Resolução nº 12, de 2017\n\n', 'cabecalho': None, 'apreciacao': 'Discussão, em turno único, do Projeto de Resolução nº 12, de 2017, da Comissão Diretora, que', 'ementa': 'consolida as alterações promovidas na estrutura administrativa do Senado Federal em 2016.', 'rodape': None, 'historico': None, 'pauta': 'S', 'temporario': 'N', 'retirado': 'N', 'codigoTipoItemAnterior': None, 'adiado': 'N', 'itensRelacionado': None, 'tipoItemPauta': {'codigo': '12077', 'descricao': 'Pauta', 'iri': 'http://www.senado.leg.br/eplenario#tipo-item_pauta-pauta', 'ativo': 'S', 'iriTipoParte': 'http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia', 'tipoPautaOrdia': 'O', 'seqTipoItemPauta': '2', 'temporario': 'N'}, 'materiaLegislativa': {'codigo': '5237763', 'codMateria': '128877', 'idDocumentoManifestacao': '5237748', 'idCI': '5237755', 'idTipoCI': '361', 'codigoNatureza': '361', 'siglaTipoCI': 'FUNCIONAMENTO_SF', 'identificacao': 'PRS 12/2017', 'siglaIdentificacao': 'PRS', 'descricaoSiglaIdentificacao': 'Projeto de Resolução do Senado', 'numeroIdentificacao': '00012', 'anoIdentificacao': '2017', 'numRepublicacao': None, 'apelidoDocumento': None, 'apelido': None, 'idTipoDocumentoManifestacao': '78', 'siglaTipoDocumentoManifestacao': 'PROJETO_RESOLUCAO', 'descricaoTipoDocumentoManifestacao': 'Projeto de Resolução', 'descricaoDocumentoManifestacao': 'Consolida as alterações promovidas na estrutura administrativa do Senado Federal em 2016.', 'ementa': 'Consolida as alterações promovidas na estrutura administrativa do Senado Federal em 2016.', 'explicacaoEmenta': None, 'qualidadeAutografo': 'N', 'descricaoTipoPapelProcesso': None, 'identificacaoEnteJuridico': '13594', 'nomeEnteJuridico': 'Secretaria de Atas e Diários', 'codigoColegiado': '1998', 'identificacaoProcesso': '5237763', 'descricaoIdentificacaoProcesso': 'PRS 12/2017', 'descricaoObjetivoProcesso': None, 'idProcesso': '5237773', 'siglaIdentificacaoProcesso': 'PRS', 'numeroIdentificacaoProcesso': '00012', 'anoIdentificacaoProcesso': '2017', 'siglaMateBasica': 'PRS', 'numeroIdentBasica': '00012', 'anoIdentBasica': '2017', 'numeroRepublicacaoProcesso': None, 'numeroRepublicacaoMPV': None, 'codigoTramitacao': None, 'numeroSedol': 'SF173588147846', 'tipoEnteJuridico': '13588', 'siglaCasaLeitrura': 'SF', 'siglaCasaIdentificacao': 'SF', 'siglCasaIniciadora': 'SF', 'siglaCasaIdentBasica': 'SF', 'identificacaoExterna': None, 'descricaoIdentificacaoExterna': None, 'siglaIdentificacaoExterna': None, 'siglaMateOrigem': None, 'numeroIdentificacaoExterna': None, 'numeroOrigemExterna': None, 'anoIdentificacaoExterna': None, 'anoOrigemExterna': None, 'consolidacao': 'N', 'ehCodigo': 'N', 'orcamentaria': 'N', 'complementar': 'N', 'codigoProcessado': '0'}, 'itensResultado': []}] |
 | `numeracoes_iniciais` | lista de objetos | Matérias numeradas na sessão; vazia sem. | [{'codNumeracao': '70995', 'codProtocolo': 'SF189455541639', 'sglTipoMateria': 'RQS', 'numMateria': '394', 'anoMateria': '2018', 'idDoma': '7750987', 'txtAutor': 'Senadora Vanessa Grazziotin', 'idLegis': None, 'indNaoUsado': None, 'codigoEncontroLegislativo': '70961', 'codEvento': '70993', 'evento': {'codEvento': '70993', 'dthEvento': '2018-06-28 11:28:44', 'dthRegistro': '2018-06-28 12:52:08', 'codOperador': '33352', 'indRevisado': None, 'indVerificado': None}}] |
 | `encontro_realizado_codigo_encontro_legislativo` | inteiro ou nulo | Sessão realizada, igual a `codigo`; nula na não realizada. | 39183 |
 | `encontro_realizado_num_encontro` | inteiro ou nulo | Número da sessão realizada. | 52 |
@@ -3353,7 +3353,7 @@ Schema: `OutputSenadoSessoesDetalhes`.
 | `sessao_nao_realizada_cod_responsavel_sgm` | inteiro ou nulo | Código interno do responsável na Secretaria-Geral da Mesa. | 3519 |
 | `id_sessao` | inteiro ou nulo | Sessão pedida em `id_sessao`, igual a `codigo`. | 273718 |
 
-## `raspe.senado_sessoes_pauta()`
+## `senado.sessoes_pauta()`
 
 Schema: `OutputSenadoSessoesPauta`.
 
@@ -3361,7 +3361,7 @@ Schema: `OutputSenadoSessoesPauta`.
 | --- | --- | --- | --- |
 | `codigo` | inteiro | Código do item da pauta; negativo em parte das sessões antigas. | 151306 |
 | `codigo_encontro_legislativo` | inteiro | Sessão do item, o `id_sessao`. | 151303 |
-| `cod_materia` | inteiro ou nulo | Código da matéria (o legado, de `raspe.senado_processos()`). | 138177 |
+| `cod_materia` | inteiro ou nulo | Código da matéria (o legado, de `senado.processos()`). | 138177 |
 | `codigo_ordia` | inteiro ou nulo | Código do item na Ordem do Dia. | 63000 |
 | `id_identificacao` | inteiro ou nulo | Identificação da matéria no processo. | 7790211 |
 | `sequencial` | inteiro ou nulo | Ordem do item na pauta. | 1 |
@@ -3408,11 +3408,11 @@ Schema: `OutputSenadoSessoesPauta`.
 | `materia_legislativa_descricao_tipo_papel_processo` | texto ou nulo | Papel do documento no processo. | Texto oficial remetido ao Senado Federal |
 | `materia_legislativa_identificacao_ente_juridico` | inteiro ou nulo | Código do órgão onde está a matéria. | 55296 |
 | `materia_legislativa_nome_ente_juridico` | texto ou nulo | Órgão onde está a matéria. | Secretaria Legislativa do Congresso Nacional |
-| `materia_legislativa_codigo_colegiado` | inteiro ou nulo | Colegiado, o `codigo` de `raspe.senado_comissoes()`. | 1616 |
+| `materia_legislativa_codigo_colegiado` | inteiro ou nulo | Colegiado, o `codigo` de `senado.comissoes()`. | 1616 |
 | `materia_legislativa_identificacao_processo` | inteiro ou nulo | Identificação do processo. | 7790211 |
 | `materia_legislativa_descricao_identificacao_processo` | texto ou nulo | Processo (sigla número/ano). | MPV 893/2019 |
 | `materia_legislativa_descricao_objetivo_processo` | texto ou nulo | Papel da Casa (Iniciadora, Revisora). | Revisora |
-| `materia_legislativa_id_processo` | inteiro ou nulo | Processo, o `id_processo` de `raspe.senado_processos()`. | 7790208 |
+| `materia_legislativa_id_processo` | inteiro ou nulo | Processo, o `id_processo` de `senado.processos()`. | 7790208 |
 | `materia_legislativa_sigla_identificacao_processo` | texto ou nulo | Sigla do processo. | PL |
 | `materia_legislativa_numero_identificacao_processo` | texto ou nulo | Número do processo, com zeros à esquerda. | 00893 |
 | `materia_legislativa_ano_identificacao_processo` | inteiro ou nulo | Ano do processo. | 2019 |
@@ -3442,7 +3442,7 @@ Schema: `OutputSenadoSessoesPauta`.
 | `itens_resultado` | lista de objetos | Resultados do item (a votação, o encaminhamento); vazia sem. | [{'codItemResultado': '162293', 'codItemPauta': '162026', 'seqItemDeliberado': '2', 'txtTituloResultado': '-', 'desItemResultado': 'Projeto de Decreto Legislativo nº 88, de 2020, da Câmara dos Deputados, que', 'indNominal': 'S', 'qtdSim': '75', 'qtdNao': '0', 'qtdAbstencao': '0', 'qtdQuorum': '75', 'txtResultado': None, 'txtEncaminhamento': None, 'txtDecisao': 'Aprovado. A Presidência assina e promulga e encaminha à publicação. Será feita a comunicação à Câmara dos Deputados.', 'txtDestino': None, 'indItemPrincipal': 'S'}] |
 | `id_sessao` | inteiro ou nulo | Sessão pedida em `id_sessao`, igual a `codigo_encontro_legislativo`. | 273718 |
 
-## `raspe.senado_sessoes_proximas()`
+## `senado.sessoes_proximas()`
 
 Schema: `OutputSenadoSessoesProximas`.
 
@@ -3453,11 +3453,11 @@ Schema: `OutputSenadoSessoesProximas`.
 | `dtend` | texto ou nulo | Fim previsto (AAAAMMDDTHHMMSS, sem fuso). | 20270105T133000 |
 | `summary` | texto ou nulo | Título: o tipo da sessão e a hora. | Sessão solene  às 9:30h. |
 | `location` | texto ou nulo | Local. | Plenário da Câmara dos Deputados |
-| `uid` | inteiro | Código da sessão, como `codigo_sessao` de `raspe.senado_sessoes()` e `id_sessao` das tabelas por sessão. | 607290 |
+| `uid` | inteiro | Código da sessão, como `codigo_sessao` de `senado.sessoes()` e `id_sessao` das tabelas por sessão. | 607290 |
 | `organizer` | texto ou nulo | Casa: SF (Senado) ou CN (Congresso). | CN |
 | `description` | texto ou nulo | Dia, horário, local, tipo de presença, situação e finalidade, em linhas. | Tipo de presença: Presencial  Situação: Convocada |
 
-## `raspe.senado_sessoes_realizadas()`
+## `senado.sessoes_realizadas()`
 
 Schema: `OutputSenadoSessoesRealizadas`.
 
@@ -3482,13 +3482,13 @@ Schema: `OutputSenadoSessoesRealizadas`.
 | `itens_pauta` | lista de objetos | Itens apreciados na sessão, com os resultados (`itensResultado`), os usos da palavra (`usosPalavra`) e as discussões (`itensDiscussao`), estes sempre listas; vazia sem. | [{'codigo': '448458', 'codigoEncontroLegislativo': '448189', 'codigoOrdia': '69017', 'idIdentificacao': '8780978', 'seqOrdem': '1', 'codTipoApreciacao': '38', 'txtIdentificacao': 'PROPOSTA DE EMENDA À CONSTITUIÇÃO Nº 54, DE 2024', 'txtCabecalho': None, 'txtApreciacao': 'Proposta de Emenda à Constituição nº 54, de 2024 (nº 31, de 2007, na Casa de origem), do Deputado Virgílio Guimarães e outros Deputados, que', 'txtEmenta': 'altera os arts. 37, 163, 165, 212, 212-A e 239 da Constituição Federal e o Ato das Disposições Constitucionais Transitórias (ADCT).', 'txtRodape': 'Parecer nº 260, de 2024, de Plenário, Relator: Senador Marcelo Castro, favorável à proposta.\n', 'txtHistorico': None, 'codMateria': '166889', 'indPauta': 'S', 'indTemporario': 'N', 'indRetirado': 'N', 'codTipoItemAnterior': '12081', 'indAdiado': 'N', 'itensRelacionado': None, 'itensDiscussao': [{'codItemPauta': '448458', 'codEventoInicio': '449015', 'seqItemDiscussao': '1', 'codEventoTermino': '449150'}, {'codItemPauta': '448458', 'codEventoInicio': '449015', 'seqItemDiscussao': '1', 'codEventoTermino': '449150'}], 'tipoItemPauta': {'codigo': '12078', 'descricao': 'Extrapauta', 'iri': 'http://www.senado.leg.br/eplenario#tipo-item_pauta-extra-pauta', 'ativo': 'S', 'iriTipoParte': 'http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia', 'tipoPautaOrdia': 'E', 'seqTipoItemPauta': '2', 'temporario': 'N'}, 'usosPalavra': [{'codigo': '449008', 'resumo': None, 'idIdentificacao': None, 'txtMateria': None, 'codMateria': None, 'indApareceAta': None, 'codAgente': '3705', 'agente': {'codigo': '3705', 'codigoParlamentar': '742', 'parlamentar': {'codigo': '742', 'siglaCasa': 'SF', 'nome': 'Marcelo Castro', 'siglaUf': 'PI', 'siglaPartido': 'MDB', 'sexo': 'M', 'ramais': '6130 / 4078', 'mnemonico': None}, 'codigoConvidado': None, 'convidado': None}, 'codigoEncontroLegislativo': '448189', 'codEvento': '449006', 'evento': {'codEvento': '449006', 'dthEvento': '2024-12-19 21:03:58', 'dthRegistro': '2024-12-19 21:04:14', 'codOperador': '57730', 'indRevisado': None, 'indVerificado': None}, 'codItemPauta': '448458', 'codParteSessao': '448293', 'parte': {'codigo': '448293', 'codigoEncontroLegislativo': '448189', 'codEventoInicio': {'codEvento': '448292', 'dthEvento': '2024-12-19 18:27:09', 'dthRegistro': '2024-12-19 18:27:11', 'codOperador': '57730', 'indRevisado': None, 'indVerificado': None}, 'codEventoTermino': {'codEvento': '449528', 'dthEvento': '2024-12-19 23:54:24', 'dthRegistro': '2024-12-20 00:04:03', 'codOperador': '26453', 'indRevisado': None, 'indVerificado': None}, 'codTipoParte': '7', 'tipoParte': {'codigo': '7', 'descricao': 'Ordem do Dia', 'ativo': 'S', 'sequencial': '2', 'iri': 'http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia'}}, 'codTipoUsoPalavra': '11339', 'tipoUsoPalavra': {'codigo': '11339', 'ativo': 'S', 'sequencial': '40', 'iri': 'http://www.senado.leg.br/eplenario#tipo-uso-palavra-para-proferir-parecer', 'codigoEscriba': '3', 'descricao': 'Como Relator - Para proferir parecer', 'apreciacao': 'S', 'mnemonico': 'PPP', 'palavraAta': 'S', 'fundamentacao': 'Para proferir parecer em Plenário (art. 140)', 'descricaoTipoUsoPalavra': 'Para proferir parecer'}}, {'codigo': '449020', 'resumo': None, 'idIdentificacao': None, 'txtMateria': None, 'codMateria': None, 'indApareceAta': None, 'codAgente': '3328', 'agente': {'codigo': '3328', 'codigoParlamentar': '5386', 'parlamentar': {'codigo': '5386', 'siglaCasa': 'SF', 'nome': 'Professora Dorinha Seabra', 'siglaUf': 'TO', 'siglaPartido': 'UNIÃO', 'sexo': 'F', 'ramais': '5990 / 5900', 'mnemonico': None}, 'codigoConvidado': None, 'convidado': None}, 'codigoEncontroLegislativo': '448189', 'codEvento': '449018', 'evento': {'codEvento': '449018', 'dthEvento': '2024-12-19 21:14:14', 'dthRegistro': '2024-12-19 21:14:23', 'codOperador': '53669', 'indRevisado': None, 'indVerificado': None}, 'codItemPauta': '448458', 'codParteSessao': '448293', 'parte': {'codigo': '448293', 'codigoEncontroLegislativo': '448189', 'codEventoInicio': {'codEvento': '448292', 'dthEvento': '2024-12-19 18:27:09', 'dthRegistro': '2024-12-19 18:27:11', 'codOperador': '57730', 'indRevisado': None, 'indVerificado': None}, 'codEventoTermino': {'codEvento': '449528', 'dthEvento': '2024-12-19 23:54:24', 'dthRegistro': '2024-12-20 00:04:03', 'codOperador': '26453', 'indRevisado': None, 'indVerificado': None}, 'codTipoParte': '7', 'tipoParte': {'codigo': '7', 'descricao': 'Ordem do Dia', 'ativo': 'S', 'sequencial': '2', 'iri': 'http://www.senado.leg.br/eplenario#tipo-parte-ordem-do-dia'}}, 'codTipoUsoPalavra': '11336', 'tipoUsoPalavra': {'codigo': '11336', 'ativo': 'S', 'sequencial': '10', 'iri': 'http://www.senado.leg.br/eplenario#tipo-uso-palavra-para-discutir', 'codigoEscriba': '4', 'descricao': 'Discussão', 'apreciacao': 'S', 'mnemonico': 'PDI', 'palavraAta': 'S', 'fundamentacao': 'Discussão de qualquer proposição (art. 14,III); de proposição em regime de urgência (art. 14, IV) e de redação final (art. 14,V)', 'descricaoTipoUsoPalavra': 'Para discutir'}}], 'itensResultado': [{'codItemResultado': '449004', 'codItemPauta': '448458', 'seqItemDeliberado': '10', 'txtTituloResultado': '-', 'desItemResultado': 'PEC 54/2024', 'indNominal': 'N', 'qtdSim': '0', 'qtdNao': '0', 'qtdAbstencao': '0', 'qtdQuorum': '0', 'txtResultado': 'Requerimento nº 975, de 2024, de autoria de Líderes, que solicita calendário especial para a Proposta.', 'txtEncaminhamento': None, 'txtDecisao': 'Aprovado o requerimento. \n', 'txtDestino': None, 'indItemPrincipal': 'N'}, {'codItemResultado': '449318', 'codItemPauta': '448458', 'seqItemDeliberado': '11', 'txtTituloResultado': '-', 'desItemResultado': 'PEC 54/2024', 'indNominal': 'S', 'qtdSim': '53', 'qtdNao': '21', 'qtdAbstencao': '0', 'qtdQuorum': '75', 'txtResultado': None, 'txtEncaminhamento': None, 'txtDecisao': 'Aprovada a proposta, em primeiro turno, com a supressão do § 4º do art. 212 e do § 4º do art. 212-A da Constituição, constantes do art. 1º da proposta, ressalvado o destaque.', 'txtDestino': None, 'indItemPrincipal': 'S'}]}] |
 | `id_sessao` | inteiro ou nulo | Sessão pedida em `id_sessao`, igual a `codigo_encontro_legislativo`. | 449578 |
 
-## `raspe.senado_sessoes_resultados()`
+## `senado.sessoes_resultados()`
 
 Schema: `OutputSenadoSessoesResultados`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `codigo_sessao` | inteiro | Código da sessão, como `codigo_sessao` de `raspe.senado_sessoes()`. | 2085 |
+| `codigo_sessao` | inteiro | Código da sessão, como `codigo_sessao` de `senado.sessoes()`. | 2085 |
 | `numero_sessao` | inteiro ou nulo | Número da sessão. | 59 |
 | `data_sessao` | texto | Dia da sessão: AAAA-MM-DD até 2018, DD/MM/AAAA desde novembro de 2022, como a API o manda. | 2011-04-28 |
 | `hora_sessao` | texto ou nulo | Hora da sessão (HH:MM). | 14:00 |
@@ -3496,8 +3496,8 @@ Schema: `OutputSenadoSessoesResultados`.
 | `tipo_sessao` | texto ou nulo | Sigla do tipo de sessão. | DOR |
 | `descricao_tipo_sessao` | texto ou nulo | Tipo de sessão. | Sessão Deliberativa Ordinária |
 | `sigla_casa` | texto ou nulo | SF (Senado) ou CN (Congresso). | SF |
-| `codigo_item` | inteiro | Código do item, o `codigo` de `raspe.senado_sessoes_pauta()` nas sessões novas. | 38163 |
-| `codigo_materia` | inteiro ou nulo | Código da matéria (o legado, de `raspe.senado_processos()`). | 84955 |
+| `codigo_item` | inteiro | Código do item, o `codigo` de `senado.sessoes_pauta()` nas sessões novas. | 38163 |
+| `codigo_materia` | inteiro ou nulo | Código da matéria (o legado, de `senado.processos()`). | 84955 |
 | `id_identificacao` | inteiro ou nulo | Identificação da matéria no processo (nas sessões novas). | 8717820 |
 | `identificacao` | texto ou nulo | Matéria, por extenso. | PROPOSTA DE EMENDA À CONSTITUIÇÃO Nº 54, DE 2024 |
 | `parecer` | texto ou nulo | Pareceres e notas do item. | Parecer nº 264, de 2024, de Plenário, Relator: Senador Eduardo Braga, favorável ao projeto. |
@@ -3511,7 +3511,7 @@ Schema: `OutputSenadoSessoesResultados`.
 | `descricao_objetivo_processo` | texto ou nulo | Papel da Casa (Iniciadora, Revisora). | Revisora |
 | `descricao_identificacao_materia` | texto ou nulo | Matéria (sigla número/ano). | PLC 52/2008 |
 | `origem_materia` | texto ou nulo | Número da matéria na Casa de origem. | nº 2374 de 2003, na Casa de origem |
-| `texto_resultado` | texto ou nulo | Resultado, com o placar da votação nominal; nulo até março de 2017 e na única sessão de 2018. De abril de 2017 a outubro de 2022 a API não traz resultados (use `itens_resultado` de `raspe.senado_sessoes_pauta()`). | Resultado da matéria: Aprovado o Projeto.  A matéria vai à promulgação.    |
+| `texto_resultado` | texto ou nulo | Resultado, com o placar da votação nominal; nulo até março de 2017 e na única sessão de 2018. De abril de 2017 a outubro de 2022 a API não traz resultados (use `itens_resultado` de `senado.sessoes_pauta()`). | Resultado da matéria: Aprovado o Projeto.  A matéria vai à promulgação.    |
 | `indicador_deliberacao` | texto ou nulo | Código da deliberação: S (apreciado), N (não apreciado), R (retirado), A (adiado), C (apreciação não concluída) ou P (prejudicado); sempre 0 até março de 2017 e na única sessão de 2018, sem o resultado. | 0 |
 | `descricao_deliberacao` | texto ou nulo | Deliberação, por extenso; sempre "Não" até março de 2017 e na única sessão de 2018. | Não apreciado |
 | `sequencial_item` | inteiro ou nulo | Ordem do item na pauta. | 2 |
@@ -3522,13 +3522,13 @@ Schema: `OutputSenadoSessoesResultados`.
 | `autor_materia` | texto ou nulo | Autor da matéria. | Deputado Sandro Mabel |
 | `indicador_revisado` | texto ou nulo | S ou N. | S |
 
-## `raspe.senado_sessoes_resultados_congresso()`
+## `senado.sessoes_resultados_congresso()`
 
 Schema: `OutputSenadoSessoesResultadosCongresso`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
-| `codigo_sessao` | inteiro ou nulo | Código da sessão: desde 15/08/2024, o `codigo_sessao` de `raspe.senado_sessoes_congresso()`; antes, o do sistema do Congresso, que não cruza com a agenda; nulo até 2017, salvo em duas sessões. | 25283 |
+| `codigo_sessao` | inteiro ou nulo | Código da sessão: desde 15/08/2024, o `codigo_sessao` de `senado.sessoes_congresso()`; antes, o do sistema do Congresso, que não cruza com a agenda; nulo até 2017, salvo em duas sessões. | 25283 |
 | `num_sessao` | texto ou nulo | Número da sessão no ano, como o texto o escreve. | 28ª |
 | `numero_sessao` | inteiro ou nulo | Número da sessão no ano. | 28 |
 | `tipo_sessao` | texto ou nulo | Tipo da sessão. | Sessão Solene |
@@ -3555,7 +3555,7 @@ Schema: `OutputSenadoSessoesResultadosCongresso`.
 | `continuacao_datas` | lista de objetos ou nulo | Dias da sessão em mais de uma parte; nula na sessão de uma parte. | [{'Data': 'Realizada em 28 de maio de 2024 - 6ª Sessão Conjunta (Primeira parte)'}] |
 | `data_sessao` | texto ou nulo | Dia pedido em `data_sessao` (AAAA-MM-DD). | 2022-11-28 |
 
-## `raspe.senado_sessoes_resumo()`
+## `senado.sessoes_resumo()`
 
 Schema: `OutputSenadoSessoesResumo`.
 
@@ -3626,7 +3626,7 @@ Schema: `OutputSenadoSessoesResumo`.
 | `numero_encontro_reuniao` | inteiro ou nulo | Número da sessão (o mesmo de `numero_encontro` nas vistas); nulo na não realizada. | 17 |
 | `id_sessao` | inteiro ou nulo | Sessão pedida em `id_sessao`, igual a `codigo`. | 449578 |
 
-## `raspe.senado_supridos()`
+## `senado.supridos()`
 
 Schema: `OutputSenadoSupridos`.
 
@@ -3639,16 +3639,16 @@ Schema: `OutputSenadoSupridos`.
 | `orgao_nome` | texto | Nome do órgão. | SECRETARIA DE PATRIMÔNIO |
 | `orgao_sigla` | texto | Sigla do órgão. | SPATR |
 | `orgao_arvore` | texto ou nulo | Árvore do órgão. A API a manda sempre nula. | None |
-| `atos_concessao` | lista de objetos ou nulo | O ato de concessão, numa lista de um, com os campos de `raspe.senado_supridos_atos()` como a API os escreve. Nulo no CSV. | [{'codigo_suprido': '19436', 'data': '2013-06-13', 'codigoAtoConcessao': '00052013', 'matriculaSolicitante': '34682', 'numeroProcesso': 141431305, 'ano': 2013, 'dataPublicacaoBASF': None, 'valorTotalElementosDespesa': 4000, 'valorTotalEmpenhos': 4000, 'valorTotalTransacoes': 0, 'valorTotalMovimentacoes': 1287.48, 'dataProcessamento': '2026-12-23 10:00:03', 'elementoDespesa': [], 'empenhos': [{'codigoAtoConcessao': '00052013', 'numero': '002733', 'rubrica': '339030', 'descricao': 'Material de Consumo', 'valorConcedido': 4000, 'valorExecutado': 1287.48, 'data': '2013-06-13', 'dataProcessamento': '2026-12-23 10:00:03'}], 'transacoes': None, 'movimentacoes': [{'id': 18, 'codigoAtoConcessao': '00052013', 'tipoInscricao': 'Pessoa física', 'inscricao': '24907602000195', 'fornecedor': 'Primeira Linha Coml. Rolamentos Ltda.', 'valor': 697.48, 'numero': '166357', 'rubricas': '33903025', 'tipo': 'Nota fiscal', 'data': '2013-06-28', 'dataProcessamento': '2026-12-23', 'subTipos': [{'id': 362, 'descricaoTipoDespesa': 'Material de Consumo', 'descricaoSubtipoDespesa': 'Material para manutenção de bens móveis', 'valor': 697.48, 'rubrica': '33903025'}]}], 'prazoAplicacao': 90, 'prazoComprovacao': 15, 'dataAplicacao': '2013-09-11', 'dataComprovacao': '2013-09-26', 'regimeEspecial': False}] |
+| `atos_concessao` | lista de objetos ou nulo | O ato de concessão, numa lista de um, com os campos de `senado.supridos_atos()` como a API os escreve. Nulo no CSV. | [{'codigo_suprido': '19436', 'data': '2013-06-13', 'codigoAtoConcessao': '00052013', 'matriculaSolicitante': '34682', 'numeroProcesso': 141431305, 'ano': 2013, 'dataPublicacaoBASF': None, 'valorTotalElementosDespesa': 4000, 'valorTotalEmpenhos': 4000, 'valorTotalTransacoes': 0, 'valorTotalMovimentacoes': 1287.48, 'dataProcessamento': '2026-12-23 10:00:03', 'elementoDespesa': [], 'empenhos': [{'codigoAtoConcessao': '00052013', 'numero': '002733', 'rubrica': '339030', 'descricao': 'Material de Consumo', 'valorConcedido': 4000, 'valorExecutado': 1287.48, 'data': '2013-06-13', 'dataProcessamento': '2026-12-23 10:00:03'}], 'transacoes': None, 'movimentacoes': [{'id': 18, 'codigoAtoConcessao': '00052013', 'tipoInscricao': 'Pessoa física', 'inscricao': '24907602000195', 'fornecedor': 'Primeira Linha Coml. Rolamentos Ltda.', 'valor': 697.48, 'numero': '166357', 'rubricas': '33903025', 'tipo': 'Nota fiscal', 'data': '2013-06-28', 'dataProcessamento': '2026-12-23', 'subTipos': [{'id': 362, 'descricaoTipoDespesa': 'Material de Consumo', 'descricaoSubtipoDespesa': 'Material para manutenção de bens móveis', 'valor': 697.48, 'rubrica': '33903025'}]}], 'prazoAplicacao': 90, 'prazoComprovacao': 15, 'dataAplicacao': '2013-09-11', 'dataComprovacao': '2013-09-26', 'regimeEspecial': False}] |
 
-## `raspe.senado_supridos_atos()`
+## `senado.supridos_atos()`
 
 Schema: `OutputSenadoSupridosAtos`.
 
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `ano` | inteiro | Ano pedido em `ano`, o dos atos de concessão. | 2025 |
-| `codigo_suprido` | texto | Código do suprido, o `codigo` de `raspe.senado_supridos()`. | 14361 |
+| `codigo_suprido` | texto | Código do suprido, o `codigo` de `senado.supridos()`. | 14361 |
 | `data` | texto | Dia do ato (AAAA-MM-DD). | 2025-01-03 |
 | `codigo_ato_concessao` | texto | Código do ato: quatro dígitos e o ano. Liga as tabelas do suprimento de fundos. | 00042025 |
 | `matricula_solicitante` | texto | Matrícula de quem pediu o suprimento. | 38043 |
@@ -3660,16 +3660,16 @@ Schema: `OutputSenadoSupridosAtos`.
 | `valor_total_movimentacoes` | número | Total das movimentações, em reais (0 desde 2020). | 0.0 |
 | `data_processamento` | texto | Dia e hora em que a API processou o dado. A hora difere entre o JSON (`10:00:03`) e o CSV (`22:00:03`). | 2026-12-23 10:00:03 |
 | `elemento_despesa` | lista de objetos ou nulo | Elementos de despesa. A API manda a lista sempre vazia. Nulo no CSV. | [] |
-| `empenhos` | lista de objetos ou nulo | Empenhos do ato, como em `raspe.senado_supridos_empenhos()`. Nulo no CSV e nos atos de que a API não publica os empenhos, mesmo com `valor_total_empenhos` maior que zero (140 em 2026; quais são varia). | [{'codigoAtoConcessao': '00612025', 'numero': '2025NE000048', 'rubrica': '449052', 'descricao': 'Equipamento e Material Permanente', 'valorConcedido': 4000, 'valorExecutado': 0, 'data': '2025-03-10', 'dataProcessamento': '2026-12-23 10:00:03'}] |
-| `transacoes` | lista de objetos ou nulo | Transações do ato, com os objetos comprados, como em `raspe.senado_supridos_transacoes()`. Nulo no ato sem transações e no CSV. | [{'id': 44392, 'codigoAtoConcessao': '00872025', 'tipoInscricaoTemp': 'PESSOA_JURIDICA', 'tipoInscricao': 'Pessoa jurídica', 'inscricao': '03100826000110', 'fornecedor': 'S.C.F Produtos Gráficos LTDA - ME', 'rubricas': '33903025', 'tipo': 'NOTA_FISCAL', 'data': '2025-06-11', 'valor': 1035, 'numero': '5632', 'objetos': [{'id': 42698, 'descricaoObjeto': 'Blanqueta', 'descricaoTipoDespesa': 'Material de Consumo', 'descricaoSubtipoDespesa': 'Material para manutenção de bens móveis', 'quantidade': 3, 'valorUnitario': 345, 'valorTotal': 1035, 'rubrica': '33903025'}], 'dataProcessamento': '2026-12-23'}] |
-| `movimentacoes` | lista de objetos ou nulo | Movimentações do ato, com os subtipos de despesa, como em `raspe.senado_supridos_movimentacoes()`. Nulo no ato sem movimentações e no CSV. | [{'id': 21, 'codigoAtoConcessao': '00022013', 'tipoInscricao': 'Pessoa física', 'inscricao': '09641828000101', 'fornecedor': 'Novamed Mat. Medico Hospitalar  e Representações', 'valor': 189, 'numero': '12107', 'rubricas': '33903009', 'tipo': 'Nota fiscal', 'data': '2013-05-08', 'dataProcessamento': '2026-12-23', 'subTipos': [{'id': 262, 'descricaoTipoDespesa': 'Material de Consumo', 'descricaoSubtipoDespesa': 'Material farmacológico', 'valor': 189, 'rubrica': '33903009'}]}] |
+| `empenhos` | lista de objetos ou nulo | Empenhos do ato, como em `senado.supridos_empenhos()`. Nulo no CSV e nos atos de que a API não publica os empenhos, mesmo com `valor_total_empenhos` maior que zero (140 em 2026; quais são varia). | [{'codigoAtoConcessao': '00612025', 'numero': '2025NE000048', 'rubrica': '449052', 'descricao': 'Equipamento e Material Permanente', 'valorConcedido': 4000, 'valorExecutado': 0, 'data': '2025-03-10', 'dataProcessamento': '2026-12-23 10:00:03'}] |
+| `transacoes` | lista de objetos ou nulo | Transações do ato, com os objetos comprados, como em `senado.supridos_transacoes()`. Nulo no ato sem transações e no CSV. | [{'id': 44392, 'codigoAtoConcessao': '00872025', 'tipoInscricaoTemp': 'PESSOA_JURIDICA', 'tipoInscricao': 'Pessoa jurídica', 'inscricao': '03100826000110', 'fornecedor': 'S.C.F Produtos Gráficos LTDA - ME', 'rubricas': '33903025', 'tipo': 'NOTA_FISCAL', 'data': '2025-06-11', 'valor': 1035, 'numero': '5632', 'objetos': [{'id': 42698, 'descricaoObjeto': 'Blanqueta', 'descricaoTipoDespesa': 'Material de Consumo', 'descricaoSubtipoDespesa': 'Material para manutenção de bens móveis', 'quantidade': 3, 'valorUnitario': 345, 'valorTotal': 1035, 'rubrica': '33903025'}], 'dataProcessamento': '2026-12-23'}] |
+| `movimentacoes` | lista de objetos ou nulo | Movimentações do ato, com os subtipos de despesa, como em `senado.supridos_movimentacoes()`. Nulo no ato sem movimentações e no CSV. | [{'id': 21, 'codigoAtoConcessao': '00022013', 'tipoInscricao': 'Pessoa física', 'inscricao': '09641828000101', 'fornecedor': 'Novamed Mat. Medico Hospitalar  e Representações', 'valor': 189, 'numero': '12107', 'rubricas': '33903009', 'tipo': 'Nota fiscal', 'data': '2013-05-08', 'dataProcessamento': '2026-12-23', 'subTipos': [{'id': 262, 'descricaoTipoDespesa': 'Material de Consumo', 'descricaoSubtipoDespesa': 'Material farmacológico', 'valor': 189, 'rubrica': '33903009'}]}] |
 | `prazo_aplicacao` | inteiro | Prazo para aplicar o dinheiro, em dias. | 90 |
 | `prazo_comprovacao` | inteiro | Prazo para comprovar as despesas, em dias. | 15 |
 | `data_aplicacao` | texto | Fim do prazo de aplicação (AAAA-MM-DD). | 2025-04-03 |
 | `data_comprovacao` | texto | Fim do prazo de comprovação (AAAA-MM-DD). | 2025-04-18 |
 | `regime_especial` | booleano | Se o suprimento é em regime especial. | False |
 
-## `raspe.senado_supridos_empenhos()`
+## `senado.supridos_empenhos()`
 
 Schema: `OutputSenadoSupridosEmpenhos`.
 
@@ -3685,7 +3685,7 @@ Schema: `OutputSenadoSupridosEmpenhos`.
 | `data` | texto ou nulo | Dia do empenho (AAAA-MM-DD). Nulo no CSV. | 2025-01-06 |
 | `data_processamento` | texto ou nulo | Dia e hora em que a API processou o dado. Nulo no CSV. | 2026-12-23 10:00:03 |
 
-## `raspe.senado_supridos_movimentacoes()`
+## `senado.supridos_movimentacoes()`
 
 Schema: `OutputSenadoSupridosMovimentacoes`.
 
@@ -3709,7 +3709,7 @@ Schema: `OutputSenadoSupridosMovimentacoes`.
 | `subtipo_valor` | número ou nulo | Valor gasto no subtipo, em reais. | 58.0 |
 | `subtipo_rubrica` | texto ou nulo | Código da despesa do subtipo. | 33903026 |
 
-## `raspe.senado_supridos_transacoes()`
+## `senado.supridos_transacoes()`
 
 Schema: `OutputSenadoSupridosTransacoes`.
 
@@ -3737,7 +3737,7 @@ Schema: `OutputSenadoSupridosTransacoes`.
 | `objeto_valor_total` | número ou nulo | Valor do objeto, em reais. | 500.0 |
 | `objeto_rubrica` | texto ou nulo | Código da despesa do objeto. | 33903905 |
 
-## `raspe.senado_terceirizados()`
+## `senado.terceirizados()`
 
 Schema: `OutputSenadoTerceirizados`.
 
@@ -3755,7 +3755,7 @@ Schema: `OutputSenadoTerceirizados`.
 | `numero_contrato` | texto ou nulo | Número do contrato. | 20250042 |
 | `cod_item` | inteiro ou nulo | Código do item do contrato que o terceirizado atende. | 42448 |
 
-## `raspe.senado_termos()`
+## `senado.termos()`
 
 Schema: `OutputSenadoTermos`.
 
@@ -3767,7 +3767,7 @@ Schema: `OutputSenadoTermos`.
 | `descricao` | texto | Termo. | ABORTO |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
-## `raspe.senado_vetos()`
+## `senado.vetos()`
 
 Schema: `OutputSenadoVetos`.
 
@@ -3822,7 +3822,7 @@ Schema: `OutputSenadoVetos`.
 | `quantidade_dispositivos` | inteiro ou nulo | Dispositivos vetados. | 32 |
 | `url_dispositivos` | texto ou nulo | Resultado dos dispositivos no portal do Congresso. | https://www.congressonacional.leg.br/dados/plenario/resultado/veto/materia/277 |
 
-## `raspe.senado_vetos_dispositivos()`
+## `senado.vetos_dispositivos()`
 
 Schema: `OutputSenadoVetosDispositivos`.
 
@@ -3843,7 +3843,7 @@ Schema: `OutputSenadoVetosDispositivos`.
 | `tipo_votacao` | texto ou nulo | Forma da votação (Painel...). | Painel |
 | `data_sessao` | texto ou nulo | Sessão da votação. | 2020-08-12 |
 
-## `raspe.senado_vetos_votacoes()`
+## `senado.vetos_votacoes()`
 
 Schema: `OutputSenadoVetosVotacoes`.
 
@@ -3856,7 +3856,7 @@ Schema: `OutputSenadoVetosVotacoes`.
 | `camara` | lista de objetos | Votos dos deputados, com nome, partido, UF e voto; lista vazia sem votação na Câmara. | [{'NomeParlamentar': 'Abílio Santana', 'PartidoParlamentar': 'PL', 'UfParlamentar': 'BA', 'TipoVoto': 'Sim'}] |
 | `senado` | lista de objetos | Votos dos senadores, com nome, partido, UF e voto; lista vazia sem votação no Senado. | [{'NomeParlamentar': 'Alessandro Vieira', 'PartidoParlamentar': 'CIDADANIA', 'UfParlamentar': 'SE', 'TipoVoto': 'Sim'}] |
 
-## `raspe.senado_videos()`
+## `senado.videos()`
 
 Schema: `OutputSenadoVideos`.
 
@@ -3876,7 +3876,7 @@ Schema: `OutputSenadoVideos`.
 | `endereco_video` | texto ou nulo | Endereço do vídeo (MP4). | https://www12.senado.leg.br/portalcedoc/pcedoc/2026/20261104/20261104150601_2090234.MP4 |
 | `endereco_thumbnail` | texto ou nulo | Endereço da miniatura. | https://www12.senado.leg.br/portalcedoc/pcedoc/ThumbDb/000003/916/3916415u.jpg |
 
-## `raspe.senado_votacoes()`
+## `senado.votacoes()`
 
 Schema: `OutputSenadoVotacoes`.
 
@@ -3893,7 +3893,7 @@ Schema: `OutputSenadoVotacoes`.
 | `data_sessao` | texto | Dia da sessão, em YYYY-MM-DD. | 2023-11-08 |
 | `descricao_votacao` | texto | O que foi votado, como o Senado descreve. | Votação nominal da Emenda nº 803 (Substitutivo) |
 | `ementa` | texto | Ementa da proposição votada. | Altera o Sistema Tributário Nacional. |
-| `id_processo` | inteiro | Processo votado (o `id` de `raspe.senado_processos()`). | 8503515 |
+| `id_processo` | inteiro | Processo votado (o `id` de `senado.processos()`). | 8503515 |
 | `identificacao` | texto | Sigla, número e ano da proposição. | PEC 45/2019 |
 | `informe_legislativo_casa_colegiado` | texto ou nulo | Casa do colegiado do informe legislativo da votação, ou nulo. | SF |
 | `informe_legislativo_casa_ente_adm` | texto ou nulo | Casa do órgão que registrou o informe, ou nulo. | SF |
@@ -3921,7 +3921,7 @@ Schema: `OutputSenadoVotacoes`.
 | `votacao_secreta` | texto | `S` se a votação foi secreta, `N` se não. | N |
 | `votos` | lista de objetos | Um dicionário por senador, com `codigoParlamentar`, `nomeParlamentar`, `sexoParlamentar`, `siglaPartidoParlamentar`, `siglaUFParlamentar`, `siglaVotoParlamentar` (`Sim`, `Não`, `AP`, `LS`, `Votou` na secreta...) e `descricaoVotoParlamentar`. Com `id_senador`, só o voto dele. Use `df.explode('votos')` para uma linha por voto. | [{'codigoParlamentar': 5672, 'descricaoVotoParlamentar': None, 'nomeParlamentar': 'Alan Rick', 'sexoParlamentar': 'M', 'siglaPartidoParlamentar': 'UNIÃO', 'siglaUFParlamentar': 'AC', 'siglaVotoParlamentar': 'Sim'}] |
 
-## `raspe.senado_votacoes_comissao()`
+## `senado.votacoes_comissao()`
 
 Schema: `OutputSenadoVotacoesComissao`.
 

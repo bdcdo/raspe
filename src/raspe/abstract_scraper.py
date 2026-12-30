@@ -163,11 +163,14 @@ class AbstractScraper(ABC):
         schema_saida: Schema pydantic das colunas do DataFrame de ``raspar()``,
             conferido no fim de :meth:`raspar`. Com ele, ``colunas`` sai do
             schema (``OutputXx.colunas_da_fonte()``) e não precisa ser declarado.
+        metodo_publico: Método com que o usuário chama a coleta (``camara.votos()``), para as mensagens
+            de erro. Quem o preenche é o :class:`raspe.orgao.Orgao`.
     """
 
     colunas: ClassVar[list[str]] = []
     schema_entrada: ClassVar[_SchemaEntrada] = None
     schema_saida: ClassVar[_SchemaSaida] = None
+    metodo_publico: str | None = None
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Tira ``colunas`` do ``schema_saida``, quando a subclasse não as declara."""
@@ -190,6 +193,11 @@ class AbstractScraper(ABC):
     def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS']:
         """Tipo de arquivo de dados baixados ('JSON', 'HTML', 'CSV' ou 'ICS'), a extensão das páginas gravadas."""
         ...
+
+    @property
+    def _metodo(self) -> str:
+        """Nome da coleta nas mensagens de erro: o que o usuário chamou, ou ``ScraperX.raspar()``."""
+        return self.metodo_publico or f"{type(self).__name__}.raspar()"
 
     def _start_logger(self) -> None:
         """Configura o logger para o scraper.
@@ -225,7 +233,7 @@ class AbstractScraper(ABC):
         """
         if self.schema_entrada is None:
             return dict(kwargs)
-        return validar_entrada(self.schema_entrada, dict(kwargs), metodo=f"{type(self).__name__}.raspar()")
+        return validar_entrada(self.schema_entrada, dict(kwargs), metodo=self._metodo)
 
     def _create_download_dir(self) -> str:
         """Cria um diretório novo para os arquivos baixados de uma busca.
@@ -544,7 +552,7 @@ class AbstractScraper(ABC):
         kwargs = self._validar_parametros(**kwargs)
         resultado = normalizar_quebras_de_linha(self._raspar(**kwargs))
         if self.schema_saida is not None:
-            resultado = conferir_saida(resultado, self.schema_saida, metodo=f"{type(self).__name__}.raspar()")
+            resultado = conferir_saida(resultado, self.schema_saida, metodo=self._metodo)
         self._avisar_sobre(resultado, kwargs)
         return resultado
 

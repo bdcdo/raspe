@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.camara().raspar()``: legislação federal na busca da Câmara."""
+"""Schemas de ``camara.legislacao()``: legislação federal na busca da Câmara."""
 
 from typing import Annotated
 

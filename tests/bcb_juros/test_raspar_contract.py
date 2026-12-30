@@ -1,4 +1,4 @@
-"""Contratos offline das taxas de juros do Banco Central (``raspe.bcb_juros_*()``), com respostas reais do Olinda.
+"""Contratos offline das taxas de juros do Banco Central (``bcb.juros_*()``), com respostas reais do Olinda.
 
 Os samples têm páginas de ``ITENS_NO_SAMPLE`` registros, e a fixture põe a base nesse tamanho.
 """
@@ -68,7 +68,7 @@ class TestDiarios:
         registrar("ConsultaUnificada", "bcb_juros_diarios/page_01", FILTRO_CARTAO)
         registrar("ConsultaUnificada", "bcb_juros_diarios/page_02", FILTRO_CARTAO, pagina=2)
 
-        df = raspe.bcb_juros_diarios().raspar(**CARTAO)
+        df = raspe.scraper("bcb").juros_diarios(**CARTAO)
 
         assert list(df.columns) == OutputBcbJurosDiarios.colunas()
         assert len(df) == 48
@@ -84,7 +84,7 @@ class TestDiarios:
             "ConsultaUnificada", "bcb_juros_diarios/single_page",
             f"{SEM_MENSAIS} and codigoModalidade eq '211204' and codigoSegmento eq '2'",
         )
-        df = raspe.bcb_juros_diarios().raspar(codigo_modalidade="211204", codigo_segmento="2")
+        df = raspe.scraper("bcb").juros_diarios(codigo_modalidade="211204", codigo_segmento="2")
         assert len(df) == 24
         assert list(df.columns) == OutputBcbJurosDiarios.colunas()
 
@@ -94,7 +94,7 @@ class TestDiarios:
             "ConsultaUnificada", "bcb_juros_diarios/no_results",
             f"{SEM_MENSAIS} and InicioPeriodo ge '1990-01-01' and InicioPeriodo le '1990-12-31'",
         )
-        df = raspe.bcb_juros_diarios().raspar(data_inicio="01/01/1990", data_fim="31/12/1990")
+        df = raspe.scraper("bcb").juros_diarios(data_inicio="01/01/1990", data_fim="31/12/1990")
         assert df.empty
         assert list(df.columns) == OutputBcbJurosDiarios.colunas()
 
@@ -107,7 +107,7 @@ class TestDiarios:
             "and (contains(toupper(InstituicaoFinanceira),'ITAÚ') "
             "or contains(toupper(InstituicaoFinanceira),'D''OURO'))",
         )
-        raspe.bcb_juros_diarios().raspar(
+        raspe.scraper("bcb").juros_diarios(
             codigo_modalidade=["204101", "215101", "204101"], instituicao_financeira=["itaú", "d'ouro"]
         )
 
@@ -115,21 +115,21 @@ class TestDiarios:
     def test_espaco_vai_como_porcento_20(self):
         """Com o ``+``, o Olinda responde 400 ("Edm.Boolean and Edm.String are not compatible")."""
         responses.add(responses.GET, DIARIOS, body=amostra_api("bcb_juros_diarios/no_results.json"))
-        raspe.bcb_juros_diarios().raspar(cnpj8="27098060")
+        raspe.scraper("bcb").juros_diarios(cnpj8="27098060")
         assert "+" not in responses.calls[0].request.url
         assert "%20and%20cnpj8%20eq%20%2727098060%27" in responses.calls[0].request.url
 
     @responses.activate
     def test_lista_vazia_nao_faz_pedido(self):
-        df = raspe.bcb_juros_diarios().raspar(cnpj8=[])
+        df = raspe.scraper("bcb").juros_diarios(cnpj8=[])
         assert df.empty
         assert list(df.columns) == OutputBcbJurosDiarios.colunas()
 
     @responses.activate
     @pytest.mark.parametrize(("parametros", "motivo"), [
         ({}, "base inteira"),
-        ({"codigo_modalidade": "903101"}, "bcb_juros_mensais"),
-        ({"codigo_modalidade": "903202"}, "bcb_juros_mensais"),
+        ({"codigo_modalidade": "903101"}, r"bcb\.juros_mensais"),
+        ({"codigo_modalidade": "903202"}, r"bcb\.juros_mensais"),
         ({"codigo_modalidade": "cartão"}, "não é código de modalidade"),
         ({"cnpj8": "27.098.060/0001-45"}, "raiz do CNPJ"),
         ({"cnpj8": ["27098060", "0"]}, "raiz do CNPJ"),
@@ -138,14 +138,14 @@ class TestDiarios:
     ])
     def test_parametro_invalido_para_antes_do_pedido(self, parametros, motivo):
         with pytest.raises(ValidationError, match=motivo):
-            raspe.bcb_juros_diarios().raspar(**parametros)
+            raspe.scraper("bcb").juros_diarios(**parametros)
 
     @responses.activate(registry=registries.OrderedRegistry, assert_all_requests_are_fired=True)
     def test_pagina_final_so_com_o_registro_comum(self):
         ultimo = json.loads(amostra_api("bcb_juros_diarios/page_01.json"))["value"][-1:]
         registrar("ConsultaUnificada", "bcb_juros_diarios/page_01", FILTRO_CARTAO)
         registrar("ConsultaUnificada", json.dumps({"value": ultimo}).encode(), FILTRO_CARTAO, pagina=2)
-        assert len(raspe.bcb_juros_diarios().raspar(**CARTAO)) == ITENS_NO_SAMPLE
+        assert len(raspe.scraper("bcb").juros_diarios(**CARTAO)) == ITENS_NO_SAMPLE
 
     @responses.activate(registry=registries.OrderedRegistry, assert_all_requests_are_fired=True)
     @pytest.mark.parametrize("movimento", ["entrou", "saiu"])
@@ -158,14 +158,14 @@ class TestDiarios:
         registrar("ConsultaUnificada", "bcb_juros_diarios/page_01", FILTRO_CARTAO)
         registrar("ConsultaUnificada", json.dumps({"value": itens}).encode(), FILTRO_CARTAO, pagina=2)
         with pytest.warns(UserWarning, match="mudou durante a coleta"):
-            raspe.bcb_juros_diarios().raspar(**CARTAO)
+            raspe.scraper("bcb").juros_diarios(**CARTAO)
 
     @responses.activate
     def test_lista_que_nao_cabe_no_endereco_vai_em_partes(self):
         """O servidor responde 414 acima de cerca de 8 KB. Cada CNPJ vai uma vez só."""
         responses.add(responses.GET, DIARIOS, body=amostra_api("bcb_juros_diarios/no_results.json"))
         cnpjs = [f"{numero:08d}" for numero in range(500)]
-        raspe.bcb_juros_diarios().raspar(cnpj8=cnpjs, codigo_modalidade=["204101", "215101"])
+        raspe.scraper("bcb").juros_diarios(cnpj8=cnpjs, codigo_modalidade=["204101", "215101"])
         enderecos = [chamada.request.url for chamada in responses.calls]
         assert len(enderecos) > 1
         assert max(map(len, enderecos)) <= TAMANHO_DO_ENDERECO + 1  # o "?"
@@ -178,10 +178,8 @@ class TestDiarios:
         """A página que falha não some do resultado, e sem ``debug`` a pasta sai."""
         registrar("ConsultaUnificada", "bcb_juros_diarios/page_01", FILTRO_CARTAO)
         responses.add(responses.GET, DIARIOS, status=500, body='/*{"codigo": 500, "mensagem": "Erro"}*/')
-        raspador = raspe.bcb_juros_diarios(debug=debug)
-        raspador.download_path = str(tmp_path)
         with pytest.raises(APIError):
-            raspador.raspar(**CARTAO)
+            raspe.scraper("bcb", debug=debug, download_path=str(tmp_path)).juros_diarios(**CARTAO)
         assert bool(list(tmp_path.rglob("*.json"))) == debug
 
     @responses.activate
@@ -194,7 +192,7 @@ class TestDiarios:
     def test_resposta_inesperada_levanta_apierror(self, corpo, status, motivo):
         responses.add(responses.GET, DIARIOS, body=corpo, status=status)
         with pytest.raises(APIError, match=motivo):
-            raspe.bcb_juros_diarios().raspar(cnpj8="27098060")
+            raspe.scraper("bcb").juros_diarios(cnpj8="27098060")
 
 
 class TestMensais:
@@ -203,7 +201,7 @@ class TestMensais:
         filtro = "anoMes ge '2024-01' and anoMes le '2024-01'"
         registrar("TaxasJurosMensalPorMes", "bcb_juros_mensais/page_01", filtro)
         registrar("TaxasJurosMensalPorMes", "bcb_juros_mensais/page_02", filtro, pagina=2)
-        df = raspe.bcb_juros_mensais().raspar(**JANEIRO)
+        df = raspe.scraper("bcb").juros_mensais(**JANEIRO)
         assert list(df.columns) == OutputBcbJurosMensais.colunas()
         assert len(df) == 39
         assert set(df["ano_mes"]) == {"2024-01"}
@@ -216,13 +214,13 @@ class TestMensais:
             "TaxasJurosMensalPorMes", "bcb_juros_mensais/single_page",
             f"Modalidade eq '{nome}' and cnpj8 eq '00360305'",
         )
-        df = raspe.bcb_juros_mensais().raspar(cnpj8="00360305", modalidade=nome)
+        df = raspe.scraper("bcb").juros_mensais(cnpj8="00360305", modalidade=nome)
         assert set(df["instituicao_financeira"]) == {"CAIXA ECONOMICA FEDERAL"}
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
         registrar("TaxasJurosMensalPorMes", "bcb_juros_mensais/no_results", "anoMes le '1990-12'")
-        df = raspe.bcb_juros_mensais().raspar(data_fim="1990-12-15")
+        df = raspe.scraper("bcb").juros_mensais(data_fim="1990-12-15")
         assert df.empty
         assert list(df.columns) == OutputBcbJurosMensais.colunas()
 
@@ -231,7 +229,7 @@ class TestModalidades:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_typical(self):
         registrar("ParametrosConsulta", "bcb_juros_modalidades/typical", None)
-        df = raspe.bcb_juros_modalidades().raspar()
+        df = raspe.scraper("bcb").juros_modalidades()
         assert list(df.columns) == OutputBcbJurosModalidades.colunas()
         assert len(df) == 29
         # As mensais do schema, que as taxas diárias recusam, são as da API.
@@ -243,7 +241,7 @@ class TestModalidades:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
         registrar("ParametrosConsulta", "bcb_juros_modalidades/single_page", "codigoSegmento eq '2'")
-        df = raspe.bcb_juros_modalidades().raspar(codigo_segmento="2")
+        df = raspe.scraper("bcb").juros_modalidades(codigo_segmento="2")
         assert set(df["segmento"]) == {"Pessoa Jurídica"}
 
     @responses.activate(assert_all_requests_are_fired=True)
@@ -251,7 +249,7 @@ class TestModalidades:
         registrar(
             "ParametrosConsulta", "bcb_juros_modalidades/no_results", "codigoSegmento eq '2' and tipoModalidade eq 'M'"
         )
-        df = raspe.bcb_juros_modalidades().raspar(codigo_segmento="2", tipo_modalidade="M")
+        df = raspe.scraper("bcb").juros_modalidades(codigo_segmento="2", tipo_modalidade="M")
         assert df.empty
         assert list(df.columns) == OutputBcbJurosModalidades.colunas()
 
@@ -262,7 +260,7 @@ class TestPeriodos:
         filtro = "inicioPeriodo ge '2017-05-01' and inicioPeriodo le '2017-06-30'"
         registrar("ConsultaDatas", "bcb_juros_periodos/page_01", filtro)
         registrar("ConsultaDatas", "bcb_juros_periodos/page_02", filtro, pagina=2)
-        df = raspe.bcb_juros_periodos().raspar(**MAIO_E_JUNHO)
+        df = raspe.scraper("bcb").juros_periodos(**MAIO_E_JUNHO)
         assert list(df.columns) == OutputBcbJurosPeriodos.colunas()
         assert (df["tipo_modalidade"] == "M").sum() == 2
         assert not df.duplicated().any()
@@ -270,12 +268,12 @@ class TestPeriodos:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_single_page(self):
         registrar("ConsultaDatas", "bcb_juros_periodos/single_page", "tipoModalidade eq 'D'")
-        assert set(raspe.bcb_juros_periodos().raspar(tipo_modalidade="D")["tipo_modalidade"]) == {"D"}
+        assert set(raspe.scraper("bcb").juros_periodos(tipo_modalidade="D")["tipo_modalidade"]) == {"D"}
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results(self):
         registrar("ConsultaDatas", "bcb_juros_periodos/no_results", "inicioPeriodo le '1990-12-31'")
-        df = raspe.bcb_juros_periodos().raspar(data_fim="1990-12-31")
+        df = raspe.scraper("bcb").juros_periodos(data_fim="1990-12-31")
         assert df.empty
         assert list(df.columns) == OutputBcbJurosPeriodos.colunas()
 

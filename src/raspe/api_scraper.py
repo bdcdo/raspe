@@ -19,7 +19,7 @@ atende. A base cuida do resto:
   nomes passam de camelCase a snake_case. As colunas e os tipos vêm do schema de
   saída: campo que o schema declara sem ``None`` e falta na resposta é erro.
 
-Exemplo de tabela (``raspe.camara_votos()``)::
+Exemplo de tabela (``camara.votos()``)::
 
     class ScraperCamaraVotos(CamaraAPIScraper):
         nome = "CAMARA_VOTOS"
@@ -607,7 +607,7 @@ class APIScraper(BaseScraper):
             ValidationError: Se vier mais de um id, ou nenhum quando a tabela exige um.
         """
         usados = [nome for nome in self.parametros_de_id() if kwargs.get(nome) is not None]
-        metodo = f"{type(self).__name__}.raspar()"
+        metodo = self._metodo
         if len(usados) > 1:
             raise ValidationError(f"{metodo} aceita um filtro de id por vez; vieram {usados}.")
         if usados:
@@ -638,7 +638,7 @@ class APIScraper(BaseScraper):
                 ``data_inicio`` (ver :class:`Rota`).
         """
         kwargs = super()._validar_parametros(**kwargs)
-        metodo = f"{type(self).__name__}.raspar()"
+        metodo = self._metodo
         # Texto vazio iria à API como filtro vazio, que ela ignora ou recusa. A lista faz uma consulta por item
         # (BaseScraper._raspar): a vazia não faz nenhuma, e o item repetido repetiria a consulta e as linhas.
         for nome, valor in kwargs.items():
@@ -842,7 +842,7 @@ class APIScraper(BaseScraper):
         if chave is not None and rota.padrao_id is not None:
             casados = rota.casar_id(valores[chave])
             if casados is None:
-                raise ValidationError(f"{type(self).__name__}.raspar(): '{chave}' fora do formato esperado: "
+                raise ValidationError(f"{self._metodo}: '{chave}' fora do formato esperado: "
                                       f"{valores[chave]!r}.")
             grupos = casados
             no_caminho.update(grupos)

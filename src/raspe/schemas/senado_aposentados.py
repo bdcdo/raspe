@@ -1,8 +1,8 @@
 """Schemas dos ex-senadores aposentados e dos pensionistas na API de Dados Abertos Administrativos do Senado.
 
-Servem a ``raspe.senado_senadores_aposentados()`` (os aposentados, com a remuneração),
-``raspe.senado_senadores_aposentados_regime()`` (os aposentados de um regime, IPC ou PSSC) e
-``raspe.senado_senadores_pensionistas()`` (os pensionistas de ex-senadores, pelo IPC).
+Servem a ``senado.senadores_aposentados()`` (os aposentados, com a remuneração),
+``senado.senadores_aposentados_regime()`` (os aposentados de um regime, IPC ou PSSC) e
+``senado.senadores_pensionistas()`` (os pensionistas de ex-senadores, pelo IPC).
 
 A entrada dos pensionistas, sem filtro, é a ``InputSenadoAdmSemFiltro`` das demais listas da API.
 As datas saem no texto da API, que muda de formato de uma rota para a outra. A remuneração sai como número.
