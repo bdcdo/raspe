@@ -1,14 +1,14 @@
 """Script ad-hoc para capturar samples dos órgãos da Câmara (API de Dados Abertos).
 
-Cobre ``raspe.camara_orgaos()``, ``camara_orgaos_detalhes()`` e
-``camara_orgaos_membros()``. Faz requisições reais, fora do CI, a partir da raiz
+Cobre ``camara.orgaos()``, ``camara.orgaos_detalhes()`` e
+``camara.orgaos_membros()``. Faz requisições reais, fora do CI, a partir da raiz
 do repositório:
 
     uv run python -m tests.fixtures.capture.camara_orgaos
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.camara_orgaos --saida "$saida"
 
-Sem ``--saida``, os samples vão para ``tests/camara_orgaos/samples/<fábrica>/`` e
+Sem ``--saida``, os samples vão para ``tests/camara_orgaos/samples/<tabela>/`` e
 sobrescrevem os commitados.
 
 O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12/2026:

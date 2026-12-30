@@ -1,10 +1,10 @@
 """Schemas das tabelas por proposição da Câmara na API de Dados Abertos.
 
-Servem a ``raspe.camara_proposicoes_detalhes()``, ``camara_proposicoes_autores()``,
-``camara_proposicoes_relacionadas()``, ``camara_proposicoes_temas()`` e
-``camara_proposicoes_tramitacoes()``. As tabelas não têm busca por termo: a
+Servem a ``camara.proposicoes_detalhes()``, ``camara.proposicoes_autores()``,
+``camara.proposicoes_relacionadas()``, ``camara.proposicoes_temas()`` e
+``camara.proposicoes_tramitacoes()``. As tabelas não têm busca por termo: a
 coluna ``id_proposicao`` diz de qual proposição veio cada linha. A lista de
-proposições, com busca por termo, é ``raspe.camara_proposicoes()``
+proposições, com busca por termo, é ``camara.proposicoes()``
 (:mod:`raspe.schemas.camara_proposicoes`).
 """
 
@@ -25,7 +25,7 @@ _INTEIRO_TEOR = "https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?co
 def _id_proposicao() -> Any:
     """Campo obrigatório ``id_proposicao``, que aceita valor ou lista."""
     return campo_de_ids(
-        "Identificador da proposição, como o `id` de `raspe.camara_proposicoes()`.", 2239462, obrigatorio=True
+        "Identificador da proposição, como o `id` de `camara.proposicoes()`.", 2239462, obrigatorio=True
     )
 
 

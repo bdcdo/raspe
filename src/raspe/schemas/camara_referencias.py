@@ -1,6 +1,6 @@
 """Schemas das tabelas de referência da Câmara (códigos e siglas) na API de Dados Abertos.
 
-Servem a ``raspe.camara_referencias()``: os valores válidos dos filtros das
+Servem a ``camara.referencias()``: os valores válidos dos filtros das
 demais tabelas, como os tipos de evento (``cod_tipo_evento``) e de órgão
 (``cod_tipo_orgao``), uma tabela por vez, uma área inteira ou um endereço curto.
 """

@@ -287,7 +287,7 @@ class TestResultados:
         """De abril de 2017 a outubro de 2022 a API só manda os metadados: a consulta avisa e indica a pauta."""
         _registrar("resultado/mes/20221001", "senado_sessoes_resultados/lacuna")
 
-        with pytest.warns(UserWarning, match="senado_sessoes_pauta"):
+        with pytest.warns(UserWarning, match=r"senado\.sessoes_pauta"):
             df = scraper.raspar(data_inicio="2022-10-01", data_fim="2022-10-31")
 
         assert df.empty and list(df.columns) == OutputSenadoSessoesResultados.colunas()

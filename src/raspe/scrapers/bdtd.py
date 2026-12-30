@@ -2,7 +2,8 @@
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.bdtd().raspar(pesquisa='"ensino jurídico"', campo="titulo", ano_inicio=2004, ano_fim=2014)
+    >>> bdtd = raspe.scraper("bdtd")
+    >>> df = bdtd.teses(pesquisa='"ensino jurídico"', campo="titulo", ano_inicio=2004, ano_fim=2014)
     >>> df[["tipo", "titulo", "autor", "ano", "instituicao", "link"]].head()
 """
 

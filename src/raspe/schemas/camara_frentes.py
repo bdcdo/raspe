@@ -1,8 +1,8 @@
 """Schemas das frentes parlamentares da Câmara na API de Dados Abertos.
 
-Servem a ``raspe.camara_frentes()``, ``camara_frentes_detalhes()`` e
-``camara_frentes_membros()``. O ``id`` da lista é o ``id_frente`` das demais e
-o de ``raspe.camara_deputados_frentes()``.
+Servem a ``camara.frentes()``, ``camara.frentes_detalhes()`` e
+``camara.frentes_membros()``. O ``id`` da lista é o ``id_frente`` das demais e
+o de ``camara.deputados_frentes()``.
 """
 
 from pydantic import Field
@@ -25,7 +25,7 @@ class InputCamaraPorFrente(InputBase):
     """Parâmetros de ``raspar()`` nas tabelas de uma frente (detalhes, membros)."""
 
     id_frente: int | list[int] = campo_de_ids(
-        "Identificador da frente, como o `id` de `raspe.camara_frentes()`.", 55703, obrigatorio=True
+        "Identificador da frente, como o `id` de `camara.frentes()`.", 55703, obrigatorio=True
     )
 
 
@@ -63,7 +63,7 @@ class OutputCamaraFrentesDetalhes(OutputCamaraFrentes, _PorFrente):
         examples=["https://www.camara.leg.br/internet/deputado/Frente_Parlamentar/55703-integra.pdf"],
     )
     coordenador_id: int | None = Field(
-        description="Coordenador, o `id` de `raspe.camara_deputados()`, ou nulo.", examples=[220686]
+        description="Coordenador, o `id` de `camara.deputados()`, ou nulo.", examples=[220686]
     )
     coordenador_uri: str | None = Field(description="Coordenador na API.", examples=[f"{API_CAMARA}/deputados/220686"])
     coordenador_nome: str | None = Field(description="Nome do coordenador.", examples=["Duarte Jr."])
@@ -80,12 +80,12 @@ class OutputCamaraFrentesDetalhes(OutputCamaraFrentes, _PorFrente):
 
 
 class OutputCamaraFrentesMembros(OutputCamaraDeputados, _PorFrente):
-    """Deputados de uma frente (``/frentes/{id}/membros``): as colunas de ``raspe.camara_deputados()`` e o papel."""
+    """Deputados de uma frente (``/frentes/{id}/membros``): as colunas de ``camara.deputados()`` e o papel."""
 
     # O pydantic aceita alargar o campo herdado; o ty, que o lê como atributo, não.
     id: int | None = Field(  # ty: ignore[incompatible-attribute-override]
         default=None,
-        description="Identificador do deputado: o `id` de `raspe.camara_deputados()` e o `id_deputado` das tabelas "
+        description="Identificador do deputado: o `id` de `camara.deputados()` e o `id_deputado` das tabelas "
         "por deputado. A API manda nulo nas frentes das legislaturas 52 e 53, que só listam o coordenador, e em "
         "alguns membros da 56.",
         examples=[74041],

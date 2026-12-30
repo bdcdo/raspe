@@ -1,4 +1,4 @@
-"""Script ad-hoc para capturar samples da BDTD (``raspe.bdtd()``).
+"""Script ad-hoc para capturar samples da BDTD (``bdtd.teses()``).
 
 Faz requisições reais, fora do CI, a partir da raiz do repositório:
 

@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.cfm().raspar()``: normas do CFM e dos CRMs."""
+"""Schemas de ``cfm.normas()``: normas do CFM e dos CRMs."""
 
 from typing import Annotated, ClassVar, Literal
 

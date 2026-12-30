@@ -3,7 +3,7 @@
 Roda como módulo, da raiz do repositório:
 ``python -m tests.fixtures.capture.senado_composicoes [--saida PASTA]``.
 
-Sem ``--saida``, os samples vão para ``tests/senado_composicoes/samples/<fábrica>/`` e sobrescrevem
+Sem ``--saida``, os samples vão para ``tests/senado_composicoes/samples/<tabela>/`` e sobrescrevem
 os commitados. Capturados em 2026-12-26, com o número de colegiados de cada resposta:
 
 - ``senado_comissoes_tipo/``: ``permanente`` (16), ``cpi`` (2), ``temporaria`` (3) e ``no_results``

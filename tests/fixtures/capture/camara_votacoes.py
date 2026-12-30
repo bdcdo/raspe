@@ -1,14 +1,14 @@
 """Script ad-hoc para capturar samples das votações da Câmara (API de Dados Abertos).
 
-Cobre ``raspe.camara_votacoes()``, ``camara_votacoes_detalhes()``,
-``camara_votos()`` e ``camara_orientacoes()``. Faz requisições reais, fora do
+Cobre ``camara.votacoes()``, ``camara.votacoes_detalhes()``,
+``camara.votos()`` e ``camara.orientacoes()``. Faz requisições reais, fora do
 CI, a partir da raiz do repositório:
 
     uv run python -m tests.fixtures.capture.camara_votacoes
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.camara_votacoes --saida "$saida"
 
-Sem ``--saida``, os samples vão para ``tests/camara_votacoes/samples/<fábrica>/``
+Sem ``--saida``, os samples vão para ``tests/camara_votacoes/samples/<tabela>/``
 e sobrescrevem os commitados. As requisições saem da sessão, da rota e da query
 dos próprios raspadores.
 

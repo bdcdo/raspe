@@ -1,4 +1,4 @@
-"""Contratos offline de ``raspe.senado_documentos()``.
+"""Contratos offline de ``senado.documentos()``.
 
 Samples reais, de ``tests/fixtures/capture/senado_processos_detalhes.py``.
 """

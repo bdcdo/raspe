@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.bdtd().raspar()``: teses e dissertações da BDTD, do IBICT."""
+"""Schemas de ``bdtd.teses()``: teses e dissertações da BDTD, do IBICT."""
 
 from typing import Annotated, Literal
 

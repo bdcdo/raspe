@@ -1,4 +1,4 @@
-"""Contratos offline de ``raspe.drj()``.
+"""Contratos offline de ``receita.decisoes_drj()``.
 
 Os samples são respostas reais do portal, gravadas por ``python -m tests.fixtures.capture.drj``
 em páginas de 100 atos, e com as ementas cortadas.

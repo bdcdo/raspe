@@ -1,4 +1,4 @@
-"""Contratos offline de ``raspe.bdtd()``.
+"""Contratos offline de ``bdtd.teses()``.
 
 Os samples são respostas reais da API da BDTD, gravadas por ``python -m tests.fixtures.capture.bdtd``.
 """
