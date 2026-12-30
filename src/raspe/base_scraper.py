@@ -35,7 +35,7 @@ import requests
 from tqdm import tqdm
 
 from raspe.abstract_scraper import AbstractScraper
-from raspe.corpo_json import exigir_json
+from raspe.corpo_json import TRECHO, exigir_json
 from raspe.exceptions import APIError, CaptchaError, RateLimitError, ScraperError
 from raspe.intervalo import IntervaloEntrePedidos
 from raspe.utils import dividir_periodo, nivel_de_pilha_fora_do_pacote, start_session
@@ -73,6 +73,8 @@ class BaseScraper(AbstractScraper):
     coluna_id: ClassVar[str | tuple[str, ...] | None] = None
     # Como o aviso de contagem chama os registros da fonte (ver _conferir_total).
     unidade: ClassVar[str] = "registros"
+    # Se o POST leva a consulta em JSON, e não como formulário.
+    envia_json: ClassVar[bool] = False
 
     @classmethod
     def colunas_id(cls) -> list[str]:
@@ -340,10 +342,10 @@ class BaseScraper(AbstractScraper):
         )
 
     def _levantar_se_recusada(self, r0: requests.Response) -> None:
-        """Levanta ``APIError`` se a API recusou a consulta, com o motivo de :meth:`_motivo_da_recusa`.
+        """Levanta ``APIError`` se a fonte recusou a consulta, com o motivo de :meth:`_motivo_da_recusa`.
 
         Args:
-            r0: Resposta da página 1.
+            r0: Resposta de uma página.
 
         Raises:
             APIError: Se o status for de erro (400 ou mais).
@@ -351,15 +353,15 @@ class BaseScraper(AbstractScraper):
         if r0.status_code < 400:
             return
         raise APIError(
-            f"{self.nome_buscador}: a API recusou a consulta (HTTP {r0.status_code}): {self._motivo_da_recusa(r0)}",
+            f"{self._metodo}: a fonte recusou a consulta (HTTP {r0.status_code}): {self._motivo_da_recusa(r0)}",
             status_code=r0.status_code,
             response_text=r0.text,
         )
 
     def _motivo_da_recusa(self, r0: requests.Response) -> Any:
-        """A explicação da API para o erro.
+        """A explicação da fonte para o erro.
 
-        Serve às APIs que respondem o erro em JSON com o campo ``detail``; sem ele, devolve o corpo.
+        Serve às APIs que respondem o erro em JSON com o campo ``detail``; sem ele, devolve o começo do corpo.
         A fonte com outro formato sobrescreve este método.
 
         Args:
@@ -371,7 +373,7 @@ class BaseScraper(AbstractScraper):
         try:
             return r0.json()['detail']
         except (ValueError, KeyError, TypeError):
-            return r0.text
+            return r0.text[:TRECHO]
 
     def _download_data(self, **kwargs) -> str:
         """Pede a página 1, conta as páginas por ela e baixa as de ``paginas``.
@@ -437,8 +439,9 @@ class BaseScraper(AbstractScraper):
 
         Raises:
             RateLimitError: Se o rate limit (429) persistir após todas as tentativas.
-            APIError: Se o erro de servidor (5xx) persistir após todas as tentativas.
-            requests.RequestException: Se uma página falhar com outro erro HTTP ou de rede.
+            APIError: Se o erro de servidor (5xx) persistir após todas as tentativas, ou se a fonte
+                recusar uma página com outro erro HTTP.
+            requests.RequestException: Se uma página falhar com erro de rede.
         """
         self.logger.debug("Definindo paginas")
         paginas = self._set_paginas(paginas, n_pags)
@@ -469,7 +472,7 @@ class BaseScraper(AbstractScraper):
 
                     r = self._request_with_retry(query_atual)
                 self.logger.debug(f"Response status: {r.status_code}")
-                r.raise_for_status()
+                self._levantar_se_recusada(r)
                 file_name = f"{download_dir}/{self.nome_buscador}_{pag:05d}.{self.type.lower()}"
                 self._gravar_pagina(r, file_name)
                 self.logger.debug(f"Arquivo salvo: {file_name}")
@@ -547,8 +550,8 @@ class BaseScraper(AbstractScraper):
         if self.api_method == 'POST':
             r = self.session.post(
                 self.api_base,
-                data=query_atual,
-                timeout=self.timeout
+                timeout=self.timeout,
+                **{'json' if self.envia_json else 'data': query_atual},
             )
         elif self.api_method == 'GET':
             r = self.session.get(

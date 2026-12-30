@@ -44,12 +44,17 @@ class TestRasparContract:
         assert df["conteudo"].tolist() == esperados
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_single_page_formato_desconhecido_sai_nulo(self, scraper):
-        responses.add(responses.GET, f"{API}/1", body=b"\xd0\xcf\x11\xe0", content_type="application/msword")
+    @pytest.mark.parametrize(
+        ("corpo", "formato"), [(b"outra coisa", None), (b"PK\x03\x04mimetype", "zip"), (b"\xd0\xcf\x11\xe0", "doc")]
+    )
+    def test_single_page_formato_fora_do_comum(self, scraper, corpo, formato):
+        """O ZIP que não é DOCX não sai como ``docx``."""
+        responses.add(responses.GET, f"{API}/1", body=corpo, content_type="application/msword")
 
         df = scraper.raspar(codigo_pronunciamento=1)
 
-        assert df["formato"].isna().all() and df["conteudo"].tolist() == [b"\xd0\xcf\x11\xe0"]
+        assert df["formato"].dropna().tolist() == ([formato] if formato else [])
+        assert df["conteudo"].tolist() == [corpo]
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_no_results_404_da_linha_com_conteudo_nulo(self, scraper, mocker):

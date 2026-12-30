@@ -26,28 +26,17 @@ from ..schemas.camara_proposicoes_inteiro_teor import (
     InputCamaraProposicoesInteiroTeor,
     OutputCamaraProposicoesInteiroTeor,
 )
-from ..utils import API_CAMARA, nivel_de_pilha_fora_do_pacote
+from ..utils import API_CAMARA, FORMATOS_DE_ARQUIVO, formato_do_arquivo, nivel_de_pilha_fora_do_pacote
 
-# Começo do arquivo -> formato. O DOC é um contêiner OLE2.
-_FORMATOS = {b"%PDF-": "pdf", b"PK\x03\x04": "zip", b"\xd0\xcf\x11\xe0": "doc", b"{\\rtf": "rtf"}
 _REDIRECIONA_AO_DIARIO = re.compile(
     rb"""http-equiv=["']?refresh["']?[^>]*?url=(https?://imagem\.camara\.(?:gov|leg)\.br/[^"'>]+)""", re.IGNORECASE
 )
 _NAO_ENCONTRADO = "Inteiro teor não encontrado".encode()
 
 
-def _formato(corpo: bytes) -> str | None:
-    """O formato do arquivo, pelos primeiros bytes; ``None`` se não é um dos conhecidos."""
-    formato = next((nome for comeco, nome in _FORMATOS.items() if corpo.startswith(comeco)), None)
-    if formato == "zip" and b"word/document.xml" in corpo:
-        return "docx"
-    # Os leitores de PDF aceitam o cabeçalho em qualquer ponto dos primeiros 1.024 bytes.
-    return formato or ("pdf" if b"%PDF-" in corpo[:1024] else None)
-
-
 def _ler_resposta(corpo: bytes) -> dict[str, Any] | None:
     """A linha do que o site respondeu; ``None`` se não é nenhuma das respostas conhecidas."""
-    if formato := _formato(corpo):
+    if formato := formato_do_arquivo(corpo):
         return {'situacao': 'arquivo', 'formato': formato, 'conteudo': corpo}
     if diario := _REDIRECIONA_AO_DIARIO.search(corpo):
         return {'situacao': 'diario', 'url_diario': html.unescape(diario[1].decode("utf-8", "replace"))}
@@ -157,7 +146,7 @@ class ScraperCamaraProposicoesInteiroTeor(DocumentoPorId):
         """A linha do que já está em ``pasta`` para o endereço; ``None`` se falta ou não pode ser lido."""
         if self.pasta is None:
             return None
-        for formato in (*_FORMATOS.values(), "docx", "html"):
+        for formato in (*FORMATOS_DE_ARQUIVO, "html"):
             caminho = self.pasta / f"{self._codteor(url)}.{formato}"
             if not caminho.is_file():
                 continue

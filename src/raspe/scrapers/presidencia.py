@@ -71,7 +71,7 @@ class ScraperPresidencia(BaseScraper, HTMLScraper):
 
     def _find_n_pags(self, r0) -> int:
         # Erros 429 e 5xx são tratados automaticamente pelo BaseScraper._request_with_retry()
-        r0.raise_for_status()
+        self._levantar_se_recusada(r0)
 
         r0s = self.soup_it(r0.content)
         h4_tag = r0s.find('h4')

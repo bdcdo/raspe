@@ -2058,7 +2058,7 @@ Schema: `OutputSenadoDiscursosArquivo`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `codigo_pronunciamento` | inteiro | Pronunciamento pedido em `codigo_pronunciamento`. | 510287 |
-| `formato` | texto ou nulo | Formato do arquivo, visto no conteúdo: `docx` ou `rtf` (a API chama todos de `.rtf`). Nulo sem o arquivo ou em outro formato. | docx |
+| `formato` | texto ou nulo | Formato do arquivo, visto no conteúdo: em geral `docx` ou `rtf` (a API chama todos de `.rtf`); também `doc`, `pdf` ou `zip`. Nulo sem o arquivo ou em outro formato. | docx |
 | `conteudo` | bytes ou nulo | O arquivo inteiro, em bytes; nulo quando a API responde 404 (sem o texto). | b'{\\rtf1' |
 
 ## `senado.discursos_texto()`

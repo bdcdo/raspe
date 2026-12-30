@@ -5,6 +5,7 @@ import os
 from typing import Any, Literal
 
 import pandas as pd
+import requests
 
 from ..base_scraper import BaseScraper
 from ..exceptions import APIError, APIKeyError
@@ -192,6 +193,20 @@ class ScraperNYT(BaseScraper):
 
         return params
 
+    def _levantar_se_recusada(self, r0: requests.Response) -> None:
+        """Explica o 401, que é da chave; os demais erros seguem a regra comum.
+
+        Raises:
+            APIKeyError: Se a API key for inválida ou expirada (401).
+            APIError: Se o status for outro de erro.
+        """
+        if r0.status_code == 401:
+            raise APIKeyError(
+                "API key inválida ou expirada. Verifique sua chave em:\n"
+                "https://developer.nytimes.com/my-apps"
+            )
+        super()._levantar_se_recusada(r0)
+
     def _find_n_pags(self, r0) -> int:
         """Extrai o número total de páginas da resposta da página 1.
 
@@ -210,18 +225,7 @@ class ScraperNYT(BaseScraper):
             Erros 429 (rate limit) e 5xx são tratados automaticamente pelo
             BaseScraper._request_with_retry() antes de chegar aqui.
         """
-        if r0.status_code == 401:
-            raise APIKeyError(
-                "API key inválida ou expirada. Verifique sua chave em:\n"
-                "https://developer.nytimes.com/my-apps"
-            )
-
-        if r0.status_code >= 400:
-            raise APIError(
-                f"Erro na API do NYT: {r0.status_code}",
-                status_code=r0.status_code,
-                response_text=r0.text
-            )
+        self._levantar_se_recusada(r0)
 
         try:
             data = r0.json()

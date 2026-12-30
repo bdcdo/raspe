@@ -149,6 +149,14 @@ class TestRasparContract:
         with pytest.raises(APIKeyError, match="API key inválida"):
             scraper.raspar(pesquisa="test")
 
+    @responses.activate(registry=registries.OrderedRegistry)
+    def test_api_key_recusada_na_pagina_2_tambem_levanta_apikeyerror(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        responses.add(responses.GET, API_URL, body=load_sample_bytes("nyt", "raspar/page_01.json"))
+        responses.add(responses.GET, API_URL, status=401)
+        with pytest.raises(APIKeyError, match="API key inválida"):
+            scraper.raspar(pesquisa="test")
+
     @responses.activate
     def test_status_400_levanta_apierror(self, scraper, mocker):
         """Status >= 400 (não 401) → APIError."""

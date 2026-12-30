@@ -84,7 +84,7 @@ class ScraperIpea(BaseScraper, HTMLScraper):
 
     def _find_n_pags(self, r0) -> int:
         # Erros 429 e 5xx são tratados automaticamente pelo BaseScraper._request_with_retry()
-        r0.raise_for_status()
+        self._levantar_se_recusada(r0)
 
         r0s = self.soup_it(r0.content)
         # "Resultado de 1 a 10 de <strong>3193</strong>"
