@@ -94,7 +94,8 @@ def _tabela(schema: type[OutputRaiz]) -> list[str]:
     linhas = ["| Coluna | Tipo | Descrição | Exemplo |", "| --- | --- | --- | --- |"]
     for coluna in schema.colunas():
         campo = schema.model_fields[coluna]
-        exemplo = _celula(campo.examples[0]) if campo.examples else ""
+        # O asterisco da máscara de CPF viraria negrito; as descrições o trazem entre crases, que não pedem escape.
+        exemplo = _celula(campo.examples[0]).replace("*", "\\*") if campo.examples else ""
         linhas.append(
             f"| `{coluna}` | {descrever_tipo(campo.annotation)} | {_celula(campo.description or '')} | {exemplo} |"
         )

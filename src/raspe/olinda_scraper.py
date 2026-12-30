@@ -4,7 +4,9 @@ O Olinda publica cada serviço (taxas de juros, expectativas de mercado, PTAX, P
 uma API OData própria, com a especificação em ``$metadata``. A tabela herda de
 :class:`OlindaAPIScraper`, diz o serviço e a versão e declara as rotas como as demais tabelas
 das APIs (:mod:`raspe.api_scraper`). O que muda é o que vai em ``Rota.filtros``: a condição
-OData, com ``{}`` no lugar do valor::
+OData, com ``{}`` no lugar do valor, ou ``{dia}`` na coluna que a especificação declara ``Edm.Date``,
+que a API só compara com a data sem aspas. A função com parâmetro leva o valor no caminho
+(``/Processos(dataBase='{id}')``)::
 
     class ScraperBcbJurosDiarios(OlindaAPIScraper):
         nome = "BCB_JUROS_DIARIOS"
@@ -159,7 +161,7 @@ class OlindaAPIScraper(APIScraper):
             if not _tem_valor(valor):
                 continue
             itens = valor if isinstance(valor, list) else [valor]
-            alternativas = " or ".join(modelo.format(literal_odata(item)) for item in itens)
+            alternativas = " or ".join(modelo.format(literal_odata(item), dia=item) for item in itens)
             condicoes.append(f"({alternativas})" if len(itens) > 1 else alternativas)
         if condicoes:
             query['$filter'] = " and ".join(condicoes)

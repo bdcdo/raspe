@@ -8,6 +8,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as sanções e a supervisão do Banco Central, pela API oficial de dados abertos: `bcb.penalidades()` (as
+  dos processos sancionadores, nas duas instâncias, com decisão desde 2013), `bcb.inabilitados()`, `bcb.proibidos()`,
+  `bcb.multas()` (totais por ano e infração), `bcb.regimes_resolucao()` (liquidações extrajudiciais e outros regimes
+  em curso), `bcb.processos_autorizacao()` (pedidos em aberto num mês) e `bcb.processos_autorizacao_situacao()`.
 - Adicionadas as taxas de juros por instituição financeira do Banco Central, pela API oficial de dados abertos:
   `bcb.juros_diarios()` (janelas de cinco dias úteis, desde 2012), `bcb.juros_mensais()` (financiamento
   imobiliário), `bcb.juros_modalidades()` e `bcb.juros_periodos()`. A lista de modalidades ou de

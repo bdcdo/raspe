@@ -224,12 +224,14 @@ dos valores) e escreva o que achou na docstring.
 
 As tabelas do Banco Central (plataforma Olinda, OData) herdam de `OlindaAPIScraper`
 ([`src/raspe/olinda_scraper.py`](src/raspe/olinda_scraper.py)) e declaram `servico` e `versao`. Em
-`filtros`, o parâmetro liga à condição OData, com `{}` no lugar do valor (`"cnpj8": "cnpj8 eq {}"`); a base
+`filtros`, o parâmetro liga à condição OData, com `{}` no lugar do valor (`"cnpj8": "cnpj8 eq {}"`), ou
+`{dia}` na coluna `Edm.Date`, que a API só compara com a data sem aspas; a base
 junta as condições no `$filter`, e a lista vira um `or` na mesma consulta (`campo_de_ids(..., numa_consulta=True)`).
 A rota paginada declara em `fixos` um `$orderby` sem empates, e a tabela, `coluna_id`: a API não informa o
 total, e cada página começa no último registro da anterior, para acusar a base que mudou no meio. A
 especificação de cada serviço é o `$metadata`: a cópia vai em `tests/apis/`, e o serviço, em `SWAGGERS`, no
-teste de cobertura. A base ainda não atende as funções com parâmetro obrigatório (`/Funcao(p=@p)`).
+teste de cobertura. A função com parâmetro obrigatório é uma rota pelo id, com o valor no caminho
+(`{"mes": Rota("/Funcao(dataBase='{id}')")}`), e a lista faz uma consulta por item.
 
 ### 4. Ligações
 
