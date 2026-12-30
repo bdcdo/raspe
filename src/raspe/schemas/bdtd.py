@@ -1,10 +1,10 @@
 """Schemas de ``bdtd.teses()``: teses e dissertações da BDTD, do IBICT."""
 
+import re
 from typing import Annotated, Literal
 
 from pydantic import BeforeValidator, Field, model_validator
 
-from ..utils import montar_busca
 from .base import OutputBase, PaginasMixin, PesquisaComOperadoresMixin, na_grafia_do_portal
 
 CampoDaBusca = Literal["todos", "titulo", "autor", "assunto"]
@@ -35,8 +35,9 @@ class InputBDTD(PaginasMixin, PesquisaComOperadoresMixin):
 
     @classmethod
     def _conferir_termo(cls, termo: str) -> None:
-        """Recusa também o termo só com pontuação solta, que iria vazio e traria a base inteira."""
-        if termo.strip() and not montar_busca(termo):
+        """Recusa também o termo sem letra nem número: ``*`` ou ``-`` trariam a base inteira."""
+        super()._conferir_termo(termo)
+        if termo.strip() and not re.search(r'\w', termo):
             raise ValueError(f"a busca {termo!r} não tem nenhuma palavra.")
 
     @model_validator(mode="after")

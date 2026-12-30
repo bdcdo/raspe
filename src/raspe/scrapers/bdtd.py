@@ -29,10 +29,13 @@ _TIPOS = {formato: tipo for tipo, formato in _FORMATOS.items()}
 # ID, Lattes ou ORCID trazem documentos deles, até CPF, e não casam.
 _ORIENTADOR = re.compile(r"dc\.contributor\.advisor\d*\..+")
 _COORIENTADOR = re.compile(r"dc\.contributor\.advisor-?co\d*\..+")
-# As demais chaves de ``rawData`` que viram coluna.
+# Coluna -> chave de ``rawData`` com a lista de textos que ela junta.
+_LISTAS = {
+    "autor": "author", "programa": "dc.publisher.program.fl_str_mv", "assuntos": "topic", "idioma": "language",
+}
+# As demais chaves que viram coluna: o que não está aqui, nem casa com os orientadores, sai antes da leitura.
 _LIDAS = {
-    "id", "format", "title", "author", "publishDate", "instname_str", "instacron_str",
-    "dc.publisher.program.fl_str_mv", "topic", "language", "description", "url",
+    *_LISTAS.values(), "id", "format", "title", "publishDate", "instname_str", "instacron_str", "description", "url",
 }
 
 
@@ -47,13 +50,14 @@ def _nomes(dados: dict[str, Any], chave: re.Pattern[str]) -> str | None:
 
 
 def _so_as_lidas(corpo: Any) -> Any:
-    """Tira de cada trabalho da resposta as chaves que o raspador não lê, entre elas as dos documentos."""
-    for registro in corpo.get('records', []):
-        registro['rawData'] = {
-            chave: valor for chave, valor in registro['rawData'].items()
+    """Copia a resposta sem as chaves que o raspador não lê, entre elas as dos documentos."""
+    return {**corpo, 'records': [
+        {**registro, 'rawData': {
+            chave: valor for chave, valor in (registro.get('rawData') or {}).items()
             if chave in _LIDAS or _ORIENTADOR.fullmatch(chave) or _COORIENTADOR.fullmatch(chave)
-        }
-    return corpo
+        }}
+        for registro in corpo.get('records', [])
+    ]}
 
 
 class ScraperBDTD(BaseScraper):
@@ -158,21 +162,18 @@ class ScraperBDTD(BaseScraper):
     def _parse_trabalho(self, dados: dict[str, Any]) -> dict[str, Any]:
         """Lê um registro de ``rawData``: textos soltos em umas chaves, listas em outras."""
         formato = dados['format'][0]
-        links = dados.get('url') or []
+        links = list(dict.fromkeys(link for url in dados.get('url') or [] if (link := url.strip())))
         return {
             'id': dados['id'],
             'tipo': _TIPOS.get(formato, formato),
             'titulo': _juntar([dados.get('title') or ""]),
-            'autor': _juntar(dados.get('author')),
             'orientador': _nomes(dados, _ORIENTADOR),
             'coorientador': _nomes(dados, _COORIENTADOR),
             'ano': next((int(ano) for ano in dados.get('publishDate') or [] if re.fullmatch(r"\d{4}", ano)), None),
             'instituicao': dados.get('instname_str'),
             'sigla_instituicao': dados.get('instacron_str'),
-            'programa': _juntar(dados.get('dc.publisher.program.fl_str_mv')),
-            'assuntos': _juntar(dados.get('topic')),
-            'idioma': _juntar(dados.get('language')),
             'resumo': _juntar([dados.get('description') or ""]),
             'link': links[0] if links else None,
             'outros_links': _juntar(links[1:], " "),
+            **{coluna: _juntar(dados.get(chave)) for coluna, chave in _LISTAS.items()},
         }

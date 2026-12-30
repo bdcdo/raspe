@@ -114,7 +114,7 @@ def test_query(scraper, parametros, lookfor, filtros):
 
 @pytest.mark.parametrize("parametros", [
     {}, {"campo": "titulo"}, {"pesquisa": '"ensino jurídico'}, {"pesquisa": "ensino AND"},
-    {"pesquisa": "-"}, {"pesquisa": ["ensino", "."]},
+    {"pesquisa": "-"}, {"pesquisa": ["ensino", "."]}, {"pesquisa": "*"}, {"pesquisa": '""'},
     {"pesquisa": "x", "tipo": "monografia"}, {"pesquisa": "x", "ano_inicio": 2014, "ano_fim": 2004},
 ])
 @responses.activate
@@ -134,6 +134,18 @@ def test_documentos_nao_vao_para_o_disco(tmp_path):
     assert len(scraper.raspar(pesquisa=TEXTO, campo="titulo")) == 14
     pagina, = tmp_path.rglob("*.json")
     assert "DOCUMENTO" not in pagina.read_text("utf-8")
+
+
+@responses.activate
+def test_registro_sem_dados_sai_com_aviso():
+    """Um registro defeituoso não pode derrubar a coleta das demais páginas."""
+    amostra = json.loads(load_sample("bdtd", "raspar/single_page.json"))
+    del amostra["records"][0]["rawData"]
+    _registrar(amostra, lookfor=TEXTO, type="Title")
+    with pytest.warns(UserWarning) as avisos:
+        df = ScraperBDTD(debug=False).raspar(pesquisa=TEXTO, campo="titulo")
+    assert len(df) == 13
+    assert any("1 de 14 itens não puderam ser lidos" in str(aviso.message) for aviso in avisos)
 
 
 class TestTrabalho:
@@ -161,5 +173,5 @@ class TestTrabalho:
         assert [linha[c] for c in ("link", "outros_links", "assuntos", "ano", "resumo", "titulo")] == [None] * 6
 
     def test_mais_de_um_link(self):
-        linha = self._ler(url=["http://a", "http://b", "http://c"])
+        linha = self._ler(url=["", "http://a", "http://b", "http://a", "http://c"])
         assert (linha["link"], linha["outros_links"]) == ("http://a", "http://b http://c")

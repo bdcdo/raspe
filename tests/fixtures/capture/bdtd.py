@@ -36,11 +36,12 @@ CENARIOS = (
 @enxugar_json
 def _so_o_que_se_le(resposta: dict) -> dict:
     """Tira de cada registro as chaves que o raspador não lê e corta o resumo."""
-    for registro in _so_as_lidas(resposta).get("records", []):
+    enxuta = _so_as_lidas(resposta)
+    for registro in enxuta["records"]:
         dados = registro["rawData"]
         if dados.get("description"):
             dados["description"] = dados["description"][:MAX_RESUMO]
-    return resposta
+    return enxuta
 
 
 class _ComRetry(ScraperBDTD):
