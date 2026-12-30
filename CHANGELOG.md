@@ -10,6 +10,14 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ### Adicionado
 - Adicionado `camara.proposicoes_busca()`, a busca de proposições do site da Câmara, que procura também no inteiro
   teor, com a situação, os autores, os relatores e os trechos em que o termo aparece (#197).
+- Adicionadas as taxas de juros por instituição financeira do Banco Central, pela API oficial de dados abertos:
+  `bcb.juros_diarios()` (janelas de cinco dias úteis, desde 2012), `bcb.juros_mensais()` (financiamento
+  imobiliário), `bcb.juros_modalidades()` e `bcb.juros_periodos()`. A lista de modalidades ou de
+  instituições vai numa consulta só (ou em poucas, se for muito longa).
+- Adicionado `corteidh.casos()`, com os casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento
+  de sentença e os já arquivados: país, data e número da sentença, resoluções e endereços dos documentos. Filtra por
+  `pais`, `caso` e período e, com `baixar_pdfs=True`, baixa os PDFs das sentenças e das resoluções. As listas e os PDFs
+  ficam num cache local, e as chamadas seguintes baixam só o que falta. Casos sem supervisão não entram.
 - Adicionado `carf.acordaos()`, com os acórdãos do CARF e dos antigos Conselhos de Contribuintes (ementa, decisão e
   todos os filtros do portal), e `carf.inteiro_teor()`, com o PDF do inteiro teor em bytes. `exportacao=True`
   traz até 100 mil acórdãos num pedido só. Um aviso lembra que o filtro de data deixa de fora os acórdãos que o
@@ -416,6 +424,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigido `camara.mesa()`, que omitia sem aviso as legislaturas sem Mesa na API. A 51ª (1999 a 2003) agora sai
+  do arquivo `legislaturasMesas`, e um aviso diz quais das pedidas os dados abertos não têm (as anteriores a 1999) (#198).
+- Corrigido o rate limit (429) persistente com `Retry-After` em data, que levantava `ValueError` em vez de
+  `RateLimitError`.
 - Corrigida a busca por lista em que nenhum valor deu resultado e o rate limit (429) parou a coleta: sobe o
   `RateLimitError`, e não o erro de um valor anterior.
 - Corrigido `raspe.expand()`, que cortava em silêncio os termos de mais de uma palavra: `"inteligência artificial E

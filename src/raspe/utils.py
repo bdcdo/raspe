@@ -22,6 +22,8 @@ API_SENADO = "https://legis.senado.leg.br/dadosabertos"
 # API de Dados Abertos Administrativos do Senado (gastos e benefícios dos senadores, servidores, contratos).
 # A raiz para antes da versão: quase tudo está em /v1, mas a lista de senadores com links (HATEOAS), em /v2.
 API_SENADO_ADM = "https://adm.senado.gov.br/adm-dadosabertos/api"
+# Serviços de dados abertos do Banco Central (juros, expectativas, PTAX, Pix...), um por caminho.
+API_OLINDA = "https://olinda.bcb.gov.br/olinda/servico"
 # Arquivos anuais da Câmara (``camara.arquivos()``); a cota parlamentar fica em outro endereço.
 ARQUIVOS_CAMARA = "https://dadosabertos.camara.leg.br/arquivos"
 COTAS_CAMARA = "https://www.camara.leg.br/cotas"

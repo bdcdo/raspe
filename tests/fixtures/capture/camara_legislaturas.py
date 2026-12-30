@@ -20,11 +20,15 @@ O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12
 - ``camara_lideres/no_results.json`` — 51ª legislatura (sem dados antes da 52ª): 0.
 - ``camara_mesa/legislatura_01.json`` e ``legislatura_02.json`` — 57ª (22) e 53ª (24).
 - ``camara_mesa/no_results.json`` — 51ª: 0.
+- ``camara_mesa/legislaturasMesas.csv`` — o arquivo que completa a API, só com a 51ª (23 linhas de 177, em 27/12/2026).
 """
 
+import shutil
+from pathlib import Path
 
+from raspe.scrapers.camara_arquivos import ScraperCamaraArquivos
 from raspe.scrapers.camara_legislaturas import ScraperCamaraLegislaturas, ScraperCamaraLideres, ScraperCamaraMesa
-from tests.fixtures.capture._util import capturar_tabela, pasta_saida
+from tests.fixtures.capture._util import capturar_tabela, csv_enxuto, pasta_saida
 
 LEGISLATURAS = (
     ("single_page.json", {}, 1),
@@ -43,11 +47,23 @@ MESA = (
 )
 
 
+def _arquivo_das_mesas(saida: Path) -> None:
+    """Baixa ``legislaturasMesas.csv`` com o código do raspador e grava só a 51ª legislatura."""
+    pasta = Path(ScraperCamaraArquivos(debug=False)._download_data(arquivo="legislaturasMesas"))
+    try:
+        corpo = (pasta / "legislaturasMesas.csv").read_bytes()
+    finally:
+        shutil.rmtree(pasta)
+    enxuto = csv_enxuto(corpo, lambda linhas: [linha for linha in linhas if linha["idLegislatura"] == "51"])
+    (saida / "camara_mesa" / "legislaturasMesas.csv").write_bytes(enxuto)
+
+
 def main() -> None:
     saida = pasta_saida(__file__, __doc__)
     capturar_tabela(ScraperCamaraLegislaturas, LEGISLATURAS, saida)
     capturar_tabela(ScraperCamaraLideres, LIDERES, saida)
     capturar_tabela(ScraperCamaraMesa, MESA, saida)
+    _arquivo_das_mesas(saida)
 
 
 if __name__ == "__main__":
