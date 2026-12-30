@@ -18,6 +18,7 @@ from .bcb_juros import (
     ScraperBcbJurosModalidades,
     ScraperBcbJurosPeriodos,
 )
+from .bdtd import ScraperBDTD
 from .camara import ScraperCamaraDeputados
 from .camara_arquivos import ScraperCamaraArquivos
 from .camara_deputados import (
@@ -98,6 +99,7 @@ from .inpi import (
 )
 from .ipea import IpeaScraper, ScraperIpea
 from .nyt import ScraperNYT
+from .ojs import ScraperOJS
 from .presidencia import ScraperPresidencia
 from .receita import ScraperReceita
 from .receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
@@ -292,6 +294,7 @@ __all__ = [
     "ScraperCamaraVotacoes",
     "ScraperCamaraVotacoesDetalhes",
     "ScraperCamaraVotos",
+    "ScraperBDTD",
     "ScraperCapes",
     "ScraperCapesDocentes",
     "ScraperCarf",
@@ -299,6 +302,7 @@ __all__ = [
     "ScraperCFM",
     "ScraperCorteIDH",
     "ScraperDRJ",
+    "ScraperOJS",
     "ScraperFolha",
     "ScraperIbamaAutos",
     "ScraperINPIMarcas",

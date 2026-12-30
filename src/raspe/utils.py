@@ -4,6 +4,7 @@ import os
 import re
 import time
 import warnings
+from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
@@ -258,6 +259,49 @@ def montar_busca(texto: str, *, so_negacao: bool = True, ligacao: str = " AND ")
         return " OR ".join(escritas)
 
     return ler_grupo()
+
+
+def avaliar_busca(texto: str, aparece: Callable[[str], bool]) -> bool:
+    """Diz se um registro atende à busca, para as fontes que entregam tudo e deixam o filtro para nós.
+
+    Lê a busca com as regras de :func:`montar_busca`: palavras soltas têm de aparecer todas, e o
+    ``AND`` vale antes do ``OR``.
+
+    Args:
+        texto: Texto da busca; em branco, todo registro atende.
+        aparece: Diz se um termo, ou uma frase com as aspas, está no registro.
+
+    Returns:
+        bool: Se o registro atende.
+
+    Raises:
+        ValueError: Os erros de :func:`ler_busca`.
+
+    Examples:
+        >>> avaliar_busca("(armas OR drogas) -prisão", {"drogas", "pena"}.__contains__)
+        True
+    """
+    pedacos = iter(ler_busca(texto))
+
+    def avaliar_termo(pedaco: str) -> bool:
+        if pedaco == "NOT":
+            return not avaliar_termo(next(pedacos))
+        achou = avaliar_grupo() if pedaco.endswith("(") else aparece(pedaco.lstrip("+-"))
+        return achou != pedaco.startswith("-")
+
+    def avaliar_grupo() -> bool:
+        alternativas = [True]
+        for pedaco in pedacos:
+            if pedaco == ")":
+                break
+            if pedaco in _LIGAM_COM_OU:
+                alternativas.append(True)
+            elif pedaco not in _LIGAM_COM_E:
+                # O termo é lido mesmo com o resultado já decidido: ele consome os pedaços do grupo.
+                alternativas[-1] = avaliar_termo(pedaco) and alternativas[-1]
+        return any(alternativas)
+
+    return avaliar_grupo()
 
 
 def remove_duplicates(df: pd.DataFrame) -> pd.DataFrame:

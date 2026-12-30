@@ -14,7 +14,7 @@ O **raspe** foi desenvolvido para **pesquisadores** que precisam coletar grandes
 
 ## 🎯 O que o raspe faz?
 
-O raspe automatiza a coleta de dados de 17 fontes:
+O raspe automatiza a coleta de dados de 19 fontes:
 
 **Legislação federal**
 - 🏛️ **Presidência da República** - Leis, decretos e legislação federal
@@ -44,6 +44,8 @@ O raspe automatiza a coleta de dados de 17 fontes:
 **Pesquisa acadêmica**
 - 📊 **IPEA** - Estudos e pesquisas econômicas aplicadas
 - 🎓 **CAPES** - Metadados acadêmicos do Portal de Periódicos e os docentes da pós-graduação
+- 📚 **BDTD** - Teses e dissertações das universidades brasileiras
+- 📚 **Revistas em OJS** - Artigos de revistas acadêmicas que usam o Open Journal Systems
 
 **Imprensa**
 - 📰 **Folha de São Paulo** - Notícias e artigos do jornal brasileiro
@@ -177,7 +179,7 @@ Três notebooks explicam esses exemplos célula por célula:
 
 O [`14_cruzando_tabelas.ipynb`](notebooks/14_cruzando_tabelas.ipynb) cruza as tabelas das APIs da Câmara e do Senado com `pd.merge`: senador com processos e votações, deputado com a cota parlamentar e a cota dos senadores com a lista de senadores.
 
-Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 17 fontes (a ANS, o Banco Central, a CGU, o CARF, a Corte Interamericana, o IBAMA e a Receita ainda não têm).
+Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 19 fontes (a ANS, o Banco Central, a BDTD, a CGU, o CARF, a Corte Interamericana, o IBAMA, a Receita e as revistas em OJS ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
 
@@ -268,6 +270,8 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Corte Interamericana (CorteIDH) | `corteidh.casos()` | Casos em supervisão de cumprimento de sentença e casos arquivados, com os PDFs das sentenças e das resoluções como opção |
 | CAPES | `capes.periodicos()` | Metadados de artigos do Portal de Periódicos da CAPES |
 | CAPES (docentes da pós-graduação) | `capes.docentes()` | Os docentes de cada programa de mestrado e doutorado, com a categoria do vínculo, de 2013 em diante, pelos dados abertos da CAPES |
+| BDTD | `bdtd.teses()` | Teses e dissertações da Biblioteca Digital do IBICT, com orientador, instituição, resumo e o link do repositório |
+| Revistas em OJS | `ojs.artigos()` | Artigos de revistas acadêmicas que usam o Open Journal Systems, por termo e período |
 | NYT | `nyt.noticias()` | Artigos do New York Times (requer API key: `raspe.scraper("nyt", api_key="...")`) |
 | **SaudeLegis** | `saudelegis.normas()` | Normas do Ministério da Saúde (requer browser) |
 | **ANS** | `ans.normas()` | Atos da Agência Nacional de Saúde (requer browser) |
@@ -291,7 +295,7 @@ for fonte, coleta in [("presidencia", "legislacao"), ("cfm", "normas"), ("capes"
     resultados[fonte] = getattr(raspe.scraper(fonte), coleta)(pesquisa="doença rara", paginas=range(1, 2))
 ```
 
-Os nomes são `ans`, `anvisa`, `bcb`, `camara`, `capes`, `carf`, `cfm`, `cgu`, `corteidh`, `folha`, `ibama`, `inpi`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
+Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, `cgu`, `corteidh`, `folha`, `ibama`, `inpi`, `ipea`, `nyt`, `ojs`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
 
 | Opção | Onde vale | O que faz |
 | --- | --- | --- |
@@ -1466,6 +1470,46 @@ marcas = inpi.marcas(no_pedido=clube["no_pedido"].tolist())
 - **Cache.** A primeira busca baixa só a tabela pedida, de 3 a 146 MB, e a guarda em `~/.cache/raspe`; para usar outra pasta, `raspe.scraper("inpi", pasta_cache="...")`. A página do INPI é conferida uma vez por dia, e a tabela só é baixada de novo quando a versão da base ou o endereço muda. Se o INPI corrigir o arquivo sem mudar nenhum dos dois, apague a pasta `inpi` do cache.
 - **Dados pessoais.** As tabelas de depositantes e inventores trazem o nome de pessoas físicas. O CPF, que o INPI publica mascarado, é retirado antes de o arquivo entrar no cache; fica só o CNPJ.
 - **Ainda fora.** Desenhos industriais, contratos, programas de computador, indicações geográficas, topografias e a base de PI e gênero.
+
+### BDTD (teses e dissertações)
+
+`bdtd.teses()` consulta a [Biblioteca Digital Brasileira de Teses e Dissertações](https://bdtd.ibict.br), do IBICT, com mais de um milhão de trabalhos.
+
+```python
+import raspe
+
+bdtd = raspe.scraper("bdtd")
+
+df = bdtd.teses(pesquisa='"ensino jurídico"', campo="titulo", ano_inicio=2004, ano_fim=2014)
+df = bdtd.teses(pesquisa="pretuguês", tipo="tese")
+```
+
+- A busca lê os metadados (título, resumo, assunto, autor), e não o texto do trabalho. Quem espera o resultado do Google Acadêmico acha menos. O PDF fica no repositório de cada universidade, no endereço da coluna `link`.
+- `campo` diz onde procurar: `todos` (o padrão), `titulo`, `autor` ou `assunto`. Dá para buscar também só por `tipo` e período.
+- Palavras soltas têm de aparecer todas; aspas buscam a expressão exata, e `OR` aceita qualquer uma. Aspas ou parênteses que não fecham são recusados.
+- O mesmo trabalho pode sair em mais de uma linha, com `id` diferente, quando mais de um repositório o informa: foram nove pares nos 147 trabalhos com "ensino jurídico" no título. Para contar trabalhos, compare título e autor; o ano pode mudar de um repositório para o outro.
+- `orientador`, `coorientador` e `programa` só vêm quando o repositório os informa: em 100 trabalhos sobre ensino jurídico, 72 tinham o orientador e 36, o programa.
+
+### Revistas em OJS
+
+`ojs.artigos()` busca artigos em revistas que usam o Open Journal Systems (OJS), como boa parte das revistas jurídicas brasileiras. Informe o endereço da página inicial da revista:
+
+```python
+ojs = raspe.scraper("ojs")
+rbccrim = "https://publicacoes.ibccrim.org.br/index.php/RBCCRIM"
+
+df = ojs.artigos(revista=rbccrim, pesquisa="tráfico", data_inicio="2000-01-01", data_fim="2019-12-31")
+df = ojs.artigos(revista=rbccrim, pesquisa='trafic* OR "lei de drogas"')
+df = ojs.artigos(revista=rbccrim)  # a revista inteira
+```
+
+- **Coleta.** A primeira busca baixa os metadados da revista inteira pelo OAI-PMH, 100 artigos por pedido (a revista da Faculdade de Direito da USP, com 2,6 mil, levou quatro minutos). As buscas seguintes, com o mesmo `ojs`, usam o que já veio. Crie outro objeto (`raspe.scraper("ojs")`) para atualizar.
+- **Onde a busca procura.** No título, no resumo e nas palavras-chave, em todos os idiomas, e **não no texto do artigo**. Artigo antigo sem resumo cadastrado só aparece pelo título. Na RBCCRIM, "tráfico" de 2000 a 2019 deu 47 artigos, contra 48 na busca do site.
+- **Como escrever a busca.** Acentos e maiúsculas não contam. As palavras são inteiras (`tráfico` não acha "traficante"; `trafic*` acha), e as soltas têm de aparecer todas. Valem `AND`, `OR`, `NOT`, `-`, aspas e parênteses.
+- **Data.** O período filtra `data`, a de publicação no site. Quando a revista pôs números antigos no ar depois, essa data pode ser anos posterior à edição. O raspe avisa quando os anos de `data` e de `ano_edicao` discordam sobre o período; para filtrar pela edição, busque sem período e use `ano_edicao`.
+- **PDF.** A coluna `pdf` traz o endereço; o arquivo não é baixado.
+- **Registro com defeito.** Quando o servidor da revista falha numa página, o raspe divide a coleta até cercar os registros com defeito, traz os demais e avisa do que faltou. Com mais de dez defeitos, para com erro.
+- **Sites.** Testado em nove revistas com OJS 3.3, 3.4 e 3.5; nenhuma com OJS 2. O raspador lê o `robots.txt` do site e para com erro se ele vedar a coleta. A revista que desligou o OAI-PMH ou bloqueia robôs também dá erro.
 
 ### CARF (Conselho Administrativo de Recursos Fiscais)
 
