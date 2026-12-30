@@ -34,6 +34,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   período: título, autores, data, edição, resumo, palavras-chave, DOI, link e endereço do PDF. A revista vem inteira
   pelo OAI-PMH, 100 artigos por pedido, e a busca é feita no que foi baixado. O raspador respeita o `robots.txt` do
   site (#219).
+- Adicionado `corteidh.documentos()`, com o catálogo da base oficial de jurisprudência da Corte Interamericana:
+  sentenças, resoluções de supervisão e de medidas provisórias, opiniões consultivas e os demais tipos do portal.
+  Filtra por `tipo`, `pais` e período e traz título, data, país, número na série e endereço, sem o texto. As buscas
+  que passam dos 500 resultados que o portal entrega são divididas por data.
 - Adicionado `carf.acordaos()`, com os acórdãos do CARF e dos antigos Conselhos de Contribuintes (ementa, decisão e
   todos os filtros do portal), e `carf.inteiro_teor()`, com o PDF do inteiro teor em bytes. `exportacao=True`
   traz até 100 mil acórdãos num pedido só. Um aviso lembra que o filtro de data deixa de fora os acórdãos que o

@@ -215,9 +215,10 @@ def test_linhas_da_amostra_passam_no_schema_de_saida(classe):
     """Tipo de coluna errado (número como texto, booleano como texto) reprova aqui."""
     registro = ESPERADOS[classe]
     # As colunas que raspar() acrescenta depois do parser recebem o primeiro exemplo do schema.
-    df = extrair(registro, registro.amostras[0]).assign(
-        **{coluna: registro.saida.model_fields[coluna].examples[0] for coluna in acrescentadas(registro)}
-    )
+    df = extrair(registro, registro.amostras[0])
+    for coluna in acrescentadas(registro):
+        # Repetido por linha: o exemplo pode ser uma lista, que o pandas distribuiria entre as linhas.
+        df[coluna] = [registro.saida.model_fields[coluna].examples[0]] * len(df)
     for linha in df.to_dict(orient="records"):
         # O pandas guarda texto ausente como NaN e inteiro ausente (Int64) como NA; o schema os declara como None.
         normalizada = {

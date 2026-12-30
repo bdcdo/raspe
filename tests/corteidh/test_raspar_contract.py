@@ -15,7 +15,14 @@ from responses.registries import OrderedRegistry
 
 from raspe.exceptions import CaptchaError, ScraperError, ValidationError
 from raspe.schemas import OutputCorteIDH
-from raspe.scrapers.corteidh import LISTAS, URL_CORTE, VALIDADE_DAS_LISTAS, ScraperCorteIDH, _data, _endereco
+from raspe.scrapers.corteidh import (
+    LISTAS,
+    URL_CORTE,
+    VALIDADE_DAS_LISTAS,
+    ScraperCorteIDH,
+    _endereco,
+    ler_data_por_extenso,
+)
 from tests._helpers import load_sample_bytes
 
 PDF = b"%PDF-1.5 corpo"
@@ -330,13 +337,13 @@ class TestLeituraDaLista:
     ("24 de setiembre del 2026", "2026-09-24"),
 ])
 def test_data_por_extenso(texto, esperada):
-    assert _data(texto) == esperada
+    assert ler_data_por_extenso(texto) == esperada
 
 
 @pytest.mark.parametrize("texto", ["", "2001-02-05", "5 de brumario de 2001", "31 de febrero de 2001"])
 def test_data_que_nao_se_le_levanta(texto):
     with pytest.raises(ValueError):
-        _data(texto)
+        ler_data_por_extenso(texto)
 
 
 @pytest.mark.parametrize("href, esperado", [

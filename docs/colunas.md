@@ -1161,6 +1161,22 @@ Schema: `OutputCorteIDH`.
 | `url_ficha` | texto ou nulo | Endereço da ficha técnica do caso, que os casos mais recentes ainda não têm. | https://www.corteidh.or.cr/ver_ficha_tecnica.cfm?nId_Ficha=258&lang=es |
 | `url_escritos` | texto ou nulo | Endereço dos escritos públicos da supervisão; nulo nos casos arquivados. | https://www.corteidh.or.cr/ver_supervision_escritos.cfm?nId_expediente=104&lang=es |
 
+## `corteidh.documentos()`
+
+Schema: `OutputCorteIDHDocumentos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_documento` | inteiro | Número do documento na base. | 883975203 |
+| `titulo` | texto ou nulo | Título, como a Corte o cita, com o caso, o tipo e a data; nulo se o portal não o tem. | Corte IDH. Caso del Pueblo Saramaka Vs. Surinam. Excepciones Preliminares, Fondo, Reparaciones y Costas. Sentencia de 28 de noviembre de 2007. Serie C No. 172. |
+| `tipos` | lista de um de 'sentenca', 'supervisao', 'medidas_provisorias', 'pedido_medidas_provisorias', 'rejeicao_medidas_provisorias', 'opiniao_consultiva', 'pedido_opiniao_consultiva', 'rejeicao_opiniao_consultiva', 'provas_e_audiencias', 'fundo_de_assistencia', 'outras_resolucoes's | Tipos em que o portal classifica o documento, entre os buscados; com o filtro `tipo`, só ele. | ['supervisao', 'medidas_provisorias'] |
+| `data` | texto ou nulo | Data do documento, em YYYY-MM-DD, lida do título; a do portal, que às vezes difere, se o título não a tem. | 2007-11-28 |
+| `data_portal` | texto ou nulo | Data que o portal informa, em YYYY-MM-DD: é a que o filtro de período usa. Nula se ele não a tem. | 2007-11-28 |
+| `pais` | texto ou nulo | Estado do caso ou da medida, em espanhol, lido do título; nulo se nem ele nem o filtro o traz. | Surinam |
+| `serie` | um de 'A', 'C' ou nulo | Série da jurisprudência: `C` (sentenças) ou `A` (opiniões consultivas); nula nas resoluções. | C |
+| `numero` | inteiro ou nulo | Número na série, como em `serie_c` de `corteidh.casos()`. | 172 |
+| `url` | texto | Endereço do documento na base, com o texto integral. | https://jurisprudencia.corteidh.or.cr/es/vid/883975203 |
+
 ## `folha.noticias()`
 
 Schema: `OutputFolha`.

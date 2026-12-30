@@ -54,14 +54,14 @@ _MESES = (
 )
 
 
-def _data(texto: str) -> str:
+def ler_data_por_extenso(texto: str) -> str:
     """Passa a data por extenso em espanhol para YYYY-MM-DD.
 
     Raises:
         ValueError: Se o texto não é uma data por extenso ou se o dia não existe.
 
     Examples:
-        >>> _data("27 de agosto de 1998")
+        >>> ler_data_por_extenso("27 de agosto de 1998")
         '1998-08-27'
     """
     partes = re.fullmatch(r"(\d{1,2})\D{0,2} del? (\w+) del? (\d{4})", texto.lower())
@@ -351,7 +351,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
     def _data_da_resolucao(self, texto: str) -> str | None:
         """A data da resolução, ou ``None`` se ilegível: um rótulo com defeito não tira o caso do resultado."""
         try:
-            return _data(texto)
+            return ler_data_por_extenso(texto)
         except ValueError as erro:
             self.logger.error(f"Resolução com data ilegível: {erro}")
             return None
@@ -375,7 +375,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
         return {
             'id_expediente': int(str(tr["id"]).rsplit("_", 1)[1]),
             'caso': texto_exibido(nome),
-            'data_sentenca': _data(texto_exibido(sentenca)),
+            'data_sentenca': ler_data_por_extenso(texto_exibido(sentenca)),
             'serie_c': int(serie_c[1]) if serie_c else None,
             'url_sentenca': url_sentenca,
             'arquivo_sentenca': None,

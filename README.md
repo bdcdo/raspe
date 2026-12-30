@@ -27,7 +27,7 @@ O raspe automatiza a coleta de dados de 17 fontes:
 - 🌳 **IBAMA** - Autos de infração ambiental desde 1977, com o número do processo
 
 **Direitos humanos**
-- 🌎 **Corte Interamericana (CorteIDH)** - Casos em supervisão de cumprimento de sentença e casos arquivados
+- 🌎 **Corte Interamericana (CorteIDH)** - Casos em supervisão de cumprimento de sentença e casos arquivados, e catálogo da base oficial de jurisprudência
 
 **Saúde**
 - 🩺 **CFM** - Normas do Conselho Federal de Medicina e dos CRMs
@@ -264,6 +264,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Receita Federal (por ato) | `receita.normas_textos()`, `receita.normas_relacoes()` | Texto integral de cada ato e os atos que ele altera ou revoga, ou que o alteram ou revogam |
 | Receita Federal (julgamentos) | `receita.decisoes_drj()` | Ementas dos acórdãos das Delegacias de Julgamento (DRJ), das câmaras e turmas recursais e do CEJUL, e das soluções de consulta e de divergência |
 | Corte Interamericana (CorteIDH) | `corteidh.casos()` | Casos em supervisão de cumprimento de sentença e casos arquivados, com os PDFs das sentenças e das resoluções como opção |
+| Corte Interamericana (CorteIDH) | `corteidh.documentos()` | Catálogo da base oficial de jurisprudência: sentenças, resoluções e opiniões consultivas, sem o texto |
 | CAPES | `capes.periodicos()` | Metadados de artigos do Portal de Periódicos da CAPES |
 | Revistas em OJS | `ojs.artigos()` | Artigos de revistas acadêmicas que usam o Open Journal Systems, por termo e período |
 | NYT | `nyt.noticias()` | Artigos do New York Times (requer API key: `raspe.scraper("nyt", api_key="...")`) |
@@ -290,8 +291,8 @@ Os nomes são `ans`, `anvisa`, `bcb`, `camara`, `capes`, `carf`, `cfm`, `corteid
 
 | Opção | Onde vale | O que faz |
 | --- | --- | --- |
-| `debug` | todas as fontes | `False` tira as mensagens de cada passo da coleta e não guarda as páginas baixadas (o cache de `corteidh` fica) |
-| `download_path` | todas as fontes, menos `corteidh` (use `cache_path`) | pasta das páginas baixadas |
+| `debug` | todas as fontes | `False` tira as mensagens de cada passo da coleta e não guarda as páginas baixadas (o cache de `corteidh.casos()` fica) |
+| `download_path` | todas as fontes, menos `corteidh.casos()` (use `cache_path`) | pasta das páginas baixadas |
 | `timeout` | todas as fontes, menos as com navegador | limites de conexão e de leitura de cada pedido, em segundos, como `(10, 600)` |
 | `sleep_time` | todas as fontes, menos as com navegador | intervalo mínimo entre dois pedidos, em segundos |
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
@@ -300,7 +301,7 @@ Os nomes são `ans`, `anvisa`, `bcb`, `camara`, `capes`, `carf`, `cfm`, `corteid
 | `pasta_cache` | `ans.nip()` | pasta dos arquivos anuais já baixados, no lugar de `~/.cache/raspe` |
 | `max_paginas` | `ans`, `anvisa` e `saudelegis` | máximo de páginas de resultado por busca (padrão: 100 na ANS e na ANVISA, 50 no SaudeLegis) |
 | `api_key` | `nyt` | chave da API do New York Times |
-| `cache_path` | `corteidh` | pasta do cache das listas e dos PDFs |
+| `cache_path` | `corteidh.casos()` | pasta do cache das listas e dos PDFs |
 
 ### Presidência, Câmara, Senado e IPEA
 
@@ -578,10 +579,32 @@ df = corteidh.casos(pais=["Ecuador", "Paraguay"], data_inicio="2005-01-01", data
 df = corteidh.casos(caso="Yakye Axa", baixar_pdfs=True)
 ```
 
-- **Casos sem supervisão não entram.** O raspador não substitui a busca de jurisprudência da Corte: ficam fora, por exemplo, as sentenças que não acharam violação e as opiniões consultivas. A coluna `situacao` diz em que lista o caso está.
+- **Casos sem supervisão não entram.** O raspador não substitui a busca de jurisprudência da Corte: ficam fora, por exemplo, as sentenças que não acharam violação e as opiniões consultivas, que estão em `corteidh.documentos()`. A coluna `situacao` diz em que lista o caso está.
 - `pais` é o nome em espanhol, e `caso`, o nome do caso ou parte dele; os dois aceitam lista e não diferenciam caixa nem acentos. O período filtra a data da sentença que determinou as reparações.
 - As listas e os PDFs ficam em `~/.cache/raspe/corteidh` (mude com `raspe.scraper("corteidh", cache_path="...")`). As listas valem por um dia; `atualizar=True` as pede antes disso. O PDF que já está no cache não é pedido de novo.
 - `baixar_pdfs=True` baixa a sentença e as resoluções dos casos encontrados, um pedido a cada 2 segundos, e põe o caminho de cada arquivo em `arquivo_sentenca` e em `resolucoes`. Sem filtro, são mais de mil arquivos: filtre antes. Se o site pedir verificação antirrobô, o raspador para, e a chamada seguinte continua de onde parou.
+
+### Corte Interamericana: catálogo de documentos
+
+`corteidh.documentos()` lista os documentos da [base oficial de jurisprudência](https://jurisprudencia.corteidh.or.cr) da Corte, um por linha: sentenças, resoluções de supervisão e de medidas provisórias, opiniões consultivas e os demais tipos do portal.
+
+```python
+import raspe
+
+corteidh = raspe.scraper("corteidh")
+
+df = corteidh.documentos(tipo="sentenca", pais="Brasil")
+df = corteidh.documentos(tipo="opiniao_consultiva")
+df = corteidh.documentos(data_inicio="2026-01-01")   # todos os tipos
+```
+
+- Vêm o título, a data, o país, o número na série e o endereço na base. **O texto e o PDF não vêm.**
+- Para ligar as sentenças a `corteidh.casos()`, use `serie == "C"` e case `numero` com `serie_c`.
+- O portal não diz o tipo de cada documento, só filtra por ele. Por isso, sem `tipo`, o raspe faz uma busca para cada um dos 11 tipos (com `pais`, 10). O documento que está em mais de um sai numa linha só, com todos na coluna `tipos`.
+- O portal entrega até 500 resultados por busca. Quando há mais, o raspe continua com outra busca a partir da data do último documento, até o fim.
+- Dois dos 2.945 documentos que a base tinha em 30/12/2026 não têm tipo e não são alcançados.
+- `pais` é o nome em espanhol, sem diferenciar caixa nem acentos, e deixa de fora as opiniões consultivas. A coluna `pais` é lida do título.
+- A coluna `data` é a do título. O filtro de período usa a data do portal, que vem em `data_portal` e difere da outra em 72 documentos, quase sempre por um dia: deixe uma folga nas pontas se o limite importar.
 
 ### Senado: votações pela API oficial
 

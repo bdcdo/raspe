@@ -1,4 +1,4 @@
-"""Captura de samples da Corte Interamericana (listas de casos em supervisão e arquivados).
+"""Captura de samples da Corte Interamericana: listas de casos (``raspar/``) e catálogo (``documentos/``).
 
 Roda ``ScraperCorteIDH.raspar()``, que faz dois pedidos (nenhum, se as listas do cache têm menos de um dia),
 e recorta das duas páginas os casos de ``CASOS``, escolhidos por terem no nome uma comunidade, um
@@ -12,18 +12,38 @@ povo ou um grupo, e não uma vítima. O recorte muda só o que segue:
 O cenário sem resultados não tem página própria: os filtros são do raspador, e não do site.
 
 Captura de 2026-12-27: 340 casos em supervisão, 24 deles com o artigo 65, e 62 arquivados.
+
+O catálogo só traz documentos sem nome de vítima. Captura de 2026-12-30:
+``page_01.json`` e ``page_02.json``, as 33 opiniões em páginas de 20; ``single_page.json``, os 15 pedidos;
+``no_results.json``, um período anterior à base; ``sentencas.json``, as quatro sentenças dos casos do povo
+Saramaka e da comunidade Moiwana. ``--so-documentos`` não toca as listas.
 """
 
 import re
+import sys
+from pathlib import Path
 
 from bs4 import BeautifulSoup
 
 from raspe.scrapers.corteidh import LISTAS, ScraperCorteIDH
-from tests.fixtures.capture._util import pasta_saida
+from raspe.scrapers.corteidh_documentos import ScraperCorteIDHDocumentos
+from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
 
 #: ``id_expediente`` dos casos que ficam: Yakye Axa, Sawhoyamaxa, Cayos Cochinos e Caracazo; Mayagna e
 #: Profesores de Chañaral.
 CASOS = {"supervisao": {104, 105, 439, 151}, "arquivados": {198, 332}}
+
+
+OPINIOES = {"tipo": "opiniao_consultiva"}
+DOCUMENTOS = (
+    ("page_01.json", OPINIOES, 1),
+    ("page_02.json", OPINIOES, 2),
+    ("single_page.json", {"tipo": "pedido_opiniao_consultiva"}, 1),
+    ("sentencas.json", {
+        "tipo": "sentenca", "pais": "Surinam", "data_inicio": "2005-01-01", "data_fim": "2008-12-31",
+    }, 1),
+    ("no_results.json", {**OPINIOES, "data_inicio": "1970-01-01", "data_fim": "1970-12-31"}, 1),
+)
 
 
 def recortar(pagina: bytes, casos: set[int]) -> bytes:
@@ -62,9 +82,15 @@ def recortar(pagina: bytes, casos: set[int]) -> bytes:
     return re.sub(rb"\s*\n\s*", b"\n", str(soup).encode("utf-8"))
 
 
-def main() -> None:
+def capturar_documentos(saida: Path) -> None:
+    """Grava as respostas do catálogo, em páginas de 20."""
+    raspador = ScraperCorteIDHDocumentos(debug=False)
+    raspador.ITENS_POR_PAGINA = 20
+    capturar_cenarios(raspador, DOCUMENTOS, saida)
+
+
+def capturar_listas(saida: Path) -> None:
     """Baixa as listas para o cache e grava os recortes."""
-    saida = pasta_saida(__file__, __doc__, "raspar")
     raspador = ScraperCorteIDH()
     df = raspador.raspar()
     print(f"{len(df)} casos: {df['situacao'].value_counts().to_dict()}")
@@ -72,6 +98,16 @@ def main() -> None:
     for numero, nome in enumerate(LISTAS, start=1):
         pagina = (raspador.cache_path / f"{nome}.html").read_bytes()
         (saida / f"page_{numero:02d}.html").write_bytes(recortar(pagina, CASOS[nome]))
+
+
+def main() -> None:
+    so_documentos = "--so-documentos" in sys.argv
+    if so_documentos:
+        sys.argv.remove("--so-documentos")
+    saida = pasta_saida(__file__, __doc__)
+    capturar_documentos(saida / "documentos")
+    if not so_documentos:
+        capturar_listas(saida / "raspar")
 
 
 if __name__ == "__main__":

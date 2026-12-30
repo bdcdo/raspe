@@ -20,3 +20,16 @@ class CorteIDH(Orgao):
             >>> df = corteidh.casos(pais="Ecuador", data_inicio="2010-01-01")
             >>> df = corteidh.casos(caso="Yakye Axa", baixar_pdfs=True)
         """
+
+    @coleta(scrapers.ScraperCorteIDHDocumentos)
+    def documentos(self):
+        """O catálogo da base oficial de jurisprudência: sentenças, resoluções e opiniões consultivas.
+
+        Uma linha por documento, com o título, a data, o país e o endereço, sem o texto. O número da
+        Série C liga as sentenças a ``corteidh.casos()``.
+
+        Examples:
+            >>> corteidh = raspe.scraper("corteidh")
+            >>> df = corteidh.documentos(tipo="sentenca", pais="Brasil")
+            >>> df = corteidh.documentos(data_inicio="2026-01-01")
+        """
