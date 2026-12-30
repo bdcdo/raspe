@@ -190,8 +190,8 @@ class AbstractScraper(ABC):
 
     @property
     @abstractmethod
-    def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS']:
-        """Tipo de arquivo de dados baixados ('JSON', 'HTML', 'CSV' ou 'ICS'), a extensão das páginas gravadas."""
+    def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS', 'XML']:
+        """Tipo de arquivo baixado ('JSON', 'HTML', 'CSV', 'ICS' ou 'XML'), a extensão das páginas gravadas."""
         ...
 
     @property
