@@ -21,6 +21,7 @@ from pytest_mock import MockerFixture
 from raspe.abstract_scraper import AbstractScraper
 from raspe.exceptions import ScraperError
 from raspe.schemas.documentacao import descobrir_raspadores, metodos_por_raspador
+from raspe.scrapers.bdtd import ScraperBDTD
 from raspe.scrapers.camara import ScraperCamaraDeputados
 from raspe.scrapers.camara_proposicoes_busca import ScraperCamaraProposicoesBusca
 from raspe.scrapers.camara_proposicoes_inteiro_teor import ScraperCamaraProposicoesInteiroTeor
@@ -161,6 +162,7 @@ def _e_li(tag: Tag) -> bool:
 # Raspador -> (pasta dos samples, como quebrar os itens da página típica).
 ITENS: dict[type[AbstractScraper], tuple[str, Quebrar]] = {
     ScraperCamaraDeputados: ("camara", _quebrar_tag("find", _e_li)),
+    ScraperBDTD: ("bdtd", _quebrar_metodo(ScraperBDTD, "_parse_trabalho")),
     ScraperCamaraProposicoesBusca: ("camara_proposicoes_busca", _busca_da_camara_com_id_ilegivel),
     ScraperCapes: ("capes", _quebrar_metodo(ScraperCapes, "_parse_card")),
     ScraperCFM: ("cfm", _quebrar_metodo(ScraperCFM, "_parse_article")),
@@ -260,7 +262,7 @@ def test_senado_diagnostico_quebrado_preserva_erro_e_linhas(mocker, tmp_path):
 def _pagina(tmp_path, pasta: str, extensao: str = "html") -> str:
     """A página típica da fonte, gravada com a extensão que o ``_parse_data`` do raspador procura."""
     caminho = tmp_path / f"pagina_00001.{extensao}"
-    # A extensão da amostra é a da resposta do portal: .html, .xml na DRJ ou .json na busca da Câmara.
+    # A extensão da amostra é a da resposta do portal: .html, .xml na DRJ ou .json na BDTD e na busca da Câmara.
     amostra = next((Path(__file__).parent / pasta / "samples" / "raspar").glob("page_01.*"))
     caminho.write_text(load_sample(pasta, f"raspar/{amostra.name}"), encoding="utf-8")
     return str(caminho)

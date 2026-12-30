@@ -33,6 +33,7 @@ from .bcb_juros import (
     OutputBcbJurosModalidades,
     OutputBcbJurosPeriodos,
 )
+from .bdtd import InputBDTD, OutputBDTD
 from .camara import InputCamara, OutputCamara
 from .camara_arquivos import InputCamaraArquivos
 from .camara_deputados import (
@@ -136,6 +137,7 @@ from .folha import InputFolha, OutputFolha
 from .ibama import InputIbamaAutos, OutputIbamaAutos
 from .ipea import InputIpea, OutputIpea
 from .nyt import InputNYT, OutputNYT
+from .ojs import InputOJS, OutputOJS
 from .presidencia import InputPresidencia, OutputPresidencia
 from .receita import InputReceita, OutputReceita
 from .receita_atos import InputReceitaPorAto, OutputReceitaRelacoes, OutputReceitaTextos
@@ -387,6 +389,7 @@ from .senado_votacoes import (
 __all__ = [
     "AnoMixin",
     "InputANSNip",
+    "InputBDTD",
     "InputCGU",
     "InputBase",
     "InputBcbJurosDiarios",
@@ -431,6 +434,7 @@ __all__ = [
     "InputCarfInteiroTeor",
     "InputCorteIDH",
     "InputDRJ",
+    "InputOJS",
     "InputDatalegis",
     "InputFolha",
     "InputIbamaAutos",
@@ -517,6 +521,7 @@ __all__ = [
     "InputSenadoVotacoesComissao",
     "IntervaloDatasMixin",
     "OutputANSNip",
+    "OutputBDTD",
     "OutputCGUPedidos",
     "OutputCGURecursos",
     "OutputCGUPedidosTextos",
@@ -581,6 +586,7 @@ __all__ = [
     "OutputCarfInteiroTeor",
     "OutputCorteIDH",
     "OutputDRJ",
+    "OutputOJS",
     "OutputDatalegis",
     "OutputFolha",
     "OutputIbamaAutos",

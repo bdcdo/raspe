@@ -77,7 +77,7 @@ class _ListaPorArquivo(CamaraAPIScraper):
         """
         ...
 
-    def _preparar_lista(self, valores: list[Any] | tuple[Any, ...]) -> dict[Any, pd.DataFrame]:
+    def _preparar_lista(self, valores: list[Any] | tuple[Any, ...], **kwargs: Any) -> dict[Any, pd.DataFrame]:
         """Lê os arquivos de um ano por vez, enquanto a lista tiver ids bastantes para compensar.
 
         Args:

@@ -30,6 +30,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   de sentença e os já arquivados: país, data e número da sentença, resoluções e endereços dos documentos. Filtra por
   `pais`, `caso` e período e, com `baixar_pdfs=True`, baixa os PDFs das sentenças e das resoluções. As listas e os PDFs
   ficam num cache local, e as chamadas seguintes baixam só o que falta. Casos sem supervisão não entram.
+- Adicionado `ojs.artigos()`, com os artigos de qualquer revista que use o Open Journal Systems (OJS), por termo e
+  período: título, autores, data, edição, resumo, palavras-chave, DOI, link e endereço do PDF. A revista vem inteira
+  pelo OAI-PMH, 100 artigos por pedido, e a busca é feita no que foi baixado. O raspador respeita o `robots.txt` do
+  site (#219).
 - Adicionado `carf.acordaos()`, com os acórdãos do CARF e dos antigos Conselhos de Contribuintes (ementa, decisão e
   todos os filtros do portal), e `carf.inteiro_teor()`, com o PDF do inteiro teor em bytes. `exportacao=True`
   traz até 100 mil acórdãos num pedido só. Um aviso lembra que o filtro de data deixa de fora os acórdãos que o
@@ -290,6 +294,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionada a coluna `rotulo` à `presidencia.legislacao()`, depois de `descricao`, com o selo que o portal põe ao
   lado do nome do ato, como "Veto Parcial"; vazia quando não há.
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
+- Adicionado `bdtd.teses()`, com as teses e dissertações da Biblioteca Digital Brasileira de Teses e Dissertações
+  (IBICT): busca em todos os metadados, no título, no autor ou no assunto, com filtro de tipo e de período (#213).
 
 ### Modificado
 - **Incompatível:** a API pública passou a ter um objeto por órgão ou fonte e um método por coleta, que já devolve o

@@ -105,6 +105,29 @@ Schema: `OutputBcbJurosPeriodos`.
 | `fim_periodo` | texto | Último dia da janela, em YYYY-MM-DD. | 2017-06-07 |
 | `tipo_modalidade` | texto | `D` para as taxas diárias, e `M` para as mensais. | D |
 
+## `bdtd.teses()`
+
+Schema: `OutputBDTD`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | texto | Identificador do registro na BDTD. | PUC_MINS_e572c6e973f3a6d5a2f95e9e26d03d54 |
+| `tipo` | texto | `Tese` ou `Dissertação`. | Tese |
+| `titulo` | texto ou nulo | Título do trabalho, quando informado. | O ensino jurídico na pós-modernidade |
+| `autor` | texto ou nulo | Autor, com o sobrenome na frente. | Ferreira, Mateus de Moura |
+| `orientador` | texto ou nulo | Orientadores, separados por `; `. Nulo se o repositório não os identifica como tais. | Andrade, Vera Regina Pereira de |
+| `coorientador` | texto ou nulo | Coorientadores, separados por `; `, quando o repositório os informa. | Schiocchet, Taysa |
+| `ano` | inteiro ou nulo | Ano de publicação. | 2013 |
+| `instituicao` | texto ou nulo | Instituição do repositório de origem. | Pontifícia Universidade Católica de Minas Gerais (PUC Minas) |
+| `sigla_instituicao` | texto ou nulo | Sigla da instituição na BDTD. | PUC_MINS |
+| `programa` | texto ou nulo | Programa de pós-graduação, quando o repositório o informa. | Programa de Estudos Pós-Graduados em Educação: Currículo |
+| `assuntos` | texto ou nulo | Assuntos, separados por `; `. | Direito -; Educação; Extensão universitária |
+| `idioma` | texto ou nulo | Idioma, no código de três letras da BDTD; mais de um, separados por `; `. | por |
+| `resumo` | texto ou nulo | Resumo, ou a nota que o repositório pôs no lugar dele. | Dissertação (mestrado) - Universidade Federal de Santa Catarina, Centro de Ciências Jurídicas, Programa de Pós-Graduação em Direito, Florianópolis, 2014. |
+| `link` | texto ou nulo | Endereço do trabalho no repositório de origem. | http://bib.pucminas.br/teses/Direito_FerreiraMM_1.pdf |
+| `outros_links` | texto ou nulo | Os demais endereços do trabalho, separados por espaço. | http://repositorio.unb.br/handle/10482/2671 |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
 ## `camara.blocos()`
 
 Schema: `OutputCamaraBlocos`.
@@ -1407,6 +1430,29 @@ Schema: `OutputNYT`.
 | `autor` | texto | Assinatura do artigo. | By Jane Doe |
 | `palavras` | inteiro | Número de palavras do artigo. | 1200 |
 | `imagem_url` | texto | Endereço da imagem principal, ou vazio sem imagem. | https://www.nytimes.com/images/2024/01/15/climate.jpg |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `ojs.artigos()`
+
+Schema: `OutputOJS`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_artigo` | texto | Identificador do artigo no OAI-PMH da revista. | oai:seer.ufrgs.br:article/43911 |
+| `titulo` | texto ou nulo | Título em português ou, se a revista não o cadastrou, no primeiro idioma que ela informa. | Verità e giustificazione nel processo penale |
+| `titulo_outros_idiomas` | texto ou nulo | Títulos nos demais idiomas, um por linha; nulo quando só há um. | Truth and justification in the criminal procedure |
+| `autores` | texto ou nulo | Autores, como a revista os escreve, separados por ponto e vírgula. | Bueno, Thiago Augusto; Aguiar, Julio Cesar |
+| `data` | texto ou nulo | Data de publicação do artigo no site, em YYYY-MM-DD. Em número antigo posto no ar depois, pode ser a data em que ele entrou no site; compare com `ano_edicao`. | 2017-03-11 |
+| `edicao` | texto ou nulo | Edição, como a revista a escreve: nome, volume, número, ano e páginas. | Revista Brasileira de Direito Processual Penal; v. 3 n. 1 (2017); 317-342 |
+| `ano_edicao` | inteiro ou nulo | Ano da edição, lido de `edicao`; nulo quando o texto dela não traz o ano. | 2017 |
+| `secao` | texto ou nulo | Sigla da seção da revista (artigos, editorial, resenhas...), que cada revista define. | ART |
+| `resumo` | texto ou nulo | Resumo, no idioma escolhido como em `titulo`; nulo quando a revista não o cadastrou. | Depois de esclarecer que a única verdade que o juiz criminal deve declarar é a |
+| `resumo_outros_idiomas` | texto ou nulo | Resumos nos demais idiomas, um por linha; nulo quando só há um. | After clarifying that the only truth that criminal judge must declare is the |
+| `palavras_chave` | texto ou nulo | Palavras-chave em todos os idiomas, cada uma uma vez, separadas por ponto e vírgula. | Bitcoin; Lavagem de dinheiro; Regulação; Money laundering; Regulation |
+| `idioma` | texto ou nulo | Idioma do artigo, no código que a revista usa; mais de um, separados por ponto e vírgula. | por |
+| `doi` | texto ou nulo | DOI do artigo; nulo quando a revista não o informa. | 10.22197/rbdpp.v3i1.30 |
+| `link` | texto ou nulo | Página do artigo no site da revista. | https://revista.ibraspp.com.br/RBDPP/article/view/30 |
+| `pdf` | texto ou nulo | Endereço para baixar o primeiro PDF do artigo; nulo quando a revista não informa um PDF. | https://revista.ibraspp.com.br/RBDPP/article/download/30/61 |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
 ## `presidencia.legislacao()`

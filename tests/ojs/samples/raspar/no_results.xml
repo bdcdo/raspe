@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="https://seer.ufrgs.br/lib/pkp/xml/oai2.xsl" ?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/
+		http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+	<responseDate>2026-12-28T18:03:31Z</responseDate>
+	<request verb="ListRecords" metadataPrefix="oai_dc" from="2100-01-01">https://seer.ufrgs.br/index.php/redppc/oai</request>
+	<error code="noRecordsMatch">No matching records in this repository</error></OAI-PMH>

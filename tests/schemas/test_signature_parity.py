@@ -28,6 +28,7 @@ from raspe.arquivo_scraper import ArquivosAnuaisScraper
 from raspe.scrapers.camara_arquivos import ScraperCamaraArquivos
 from raspe.scrapers.capes_docentes import ScraperCapesDocentes
 from raspe.scrapers.corteidh import ScraperCorteIDH
+from raspe.scrapers.ojs import ScraperOJS
 from tests.schemas.test_schema_coverage import ENTRADAS
 
 
@@ -105,6 +106,8 @@ SOBRESCRITAS: dict[type[AbstractScraper], tuple[str, set[str]]] = {
     ScraperCapesDocentes: ("_anos_da_busca", {"data_inicio", "data_fim"}),
     # As duas listas vêm inteiras, uma página cada.
     ScraperCorteIDH: ("_download_data", {"paginas"}),
+    # O OAI-PMH só dá a página seguinte pelo token da anterior: a revista vem sempre inteira.
+    ScraperOJS: ("_download_data", {"paginas"}),
 }
 
 
