@@ -64,6 +64,10 @@ class ScraperSaudeLegis(PlaywrightScraper):
         self._url_base = "https://saudelegis.saude.gov.br/saudelegis/secure/norma/listPublic.xhtml"
         self._pagination_strategy = PaginationStrategy.NUMBERED_LINKS
         self._max_pages = 50
+        # A maior opção do seletor form:pageSize; o portal abre a busca com 10.
+        self._itens_por_pagina = 100
+        # Em busca grande ("saúde", 60 mil normas), o portal levou 17 s na busca e 13 s por página de 100.
+        self.wait_timeout = 60
 
     @property
     def url_base(self) -> str:
@@ -95,6 +99,10 @@ class ScraperSaudeLegis(PlaywrightScraper):
         selector_botao = 'input[type="submit"][value="Consultar"]'
         await self._clicar_elemento(selector_botao)
 
+        # Sem esperar, uma busca lenta deixaria a contagem ler o formulário ainda sem resposta.
+        # "attached" porque basta a resposta estar na página. Se nenhum dos dois vier, erro.
+        await self._aguardar_elemento('#form\\:grid, #mensagem li', state="attached")
+
         self.logger.info("Busca executada")
 
     async def _encontrar_total_paginas(self) -> int:
@@ -105,6 +113,10 @@ class ScraperSaudeLegis(PlaywrightScraper):
         primeiro depois da tabela ``form:grid``, porque a tabela de origens tem
         rodapé próprio.
 
+        Se os resultados não cabem na primeira página, antes pede ao portal a
+        página maior (:meth:`_ampliar_pagina`). O seletor de tamanho só existe
+        depois da busca, e o portal ignora o tamanho enviado junto com ela.
+
         Returns:
             int: Número de páginas (0 se não há tabela de resultados ou contagem).
         """
@@ -114,7 +126,38 @@ class ScraperSaudeLegis(PlaywrightScraper):
         contagem = _CONTAGEM.search(rodape.get_text(' ')) if rodape else None
         if not contagem:
             return 0
-        return self._paginas_pela_contagem(*contagem.groups())
+        fim, total = contagem.groups()
+        por_pagina, quantos = (int(n.replace('.', '')) for n in (fim, total))
+        ultimo = min(quantos, self._itens_por_pagina)
+        if por_pagina < ultimo:
+            opcao = soup.select_one(f'select[id="form:pageSize"] option[value="{self._itens_por_pagina}"]')
+            if opcao and await self._ampliar_pagina(ultimo):
+                fim = str(ultimo)
+            else:
+                self.logger.warning(f"Página de {self._itens_por_pagina} indisponível; segue com {por_pagina}")
+        return self._paginas_pela_contagem(fim, total)
+
+    async def _ampliar_pagina(self, ultimo: int) -> bool:
+        """Troca o tamanho da página para ``_itens_por_pagina`` e espera o rodapé mudar.
+
+        Se a troca só chegar depois do tempo limite, a coleta não perde linhas em
+        silêncio: a página 2 não traz o rodapé esperado, e ``raspar`` levanta erro.
+
+        Args:
+            ultimo: Posição do último resultado da página ampliada (56 numa busca de 56).
+
+        Returns:
+            bool: True se a tabela passou a mostrar os resultados de 1 a ``ultimo``.
+        """
+        pw = self._ensure_playwright()
+        try:
+            await self._page.select_option('#form\\:pageSize', str(self._itens_por_pagina), timeout=5000)
+            await self._page.wait_for_selector(
+                f"div.dataTables_info:has-text('Mostrando 1 a {ultimo} de ')", timeout=self.wait_timeout * 1000
+            )
+            return True
+        except pw['PlaywrightTimeout']:
+            return False
 
     def _confirmar_busca_vazia(self, soup: "BeautifulSoup") -> int:
         """Confirma a busca vazia sem a tabela de origens, escondida em toda página.
@@ -140,8 +183,8 @@ class ScraperSaudeLegis(PlaywrightScraper):
         """Clica no link numerado da página e espera o rodapé mostrar a página nova.
 
         O paginador troca a tabela por AJAX, sem recarregar a página. O fim da
-        troca é o rodapé da tabela passar a dizer "Mostrando 11 a ..." (na
-        página 2 com 10 por página).
+        troca é o rodapé da tabela passar a dizer "Mostrando 101 a ..." (na
+        página 2 com 100 por página).
 
         Args:
             numero: Número da página destino.

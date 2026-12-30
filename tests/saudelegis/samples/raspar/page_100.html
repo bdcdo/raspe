@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"><head>
+
+
+
+<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/>
+<meta content="IE=Edge" http-equiv="X-UA-Compatible"/>
+<meta content="noindex,follow" name="robots"/>
+<title>SAUDELEGIS - Sistema de Legislação da Saúde</title>
+<link href="/saudelegis/images/datasus-icone.ico" rel="shortcut icon" type="image/x-icon"/>
+<link href="/saudelegis/styles/content.css" media="all" rel="stylesheet" type="text/css"/>
+
+</head><body class="rvfs-4" data-rvfs="4" id="content">
+<div class="header">
+<div id="barra-brasil">
+<a href="http://brasil.gov.br" style="background: #7F7F7F; height: 33px; padding-left: 10px; display: block; font-family: sans, sans-serif; text-decoration: none; color: white;">Portal do
+				Governo Brasileiro</a>
+
+</div>
+<div id="topo_geral">
+<div class="container">
+<div class="row">
+<div class="span7">
+<div class="logo">
+<h1>SLEGIS</h1>
+</div>
+<div class="titulo_sistema">
+<h1>Sistema de Legislação da Saúde</h1>
+<h6>Ministério da Saúde</h6>
+</div>
+</div>
+<div class="span5">
+<div class="box_botoes_acessibilidade">
+<div class="fontsize-controllers group" id="rvfs-controllers"><div class="btn-group"><a class="rvfs-decrease btn" href="#" title="Decrease font size">A-</a><a class="rvfs-reset btn disabled" href="#" title="Default font size">A</a><a class="rvfs-increase btn" href="#" title="Increase font size">A+</a></div></div>
+<a class="contraste" id="lbkContraste" onclick="atribuirContraste()" title="Contraste"> <span class="icone icone-adjust"></span></a>
+</div>
+<form action="/saudelegis/secure/norma/listPublic.xhtml" enctype="application/x-www-form-urlencoded" id="j_idt5" method="post" name="j_idt5">
+<input name="j_idt5" type="hidden" value="j_idt5"/>
+<div id="box_menu_top">
+<ul>
+<li class="paginainicial">
+<a href="/saudelegis/login.xhtml"><span class="icone icone-house"></span>Página inicial</a></li>
+<li><a href="#" onclick="mojarra.jsfcljs(document.getElementById('j_idt5'),{'j_idt14':'j_idt14'},'');return false">
+<span class="icone icone-copy"></span>Padrões do Governo</a></li>
+</ul>
+</div>
+<div class="usuario">
+<p>
+<span class="perfilUsuario"> V<i>2.4.0</i>
+</span>
+</p>
+</div><input autocomplete="off" id="javax.faces.ViewState" name="javax.faces.ViewState" type="hidden" value="6757508179254741326:8721053083646934842"/>
+</form>
+</div>
+</div>
+</div>
+</div>
+<div id="BoxMenuPrincipal">
+<div class="container">
+<div class="row">
+<div class="span12" style="height: 35px">
+<ul class="nav">
+<form action="/saudelegis/secure/norma/listPublic.xhtml" enctype="application/x-www-form-urlencoded" id="formPublico" method="post" name="formPublico">
+<input name="formPublico" type="hidden" value="formPublico"/>
+<ul class="sf-menu sf-js-enabled sf-shadow">
+<li><a class="sf-with-ul" href="#">Pesquisa<span class="sf-sub-indicator"> »</span></a>
+<ul style="float: none; width: 12.0769em; display: none; visibility: hidden;">
+<li style="white-space: normal; float: left; width: 100%;"><a href="/saudelegis/secure/norma/listPublic.xhtml" style="float: none; width: auto;">Consulta de Normas</a></li>
+</ul></li>
+<li><a class="sf-with-ul" href="#">Alerta legis<span class="sf-sub-indicator"> »</span></a>
+<ul style="float: none; width: 12.0769em; display: none; visibility: hidden;">
+<li style="white-space: normal; float: left; width: 100%;"><a href="/saudelegis/secure/destinatario/viewPublic.xhtml" style="float: none; width: auto;">Destinatário</a></li>
+<li style="white-space: normal; float: left; width: 100%;"><a href="/saudelegis/secure/alertaLegis/consultaAlertaLegisPublic.xhtml" style="float: none; width: auto;">Consulta alerta legis</a></li>
+</ul>
+</li>
+</ul><input autocomplete="off" id="javax.faces.ViewState" name="javax.faces.ViewState" type="hidden" value="6757508179254741326:8721053083646934842"/>
+</form>
+</ul>
+</div>
+</div>
+<div>
+</div>
+</div>
+</div>
+</div>
+<div class="section" style="min-height: 816px;">
+<div class="container">
+<div class="row"><div id="mensagem"></div>
+<div class="span12">
+<link href="/saudelegis/styles/view.css" media="all" rel="stylesheet" type="text/css"/>
+<form action="/saudelegis/secure/norma/listPublic.xhtml" enctype="application/x-www-form-urlencoded" id="j_idt49" method="post" name="j_idt49">
+<input name="j_idt49" type="hidden" value="j_idt49"/>
+<ul class="breadcrumb">
+<li><a href="#" onclick="mojarra.jsfcljs(document.getElementById('j_idt49'),{'j_idt49:j_idt51':'j_idt49:j_idt51'},'');return false">Início</a>
+<span class="icone-arrow-right"></span>
+</li>
+<li><a href="#" onclick="mojarra.jsfcljs(document.getElementById('j_idt49'),{'j_idt49:j_idt53':'j_idt49:j_idt53'},'');return false">Normas</a>
+<span class="icone-arrow-right"></span>
+</li>
+<li class="active">
+					Pesquisa
+				</li>
+</ul><input autocomplete="off" id="javax.faces.ViewState" name="javax.faces.ViewState" type="hidden" value="6757508179254741326:8721053083646934842"/>
+</form>
+<strong class="title">
+			Pesquisa <small>(Normas)</small>
+</strong>
+<div class="box conteudo-box">
+<div class="span12">
+<form action="/saudelegis/secure/norma/listPublic.xhtml" enctype="application/x-www-form-urlencoded" id="form" method="post" name="form">
+<input name="form" type="hidden" value="form"/>
+<fieldset>
+<div>
+<div class="span4"><label for="form:tipo">Tipo de Norma</label><select id="form:tipo" name="form:tipo" size="1" title="tipo de norma"> <option selected="selected"></option>
+<option value="2">(AAT) Ato Administrativo</option>
+<option value="7">(COP) Consulta Pública</option>
+<option value="189">(DC) Decreto</option>
+<option value="12">(INT) Instrução Normativa</option>
+
+
+
+
+
+
+
+
+
+
+
+
+
+</select>
+</div>
+<div class="span4"><label for="form:num">Número</label><input class="sonumeros10" id="form:num" maxlength="10" name="form:num" title="Número de identificação da Norma" type="text"/>
+</div>
+</div>
+<div class="custom-panel">
+<div class="span4"><label for="form:data">Data de Publicação</label>
+<div id="icons"><input class="datePicker" id="form:data" maxlength="10" name="form:data" title="Data inicial da publicação da Norma" type="text"/>
+</div>
+<div class="span3"><label for="form:dataAte">até</label>
+</div>
+<div id="icons"><input class="datePicker" id="form:dataAte" maxlength="10" name="form:dataAte" title="Data final da publicação da Norma" type="text"/>
+</div>
+</div>
+<div class="span4"><label for="form:ano">Ano de Assinatura</label><input class="sonumeros4" id="form:ano" maxlength="4" name="form:ano" title="Ano de assinatura da norma encaminhada ao MS" type="text"/>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel panel-heading">
+<h6 class="panel-title">Origem</h6>
+</div>
+<div class="panel panel-body"><span id="form:panelOrigem"><span id="form:divLinhaCampoBotaoAdicionarOrigem">
+<div class="span4"><label class="form-lbl" for="form:origemDaNorma">Nome</label><select id="form:origemDaNorma" name="form:origemDaNorma" onchange="mojarra.ab(this,event,'valueChange','@form','form:divLinhaCampoBotaoAdicionarOrigem')" size="1"> <option selected="selected"></option>
+<option value="1814">AGÊNCIA PARA O DESENVOLVIMENTO DA ATENÇÃO PRIMÁRIA À SAÚDE</option>
+<option value="1565">ADVOCACIA GERAL DA UNIÃO</option>
+<option value="1">ANS</option>
+<option value="1694">AGÊNCIA NACIONAL DE SAÚDE SUPLEMENTAR- PROCURADORIA FEDERAL</option>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</select>
+</div>
+<div class="span1">
+</div></span>
+<br/>
+<div class="span12">
+<div class="ui-grid ui-widget ui-helper-clearfix"><div class="dataTables_wrapper" id="form:grid-origens_wrapper" role="grid"><div class="fg-toolbar ui-toolbar ui-widget-header ui-corner-tl ui-corner-tr ui-helper-clearfix"><div class="dataTables_length" id="form:grid-origens_length">Mostrar <select aria-controls="form:grid-origens" name="form:grid-origens_length" size="1" style="width: 70px"><option selected="selected" value="10">10</option><option value="25">25</option><option value="50">50</option><option value="100">100</option></select></div><div class="dataTables_filter" id="form:grid-origens_filter">Filtro: <input style="width: 200px" type="text"/></div></div><table aria-describedby="form:grid-origens_info" class="table table-hover dataTable" id="form:grid-origens">
+<thead>
+<tr role="row"><th aria-controls="form:grid-origens" aria-label="Origem: activate to sort column descending" aria-sort="ascending" class="ui-state-default" colspan="1" role="columnheader" rowspan="1" scope="col" tabindex="0"><div class="DataTables_sort_wrapper">Origem<span class="DataTables_sort_icon css_right ui-icon ui-icon-triangle-1-n"></span></div></th><th aria-controls="form:grid-origens" aria-label="Ações: activate to sort column ascending" class="col10 ui-state-default" colspan="1" role="columnheader" rowspan="1" scope="col" tabindex="0"><div class="DataTables_sort_wrapper">Ações<span class="DataTables_sort_icon css_right ui-icon ui-icon-carat-2-n-s"></span></div></th></tr>
+</thead>
+<tbody aria-live="polite" aria-relevant="all" role="alert"><tr class="odd"><td class="dataTables_empty" colspan="2" valign="top">Nenhum Registro Encontrado</td></tr></tbody></table><div class="fg-toolbar ui-toolbar ui-widget-header ui-corner-bl ui-corner-br ui-helper-clearfix"><div class="dataTables_info" id="form:grid-origens_info">Mostrando 0 a 0 de 0 registro (s)</div><div class="dataTables_paginate fg-buttonset ui-buttonset fg-buttonset-multi ui-buttonset-multi paging_full_numbers" id="form:grid-origens_paginate"><a class="first ui-corner-tl ui-corner-bl fg-button ui-button ui-state-default ui-state-disabled" id="form:grid-origens_first" tabindex="0">Primeiro</a><a class="previous fg-button ui-button ui-state-default ui-state-disabled" id="form:grid-origens_previous" tabindex="0">Anterior</a><span></span><a class="next fg-button ui-button ui-state-default ui-state-disabled" id="form:grid-origens_next" tabindex="0">Próximo</a><a class="last ui-corner-tr ui-corner-br fg-button ui-button ui-state-default ui-state-disabled" id="form:grid-origens_last" tabindex="0">Último</a></div></div></div>
+</div>
+</div></span>
+</div>
+</div>
+<div class="custom-panel2">
+<div class="span4"><label for="form:fonte">Fonte</label><select id="form:fonte" name="form:fonte" size="1" title="Fonte da norma"> <option value=""></option>
+<option value="1">BFIO</option>
+<option value="2">BLMS</option>
+<option value="4">BSDG</option>
+<option value="5">BSE</option>
+
+
+
+
+
+
+</select>
+</div>
+<div class="span3"><label for="form:secao">Seção</label><select id="form:secao" name="form:secao" size="1" title="Seção da origem da norma"> <option value=""></option>
+<option value="4">NENHUM</option>
+<option value="0">IV</option>
+<option value="150">Suplemento</option>
+<option value="71">II</option>
+
+
+
+
+</select>
+</div>
+</div>
+<div>
+<div class="span3"><label for="form:id">Identificação</label><input class="sonumeros10" id="form:id" maxlength="10" name="form:id" title="Número inicial de identificação da norma" type="text"/>
+</div>
+<div class="span4"><label for="form:situacao">Situação</label><select id="form:situacao" name="form:situacao" size="1" title="Situação do documento quanto a sua validade"> <option value=""></option>
+<option value="183">ANULADA</option>
+<option value="184">INSUBSISTENTE</option>
+<option value="2">REVOGADA</option>
+<option value="90">REVOGAÇÃO TOTAL</option>
+
+
+
+</select>
+</div>
+</div>
+<div>
+<div class="span8"><label for="form:assunto">Assunto</label><input id="form:assunto" name="form:assunto" title="Descrição sucinta do que esta sendo discutido na norma" type="text" value="doenças raras"/>
+</div>
+</div>
+<br/>
+<div>
+<div class="span12">
+<div class="pull-right"><input class="btn btn-primary" name="form:j_idt108" type="submit" value="Consultar"/><input class="btn btn-default" name="form:j_idt109" type="submit" value="Limpar"/>
+</div>
+</div>
+</div>
+<br/>
+<div class="clear-fix"></div>
+<div class="span12 ui-grid ui-widget ui-helper-clearfix dataTables_wrapper">
+<div class="fg-toolbar ui-toolbar ui-widget-header ui-corner-tl ui-corner-tr ui-helper-clearfix">
+<div class="dataTables_length">
+											Mostrar
+											<span> </span><select id="form:pageSize" name="form:pageSize" onchange="mojarra.ab(this,event,'valueChange','@form','@form mensagem')" size="1" style="width: 70px"> <option value="10">10</option>
+<option value="25">25</option>
+<option value="50">50</option>
+<option selected="selected" value="100">100</option>
+</select>
+</div>
+</div><table class="table table-hover" id="form:grid">
+<thead>
+<tr>
+<th class="ui-state-default" scope="col">Nº Ident.</th>
+<th class="ui-state-default" scope="col">Número</th>
+<th class="ui-state-default" scope="col">Origem</th>
+<th class="ui-state-default" scope="col">Tipo de Norma</th>
+<th class="ui-state-default" scope="col">Data de Publicação</th>
+<th class="ui-state-default" scope="col">Ementa</th>
+<th class="ui-state-default" scope="col">Vide</th>
+<th class="ui-state-default" scope="col">Ação</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="col10">4161115</td>
+<td class="col20">12258</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">05/11/2026</td>
+<td>Habilita Serviço de Referência em Doenças Raras no Estado de Pernambuco.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:0:j_idt140':'form:grid:0:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt12258_05_11_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4160702</td>
+<td class="col20">5063</td>
+<td class="col20">MS/SAES</td>
+<td class="">PRT</td>
+<td class="col10">20/10/2026</td>
+<td>Habilita o Hospital das Clínicas da Universidade Federal de Minas Gerais - EBSERH como Terapia Gênica.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:1:j_idt140':'form:grid:1:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/saes/2026/prt5063_20_10_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4156928</td>
+<td class="col20">10226</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">11/02/2026</td>
+<td>Habilita o Hospital Liga Mossoroense de Estudos e Combate ao Câncer- LMECC como Serviço de Referência em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:2:j_idt140':'form:grid:2:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt10226_11_02_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4157041</td>
+<td class="col20">10293</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">27/02/2026</td>
+<td>Habilita Serviço de Referência em Doenças Raras e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado ao município de Campo Grande no estado do Mato Grosso do Sul.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:3:j_idt140':'form:grid:3:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt10293_27_02_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4157040</td>
+<td class="col20">10292</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">27/02/2026</td>
+<td>Habilita Serviço de Referência em Doenças Raras e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado no Município de Campina Grande no Estado da Paraíba.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:4:j_idt140':'form:grid:4:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt10292_27_02_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4157039</td>
+<td class="col20">10291</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">27/02/2026</td>
+<td>Habilita Serviço de Referência em Doenças Raras e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado ao Estado de São Paulo.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:5:j_idt140':'form:grid:5:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt10291_27_02_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4157038</td>
+<td class="col20">10290</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">27/02/2026</td>
+<td>Habilita Serviço de Atenção Especializada em Doenças Raras e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado no Município de Blumenau no Estado de Santa Catarina.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:6:j_idt140':'form:grid:6:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt10290_27_02_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4157037</td>
+<td class="col20">10289</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">27/02/2026</td>
+<td>Habilita Serviço de Referência em Doenças Raras e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado ao Município de Londrina no Estado do Paraná.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:7:j_idt140':'form:grid:7:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt10289_27_02_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4157036</td>
+<td class="col20">10288</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">27/02/2026</td>
+<td>Habilita Serviço de Referência em Doenças Raras e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado ao Estado de Santa Catarina.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:8:j_idt140':'form:grid:8:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt10288_27_02_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4157035</td>
+<td class="col20">10287</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">27/02/2026</td>
+<td>Habilita Serviço de Referência em Doenças Raras e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado ao Município de Porto Alegre no Estado do Rio Grande do Sul.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:9:j_idt140':'form:grid:9:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt10287_27_02_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4157034</td>
+<td class="col20">10286</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">27/02/2026</td>
+<td>Habilita Serviço de Referência em Doenças Raras e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado ao Município de Maringá no Estado do Paraná.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:10:j_idt140':'form:grid:10:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt10286_27_02_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4157033</td>
+<td class="col20">10285</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">27/02/2026</td>
+<td>Habilita Serviço de Atenção Especializada em Doenças Raras e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado ao Estado do Rio de Janeiro.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:11:j_idt140':'form:grid:11:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt10285_27_02_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4157032</td>
+<td class="col20">10284</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">27/02/2026</td>
+<td>Habilita Serviço de Referência em Doenças Raras, e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado no Município de Uberlândia no Estado de Minas Gerais.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:12:j_idt140':'form:grid:12:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt10284_27_02_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4156876</td>
+<td class="col20">10196</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">04/02/2026</td>
+<td>Habilita o Serviço de Atenção Especializada em Doenças Raras no Estado de Pernambuco.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:13:j_idt140':'form:grid:13:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt10196_04_02_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4156874</td>
+<td class="col20">10194</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">04/02/2026</td>
+<td>Habilita o Serviço de Atenção Especializada em Doenças Raras no Estado de Pernambuco.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:14:j_idt140':'form:grid:14:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2026/prt10194_04_02_2026.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4117767</td>
+<td class="col20">3166</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">04/12/2019</td>
+<td>Habilita estabelecimentos de saúde como Serviço de Referência em Doenças Raras e estabelece recurso do Bloco de Custeio das Ações e Serviços Públicos de Saúde da Atenção de Média e Alta Complexidade Ambulatorial e Hospitalar - Grupo de Atenção de Média e Alta Complexidade - MAC, a ser disponibilizado por meio do Fundo de Ações Estratégicas e Compensação - FAEC aos Estados e Municípios.</td>
+<td>Sim</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:15:j_idt140':'form:grid:15:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2019/prt3166_04_12_2019.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4153449</td>
+<td class="col20">7775</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">04/08/2025</td>
+<td>Habilita o Serviço de Atenção Especializada em Doenças Raras no Município de Salgueiro, do Estado de Pernambuco.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:16:j_idt140':'form:grid:16:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2025/prt7775_04_08_2025.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4152977</td>
+<td class="col20">7451</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">07/07/2025</td>
+<td>Altera gestão referente ao Serviço de Referência em Doenças Raras e Serviço de Atenção Especializada em Doenças Raras e a transferência do recurso financeiro do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, disponibilizado por meio do Fundo de Ações Estratégicas e Compensação (FAEC).</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:17:j_idt140':'form:grid:17:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2025/prt7451_07_07_2025.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4149124</td>
+<td class="col20">5037</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">29/08/2024</td>
+<td>Habilita o Centro de Referência Multiprofissional em Doenças Raras como Serviço de Referência em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:18:j_idt140':'form:grid:18:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2024/prt5037_29_08_2024.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4149135</td>
+<td class="col20">5079</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">29/08/2024</td>
+<td>Habilita Serviço de Atenção Especializada em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:19:j_idt140':'form:grid:19:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2024/prt5079_29_08_2024.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4148196</td>
+<td class="col20">4376</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">19/06/2024</td>
+<td>Desabilita Serviço de Atenção Especializada em Doenças Raras e habilita Serviço de Referência
+em Doenças Raras.
+</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:20:j_idt140':'form:grid:20:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2024/prt4376_19_06_2024.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4146757</td>
+<td class="col20">3454</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">04/04/2024</td>
+<td>Habilita Serviço de Atenção Especializada em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:21:j_idt140':'form:grid:21:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2024/prt3454_04_04_2024.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4146737</td>
+<td class="col20">3418</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">04/04/2024</td>
+<td>Habilita Serviço de Atenção Especializada em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:22:j_idt140':'form:grid:22:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2024/prt3418_04_04_2024.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4146581</td>
+<td class="col20">3396</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">26/03/2024</td>
+<td>Habilita Serviço de Atenção Especializada em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:23:j_idt140':'form:grid:23:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2024/prt3396_26_03_2024.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4144552</td>
+<td class="col20">2046</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">30/11/2023</td>
+<td>Habilita Serviço de Atenção Especializada em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:24:j_idt140':'form:grid:24:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2023/prt2046_30_11_2023.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4143353</td>
+<td class="col20">1243</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">13/09/2023</td>
+<td>Habilita Serviço de Referência em Doenças Raras.
+</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:25:j_idt140':'form:grid:25:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2023/prt1243_13_09_2023.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4143559</td>
+<td class="col20">1407</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">02/10/2023</td>
+<td>Habilita Serviço de Referência em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:26:j_idt140':'form:grid:26:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2023/prt1407_02_10_2023.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4141641</td>
+<td class="col20">514</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">28/04/2023</td>
+<td>Habilita Serviço de Referência em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:27:j_idt140':'form:grid:27:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2023/prt0514_28_04_2023.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4143347</td>
+<td class="col20">1240</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">13/09/2023</td>
+<td>Habilita o Instituto de Puericultura e Pediatria Martagão Gesteira da Universidade Federal do Rio de
+Janeiro como Serviço de Referência em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:28:j_idt140':'form:grid:28:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2023/prt1240_13_09_2023.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4142569</td>
+<td class="col20">887</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">18/07/2023</td>
+<td>Habilita o Hospital Geral de Fortaleza (HGF) - Fortaleza (CE), como Serviço de Referência em Doenças Raras e Serviço de Aconselhamento Genético.</td>
+<td>Sim</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:29:j_idt140':'form:grid:29:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2023/prt0887_18_07_2023.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4142222</td>
+<td class="col20">746</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">16/06/2023</td>
+<td>Habilita o Hospital Universitário Bettina Ferro de Souza - Belém (PA), como Serviço de Referência em
+Doenças Raras e Serviço de Aconselhamento Genético.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:30:j_idt140':'form:grid:30:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2023/prt0746_16_06_2023.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4141311</td>
+<td class="col20">386</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">31/03/2023</td>
+<td>Habilita Serviço de Atenção Especializada em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:31:j_idt140':'form:grid:31:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2023/prt0386_31_03_2023.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4141291</td>
+<td class="col20">364</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">31/03/2023</td>
+<td>Habilita Serviço de Referência em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:32:j_idt140':'form:grid:32:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2023/prt0364_31_03_2023.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4139943</td>
+<td class="col20">4710</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">30/12/2022</td>
+<td>Habilita o Instituto de Medicina Integral Professor Fernando Figueira - Recife (PE), como Serviço de Referência em Doenças Raras e Serviço de Aconselhamento Genético</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:33:j_idt140':'form:grid:33:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2022/prt4710_30_12_2022.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4140080</td>
+<td class="col20">4507</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">23/12/2022</td>
+<td>Habilita o Hospital Estadual Dr. Alberto Rassi - HGG, como Serviço de Atenção Especializada em Doenças Raras e Serviço de Aconselhamento Genético.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:34:j_idt140':'form:grid:34:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2022/prt4507_23_12_2022.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4139798</td>
+<td class="col20">4444</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">22/12/2022</td>
+<td>Habilita o Hospital das Clínicas da Universidade Federal de Minas Gerais - Belo Horizonte (MG), como Serviço de Referência em Doenças Raras</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:35:j_idt140':'form:grid:35:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2022/prt4444_22_12_2022.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4133532</td>
+<td class="col20">3776</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">27/12/2021</td>
+<td>Habilita o Hospital Universitário de Santa Maria (RS) como Serviço de Referência em Doenças Raras e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado por meio do Fundo de Ações Estratégicas e Compensação - FAEC ao Estado do Rio Grande do Sul.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:36:j_idt140':'form:grid:36:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2021/prt3776_27_12_2021.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4132311</td>
+<td class="col20">91</td>
+<td class="col20">MS/SCTIE</td>
+<td class="">COP</td>
+<td class="col10">03/11/2021</td>
+<td>Consulta para manifestação da sociedade civil a respeito da recomendação da Comissão Nacional de Incorporação de Tecnologias no Sistema Único de Saúde - Conitec relativa à proposta de incorporação do riociguate para o tratamento da Hipertensão Pulmonar Tromboembólica Crônica (HPTEC) inoperável, persistente ou recorrente após tratamento cirúrgico, apresentada pela Federação Brasileira das Associações de Doenças Raras - FEBRARARAS.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:37:j_idt140':'form:grid:37:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/sctie/2021/cop0090_03_11_2021.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4130730</td>
+<td class="col20">1890</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">11/08/2021</td>
+<td>Habilita o Hospital Universitário da UFJF como Serviço de Referência em Doenças Raras e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado por meio do Fundo de Ações Estratégicas e Compensação - FAEC ao Estado de Minas Gerais e Município de Juiz de Fora.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:38:j_idt140':'form:grid:38:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2021/prt1890_11_08_2021.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4129918</td>
+<td class="col20">1475</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">01/07/2021</td>
+<td>Desabilita e habilita estabelecimentos de saúde como Serviço de Referência em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:39:j_idt140':'form:grid:39:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2021/prt1475_01_07_2021.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4126445</td>
+<td class="col20">3968</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">31/12/2020</td>
+<td>Habilita Serviço de Referência em Doenças Raras e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado por meio do Fundo de Ações Estratégicas e Compensação - FAEC ao Estado do Paraná e Município de Curitiba.
+</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:40:j_idt140':'form:grid:40:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2020/prt3968_31_12_2020.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4126138</td>
+<td class="col20">3709</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">23/12/2020</td>
+<td>Habilita Serviço de Referência em Doenças Raras e estabelece recurso do Bloco de Manutenção das Ações e Serviços Públicos de Saúde - Grupo de Atenção Especializada, a ser disponibilizado por meio do Fundo de Ações Estratégicas e Compensação - FAEC ao Estado de São Paulo.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:41:j_idt140':'form:grid:41:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2020/prt3709_23_12_2020.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4124862</td>
+<td class="col20">1004</td>
+<td class="col20">MS/SAES</td>
+<td class="">PRT</td>
+<td class="col10">29/10/2020</td>
+<td>Inclui código na habilitação do Ambulatório de Especialidade da FUABC/Faculdade de Medicina ABC - localizado no Município de Santo André (SP).</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:42:j_idt140':'form:grid:42:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/saes/2020/prt1004_29_10_2020.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4104052</td>
+<td class="col20">2086</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">19/07/2019</td>
+<td>Habilita a Associação de Pais e Amigos Excepcionais - APAE como Serviço de Referência em Doenças Raras no Estado da Bahia.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:43:j_idt140':'form:grid:43:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2018/prt2086_09_07_2018.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4114728</td>
+<td class="col20">1237</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">07/06/2019</td>
+<td>Habilita o Hospital Universitário Professor Edgard Santos como Serviço de Referência em Doenças Raras e estabelece recurso do Bloco de Custeio das Ações e Serviços Públicos de Saúde da Atenção de Média e Alta Complexidade Ambulatorial e Hospitalar - Grupo de Atenção de Média e Alta Complexidade - MAC, a serem disponibilizados por meio do Fundo de Ações Estratégicas e Compensação - FAEC do Estado da Bahia.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:44:j_idt140':'form:grid:44:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2019/prt1237_07_06_2019.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4108988</td>
+<td class="col20">3447</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">26/10/2018</td>
+<td>Torna sem efeito a Portaria nº 2.508/GM/MS, de 27 de setembro de 2018, que habilita a Associação de Pais e Amigos Excepcionais - APAE como Serviço de Referência em Doenças Raras no Estado da Bahia.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:45:j_idt140':'form:grid:45:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2018/prt3447_26_10_2018.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4107743</td>
+<td class="col20">2508</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">28/09/2018</td>
+<td>Habilita a Associação de Pais e Amigos Excepcionais - APAE como Serviço de Referência em Doenças Raras no Estado da Bahia.</td>
+<td>Sim</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:46:j_idt140':'form:grid:46:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2018/prt2508_28_09_2018.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4091183</td>
+<td class="col20">3372</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">30/12/2016</td>
+<td>Habilita o Ambulatório de Especialidade da FUABC/Faculdade de Medicina ABC/Santo André, como Serviço de Referência em Doenças Raras.</td>
+<td>Sim</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:47:j_idt140':'form:grid:47:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2016/prt3372_29_11_2016.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4090241</td>
+<td class="col20">3253</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">30/12/2016</td>
+<td>Habilita o Hospital de Clínicas de Porto Alegre, como Serviço de Referência em Doenças Raras, no Estado do Rio Grande do Sul.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:48:j_idt140':'form:grid:48:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2016/prt3253_29_12_2016.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4090202</td>
+<td class="col20">3247</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">30/12/2016</td>
+<td>Habilita o Hospital de Apoio de Brasília, como Serviço de Referência em Doenças Raras, no Distrito Federal.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:49:j_idt140':'form:grid:49:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2016/prt3247_29_12_2016.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4089691</td>
+<td class="col20">3123</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">29/12/2016</td>
+<td>Habilita o IFF Fiocruz - Instituto Nacional Saúde da Mulher, da Criança e do Adolescente Fernandes Figueira, como Serviço de Referência em Doenças Raras, no Estado e Município do Rio de Janeiro.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:50:j_idt140':'form:grid:50:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2016/prt3123_28_12_2016.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4090527</td>
+<td class="col20">2032</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">20/10/2016</td>
+<td>Habilita a Associação de Assistência à Criança Deficiente-AACD, como Serviço de Referência em Doenças Raras - Município de Recife, Estado de Pernambuco.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:51:j_idt140':'form:grid:51:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2016/prt2032_19_10_2016.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4090506</td>
+<td class="col20">2024</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">20/10/2016</td>
+<td>Habilita a Associação de Pais e Amigos dos Excepcionais de Anápolis, Estado de Goiás, como Serviço de Referência em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:52:j_idt140':'form:grid:52:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2016/prt2024_19_10_2016.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4090345</td>
+<td class="col20">1884</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">18/10/2016</td>
+<td>Habilita o Hospital Pequeno Príncipe de Curitiba, Estado do Paraná, como Serviço de Referência em Doenças Raras.</td>
+<td>Não</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:53:j_idt140':'form:grid:53:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2016/prt1884_17_10_2016.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4078353</td>
+<td class="col20">199</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">12/02/2014</td>
+<td>Institui a Política Nacional de Atenção Integral às Pessoas com Doenças Raras, aprova as Diretrizes para Atenção Integral às Pessoas com Doenças Raras no âmbito do Sistema Único de Saúde (SUS) e institui incentivos financeiros de custeio.</td>
+<td>Sim</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:54:j_idt140':'form:grid:54:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2014/prt0199_30_01_2014.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+<tr>
+<td class="col10">4079307</td>
+<td class="col20">981</td>
+<td class="col20">MS/GM</td>
+<td class="">PRT</td>
+<td class="col10">21/05/2014</td>
+<td>Altera, acresce e revoga dispositivos da Portaria nº 199/GM/MS, de 30 de janeiro de 2014, que institui a Política Nacional de Atenção Integral às Pessoas com Doenças Raras, aprova as Diretrizes para Atenção Integral às Pessoas com Doenças Raras no âmbito do Sistema Único de Saúde (SUS) e institui incentivos financeiros de custeio</td>
+<td>Sim</td>
+<td>
+<div id="icons"><a class="ui-state-default ui-corner-all" href="#" onclick="mojarra.jsfcljs(document.getElementById('form'),{'form:grid:55:j_idt140':'form:grid:55:j_idt140'},'');return false" title="Visualizar">
+<span class="ui-icon ui-icon-search"></span></a>
+<a class="ui-state-default ui-corner-all" href="http://bvsms.saude.gov.br/bvs/saudelegis/gm/2014/prt0981_21_05_2014.html" target="_blank" title="Texto Completo">
+<span class="ui-icon ui-icon-clipboard"></span>
+</a>
+</div></td>
+</tr>
+</tbody>
+</table>
+<div class="fg-toolbar ui-toolbar ui-widget-header ui-corner-bl ui-corner-br ui-helper-clearfix">
+<div class="dataTables_info">Mostrando 1 a 56 de 56 registros.
+										</div>
+<div class="dataTables_paginate fg-buttonset ui-buttonset fg-buttonset-multi ui-buttonset-multi paging_full_numbers"><span class="first ui-corner-tl ui-corner-bl fg-button ui-button ui-state-default ui-state-disabled">Primeiro</span><span class="first ui-corner-tl ui-corner-bl fg-button ui-button ui-state-default ui-state-disabled">Anterior</span><span class="first ui-corner-tl ui-corner-bl fg-button ui-button ui-state-default ui-state-disabled">1</span><span class="first ui-corner-tl ui-corner-bl fg-button ui-button ui-state-default ui-state-disabled">Próximo</span><span class="first ui-corner-tl ui-corner-bl fg-button ui-button ui-state-default ui-state-disabled">Último</span>
+</div>
+</div>
+</div>
+</fieldset>
+<input name="javax.faces.ViewState" type="hidden" value="6757508179254741326:8721053083646934842"/></form>
+</div>
+</div>
+
+
+</div>
+</div>
+</div>
+</div>
+<div id="rodape-datasus">
+
+</div>
+<div class="ui-datepicker ui-widget ui-widget-content ui-helper-clearfix ui-corner-all" id="ui-datepicker-div"></div></body></html>
