@@ -48,6 +48,8 @@ class ScraperCamaraProposicoes(BaseScraper):
 
     Regras da API, vistas ao vivo:
 
+    - ``pesquisa`` (o filtro ``keywords``) procura na ementa e nas palavras-chave, e não no inteiro
+      teor. Quem procura nele é ``camara.proposicoes_busca()``.
     - Alguns filtros documentados não filtram (vistos ao vivo em 2026-12-23) e ficaram de
       fora: ``codSituacao`` é ignorado, mesmo com código inexistente, e
       ``tramitacaoSenado=true`` exclui proposições que passaram pelo Senado.

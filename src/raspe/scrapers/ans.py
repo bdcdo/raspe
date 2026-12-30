@@ -22,6 +22,7 @@ class ScraperANS(ScraperDatalegis):
     Args:
         debug: Se True, mantém arquivos baixados.
         headless: Se True, executa em modo headless.
+        max_paginas: Máximo de páginas de resultado que a busca lê; o que passa dele sai num aviso.
 
     Exemplo:
         >>> scraper = ScraperANS()
@@ -47,10 +48,11 @@ class ScraperANS(ScraperDatalegis):
         "REP,RNC,RGM,RDC,TMS,VTO,ACO,PAO"
     )
 
-    def __init__(self, debug: bool = True, headless: bool = True):
+    def __init__(self, debug: bool = True, headless: bool = True, max_paginas: int = 100):
         """Inicializa o ScraperANS."""
         super().__init__(
             nome_buscador="ANS",
             debug=debug,
             headless=headless,
+            max_paginas=max_paginas,
         )
