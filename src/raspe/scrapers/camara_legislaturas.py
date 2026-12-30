@@ -111,10 +111,10 @@ _CODIGO_DO_CARGO = {
 class ScraperCamaraMesa(CamaraAPIScraper):
     """Mesa Diretora de uma legislatura (``/legislaturas/{id}/mesa``).
 
-    A 51ª (1999 a 2003), que a API devolve vazia, sai do arquivo ``legislaturasMesas`` (ver
+    A 51ª (1999 a 2003), que a API devolve vazia, sai direto do arquivo ``legislaturasMesas`` (ver
     :class:`~raspe.scrapers.camara_arquivos.ScraperCamaraArquivos`). Em 2026-12-27, ele ia da 51ª à 57ª. Nas
     demais, só a API serve: o arquivo troca o dia e o mês de datas da 52ª e da 53ª, e põe a Mesa eleita em
-    2007 na 52ª.
+    2007 na 52ª. As anteriores à 51ª, que nenhuma das fontes tem, não são pedidas: só saem num aviso.
     """
 
     nome = "CAMARA_MESA"
@@ -126,22 +126,23 @@ class ScraperCamaraMesa(CamaraAPIScraper):
     SO_NO_ARQUIVO: ClassVar[int] = 51
 
     def _coletar(self, **kwargs) -> pd.DataFrame:
-        """Coleta a Mesa pela API ou, se ela vier vazia, pelo arquivo.
+        """Coleta a Mesa da única fonte que a tem: a API ou, na 51ª, o arquivo.
 
         Args:
             **kwargs: Parâmetros já validados, com uma legislatura só.
 
         Returns:
-            pd.DataFrame: Uma linha por deputado, cargo e período; vazio se nenhuma das fontes tem a Mesa.
+            pd.DataFrame: Uma linha por deputado, cargo e período; vazio, sem pedido, na anterior à 51ª.
 
         Raises:
             ScraperError: Se a API ou o arquivo falhar.
             requests.RequestException: Idem.
         """
-        df = super()._coletar(**kwargs)
-        if df.empty and kwargs['id_legislatura'] == self.SO_NO_ARQUIVO:
+        if kwargs['id_legislatura'] < self.SO_NO_ARQUIVO:
+            return self._com_ids(pd.DataFrame(columns=self.colunas), kwargs)
+        if kwargs['id_legislatura'] == self.SO_NO_ARQUIVO:
             return self._do_arquivo(**kwargs)
-        return df
+        return super()._coletar(**kwargs)
 
     def _do_arquivo(self, **kwargs) -> pd.DataFrame:
         """A Mesa da legislatura no arquivo ``legislaturasMesas``, nulas as colunas que ele não traz.
@@ -153,13 +154,17 @@ class ScraperCamaraMesa(CamaraAPIScraper):
             pd.DataFrame: Uma linha por deputado, cargo e período.
 
         Raises:
-            ScraperError: Se o arquivo falhar, ou se vier sem uma das colunas ou com um cargo desconhecido.
+            ScraperError: Se o arquivo falhar, ou se vier sem a legislatura, sem uma das colunas ou com um cargo
+                desconhecido.
         """
         mesas = self._pedir_a(ScraperCamaraArquivos(debug=self.debug), arquivo='legislaturasMesas')
         faltam = sorted({'id_legislatura', *_COLUNAS_DO_ARQUIVO.values()} - set(mesas.columns))
         if faltam:
             raise ScraperError(f"{self._metodo}: o arquivo legislaturasMesas da Câmara veio sem {faltam}.")
-        linhas = mesas[mesas['id_legislatura'] == str(kwargs['id_legislatura'])].reset_index(drop=True)
+        legislatura = kwargs['id_legislatura']
+        linhas = mesas[mesas['id_legislatura'] == str(legislatura)].reset_index(drop=True)
+        if linhas.empty:
+            raise ScraperError(f"{self._metodo}: o arquivo legislaturasMesas da Câmara veio sem a {legislatura}ª.")
         estranhos = sorted(set(linhas['cargo'].dropna()) - set(_CODIGO_DO_CARGO))
         if estranhos:
             raise ScraperError(f"{self._metodo}: cargos desconhecidos no arquivo legislaturasMesas: {estranhos}.")

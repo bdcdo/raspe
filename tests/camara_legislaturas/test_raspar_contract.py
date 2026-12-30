@@ -132,8 +132,7 @@ class TestMesa:
         assert len(df) == 22 and "2º Vice-Presidente" in df["titulo"].tolist()
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_no_results_avisa(self):
-        registrar_api(f"{API}/48/mesa", "camara_mesa/no_results")
+    def test_no_results_avisa_sem_pedir(self):
 
         with pytest.warns(UserWarning, match=r"não têm a Mesa das legislaturas \[48\]"):
             df = ScraperCamaraMesa(debug=False).raspar(id_legislatura=48)
@@ -142,11 +141,9 @@ class TestMesa:
         assert list(df.columns) == ScraperCamaraMesa.schema_saida.colunas()
 
     @responses.activate(assert_all_requests_are_fired=True)
-    def test_legislatura_que_a_api_omite_sai_do_arquivo(self, mocker):
-        """Uma lista com a 48ª (nenhuma fonte tem), a 51ª (só o arquivo) e a 57ª (a API) pede o arquivo só pela 51ª."""
+    def test_cada_legislatura_sai_da_fonte_que_a_tem(self, mocker):
+        """A 48ª (nenhuma fonte tem) não é pedida, a 51ª sai do arquivo e a 57ª, da API: dois pedidos."""
         mocker.patch("time.sleep")
-        registrar_api(f"{API}/48/mesa", "camara_mesa/no_results")
-        registrar_api(f"{API}/51/mesa", "camara_mesa/no_results")
         registrar_api(f"{API}/57/mesa", "camara_mesa/legislatura_01")
         _registrar_arquivo_das_mesas()
 
@@ -155,7 +152,7 @@ class TestMesa:
 
         assert list(df.columns) == ScraperCamaraMesa.schema_saida.colunas()
         assert df["id_legislatura"].value_counts().to_dict() == {51: 23, 57: 22}
-        assert sum(chamada.request.url == ARQUIVO for chamada in responses.calls) == 1
+        assert len(responses.calls) == 2
         michel_temer = df.loc[0, ["id", "nome", "titulo", "cod_titulo", "data_inicio", "data_fim"]].tolist()
         assert michel_temer == [73552, "Michel Temer", "Presidente", 1, "1999-02-02", "2001-02-14"]
         assert pd.isna(df.loc[0, "uri_partido"]) and df["cod_titulo"].notna().all()
@@ -164,11 +161,11 @@ class TestMesa:
     @pytest.mark.parametrize("de, para, mensagem", [
         ('"cargo"', '"funcao"', r"veio sem \['cargo'\]"),
         ("1º Secretário", "Primeiro-Secretário", "cargos desconhecidos"),
+        ('"51"', '"52"', "veio sem a 51ª"),
     ])
     def test_arquivo_fora_do_formato_nao_derruba_a_lista(self, mocker, de, para, mensagem):
         mocker.patch("time.sleep")
         registrar_api(f"{API}/57/mesa", "camara_mesa/legislatura_01")
-        registrar_api(f"{API}/51/mesa", "camara_mesa/no_results")
         _registrar_arquivo_das_mesas(de, para)
 
         with pytest.warns(UserWarning, match=mensagem) as avisos:
