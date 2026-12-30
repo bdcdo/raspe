@@ -675,6 +675,22 @@ def _tipos(anotacao: Any) -> set[Any]:
     return set(get_args(anotacao)) - {type(None)} if _aceita_nulo(anotacao) else {anotacao}
 
 
+def _dtype(anotacao: Any) -> str | None:
+    """Dtype do pandas que guarda a coluna sem perder o tipo: inteiro com nulo vira ``Int64``.
+
+    O ``float`` vira ``float64`` mesmo quando a página só traz números redondos, que o JSON
+    manda sem a parte decimal e o pandas leria como inteiros.
+    """
+    tipos = _tipos(anotacao)
+    if tipos == {int}:
+        return "Int64"
+    if tipos == {float}:
+        return "float64"
+    if tipos == {bool}:
+        return "boolean"
+    return None
+
+
 def _so_texto(serie: pd.Series) -> bool:
     """Diz se a coluna só traz texto ou nulo: ``object`` de texto e nulo, ou toda nula (também ``float64`` de NaN)."""
     return serie.isna().all() or (serie.dtype == object and infer_dtype(serie, skipna=True) == "string")

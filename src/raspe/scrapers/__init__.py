@@ -10,6 +10,7 @@ efetivamente aberto.
 """
 
 from .ans import ScraperANS
+from .ans_nip import ScraperANSNip
 from .anvisa import ScraperANVISA
 from .bcb_juros import (
     ScraperBcbJurosDiarios,
@@ -411,6 +412,7 @@ __all__ = [
     "ScraperSenadoVotacoesComissao",
     # Raspadores Playwright
     "ScraperANS",
+    "ScraperANSNip",
     "ScraperANVISA",
     "ScraperDatalegis",
     "ScraperSaudeLegis",

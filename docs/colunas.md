@@ -4,6 +4,40 @@
 
 Cada seção é um método do objeto que `raspe.scraper()` devolve: `camara.votos()` é o método `votos` de `raspe.scraper("camara")`. Ele devolve um `pandas.DataFrame` com exatamente estas colunas, nesta ordem, inclusive quando a busca não tem resultado. A coluna `termo_busca` repete o termo pesquisado, o que permite empilhar buscas diferentes num mesmo DataFrame. Nas tabelas das APIs de Dados Abertos sem busca por termo, quem faz esse papel são as colunas de id (`id_votacao`, `id_proposicao`...), com o id pedido. Toda quebra de linha dos textos sai como `\n`, também onde a fonte manda `\r\n` ou `\r`. Os exemplos saem das amostras usadas nos testes do pacote.
 
+## `ans.nip()`
+
+Schema: `OutputANSNip`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `nr_demanda` | inteiro | Identificador da demanda na ANS. | 1000001 |
+| `dt_abertura_demanda` | texto | Data em que a demanda foi registrada, em YYYY-MM-DD. | 2012-07-17 |
+| `ano_referencia` | inteiro | Ano do registro da demanda. | 2012 |
+| `mes_referencia` | inteiro | Mês do registro da demanda. | 7 |
+| `situacao_demanda` | texto ou nulo | Último evento da demanda. | Arquivamento |
+| `forma_contato_ans` | texto ou nulo | Meio do registro da demanda. | Telefone |
+| `assunto` | texto ou nulo | Eixo, tema e subtema da demanda, separados por `>>`. | Produto ou Plano >> Cobertura >> Reembolso |
+| `registro_operadora` | texto ou nulo | Registro da operadora na ANS, em geral com seis dígitos (há poucos com cinco). | 005711 |
+| `razao_social_operadora` | texto ou nulo | Razão social da operadora. | BRADESCO SAÚDE S.A. |
+| `modalidade_operadora` | texto ou nulo | Modalidade da operadora. | Seguradora Especializada em Saúde |
+| `tipo_plano_contratado` | texto ou nulo | Tipo de contratação do plano. | Coletivo Empresarial |
+| `epoca_adesao_plano` | texto ou nulo | Se o plano é anterior ou posterior a 1999; `-` ou `NÃO INFORMADO` quando a ANS não informa. | POSTERIOR A 1999 |
+| `tipos_coberturas_contratadas` | texto ou nulo | Segmentação do plano. | Ambulatorial + Hospitalar c/ Obstetrícia (A) + (H) + (OB) |
+| `idade_beneficiario` | inteiro ou nulo | Idade do beneficiário, como a ANS a publica: há valores negativos e acima de 110. | 40 |
+| `sexo_beneficiario` | texto ou nulo | Sexo do beneficiário: F, M e, raro, S. | F |
+| `uf_beneficiario` | texto ou nulo | UF do beneficiário. | SP |
+| `municipio_beneficiario` | texto ou nulo | Município do beneficiário, em maiúsculas e sem acentos. | SAO PAULO |
+| `uf_local_atendimento` | texto ou nulo | UF do local de atendimento. | SP |
+| `municipio_local_atendimento` | texto ou nulo | Município do local de atendimento. | SAO PAULO |
+| `cd_municipio_local_atendimento` | texto ou nulo | Código do município do local de atendimento, como a ANS o publica. | 355030 |
+| `classificacao_nip` | texto ou nulo | Classificação da NIP, como `INATIVA`, `NÚCLEO`, `NP` ou `RVE`. | INATIVA |
+| `natureza_nip` | texto ou nulo | `Assistencial` (cobertura) ou `Não Assistencial`; nula até 2013 e em parte de 2014. | Assistencial |
+| `situacao_nip` | texto ou nulo | Situação da NIP. | Demanda NIP Finalizada - Inativa |
+| `dt_auto` | texto ou nulo | Data do auto de infração, em YYYY-MM-DD. | 2013-12-04 |
+| `status_auto` | texto ou nulo | Situação do auto de infração. | Finalizado |
+| `nr_processo` | texto ou nulo | Número do processo administrativo na ANS, só com dígitos. | 00000000000000000 |
+| `resposta_beneficiario` | texto ou nulo | Resposta do beneficiário: `Sim, resolvido`, `Não resolvido`, `Cobertura dentro do prazo`, `Cobertura fora do prazo` ou `Ausência de resposta`. A falta de resposta também vem nula. | Sim, resolvido |
+
 ## `ans.normas()` e `anvisa.normas()`
 
 Schema: `OutputDatalegis`.

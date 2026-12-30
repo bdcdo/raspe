@@ -32,7 +32,7 @@ O raspe automatiza a coleta de dados de 16 fontes:
 **Saúde**
 - 🩺 **CFM** - Normas do Conselho Federal de Medicina e dos CRMs
 - 💊 **SaudeLegis** - Normas sanitárias do Ministério da Saúde
-- 🏥 **ANS** - Atos da Agência Nacional de Saúde Suplementar
+- 🏥 **ANS** - Atos da Agência Nacional de Saúde Suplementar e reclamações de beneficiários de planos de saúde (NIP)
 - 🧪 **ANVISA** - Atos da Agência Nacional de Vigilância Sanitária
 
 **Economia e finanças**
@@ -267,6 +267,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | NYT | `nyt.noticias()` | Artigos do New York Times (requer API key: `raspe.scraper("nyt", api_key="...")`) |
 | **SaudeLegis** | `saudelegis.normas()` | Normas do Ministério da Saúde (requer browser) |
 | **ANS** | `ans.normas()` | Atos da Agência Nacional de Saúde (requer browser) |
+| ANS (reclamações) | `ans.nip()` | Demandas de consumidores contra operadoras de planos de saúde tratadas pela NIP, de 2011 em diante, pelos dados abertos da ANS |
 | **ANVISA** | `anvisa.normas()` | Atos da Agência de Vigilância Sanitária (requer browser) |
 
 **Paginação e vários termos.** Os raspadores HTTP de busca por termo aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: recebem um termo por chamada e coletam da primeira página até o limite da opção [`max_paginas`](#limite-de-páginas).
@@ -294,6 +295,7 @@ Os nomes são `ans`, `anvisa`, `bcb`, `camara`, `capes`, `carf`, `cfm`, `corteid
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
 | `pasta` | `camara`, só em `proposicoes_inteiro_teor()` | onde guardar os arquivos do inteiro teor, que assim não são baixados de novo |
 | `headless` | `ans`, `anvisa` e `saudelegis` | `False` mostra a janela do navegador |
+| `pasta_cache` | `ans.nip()` | pasta dos arquivos anuais já baixados, no lugar de `~/.cache/raspe` |
 | `max_paginas` | `ans`, `anvisa` e `saudelegis` | máximo de páginas de resultado por busca (padrão: 100 na ANS e na ANVISA, 50 no SaudeLegis) |
 | `api_key` | `nyt` | chave da API do New York Times |
 | `cache_path` | `corteidh` | pasta do cache das listas e dos PDFs |
@@ -535,6 +537,29 @@ df = receita.decisoes_drj(unidade="DRJ08", assunto="IRPF", ano=2023)
 - `tipo`, `unidade` e `assunto`: o nome ou a sigla que o formulário do portal usa, sem diferenciar maiúsculas nem acentos. As delegacias têm duas séries de siglas, as por cidade (`DRJ/SPO`) e as numeradas (`DRJ08`).
 
 A busca precisa de `pesquisa` ou de algum filtro. A coluna `ementa` traz a ementa inteira. O inteiro teor fica de fora, porque o portal pede captcha para abrir cada ato.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### ANS: demandas de consumidores (NIP)
+
+`ans.nip()` lê os [arquivos anuais da ANS](https://dadosabertos.ans.gov.br/FTP/PDA/demandas_dos_consumidores_nip/) com as reclamações de beneficiários tratadas pela Notificação de Intermediação Preliminar (NIP). Não precisa de navegador.
+
+```python
+import raspe
+
+ans = raspe.scraper("ans")
+df = ans.nip(data_inicio="2013-01-01", data_fim="2018-10-31")
+df = ans.nip(data_inicio="2024-01-01", operadora="unimed", assunto="reembolso")
+df = ans.nip(data_inicio="2024-01-01", operadora="326305")
+```
+
+- `data_inicio` (obrigatória) e `data_fim`: data de abertura da demanda.
+- `operadora`: o registro na ANS, só com dígitos, ou parte da razão social. `assunto`: parte do assunto. Os dois ignoram caixa, acentos e espaços repetidos.
+- **Cache.** Os arquivos têm de 11 a 193 MB por ano e ficam em `~/.cache/raspe`; para usar outra pasta, `raspe.scraper("ans", pasta_cache="...")`. Cada busca lê a listagem da pasta da ANS e só baixa o ano que falta ou que mudou. A pasta pode ser apagada a qualquer momento.
+- **Os números mudam.** A ANS refaz também os arquivos de anos fechados, e a contagem de um ano antigo pode diferir da publicada na época. Guarde a data da coleta.
+- **Lacunas.** `natureza_nip` vem nula até 2013 e em parte de 2014. `idade_beneficiario` vem como a ANS a publica, com valores impossíveis (negativos e acima de 110).
+- **Resposta do beneficiário.** `resposta_beneficiario` nula e `Ausência de resposta` querem dizer o mesmo: conte as duas ao calcular a taxa de resposta.
+- **Dados pessoais.** As linhas não trazem nome nem CPF, mas trazem idade, sexo, município e o número do processo. Em município pequeno, essa combinação pode identificar a pessoa: ao publicar, agregue ou retire essas colunas.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

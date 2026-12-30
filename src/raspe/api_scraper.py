@@ -51,7 +51,7 @@ import requests
 from .base_scraper import BaseScraper
 from .corpo_json import TRECHO, exigir_csv, exigir_ical, exigir_json, ler_json
 from .exceptions import APIError, ValidationError
-from .schemas.base import _aceita_nulo, _tipos, campos_de_dia
+from .schemas.base import _aceita_nulo, _dtype, campos_de_dia
 from .utils import API_CAMARA, API_SENADO, API_SENADO_ADM
 
 #: Filtro de período mais comum das duas APIs: ``data_inicio`` -> ``dataInicio``, ``data_fim`` -> ``dataFim``.
@@ -446,22 +446,6 @@ def _ponto_decimal(serie: pd.Series) -> pd.Series:
 
 # Dtype numérico -> como a mensagem de erro chama a coluna e os valores que ela aceita.
 _ROTULO_NUMERICO = {"Int64": ("inteira", "inteiros"), "float64": ("numérica", "números")}
-
-
-def _dtype(anotacao: Any) -> str | None:
-    """Dtype do pandas que guarda a coluna sem perder o tipo: inteiro com nulo vira ``Int64``.
-
-    O ``float`` vira ``float64`` mesmo quando a página só traz números redondos, que o JSON
-    manda sem a parte decimal e o pandas leria como inteiros.
-    """
-    tipos = _tipos(anotacao)
-    if tipos == {int}:
-        return "Int64"
-    if tipos == {float}:
-        return "float64"
-    if tipos == {bool}:
-        return "boolean"
-    return None
 
 
 class APIScraper(BaseScraper):
