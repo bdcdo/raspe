@@ -1,4 +1,4 @@
-"""Schemas das tabelas do INPI com os microdados de patentes e marcas (``raspe.inpi_*()``)."""
+"""Schemas das tabelas do INPI com os microdados de patentes e marcas (``raspe.scraper("inpi")``)."""
 
 from typing import Annotated
 
@@ -11,7 +11,7 @@ _Classe = Annotated[int, Field(ge=1, le=45)]
 
 
 class InputINPI(InputBase):
-    """Parâmetros de ``raspar()`` nas tabelas do INPI que só se filtram pelo pedido; sem ele, vem a tabela inteira."""
+    """Parâmetros das tabelas do INPI que só se filtram pelo pedido; sem ele, vem a tabela inteira."""
 
     no_pedido: TextoMaiusculo | frozenset[TextoMaiusculo] | None = Field(
         default=None,
@@ -38,7 +38,7 @@ class _ComFiltro(InputINPI):
 
 
 class InputINPIDepositos(_ComFiltro):
-    """Parâmetros de ``raspar()`` em ``inpi_patentes`` e ``inpi_marcas``."""
+    """Parâmetros de ``inpi.patentes()`` e ``inpi.marcas()``."""
 
     ano_inicio: int | None = Field(
         default=None, ge=2000,
@@ -63,7 +63,7 @@ class InputINPIDepositos(_ComFiltro):
 
 
 class InputINPIPessoas(_ComFiltro):
-    """Parâmetros de ``raspar()`` nas tabelas de depositantes e de inventores."""
+    """Parâmetros das tabelas de depositantes e de inventores."""
 
     nome: TextoAparado = Field(
         default="",
@@ -77,7 +77,7 @@ class InputINPIPessoas(_ComFiltro):
 
 
 class InputINPIDespachos(_ComFiltro, IntervaloDatasMixin):
-    """Parâmetros de ``raspar()`` nas tabelas de despachos; o período é o da publicação na RPI."""
+    """Parâmetros das tabelas de despachos; o período é o da publicação na RPI."""
 
     codigo_despacho: TextoMaiusculo | frozenset[TextoMaiusculo] | None = Field(
         default=None,
@@ -90,7 +90,7 @@ class InputINPIDespachos(_ComFiltro, IntervaloDatasMixin):
 
 
 class InputINPIMarcasClasses(_ComFiltro):
-    """Parâmetros de ``ScraperINPIMarcasClasses.raspar()``."""
+    """Parâmetros de ``inpi.marcas_classes()``."""
 
     classe_nice: _Classe | frozenset[_Classe] | None = Field(
         default=None, description="Número da classe de Nice, de 1 a 45, ou uma lista deles.", examples=[41]
@@ -98,7 +98,7 @@ class InputINPIMarcasClasses(_ComFiltro):
 
 
 class InputINPIPatentesIPC(_ComFiltro):
-    """Parâmetros de ``ScraperINPIPatentesIPC.raspar()``."""
+    """Parâmetros de ``inpi.patentes_ipc()``."""
 
     ipc: TextoMaiusculo = Field(
         default="",

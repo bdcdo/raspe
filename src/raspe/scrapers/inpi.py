@@ -6,10 +6,11 @@ A Base de Dados de Propriedade Intelectual sai uma vez por ano, com um ZIP por t
 
 Exemplo:
     >>> import raspe
-    >>> pedidos = raspe.inpi_patentes().raspar(ano_inicio=2010, ano_fim=2013)
+    >>> inpi = raspe.scraper("inpi")
+    >>> pedidos = inpi.patentes(ano_inicio=2010, ano_fim=2013)
     >>> pedidos["ano"].value_counts()
-    >>> clube = raspe.inpi_marcas_depositantes().raspar(nome="sociedade esportiva palmeiras")
-    >>> marcas = raspe.inpi_marcas().raspar(no_pedido=clube["no_pedido"].tolist())
+    >>> clube = inpi.marcas_depositantes(nome="sociedade esportiva palmeiras")
+    >>> marcas = inpi.marcas(no_pedido=clube["no_pedido"].tolist())
 """
 
 import codecs
@@ -196,7 +197,7 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
         enderecos = [str(a["href"]) for a in soup.find_all("a", href=_DRIVE) if a.get_text(strip=True) == self.ativo]
         if versao is None or not enderecos:
             raise ScraperError(
-                f"{self.nome_buscador}: {self.api_base} não trouxe a versão da base ou o arquivo de {self.ativo} "
+                f"{self._metodo}: {self.api_base} não trouxe a versão da base ou o arquivo de {self.ativo} "
                 "(manutenção ou layout novo)."
             )
         url = f"{enderecos[0]}/download"
@@ -228,7 +229,7 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
                 fim = min((i.header_offset for i in z.infolist() if i.header_offset > inicio), default=z.start_dir)
         except (*ERROS_DE_ZIP, ValueError) as erro:
             raise ScraperError(
-                f"{self.nome_buscador}: {url} não é um zip com a tabela {self.tabela} ({erro})."
+                f"{self._metodo}: {url} não é um zip com a tabela {self.tabela} ({erro})."
             ) from erro
         return self._baixar_trecho(url, destino, _Trecho(inicio, fim - 1), dica_404)
 
@@ -286,7 +287,7 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
             faixa = re.fullmatch(r"bytes (\d+)-(\d+)/(\d+)", r.headers.get("Content-Range", ""))
             if r.status_code != 206 or faixa is None or trecho.inicio not in (None, int(faixa[1])):
                 raise ScraperError(
-                    f"{self.nome_buscador}: {self.publicador} não devolveu o trecho pedido de {url} "
+                    f"{self._metodo}: {self.publicador} não devolveu o trecho pedido de {url} "
                     f"(HTTP {r.status_code}; manutenção ou bloqueio). Tente mais tarde."
                 )
             posicao, ultimo, tamanho = map(int, faixa.groups())
@@ -326,7 +327,7 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
                     self._copiar(de, para)
         except (*ERROS_DE_ZIP, ValueError, csv.Error) as erro:
             raise ScraperError(
-                f"{self.nome_buscador}: a tabela {self.tabela} não pôde ser lida ({type(erro).__name__}: {erro})."
+                f"{self._metodo}: a tabela {self.tabela} não pôde ser lida ({type(erro).__name__}: {erro})."
             ) from erro
         os.replace(limpo, path)
 
@@ -531,7 +532,7 @@ class ScraperINPIPatentesDespachos(_Despachos):
         """
         if self.CONCESSAO in _valores(kwargs.get('codigo_despacho')):
             warnings.warn(
-                f"{self.nome_buscador}: a base só tem pedidos que chegaram ao INPI desde 2000. O número de concessões "
+                f"{self._metodo}: a base só tem pedidos que chegaram ao INPI desde 2000. O número de concessões "
                 "por ano e o tempo até a concessão saem menores que os reais, sobretudo nos primeiros anos.",
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )

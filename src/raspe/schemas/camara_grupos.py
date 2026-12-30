@@ -1,7 +1,7 @@
 """Schemas dos grupos interparlamentares da Câmara na API de Dados Abertos.
 
-Servem a ``raspe.camara_grupos()``, ``camara_grupos_detalhes()``,
-``camara_grupos_historico()`` e ``camara_grupos_membros()``. O ``id`` da lista é
+Servem a ``camara.grupos()``, ``camara.grupos_detalhes()``,
+``camara.grupos_historico()`` e ``camara.grupos_membros()``. O ``id`` da lista é
 o ``id_grupo`` das demais.
 """
 
@@ -16,7 +16,7 @@ from .base import InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
 def _id_grupo() -> Any:
     """Campo obrigatório ``id_grupo``, que aceita valor ou lista."""
-    return campo_de_ids("Identificador do grupo, como o `id` de `raspe.camara_grupos()`.", 4, obrigatorio=True)
+    return campo_de_ids("Identificador do grupo, como o `id` de `camara.grupos()`.", 4, obrigatorio=True)
 
 
 class InputCamaraGrupos(InputBase):

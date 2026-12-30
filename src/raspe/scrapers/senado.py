@@ -85,7 +85,7 @@ class ScraperSenadoFederal(BaseScraper, HTMLScraper):
         r = super()._set_r(query_atual)
         if self._form_desafio(r) is not None:
             raise ScraperError(
-                "ScraperSenadoFederal: a verificação anti-robô do site (\"Verificação de segurança\") "
+                f"{self._metodo}: a verificação anti-robô do site (\"Verificação de segurança\") "
                 "continuou depois de resolvida. Tente de novo mais tarde."
             )
         return r
@@ -113,7 +113,7 @@ class ScraperSenadoFederal(BaseScraper, HTMLScraper):
             prefixo = '0' * int(campos['diff'])
             inicio = hashlib.sha256(f"{campos['ip']};{urlparse(url_pagina).hostname};{campos['ts']};".encode())
         except (KeyError, ValueError) as e:
-            raise ScraperError(f"ScraperSenadoFederal: o desafio anti-robô mudou de formato ({e!r})") from e
+            raise ScraperError(f"{self._metodo}: o desafio anti-robô mudou de formato ({e!r})") from e
 
         for tentativa in range(self.MAX_TENTATIVAS_DESAFIO):
             h = inicio.copy()
@@ -121,7 +121,7 @@ class ScraperSenadoFederal(BaseScraper, HTMLScraper):
             if h.hexdigest().startswith(prefixo):
                 break
         else:
-            raise ScraperError("ScraperSenadoFederal: o desafio anti-robô não teve solução no teto de tentativas")
+            raise ScraperError(f"{self._metodo}: o desafio anti-robô não teve solução no teto de tentativas")
 
         campos['tries'] = str(tentativa)
         url = urljoin(url_pagina, str(form.get('action') or '/_challenge'))

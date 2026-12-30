@@ -1,4 +1,4 @@
-"""Contratos offline dos pedidos de acesso à informação da CGU (``raspe.cgu_*()``).
+"""Contratos offline dos pedidos de acesso à informação da CGU (``raspe.scraper("cgu")``).
 
 Samples de ``tests/fixtures/capture/cgu.py``: ZIPs com o cabeçalho real, as categorias do Fala.BR e o resto fictício.
 """

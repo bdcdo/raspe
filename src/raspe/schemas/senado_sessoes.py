@@ -1,13 +1,13 @@
 """Schemas das sessões plenárias e das legislaturas na API de Dados Abertos do Senado.
 
-Servem a ``raspe.senado_sessoes()`` (a agenda do plenário), a
-``raspe.senado_sessoes_pauta()``, a ``raspe.senado_sessoes_detalhes()``, a
-``raspe.senado_sessoes_resumo()``, a ``raspe.senado_sessoes_realizadas()``, a
-``raspe.senado_sessoes_resultados()``, a ``raspe.senado_sessoes_congresso()`` (a agenda do
-Congresso) e a ``raspe.senado_sessoes_resultados_congresso()``, que cruzam pelo código da sessão:
+Servem a ``senado.sessoes()`` (a agenda do plenário), a
+``senado.sessoes_pauta()``, a ``senado.sessoes_detalhes()``, a
+``senado.sessoes_resumo()``, a ``senado.sessoes_realizadas()``, a
+``senado.sessoes_resultados()``, a ``senado.sessoes_congresso()`` (a agenda do
+Congresso) e a ``senado.sessoes_resultados_congresso()``, que cruzam pelo código da sessão:
 ``codigo_sessao`` nas agendas e nos resultados, ``id_sessao`` (o ``codigo`` do detalhe e do resumo,
 o ``codigo_encontro_legislativo`` da pauta e da realizada) nas tabelas por sessão e ``uid`` na
-``raspe.senado_sessoes_proximas()``. Também a ``raspe.senado_legislaturas()``.
+``senado.sessoes_proximas()``. Também a ``senado.legislaturas()``.
 
 As agendas, os resultados e a legislatura são XML convertido, e a pauta, o detalhe, o
 resumo e a realizada, JSON do sistema do plenário: todas mandam os números como texto
@@ -26,7 +26,7 @@ from .base import Dia, InputBase, IntervaloDatasMixin, OutputRaiz, campo_de_ids
 
 _SIM_NAO = "S ou N."
 _VERDADEIRO_FALSO = "true ou false."
-_SESSAO = "Código da sessão, como `codigo_sessao` de `raspe.senado_sessoes()`."
+_SESSAO = "Código da sessão, como `codigo_sessao` de `senado.sessoes()`."
 
 # ---------------------------------------------------------------- entradas
 
@@ -64,7 +64,7 @@ class InputSenadoSessoesResultadosCongresso(InputBase):
 
     data_sessao: Dia | list[Dia] = campo_de_ids(
         "Dia das sessões do Congresso, em YYYY-MM-DD, DD/MM/YYYY ou YYYYMMDD, como `data` de "
-        "`raspe.senado_sessoes_congresso()`.",
+        "`senado.sessoes_congresso()`.",
         "2024-12-19",
         obrigatorio=True,
     )
@@ -288,7 +288,7 @@ class OutputSenadoSessoesPauta(OutputRaiz):
     )
     codigo_encontro_legislativo: int = Field(description="Sessão do item, o `id_sessao`.", examples=[151303])
     cod_materia: int | None = Field(
-        default=None, description="Código da matéria (o legado, de `raspe.senado_processos()`).", examples=[138177]
+        default=None, description="Código da matéria (o legado, de `senado.processos()`).", examples=[138177]
     )
     codigo_ordia: int | None = Field(default=None, description="Código do item na Ordem do Dia.", examples=[63000])
     id_identificacao: int | None = Field(
@@ -425,7 +425,7 @@ class OutputSenadoSessoesPauta(OutputRaiz):
         examples=["Secretaria Legislativa do Congresso Nacional"],
     )
     materia_legislativa_codigo_colegiado: int | None = Field(
-        default=None, description="Colegiado, o `codigo` de `raspe.senado_comissoes()`.", examples=[1616]
+        default=None, description="Colegiado, o `codigo` de `senado.comissoes()`.", examples=[1616]
     )
     materia_legislativa_identificacao_processo: int | None = Field(
         default=None, description="Identificação do processo.", examples=[7790211]
@@ -437,7 +437,7 @@ class OutputSenadoSessoesPauta(OutputRaiz):
         default=None, description="Papel da Casa (Iniciadora, Revisora).", examples=["Revisora"]
     )
     materia_legislativa_id_processo: int | None = Field(
-        default=None, description="Processo, o `id_processo` de `raspe.senado_processos()`.", examples=[7790208]
+        default=None, description="Processo, o `id_processo` de `senado.processos()`.", examples=[7790208]
     )
     materia_legislativa_sigla_identificacao_processo: str | None = Field(
         default=None, description="Sigla do processo.", examples=["PL"]
@@ -801,7 +801,7 @@ class OutputSenadoSessoesDetalhes(OutputRaiz):
         ],
     )
     itens_pauta: list[dict[str, Any]] = Field(
-        description="Itens da pauta, os de `raspe.senado_sessoes_pauta()`, com `itensResultado` em lista; vazia sem.",
+        description="Itens da pauta, os de `senado.sessoes_pauta()`, com `itensResultado` em lista; vazia sem.",
         examples=[
             [
                 {
@@ -1135,10 +1135,10 @@ class OutputSenadoSessoesResultados(OutputRaiz):
     )
     sigla_casa: str | None = Field(default=None, description="SF (Senado) ou CN (Congresso).", examples=["SF"])
     codigo_item: int = Field(
-        description="Código do item, o `codigo` de `raspe.senado_sessoes_pauta()` nas sessões novas.", examples=[38163]
+        description="Código do item, o `codigo` de `senado.sessoes_pauta()` nas sessões novas.", examples=[38163]
     )
     codigo_materia: int | None = Field(
-        default=None, description="Código da matéria (o legado, de `raspe.senado_processos()`).", examples=[84955]
+        default=None, description="Código da matéria (o legado, de `senado.processos()`).", examples=[84955]
     )
     id_identificacao: int | None = Field(
         default=None, description="Identificação da matéria no processo (nas sessões novas).", examples=[8717820]
@@ -1188,7 +1188,7 @@ class OutputSenadoSessoesResultados(OutputRaiz):
         description=(
             "Resultado, com o placar da votação nominal; nulo até março de 2017 e na única sessão de 2018. De abril de "
             "2017 a outubro de 2022 a API não traz resultados (use `itens_resultado` de "
-            "`raspe.senado_sessoes_pauta()`)."
+            "`senado.sessoes_pauta()`)."
         ),
         examples=["Resultado da matéria: Aprovado o Projeto. \nA matéria vai à promulgação. \n\n"],
     )
@@ -1227,7 +1227,7 @@ class OutputSenadoSessoesResultadosCongresso(OutputRaiz):
 
     codigo_sessao: int | None = Field(
         default=None,
-        description="Código da sessão: desde 15/08/2024, o `codigo_sessao` de `raspe.senado_sessoes_congresso()`; "
+        description="Código da sessão: desde 15/08/2024, o `codigo_sessao` de `senado.sessoes_congresso()`; "
         "antes, o do sistema do Congresso, que não cruza com a agenda; nulo até 2017, salvo em duas sessões.",
         examples=[25283],
     )
@@ -1389,7 +1389,7 @@ class OutputSenadoSessoesProximas(OutputRaiz):
     )
     location: str | None = Field(default=None, description="Local.", examples=["Plenário da Câmara dos Deputados"])
     uid: int = Field(
-        description="Código da sessão, como `codigo_sessao` de `raspe.senado_sessoes()` e `id_sessao` das tabelas "
+        description="Código da sessão, como `codigo_sessao` de `senado.sessoes()` e `id_sessao` das tabelas "
         "por sessão.",
         examples=[607290],
     )

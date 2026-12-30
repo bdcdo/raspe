@@ -1,15 +1,15 @@
 """Script ad-hoc para capturar samples dos partidos e blocos da Câmara (API de Dados Abertos).
 
-Cobre ``raspe.camara_partidos()``, ``camara_partidos_detalhes()``,
-``camara_partidos_membros()``, ``camara_partidos_lideres()``, ``camara_blocos()`` e
-``camara_blocos_partidos()``. Faz requisições reais, fora do CI, a partir da raiz do
+Cobre ``camara.partidos()``, ``camara.partidos_detalhes()``,
+``camara.partidos_membros()``, ``camara.partidos_lideres()``, ``camara.blocos()`` e
+``camara.blocos_partidos()``. Faz requisições reais, fora do CI, a partir da raiz do
 repositório:
 
     uv run python -m tests.fixtures.capture.camara_partidos
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.camara_partidos --saida "$saida"
 
-Sem ``--saida``, os samples vão para ``tests/camara_partidos/samples/<fábrica>/`` e
+Sem ``--saida``, os samples vão para ``tests/camara_partidos/samples/<tabela>/`` e
 sobrescrevem os commitados.
 
 O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12/2026:

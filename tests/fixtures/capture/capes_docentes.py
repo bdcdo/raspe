@@ -1,4 +1,4 @@
-"""Script ad-hoc para capturar samples dos docentes da pós-graduação (``raspe.capes_docentes()``).
+"""Script ad-hoc para capturar samples dos docentes da pós-graduação (``capes.docentes()``).
 
 Faz requisições reais, fora do CI, a partir da raiz do repositório:
 

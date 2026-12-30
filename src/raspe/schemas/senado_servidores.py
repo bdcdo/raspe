@@ -1,11 +1,11 @@
 """Schemas do cadastro de servidores do Senado na API de Dados Abertos Administrativos.
 
-Servem a ``raspe.senado_servidores()`` (o cadastro de quem tem ou teve vínculo com o Senado),
-``raspe.senado_servidores_ativos()`` (os ativos, com jornada e lotação na hierarquia),
-``raspe.senado_servidores_aposentados()``, ``raspe.senado_servidores_cedidos_ao_senado()``,
-``raspe.senado_servidores_cedidos_pelo_senado()``, ``raspe.senado_servidores_exonerados()``,
-``raspe.senado_servidores_pensionistas()``, ``raspe.senado_servidores_referencias()`` (os
-cargos e as lotações) e ``raspe.senado_estagiarios()``.
+Servem a ``senado.servidores()`` (o cadastro de quem tem ou teve vínculo com o Senado),
+``senado.servidores_ativos()`` (os ativos, com jornada e lotação na hierarquia),
+``senado.servidores_aposentados()``, ``senado.servidores_cedidos_ao_senado()``,
+``senado.servidores_cedidos_pelo_senado()``, ``senado.servidores_exonerados()``,
+``senado.servidores_pensionistas()``, ``senado.servidores_referencias()`` (os
+cargos e as lotações) e ``senado.estagiarios()``.
 
 Os valores saem como a API os escreve: as datas em AAAA-MM-DD nos pensionistas e em
 DD/MM/AAAA nas demais tabelas, e os nomes sem máscara.

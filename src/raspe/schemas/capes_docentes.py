@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.capes_docentes()``: docentes da pós-graduação, dos dados abertos da CAPES."""
+"""Schemas de ``capes.docentes()``: docentes da pós-graduação, dos dados abertos da CAPES."""
 
 from typing import Annotated, Literal
 

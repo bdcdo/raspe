@@ -1,10 +1,10 @@
 """Schemas das notas taquigráficas e dos vídeos das sessões e reuniões na API de Dados Abertos do Senado.
 
-Servem a ``raspe.senado_notas_taquigraficas()`` (o texto das notas, um quarto por linha), a
-``raspe.senado_videos()`` (os trechos de vídeo, um por fala) e a ``raspe.senado_reunioes_notas()``
+Servem a ``senado.notas_taquigraficas()`` (o texto das notas, um quarto por linha), a
+``senado.videos()`` (os trechos de vídeo, um por fala) e a ``senado.reunioes_notas()``
 (se a reunião tem notas). As duas primeiras vão pela sessão
-plenária (``id_sessao``, o ``codigo_sessao`` de ``raspe.senado_sessoes()``) ou pela reunião de
-comissão (``id_reuniao``, o ``codigo`` de ``raspe.senado_reunioes()``).
+plenária (``id_sessao``, o ``codigo_sessao`` de ``senado.sessoes()``) ou pela reunião de
+comissão (``id_reuniao``, o ``codigo`` de ``senado.reunioes()``).
 
 As notas mandam os números como texto (``"139"``), e os vídeos, as durações como texto: o
 raspador os converte nas colunas declaradas ``int``. Os demais valores vêm como a API os escreve.
@@ -23,10 +23,10 @@ class InputSenadoTaquigrafia(InputBase):
     """Parâmetros de ``raspar()`` das notas taquigráficas e dos vídeos: ``id_sessao`` ou ``id_reuniao``."""
 
     id_sessao: int | list[int] | None = campo_de_ids(
-        "Código da sessão plenária, como `codigo_sessao` de `raspe.senado_sessoes()`.", 597365
+        "Código da sessão plenária, como `codigo_sessao` de `senado.sessoes()`.", 597365
     )
     id_reuniao: int | list[int] | None = campo_de_ids(
-        "Código da reunião de comissão, como `codigo` de `raspe.senado_reunioes()`.", 15066
+        "Código da reunião de comissão, como `codigo` de `senado.reunioes()`.", 15066
     )
 
 
@@ -34,7 +34,7 @@ class InputSenadoReunioesNotas(InputBase):
     """Parâmetros de ``ScraperSenadoReunioesNotas.raspar()``: a reunião, obrigatória."""
 
     id_reuniao: int | list[int] = campo_de_ids(
-        "Código da reunião de comissão, como `codigo` de `raspe.senado_reunioes()`. A reunião inexistente sai sem "
+        "Código da reunião de comissão, como `codigo` de `senado.reunioes()`. A reunião inexistente sai sem "
         "linhas.",
         15061,
         obrigatorio=True,

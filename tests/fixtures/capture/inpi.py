@@ -1,4 +1,4 @@
-"""Script ad-hoc para capturar samples dos microdados do INPI (``raspe.inpi_*()``).
+"""Script ad-hoc para capturar samples dos microdados do INPI (``raspe.scraper("inpi")``).
 
 Faz requisições reais, fora do CI, a partir da raiz do repositório:
 

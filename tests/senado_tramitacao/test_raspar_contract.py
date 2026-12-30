@@ -1,7 +1,7 @@
 """Contratos offline das contagens do que tramita hoje no Senado (autores, processos em
 tramitação, distribuição de autoria e de relatoria).
 
-Samples reais, de ``tests/fixtures/capture/senado_tramitacao.py``. ``senado_autores()`` não tem
+Samples reais, de ``tests/fixtures/capture/senado_tramitacao.py``. ``senado.autores()`` não tem
 parâmetro nem resposta vazia: um contrato só, com a lista de hoje.
 """
 

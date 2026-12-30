@@ -3,11 +3,11 @@
 Três tabelas, que se cruzam pelo código do bloco (``codigo_bloco``) e pelo código do
 parlamentar (o ``codigo_parlamentar`` das tabelas de senadores):
 
-- ``raspe.senado_blocos()``: os blocos parlamentares do Senado em atividade, com os
+- ``senado.blocos()``: os blocos parlamentares do Senado em atividade, com os
   partidos que aderiram e os que saíram;
-- ``raspe.senado_blocos_detalhes()``: cada bloco, também os da Câmara, com a
+- ``senado.blocos_detalhes()``: cada bloco, também os da Câmara, com a
   composição e as lideranças em listas;
-- ``raspe.senado_liderancas()``: as lideranças de governo, partido, bloco, maioria e
+- ``senado.liderancas()``: as lideranças de governo, partido, bloco, maioria e
   minoria do Senado, da Câmara e do Congresso, uma designação por linha.
 
 Regras da API, vistas ao vivo em 2026-12-24:
@@ -30,12 +30,13 @@ Regras da API, vistas ao vivo em 2026-12-24:
   períodos de 2010 a 2026). Para um período, pegue a história (``vigente=["S", "N"]``
   ou um dos filtros acima) e filtre ``data_designacao``.
 - As mesas do Senado e do Congresso (``/composicao/mesaSF``, ``/composicao/mesaCN``)
-  estão em ``raspe.senado_mesa_senado()`` e ``raspe.senado_mesa_congresso()``.
+  estão em ``senado.mesa_senado()`` e ``senado.mesa_congresso()``.
 
 Exemplo:
     >>> import raspe
-    >>> blocos = raspe.senado_blocos().raspar()
-    >>> liderancas = raspe.senado_liderancas().raspar(casa="SF", vigente=["S", "N"])
+    >>> senado = raspe.scraper("senado")
+    >>> blocos = senado.blocos()
+    >>> liderancas = senado.liderancas(casa="SF", vigente=["S", "N"])
 """
 
 from ..api_scraper import Rota, SenadoAPIScraper

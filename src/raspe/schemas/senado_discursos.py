@@ -1,7 +1,7 @@
 """Schemas dos discursos e apartes na API de Dados Abertos do Senado.
 
-Servem a ``raspe.senado_discursos()``, ``raspe.senado_senadores_discursos()``,
-``raspe.senado_senadores_apartes()`` e ``raspe.senado_discursos_texto()``. As tabelas
+Servem a ``senado.discursos()``, ``senado.senadores_discursos()``,
+``senado.senadores_apartes()`` e ``senado.discursos_texto()``. As tabelas
 se cruzam pelo código do pronunciamento (``codigo_pronunciamento``) e, com as demais
 tabelas de senadores, pelo código do senador (``codigo_parlamentar`` na lista do
 período, ``id_senador`` nas tabelas por senador).
@@ -23,7 +23,7 @@ _INDEXACAO = "Termos de indexação, separados por vírgula (às vezes em mais d
 _URL_TEXTO = "Página do texto integral no site do Senado."
 _URL_BINARIO = "Texto integral em arquivo."
 _PUBLICACOES = "Publicações no diário: veículo, data, páginas, republicação e endereço."
-_CODIGO = "Código do pronunciamento, o de `raspe.senado_discursos_texto()`."
+_CODIGO = "Código do pronunciamento, o de `senado.discursos_texto()`."
 
 
 def _url_diario(dia: str, pagina: str) -> str:
@@ -151,7 +151,7 @@ class OutputSenadoDiscursos(_Pronunciamento):
         examples=["https://www25.senado.leg.br/web/atividade/pronunciamentos/-/p/texto/452027"],
     )
     texto_integral_txt: str = Field(
-        description="Texto integral em texto puro, na API (o de `raspe.senado_discursos_texto()`).",
+        description="Texto integral em texto puro, na API (o de `senado.discursos_texto()`).",
         examples=["https://legis.senado.leg.br/dadosabertos/discurso/texto-integral/452027"],
     )
     url_texto_binario: str = Field(
@@ -256,7 +256,7 @@ class OutputSenadoSenadoresApartes(_DoSenador):
     """
 
     codigo_pronunciamento: int = Field(
-        description="Código do pronunciamento aparteado, o de `raspe.senado_discursos_texto()`.", examples=[508337]
+        description="Código do pronunciamento aparteado, o de `senado.discursos_texto()`.", examples=[508337]
     )
     texto_resumo: str | None = Field(
         default=None,

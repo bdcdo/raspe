@@ -1,11 +1,12 @@
 """Docentes da pós-graduação stricto sensu, dos dados abertos da CAPES.
 
 A CAPES publica um CSV por ano (``dadosabertos.capes.gov.br``), com uma linha por vínculo entre docente e
-programa. É outro sistema que o de ``raspe.capes()``, que busca artigos no Portal de Periódicos.
+programa. É outro sistema que o de ``capes.periodicos()``, que busca artigos no Portal de Periódicos.
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.capes_docentes().raspar(ano_inicio=2016, ano_fim=2016, area_avaliacao="direito")
+    >>> capes = raspe.scraper("capes")
+    >>> df = capes.docentes(ano_inicio=2016, ano_fim=2016, area_avaliacao="direito")
     >>> df[df["ds_categoria_docente"] == "PERMANENTE"]["id_pessoa"].nunique()
 """
 
@@ -91,7 +92,7 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
                     ano = int(nome[1])
                     publicados[ano] = ArquivoDoAno(recurso["url"], recurso["last_modified"], f"docentes_{ano}.csv")
         if not publicados:
-            raise ScraperError(f"{self.nome_buscador}: o catálogo não trouxe nenhum arquivo anual de docentes.")
+            raise ScraperError(f"{self._metodo}: o catálogo não trouxe nenhum arquivo anual de docentes.")
         return publicados
 
     def _anos_da_busca(self, publicados: dict[int, ArquivoDoAno], **kwargs) -> range:
@@ -125,7 +126,7 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
                 escritor.writerows([linha[i] for i in ficam] for linha in linhas if linha)
         except (ValueError, IndexError, csv.Error) as erro:
             raise ScraperError(
-                f"{self.nome_buscador}: a CAPES devolveu um arquivo que não pôde ser lido como CSV "
+                f"{self._metodo}: a CAPES devolveu um arquivo que não pôde ser lido como CSV "
                 f"({type(erro).__name__}: {erro})."
             ) from erro
         os.replace(limpo, path)

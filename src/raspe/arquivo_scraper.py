@@ -113,7 +113,7 @@ class ArquivoScraper(BaseScraper):
         )
         if _e_html(r):
             raise ScraperError(
-                f"{self.nome_buscador}: {self.publicador} devolveu uma página HTML em vez de {url} "
+                f"{self._metodo}: {self.publicador} devolveu uma página HTML em vez de {url} "
                 "(manutenção ou bloqueio). Tente mais tarde."
             )
         return r
@@ -148,7 +148,7 @@ class ArquivoScraper(BaseScraper):
                 self.logger.warning(f"A conexão caiu no byte {posicao()} de {url}; continuando dali")
         if r.status_code == 404:
             raise NaoPublicadoError(
-                f"{self.nome_buscador}: {self.publicador} não publica {url} (HTTP 404). {dica_404}"
+                f"{self._metodo}: {self.publicador} não publica {url} (HTTP 404). {dica_404}"
             )
         r.raise_for_status()
         return r
@@ -388,7 +388,7 @@ class ArquivosEmCacheScraper(ArquivoScraper):
                 # numa coluna inteira. Sem o registro, a próxima busca baixa o arquivo de novo.
                 self._registro(caminho).unlink(missing_ok=True)
                 raise ScraperError(
-                    f"{self.nome_buscador}: {caminho} não pôde ser lido como CSV ({type(erro).__name__}: {erro})."
+                    f"{self._metodo}: {caminho} não pôde ser lido como CSV ({type(erro).__name__}: {erro})."
                 ) from erro
         # Como na busca por lista: bloco vazio só entra se todos vierem vazios.
         return pd.concat([bloco for bloco in blocos if not bloco.empty] or blocos[:1], ignore_index=True)
@@ -522,12 +522,12 @@ class ArquivosAnuaisScraper(ArquivosEmCacheScraper):
         faltam = [ano for ano in anos if ano not in publicados]
         if len(faltam) == len(anos):
             raise ScraperError(
-                f"{self.nome_buscador}: {self.publicador} só publica arquivos de {min(publicados)} a "
+                f"{self._metodo}: {self.publicador} só publica arquivos de {min(publicados)} a "
                 f"{max(publicados)}, fora do período pedido."
             )
         if faltam:
             warnings.warn(
-                f"{self.nome_buscador}: {self.publicador} não publica arquivo de {', '.join(map(str, faltam))}; o "
+                f"{self._metodo}: {self.publicador} não publica arquivo de {', '.join(map(str, faltam))}; o "
                 "resultado não traz registros desses anos.",
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )
