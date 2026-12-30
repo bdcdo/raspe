@@ -217,6 +217,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Câmara (proposições) | `camara.proposicoes()` | Projetos de lei, PECs e demais proposições, pela API oficial de Dados Abertos |
 | Câmara (proposições, busca do site) | `camara.proposicoes_busca()` | Proposições pela busca do site, que procura também no inteiro teor, com situação, autores e relatores |
 | Câmara (proposições, detalhes) | `camara.proposicoes_detalhes()`, `camara.proposicoes_autores()`, `camara.proposicoes_relacionadas()`, `camara.proposicoes_temas()`, `camara.proposicoes_tramitacoes()` | Status, autores, proposições relacionadas, temas e tramitação de cada proposição, pela API oficial de Dados Abertos |
+| Câmara (proposições, inteiro teor) | `camara.proposicoes_inteiro_teor()` | O arquivo do inteiro teor das proposições, em bytes |
 | Senado | `senado.legislacao()` | Legislação federal na busca do Senado |
 | Senado (processos) | `senado.processos()` | Projetos de lei, PECs e demais processos legislativos, pela API oficial de Dados Abertos |
 | Câmara (votações) | `camara.votacoes()`, `camara.votacoes_detalhes()`, `camara.votos()`, `camara.orientacoes()` | Votações, voto de cada deputado e orientação de cada partido, pela API oficial de Dados Abertos |
@@ -291,6 +292,7 @@ Os nomes são `ans`, `anvisa`, `bcb`, `camara`, `capes`, `carf`, `cfm`, `corteid
 | `timeout` | todas as fontes, menos as com navegador | limites de conexão e de leitura de cada pedido, em segundos, como `(10, 600)` |
 | `sleep_time` | todas as fontes, menos as com navegador | intervalo mínimo entre dois pedidos, em segundos |
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
+| `pasta` | `camara`, só em `proposicoes_inteiro_teor()` | onde guardar os arquivos do inteiro teor, que assim não são baixados de novo |
 | `headless` | `ans`, `anvisa` e `saudelegis` | `False` mostra a janela do navegador |
 | `max_paginas` | `ans`, `anvisa` e `saudelegis` | máximo de páginas de resultado por busca (padrão: 100 na ANS e na ANVISA, 50 no SaudeLegis) |
 | `api_key` | `nyt` | chave da API do New York Times |
@@ -374,6 +376,25 @@ tramitacoes = camara.proposicoes_tramitacoes(id_proposicao=ids, data_inicio="202
 Com 20 proposições ou mais na lista, `camara.proposicoes_autores()` e `camara.proposicoes_temas()` leem os arquivos anuais da Câmara (até 45 MB por ano) e só pedem à API o que falta neles, com o mesmo resultado. Com `debug=True`, os arquivos ficam na pasta de downloads.
 
 Sem data, `camara.proposicoes_tramitacoes()` traz o histórico inteiro; as datas contam dias inteiros. As votações de uma proposição estão em `camara.votacoes(id_proposicao=...)`.
+
+`camara.proposicoes_inteiro_teor()` baixa o arquivo do inteiro teor, um pedido por endereço (`url_inteiro_teor`), ou dois por proposição (`id_proposicao`), porque o raspe precisa achar o endereço antes. Numa lista longa, prefira os endereços: eles estão em `camara.proposicoes_detalhes()` e, um ano inteiro num pedido, em `camara.arquivos(arquivo="proposicoes")`.
+
+```python
+camara = raspe.scraper("camara", pasta="textos")
+proposicoes = camara.arquivos(arquivo="proposicoes", ano=2015)
+pls = proposicoes[proposicoes["sigla_tipo"] == "PL"]
+textos = camara.proposicoes_inteiro_teor(
+    url_inteiro_teor=pls["url_inteiro_teor"].dropna().head(50).tolist()
+)
+for texto in textos[textos["situacao"] == "arquivo"].itertuples():
+    print(texto.url_inteiro_teor, texto.formato, len(texto.conteudo))
+```
+
+Com a opção `pasta` de `raspe.scraper()`, cada arquivo fica guardado, com o código dele no nome (`1867127.pdf`), e não é baixado de novo: dá para retomar uma coleta interrompida. A pasta guarda também o endereço de cada proposição pedida por id; se o texto dela mudar na Câmara, apague `proposicao_<id>.txt` para o raspe procurar de novo. A coluna `situacao` diz o que veio:
+
+- `arquivo`: o arquivo está em `conteudo`, e o formato, visto nos primeiros bytes, em `formato`.
+- `diario`: o endereço leva ao Diário digitalizado, e não ao arquivo. É o caso das proposições até o começo de abril de 2002; nas amostras de 18/04/2002 em diante, todos os endereços levaram ao arquivo, quase sempre PDF. `url_diario` traz a página do Diário.
+- `sem_endereco`: a API não dá o endereço. `nao_encontrado`: o site não acha o arquivo.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

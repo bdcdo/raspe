@@ -8,6 +8,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionado `camara.proposicoes_inteiro_teor()`, com o arquivo do inteiro teor das proposições da Câmara, em bytes. A
+  coluna `situacao` separa o arquivo do endereço que só leva ao Diário digitalizado (as proposições até 2002). Com
+  `raspe.scraper("camara", pasta=...)`, o que já está na pasta não é baixado de novo (#205).
 - Adicionado `camara.proposicoes_busca()`, a busca de proposições do site da Câmara, que procura também no inteiro
   teor, com a situação, os autores, os relatores e os trechos em que o termo aparece (#197).
 - Adicionada a opção `max_paginas` nas fontes com navegador, como em `raspe.scraper("anvisa", max_paginas=3)`: limita as
