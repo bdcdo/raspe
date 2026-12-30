@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.saudelegis().raspar()``: normas do portal SaudeLegis."""
+"""Schemas de ``saudelegis.normas()``: normas do portal SaudeLegis."""
 
 from typing import ClassVar
 

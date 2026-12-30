@@ -1,10 +1,10 @@
 """Schemas das listas de contratações do Senado (API de Dados Abertos Administrativos).
 
-Servem a ``raspe.senado_contratos()``, ``raspe.senado_atas_registro_preco()`` e
-``raspe.senado_notas_empenho()`` (as duas últimas com os mesmos campos),
-``raspe.senado_empresas_contratadas()``, ``raspe.senado_licitacoes()``,
-``raspe.senado_contratacoes_diretas()``, ``raspe.senado_licitacoes_convocacoes()`` e
-``raspe.senado_licitacoes_credenciamentos()``.
+Servem a ``senado.contratos()``, ``senado.atas_registro_preco()`` e
+``senado.notas_empenho()`` (as duas últimas com os mesmos campos),
+``senado.empresas_contratadas()``, ``senado.licitacoes()``,
+``senado.contratacoes_diretas()``, ``senado.licitacoes_convocacoes()`` e
+``senado.licitacoes_credenciamentos()``.
 
 O ``id`` de contratos, atas e notas é o que os sub-recursos da API (itens, pagamentos)
 pedem, mas cada lista tem a sua numeração: o mesmo número é um contrato numa lista e
@@ -251,7 +251,7 @@ class OutputSenadoContratos(_Contratacao):
     id: int = Field(
         description=(
             "Código do contrato, o dos sub-recursos de `contratos` na API. Na ata que também está em "
-            "`senado_atas_registro_preco`, é o `id` de lá mais 10.000.000."
+            "`senado.atas_registro_preco()`, é o `id` de lá mais 10.000.000."
         ),
         examples=[5826, 10000423],
     )
@@ -322,8 +322,8 @@ class OutputSenadoEmpresasContratadas(OutputRaiz):
     contratos: list[dict[str, Any]] | None = Field(
         default=None,
         description=(
-            "Contratos e atas da empresa, de qualquer situação, com os campos de `senado_contratos` e o mesmo `id`; "
-            "as notas de `senado_notas_empenho` ficam de fora. Nulo no CSV."
+            "Contratos e atas da empresa, de qualquer situação, com os campos de `senado.contratos()` e o mesmo `id`; "
+            "as notas de `senado.notas_empenho()` ficam de fora. Nulo no CSV."
         ),
         examples=[[]],
     )
@@ -364,8 +364,8 @@ class OutputSenadoContratacoesDiretas(OutputRaiz):
 
     id_contratacao: int = Field(
         description=(
-            "Código da contratação: o `id` de `senado_contratos` ou o de `senado_notas_empenho`, conforme o endereço "
-            "em `links` (`/contratos/` ou `/notas-de-empenho/`)."
+            "Código da contratação: o `id` de `senado.contratos()` ou o de `senado.notas_empenho()`, conforme o "
+            "endereço em `links` (`/contratos/` ou `/notas-de-empenho/`)."
         ),
         examples=[7985],
     )

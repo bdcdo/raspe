@@ -1,13 +1,13 @@
 """Script ad-hoc para capturar samples das legislaturas, dos líderes e da Mesa da Câmara (API de Dados Abertos).
 
-Cobre ``raspe.camara_legislaturas()``, ``camara_lideres()`` e ``camara_mesa()``.
+Cobre ``camara.legislaturas()``, ``camara.lideres()`` e ``camara.mesa()``.
 Faz requisições reais, fora do CI, a partir da raiz do repositório:
 
     uv run python -m tests.fixtures.capture.camara_legislaturas
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.camara_legislaturas --saida "$saida"
 
-Sem ``--saida``, os samples vão para ``tests/camara_legislaturas/samples/<fábrica>/`` e
+Sem ``--saida``, os samples vão para ``tests/camara_legislaturas/samples/<tabela>/`` e
 sobrescrevem os commitados.
 
 O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12/2026:

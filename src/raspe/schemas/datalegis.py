@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.ans().raspar()`` e ``raspe.anvisa().raspar()``, os portais Datalegis."""
+"""Schemas de ``ans.normas()`` e ``anvisa.normas()``, os portais Datalegis."""
 
 from typing import ClassVar
 

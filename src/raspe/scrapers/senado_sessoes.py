@@ -3,25 +3,25 @@
 Nove tabelas de sessões, que cruzam pelo código da sessão (``codigo_sessao`` nas agendas e nos
 resultados, ``id_sessao`` nas tabelas por sessão), e a das legislaturas:
 
-- ``raspe.senado_sessoes()``: a agenda do plenário num período (``data_inicio``,
+- ``senado.sessoes()``: a agenda do plenário num período (``data_inicio``,
   ``data_fim``), uma sessão por dia em que ela acontece, do Senado (SF) e do Congresso (CN);
-- ``raspe.senado_sessoes_pauta()``: os itens da pauta de sessões dadas (``id_sessao``),
+- ``senado.sessoes_pauta()``: os itens da pauta de sessões dadas (``id_sessao``),
   um por linha;
-- ``raspe.senado_sessoes_detalhes()``: o registro de sessões dadas (``id_sessao``), com
+- ``senado.sessoes_detalhes()``: o registro de sessões dadas (``id_sessao``), com
   o tipo, a situação, a pauta, os oradores e, na realizada, os usos da palavra;
-- ``raspe.senado_sessoes_resumo()``: o resumo de sessões dadas (``id_sessao``), com quem
+- ``senado.sessoes_resumo()``: o resumo de sessões dadas (``id_sessao``), com quem
   abriu e encerrou a sessão no painel, as partes e a Mesa;
-- ``raspe.senado_sessoes_realizadas()``: o registro de sessões realizadas dadas (``id_sessao``),
+- ``senado.sessoes_realizadas()``: o registro de sessões realizadas dadas (``id_sessao``),
   com os usos da palavra e os itens apreciados;
-- ``raspe.senado_sessoes_resultados()``: o resultado dos itens apreciados nas sessões de um
+- ``senado.sessoes_resultados()``: o resultado dos itens apreciados nas sessões de um
   período, um item por linha, com os campos da sessão;
-- ``raspe.senado_sessoes_congresso()``: a agenda do Congresso num período, uma sessão por dia
+- ``senado.sessoes_congresso()``: a agenda do Congresso num período, uma sessão por dia
   em que ela acontece, com o código e a sigla do tipo de sessão;
-- ``raspe.senado_sessoes_resultados_congresso()``: o resultado das sessões do Congresso em dias
+- ``senado.sessoes_resultados_congresso()``: o resultado das sessões do Congresso em dias
   dados (``data_sessao``), uma sessão por linha, com os itens em lista;
-- ``raspe.senado_sessoes_proximas()``: a agenda do plenário dos 30 dias seguintes ao da consulta,
+- ``senado.sessoes_proximas()``: a agenda do plenário dos 30 dias seguintes ao da consulta,
   em iCal, um evento do calendário por linha;
-- ``raspe.senado_legislaturas()``: a legislatura de dias dados (``data``), com as sessões
+- ``senado.legislaturas()``: a legislatura de dias dados (``data``), com as sessões
   legislativas.
 
 Regras da API, vistas ao vivo em 2026-12-24:
@@ -76,15 +76,16 @@ Regras da API, vistas ao vivo em 2026-12-24:
 
 Exemplo:
     >>> import raspe
-    >>> sessoes = raspe.senado_sessoes().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
-    >>> raspe.senado_sessoes_pauta().raspar(id_sessao=sessoes["codigo_sessao"].tolist())
-    >>> raspe.senado_sessoes_detalhes().raspar(id_sessao=448189)
-    >>> raspe.senado_sessoes_resumo().raspar(id_sessao=448189)
-    >>> raspe.senado_sessoes_realizadas().raspar(id_sessao=448189)
-    >>> raspe.senado_sessoes_resultados().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
-    >>> raspe.senado_sessoes_congresso().raspar(data_inicio="2024-12-01", data_fim="2024-12-31")
-    >>> raspe.senado_sessoes_resultados_congresso().raspar(data_sessao="2024-12-19")
-    >>> raspe.senado_legislaturas().raspar(data="2024-12-19")
+    >>> senado = raspe.scraper("senado")
+    >>> sessoes = senado.sessoes(data_inicio="2024-12-01", data_fim="2024-12-31")
+    >>> senado.sessoes_pauta(id_sessao=sessoes["codigo_sessao"].tolist())
+    >>> senado.sessoes_detalhes(id_sessao=448189)
+    >>> senado.sessoes_resumo(id_sessao=448189)
+    >>> senado.sessoes_realizadas(id_sessao=448189)
+    >>> senado.sessoes_resultados(data_inicio="2024-12-01", data_fim="2024-12-31")
+    >>> senado.sessoes_congresso(data_inicio="2024-12-01", data_fim="2024-12-31")
+    >>> senado.sessoes_resultados_congresso(data_sessao="2024-12-19")
+    >>> senado.legislaturas(data="2024-12-19")
 """
 
 import warnings
@@ -130,7 +131,7 @@ def _avisar_lacuna(raspador: SenadoAPIScraper, lacuna: str, agenda: str) -> None
     """
     warnings.warn(
         f"{raspador.nome_buscador}: {lacuna} Para ela, pegue os códigos das sessões em {agenda}() no mesmo período e "
-        "o resultado em itens_resultado de senado_sessoes_pauta(id_sessao=...).",
+        "o resultado em itens_resultado de senado.sessoes_pauta(id_sessao=...).",
         stacklevel=nivel_de_pilha_fora_do_pacote(),
     )
 
@@ -183,7 +184,7 @@ class ScraperSenadoSessoesDetalhes(SenadoAPIScraper):
     (``encontro_realizado_``) viram colunas com prefixo; as coleções (a pauta, os
     oradores, as leituras, os usos da palavra) ficam em listas, sempre listas. Nos itens
     da pauta, os resultados, os usos da palavra e as discussões também, como em
-    ``senado_sessoes_pauta()`` e ``senado_sessoes_realizadas()``; as demais coleções de
+    ``senado.sessoes_pauta()`` e ``senado.sessoes_realizadas()``; as demais coleções de
     dentro delas vêm como a API as manda.
     """
 
@@ -222,7 +223,7 @@ class ScraperSenadoSessoesResumo(SenadoAPIScraper):
 class ScraperSenadoSessoesRealizadas(SenadoAPIScraper):
     """Registro de sessões realizadas (``/plenario/encontro/{codigo}/resultado``): uma sessão por linha.
 
-    O ``encontro_realizado_*`` de ``senado_sessoes_detalhes()`` sem o prefixo: a abertura e o
+    O ``encontro_realizado_*`` de ``senado.sessoes_detalhes()`` sem o prefixo: a abertura e o
     encerramento viram colunas com prefixo; os usos da palavra e os itens apreciados ficam em
     listas, e dentro dos itens também os resultados, os usos da palavra e as discussões.
     """
@@ -275,7 +276,7 @@ class ScraperSenadoSessoesResultados(SenadoAPIScraper):
         if kwargs["data_inicio"] <= _FIM_DA_LACUNA and kwargs["data_fim"] >= _INICIO_DA_LACUNA:
             _avisar_lacuna(
                 self, "a API não traz resultados de abril de 2017 a outubro de 2022 (salvo uma sessão de julho de "
-                "2018), e o período pedido toca essa lacuna.", "senado_sessoes",
+                "2018), e o período pedido toca essa lacuna.", "senado.sessoes",
             )
         return kwargs
 
@@ -333,7 +334,7 @@ class ScraperSenadoSessoesResultadosCongresso(SenadoAPIScraper):
             _avisar_lacuna(
                 self, "a API não traz o resultado do Congresso de abril de 2017 a 2019, e de 2020 a outubro de 2022 "
                 f"falta boa parte dos dias; {na_lacuna} cai nessa lacuna, e o dia sem linhas pode ter tido sessão.",
-                "senado_sessoes_congresso",
+                "senado.sessoes_congresso",
             )
         return kwargs
 
@@ -342,7 +343,7 @@ class ScraperSenadoLegislaturas(SenadoAPIScraper):
     """Legislatura de um dia (``/plenario/legislatura/{data}``): uma linha por dia pedido.
 
     As sessões legislativas da legislatura ficam em lista, sempre lista. Cada dia é uma
-    consulta: para muitos dias, ``senado_referencias(tabela="plenario/lista/legislaturas")``
+    consulta: para muitos dias, ``senado.referencias(tabela="plenario/lista/legislaturas")``
     traz todas as legislaturas numa consulta só.
     """
 

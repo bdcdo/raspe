@@ -2,13 +2,13 @@
 
 Quatro tabelas, retratos do dia da consulta, sem período:
 
-- ``raspe.senado_autores()``: os parlamentares autores de processos em tramitação,
+- ``senado.autores()``: os parlamentares autores de processos em tramitação,
   com quantos processos de cada um tramitam.
-- ``raspe.senado_processos_em_tramitacao()``: quantos processos estão em cada
+- ``senado.processos_em_tramitacao()``: quantos processos estão em cada
   colegiado, por tipo e ano, com filtros de tipo, ano e comissão.
-- ``raspe.senado_distribuicao_autoria()``: quantos processos de cada senador estão em
+- ``senado.distribuicao_autoria()``: quantos processos de cada senador estão em
   cada comissão, por comissão ou por senador.
-- ``raspe.senado_distribuicao_relatoria()``: quantos processos de uma comissão cada
+- ``senado.distribuicao_relatoria()``: quantos processos de uma comissão cada
   senador relata, pela unidade em que estão hoje.
 
 Regras da API, vistas em 2026-12-24:

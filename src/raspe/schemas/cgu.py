@@ -1,4 +1,4 @@
-"""Schemas das tabelas da CGU com os pedidos de acesso à informação (``raspe.cgu_*()``)."""
+"""Schemas das tabelas da CGU com os pedidos de acesso à informação (``raspe.scraper("cgu")``)."""
 
 from pydantic import Field
 

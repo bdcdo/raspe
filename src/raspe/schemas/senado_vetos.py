@@ -1,8 +1,8 @@
 """Schemas dos vetos presidenciais na API de Dados Abertos do Senado (Congresso Nacional).
 
-Servem a ``raspe.senado_vetos()`` (os vetos de um ano ou de uma situação), a
-``raspe.senado_vetos_dispositivos()`` (os dispositivos de um veto, com o resultado) e a
-``raspe.senado_vetos_votacoes()`` (a votação nominal de um dispositivo, com os votos da
+Servem a ``senado.vetos()`` (os vetos de um ano ou de uma situação), a
+``senado.vetos_dispositivos()`` (os dispositivos de um veto, com o resultado) e a
+``senado.vetos_votacoes()`` (a votação nominal de um dispositivo, com os votos da
 Câmara e do Senado). Cruzam pelo código do veto (``codigo`` nos vetos, ``id_veto`` nos
 dispositivos) e pelo código do dispositivo (``codigo`` nos dispositivos,
 ``id_dispositivo`` nas votações).
@@ -46,9 +46,9 @@ class InputSenadoVetos(AnoMixin):
 class InputSenadoVetosDispositivos(InputBase):
     """Parâmetros de ``ScraperSenadoVetosDispositivos.raspar()``: um id por vez, obrigatório."""
 
-    id_veto: int | list[int] | None = campo_de_ids("Código do veto, como `codigo` de `raspe.senado_vetos()`.", 17011)
+    id_veto: int | list[int] | None = campo_de_ids("Código do veto, como `codigo` de `senado.vetos()`.", 17011)
     codigo_materia: int | list[int] | None = campo_de_ids(
-        "Código da matéria do veto (VET), como `materia_codigo` de `raspe.senado_vetos()`.", 166968
+        "Código da matéria do veto (VET), como `materia_codigo` de `senado.vetos()`.", 166968
     )
 
 
@@ -56,7 +56,7 @@ class InputSenadoVetosVotacoes(InputBase):
     """Parâmetros de ``ScraperSenadoVetosVotacoes.raspar()``."""
 
     id_dispositivo: int | list[int] = campo_de_ids(
-        "Código do dispositivo, como `codigo` de `raspe.senado_vetos_dispositivos()`.", 32549, obrigatorio=True
+        "Código do dispositivo, como `codigo` de `senado.vetos_dispositivos()`.", 32549, obrigatorio=True
     )
 
 

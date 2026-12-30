@@ -30,15 +30,15 @@ PASTA_DADOS = PASTA_EXEMPLOS / "datasets"
 
 def main() -> None:
     """Executa a busca, mostra os primeiros resultados e salva os arquivos."""
-    # Por padrão o raspador imprime cada passo da coleta e guarda as páginas baixadas numa
+    # Por padrão o raspe imprime cada passo da coleta e guarda as páginas baixadas numa
     # pasta temporária. Com debug=False ele apaga as páginas baixadas ao fim da busca, e a
     # linha seguinte deixa na tela só avisos e erros.
-    raspador = raspe.presidencia(debug=False)
-    raspador.logger.setLevel(logging.WARNING)
+    presidencia = raspe.scraper("presidencia", debug=False)
+    logging.getLogger("raspe").setLevel(logging.WARNING)
 
-    normas = raspador.raspar(pesquisa=TERMO, paginas=PAGINAS)
+    normas = presidencia.legislacao(pesquisa=TERMO, paginas=PAGINAS)
 
-    # Quando o site está fora do ar, ele responde com uma página de aviso e o raspador volta
+    # Quando o site está fora do ar, ele responde com uma página de aviso e a coleta volta
     # vazio. Parar aqui evita um erro confuso adiante e não sobrescreve a tabela salva.
     if normas.empty:
         raise SystemExit(f"Nenhuma norma encontrada para {TERMO}. Se o termo está certo, o site pode "

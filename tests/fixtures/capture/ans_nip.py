@@ -1,4 +1,4 @@
-"""Script ad-hoc para capturar samples das demandas NIP da ANS (``raspe.ans_nip()``).
+"""Script ad-hoc para capturar samples das demandas NIP da ANS (``ans.nip()``).
 
 Faz requisições reais, fora do CI, a partir da raiz do repositório:
 

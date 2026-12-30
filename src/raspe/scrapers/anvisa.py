@@ -6,7 +6,8 @@ e coleta atos normativos do portal ANVISALegis.
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.anvisa().raspar(pesquisa="doença rara")
+    >>> anvisa = raspe.scraper("anvisa")
+    >>> df = anvisa.normas(pesquisa="doença rara")
     >>> print(df.head())
 """
 
