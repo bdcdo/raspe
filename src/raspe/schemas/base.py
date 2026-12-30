@@ -281,7 +281,8 @@ class PesquisaOpcionalMixin(InputBase):
 
         Args:
             motivo: O que a fonte faz com a busca sem critério, para a mensagem.
-            *opcoes: Campos que, como ``paginas``, dizem como coletar e não filtram nada.
+            *opcoes: Campos que não bastam como critério: os que, como ``paginas``, dizem como coletar, e os
+                filtros que sozinhos trariam quase a base toda.
 
         Raises:
             ValueError: Se a busca não tem critério nenhum.
