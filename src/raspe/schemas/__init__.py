@@ -22,6 +22,16 @@ from .base import (
     descrever_tipo,
     validar_entrada,
 )
+from .bcb_juros import (
+    InputBcbJurosDiarios,
+    InputBcbJurosMensais,
+    InputBcbJurosModalidades,
+    InputBcbJurosPeriodos,
+    OutputBcbJurosDiarios,
+    OutputBcbJurosMensais,
+    OutputBcbJurosModalidades,
+    OutputBcbJurosPeriodos,
+)
 from .bdtd import InputBDTD, OutputBDTD
 from .camara import InputCamara, OutputCamara
 from .camara_arquivos import InputCamaraArquivos
@@ -115,6 +125,7 @@ from .camara_votacoes import (
 from .capes import InputCapes, OutputCapes
 from .carf import InputCarf, InputCarfInteiroTeor, OutputCarf, OutputCarfInteiroTeor
 from .cfm import InputCFM, OutputCFM
+from .corteidh import InputCorteIDH, OutputCorteIDH
 from .datalegis import InputDatalegis, OutputDatalegis
 from .drj import InputDRJ, OutputDRJ
 from .folha import InputFolha, OutputFolha
@@ -372,6 +383,10 @@ __all__ = [
     "AnoMixin",
     "InputBDTD",
     "InputBase",
+    "InputBcbJurosDiarios",
+    "InputBcbJurosMensais",
+    "InputBcbJurosModalidades",
+    "InputBcbJurosPeriodos",
     "InputCFM",
     "InputCamara",
     "InputCamaraArquivos",
@@ -405,6 +420,7 @@ __all__ = [
     "InputCapes",
     "InputCarf",
     "InputCarfInteiroTeor",
+    "InputCorteIDH",
     "InputDRJ",
     "InputDatalegis",
     "InputFolha",
@@ -492,6 +508,10 @@ __all__ = [
     "IntervaloDatasMixin",
     "OutputBDTD",
     "OutputBase",
+    "OutputBcbJurosDiarios",
+    "OutputBcbJurosMensais",
+    "OutputBcbJurosModalidades",
+    "OutputBcbJurosPeriodos",
     "OutputCFM",
     "OutputCamara",
     "OutputCamaraReferencias",
@@ -542,6 +562,7 @@ __all__ = [
     "OutputCapes",
     "OutputCarf",
     "OutputCarfInteiroTeor",
+    "OutputCorteIDH",
     "OutputDRJ",
     "OutputDatalegis",
     "OutputFolha",

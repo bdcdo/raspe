@@ -460,7 +460,9 @@ class Camara(Orgao):
     def mesa(self):
         """A Mesa Diretora de legislaturas da Câmara (API de Dados Abertos).
 
-        ``mesa(id_legislatura=...)`` aceita um id ou uma lista; há dados da 52ª legislatura em diante.
+        ``mesa(id_legislatura=...)`` aceita um id ou uma lista. Os dados abertos da Câmara têm a Mesa da 51ª
+        legislatura (1999) em diante; das anteriores, a coleta avisa. A 51ª, que a API omite, sai do arquivo
+        ``legislaturasMesas``.
 
         Examples:
             >>> camara = raspe.scraper("camara")

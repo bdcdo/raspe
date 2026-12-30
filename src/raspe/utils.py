@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Any
 
 import pandas as pd
+import pydantic
 import requests
 from bs4 import BeautifulSoup as bs
 from bs4 import Tag
@@ -22,6 +23,8 @@ API_SENADO = "https://legis.senado.leg.br/dadosabertos"
 # API de Dados Abertos Administrativos do Senado (gastos e benefícios dos senadores, servidores, contratos).
 # A raiz para antes da versão: quase tudo está em /v1, mas a lista de senadores com links (HATEOAS), em /v2.
 API_SENADO_ADM = "https://adm.senado.gov.br/adm-dadosabertos/api"
+# Serviços de dados abertos do Banco Central (juros, expectativas, PTAX, Pix...), um por caminho.
+API_OLINDA = "https://olinda.bcb.gov.br/olinda/servico"
 # Arquivos anuais da Câmara (``camara.arquivos()``); a cota parlamentar fica em outro endereço.
 ARQUIVOS_CAMARA = "https://dadosabertos.camara.leg.br/arquivos"
 COTAS_CAMARA = "https://www.camara.leg.br/cotas"
@@ -29,6 +32,8 @@ COTAS_CAMARA = "https://www.camara.leg.br/cotas"
 # Diretório do pacote ``raspe``, com separador no fim para que um pacote vizinho
 # de nome parecido (``raspe_extra``) não seja confundido com ele.
 _DIRETORIO_PACOTE = os.path.dirname(os.path.abspath(__file__)) + os.sep
+# O pydantic fica no meio da pilha quando o aviso sai de um validador de schema.
+_DIRETORIOS_INTERNOS = (_DIRETORIO_PACOTE, os.path.dirname(os.path.abspath(pydantic.__file__)) + os.sep)
 
 
 def nivel_de_pilha_fora_do_pacote() -> int:
@@ -38,7 +43,7 @@ def nivel_de_pilha_fora_do_pacote() -> int:
     atribuído ao módulo ``__main__`` (ou à célula do notebook). Atribuído a um
     arquivo interno do raspe, ele sumiria. A pilha até aqui varia (``raspar``,
     ``scrape``, raspadores com navegador), por isso o nível é contado subindo
-    os frames até o primeiro fora do pacote, como faz o ``skip_file_prefixes``
+    os frames até o primeiro fora do pacote e do pydantic, como faz o ``skip_file_prefixes``
     do Python 3.12.
 
     Returns:
@@ -49,7 +54,7 @@ def nivel_de_pilha_fora_do_pacote() -> int:
     # O primeiro frame é o desta função; o seguinte é o de quem vai chamar warn.
     frame = frame.f_back if frame is not None else None
     nivel = 1
-    while frame is not None and frame.f_code.co_filename.startswith(_DIRETORIO_PACOTE):
+    while frame is not None and frame.f_code.co_filename.startswith(_DIRETORIOS_INTERNOS):
         frame = frame.f_back
         nivel += 1
     return nivel

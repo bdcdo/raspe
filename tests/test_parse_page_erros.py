@@ -24,6 +24,7 @@ from raspe.scrapers.camara import ScraperCamaraDeputados
 from raspe.scrapers.capes import ScraperCapes
 from raspe.scrapers.carf import ScraperCarfInteiroTeor
 from raspe.scrapers.cfm import ScraperCFM
+from raspe.scrapers.corteidh import ScraperCorteIDH
 from raspe.scrapers.drj import ScraperDRJ
 from raspe.scrapers.folha import ScraperFolha
 from raspe.scrapers.ipea import ScraperIpea
@@ -147,6 +148,7 @@ ITENS: dict[type[AbstractScraper], tuple[str, Quebrar]] = {
     ScraperBDTD: ("bdtd", _quebrar_metodo(ScraperBDTD, "_parse_trabalho")),
     ScraperCapes: ("capes", _quebrar_metodo(ScraperCapes, "_parse_card")),
     ScraperCFM: ("cfm", _quebrar_metodo(ScraperCFM, "_parse_article")),
+    ScraperCorteIDH: ("corteidh", _quebrar_metodo(ScraperCorteIDH, "_parse_caso")),
     ScraperDRJ: ("drj", _quebrar_metodo(ScraperDRJ, "_parse_ato")),
     ScraperFolha: ("folha", _quebrar_tag("find", _e_li)),
     ScraperIpea: ("ipea", _quebrar_tag("find", lambda t: "row" in (t.get("class") or []))),
