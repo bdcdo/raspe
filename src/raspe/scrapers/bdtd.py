@@ -51,6 +51,8 @@ def _nomes(dados: dict[str, Any], chave: re.Pattern[str]) -> str | None:
 
 def _so_as_lidas(corpo: Any) -> Any:
     """Copia a resposta sem as chaves que o raspador não lê, entre elas as dos documentos."""
+    if 'records' not in corpo:
+        return corpo
     return {**corpo, 'records': [
         {**registro, 'rawData': {
             chave: valor for chave, valor in (registro.get('rawData') or {}).items()
