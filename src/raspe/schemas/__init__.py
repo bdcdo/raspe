@@ -114,6 +114,7 @@ from .camara_proposicoes_detalhes import (
     OutputCamaraProposicoesTemas,
     OutputCamaraProposicoesTramitacoes,
 )
+from .camara_proposicoes_inteiro_teor import InputCamaraProposicoesInteiroTeor, OutputCamaraProposicoesInteiroTeor
 from .camara_referencias import InputCamaraReferencias, OutputCamaraReferencias
 from .camara_votacoes import (
     InputCamaraPorVotacao,
@@ -131,6 +132,7 @@ from .corteidh import InputCorteIDH, OutputCorteIDH
 from .datalegis import InputDatalegis, OutputDatalegis
 from .drj import InputDRJ, OutputDRJ
 from .folha import InputFolha, OutputFolha
+from .ibama import InputIbamaAutos, OutputIbamaAutos
 from .ipea import InputIpea, OutputIpea
 from .nyt import InputNYT, OutputNYT
 from .presidencia import InputPresidencia, OutputPresidencia
@@ -412,6 +414,7 @@ __all__ = [
     "InputCamaraPorOrgao",
     "InputCamaraDiscursos",
     "InputCamaraPorProposicao",
+    "InputCamaraProposicoesInteiroTeor",
     "InputCamaraTramitacoes",
     "InputCamaraDeputados",
     "InputCamaraDeputadosOrgaos",
@@ -428,6 +431,7 @@ __all__ = [
     "InputDRJ",
     "InputDatalegis",
     "InputFolha",
+    "InputIbamaAutos",
     "InputIpea",
     "InputNYT",
     "InputPresidencia",
@@ -550,6 +554,7 @@ __all__ = [
     "OutputCamaraDiscursos",
     "OutputCamaraProposicoesAutores",
     "OutputCamaraProposicoesDetalhes",
+    "OutputCamaraProposicoesInteiroTeor",
     "OutputCamaraProposicoesRelacionadas",
     "OutputCamaraProposicoesTemas",
     "OutputCamaraProposicoesTramitacoes",
@@ -575,6 +580,7 @@ __all__ = [
     "OutputDRJ",
     "OutputDatalegis",
     "OutputFolha",
+    "OutputIbamaAutos",
     "OutputIpea",
     "OutputNYT",
     "OutputRaiz",

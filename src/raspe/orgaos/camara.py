@@ -240,6 +240,20 @@ class Camara(Orgao):
             >>> df = camara.proposicoes_autores(id_proposicao=[2239462, 2350000])
         """
 
+    @coleta(scrapers.ScraperCamaraProposicoesInteiroTeor)
+    def proposicoes_inteiro_teor(self):
+        """O arquivo do inteiro teor das proposições da Câmara.
+
+        Aceita ``id_proposicao`` ou ``url_inteiro_teor``, um valor ou uma lista, e devolve o arquivo em
+        bytes na coluna ``conteudo``. Das proposições anteriores a abril de 2002, a Câmara só tem o Diário
+        digitalizado: a linha traz o endereço dele em ``url_diario``. Com a opção ``pasta`` de
+        ``raspe.scraper()``, os arquivos ficam guardados nela, e o que já está lá não é baixado de novo.
+
+        Examples:
+            >>> camara = raspe.scraper("camara", pasta="textos")
+            >>> df = camara.proposicoes_inteiro_teor(id_proposicao=[2239462, 2190788])
+        """
+
     @coleta(scrapers.ScraperCamaraProposicoesRelacionadas)
     def proposicoes_relacionadas(self):
         """As proposições relacionadas a proposições da Câmara (API de Dados Abertos).

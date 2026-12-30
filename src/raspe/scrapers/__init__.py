@@ -65,6 +65,7 @@ from .camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesTemas,
     ScraperCamaraProposicoesTramitacoes,
 )
+from .camara_proposicoes_inteiro_teor import ScraperCamaraProposicoesInteiroTeor
 from .camara_referencias import ScraperCamaraReferencias
 from .camara_votacoes import (
     ScraperCamaraOrientacoes,
@@ -80,6 +81,7 @@ from .corteidh import ScraperCorteIDH
 from .datalegis import ScraperDatalegis
 from .drj import ScraperDRJ
 from .folha import ScraperFolha
+from .ibama import ScraperIbamaAutos
 from .ipea import IpeaScraper, ScraperIpea
 from .nyt import ScraperNYT
 from .presidencia import ScraperPresidencia
@@ -257,6 +259,7 @@ __all__ = [
     "ScraperCamaraDiscursos",
     "ScraperCamaraProposicoesAutores",
     "ScraperCamaraProposicoesDetalhes",
+    "ScraperCamaraProposicoesInteiroTeor",
     "ScraperCamaraProposicoesRelacionadas",
     "ScraperCamaraProposicoesTemas",
     "ScraperCamaraProposicoesTramitacoes",
@@ -282,6 +285,7 @@ __all__ = [
     "ScraperCorteIDH",
     "ScraperDRJ",
     "ScraperFolha",
+    "ScraperIbamaAutos",
     "ScraperIpea",
     "ScraperNYT",
     "ScraperPresidencia",
