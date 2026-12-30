@@ -1,6 +1,6 @@
 """Script ad-hoc para capturar samples das tabelas de referência da Câmara (API de Dados Abertos).
 
-Cobre ``raspe.camara_referencias()``. Faz requisições reais, fora do CI, a partir
+Cobre ``camara.referencias()``. Faz requisições reais, fora do CI, a partir
 da raiz do repositório:
 
     uv run python -m tests.fixtures.capture.camara_referencias

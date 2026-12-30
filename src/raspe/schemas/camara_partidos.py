@@ -1,9 +1,9 @@
 """Schemas dos partidos e dos blocos partidários da Câmara na API de Dados Abertos.
 
-Servem a ``raspe.camara_partidos()``, ``camara_partidos_detalhes()``,
-``camara_partidos_membros()``, ``camara_partidos_lideres()``, ``camara_blocos()`` e
-``camara_blocos_partidos()``. O ``id`` de ``camara_partidos()`` é o ``id_partido``
-das tabelas por partido; o de ``camara_blocos()``, o ``id_bloco``.
+Servem a ``camara.partidos()``, ``camara.partidos_detalhes()``,
+``camara.partidos_membros()``, ``camara.partidos_lideres()``, ``camara.blocos()`` e
+``camara.blocos_partidos()``. O ``id`` de ``camara.partidos()`` é o ``id_partido``
+das tabelas por partido; o de ``camara.blocos()``, o ``id_bloco``.
 """
 
 from typing import Any
@@ -39,14 +39,14 @@ class InputCamaraPorPartido(InputBase):
     """Parâmetros de ``raspar()`` nas tabelas de um partido sem filtro (detalhes, líderes)."""
 
     id_partido: int | list[int] = campo_de_ids(
-        "Identificador do partido, como o `id` de `raspe.camara_partidos()`.", 36898, obrigatorio=True
+        "Identificador do partido, como o `id` de `camara.partidos()`.", 36898, obrigatorio=True
     )
 
 
 class InputCamaraBlocos(InputBase):
     """Parâmetros de ``ScraperCamaraBlocos.raspar()``: sem filtro, os blocos em vigor."""
 
-    id_bloco: int | list[int] | None = campo_de_ids("Bloco, como o `id` de `raspe.camara_blocos()`.", 584)
+    id_bloco: int | list[int] | None = campo_de_ids("Bloco, como o `id` de `camara.blocos()`.", 584)
     id_legislatura: int | None = _id_legislatura("Legislatura: os blocos formados nela. Sem id.")
 
 
@@ -54,7 +54,7 @@ class InputCamaraPorBloco(InputBase):
     """Parâmetros de ``ScraperCamaraBlocosPartidos.raspar()``."""
 
     id_bloco: int | list[int] = campo_de_ids(
-        "Identificador do bloco, como o `id` de `raspe.camara_blocos()`.", 589, obrigatorio=True
+        "Identificador do bloco, como o `id` de `camara.blocos()`.", 589, obrigatorio=True
     )
 
 
@@ -119,7 +119,7 @@ class OutputCamaraPartidosMembros(OutputCamaraDeputados, _PorPartido):
 class OutputCamaraPartidosLideres(_PorPartido):
     """Líderes e vice-líderes de um partido na legislatura atual (``/partidos/{id}/lideres``)."""
 
-    id: int = Field(description="Identificador do deputado, o `id` de `raspe.camara_deputados()`.", examples=[178947])
+    id: int = Field(description="Identificador do deputado, o `id` de `camara.deputados()`.", examples=[178947])
     uri: str = Field(description="Endereço do deputado na API.", examples=[f"{API_CAMARA}/deputados/178947"])
     id_legislatura: int = Field(description="Legislatura.", examples=[57])
     nome: str = Field(description="Nome parlamentar.", examples=["Sóstenes Cavalcante"])

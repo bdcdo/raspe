@@ -1,7 +1,7 @@
 """Script ad-hoc para capturar samples dos deputados e das despesas da Câmara (API de Dados Abertos).
 
-Cobre ``raspe.camara_deputados()``, ``camara_deputados_detalhes()``,
-``camara_despesas()`` e as tabelas por deputado (frentes, histórico, mandatos
+Cobre ``camara.deputados()``, ``camara.deputados_detalhes()``,
+``camara.deputados_despesas()`` e as tabelas por deputado (frentes, histórico, mandatos
 externos, ocupações, órgãos e profissões). Faz requisições reais, fora do CI, a
 partir da raiz do repositório:
 
@@ -9,7 +9,7 @@ partir da raiz do repositório:
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.camara_deputados --saida "$saida"
 
-Sem ``--saida``, os samples vão para ``tests/camara_deputados/samples/<fábrica>/``
+Sem ``--saida``, os samples vão para ``tests/camara_deputados/samples/<tabela>/``
 e sobrescrevem os commitados. O CPF do deputado (detalhes) e o de fornecedor
 pessoa física (despesas) são trocados por ``CPF_FICTICIO`` antes de gravar.
 

@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.senado_processos().raspar()``: processos legislativos na API de Dados Abertos do Senado."""
+"""Schemas de ``senado.processos()``: processos legislativos na API de Dados Abertos do Senado."""
 
 from pydantic import Field
 

@@ -1,6 +1,6 @@
 """Script ad-hoc para capturar samples dos discursos de deputados da Câmara (API de Dados Abertos).
 
-Cobre ``raspe.camara_discursos()``. Faz requisições reais, fora do CI, a partir
+Cobre ``camara.discursos()``. Faz requisições reais, fora do CI, a partir
 da raiz do repositório:
 
     uv run python -m tests.fixtures.capture.camara_discursos

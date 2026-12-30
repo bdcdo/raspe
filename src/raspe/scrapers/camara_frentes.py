@@ -2,11 +2,11 @@
 
 Três tabelas:
 
-- ``raspe.camara_frentes()``: as frentes (``/frentes``);
-- ``raspe.camara_frentes_detalhes()``: o coordenador, o contato e o andamento do registro de cada frente;
-- ``raspe.camara_frentes_membros()``: os deputados de cada frente.
+- ``camara.frentes()``: as frentes (``/frentes``);
+- ``camara.frentes_detalhes()``: o coordenador, o contato e o andamento do registro de cada frente;
+- ``camara.frentes_membros()``: os deputados de cada frente.
 
-O ``id`` da lista é o ``id_frente`` das demais e o de ``raspe.camara_deputados_frentes()``.
+O ``id`` da lista é o ``id_frente`` das demais e o de ``camara.deputados_frentes()``.
 
 Regras da API, vistas ao vivo em 2026-12-23:
 
@@ -18,8 +18,9 @@ Regras da API, vistas ao vivo em 2026-12-23:
 
 Exemplo:
     >>> import raspe
-    >>> frentes = raspe.camara_frentes().raspar(id_legislatura=57)
-    >>> membros = raspe.camara_frentes_membros().raspar(id_frente=55703)
+    >>> camara = raspe.scraper("camara")
+    >>> frentes = camara.frentes(id_legislatura=57)
+    >>> membros = camara.frentes_membros(id_frente=55703)
 """
 
 from ..api_scraper import CamaraAPIScraper, Rota

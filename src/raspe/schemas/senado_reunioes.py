@@ -1,9 +1,9 @@
 """Schemas das reuniões de comissão na API de Dados Abertos do Senado.
 
-Servem a ``raspe.senado_reunioes()``, que traz o mesmo registro por período e por
-código, e a ``raspe.senado_reunioes_documentos()``, o endereço de um documento da última
+Servem a ``senado.reunioes()``, que traz o mesmo registro por período e por
+código, e a ``senado.reunioes_documentos()``, o endereço de um documento da última
 reunião de uma comissão. A primeira cruza com as comissões pelo código do colegiado
-(``colegiado_criador_codigo``, o ``codigo`` de ``raspe.senado_comissoes()``).
+(``colegiado_criador_codigo``, o ``codigo`` de ``senado.comissoes()``).
 
 As rotas são XML convertido: a API manda os números como texto (``"12437"``), e o
 raspador os converte nas colunas declaradas ``int``. Os demais valores vêm como a API
@@ -42,7 +42,7 @@ class InputSenadoReunioesDocumentos(InputBase):
     """Parâmetros de ``ScraperSenadoReunioesDocumentos.raspar()``."""
 
     sigla_comissao: TextoAparado | list[TextoAparado] = campo_de_ids(
-        "Sigla da comissão, escrita como a `sigla` de `raspe.senado_comissoes()` (`CEsp`; a API diferencia "
+        "Sigla da comissão, escrita como a `sigla` de `senado.comissoes()` (`CEsp`; a API diferencia "
         "maiúsculas).",
         "CCJ",
         obrigatorio=True,
@@ -68,7 +68,7 @@ class OutputSenadoReunioes(OutputRaiz):
     )
     titulo: str = Field(description="Título da reunião.", examples=["35ª Reunião Extraordinária Semipresencial"])
     colegiado_criador_codigo: int = Field(
-        description="Colegiado que convocou a reunião, o `codigo` de `raspe.senado_comissoes()`.", examples=[1363],
+        description="Colegiado que convocou a reunião, o `codigo` de `senado.comissoes()`.", examples=[1363],
     )
     colegiado_criador_sigla: str = Field(description="Sigla do colegiado.", examples=["CCT"])
     colegiado_criador_nome: str | None = Field(

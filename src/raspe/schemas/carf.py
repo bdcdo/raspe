@@ -1,4 +1,4 @@
-"""Schemas das tabelas do CARF: acórdãos (``raspe.carf()``) e PDF (``raspe.carf_inteiro_teor()``)."""
+"""Schemas das tabelas do CARF: acórdãos (``carf.acordaos()``) e PDF (``carf.inteiro_teor()``)."""
 
 import re
 from typing import Annotated, Literal
@@ -190,13 +190,13 @@ class OutputCarf(OutputBase):
         description="Se o portal marca o acórdão como sem conteúdo.", examples=[False]
     )
     arquivo_pdf: str | None = Field(
-        description="Nome do PDF do inteiro teor, que `raspe.carf_inteiro_teor()` recebe.",
+        description="Nome do PDF do inteiro teor, que `carf.inteiro_teor()` recebe.",
         examples=["10925723207201149_6489966.pdf"],
     )
     url_pdf: str | None = Field(
         description=(
             "Endereço do PDF. O portal o entrega dentro de um invólucro que os leitores de PDF podem recusar; "
-            "`raspe.carf_inteiro_teor()` o tira."
+            "`carf.inteiro_teor()` o tira."
         ),
         examples=["https://acordaos.economia.gov.br/documentos/10925723207201149_6489966.pdf"],
     )
@@ -206,7 +206,7 @@ class InputCarfInteiroTeor(InputBase):
     """Parâmetros de ``ScraperCarfInteiroTeor.raspar()``."""
 
     arquivo_pdf: str | list[str] = campo_de_ids(
-        "Nome do PDF, da coluna `arquivo_pdf` de `raspe.carf()`.", "10925723207201149_6489966.pdf", obrigatorio=True
+        "Nome do PDF, da coluna `arquivo_pdf` de `carf.acordaos()`.", "10925723207201149_6489966.pdf", obrigatorio=True
     )
 
 

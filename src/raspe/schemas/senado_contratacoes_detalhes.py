@@ -30,7 +30,7 @@ def _recusar_ata(contrato: int) -> int:
     if contrato >= _DESLOCAMENTO_DA_ATA:
         raise ValueError(
             f"{contrato} é o id de uma ata de registro de preços na lista de contratos (o id da ata mais 10.000.000), "
-            f"e não o de um contrato; na lista das atas, raspe.senado_atas_registro_preco(), ela é a "
+            f"e não o de um contrato; na lista das atas, senado.atas_registro_preco(), ela é a "
             f"{contrato - _DESLOCAMENTO_DA_ATA}."
         )
     return contrato
@@ -78,7 +78,7 @@ class InputSenadoPorPagamento(FormatoCsvMixin):
 
     id_pagamento: _IdComposto | list[_IdComposto] = campo_de_ids(
         f"Pagamento, como `<tipo>/<id>/<pagamento>`: o tipo é {_TIPOS}, o id, o da contratação, e o pagamento, o "
-        "`id` de `raspe.senado_contratacoes_pagamentos()`.",
+        "`id` de `senado.contratacoes_pagamentos()`.",
         "contratos/3931/3862",
         obrigatorio=True,
     )
@@ -180,7 +180,7 @@ class OutputSenadoContratacoesPagamentos(_OutputDeContratacao):
         description=(
             "Documentos fiscais da contratação inteira (`id`, `numero`, `data_emissao`, `data_vencimento`), que a API "
             "repete iguais em todos os pagamentos dela. Os de cada pagamento estão em "
-            "`raspe.senado_contratacoes_pagamentos_documentos()`. O CSV não os traz."
+            "`senado.contratacoes_pagamentos_documentos()`. O CSV não os traz."
         ),
         examples=[[{"id": 730, "numero": "0001196936", "data_emissao": None, "data_vencimento": "2015-12-21"}]],
     )

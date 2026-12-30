@@ -2,14 +2,14 @@
 
 Seis tabelas:
 
-- ``raspe.senado_ceaps()``: as despesas da cota parlamentar (CEAPS) de um ano, uma por linha.
-- ``raspe.senado_recursos_utilizados()``: o resumo anual dos recursos de um senador em
+- ``senado.ceaps()``: as despesas da cota parlamentar (CEAPS) de um ano, uma por linha.
+- ``senado.recursos_utilizados()``: o resumo anual dos recursos de um senador em
   exercício (cota, gastos fora dela, benefícios e pessoal).
-- ``raspe.senado_auxilio_moradia()``: quem recebe auxílio-moradia e quem ocupa imóvel funcional.
-- ``raspe.senado_escritorios_apoio()``: os escritórios de apoio dos senadores nos estados.
-- ``raspe.senado_gabinetes()``: o gabinete de cada senador em exercício (contato e chefe de
+- ``senado.auxilio_moradia()``: quem recebe auxílio-moradia e quem ocupa imóvel funcional.
+- ``senado.escritorios_apoio()``: os escritórios de apoio dos senadores nos estados.
+- ``senado.gabinetes()``: o gabinete de cada senador em exercício (contato e chefe de
   gabinete), com o mandato e a data de nascimento.
-- ``raspe.senado_quantitativos_senadores()``: quantos senadores e ex-senadores constam da folha
+- ``senado.quantitativos_senadores()``: quantos senadores e ex-senadores constam da folha
   de pagamento, por data.
 
 Regras da API, vistas em 2026-12-24:

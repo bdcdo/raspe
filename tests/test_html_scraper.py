@@ -10,6 +10,8 @@ from raspe.html_scraper import HTMLScraper
 class _DummyHTMLClient(HTMLScraper):
     """Subclasse mínima para instanciar o mixin em testes."""
 
+    _metodo = "teste.normas()"
+
 
 class TestHTMLScraper:
     def test_soup_it_aceita_string(self):

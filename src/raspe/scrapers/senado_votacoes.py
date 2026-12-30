@@ -2,16 +2,17 @@
 
 Três tabelas:
 
-- ``raspe.senado_votacoes()``: as votações nominais do Plenário (``/votacao``),
+- ``senado.votacoes()``: as votações nominais do Plenário (``/votacao``),
   uma linha por votação, com os votos de cada senador na coluna ``votos``;
-- ``raspe.senado_votacoes_comissao()``: as votações nas comissões, por senador,
+- ``senado.votacoes_comissao()``: as votações nas comissões, por senador,
   comissão ou matéria, com os votos na coluna ``votos``;
-- ``raspe.senado_orientacoes()``: as votações do Plenário com a orientação de
+- ``senado.orientacoes()``: as votações do Plenário com a orientação de
   cada liderança (coluna ``orientacoes_lideranca``), por período.
 
 Exemplo:
     >>> import raspe
-    >>> votacoes = raspe.senado_votacoes().raspar(data_inicio="2024-01-01", data_fim="2024-12-31")
+    >>> senado = raspe.scraper("senado")
+    >>> votacoes = senado.votacoes(data_inicio="2024-01-01", data_fim="2024-12-31")
     >>> votos = votacoes.explode("votos")
 """
 

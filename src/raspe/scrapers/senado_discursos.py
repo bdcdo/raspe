@@ -2,12 +2,12 @@
 
 Cinco tabelas, que se cruzam pelo código do pronunciamento (``codigo_pronunciamento``):
 
-- ``raspe.senado_discursos()``: os pronunciamentos das sessões de um período, de
+- ``senado.discursos()``: os pronunciamentos das sessões de um período, de
   senadores e de autores externos, uma linha por pronunciamento, com a sessão;
-- ``raspe.senado_senadores_discursos()``: os pronunciamentos de senadores;
-- ``raspe.senado_senadores_apartes()``: os apartes que senadores fizeram, com o orador aparteado;
-- ``raspe.senado_discursos_texto()``: o texto integral de pronunciamentos;
-- ``raspe.senado_discursos_arquivo()``: o mesmo texto no arquivo formatado (DOCX ou RTF).
+- ``senado.senadores_discursos()``: os pronunciamentos de senadores;
+- ``senado.senadores_apartes()``: os apartes que senadores fizeram, com o orador aparteado;
+- ``senado.discursos_texto()``: o texto integral de pronunciamentos;
+- ``senado.discursos_arquivo()``: o mesmo texto no arquivo formatado (DOCX ou RTF).
 
 Regras da API, vistas ao vivo em 2026-12-24 (5672 é Alan Rick, 825 é Paulo Paim):
 
@@ -40,8 +40,9 @@ Regras da API, vistas ao vivo em 2026-12-24 (5672 é Alan Rick, 825 é Paulo Pai
 
 Exemplo:
     >>> import raspe
-    >>> discursos = raspe.senado_discursos().raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
-    >>> textos = raspe.senado_discursos_texto().raspar(codigo_pronunciamento=list(discursos["codigo_pronunciamento"]))
+    >>> senado = raspe.scraper("senado")
+    >>> discursos = senado.discursos(data_inicio="2024-11-01", data_fim="2024-11-30")
+    >>> textos = senado.discursos_texto(codigo_pronunciamento=list(discursos["codigo_pronunciamento"]))
 """
 
 import pandas as pd
