@@ -9,6 +9,7 @@ import json
 
 import pytest
 import responses
+from responses.registries import OrderedRegistry
 
 import raspe
 from raspe.exceptions import APIError, ValidationError
@@ -137,6 +138,21 @@ class TestPasta:
         df = ScraperCamaraProposicoesInteiroTeor(pasta=tmp_path, debug=False).raspar(url_inteiro_teor=PDF)
 
         assert df.loc[0, "conteudo"] == _sample("1867127.pdf")
+
+    @responses.activate(assert_all_requests_are_fired=True, registry=OrderedRegistry)
+    def test_download_cortado_e_pedido_de_novo(self, mocker, tmp_path):
+        mocker.patch("time.sleep")
+        inteiro = _sample("1867127.pdf")
+        responses.add(responses.GET, PDF, body=inteiro[:300], headers={"Content-Length": str(len(inteiro))})
+        _registrar(PDF, inteiro)
+
+        df = ScraperCamaraProposicoesInteiroTeor(pasta=tmp_path, debug=False).raspar(url_inteiro_teor=PDF)
+
+        assert df.loc[0, "conteudo"] == inteiro == (tmp_path / "1867127.pdf").read_bytes()
+
+    def test_til_e_a_pasta_do_usuario(self, monkeypatch, tmp_path):
+        monkeypatch.setenv("HOME", str(tmp_path))
+        assert ScraperCamaraProposicoesInteiroTeor(pasta="~/textos").pasta == tmp_path / "textos"
 
 
 class TestErros:

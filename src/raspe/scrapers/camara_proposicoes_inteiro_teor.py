@@ -91,7 +91,7 @@ class ScraperCamaraProposicoesInteiroTeor(DocumentoPorId):
         super().__init__(debug)
         self.session.headers.update({"Accept": "*/*"})
         self.sleep_time = 1
-        self.pasta = None if pasta is None else Path(pasta)
+        self.pasta = None if pasta is None else Path(pasta).expanduser()
 
     def _coletar(self, **kwargs: Any) -> pd.DataFrame:
         """Coleta um inteiro teor, da pasta ou do site.
@@ -177,6 +177,20 @@ class ScraperCamaraProposicoesInteiroTeor(DocumentoPorId):
         parcial = self.pasta / f"{nome}.{os.getpid()}.parcial"
         parcial.write_bytes(corpo)
         parcial.replace(self.pasta / nome)
+
+    def _set_r(self, query_atual: Any) -> requests.Response:
+        """Pede o arquivo e confere o tamanho, que o urllib3 1.x não confere: o corpo cortado passaria por inteiro.
+
+        Raises:
+            requests.exceptions.ChunkedEncodingError: Se o corpo veio de tamanho diferente do ``Content-Length``, o
+                que leva a pedir de novo.
+        """
+        r = super()._set_r(query_atual)
+        anunciado = r.headers.get("Content-Length")
+        # Com Content-Encoding, o Content-Length conta o corpo comprimido.
+        if anunciado and not r.headers.get("Content-Encoding") and len(r.content) != int(anunciado):
+            raise requests.exceptions.ChunkedEncodingError(f"vieram {len(r.content)} de {anunciado} bytes")
+        return r
 
     def _find_n_pags(self, r0: requests.Response) -> int:
         """Uma página: o arquivo, o redirecionamento ao Diário ou o aviso de que o arquivo não existe.
