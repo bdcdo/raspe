@@ -714,7 +714,10 @@ class PlaywrightScraper(AbstractScraper, HTMLScraper):
                 download_dir = executor.submit(lambda: asyncio.run(self._baixar_async(**kwargs))).result()
         if self._total_paginas > self._max_pages:
             try:
-                self._avisar_teto(self._total_paginas, self._max_pages, "páginas de resultados")
+                # As fontes com navegador só filtram por termo.
+                self._avisar_teto(
+                    self._total_paginas, self._max_pages, "páginas de resultados", "com termos mais específicos"
+                )
             except BaseException:
                 # Com o aviso virando erro (filterwarnings), a pasta não chega a _raspar.
                 self._apagar_sem_debug(download_dir)

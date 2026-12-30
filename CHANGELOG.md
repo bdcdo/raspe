@@ -401,6 +401,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - **Incompatível:** `sort` do `nyt.noticias()` passou a aceitar só `newest`, `oldest`, `relevance` e `best`.
 - `cfm.normas()` e `nyt.noticias()` passaram a devolver a coluna `termo_busca`, como os demais raspadores.
 - `raspe.scrapers` passou a reexportar todas as classes de raspador; antes só `ScraperFolha` (com base no #42).
+- `saudelegis.normas()` passou a ler 100 normas por página, em vez de 10: uma busca de 56 normas lê uma página, e não
+  seis. O teto de 50 páginas agora cobre até 5.000 normas, em vez de 500. Se o portal não trocar o tamanho da página,
+  a coleta segue com 10.
 
 ### Descontinuado
 - Descontinuado o parâmetro `download_path` de `ScraperIpea`, que sempre foi ignorado: agora emite
@@ -420,6 +423,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ### Corrigido
 - Corrigido o rate limit (429) persistente com `Retry-After` em data, que levantava `ValueError` em vez de
   `RateLimitError`.
+- Corrigido `saudelegis.normas()` em busca lenta: a coleta espera a resposta do portal por até 60 s, em vez de ler a
+  página 2 s depois do clique e de esperar 15 s por página.
+- Corrigido o aviso de teto de páginas de `saudelegis`, `ans` e `anvisa`, que sugeria dividir a busca por período, filtro
+  que essas fontes não têm; agora sugere termos mais específicos.
 - Corrigida a busca por lista em que nenhum valor deu resultado e o rate limit (429) parou a coleta: sobe o
   `RateLimitError`, e não o erro de um valor anterior.
 - Corrigido `raspe.expand()`, que cortava em silêncio os termos de mais de uma palavra: `"inteligência artificial E
