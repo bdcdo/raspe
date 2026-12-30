@@ -1,7 +1,7 @@
 """Schemas dos senadores na API de Dados Abertos do Senado.
 
-Servem a ``raspe.senado_senadores()``, ``raspe.senado_senadores_afastados()``,
-``raspe.senado_senadores_legislatura()`` e às tabelas por senador (detalhes,
+Servem a ``senado.senadores()``, ``senado.senadores_afastados()``,
+``senado.senadores_legislatura()`` e às tabelas por senador (detalhes,
 profissões, mandatos, licenças, histórico acadêmico, filiações, comissões e
 cargos). As tabelas se cruzam pelo código do senador: ``codigo_parlamentar`` nas
 listas e ``id_senador`` nas tabelas por senador.
@@ -172,7 +172,7 @@ class _Contato(OutputRaiz):
 class OutputSenadoSenadores(_Contato, _Identificacao):
     """Uma linha por senador em exercício hoje (``/senador/lista/atual``) ou afastado (``/senador/afastados``).
 
-    Os suplentes e os exercícios do mandato estão em ``raspe.senado_senadores_mandatos()``.
+    Os suplentes e os exercícios do mandato estão em ``senado.senadores_mandatos()``.
     """
 
     forma_tratamento: str = Field(description="Forma de tratamento, como a API escreve.", examples=["Senador"])
@@ -229,7 +229,7 @@ class OutputSenadoSenadoresLegislatura(_Contato, _Identificacao, _Legislatura):
         description=(
             "Mandatos do senador na legislatura (quase sempre um) ou no intervalo, com os campos como a API os "
             "escreve; `Suplentes` e `Exercicios` são sempre listas. Os mesmos dados, em colunas, estão em "
-            "`raspe.senado_senadores_mandatos()`."
+            "`senado.senadores_mandatos()`."
         ),
         examples=[[_MANDATO_SUPLENTE]],
     )

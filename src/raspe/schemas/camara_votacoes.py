@@ -1,7 +1,7 @@
 """Schemas das votações da Câmara na API de Dados Abertos.
 
-Servem a ``raspe.camara_votacoes()``, ``raspe.camara_votacoes_detalhes()``,
-``raspe.camara_votos()`` e ``raspe.camara_orientacoes()``. As tabelas não têm
+Servem a ``camara.votacoes()``, ``camara.votacoes_detalhes()``,
+``camara.votos()`` e ``camara.orientacoes()``. As tabelas não têm
 busca por termo: a coluna do id pedido diz de onde veio cada linha.
 """
 
@@ -27,7 +27,7 @@ class InputCamaraVotacoes(IntervaloDatasMixin):
     """
 
     id_proposicao: int | list[int] | None = campo_de_ids(
-        "Proposição cujas votações se quer (o `id` de `raspe.camara_proposicoes()`).", 2239462
+        "Proposição cujas votações se quer (o `id` de `camara.proposicoes()`).", 2239462
     )
     id_orgao: int | list[int] | None = campo_de_ids(
         "Órgão da Câmara em que as votações ocorreram (2003 é a CCJC).", 2003
@@ -39,7 +39,7 @@ class InputCamaraPorVotacao(InputBase):
     """Parâmetros de ``raspar()`` nos detalhes, votos e orientações de uma votação."""
 
     id_votacao: str | list[str] = campo_de_ids(
-        "Identificador da votação, como o `id` de `raspe.camara_votacoes()`.", "1713431-120", obrigatorio=True
+        "Identificador da votação, como o `id` de `camara.votacoes()`.", "1713431-120", obrigatorio=True
     )
 
 

@@ -189,7 +189,7 @@ def registrar_csv_camara(arquivo: str, linhas: list[dict[str, Any]], ano: int) -
     """Registra no ``responses`` um arquivo anual da Câmara, no formato dela (``;``, tudo entre aspas, BOM).
 
     Args:
-        arquivo: Nome do arquivo, como em ``raspe.camara_arquivos()``.
+        arquivo: Nome do arquivo, como em ``camara.arquivos()``.
         linhas: As linhas, com os nomes de coluna do arquivo real.
         ano: Ano do arquivo.
     """

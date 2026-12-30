@@ -7,7 +7,7 @@ precisa estar em um destes lugares:
   próprias rotas, sem lista à mão), ou em ``FORA_DA_BASE``, atendido por um
   raspador que não usa a base declarativa, com o motivo;
 - em ``EXCLUIDOS``, com o motivo de ficar fora do raspe;
-- em ``PENDENTES``, com a fábrica prevista e o PR da série. A lista só
+- em ``PENDENTES``, com o método previsto e o PR da série. A lista só
   encolhe: o endpoint que ganha rota reprova aqui até sair dela, e ninguém
   pode acrescentar um endpoint que já não esteja no Swagger copiado.
 
@@ -48,7 +48,7 @@ SWAGGERS = {
 EXCLUIDOS = {
     ("senado", "/comissao/agenda/atual/iCal"): (
         "sem amostra: 200 com corpo vazio em 2026-12-25, no recesso (a agenda das comissões em JSON também vem vazia "
-        "nos 30 dias seguintes). Entra como SenadoICalScraper, igual a senado_sessoes_proximas, quando houver reunião"
+        "nos 30 dias seguintes). Entra como SenadoICalScraper, igual a senado.sessoes_proximas(), quando houver reunião"
     ),
     ("senado", "/comissao/cpi/{comissao}/requerimentos"): (
         "sem dados: 200 com corpo vazio nas duas CPIs em atividade (CPIPED, CPIVD) e 400 \"colegiado não "
@@ -68,7 +68,7 @@ FORA_DA_BASE = {
     ),
 }
 
-# Endpoints ainda sem tabela -> fábrica prevista e PR da série (ver CONTRIBUTING.md). Só encolhe.
+# Endpoints ainda sem tabela -> método previsto e PR da série (ver CONTRIBUTING.md). Só encolhe.
 PENDENTES: dict[tuple[str, str], str] = {}
 
 
@@ -105,7 +105,7 @@ def _literais(anotacao: Any) -> list[str]:
 
 def _caminhos(classe: type[APIScraper], chave: str | None, rota: Rota) -> list[str]:
     """Os caminhos que uma rota atende (:attr:`Rota.caminhos`), ou um por valor do id em cada, quando o id é um
-    ``Literal`` que preenche o caminho por ``padrao_id`` (as tabelas de ``camara_referencias``)."""
+    ``Literal`` que preenche o caminho por ``padrao_id`` (as tabelas de ``camara.referencias()``)."""
     caminhos = list(rota.caminhos)
     if not rota.padrao_id:
         return caminhos
@@ -148,7 +148,7 @@ def test_todo_endpoint_ativo_tem_tabela_exclusao_ou_pendencia():
     sem_destino = ativos() - set(cobertos()) - _normalizadas(EXCLUIDOS) - _normalizadas(PENDENTES)
     assert not sem_destino, (
         f"endpoints sem tabela, exclusão ou pendência: {sorted(sem_destino)}. Ponha uma Rota numa tabela, ou o "
-        "endpoint em EXCLUIDOS (com o motivo) ou em PENDENTES (com a fábrica prevista)."
+        "endpoint em EXCLUIDOS (com o motivo) ou em PENDENTES (com o método previsto)."
     )
 
 

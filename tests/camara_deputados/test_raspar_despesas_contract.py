@@ -1,4 +1,4 @@
-"""Contratos offline de ``raspe.camara_despesas()`` (``/deputados/{id}/despesas``).
+"""Contratos offline de ``camara.deputados_despesas()`` (``/deputados/{id}/despesas``).
 
 Samples reais, de ``tests/fixtures/capture/camara_deputados.py``. A API filtra o
 ano só dentro da legislatura (sem ``idLegislatura``, a atual): o raspador pede as

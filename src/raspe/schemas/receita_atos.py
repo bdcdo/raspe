@@ -1,7 +1,7 @@
 """Schemas das tabelas por ato do portal de normas da Receita Federal.
 
-Servem a ``raspe.receita_textos()`` e ``raspe.receita_relacoes()``, que recebem em
-``id_ato`` o ``id`` de ``raspe.receita()`` e o devolvem como coluna.
+Servem a ``receita.normas_textos()`` e ``receita.normas_relacoes()``, que recebem em
+``id_ato`` o ``id`` de ``receita.normas()`` e o devolvem como coluna.
 """
 
 from typing import Literal
@@ -10,14 +10,14 @@ from pydantic import Field
 
 from .base import InputBase, OutputRaiz, campo_de_ids
 
-_ID_ATO = "Ato pedido em `id_ato`, o `id` de `raspe.receita()`."
+_ID_ATO = "Ato pedido em `id_ato`, o `id` de `receita.normas()`."
 
 
 class InputReceitaPorAto(InputBase):
     """Parâmetros de ``raspar()`` nos textos e nas relações de um ato."""
 
     id_ato: int | list[int] = campo_de_ids(
-        "Identificador do ato no portal, o `id` de `raspe.receita()`.", 113050, obrigatorio=True
+        "Identificador do ato no portal, o `id` de `receita.normas()`.", 113050, obrigatorio=True
     )
 
 

@@ -1,4 +1,4 @@
-"""Contratos offline dos arquivos de dados abertos da Câmara (``raspe.camara_arquivos()``).
+"""Contratos offline dos arquivos de dados abertos da Câmara (``camara.arquivos()``).
 
 Samples reais de ``tests/fixtures/capture/camara_arquivos.py``: o cabeçalho e os primeiros
 registros de cada arquivo. A tabela não tem schema de saída; as colunas são conferidas aqui,

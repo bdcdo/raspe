@@ -1,4 +1,4 @@
-"""Contratos offline dos docentes da pós-graduação (``raspe.capes_docentes()``).
+"""Contratos offline dos docentes da pós-graduação (``capes.docentes()``).
 
 Samples de ``tests/fixtures/capture/capes_docentes.py``: o catálogo e poucas linhas dos arquivos de 2015, 2016 e
 2024, com os dados da pessoa trocados por valores fixos.

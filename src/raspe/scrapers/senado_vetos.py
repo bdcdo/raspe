@@ -2,13 +2,13 @@
 
 Três tabelas:
 
-- ``raspe.senado_vetos()``: os vetos de um ano (``ano``, desde 1994) ou de uma situação
+- ``senado.vetos()``: os vetos de um ano (``ano``, desde 1994) ou de uma situação
   (``situacao``: encerrados, ou em tramitação antes ou depois da Resolução 1/2013-CN),
   com o projeto vetado, a norma gerada e a mensagem.
-- ``raspe.senado_vetos_dispositivos()``: os dispositivos de um veto, com a razão do veto
+- ``senado.vetos_dispositivos()``: os dispositivos de um veto, com a razão do veto
   e o resultado, pelo código do veto (``id_veto``) ou da matéria do veto
   (``codigo_materia``).
-- ``raspe.senado_vetos_votacoes()``: a votação nominal de um dispositivo
+- ``senado.vetos_votacoes()``: a votação nominal de um dispositivo
   (``id_dispositivo``), com os votos da Câmara e do Senado em listas.
 
 Regras da API, vistas em 2026-12-24:
@@ -21,7 +21,7 @@ Regras da API, vistas em 2026-12-24:
   ``"2088"`` nos vetos de 2000), que o raspador tira antes de convertê-lo em inteiro.
 - ``/plenario/resultado/veto/{codigo}`` e ``/plenario/resultado/veto/materia/{codigo}``
   trazem o mesmo veto. Os dispositivos não repetem os campos do veto, que estão em
-  ``senado_vetos()``; os PDFs do resultado (``PdfsResultadoVotacao``) ficam fora. O veto
+  ``senado.vetos()``; os PDFs do resultado (``PdfsResultadoVotacao``) ficam fora. O veto
   total tem um dispositivo só, sem código.
 - Os votos trazem nome, partido, UF e voto, sem o código do parlamentar.
 """

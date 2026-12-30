@@ -6,7 +6,8 @@ que requer JavaScript para funcionar corretamente.
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.saudelegis().raspar(pesquisa="doença rara")
+    >>> saudelegis = raspe.scraper("saudelegis")
+    >>> df = saudelegis.normas(pesquisa="doença rara")
     >>> print(df.head())
 """
 

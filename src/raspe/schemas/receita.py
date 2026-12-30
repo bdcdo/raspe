@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.receita().raspar()``: atos do portal de normas da Receita Federal."""
+"""Schemas de ``receita.normas()``: atos do portal de normas da Receita Federal."""
 
 from pydantic import Field
 

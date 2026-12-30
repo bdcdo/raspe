@@ -5,7 +5,8 @@ pedidos, os recursos e reclamações e a Busca LAI, que traz só parte deles, co
 
 Exemplo:
     >>> import raspe
-    >>> pedidos = raspe.cgu_pedidos().raspar(data_inicio="2012-01-01", data_fim="2016-12-31")
+    >>> cgu = raspe.scraper("cgu")
+    >>> pedidos = cgu.pedidos(data_inicio="2012-01-01", data_fim="2016-12-31")
     >>> negados = pedidos[pedidos["decisao"] == "Acesso Negado"]["especificacao_decisao"].value_counts()
 """
 
@@ -98,7 +99,7 @@ class _TabelaCGU(ArquivosAnuaisScraper):
         """
         if "x-amzn-waf-action" in r.headers:
             raise RateLimitError(
-                f"{self.nome_buscador}: a CGU pediu captcha em {r.url}, o que faz depois de muitos pedidos seguidos. "
+                f"{self._metodo}: a CGU pediu captcha em {r.url}, o que faz depois de muitos pedidos seguidos. "
                 "Espere uns 10 minutos e rode a busca de novo: os anos já baixados estão no cache."
             )
 
@@ -124,7 +125,7 @@ class _TabelaCGU(ArquivosAnuaisScraper):
                             shutil.copyfileobj(de, para, 1 << 20)
         except ERROS_DE_ZIP as erro:
             raise ScraperError(
-                f"{self.nome_buscador}: a CGU devolveu um arquivo que não é zip ou está estragado."
+                f"{self._metodo}: a CGU devolveu um arquivo que não é zip ou está estragado."
             ) from erro
         os.replace(limpo, path)
 

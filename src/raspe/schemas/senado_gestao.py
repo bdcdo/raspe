@@ -1,9 +1,9 @@
 """Schemas dos quadros de pessoal e da gestão do Senado (API de Dados Abertos Administrativos).
 
-Servem a ``raspe.senado_quantitativos_pessoal()``, ``raspe.senado_quantitativos_cargos_funcoes()``,
-``raspe.senado_previsao_aposentadoria()``, ``raspe.senado_quadro_estabilidade()``,
-``raspe.senado_diretores_coordenadores()``, ``raspe.senado_quadro_cargos_efetivos()``,
-``raspe.senado_quadro_cargos_efetivos_categorias()`` e ``raspe.senado_quadro_funcoes_comissionadas()``.
+Servem a ``senado.quantitativos_pessoal()``, ``senado.quantitativos_cargos_funcoes()``,
+``senado.previsao_aposentadoria()``, ``senado.quadro_estabilidade()``,
+``senado.diretores_coordenadores()``, ``senado.quadro_cargos_efetivos()``,
+``senado.quadro_cargos_efetivos_categorias()`` e ``senado.quadro_funcoes_comissionadas()``.
 
 Nos quadros que comparam duas datas, a API chama a mais antiga de ``Ant`` sem dizer qual é; no de
 funções comissionadas, o mesmo par é ``totalAnoAnterior`` e ``totalHoje``. A entrada das tabelas sem
@@ -199,7 +199,7 @@ class OutputSenadoQuadroCargosEfetivosCategorias(_TotaisDeCargos, _CategoriaDeCa
 
     cargos: list[dict[str, Any]] = Field(
         description=(
-            "As especialidades da categoria, com os campos de `senado_quadro_cargos_efetivos` como a API os escreve; "
+            "As especialidades da categoria, com os campos de `senado.quadro_cargos_efetivos()` como a API os escreve; "
             "vazia no total geral."
         ),
         examples=[

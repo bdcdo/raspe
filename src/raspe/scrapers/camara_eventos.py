@@ -2,15 +2,15 @@
 
 Cinco tabelas:
 
-- ``raspe.camara_eventos()``: os eventos de um período (``/eventos``), de um
+- ``camara.eventos()``: os eventos de um período (``/eventos``), de um
   deputado (``/deputados/{id}/eventos``) ou de um órgão (``/orgaos/{id}/eventos``),
   uma linha por evento e órgão;
-- ``raspe.camara_eventos_detalhes()``: cada evento, com os órgãos e os requerimentos em lista;
-- ``raspe.camara_eventos_deputados()``: a presença de deputados em cada evento;
-- ``raspe.camara_eventos_orgaos()``: os órgãos de cada evento, sem repetição;
-- ``raspe.camara_eventos_pauta()``: a pauta de cada evento, um item por linha.
+- ``camara.eventos_detalhes()``: cada evento, com os órgãos e os requerimentos em lista;
+- ``camara.eventos_deputados()``: a presença de deputados em cada evento;
+- ``camara.eventos_orgaos()``: os órgãos de cada evento, sem repetição;
+- ``camara.eventos_pauta()``: a pauta de cada evento, um item por linha.
 
-O ``id`` da lista é o ``id_evento`` das demais e o de ``raspe.camara_votacoes(id_evento=...)``.
+O ``id`` da lista é o ``id_evento`` das demais e o de ``camara.votacoes(id_evento=...)``.
 
 Regras da API, vistas ao vivo em 2026-12-23:
 
@@ -48,8 +48,9 @@ Regras da API, vistas ao vivo em 2026-12-23:
 
 Exemplo:
     >>> import raspe
-    >>> audiencias = raspe.camara_eventos().raspar(cod_tipo_evento=120, data_inicio="2024-06-01", data_fim="2024-06-30")
-    >>> pauta = raspe.camara_eventos_pauta().raspar(id_evento=72163)
+    >>> camara = raspe.scraper("camara")
+    >>> audiencias = camara.eventos(cod_tipo_evento=120, data_inicio="2024-06-01", data_fim="2024-06-30")
+    >>> pauta = camara.eventos_pauta(id_evento=72163)
 """
 
 from typing import Any

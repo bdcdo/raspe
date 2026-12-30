@@ -1,4 +1,4 @@
-"""Schema de entrada dos arquivos anuais da Câmara (``raspe.camara_arquivos()``).
+"""Schema de entrada dos arquivos anuais da Câmara (``camara.arquivos()``).
 
 A tabela não declara schema de saída: cada arquivo tem colunas próprias, que saem
 como o cabeçalho do CSV (ver :mod:`raspe.scrapers.camara_arquivos`). O catálogo

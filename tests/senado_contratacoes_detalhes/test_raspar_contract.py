@@ -324,7 +324,7 @@ class TestParametros:
         (ScraperSenadoTerceirizados, {"id_contrato": [9373, 10000423]}),
     ], ids=_nome)
     def test_id_de_ata_na_lista_de_contratos_levanta_antes_da_coleta(self, classe, parametros):
-        with pytest.raises(ValidationError, match=r"senado_atas_registro_preco\(\), ela é a 423\."):
+        with pytest.raises(ValidationError, match=r"senado\.atas_registro_preco\(\), ela é a 423\."):
             classe(debug=False).raspar(**parametros)
 
     @responses.activate(assert_all_requests_are_fired=True)

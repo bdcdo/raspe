@@ -1,4 +1,4 @@
-"""Script ad-hoc para capturar samples dos pedidos de acesso à informação da CGU (``raspe.cgu_*()``).
+"""Script ad-hoc para capturar samples dos pedidos de acesso à informação da CGU (``raspe.scraper("cgu")``).
 
 Faz requisições reais, fora do CI, a partir da raiz do repositório:
 

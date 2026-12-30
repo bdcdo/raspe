@@ -1,14 +1,14 @@
 """Script ad-hoc para capturar samples dos senadores (API de Dados Abertos do Senado).
 
-Cobre ``raspe.senado_senadores()``, ``senado_senadores_afastados()``,
-``senado_senadores_legislatura()`` e as tabelas por senador. Faz requisições reais,
+Cobre ``senado.senadores()``, ``senado.senadores_afastados()``,
+``senado.senadores_legislatura()`` e as tabelas por senador. Faz requisições reais,
 fora do CI, a partir da raiz do repositório:
 
     uv run python -m tests.fixtures.capture.senado_senadores
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.senado_senadores --saida "$saida"
 
-Sem ``--saida``, os samples vão para ``tests/senado_senadores/samples/<fábrica>/``
+Sem ``--saida``, os samples vão para ``tests/senado_senadores/samples/<tabela>/``
 e sobrescrevem os commitados. As requisições saem da sessão, da rota e da query
 dos próprios raspadores. A API do Senado não pagina nem informa total; os totais
 abaixo são as linhas de cada resposta, em 23/12/2026 (5672 é Alan Rick, 4981 é
