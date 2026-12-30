@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.ans_nip().raspar()``: demandas de consumidores tratadas pela NIP da ANS."""
+"""Schemas de ``ans.nip()``: demandas de consumidores tratadas pela NIP da ANS."""
 
 from datetime import date
 

@@ -1,4 +1,4 @@
-"""Contratos offline das demandas NIP da ANS (``raspe.ans_nip()``).
+"""Contratos offline das demandas NIP da ANS (``ans.nip()``).
 
 Samples de ``tests/fixtures/capture/ans_nip.py``: a listagem da pasta e as primeiras linhas dos
 arquivos de 2011 e 2012, com os dados do beneficiário trocados por valores fixos.

@@ -1,4 +1,4 @@
-"""Contratos offline da lista longa em ``camara_proposicoes_autores()`` e ``camara_proposicoes_temas()``.
+"""Contratos offline da lista longa em ``camara.proposicoes_autores()`` e ``camara.proposicoes_temas()``.
 
 A lista longa sai dos arquivos anuais da Câmara, com o mesmo DataFrame de uma consulta por
 proposição. Os CSVs são montados dos samples reais da API, com os nomes de coluna dos arquivos

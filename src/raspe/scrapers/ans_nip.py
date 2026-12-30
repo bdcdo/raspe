@@ -6,8 +6,9 @@ CSV por ano (``dadosabertos.ans.gov.br/FTP/PDA/demandas_dos_consumidores_nip/``)
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.ans_nip().raspar(data_inicio="2013-01-01", data_fim="2018-10-31")
-    >>> df = raspe.ans_nip().raspar(data_inicio="2024-01-01", operadora="unimed", assunto="reembolso")
+    >>> ans = raspe.scraper("ans")
+    >>> df = ans.nip(data_inicio="2013-01-01", data_fim="2018-10-31")
+    >>> df = ans.nip(data_inicio="2024-01-01", operadora="unimed", assunto="reembolso")
 """
 
 import re
@@ -93,7 +94,7 @@ class ScraperANSNip(ArquivosAnuaisScraper):
             publicados[int(arquivo[-8:-4])] = ArquivoDoAno(self.api_base + arquivo, versao)
         if not publicados:
             raise ScraperError(
-                f"{self.nome_buscador}: {self.api_base} não listou nenhum arquivo anual (manutenção ou layout novo)."
+                f"{self._metodo}: {self.api_base} não listou nenhum arquivo anual (manutenção ou layout novo)."
             )
         return publicados
 

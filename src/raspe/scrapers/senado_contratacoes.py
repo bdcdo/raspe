@@ -2,12 +2,12 @@
 
 Oito tabelas:
 
-- ``raspe.senado_contratos()``: contratos, acordos, credenciamentos e atas.
-- ``raspe.senado_atas_registro_preco()`` e ``raspe.senado_notas_empenho()``.
-- ``raspe.senado_empresas_contratadas()``: as empresas, com os contratos e as atas de cada uma.
-- ``raspe.senado_licitacoes()``: as licitações, com os avisos e documentos.
-- ``raspe.senado_contratacoes_diretas()``: dispensas e inexigibilidades, com o valor.
-- ``raspe.senado_licitacoes_convocacoes()`` e ``raspe.senado_licitacoes_credenciamentos()``.
+- ``senado.contratos()``: contratos, acordos, credenciamentos e atas.
+- ``senado.atas_registro_preco()`` e ``senado.notas_empenho()``.
+- ``senado.empresas_contratadas()``: as empresas, com os contratos e as atas de cada uma.
+- ``senado.licitacoes()``: as licitações, com os avisos e documentos.
+- ``senado.contratacoes_diretas()``: dispensas e inexigibilidades, com o valor.
+- ``senado.licitacoes_convocacoes()`` e ``senado.licitacoes_credenciamentos()``.
 
 Regras da API, vistas em 2026-12-24:
 
@@ -236,7 +236,7 @@ class ScraperSenadoEmpresasContratadas(SenadoAdmAPIScraper):
             warnings.warn(
                 f"{self.nome_buscador}: a API omite algumas empresas desta lista, sem dizer quais nem quantas (em "
                 "24/12/2026 eram 5 de 3.000, quase todas estrangeiras sem CNPJ), nem traz quem só tem acordo, "
-                "convênio ou credenciamento. Confira a que faltar em raspe.senado_contratos(), por 'cnpj_cpf' ou "
+                "convênio ou credenciamento. Confira a que faltar em senado.contratos(), por 'cnpj_cpf' ou "
                 "'fornecedor'.",
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )

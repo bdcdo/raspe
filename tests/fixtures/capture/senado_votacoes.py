@@ -1,14 +1,14 @@
 """Script ad-hoc para capturar samples das votações do Senado (API de Dados Abertos).
 
-Cobre ``raspe.senado_votacoes()``, ``senado_votacoes_comissao()`` e
-``senado_orientacoes()``. Faz requisições reais, fora do CI, a partir da raiz do
+Cobre ``senado.votacoes()``, ``senado.votacoes_comissao()`` e
+``senado.orientacoes()``. Faz requisições reais, fora do CI, a partir da raiz do
 repositório:
 
     uv run python -m tests.fixtures.capture.senado_votacoes
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.senado_votacoes --saida "$saida"
 
-Sem ``--saida``, os samples vão para ``tests/senado_votacoes/samples/<fábrica>/``
+Sem ``--saida``, os samples vão para ``tests/senado_votacoes/samples/<tabela>/``
 e sobrescrevem os commitados. As requisições saem da sessão, da rota e da query
 dos próprios raspadores. A API do Senado não pagina nem informa total; os totais
 abaixo são as linhas de cada resposta, em 23/12/2026:

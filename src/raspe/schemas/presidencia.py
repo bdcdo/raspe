@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.presidencia().raspar()``: legislação federal da Presidência da República."""
+"""Schemas de ``presidencia.legislacao()``: legislação federal da Presidência da República."""
 
 from pydantic import Field
 

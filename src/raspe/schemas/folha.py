@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.folha().raspar()``: busca de notícias da Folha de S.Paulo."""
+"""Schemas de ``folha.noticias()``: busca de notícias da Folha de S.Paulo."""
 
 from typing import Literal
 

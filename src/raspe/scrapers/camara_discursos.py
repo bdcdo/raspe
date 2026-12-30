@@ -1,8 +1,8 @@
 """Discursos de deputados da Câmara dos Deputados pela API oficial de Dados Abertos.
 
-``raspe.camara_discursos()`` lê ``/deputados/{id}/discursos``: um discurso por
+``camara.discursos()`` lê ``/deputados/{id}/discursos``: um discurso por
 linha, com a transcrição, o resumo, as palavras-chave e o tipo. A coluna
-``id_deputado`` cruza com o ``id`` de ``raspe.camara_deputados()``.
+``id_deputado`` cruza com o ``id`` de ``camara.deputados()``.
 
 Regras da API, vistas ao vivo em 2026-12-23:
 
@@ -30,8 +30,9 @@ Regras da API, vistas ao vivo em 2026-12-23:
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.camara_discursos().raspar(id_deputado=[74041, 160541], data_inicio="2023-02-01")
-    >>> df = raspe.camara_discursos().raspar(id_deputado=160541, data_inicio="2015-01-01", data_fim="2023-12-31")
+    >>> camara = raspe.scraper("camara")
+    >>> df = camara.discursos(id_deputado=[74041, 160541], data_inicio="2023-02-01")
+    >>> df = camara.discursos(id_deputado=160541, data_inicio="2015-01-01", data_fim="2023-12-31")
 """
 
 from ..api_scraper import FILTROS_DE_DATA, CamaraAPIScraper, Rota

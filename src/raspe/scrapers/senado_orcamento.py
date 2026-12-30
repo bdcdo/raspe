@@ -2,9 +2,9 @@
 
 Duas tabelas:
 
-- ``raspe.senado_orcamento_lotes()``: os lotes de emendas que cada autor (parlamentar,
+- ``senado.orcamento_lotes()``: os lotes de emendas que cada autor (parlamentar,
   bancada, comissão) apresentou a cada projeto de lei orçamentária (LOA, LDO, PPA).
-- ``raspe.senado_orcamento_oficios()``: os ofícios de apoio às emendas, com as emendas
+- ``senado.orcamento_oficios()``: os ofícios de apoio às emendas, com as emendas
   apoiadas em lista, todos, pelo protocolo de apresentação ou pelo código do ofício sem protocolo.
 
 Regras da API, vistas em 2026-12-24:

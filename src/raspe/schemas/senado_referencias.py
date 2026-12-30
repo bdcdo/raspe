@@ -1,6 +1,6 @@
 """Schemas das listas de referência da API de Dados Abertos do Senado.
 
-Servem a ``raspe.senado_referencias()``: tipos, siglas, classes e códigos que as
+Servem a ``senado.referencias()``: tipos, siglas, classes e códigos que as
 demais tabelas do Senado usam (tipos de colegiado, partidos, tipos de norma,
 legislaturas, assuntos e entes dos processos). Cada lista tem colunas próprias, e a
 tabela junta todas: a coluna que a lista não traz fica vazia.

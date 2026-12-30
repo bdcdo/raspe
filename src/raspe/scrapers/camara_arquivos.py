@@ -7,8 +7,9 @@ o que torna estas tabelas o caminho mais rápido para séries longas.
 
 Exemplo:
     >>> import raspe
-    >>> votos = raspe.camara_arquivos().raspar(arquivo="votacoesVotos", ano=2024)
-    >>> despesas = raspe.camara_arquivos().raspar(arquivo="cotas", ano=2024)
+    >>> camara = raspe.scraper("camara")
+    >>> votos = camara.arquivos(arquivo="votacoesVotos", ano=2024)
+    >>> despesas = camara.arquivos(arquivo="cotas", ano=2024)
 """
 
 import glob
@@ -72,7 +73,7 @@ class ScraperCamaraArquivos(ArquivoScraper):
       fornecedor pessoa física, como a Câmara o publica.
     - Na cota, ``vlr_liquido`` (o valor reembolsado) vem com o sinal trocado em 99,8% das
       linhas de 2025, menos nas ``PASSAGEM AÉREA - RPA``. O arquivo de 2025 não traz dois
-      tipos que ``camara_despesas()`` traz: ``PASSAGEM AÉREA - SIGEPA`` e
+      tipos que ``camara.deputados_despesas()`` traz: ``PASSAGEM AÉREA - SIGEPA`` e
       ``COMPLEMENTAÇÃO DO AUXÍLIO-MORADIA``.
     - Os arquivos grandes passam de 50 MB (``proposicoes`` de 2024, a cota descompactada).
       O download vai direto para o disco; com ``debug=True`` (o padrão), o arquivo fica na
@@ -111,12 +112,12 @@ class ScraperCamaraArquivos(ArquivoScraper):
         pede = ARQUIVOS[arquivo]
         if pede is not None and kwargs[pede] is None:
             raise ValidationError(
-                f"{type(self).__name__}.raspar(): o arquivo {arquivo!r} é separado por {pede}: informe {pede}."
+                f"{self._metodo}: o arquivo {arquivo!r} é separado por {pede}: informe {pede}."
             )
         sobra = next((nome for nome in ('ano', 'legislatura') if nome != pede and kwargs[nome] is not None), None)
         if sobra is not None:
             separado = "não é separado" if pede is None else f"é separado por {pede}, não"
-            raise ValidationError(f"{type(self).__name__}.raspar(): o arquivo {arquivo!r} {separado} por {sobra}.")
+            raise ValidationError(f"{self._metodo}: o arquivo {arquivo!r} {separado} por {sobra}.")
         return kwargs
 
     @staticmethod

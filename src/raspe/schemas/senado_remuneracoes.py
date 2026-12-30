@@ -1,7 +1,7 @@
 """Schemas da folha de pagamento e das horas extras do Senado (API de Dados Abertos Administrativos).
 
-Servem a ``raspe.senado_remuneracoes()`` (a remuneração de cada pessoa na folha de um mês) e a
-``raspe.senado_horas_extras()`` (as horas extras pagas num mês).
+Servem a ``senado.remuneracoes()`` (a remuneração de cada pessoa na folha de um mês) e a
+``senado.horas_extras()`` (as horas extras pagas num mês).
 
 A API escreve os valores como texto com vírgula decimal (``"11.018,24"``), no JSON e no CSV; as
 tabelas os devolvem como número.

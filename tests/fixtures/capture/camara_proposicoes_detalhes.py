@@ -1,8 +1,8 @@
 """Script ad-hoc para capturar samples das tabelas por proposição da Câmara (API de Dados Abertos).
 
-Cobre ``raspe.camara_proposicoes_detalhes()``, ``camara_proposicoes_autores()``,
-``camara_proposicoes_relacionadas()``, ``camara_proposicoes_temas()`` e
-``camara_proposicoes_tramitacoes()``. Faz requisições reais, fora do CI, a
+Cobre ``camara.proposicoes_detalhes()``, ``camara.proposicoes_autores()``,
+``camara.proposicoes_relacionadas()``, ``camara.proposicoes_temas()`` e
+``camara.proposicoes_tramitacoes()``. Faz requisições reais, fora do CI, a
 partir da raiz do repositório:
 
     uv run python -m tests.fixtures.capture.camara_proposicoes_detalhes
@@ -10,11 +10,11 @@ partir da raiz do repositório:
     uv run python -m tests.fixtures.capture.camara_proposicoes_detalhes --saida "$saida"
 
 Sem ``--saida``, os samples vão para
-``tests/camara_proposicoes_detalhes/samples/<fábrica>/`` e sobrescrevem os
+``tests/camara_proposicoes_detalhes/samples/<tabela>/`` e sobrescrevem os
 commitados. Nenhuma rota pagina. Contagens de 23/12/2026:
 
 - ``proposicao_01.json`` (2239462, PL 696/2020) e ``proposicao_02.json`` (2350000,
-  PL 861/2023) em cada fábrica: autores 16 e 1, relacionadas 7 e 21, temas 1 e 2,
+  PL 861/2023) em cada tabela: autores 16 e 1, relacionadas 7 e 21, temas 1 e 2,
   tramitações 27 e 27.
 - ``camara_proposicoes_relacionadas/no_results.json`` — 2420000 (PL 668/2024): 0.
 - ``camara_proposicoes_temas/no_results.json`` — 2370000 (PRL 1): 0.

@@ -1,4 +1,4 @@
-"""Contratos offline de ``raspe.senado_blocos()`` e ``raspe.senado_blocos_detalhes()``.
+"""Contratos offline de ``senado.blocos()`` e ``senado.blocos_detalhes()``.
 
 Samples reais, de ``tests/fixtures/capture/senado_blocos.py``.
 """

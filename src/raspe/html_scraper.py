@@ -20,6 +20,12 @@ _AVISO_SEM_RESULTADOS = re.compile(
 class HTMLScraper:
     """Classe mixin para scrapers que precisam analisar conteúdo HTML."""
 
+    if TYPE_CHECKING:
+        @property
+        def _metodo(self) -> str:
+            """Vem do ``AbstractScraper``, com que o mixin se combina."""
+            ...
+
     def soup_it(self, content: str | bytes) -> "BeautifulSoup":
         """Analisa conteúdo HTML usando BeautifulSoup.
 
@@ -58,7 +64,7 @@ class HTMLScraper:
             return 0
         titulo = soup.title.get_text(strip=True) if soup.title else ""
         raise ScraperError(
-            f"{type(self).__name__}: a resposta não traz a contagem de resultados nem o aviso "
+            f"{self._metodo}: a resposta não traz a contagem de resultados nem o aviso "
             f"de busca vazia (título da página: '{titulo}'). O site pode estar fora do ar, "
             "em manutenção, recusando o acesso ou exigindo verificação anti-robô."
         )

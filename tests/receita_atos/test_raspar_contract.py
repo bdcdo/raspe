@@ -1,6 +1,6 @@
 """Contratos offline das tabelas por ato da Receita Federal: textos e relações.
 
-``raspe.receita_textos()`` e ``raspe.receita_relacoes()`` pedem
+``receita.normas_textos()`` e ``receita.normas_relacoes()`` pedem
 ``/{id}/visao/multivigente`` e ``/{id}/visao-relacional``: uma resposta por ato.
 Samples reais de ``tests/fixtures/capture/receita_atos.py``.
 """
@@ -42,7 +42,7 @@ def relacoes():
 class TestTextos:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_lista_de_ids_vinda_da_busca(self, textos, mocker):
-        """A coluna ``id`` de ``raspe.receita()`` é Int64, e os ids chegam como inteiros do numpy."""
+        """A coluna ``id`` de ``receita.normas()`` é Int64, e os ids chegam como inteiros do numpy."""
         mocker.patch("time.sleep")
         _texto(15453, "ato_01")
         _texto(133059, "ato_02")

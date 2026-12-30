@@ -3,11 +3,11 @@
 O suprimento de fundos é o adiantamento a um servidor (o suprido), por ato de concessão, para
 despesas que não esperam a contratação normal. Cinco tabelas, todas por ano do ato:
 
-- ``raspe.senado_supridos()``: os supridos, um por ato de concessão, com o órgão e o ato.
-- ``raspe.senado_supridos_atos()``: os atos de concessão, com os totais, os prazos e as listas.
-- ``raspe.senado_supridos_empenhos()``: os empenhos dos atos.
-- ``raspe.senado_supridos_transacoes()``: as compras (desde 2020), um objeto comprado por linha.
-- ``raspe.senado_supridos_movimentacoes()``: as compras (até 2019), um subtipo de despesa por linha.
+- ``senado.supridos()``: os supridos, um por ato de concessão, com o órgão e o ato.
+- ``senado.supridos_atos()``: os atos de concessão, com os totais, os prazos e as listas.
+- ``senado.supridos_empenhos()``: os empenhos dos atos.
+- ``senado.supridos_transacoes()``: as compras (desde 2020), um objeto comprado por linha.
+- ``senado.supridos_movimentacoes()``: as compras (até 2019), um subtipo de despesa por linha.
 
 Regras da API, vistas em 2026-12-24, com todos os anos de 2005 a 2027 em JSON e em CSV:
 
