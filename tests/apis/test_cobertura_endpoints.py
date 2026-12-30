@@ -1,6 +1,7 @@
-"""Cobertura dos endpoints das APIs de Dados Abertos da Câmara e do Senado, legislativa e administrativa (issue #29).
+"""Cobertura dos endpoints das APIs da Câmara e do Senado (issue #29) e dos serviços do Olinda, do Banco Central.
 
-Todo endpoint GET não descontinuado das cópias do Swagger em ``tests/apis/``
+Todo endpoint GET não descontinuado das cópias da especificação em ``tests/apis/`` (o Swagger da
+Câmara e do Senado, o ``$metadata`` de cada serviço do Olinda)
 precisa estar em um destes lugares:
 
 - numa :class:`raspe.api_scraper.Rota` de uma tabela (a cobertura sai das
@@ -30,16 +31,20 @@ from raspe.api_scraper import API_CAMARA, API_SENADO, API_SENADO_ADM, APIScraper
 from raspe.schemas.documentacao import descobrir_raspadores
 from raspe.scrapers.camara_proposicoes import ScraperCamaraProposicoes
 from raspe.scrapers.senado_processos import ScraperSenadoProcessos
+from raspe.utils import API_OLINDA
 
 PASTA = Path(__file__).parent
 
-# API -> (raiz das rotas, cópia do Swagger, endereço do Swagger ao vivo, prefixo dos caminhos no Swagger).
+_JUROS = f"{API_OLINDA}/taxaJuros/versao/v2/odata"
+
+# API -> (raiz das rotas, cópia da especificação, endereço dela ao vivo, prefixo dos caminhos).
 SWAGGERS = {
     "camara": (API_CAMARA, "swagger-camara.json", "https://dadosabertos.camara.leg.br/api/v2/api-docs", ""),
     "senado": (API_SENADO, "swagger-senado.json", "https://legis.senado.leg.br/dadosabertos/v3/api-docs",
                "/dadosabertos"),
     "senado_adm": (API_SENADO_ADM, "swagger-senado-adm.json", "https://adm.senado.gov.br/adm-dadosabertos/v3/api-docs",
                    "/api"),
+    "bcb_juros": (_JUROS, "metadata-bcb-taxaJuros.xml", f"{_JUROS}/$metadata", ""),
 }
 
 # Endpoints GET não descontinuados que ficam fora do raspe, com o motivo.
@@ -53,6 +58,10 @@ EXCLUIDOS = {
     ("senado", "/comissao/cpi/{comissao}/requerimentos"): (
         "sem dados: 200 com corpo vazio nas duas CPIs em atividade (CPIPED, CPIVD) e 400 \"colegiado não "
         "encontrado\" nas encerradas (visto em 2026-12-24)"
+    ),
+    ("bcb_juros", "/TaxasJurosDiariaPorInicioPeriodo"): (
+        "HTTP 500 a toda consulta (visto em 2026-12-27), e o tipo dos registros é o mesmo de /ConsultaUnificada, "
+        "que bcb.juros_diarios() usa"
     ),
 }
 
@@ -86,10 +95,17 @@ def endpoints_do_swagger(swagger: dict, prefixo: str) -> dict[str, bool]:
     }
 
 
+def endpoints_da_especificacao(texto: str, api: str) -> dict[str, bool]:
+    """Os endpoints da especificação da API: os conjuntos e as funções do ``$metadata`` do Olinda, ou os do Swagger."""
+    _, arquivo, _, prefixo = SWAGGERS[api]
+    if arquivo.endswith(".xml"):
+        return {f"/{nome}": False for nome in re.findall(r'<(?:EntitySet|FunctionImport)\s[^>]*?\bName="(\w+)"', texto)}
+    return endpoints_do_swagger(json.loads(texto), prefixo)
+
+
 @cache
 def _copia(api: str) -> dict[str, bool]:
-    _, arquivo, _, prefixo = SWAGGERS[api]
-    return endpoints_do_swagger(json.loads((PASTA / arquivo).read_text(encoding="utf-8")), prefixo)
+    return endpoints_da_especificacao((PASTA / SWAGGERS[api][1]).read_text(encoding="utf-8"), api)
 
 
 def ativos() -> set[tuple[str, str]]:
@@ -195,10 +211,10 @@ def test_rotas_sao_tabelas_registradas():
 @pytest.mark.integration
 @pytest.mark.parametrize("api", list(SWAGGERS))
 def test_copia_do_swagger_e_a_do_ar(api):
-    """A cópia tem os mesmos GET, e com o mesmo status de descontinuado, que o Swagger publicado hoje."""
-    _, _, endereco, prefixo = SWAGGERS[api]
+    """A cópia tem os mesmos GET, e com o mesmo status de descontinuado, que a especificação publicada hoje."""
+    _, arquivo, endereco, _ = SWAGGERS[api]
     resposta = requests.get(endereco, timeout=60)
     resposta.raise_for_status()
-    assert endpoints_do_swagger(resposta.json(), prefixo) == _copia(api), (
-        f"o Swagger da API {api} mudou: baixe {endereco} para tests/apis/{SWAGGERS[api][1]} e revise as listas"
+    assert endpoints_da_especificacao(resposta.text, api) == _copia(api), (
+        f"a especificação da API {api} mudou: baixe {endereco} para tests/apis/{arquivo} e revise as listas"
     )
