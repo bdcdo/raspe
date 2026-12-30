@@ -2,12 +2,12 @@
 
 Três tabelas:
 
-- ``raspe.senado_normas()``: a pesquisa de normas por tipo, número, ano ou dia da
+- ``senado.normas()``: a pesquisa de normas por tipo, número, ano ou dia da
   assinatura, uma norma por linha.
-- ``raspe.senado_normas_detalhes()``: o detalhe de uma norma, pelo código (o ``id`` da
+- ``senado.normas_detalhes()``: o detalhe de uma norma, pelo código (o ``id`` da
   pesquisa), pela URN ou por tipo, número e ano, com as publicações, as normas que ela
   altera e que a alteram, os dispositivos citados, a catalogação e as classes.
-- ``raspe.senado_termos()``: o catálogo de termos que indexa as normas, por palavra ou
+- ``senado.termos()``: o catálogo de termos que indexa as normas, por palavra ou
   tipo de termo.
 
 Regras da API, vistas em 2026-12-24:

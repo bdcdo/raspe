@@ -30,12 +30,12 @@ PASTA_EXEMPLOS = Path(__file__).resolve().parent
 PASTA_DADOS = PASTA_EXEMPLOS / "datasets"
 
 # Cada fonte devolve colunas com nomes e conteúdos diferentes. Este dicionário diz, para
-# cada uma, como criar o raspador, o que buscar e quais colunas fazem o papel de título,
+# cada uma, qual método faz a coleta, o que buscar e quais colunas fazem o papel de título,
 # link e texto descritivo. É a única parte do script que muda ao trocar ou acrescentar fonte.
 FONTES: list[dict[str, Any]] = [
     {
         "nome": "Presidência",
-        "criar": raspe.presidencia,
+        "coleta": raspe.scraper("presidencia", debug=False).legislacao,
         # O buscador da Presidência aceita aspas para pedir a expressão exata.
         "pesquisa": '"doenças raras"',
         "paginas": range(1, 4),
@@ -45,7 +45,7 @@ FONTES: list[dict[str, Any]] = [
     },
     {
         "nome": "Câmara",
-        "criar": raspe.camara,
+        "coleta": raspe.scraper("camara", debug=False).legislacao,
         # O buscador da Câmara responde com erro 400 quando a busca tem aspas.
         "pesquisa": "doenças raras",
         "paginas": range(1, 7),
@@ -55,7 +55,7 @@ FONTES: list[dict[str, Any]] = [
     },
     {
         "nome": "Senado",
-        "criar": raspe.senado,
+        "coleta": raspe.scraper("senado", debug=False).legislacao,
         "pesquisa": "doenças raras",
         "paginas": range(1, 7),
         "coluna_titulo": "titulo",
@@ -135,14 +135,13 @@ def coletar_todas(fontes: list[dict[str, Any]]) -> dict[str, pd.DataFrame]:
     Returns:
         Dicionário do nome da fonte para os dados brutos dela.
     """
+    # Deixa na tela só avisos e erros; as páginas baixadas, o debug=False de FONTES já apaga.
+    logging.getLogger("raspe").setLevel(logging.WARNING)
     brutos = {}
     for fonte in fontes:
         print(f"Coletando {fonte['nome']} ({fonte['pesquisa']})")
         try:
-            # Apaga as páginas baixadas ao fim da busca e deixa na tela só avisos e erros.
-            raspador = fonte["criar"](debug=False)
-            raspador.logger.setLevel(logging.WARNING)
-            bruto = raspador.raspar(pesquisa=fonte["pesquisa"], paginas=fonte["paginas"])
+            bruto = fonte["coleta"](pesquisa=fonte["pesquisa"], paginas=fonte["paginas"])
         except (requests.RequestException, raspe.ScraperError) as erro:
             # Uma fonte fora do ar não deve derrubar a coleta das outras.
             print(f"  A coleta falhou ({type(erro).__name__}: {erro}). Seguindo com as outras fontes.")

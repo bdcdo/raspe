@@ -1,11 +1,11 @@
 """Schemas dos gastos, benefícios e gabinetes dos senadores na API de Dados Abertos Administrativos do Senado.
 
-Servem a ``raspe.senado_ceaps()`` (as despesas da cota parlamentar de um ano),
-``raspe.senado_recursos_utilizados()`` (o resumo anual dos recursos de um senador),
-``raspe.senado_auxilio_moradia()`` (quem usa auxílio-moradia e imóvel funcional),
-``raspe.senado_escritorios_apoio()`` (os escritórios de apoio nos estados),
-``raspe.senado_gabinetes()`` (o gabinete de cada senador em exercício) e
-``raspe.senado_quantitativos_senadores()`` (os senadores e ex-senadores na folha, por data).
+Servem a ``senado.ceaps()`` (as despesas da cota parlamentar de um ano),
+``senado.recursos_utilizados()`` (o resumo anual dos recursos de um senador),
+``senado.auxilio_moradia()`` (quem usa auxílio-moradia e imóvel funcional),
+``senado.escritorios_apoio()`` (os escritórios de apoio nos estados),
+``senado.gabinetes()`` (o gabinete de cada senador em exercício) e
+``senado.quantitativos_senadores()`` (os senadores e ex-senadores na folha, por data).
 
 A API é JSON nativo: os números vêm como número, e os demais valores como ela os escreve.
 """
@@ -228,7 +228,7 @@ class OutputSenadoGabinetes(OutputRaiz):
     link_recursos_utilizados: str | None = Field(
         default=None,
         description=(
-            "Endereço dos recursos utilizados no ano corrente (os de `raspe.senado_recursos_utilizados()`); só com "
+            "Endereço dos recursos utilizados no ano corrente (os de `senado.recursos_utilizados()`); só com "
             "`formato=\"hal\"`."
         ),
         examples=[

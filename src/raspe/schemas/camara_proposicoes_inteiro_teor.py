@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.camara_proposicoes_inteiro_teor().raspar()``: o arquivo do inteiro teor das proposições."""
+"""Schemas de ``camara.proposicoes_inteiro_teor()``: o arquivo do inteiro teor das proposições."""
 
 from pydantic import Field
 
@@ -10,13 +10,13 @@ class InputCamaraProposicoesInteiroTeor(InputBase):
     """Parâmetros de ``ScraperCamaraProposicoesInteiroTeor.raspar()``: um dos dois."""
 
     id_proposicao: int | list[int] | None = campo_de_ids(
-        "Identificador da proposição, como o `id` de `raspe.camara_proposicoes()`. Custa um pedido a mais por "
+        "Identificador da proposição, como o `id` de `camara.proposicoes()`. Custa um pedido a mais por "
         "proposição, para achar o endereço.",
         2239462,
     )
     url_inteiro_teor: str | list[str] | None = campo_de_ids(
-        "Endereço do inteiro teor, como a coluna `url_inteiro_teor` de `raspe.camara_proposicoes_detalhes()` e do "
-        "arquivo `proposicoes` de `raspe.camara_arquivos()`.",
+        "Endereço do inteiro teor, como a coluna `url_inteiro_teor` de `camara.proposicoes_detalhes()` e do "
+        "arquivo `proposicoes` de `camara.arquivos()`.",
         _INTEIRO_TEOR,
     )
 

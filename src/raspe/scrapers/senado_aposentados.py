@@ -2,10 +2,10 @@
 
 Três tabelas, uma por formato de resposta:
 
-- ``raspe.senado_senadores_aposentados()``: os ex-senadores aposentados, com a remuneração.
-- ``raspe.senado_senadores_aposentados_regime()``: os aposentados de um regime (IPC ou PSSC),
+- ``senado.senadores_aposentados()``: os ex-senadores aposentados, com a remuneração.
+- ``senado.senadores_aposentados_regime()``: os aposentados de um regime (IPC ou PSSC),
   com a data da aposentadoria.
-- ``raspe.senado_senadores_pensionistas()``: os pensionistas de ex-senadores, pelo IPC.
+- ``senado.senadores_pensionistas()``: os pensionistas de ex-senadores, pelo IPC.
 
 Regras da API, vistas em 2026-12-24:
 

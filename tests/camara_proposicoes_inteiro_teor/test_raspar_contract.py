@@ -1,8 +1,8 @@
-"""Contratos offline de ``raspe.camara_proposicoes_inteiro_teor()``.
+"""Contratos offline de ``camara.proposicoes_inteiro_teor()``.
 
 Os samples são respostas reais do site da Câmara, gravadas por
 ``python -m tests.fixtures.capture.camara_proposicoes_inteiro_teor``; o dos detalhes da proposição é o de
-``raspe.camara_proposicoes_detalhes()``.
+``camara.proposicoes_detalhes()``.
 """
 
 import json
@@ -106,9 +106,9 @@ class TestPasta:
         for url, arquivo in zip(urls, ("1867127.pdf", "61528.html", "999999999.html")):
             _registrar(url, _sample(arquivo))
 
-        antes = raspe.camara_proposicoes_inteiro_teor(pasta=pasta, debug=False).raspar(url_inteiro_teor=urls)
+        antes = raspe.scraper("camara", pasta=pasta, debug=False).proposicoes_inteiro_teor(url_inteiro_teor=urls)
         assert len(responses.calls) == 3
-        depois = raspe.camara_proposicoes_inteiro_teor(pasta=str(pasta), debug=False).raspar(url_inteiro_teor=urls)
+        depois = raspe.scraper("camara", pasta=str(pasta), debug=False).proposicoes_inteiro_teor(url_inteiro_teor=urls)
 
         # Só o que o site não achou volta a ser pedido: ele pode aparecer depois.
         assert [chamada.request.url for chamada in responses.calls][3:] == [INEXISTENTE]

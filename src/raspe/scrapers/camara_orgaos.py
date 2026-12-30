@@ -2,11 +2,11 @@
 
 Três tabelas:
 
-- ``raspe.camara_orgaos()``: a lista de órgãos (``/orgaos``);
-- ``raspe.camara_orgaos_detalhes()``: as datas, a sala e a página de cada órgão;
-- ``raspe.camara_orgaos_membros()``: os deputados de cada órgão, um por cargo e período.
+- ``camara.orgaos()``: a lista de órgãos (``/orgaos``);
+- ``camara.orgaos_detalhes()``: as datas, a sala e a página de cada órgão;
+- ``camara.orgaos_membros()``: os deputados de cada órgão, um por cargo e período.
 
-O ``id`` da lista é o ``id_orgao`` das demais e o de ``raspe.camara_votacoes(id_orgao=...)``.
+O ``id`` da lista é o ``id_orgao`` das demais e o de ``camara.votacoes(id_orgao=...)``.
 
 Regras da API, vistas ao vivo em 2026-12-23:
 
@@ -37,8 +37,9 @@ Regras da API, vistas ao vivo em 2026-12-23:
 
 Exemplo:
     >>> import raspe
-    >>> comissoes = raspe.camara_orgaos().raspar(cod_tipo_orgao=2)
-    >>> membros = raspe.camara_orgaos_membros().raspar(id_orgao=2003, data_inicio="2023-02-01")
+    >>> camara = raspe.scraper("camara")
+    >>> comissoes = camara.orgaos(cod_tipo_orgao=2)
+    >>> membros = camara.orgaos_membros(id_orgao=2003, data_inicio="2023-02-01")
 """
 
 from typing import Any
@@ -87,7 +88,7 @@ class ScraperCamaraOrgaos(CamaraAPIScraper):
         kwargs = super()._validar_parametros(**kwargs)
         if kwargs.get('sigla') and (kwargs.get('data_inicio') or kwargs.get('data_fim')):
             raise ValidationError(
-                f"{type(self).__name__}.raspar(): passe 'sigla' ou as datas, não os dois: com 'sigla', a API "
+                f"{self._metodo}: passe 'sigla' ou as datas, não os dois: com 'sigla', a API "
                 "ignora as datas sem avisar."
             )
         return kwargs

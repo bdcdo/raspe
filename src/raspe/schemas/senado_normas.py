@@ -1,10 +1,10 @@
 """Schemas das normas federais e do catálogo de termos na API de Dados Abertos do Senado.
 
-Servem a ``raspe.senado_normas()`` (a pesquisa de normas por tipo, número, ano ou dia
-de assinatura), a ``raspe.senado_normas_detalhes()`` (uma norma por linha, com as
+Servem a ``senado.normas()`` (a pesquisa de normas por tipo, número, ano ou dia
+de assinatura), a ``senado.normas_detalhes()`` (uma norma por linha, com as
 publicações, as alterações que fez e sofreu e a indexação) e a
-``raspe.senado_termos()`` (o catálogo de termos que indexa as normas). O ``id`` de
-``senado_normas()`` é o ``codigo`` de ``senado_normas_detalhes()``.
+``senado.termos()`` (o catálogo de termos que indexa as normas). O ``id`` de
+``senado.normas()`` é o ``codigo`` de ``senado.normas_detalhes()``.
 
 As três são XML convertido e mandam os números como texto (``"14133"``), que o
 raspador converte nas colunas declaradas ``int``. Os demais valores vêm como a API os
@@ -58,7 +58,7 @@ class InputSenadoNormas(AnoMixin):
 class InputSenadoNormasDetalhes(InputBase):
     """Parâmetros de ``ScraperSenadoNormasDetalhes.raspar()``: um id por vez, obrigatório."""
 
-    codigo: int | list[int] | None = campo_de_ids("Código da norma, como `id` de `raspe.senado_normas()`.", 35577651)
+    codigo: int | list[int] | None = campo_de_ids("Código da norma, como `id` de `senado.normas()`.", 35577651)
     urn: str | list[str] | None = campo_de_ids(
         "URN da norma no normas.leg.br, como o fim de `url_documento`.", "urn:lex:br:federal:lei:2021-04-01;14133"
     )
@@ -93,7 +93,7 @@ class _Norma(OutputRaiz):
     """Campos de uma norma comuns à pesquisa e ao detalhe."""
 
     id: int = Field(
-        description="Código da norma; é o que `raspe.senado_normas_detalhes()` recebe em `codigo`.", examples=[33382036]
+        description="Código da norma; é o que `senado.normas_detalhes()` recebe em `codigo`.", examples=[33382036]
     )
     tipo: str = Field(
         description="Tipo da norma, com o sufixo da numeração quando há (`LEI-n`, `MPV-ss`; `AILEI` sem).",

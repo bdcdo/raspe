@@ -1,15 +1,15 @@
 """Detalhes, documentos, emendas, relatorias e prazos dos processos do Senado (API de Dados Abertos).
 
-Tabelas que se cruzam pelo id do processo (``id`` em ``raspe.senado_processos()``,
+Tabelas que se cruzam pelo id do processo (``id`` em ``senado.processos()``,
 ``id_processo`` nas demais):
 
-- ``raspe.senado_processos_detalhes()``: um processo por linha, com ementa,
+- ``senado.processos_detalhes()``: um processo por linha, com ementa,
   autoria, situação, deliberação, norma gerada e as listas de anexados,
   relacionados e despachos;
-- ``raspe.senado_documentos()``: os documentos apresentados nos processos;
-- ``raspe.senado_emendas()``: as emendas;
-- ``raspe.senado_relatorias()``: os relatores designados;
-- ``raspe.senado_prazos()``: os prazos regimentais e constitucionais.
+- ``senado.documentos()``: os documentos apresentados nos processos;
+- ``senado.emendas()``: as emendas;
+- ``senado.relatorias()``: os relatores designados;
+- ``senado.prazos()``: os prazos regimentais e constitucionais.
 
 As rotas são as novas da API (JSON com tipos), sem paginação. Nos documentos, nas
 emendas e nos prazos, sem um filtro que identifique o processo ou o autor, a API
@@ -19,8 +19,9 @@ relatorias não têm filtro por período (ver :class:`ScraperSenadoRelatorias`).
 
 Exemplo:
     >>> import raspe
-    >>> emendas = raspe.senado_emendas().raspar(id_processo=8503515)
-    >>> relatorias = raspe.senado_relatorias().raspar(id_senador=5672)
+    >>> senado = raspe.scraper("senado")
+    >>> emendas = senado.emendas(id_processo=8503515)
+    >>> relatorias = senado.relatorias(id_senador=5672)
 """
 
 from ..api_scraper import FILTROS_DE_DATA, Rota, SenadoAPIScraper

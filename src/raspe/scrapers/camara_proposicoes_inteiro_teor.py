@@ -4,7 +4,8 @@ Baixa o arquivo do endereço que a API de Dados Abertos dá em ``url_inteiro_teo
 
 Exemplo:
     >>> import raspe
-    >>> textos = raspe.camara_proposicoes_inteiro_teor(pasta="textos").raspar(id_proposicao=[2239462, 2190788])
+    >>> camara = raspe.scraper("camara", pasta="textos")
+    >>> textos = camara.proposicoes_inteiro_teor(id_proposicao=[2239462, 2190788])
     >>> textos[["id_proposicao", "situacao", "formato"]]
 """
 
@@ -131,7 +132,7 @@ class ScraperCamaraProposicoesInteiroTeor(DocumentoPorId):
             url = exigir_json(resposta, self.nome_buscador)['dados']['urlInteiroTeor']
         except (KeyError, TypeError) as e:
             raise APIError(
-                f"{self.nome_buscador}: os detalhes da proposição {id_proposicao} vieram sem 'urlInteiroTeor'",
+                f"{self._metodo}: os detalhes da proposição {id_proposicao} vieram sem 'urlInteiroTeor'",
                 status_code=resposta.status_code,
                 response_text=resposta.text,
             ) from e
@@ -149,7 +150,7 @@ class ScraperCamaraProposicoesInteiroTeor(DocumentoPorId):
         """
         grupos = self.rotas['url_inteiro_teor'].casar_id(url)
         if grupos is None:
-            raise APIError(f"{self.nome_buscador}: a API deu um endereço de inteiro teor desconhecido: {url!r}")
+            raise APIError(f"{self._metodo}: a API deu um endereço de inteiro teor desconhecido: {url!r}")
         return str(grupos['codteor'])
 
     def _guardado(self, url: str) -> pd.DataFrame | None:
@@ -193,7 +194,7 @@ class ScraperCamaraProposicoesInteiroTeor(DocumentoPorId):
         corpo = r0.content
         if _ler_resposta(corpo) is None:
             raise APIError(
-                f"{self.nome_buscador}: a resposta de {self._url} não é um arquivo conhecido nem leva ao Diário "
+                f"{self._metodo}: a resposta de {self._url} não é um arquivo conhecido nem leva ao Diário "
                 f"({len(corpo)} bytes). Começo do corpo: {corpo[:60]!r}",
                 status_code=r0.status_code,
             )

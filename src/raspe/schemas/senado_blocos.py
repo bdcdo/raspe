@@ -1,7 +1,7 @@
 """Schemas dos blocos parlamentares e das lideranças na API de Dados Abertos do Senado.
 
-Servem a ``raspe.senado_blocos()``, ``raspe.senado_blocos_detalhes()`` e
-``raspe.senado_liderancas()``. As tabelas se cruzam pelo código do bloco
+Servem a ``senado.blocos()``, ``senado.blocos_detalhes()`` e
+``senado.liderancas()``. As tabelas se cruzam pelo código do bloco
 (``codigo_bloco``) e pelo código do parlamentar na base do Senado
 (``codigo_parlamentar``, o mesmo das tabelas de senadores).
 
@@ -29,7 +29,7 @@ class InputSenadoBlocosDetalhes(InputBase):
     """Parâmetros de ``ScraperSenadoBlocosDetalhes.raspar()``."""
 
     codigo_bloco: int | list[int] = campo_de_ids(
-        "Código do bloco, como o `codigo_bloco` de `raspe.senado_blocos()` (346 é o Bloco Parlamentar Aliança).",
+        "Código do bloco, como o `codigo_bloco` de `senado.blocos()` (346 é o Bloco Parlamentar Aliança).",
         346, obrigatorio=True,
     )
 
@@ -64,7 +64,7 @@ class InputSenadoLiderancas(InputBase):
     )
     codigo_partido: int | list[int] | None = campo_de_ids("Código do partido na base do Senado.", 71)
     codigo_bloco: int | list[int] | None = campo_de_ids(
-        "Código do bloco, como o `codigo_bloco` de `raspe.senado_blocos()`.", 346
+        "Código do bloco, como o `codigo_bloco` de `senado.blocos()`.", 346
     )
 
 
@@ -135,7 +135,7 @@ class OutputSenadoBlocosDetalhes(OutputRaiz):
         description=(
             "Unidades de liderança do bloco, cada uma com as lideranças em `liderancas`, as encerradas também "
             "(sempre lista; vazia sem nenhuma). Em linhas, use "
-            "`raspe.senado_liderancas(codigo_bloco=...)`."
+            "`senado.liderancas(codigo_bloco=...)`."
         ),
         examples=[[
             {"id": "673", "idUnidadeLideranca": "673", "idBloco": "239", "sequenciaOrdem": "99", "liderancas": []},

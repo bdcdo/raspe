@@ -1,7 +1,7 @@
 """Schemas do suprimento de fundos na API de Dados Abertos Administrativos do Senado.
 
-Servem a ``raspe.senado_supridos()``, ``raspe.senado_supridos_atos()``, ``raspe.senado_supridos_empenhos()``,
-``raspe.senado_supridos_transacoes()`` e ``raspe.senado_supridos_movimentacoes()``, todas por ano do ato de
+Servem a ``senado.supridos()``, ``senado.supridos_atos()``, ``senado.supridos_empenhos()``,
+``senado.supridos_transacoes()`` e ``senado.supridos_movimentacoes()``, todas por ano do ato de
 concessão. As regras da API estão em :mod:`raspe.scrapers.senado_supridos`.
 """
 
@@ -54,7 +54,7 @@ class OutputSenadoSupridos(_PorAno):
     atos_concessao: list[dict[str, Any]] | None = Field(
         default=None,
         description=(
-            "O ato de concessão, numa lista de um, com os campos de `raspe.senado_supridos_atos()` como a API os "
+            "O ato de concessão, numa lista de um, com os campos de `senado.supridos_atos()` como a API os "
             "escreve. Nulo no CSV."
         ),
         examples=[
@@ -125,7 +125,7 @@ class OutputSenadoSupridosAtos(_PorAno):
     """Atos de concessão de suprimento de fundos de um ano (``/supridos/atosConcessao/{ano}``), um por linha."""
 
     codigo_suprido: str = Field(
-        description="Código do suprido, o `codigo` de `raspe.senado_supridos()`.", examples=["14361"]
+        description="Código do suprido, o `codigo` de `senado.supridos()`.", examples=["14361"]
     )
     data: str = Field(description="Dia do ato (AAAA-MM-DD).", examples=["2025-01-03"])
     codigo_ato_concessao: str = Field(
@@ -166,7 +166,7 @@ class OutputSenadoSupridosAtos(_PorAno):
     empenhos: list[dict[str, Any]] | None = Field(
         default=None,
         description=(
-            "Empenhos do ato, como em `raspe.senado_supridos_empenhos()`. Nulo no CSV e nos atos de que a API não "
+            "Empenhos do ato, como em `senado.supridos_empenhos()`. Nulo no CSV e nos atos de que a API não "
             "publica os empenhos, mesmo com `valor_total_empenhos` maior que zero (140 em 2026; quais são varia)."
         ),
         examples=[
@@ -187,7 +187,7 @@ class OutputSenadoSupridosAtos(_PorAno):
     transacoes: list[dict[str, Any]] | None = Field(
         default=None,
         description=(
-            "Transações do ato, com os objetos comprados, como em `raspe.senado_supridos_transacoes()`. Nulo no ato "
+            "Transações do ato, com os objetos comprados, como em `senado.supridos_transacoes()`. Nulo no ato "
             "sem transações e no CSV."
         ),
         examples=[
@@ -224,7 +224,7 @@ class OutputSenadoSupridosAtos(_PorAno):
     movimentacoes: list[dict[str, Any]] | None = Field(
         default=None,
         description=(
-            "Movimentações do ato, com os subtipos de despesa, como em `raspe.senado_supridos_movimentacoes()`. Nulo "
+            "Movimentações do ato, com os subtipos de despesa, como em `senado.supridos_movimentacoes()`. Nulo "
             "no ato sem movimentações e no CSV."
         ),
         examples=[

@@ -75,17 +75,17 @@ _SEM_PLAYWRIGHT = textwrap.dedent(
 
     for nome in raspe.scrapers.__all__:
         getattr(raspe.scrapers, nome)
-    instancias = [scraper(fonte) for fonte in ("saudelegis", "ans", "anvisa")]
+    orgaos = [scraper(nome) for nome in ("saudelegis", "ans", "anvisa")]
 
     carregados = sorted(m for m in sys.modules if m.startswith("playwright"))
     assert not carregados, f"Playwright carregado no import: {carregados}"
 
     try:
-        instancias[1].raspar(pesquisa="doença rara")
+        orgaos[1].normas(pesquisa="doença rara")
     except DriverNotInstalledError:
         pass
     else:
-        raise AssertionError("raspar() sem Playwright deveria levantar DriverNotInstalledError")
+        raise AssertionError("a coleta sem Playwright deveria levantar DriverNotInstalledError")
     """
 )
 
