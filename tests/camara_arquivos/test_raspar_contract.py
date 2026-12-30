@@ -5,6 +5,8 @@ registros de cada arquivo. A tabela não tem schema de saída; as colunas são c
 por igualdade, contra o cabeçalho do sample.
 """
 
+import io
+import zipfile
 from http import HTTPStatus
 
 import pandas as pd
@@ -127,6 +129,35 @@ def test_cota_parlamentar_vem_do_zip_de_outro_endereco():
     # "NA" é a UF das lideranças, e não nulo; a célula vazia é que vira nulo.
     assert df.loc[0, "sg_uf"] == "NA" and pd.isna(df.loc[0, "cpf"])
     assert df["txt_cnpjcpf"].iloc[-1] == "000.000.000-00"
+
+
+def _zip_estragado(compressao: int) -> bytes:
+    """Um ZIP de índice íntegro, com o começo do conteúdo do CSV estragado."""
+    nome = "Ano-2024.csv"
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w", compressao) as z:
+        z.writestr(nome, "sgUF;numMes\nSP;1\n" * 100)
+    corpo = bytearray(buffer.getvalue())
+    inicio = 30 + len(nome)  # O cabeçalho local tem 30 bytes, mais o nome.
+    corpo[inicio:inicio + 10] = b"\xff" * 10
+    return bytes(corpo)
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+@pytest.mark.parametrize(
+    "corpo",
+    [_zip_estragado(zipfile.ZIP_DEFLATED), _zip_estragado(zipfile.ZIP_STORED), b"isto nao e um zip"],
+    ids=["conteudo comprimido", "soma de conferencia", "nao e zip"],
+)
+def test_zip_estragado_levanta_scraper_error_e_apaga_a_pasta(tmp_path, corpo):
+    responses.add(responses.GET, "https://www.camara.leg.br/cotas/Ano-2024.csv.zip", body=corpo)
+    raspador = ScraperCamaraArquivos(debug=False)
+    raspador.download_path = str(tmp_path)
+
+    with pytest.raises(ScraperError, match="não é zip ou está estragado"):
+        raspador.raspar(arquivo="cotas", ano=2024)
+
+    assert not list(tmp_path.glob("*/*"))
 
 
 @responses.activate(assert_all_requests_are_fired=True)
