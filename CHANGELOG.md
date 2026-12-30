@@ -8,6 +8,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionada a opção `max_paginas` nas fontes com navegador, como em `raspe.scraper("anvisa", max_paginas=3)`: limita as
+  páginas que `ans.normas()`, `anvisa.normas()` e `saudelegis.normas()` leem, ou passa do limite padrão, que segue em
+  100, 100 e 50. O aviso de resultado incompleto agora cita a opção.
 - Adicionados a `capes.periodicos()` os filtros do Portal de Periódicos: `idioma`, `tipo`, `ano_inicio`, `ano_fim`,
   `acesso_aberto`, `producao_nacional` e `revisado_por_pares`. A busca filtrada pede menos páginas ao portal. O tipo
   que ele não conhece é recusado antes do pedido, e o idioma fora da lista do raspe vai com aviso (#214).
