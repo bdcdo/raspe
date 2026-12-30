@@ -77,6 +77,7 @@ from .corteidh import ScraperCorteIDH
 from .datalegis import ScraperDatalegis
 from .drj import ScraperDRJ
 from .folha import ScraperFolha
+from .ibama import ScraperIbamaAutos
 from .ipea import IpeaScraper, ScraperIpea
 from .nyt import ScraperNYT
 from .presidencia import ScraperPresidencia
@@ -278,6 +279,7 @@ __all__ = [
     "ScraperCorteIDH",
     "ScraperDRJ",
     "ScraperFolha",
+    "ScraperIbamaAutos",
     "ScraperIpea",
     "ScraperNYT",
     "ScraperPresidencia",

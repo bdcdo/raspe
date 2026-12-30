@@ -14,6 +14,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionados a `capes.periodicos()` os filtros do Portal de Periódicos: `idioma`, `tipo`, `ano_inicio`, `ano_fim`,
   `acesso_aberto`, `producao_nacional` e `revisado_por_pares`. A busca filtrada pede menos páginas ao portal. O tipo
   que ele não conhece é recusado antes do pedido, e o idioma fora da lista do raspe vai com aviso (#214).
+- Adicionado `ibama.autos()`, com os autos de infração do IBAMA desde 1977 (processo, valor, descrição, infração, local
+  e situação) e filtros de texto, período, local, processo e tipo. O nome e o CPF de pessoas físicas ficam de fora, e
+  `base_inteira=True` baixa a base toda.
 - Adicionadas as taxas de juros por instituição financeira do Banco Central, pela API oficial de dados abertos:
   `bcb.juros_diarios()` (janelas de cinco dias úteis, desde 2012), `bcb.juros_mensais()` (financiamento
   imobiliário), `bcb.juros_modalidades()` e `bcb.juros_periodos()`. A lista de modalidades ou de
