@@ -294,7 +294,6 @@ Os nomes são `ans`, `anvisa`, `bcb`, `camara`, `capes`, `carf`, `cfm`, `cgu`, `
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
 | `headless` | `ans`, `anvisa` e `saudelegis` | `False` mostra a janela do navegador |
 | `pasta_cache` | `ans.nip()` e `cgu` | pasta dos arquivos anuais já baixados, no lugar de `~/.cache/raspe` |
-| `pasta_cache` | `ans.nip()` | pasta dos arquivos anuais já baixados, no lugar de `~/.cache/raspe` |
 | `max_paginas` | `ans`, `anvisa` e `saudelegis` | máximo de páginas de resultado por busca (padrão: 100 na ANS e na ANVISA, 50 no SaudeLegis) |
 | `api_key` | `nyt` | chave da API do New York Times |
 | `cache_path` | `corteidh` | pasta do cache das listas e dos PDFs |
