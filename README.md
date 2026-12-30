@@ -14,7 +14,7 @@ O **raspe** foi desenvolvido para **pesquisadores** que precisam coletar grandes
 
 ## 🎯 O que o raspe faz?
 
-O raspe automatiza a coleta de dados de 13 fontes:
+O raspe automatiza a coleta de dados de 15 fontes:
 
 **Legislação federal**
 - 🏛️ **Presidência da República** - Leis, decretos e legislação federal
@@ -23,11 +23,17 @@ O raspe automatiza a coleta de dados de 13 fontes:
 - ⚖️ **CARF** - Acórdãos do Conselho Administrativo de Recursos Fiscais, com o inteiro teor em PDF
 - 🧾 **Receita Federal** - Instruções normativas, portarias, soluções de consulta e outros atos, e as ementas dos acórdãos das Delegacias de Julgamento (DRJ)
 
+**Direitos humanos**
+- 🌎 **Corte Interamericana (CorteIDH)** - Casos em supervisão de cumprimento de sentença e casos arquivados
+
 **Saúde**
 - 🩺 **CFM** - Normas do Conselho Federal de Medicina e dos CRMs
 - 💊 **SaudeLegis** - Normas sanitárias do Ministério da Saúde
 - 🏥 **ANS** - Atos da Agência Nacional de Saúde Suplementar
 - 🧪 **ANVISA** - Atos da Agência Nacional de Vigilância Sanitária
+
+**Economia e finanças**
+- 🏦 **Banco Central** - Taxas de juros de cada instituição financeira, por modalidade de crédito
 
 **Pesquisa acadêmica**
 - 📊 **IPEA** - Estudos e pesquisas econômicas aplicadas
@@ -165,7 +171,7 @@ Três notebooks explicam esses exemplos célula por célula:
 
 O [`14_cruzando_tabelas.ipynb`](notebooks/14_cruzando_tabelas.ipynb) cruza as tabelas das APIs da Câmara e do Senado com `pd.merge`: senador com processos e votações, deputado com a cota parlamentar e a cota dos senadores com a lista de senadores.
 
-Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 13 fontes (a ANS, o CARF e a Receita ainda não têm).
+Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 15 fontes (a ANS, o Banco Central, o CARF, a Corte Interamericana e a Receita ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
 
@@ -244,11 +250,13 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Senado (terceirizados e aprendizes) | `senado.terceirizados()`, `senado.menores_aprendizes()` | Os terceirizados, todos ou por contrato, e os menores aprendizes do Senado, pela API de Dados Abertos Administrativos |
 | IPEA | `ipea.publicacoes()` | Publicações e estudos do IPEA |
 | CARF | `carf.acordaos()`, `carf.inteiro_teor()` | Acórdãos do Conselho Administrativo de Recursos Fiscais e dos antigos Conselhos de Contribuintes, com ementa e decisão, e o PDF do inteiro teor |
+| Banco Central (juros) | `bcb.juros_diarios()`, `bcb.juros_mensais()`, `bcb.juros_modalidades()`, `bcb.juros_periodos()` | Taxa média de juros de cada instituição por modalidade de crédito, em janelas de cinco dias úteis desde 2012, a mensal do financiamento imobiliário, os códigos das modalidades e os períodos publicados, pela API oficial de dados abertos |
 | CFM | `cfm.normas()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `folha.noticias()` | Notícias da Folha de São Paulo |
 | Receita Federal | `receita.normas()` | Atos do portal de normas da Receita: instruções normativas, portarias, soluções de consulta e outros |
 | Receita Federal (por ato) | `receita.normas_textos()`, `receita.normas_relacoes()` | Texto integral de cada ato e os atos que ele altera ou revoga, ou que o alteram ou revogam |
 | Receita Federal (julgamentos) | `receita.decisoes_drj()` | Ementas dos acórdãos das Delegacias de Julgamento (DRJ), das câmaras e turmas recursais e do CEJUL, e das soluções de consulta e de divergência |
+| Corte Interamericana (CorteIDH) | `corteidh.casos()` | Casos em supervisão de cumprimento de sentença e casos arquivados, com os PDFs das sentenças e das resoluções como opção |
 | CAPES | `capes.periodicos()` | Metadados de artigos do Portal de Periódicos da CAPES |
 | NYT | `nyt.noticias()` | Artigos do New York Times (requer API key: `raspe.scraper("nyt", api_key="...")`) |
 | **SaudeLegis** | `saudelegis.normas()` | Normas do Ministério da Saúde (requer browser) |
@@ -269,17 +277,18 @@ for fonte, coleta in [("presidencia", "legislacao"), ("cfm", "normas"), ("capes"
     resultados[fonte] = getattr(raspe.scraper(fonte), coleta)(pesquisa="doença rara", paginas=range(1, 2))
 ```
 
-Os nomes são `ans`, `anvisa`, `camara`, `capes`, `carf`, `cfm`, `folha`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
+Os nomes são `ans`, `anvisa`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
 
 | Opção | Onde vale | O que faz |
 | --- | --- | --- |
-| `debug` | todas as fontes | `False` tira as mensagens de cada passo da coleta e não guarda as páginas baixadas |
-| `download_path` | todas as fontes | pasta das páginas baixadas |
+| `debug` | todas as fontes | `False` tira as mensagens de cada passo da coleta e não guarda as páginas baixadas (o cache de `corteidh` fica) |
+| `download_path` | todas as fontes, menos `corteidh` (use `cache_path`) | pasta das páginas baixadas |
 | `timeout` | todas as fontes, menos as com navegador | limites de conexão e de leitura de cada pedido, em segundos, como `(10, 600)` |
 | `sleep_time` | todas as fontes, menos as com navegador | intervalo mínimo entre dois pedidos, em segundos |
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
 | `headless` | `ans`, `anvisa` e `saudelegis` | `False` mostra a janela do navegador |
 | `api_key` | `nyt` | chave da API do New York Times |
+| `cache_path` | `corteidh` | pasta do cache das listas e dos PDFs |
 
 ### Presidência, Câmara, Senado e IPEA
 
@@ -478,6 +487,24 @@ df = receita.decisoes_drj(unidade="DRJ08", assunto="IRPF", ano=2023)
 A busca precisa de `pesquisa` ou de algum filtro. A coluna `ementa` traz a ementa inteira. O inteiro teor fica de fora, porque o portal pede captcha para abrir cada ato.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Corte Interamericana: casos em supervisão
+
+`corteidh.casos()` lê as duas listas que a [Corte Interamericana de Direitos Humanos](https://www.corteidh.or.cr/casos_en_supervision_por_pais.cfm) publica: a dos casos em supervisão de cumprimento de sentença e a dos arquivados. Cada linha é um caso.
+
+```python
+import raspe
+
+corteidh = raspe.scraper("corteidh")
+
+df = corteidh.casos(pais=["Ecuador", "Paraguay"], data_inicio="2005-01-01", data_fim="2015-12-31")
+df = corteidh.casos(caso="Yakye Axa", baixar_pdfs=True)
+```
+
+- **Casos sem supervisão não entram.** O raspador não substitui a busca de jurisprudência da Corte: ficam fora, por exemplo, as sentenças que não acharam violação e as opiniões consultivas. A coluna `situacao` diz em que lista o caso está.
+- `pais` é o nome em espanhol, e `caso`, o nome do caso ou parte dele; os dois aceitam lista e não diferenciam caixa nem acentos. O período filtra a data da sentença que determinou as reparações.
+- As listas e os PDFs ficam em `~/.cache/raspe/corteidh` (mude com `raspe.scraper("corteidh", cache_path="...")`). As listas valem por um dia; `atualizar=True` as pede antes disso. O PDF que já está no cache não é pedido de novo.
+- `baixar_pdfs=True` baixa a sentença e as resoluções dos casos encontrados, um pedido a cada 2 segundos, e põe o caminho de cada arquivo em `arquivo_sentenca` e em `resolucoes`. Sem filtro, são mais de mil arquivos: filtre antes. Se o site pedir verificação antirrobô, o raspador para, e a chamada seguinte continua de onde parou.
 
 ### Senado: votações pela API oficial
 
@@ -1310,6 +1337,43 @@ Os filtros:
 O portal entrega até 20 mil acórdãos por busca, e um aviso diz quando ela passa disso. Para volumes grandes, `exportacao=True` traz até 100 mil num pedido só (acima disso, o portal recusa), com duas diferenças: exige `data_sessao_inicio` e `data_sessao_fim`, deixando de fora os acórdãos sem data de sessão no período, e não traz `id`, `arquivo_pdf` nem `url_pdf`, sem os quais não há como baixar o PDF.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Banco Central: taxas de juros por instituição financeira
+
+O Banco Central publica a taxa média de juros que cada instituição cobrou em cada modalidade de crédito. `bcb.juros_diarios()` traz as taxas em janelas de cinco dias úteis, desde 2012, e `bcb.juros_mensais()`, as do financiamento imobiliário, que só tem taxa mensal:
+
+```python
+bcb = raspe.scraper("bcb")
+
+modalidades = bcb.juros_modalidades(tipo_modalidade="D")  # os códigos
+
+# Rotativo do cartão de crédito no Digio e no Banco do Brasil
+df = bcb.juros_diarios(
+    codigo_modalidade="204101",
+    cnpj8=["27098060", "00000000"],
+    data_inicio="2024-01-01",
+    data_fim="2024-12-31",
+)
+
+imobiliario = bcb.juros_mensais(data_inicio="2024-01-01", data_fim="2024-12-31")
+```
+
+| Parâmetro | Tabelas | O que filtra |
+|-----------|---------|--------------|
+| `data_inicio`, `data_fim` | todas, menos as modalidades | o primeiro dia da janela; nas mensais, os meses das duas datas entram inteiros; nos períodos, o mês conta pelo dia 1 |
+| `codigo_modalidade` | diárias | código da modalidade, ou lista de códigos |
+| `modalidade` | mensais | nome da modalidade de financiamento imobiliário, ou lista |
+| `codigo_segmento` | diárias e modalidades | `"1"` para pessoa física, `"2"` para pessoa jurídica |
+| `cnpj8` | diárias e mensais | os 8 primeiros dígitos do CNPJ da instituição, com os zeros à esquerda, ou lista |
+| `instituicao_financeira` | diárias e mensais | nome da instituição ou parte dele, ou lista |
+| `tipo_modalidade` | modalidades e períodos | `"D"` para as diárias, `"M"` para as mensais |
+
+Regras que mudam o resultado:
+
+- **As janelas se sobrepõem.** Há uma janela para cada dia útil, e cada uma cobre cinco. Para uma série sem sobreposição, escolha uma janela a cada cinco (as datas estão em `bcb.juros_periodos()`).
+- **O nome da instituição é o atual**, também nas taxas antigas. Prefira o `cnpj8`. Na busca pelo nome, os acentos contam: `"ITAÚ"` não acha `BCO ITAUCARD`.
+- **As taxas diárias pedem a modalidade, a instituição ou `data_inicio`**, porque a base inteira tem milhões de linhas. Um trimestre com todas as modalidades tem cerca de 48 mil.
+- A lista de códigos, de CNPJs ou de nomes vai numa consulta só. Quando o endereço ficaria longo demais (cerca de 200 CNPJs ou 100 nomes), ela vai em partes, e as linhas saem em ordem de data dentro de cada parte, não no conjunto.
 
 ### CFM (Conselho Federal de Medicina)
 

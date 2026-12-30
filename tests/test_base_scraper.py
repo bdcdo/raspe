@@ -592,6 +592,17 @@ class TestRequestWithRetry:
         # Backoff exponencial: 2**0 = 1
         sleep_mock.assert_any_call(1)
 
+    @responses.activate
+    def test_429_persistente_com_retry_after_em_data_levanta_rate_limit(self, mocker):
+        mocker.patch("time.sleep")
+        responses.add(
+            responses.GET, "http://example.com/api",
+            status=429, headers={"Retry-After": "Wed, 30 Dec 2026 12:00:00 GMT"}, body="",
+        )
+        with pytest.raises(RateLimitError) as erro:
+            _DummyHTTPScraper()._request_with_retry({"q": "x"})
+        assert erro.value.retry_after is None
+
     @responses.activate(registry=registries.OrderedRegistry)
     def test_429_sem_retry_after_usa_backoff_exponencial(self, mocker):
         sleep_mock = mocker.patch("time.sleep")
