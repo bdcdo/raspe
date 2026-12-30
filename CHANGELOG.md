@@ -8,6 +8,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionada a opção `max_paginas` nas fontes com navegador, como em `raspe.scraper("anvisa", max_paginas=3)`: limita as
+  páginas que `ans.normas()`, `anvisa.normas()` e `saudelegis.normas()` leem, ou passa do limite padrão, que segue em
+  100, 100 e 50. O aviso de resultado incompleto agora cita a opção.
 - Adicionado `corteidh.casos()`, com os casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento
   de sentença e os já arquivados: país, data e número da sentença, resoluções e endereços dos documentos. Filtra por
   `pais`, `caso` e período e, com `baixar_pdfs=True`, baixa os PDFs das sentenças e das resoluções. As listas e os PDFs

@@ -11,6 +11,7 @@ from raspe.exceptions import APIKeyError, ScraperError, ValidationError
 from raspe.orgao import Orgao, coleta
 from raspe.scraper_manager import classe_do_orgao, nomes_dos_orgaos
 from raspe.scrapers import ScraperANS, ScraperCamaraVotos, ScraperNYT, ScraperPresidencia
+from tests._helpers import navegador_falso
 
 COLETAS = [(orgao, nome) for orgao in nomes_dos_orgaos() for nome in classe_do_orgao(orgao).coletas()]
 
@@ -106,6 +107,31 @@ class TestOrgao:
         assert isinstance(raspador, ScraperANS)
         assert raspador._headless is False
         assert raspe.scraper("ans")._raspador("normas")._headless is True
+
+    @pytest.mark.parametrize(("orgao", "padrao"), [("ans", 100), ("anvisa", 100), ("saudelegis", 50)])
+    def test_max_paginas_limita_a_coleta_e_avisa(self, mocker, orgao, padrao):
+        """A opção vale nas três fontes com navegador, para menos e para mais que o padrão de cada uma."""
+        for opcoes, limite in (({}, padrao), ({"max_paginas": 3}, 3), ({"max_paginas": 120}, 120)):
+            objeto = raspe.scraper(orgao, debug=False, **opcoes)
+            raspador = navegador_falso(mocker, objeto._raspador("normas"))
+            raspador.pagina_falsa.content.return_value = "<html></html>"
+            mocker.patch.object(raspador, "_executar_busca", mocker.AsyncMock())
+            mocker.patch.object(raspador, "_encontrar_total_paginas", mocker.AsyncMock(return_value=1234))
+            navegar = mocker.patch.object(raspador, "_navegar_proxima_pagina", mocker.AsyncMock(return_value=True))
+            linha = pd.DataFrame([dict.fromkeys(raspador.colunas, "x")])
+            mocker.patch.object(raspador, "_parse_page", return_value=linha)
+            aviso = rf"^{orgao}\.normas\(\): a busca deu 1,234 páginas de resultados, mas o limite é {limite}, "
+            with pytest.warns(UserWarning, match=aviso):
+                df = objeto.normas(pesquisa="saúde")
+            assert len(df) == limite
+            assert navegar.await_count == limite - 1
+
+    @pytest.mark.parametrize("orgao", ["ans", "anvisa", "saudelegis"])
+    def test_max_paginas_invalido_falha_antes_do_navegador(self, mocker, orgao):
+        importar = mocker.patch("raspe.playwright_scraper._import_playwright")
+        with pytest.raises(ValidationError, match="'max_paginas' deve ser um inteiro maior ou igual a 1; veio 0"):
+            raspe.scraper(orgao, max_paginas=0).normas(pesquisa="saúde")
+        importar.assert_not_called()
 
     def test_opcao_que_nenhuma_coleta_aceita_levanta_type_error_com_as_validas(self):
         with pytest.raises(TypeError, match=r"^ANS não aceita sem_janela\. Opções: debug, .*headless"):

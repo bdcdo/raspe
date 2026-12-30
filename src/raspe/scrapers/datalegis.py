@@ -36,6 +36,7 @@ class ScraperDatalegis(PlaywrightScraper):
         nome_buscador: Identificador único para o scraper.
         debug: Se True, mantém navegador visível e arquivos.
         headless: Se True, executa em modo headless.
+        max_paginas: Máximo de páginas de resultado que a busca lê; o que passa dele sai num aviso.
 
     Atributos:
         Herda todos os atributos de PlaywrightScraper.
@@ -57,16 +58,17 @@ class ScraperDatalegis(PlaywrightScraper):
         nome_buscador: str,
         debug: bool = True,
         headless: bool = True,
+        max_paginas: int = 100,
     ):
         """Inicializa o ScraperDatalegis."""
         super().__init__(
             nome_buscador=nome_buscador,
             debug=debug,
             headless=headless,
+            max_paginas=max_paginas,
         )
 
         self._pagination_strategy = PaginationStrategy.SELECT_DROPDOWN
-        self._max_pages = 100
         self._pagination_selector = '#fieldPage, select[onchange*="openPage"]'
 
     @property
