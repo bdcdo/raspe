@@ -453,8 +453,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Corrigido o erro das buscas que o site recusa (HTTP 4xx), que chegava como `requests.HTTPError`, em inglês e sem o
   motivo, na página 2 em diante e, em algumas fontes, já na primeira. Agora é `raspe.APIError`, que `except ScraperError`
   também pega, com o status e o que o site respondeu. Quem captura `requests.HTTPError` precisa trocar a exceção.
-- Corrigido `camara.arquivos()` com o ZIP da cota parlamentar corrompido, que podia levantar `zlib.error` ou `EOFError`:
-  agora levanta `ScraperError`, e a mensagem diz que o arquivo não é zip ou está estragado.
+- Corrigido `camara.arquivos()` com o ZIP da cota parlamentar corrompido, que podia levantar `zlib.error`: agora levanta
+  `ScraperError`, e a mensagem diz que o arquivo não é zip ou está estragado e onde ele ficou.
 - Corrigida a mensagem do parâmetro numérico fora do limite, que dizia só o tipo esperado: agora diz o mínimo ou o
   máximo aceito (#225).
 - Corrigido `camara.mesa()`, que omitia sem aviso as legislaturas sem Mesa na API. A 51ª (1999 a 2003) agora sai

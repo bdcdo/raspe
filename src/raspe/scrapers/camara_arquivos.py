@@ -174,12 +174,13 @@ class ScraperCamaraArquivos(ArquivoScraper):
             with zipfile.ZipFile(zip_) as z:
                 csvs = [nome for nome in z.namelist() if nome.endswith(".csv")]
                 if len(csvs) != 1:
-                    raise ScraperError(f"{self.nome_buscador}: o zip da Câmara traz {len(csvs)} CSVs, e não um.")
+                    raise ScraperError(f"{self._metodo}: o zip da Câmara traz {len(csvs)} CSVs, e não um.")
                 with z.open(csvs[0]) as origem, open(os.path.join(pasta, os.path.basename(csvs[0])), "wb") as f:
                     shutil.copyfileobj(origem, f, 1 << 20)
         except ERROS_DE_ZIP as erro:
             raise ScraperError(
-                f"{self._metodo}: a Câmara devolveu um arquivo que não é zip ou está estragado."
+                f"{self._metodo}: a Câmara devolveu um arquivo que não é zip ou está estragado. "
+                f"{self._onde_ficam_os_arquivos(pasta)}"
             ) from erro
         os.remove(zip_)
 
@@ -205,7 +206,7 @@ class ScraperCamaraArquivos(ArquivoScraper):
         except ValueError as erro:
             # UnicodeDecodeError e o ParserError do pandas são ValueError.
             raise ScraperError(
-                f"{self.nome_buscador}: o arquivo baixado não pôde ser lido como CSV "
+                f"{self._metodo}: o arquivo baixado não pôde ser lido como CSV "
                 f"({type(erro).__name__}: {erro}). {self._onde_ficam_os_arquivos(pasta)}"
             ) from erro
         finally:
