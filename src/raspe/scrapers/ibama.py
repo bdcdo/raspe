@@ -21,7 +21,7 @@ from ..corpo_json import TRECHO, exigir_json, ler_json
 from ..exceptions import APIError, ValidationError
 from ..schemas.base import sem_caixa_nem_acento
 from ..schemas.ibama import InputIbamaAutos, OutputIbamaAutos
-from ..utils import nivel_de_pilha_fora_do_pacote
+from ..utils import nivel_de_pilha_fora_do_pacote, verificadores_de_cpf_conferem
 
 URL_AUTOS = (
     "https://pamgia.ibama.gov.br/server/rest/services/app_dadosabertos/adm_auto_infracao_p/FeatureServer/0/query"
@@ -92,12 +92,7 @@ def _contem_sql(campo: str, termo: str) -> str:
 
 def _e_cpf(trecho: str) -> bool:
     """Diz se o trecho é CPF: pela pontuação ou, nas outras formas (que podem ser telefone), pelos verificadores."""
-    if _CPF_PONTUADO.fullmatch(trecho):
-        return True
-    digitos = [int(d) for d in trecho if d.isdigit()]
-    return all(
-        sum(d * peso for d, peso in zip(digitos, range(n + 1, 1, -1))) * 10 % 11 % 10 == digitos[n] for n in (9, 10)
-    )
+    return bool(_CPF_PONTUADO.fullmatch(trecho)) or verificadores_de_cpf_conferem(trecho)
 
 
 def _sem_cpf(texto: str | None, documento: str = "") -> str | None:

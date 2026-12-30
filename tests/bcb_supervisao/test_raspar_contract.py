@@ -5,13 +5,12 @@ import re
 
 import pytest
 import responses
-from responses import matchers
 
 import raspe
 from raspe import schemas
 from raspe.exceptions import APIError, ValidationError
 from raspe.utils import API_OLINDA
-from tests._helpers import amostra_api
+from tests._helpers import amostra_api, registrar_api
 
 PENALIDADES = "Gepad_QuadroPenalidades/versao/v1/odata/QuadroGeralProcessoAdministrativoSancionador"
 QUADROS = "Gepad_QuadrosGeraisInternet/versao/v1/odata"
@@ -23,22 +22,15 @@ def _sem_espera(mocker):
     mocker.patch("time.sleep")
 
 
-def registrar(rota: str, amostra: str, filtro: str | None = None) -> None:
+def registrar(rota: str, amostra: str, filtro: str | None = None, **extra: str) -> None:
     """Registra uma resposta do Olinda, com a query exata: nenhuma destas tabelas é paginada."""
-    query = {"$format": "json"} | ({"$filter": filtro} if filtro else {})
-    responses.add(
-        responses.GET, f"{API_OLINDA}/{rota}", body=amostra_api(f"{amostra}.json"),
-        content_type="application/json;charset=UTF-8;odata.metadata=minimal",
-        match=[matchers.query_param_matcher(query)],
-    )
+    query = {"$format": "json", **extra} | ({"$filter": filtro} if filtro else {})
+    registrar_api(f"{API_OLINDA}/{rota}", amostra, **query)
 
 
 def registrar_quadro(rota: str, amostra: str) -> None:
     """Registra o pedido de uma linha, sem filtro, que confirma a busca vazia nos quadros de sanções."""
-    responses.add(
-        responses.GET, f"{API_OLINDA}/{rota}", body=amostra_api(f"{amostra}.json"),
-        match=[matchers.query_param_matcher({"$format": "json", "$top": "1"})],
-    )
+    registrar(rota, amostra, **{"$top": "1"})
 
 
 # método, parâmetros, rota, condição do $filter, amostra, número de linhas.
@@ -90,7 +82,7 @@ CENARIOS = [
     ("metodo", "parametros", "rota", "filtro", "amostra", "linhas"), CENARIOS, ids=[c[4] for c in CENARIOS]
 )
 def test_contrato(metodo, parametros, rota, filtro, amostra, linhas):
-    """Um pedido só (dois na sanção sem resultado, que se confirma), com a condição exata, e as colunas do schema também sem resultado."""
+    """A condição exata num pedido só (dois na sanção sem resultado), e as colunas do schema também na busca vazia."""
     registrar(rota, amostra, filtro)
     confirma = not linhas and "Gepad" in rota
     if confirma:
@@ -184,6 +176,10 @@ def test_quadro_inteiro_vazio_levanta_erro(metodo):
     responses.add(responses.GET, re.compile(".*Gepad.*"), json={"value": []})
     with pytest.raises(APIError, match="quadro inteiro vazio"):
         getattr(raspe.scraper("bcb"), metodo)(pas="133259")
+    assert len(responses.calls) == 2
+    with pytest.raises(APIError, match="quadro inteiro vazio"):
+        getattr(raspe.scraper("bcb"), metodo)()
+    assert len(responses.calls) == 3, "sem filtro, a resposta já é o quadro inteiro"
 
 
 @responses.activate

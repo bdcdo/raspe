@@ -10,16 +10,8 @@ from typing import Annotated
 
 from pydantic import AfterValidator, Field
 
+from ..utils import verificadores_de_cpf_conferem
 from .base import AnoMixin, InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, TextoMaiusculo, campo_de_ids
-
-
-def _digitos_de_cpf_conferem(cpf: str) -> bool:
-    """Confere os dois dígitos verificadores de um CPF de 11 dígitos."""
-    for tamanho in (9, 10):
-        soma = sum(int(digito) * (tamanho + 1 - i) for i, digito in enumerate(cpf[:tamanho]))
-        if soma * 10 % 11 % 10 != int(cpf[tamanho]):
-            return False
-    return True
 
 
 def _documento_como_na_api(documento: str) -> str:
@@ -28,7 +20,7 @@ def _documento_como_na_api(documento: str) -> str:
         return documento
     limpo = re.sub(r"[.\-/\s]", "", documento).upper()
     # O CNPJ que perdeu três zeros à esquerda também tem 11 dígitos, e a busca por ele viria vazia.
-    if re.fullmatch(r"\d{11}", limpo) and _digitos_de_cpf_conferem(limpo):
+    if re.fullmatch(r"\d{11}", limpo) and verificadores_de_cpf_conferem(limpo):
         return f"***.{limpo[3:6]}.{limpo[6:9]}-**"
     if re.fullmatch(r"[0-9A-Z]{12}\d{2}", limpo):
         return limpo
@@ -37,11 +29,11 @@ def _documento_como_na_api(documento: str) -> str:
 
 def _mes(mes: str) -> str:
     """Passa o mês para YYYY-MM: a data com dia dá erro 500 na API."""
-    achado = re.fullmatch(r"(?P<ano>\d{4})-(?P<mes>\d{2})|(?P<mes_br>\d{2})/(?P<ano_br>\d{4})", mes)
-    numero = achado and (achado["mes"] or achado["mes_br"])
-    if not achado or not numero or not "01" <= numero <= "12":
+    ao_contrario = re.fullmatch(r"(\d{2})/(\d{4})", mes)
+    iso = f"{ao_contrario[2]}-{ao_contrario[1]}" if ao_contrario else mes
+    if not re.fullmatch(r"\d{4}-(0[1-9]|1[0-2])", iso):
         raise ValueError(f"{mes!r} não é um mês em YYYY-MM ou MM/YYYY.")
-    return f"{achado['ano'] or achado['ano_br']}-{numero}"
+    return iso
 
 
 Documento = Annotated[TextoAparado, AfterValidator(_documento_como_na_api)]

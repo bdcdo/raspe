@@ -157,12 +157,11 @@ class OlindaAPIScraper(APIScraper):
         Returns:
             pd.DataFrame: As linhas de todas as consultas.
         """
-        df = super()._juntar_consultas(dfs)
-        if self.colunas_id() or df.empty:
-            return df
-        vezes = pd.concat([parte.groupby(list(parte), dropna=False).cumcount() for parte in dfs if not parte.empty])
-        unicas: pd.DataFrame = df.loc[~df.assign(_vez=vezes.to_numpy()).duplicated()].reset_index(drop=True)
-        return unicas
+        cheias = [df for df in dfs if not df.empty]
+        if self.colunas_id() or not cheias:
+            return super()._juntar_consultas(dfs)
+        numeradas = [df.assign(_vez=df.groupby(list(df), dropna=False).cumcount()) for df in cheias]
+        return pd.concat(numeradas).drop_duplicates(ignore_index=True).drop(columns="_vez")
 
     def _montar_query(self, rota: Rota, valores: dict[str, Any]) -> dict[str, Any]:
         """Monta a consulta OData, com o ``$filter`` fixo da rota e as condições dos filtros.

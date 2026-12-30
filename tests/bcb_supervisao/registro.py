@@ -26,7 +26,8 @@ REGISTROS = (
     ),
     Registro(
         scrapers.ScraperBcbProcessosAutorizacao, schemas.InputBcbProcessosAutorizacao,
-        schemas.OutputBcbProcessosAutorizacao, "bcb_supervisao", amostras("bcb_processos_autorizacao", "typical", "single_page"),
+        schemas.OutputBcbProcessosAutorizacao, "bcb_supervisao",
+        amostras("bcb_processos_autorizacao", "typical", "single_page"),
     ),
     Registro(
         scrapers.ScraperBcbProcessosAutorizacaoSituacao, schemas.InputBcbProcessosAutorizacaoSituacao,

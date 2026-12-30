@@ -7,9 +7,8 @@ Exemplo:
     >>> liquidacoes = bcb.regimes_resolucao()
 """
 
-import re
-import time
 from typing import Any, ClassVar
+from urllib.parse import quote
 
 import requests
 
@@ -44,7 +43,7 @@ class _ScraperBcbSancoes(OlindaAPIScraper):
     """
 
     def _find_n_pags(self, r0: requests.Response) -> int:
-        """Conta como a base e, na resposta vazia, confere com um pedido de uma linha se o quadro tem dados.
+        """Conta como a base e, na busca com filtro que vem vazia, confere num pedido de uma linha se há dados.
 
         Args:
             r0: Resposta da busca.
@@ -55,12 +54,11 @@ class _ScraperBcbSancoes(OlindaAPIScraper):
         Raises:
             APIError: Se o quadro inteiro vier vazio, além dos casos da base.
         """
-        n_pags = super()._find_n_pags(r0)
-        if n_pags:
-            return n_pags
-        time.sleep(self.sleep_time)
-        quadro = self._request_with_retry({'$format': 'json', '$top': 1})
-        if not super()._find_n_pags(quadro):
+        if super()._find_n_pags(r0):
+            return 1
+        # Sem filtro, a própria resposta já é o quadro inteiro.
+        filtrada = quote('$filter') in r0.url
+        if not filtrada or not super()._find_n_pags(self._request_with_retry({'$format': 'json', '$top': 1})):
             raise APIError(
                 f"{self._metodo}: o Banco Central respondeu com o quadro inteiro vazio, e não dá para saber se a busca "
                 "tem resultado. A base pode estar em atualização; tente de novo em alguns minutos."
@@ -168,11 +166,12 @@ class ScraperBcbProcessosAutorizacao(_ScraperBcbAutorizacao):
         Returns:
             list[dict]: Os registros, com ``CNPJ_Interessado`` e ``CPF_Interessado``.
         """
-        return [
-            {re.sub(r"^(CNPJ|CPF)(?=Interessado$)", r"\1_", chave): None if set(str(valor)) == {"#"} else valor
-             for chave, valor in item.items()}
-            for item in super()._itens(corpo)
-        ]
+        itens = super()._itens(corpo)
+        for item in itens:
+            cnpj = item.get('CNPJInteressado')
+            item['CNPJ_Interessado'] = None if cnpj and not cnpj.strip("#") else cnpj
+            item['CPF_Interessado'] = item.get('CPFInteressado')
+        return itens
 
 
 class ScraperBcbProcessosAutorizacaoSituacao(_ScraperBcbAutorizacao):

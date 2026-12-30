@@ -510,6 +510,25 @@ _FORMATOS_DE_DIA = (
 )
 
 
+def verificadores_de_cpf_conferem(cpf: str) -> bool:
+    """Confere os dois dígitos verificadores de um CPF.
+
+    Args:
+        cpf: Os 11 dígitos, com ou sem pontuação.
+
+    Returns:
+        bool: Se os verificadores fecham.
+
+    Examples:
+        >>> verificadores_de_cpf_conferem("123.456.789-09")
+        True
+    """
+    digitos = [int(d) for d in cpf if d.isdigit()]
+    return all(
+        sum(d * peso for d, peso in zip(digitos, range(n + 1, 1, -1))) * 10 % 11 % 10 == digitos[n] for n in (9, 10)
+    )
+
+
 def ler_dia(data: str | None) -> str | None:
     """Normaliza um dia para YYYY-MM-DD, sem o nome do parâmetro na mensagem de erro.
 
