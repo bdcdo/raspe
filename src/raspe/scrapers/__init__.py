@@ -18,6 +18,7 @@ from .bcb_juros import (
     ScraperBcbJurosModalidades,
     ScraperBcbJurosPeriodos,
 )
+from .bdtd import ScraperBDTD
 from .camara import ScraperCamaraDeputados
 from .camara_arquivos import ScraperCamaraArquivos
 from .camara_deputados import (
@@ -279,6 +280,7 @@ __all__ = [
     "ScraperCamaraVotacoes",
     "ScraperCamaraVotacoesDetalhes",
     "ScraperCamaraVotos",
+    "ScraperBDTD",
     "ScraperCapes",
     "ScraperCarf",
     "ScraperCarfInteiroTeor",

@@ -33,6 +33,7 @@ from .bcb_juros import (
     OutputBcbJurosModalidades,
     OutputBcbJurosPeriodos,
 )
+from .bdtd import InputBDTD, OutputBDTD
 from .camara import InputCamara, OutputCamara
 from .camara_arquivos import InputCamaraArquivos
 from .camara_deputados import (
@@ -387,6 +388,7 @@ from .senado_votacoes import (
 __all__ = [
     "AnoMixin",
     "InputANSNip",
+    "InputBDTD",
     "InputCGU",
     "InputBase",
     "InputBcbJurosDiarios",
@@ -517,6 +519,7 @@ __all__ = [
     "InputSenadoVotacoesComissao",
     "IntervaloDatasMixin",
     "OutputANSNip",
+    "OutputBDTD",
     "OutputCGUPedidos",
     "OutputCGURecursos",
     "OutputCGUPedidosTextos",

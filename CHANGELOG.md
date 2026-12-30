@@ -290,6 +290,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionada a coluna `rotulo` à `presidencia.legislacao()`, depois de `descricao`, com o selo que o portal põe ao
   lado do nome do ato, como "Veto Parcial"; vazia quando não há.
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
+- Adicionado `bdtd.teses()`, com as teses e dissertações da Biblioteca Digital Brasileira de Teses e Dissertações
+  (IBICT): busca em todos os metadados, no título, no autor ou no assunto, com filtro de tipo e de período (#213).
 
 ### Modificado
 - **Incompatível:** a API pública passou a ter um objeto por órgão ou fonte e um método por coleta, que já devolve o
