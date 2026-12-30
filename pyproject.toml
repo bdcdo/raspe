@@ -95,9 +95,8 @@ load-plugins = ["pylint.extensions.docparams"]
 
 [tool.pylint.format]
 max-line-length = 120
-# raspe/__init__.py tem uma fábrica por tabela das APIs de Dados Abertos (#29), lida do fonte por
-# raspe.schemas.documentacao.fabricas_por_raspador; tem quase quatro mil linhas por desenho.
-max-module-lines = 4500
+# Os schemas de uma área do Senado (raspe/schemas/senado_sessoes.py) passam de duas mil linhas.
+max-module-lines = 2500
 
 [tool.pylint.design]
 max-args = 10

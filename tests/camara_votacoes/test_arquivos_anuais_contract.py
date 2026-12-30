@@ -1,4 +1,4 @@
-"""Contratos offline da lista longa em ``raspe.camara_votos()`` e ``raspe.camara_orientacoes()``.
+"""Contratos offline da lista longa em ``camara.votos()`` e ``camara.orientacoes()``.
 
 A lista longa sai dos arquivos anuais da Câmara, com o mesmo DataFrame de uma consulta por
 votação. Os CSVs são montados dos samples reais da API, com os cabeçalhos dos arquivos reais

@@ -1,8 +1,8 @@
 """Schemas dos discursos de deputados da Câmara na API de Dados Abertos.
 
-Servem a ``raspe.camara_discursos()``, que lê ``/deputados/{id}/discursos``. A
+Servem a ``camara.discursos()``, que lê ``/deputados/{id}/discursos``. A
 coluna ``id_deputado`` diz de qual deputado veio cada discurso e cruza com o
-``id`` de ``raspe.camara_deputados()``.
+``id`` de ``camara.deputados()``.
 """
 
 from pydantic import Field

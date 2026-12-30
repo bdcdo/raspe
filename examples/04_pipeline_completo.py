@@ -81,9 +81,9 @@ def coletar_termo(termo: str, paginas: range = PAGINAS) -> tuple[pd.DataFrame, d
         registro["tentativas"] = tentativa
         try:
             # Apaga as páginas baixadas ao fim da busca e deixa na tela só avisos e erros.
-            raspador = raspe.ipea(debug=False)
-            raspador.logger.setLevel(logging.WARNING)
-            dados = raspador.raspar(pesquisa=termo, paginas=paginas)
+            ipea = raspe.scraper("ipea", debug=False)
+            logging.getLogger("raspe").setLevel(logging.WARNING)
+            dados = ipea.publicacoes(pesquisa=termo, paginas=paginas)
         except raspe.ValidationError as erro:
             # Parâmetro inválido é erro de quem chamou: tentar de novo não muda o resultado.
             registro["erro"] = f"{type(erro).__name__}: {erro}"

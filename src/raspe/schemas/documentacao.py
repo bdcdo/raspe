@@ -2,7 +2,7 @@
 
 O documento é derivado, nunca editado à mão: as colunas, os tipos, as
 descrições e os exemplos vêm dos ``Output*`` de :mod:`raspe.schemas`, e as
-seções seguem as fábricas públicas de :mod:`raspe`. O teste
+seções seguem os métodos públicos de :mod:`raspe.orgaos`. O teste
 ``tests/schemas/test_documentacao.py`` reprova quando o arquivo versionado
 diverge do gerado.
 
@@ -18,7 +18,6 @@ criaria importação circular.
 """
 
 import argparse
-import ast
 import importlib
 import inspect
 import pkgutil
@@ -27,22 +26,23 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-import raspe
 import raspe.scrapers
 from raspe.abstract_scraper import AbstractScraper
 from raspe.schemas.base import OutputRaiz, descrever_tipo
+from raspe.scraper_manager import classe_do_orgao, nomes_dos_orgaos
 
 _CABECALHO = """\
-# Colunas devolvidas por `raspar()`
+# Colunas devolvidas por cada coleta
 
 <!-- Gerado por `python -m raspe.schemas.documentacao` a partir dos schemas de saída em `src/raspe/schemas/`. \
 Não editar à mão. -->
 
-Cada raspador devolve um `pandas.DataFrame` com exatamente estas colunas, nesta ordem, inclusive quando a busca não \
-tem resultado. A coluna `termo_busca` repete o termo pesquisado, o que permite empilhar buscas diferentes num mesmo \
-DataFrame. Nas tabelas das APIs de Dados Abertos sem busca por termo, quem faz esse papel são as colunas de id \
-(`id_votacao`, `id_proposicao`...), com o id pedido. Toda quebra de linha dos textos sai como `\\n`, também \
-onde a fonte manda `\\r\\n` ou `\\r`. Os exemplos saem das amostras usadas nos testes do pacote.
+Cada seção é um método do objeto que `raspe.scraper()` devolve: `camara.votos()` é o método `votos` de \
+`raspe.scraper("camara")`. Ele devolve um `pandas.DataFrame` com exatamente estas colunas, nesta ordem, inclusive \
+quando a busca não tem resultado. A coluna `termo_busca` repete o termo pesquisado, o que permite empilhar buscas \
+diferentes num mesmo DataFrame. Nas tabelas das APIs de Dados Abertos sem busca por termo, quem faz esse papel são \
+as colunas de id (`id_votacao`, `id_proposicao`...), com o id pedido. Toda quebra de linha dos textos sai como \
+`\\n`, também onde a fonte manda `\\r\\n` ou `\\r`. Os exemplos saem das amostras usadas nos testes do pacote.
 """
 
 
@@ -70,32 +70,17 @@ def descobrir_raspadores() -> list[type[AbstractScraper]]:
     return sorted(encontrados, key=lambda classe: classe.__name__)
 
 
-def fabricas_por_raspador() -> dict[str, list[str]]:
-    """Mapeia o nome de cada classe de raspador às fábricas públicas que a devolvem.
-
-    Lê o fonte de ``raspe/__init__.py`` em vez de chamar as fábricas, porque
-    algumas exigem credencial (``nyt``) e outras importam o Playwright. Conta
-    como fábrica a função listada em ``raspe.__all__`` que devolve a chamada de
-    uma classe de :mod:`raspe.scrapers`, como em
-    ``return scrapers.ScraperCFM(**kwargs)``.
+def metodos_por_raspador() -> dict[type[AbstractScraper], list[str]]:
+    """Mapeia cada classe de raspador aos métodos públicos que a usam, em :mod:`raspe.orgaos`.
 
     Returns:
-        Nome da classe para a lista ordenada de nomes de fábrica.
+        Classe do raspador para a lista ordenada de métodos, como ``["camara.votos"]``.
     """
-    publicos = set(raspe.__all__)
-    arvore = ast.parse(Path(raspe.__file__).read_text(encoding="utf-8"))
-    fabricas: dict[str, list[str]] = {}
-    for no in arvore.body:
-        if not isinstance(no, ast.FunctionDef) or no.name not in publicos:
-            continue
-        for interno in ast.walk(no):
-            if (
-                isinstance(interno, ast.Return)
-                and isinstance(interno.value, ast.Call)
-                and isinstance(interno.value.func, ast.Attribute)
-            ):
-                fabricas.setdefault(interno.value.func.attr, []).append(no.name)
-    return {classe: sorted(nomes) for classe, nomes in fabricas.items()}
+    metodos: dict[type[AbstractScraper], list[str]] = {}
+    for orgao in nomes_dos_orgaos():
+        for nome, classe in classe_do_orgao(orgao).coletas().items():
+            metodos.setdefault(classe, []).append(f"{orgao}.{nome}")
+    return {classe: sorted(nomes) for classe, nomes in metodos.items()}
 
 
 def _celula(valor: Any) -> str:
@@ -121,18 +106,16 @@ def gerar_documento_colunas() -> str:
 
     Uma seção por schema de saída. Raspadores que dividem o schema (ANS e
     ANVISA herdam o do Datalegis) dividem a seção. As seções seguem a ordem
-    alfabética da primeira fábrica.
+    alfabética do primeiro método.
 
     Returns:
         Documento Markdown, terminado em quebra de linha.
     """
-    fabricas = fabricas_por_raspador()
+    metodos = metodos_por_raspador()
     grupos: dict[type[OutputRaiz], list[str]] = {}
     for classe in descobrir_raspadores():
-        nomes = fabricas.get(classe.__name__, [])
-        if classe.schema_saida is None:
-            continue
-        grupos.setdefault(classe.schema_saida, []).extend(nomes)
+        if classe.schema_saida is not None:
+            grupos.setdefault(classe.schema_saida, []).extend(metodos.get(classe, []))
 
     secoes = sorted(
         ((sorted(nomes), schema) for schema, nomes in grupos.items() if nomes),
@@ -141,7 +124,7 @@ def gerar_documento_colunas() -> str:
 
     linhas = [_CABECALHO]
     for nomes, schema in secoes:
-        titulo = " e ".join(f"`raspe.{nome}()`" for nome in nomes)
+        titulo = " e ".join(f"`{nome}()`" for nome in nomes)
         linhas.append(f"## {titulo}\n")
         linhas.append(f"Schema: `{schema.__name__}`.\n")
         linhas.extend(_tabela(schema))
@@ -173,7 +156,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     Args:
         argv: Argumentos de linha de comando; ``None`` lê ``sys.argv``.
     """
-    analisador = argparse.ArgumentParser(description="Gera a documentação das colunas de raspar().")
+    analisador = argparse.ArgumentParser(description="Gera a documentação das colunas de cada coleta.")
     analisador.add_argument(
         "--saida", help="Arquivo de destino. Sem ele, docs/colunas.md na raiz do repo em que a pasta atual está."
     )

@@ -1,7 +1,7 @@
 """Base das tabelas da Câmara que leem os arquivos anuais quando a lista de ids é longa.
 
-Serve a ``raspe.camara_votos()``, ``camara_orientacoes()``, ``camara_proposicoes_autores()`` e
-``camara_proposicoes_temas()``. A API pede uma consulta por votação ou proposição; o arquivo
+Serve a ``camara.votos()``, ``camara.orientacoes()``, ``camara.proposicoes_autores()`` e
+``camara.proposicoes_temas()``. A API pede uma consulta por votação ou proposição; o arquivo
 traz o ano inteiro num pedido (ver :mod:`raspe.scrapers.camara_arquivos`).
 """
 

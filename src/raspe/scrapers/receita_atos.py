@@ -1,15 +1,16 @@
 """Texto integral e relações dos atos do portal de normas da Receita Federal.
 
-Duas tabelas, que se cruzam com ``raspe.receita()`` pelo id do ato:
+Duas tabelas, que se cruzam com ``receita.normas()`` pelo id do ato:
 
-- ``raspe.receita_textos()``: o texto de cada ato, original, compilado e anotado;
-- ``raspe.receita_relacoes()``: os atos que cada ato altera ou revoga, e os que o alteram ou revogam.
+- ``receita.normas_textos()``: o texto de cada ato, original, compilado e anotado;
+- ``receita.normas_relacoes()``: os atos que cada ato altera ou revoga, e os que o alteram ou revogam.
 
 Exemplo:
     >>> import raspe
-    >>> atos = raspe.receita().raspar(pesquisa="drawback", ano=2020)
-    >>> textos = raspe.receita_textos().raspar(id_ato=list(atos["id"]))
-    >>> relacoes = raspe.receita_relacoes().raspar(id_ato=list(atos["id"]))
+    >>> receita = raspe.scraper("receita")
+    >>> atos = receita.normas(pesquisa="drawback", ano=2020)
+    >>> textos = receita.normas_textos(id_ato=list(atos["id"]))
+    >>> relacoes = receita.normas_relacoes(id_ato=list(atos["id"]))
 """
 
 import base64

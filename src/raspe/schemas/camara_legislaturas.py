@@ -1,7 +1,7 @@
 """Schemas das legislaturas da Câmara, dos líderes e da Mesa na API de Dados Abertos.
 
-Servem a ``raspe.camara_legislaturas()``, ``camara_lideres()`` e ``camara_mesa()``.
-O ``id`` de ``camara_legislaturas()`` é o ``id_legislatura`` das demais (57 é a de
+Servem a ``camara.legislaturas()``, ``camara.lideres()`` e ``camara.mesa()``.
+O ``id`` de ``camara.legislaturas()`` é o ``id_legislatura`` das demais (57 é a de
 2023 a 2027).
 """
 
@@ -27,7 +27,7 @@ class InputCamaraPorLegislatura(InputBase):
     """Parâmetros de ``raspar()`` nas tabelas de uma legislatura (líderes, Mesa)."""
 
     id_legislatura: int | list[int] = campo_de_ids(
-        "Legislatura, como o `id` de `raspe.camara_legislaturas()` (57 é a de 2023 a 2027).", 57, obrigatorio=True
+        "Legislatura, como o `id` de `camara.legislaturas()` (57 é a de 2023 a 2027).", 57, obrigatorio=True
     )
 
 
@@ -51,7 +51,7 @@ class OutputCamaraLideres(_PorLegislatura):
     """Líderes, vice-líderes e representantes numa legislatura (``/legislaturas/{id}/lideres``)."""
 
     parlamentar_id: int = Field(
-        description="Deputado, o `id` de `raspe.camara_deputados()`.", examples=[73801]
+        description="Deputado, o `id` de `camara.deputados()`.", examples=[73801]
     )
     parlamentar_uri: str = Field(description="Endereço do deputado na API.", examples=[f"{API_CAMARA}/deputados/73801"])
     parlamentar_nome: str = Field(description="Nome parlamentar.", examples=["RENILDO CALHEIROS"])
@@ -82,7 +82,7 @@ class OutputCamaraMesa(_PorLegislatura):
     A 51ª legislatura, que a API não tem, sai do arquivo ``legislaturasMesas``.
     """
 
-    id: int = Field(description="Deputado, o `id` de `raspe.camara_deputados()`.", examples=[178947])
+    id: int = Field(description="Deputado, o `id` de `camara.deputados()`.", examples=[178947])
     uri: str = Field(description="Endereço do deputado na API.", examples=[f"{API_CAMARA}/deputados/178947"])
     nome: str = Field(description="Nome parlamentar.", examples=["Sóstenes Cavalcante"])
     sigla_partido: str | None = Field(description="Sigla do partido.", examples=["PL"])

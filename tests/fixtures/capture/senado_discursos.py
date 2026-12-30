@@ -1,14 +1,14 @@
 """Script ad-hoc para capturar samples dos discursos e apartes do Senado.
 
-Cobre ``raspe.senado_discursos()``, ``senado_senadores_discursos()``,
-``senado_senadores_apartes()``, ``senado_discursos_texto()`` e ``senado_discursos_arquivo()``. Faz requisições reais,
+Cobre ``senado.discursos()``, ``senado.senadores_discursos()``,
+``senado.senadores_apartes()``, ``senado.discursos_texto()`` e ``senado.discursos_arquivo()``. Faz requisições reais,
 fora do CI, a partir da raiz do repositório:
 
     uv run python -m tests.fixtures.capture.senado_discursos
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.senado_discursos --saida "$saida"
 
-Sem ``--saida``, os samples vão para ``tests/senado_discursos/samples/<fábrica>/`` e
+Sem ``--saida``, os samples vão para ``tests/senado_discursos/samples/<tabela>/`` e
 sobrescrevem os commitados. As requisições saem da sessão, da rota e da query dos
 próprios raspadores. A API não pagina nem informa total; os totais abaixo são os
 registros de cada resposta, em 24/12/2026 (825 é Paulo Paim, 5672 é Alan Rick):

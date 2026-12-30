@@ -2,9 +2,9 @@
 
 Três tabelas:
 
-- ``raspe.camara_legislaturas()``: as legislaturas, com início e fim (``/legislaturas``, ``/legislaturas/{id}``);
-- ``raspe.camara_lideres()``: líderes, vice-líderes e representantes de cada legislatura;
-- ``raspe.camara_mesa()``: os deputados da Mesa Diretora de cada legislatura.
+- ``camara.legislaturas()``: as legislaturas, com início e fim (``/legislaturas``, ``/legislaturas/{id}``);
+- ``camara.lideres()``: líderes, vice-líderes e representantes de cada legislatura;
+- ``camara.mesa()``: os deputados da Mesa Diretora de cada legislatura.
 
 Regras da API, vistas ao vivo em 2026-12-23:
 
@@ -25,8 +25,9 @@ Regras da API, vistas ao vivo em 2026-12-23:
 
 Exemplo:
     >>> import raspe
-    >>> lideres = raspe.camara_lideres().raspar(id_legislatura=57)
-    >>> mesa = raspe.camara_mesa().raspar(id_legislatura=[56, 57])
+    >>> camara = raspe.scraper("camara")
+    >>> lideres = camara.lideres(id_legislatura=57)
+    >>> mesa = camara.mesa(id_legislatura=[56, 57])
 """
 
 import warnings
@@ -157,11 +158,11 @@ class ScraperCamaraMesa(CamaraAPIScraper):
         mesas = self._pedir_a(ScraperCamaraArquivos(debug=self.debug), arquivo='legislaturasMesas')
         faltam = sorted({'id_legislatura', *_COLUNAS_DO_ARQUIVO.values()} - set(mesas.columns))
         if faltam:
-            raise ScraperError(f"{self.nome_buscador}: o arquivo legislaturasMesas da Câmara veio sem {faltam}.")
+            raise ScraperError(f"{self._metodo}: o arquivo legislaturasMesas da Câmara veio sem {faltam}.")
         linhas = mesas[mesas['id_legislatura'] == str(kwargs['id_legislatura'])].reset_index(drop=True)
         estranhos = sorted(set(linhas['cargo'].dropna()) - set(_CODIGO_DO_CARGO))
         if estranhos:
-            raise ScraperError(f"{self.nome_buscador}: cargos desconhecidos no arquivo legislaturasMesas: {estranhos}.")
+            raise ScraperError(f"{self._metodo}: cargos desconhecidos no arquivo legislaturasMesas: {estranhos}.")
         df = pd.DataFrame({coluna: linhas[origem] for coluna, origem in _COLUNAS_DO_ARQUIVO.items()}, dtype=object)
         df['cod_titulo'] = df['titulo'].map(_CODIGO_DO_CARGO)
         # O arquivo põe a hora ("1999-02-02T00:00:00"); a API, só o dia.

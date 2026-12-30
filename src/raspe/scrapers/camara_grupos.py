@@ -2,10 +2,10 @@
 
 Quatro tabelas:
 
-- ``raspe.camara_grupos()``: os grupos de cooperação com parlamentos de outros países (``/grupos``);
-- ``raspe.camara_grupos_detalhes()``: cada grupo, com o ofício da última mudança de estado;
-- ``raspe.camara_grupos_historico()``: as mudanças de estado de cada grupo;
-- ``raspe.camara_grupos_membros()``: os parlamentares de cada grupo, um por cargo e período.
+- ``camara.grupos()``: os grupos de cooperação com parlamentos de outros países (``/grupos``);
+- ``camara.grupos_detalhes()``: cada grupo, com o ofício da última mudança de estado;
+- ``camara.grupos_historico()``: as mudanças de estado de cada grupo;
+- ``camara.grupos_membros()``: os parlamentares de cada grupo, um por cargo e período.
 
 Regras da API, vistas ao vivo em 2026-12-23:
 
@@ -25,8 +25,9 @@ Regras da API, vistas ao vivo em 2026-12-23:
 
 Exemplo:
     >>> import raspe
-    >>> grupos = raspe.camara_grupos().raspar()
-    >>> membros = raspe.camara_grupos_membros().raspar(id_grupo=4, data_inicio="2023-02-01")
+    >>> camara = raspe.scraper("camara")
+    >>> grupos = camara.grupos()
+    >>> membros = camara.grupos_membros(id_grupo=4, data_inicio="2023-02-01")
 """
 
 from typing import Any
