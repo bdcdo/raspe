@@ -191,7 +191,7 @@ class TestExportacao:
 class TestFindNPags:
     def test_busca_acima_do_teto_do_portal_para_na_pagina_500(self, scraper, mocker):
         """O portal só exibe 10.000 resultados (500 páginas de 20); a página 501 dá HTTP 500."""
-        r0 = mocker.Mock(content=(
+        r0 = mocker.Mock(status_code=200, content=(
             b'<div class="busca-info__resultado busca-info__resultado--informado">'
             b'<i>Exibindo resultados de 1 a 20 de 59889</i></div>'
         ))

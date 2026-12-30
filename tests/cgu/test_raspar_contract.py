@@ -13,11 +13,10 @@ from http import HTTPStatus
 from pathlib import Path
 
 import pytest
-import requests
 import responses
 from responses.matchers import header_matcher
 
-from raspe.exceptions import RateLimitError, ScraperError, ValidationError
+from raspe.exceptions import APIError, RateLimitError, ScraperError, ValidationError
 from raspe.schemas import OutputCGUPedidos, OutputCGUPedidosTextos, OutputCGURecursos, OutputCGURecursosTextos
 from raspe.scrapers.cgu import ScraperCGUPedidos, ScraperCGUPedidosTextos, ScraperCGURecursos, ScraperCGURecursosTextos
 from tests._helpers import load_sample_bytes
@@ -435,7 +434,7 @@ def test_ano_ainda_nao_publicado_da_a_dica(tmp_path):
 def test_erro_http_sobe(tmp_path):
     responses.add(responses.GET, f"{PEDIDOS}2025.zip", status=HTTPStatus.FORBIDDEN)
 
-    with pytest.raises(requests.HTTPError):
+    with pytest.raises(APIError, match="HTTP 403"):
         ScraperCGUPedidos(debug=False, pasta_cache=tmp_path).raspar(**ANO_2025)
 
 

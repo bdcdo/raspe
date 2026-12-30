@@ -109,9 +109,8 @@ class ArquivoScraper(BaseScraper):
             requests.Response: A última resposta, já fechada: 200 ou 206, ou 304 se a cópia local vale.
 
         Raises:
-            ScraperError: Se a fonte não publica o arquivo (404) ou devolve uma página HTML.
-            requests.RequestException: Se o pedido falhar com outro erro HTTP, ou se a conexão
-                cair em todas as tentativas de uma rodada que quase não avançou.
+            ScraperError: Se a fonte não publica o arquivo (404), recusa o pedido ou devolve uma página HTML.
+            requests.RequestException: Se a conexão cair em todas as tentativas de uma rodada que quase não avançou.
         """
         retomada: dict[str, str] = {}
         while True:
@@ -125,7 +124,7 @@ class ArquivoScraper(BaseScraper):
                 self.logger.warning(f"A conexão caiu com {_tamanho(destino)} bytes de {url}; continuando dali")
         if r.status_code == 404:
             raise _NaoPublicado(f"{self._metodo}: {self.publicador} não publica {url} (HTTP 404). {dica_404}")
-        r.raise_for_status()
+        self._levantar_se_recusada(r)
         if _e_html(r):
             raise ScraperError(
                 f"{self._metodo}: {self.publicador} devolveu uma página HTML em vez de {url} "

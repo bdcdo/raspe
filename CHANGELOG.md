@@ -51,7 +51,7 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionada a exceção `raspe.CaptchaError`, levantada quando o portal pede captcha (hoje, em
   `receita.decisoes_drj()`). Ela não herda de `RateLimitError`, porque o captcha não passa com espera; a busca com
   vários termos para nela, e o que já foi coletado volta com aviso.
-- Adicionado `senado.discursos_arquivo()`, com o arquivo formatado (DOCX ou RTF) do texto de pronunciamentos do
+- Adicionado `senado.discursos_arquivo()`, com o arquivo formatado (em geral, DOCX ou RTF) do texto de pronunciamentos do
   Senado, em bytes, e `senado.reunioes_documentos()`, com o endereço da pauta ou do resultado da última reunião
   de uma comissão, pela API oficial de Dados Abertos (#29).
 - Adicionadas as comissões por tipo e as composições pela API oficial de Dados Abertos do Senado, um colegiado por
@@ -450,6 +450,9 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigido o erro das buscas que o site recusa (HTTP 4xx), que chegava como `requests.HTTPError`, em inglês e sem o
+  motivo, na página 2 em diante e, em algumas fontes, já na primeira. Agora é `raspe.APIError`, que `except ScraperError`
+  também pega, com o status e o que o site respondeu. Quem captura `requests.HTTPError` precisa trocar a exceção.
 - Corrigida a mensagem do parâmetro numérico fora do limite, que dizia só o tipo esperado: agora diz o mínimo ou o
   máximo aceito (#225).
 - Corrigido `camara.mesa()`, que omitia sem aviso as legislaturas sem Mesa na API. A 51ª (1999 a 2003) agora sai

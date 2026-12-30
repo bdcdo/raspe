@@ -18,7 +18,16 @@ from responses import matchers, registries
 
 from raspe.base_scraper import BaseScraper
 from raspe.exceptions import APIError, CaptchaError, RateLimitError, ScraperError
-from raspe.scrapers import ScraperCamaraProposicoes, ScraperIpea
+from raspe.scrapers import (
+    ScraperCamaraDeputados,
+    ScraperCamaraProposicoes,
+    ScraperCapes,
+    ScraperCFM,
+    ScraperFolha,
+    ScraperIpea,
+    ScraperPresidencia,
+    ScraperSenadoFederal,
+)
 
 
 class _DummyHTTPScraper(BaseScraper):
@@ -209,13 +218,28 @@ class TestRasparBuscaUnica:
             _DummyHTTPScraper().raspar(termo="x")
 
     @responses.activate(registry=registries.OrderedRegistry)
-    def test_pagina_com_4xx_levanta_http_error(self, mocker):
+    def test_pagina_com_4xx_levanta_api_error_com_o_motivo(self, mocker):
         mocker.patch("time.sleep")
         self._primeira_pagina_ok()
         responses.add(responses.GET, "http://example.com/api", body="proibido", status=403)
 
-        with pytest.raises(requests.HTTPError):
+        with pytest.raises(APIError, match=r"HTTP 403\): proibido") as erro:
             _DummyHTTPScraper().raspar(termo="x")
+        assert erro.value.status_code == 403
+
+    @pytest.mark.parametrize("classe", [
+        ScraperCamaraDeputados, ScraperCapes, ScraperCFM, ScraperFolha, ScraperIpea, ScraperPresidencia,
+        ScraperSenadoFederal,
+    ])
+    def test_pagina_1_com_4xx_levanta_api_error_com_o_comeco_do_corpo(self, classe):
+        """Nas fontes em HTML, a mensagem não leva a página de erro inteira."""
+        recusa = requests.Response()
+        recusa.status_code = 403
+        recusa._content = b"proibido" + b"." * 1000
+
+        with pytest.raises(APIError, match=r"HTTP 403\): proibido") as erro:
+            classe(debug=False)._find_n_pags(recusa)
+        assert len(str(erro.value)) < 400
 
     @responses.activate(registry=registries.OrderedRegistry)
     def test_pagina_com_erro_de_rede_levanta(self, mocker):
@@ -284,7 +308,7 @@ class TestRasparBuscaUnica:
         for corpo, status in (("<total>2</total><r>1</r>", 200), ("proibido", 403)):
             responses.add(responses.GET, "http://example.com/api", body=corpo, status=status)
         scraper = _DummyHTTPScraper(debug=False)
-        with pytest.raises(requests.HTTPError):
+        with pytest.raises(APIError):
             scraper.raspar(termo="x")
         assert not os.path.exists(scraper.download_path)
 

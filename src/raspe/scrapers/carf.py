@@ -19,11 +19,11 @@ import requests
 
 from ..api_scraper import DocumentoPorId, Rota
 from ..base_scraper import BaseScraper
-from ..corpo_json import TRECHO, exigir_json, ler_json
+from ..corpo_json import exigir_json, ler_json
 from ..exceptions import APIError, ValidationError
 from ..schemas.base import sem_caixa_nem_acento
 from ..schemas.carf import InputCarf, InputCarfInteiroTeor, OutputCarf, OutputCarfInteiroTeor
-from ..utils import montar_busca, nivel_de_pilha_fora_do_pacote
+from ..utils import formato_do_arquivo, montar_busca, nivel_de_pilha_fora_do_pacote
 
 URL_PORTAL = "https://acordaos.economia.gov.br"
 
@@ -43,21 +43,21 @@ def _aparado(texto: str | None) -> str | None:
 class _RecusaDoCarf(BaseScraper):
     """A leitura do erro da API do portal, igual na busca e nos PDFs."""
 
-    def _motivo_da_recusa(self, r0: requests.Response) -> str:
+    def _motivo_da_recusa(self, r0: requests.Response) -> Any:
         """O motivo, que a API do CARF dá em ``erro``; fora desse formato, o começo do corpo.
 
         Args:
             r0: Resposta de erro.
 
         Returns:
-            str: O motivo.
+            Any: O motivo.
         """
         try:
             erro = r0.json()['erro']
             detalhes = [f"{d['campo']}: {d['motivo']}" for d in erro.get('detalhes') or []]
             return "; ".join([erro['mensagem'], *detalhes])
         except (ValueError, KeyError, TypeError, AttributeError):
-            return r0.text[:TRECHO]
+            return super()._motivo_da_recusa(r0)
 
 
 class ScraperCarf(_RecusaDoCarf):
@@ -97,6 +97,7 @@ class ScraperCarf(_RecusaDoCarf):
     schema_saida = OutputCarf
     coluna_id = 'id'
     unidade = "acórdãos"
+    envia_json = True
 
     # O máximo da API.
     ITENS_POR_PAGINA = 100
@@ -238,7 +239,7 @@ class ScraperCarf(_RecusaDoCarf):
         return dict(query_real) if 'formato' in query_real else super()._set_query_atual(query_real, pag)
 
     def _set_r(self, query_atual: dict[str, Any]) -> requests.Response:
-        """Envia a consulta como JSON, à busca ou à exportação.
+        """Envia a consulta à busca ou à exportação.
 
         Args:
             query_atual: Corpo da consulta.
@@ -246,8 +247,9 @@ class ScraperCarf(_RecusaDoCarf):
         Returns:
             requests.Response: Resposta da API.
         """
-        url = f"{URL_PORTAL}/api/exportar" if 'formato' in query_atual else self.api_base
-        return self.session.post(url, json=query_atual, timeout=self.timeout)
+        if 'formato' in query_atual:
+            return self.session.post(f"{URL_PORTAL}/api/exportar", json=query_atual, timeout=self.timeout)
+        return super()._set_r(query_atual)
 
     def _find_n_pags(self, r0: requests.Response) -> int:
         """Conta as páginas pelo total que a API informa; a exportação é uma só.
@@ -418,8 +420,7 @@ class ScraperCarfInteiroTeor(_RecusaDoCarf, DocumentoPorId):
         if r0.status_code == 404:
             return 0
         self._levantar_se_recusada(r0)
-        # Os leitores de PDF aceitam o cabeçalho em qualquer ponto dos primeiros 1.024 bytes.
-        if b"%PDF-" not in _tirar_do_pgcopy(r0.content)[:1024]:
+        if formato_do_arquivo(_tirar_do_pgcopy(r0.content)) != "pdf":
             raise APIError(
                 f"{self.nome_buscador}: a resposta de {self._url} não é um PDF inteiro ({len(r0.content)} bytes), "
                 f"e a coleta parou. Começo do corpo: {r0.content[:60]!r}",

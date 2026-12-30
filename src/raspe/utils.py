@@ -304,6 +304,27 @@ def avaliar_busca(texto: str, aparece: Callable[[str], bool]) -> bool:
     return avaliar_grupo()
 
 
+# Começo do arquivo -> formato. O DOC é um contêiner OLE2, e o DOCX, um ZIP.
+_COMECOS_DE_ARQUIVO = {b"%PDF-": "pdf", b"PK\x03\x04": "zip", b"\xd0\xcf\x11\xe0": "doc", b"{\\rtf": "rtf"}
+FORMATOS_DE_ARQUIVO = (*_COMECOS_DE_ARQUIVO.values(), "docx")
+
+
+def formato_do_arquivo(corpo: bytes) -> str | None:
+    """O formato de um arquivo, visto no conteúdo.
+
+    Args:
+        corpo: O arquivo inteiro.
+
+    Returns:
+        str | None: Um de ``FORMATOS_DE_ARQUIVO``; ``None`` se não é nenhum deles.
+    """
+    formato = next((nome for comeco, nome in _COMECOS_DE_ARQUIVO.items() if corpo.startswith(comeco)), None)
+    if formato == "zip" and b"word/document" in corpo:  # Parte do Word 365 grava word/document2.xml.
+        return "docx"
+    # Os leitores de PDF aceitam o cabeçalho em qualquer ponto dos primeiros 1.024 bytes.
+    return formato or ("pdf" if b"%PDF-" in corpo[:1024] else None)
+
+
 def remove_duplicates(df: pd.DataFrame) -> pd.DataFrame:
     """Junta as linhas de mesmo ``link`` numa só, com os termos de busca separados por vírgula.
 

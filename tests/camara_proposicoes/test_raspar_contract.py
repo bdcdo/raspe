@@ -428,7 +428,7 @@ class TestErros:
             match=[_QUERY_TELEMEDICINA],
         )
 
-        padrao = rf"CAMARA_PROPOSICOES: a API recusou a consulta \(HTTP 400\): {re.escape(detalhe)}"
+        padrao = rf"a fonte recusou a consulta \(HTTP 400\): {re.escape(detalhe)}"
         with pytest.raises(APIError, match=padrao) as erro:
             scraper.raspar(pesquisa="telemedicina")
         assert erro.value.status_code == 400
@@ -438,7 +438,7 @@ class TestErros:
         """Outro 4xx (bloqueio do gateway, por exemplo) também sai como ``APIError``, com o corpo da resposta."""
         responses.add(responses.GET, API_URL, status=403, body="acesso negado", match=[_QUERY_TELEMEDICINA])
 
-        with pytest.raises(APIError, match=r"a API recusou a consulta \(HTTP 403\): acesso negado"):
+        with pytest.raises(APIError, match=r"a fonte recusou a consulta \(HTTP 403\): acesso negado"):
             scraper.raspar(pesquisa="telemedicina")
 
     @responses.activate

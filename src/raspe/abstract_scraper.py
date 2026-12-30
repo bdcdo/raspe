@@ -532,9 +532,9 @@ class AbstractScraper(ABC):
                 rate limit (429) persistente.
             CaptchaError: Se o portal pedir captcha, nos raspadores que detectam isso.
             APIError: Nos raspadores HTTP, se alguma requisição esbarrar em erro de
-                servidor (5xx) persistente.
+                servidor (5xx) persistente ou se a fonte recusar a consulta (4xx).
             requests.RequestException: Nos raspadores HTTP, se uma página falhar
-                com outro erro HTTP ou de rede.
+                com erro de rede.
             ScraperError: Se a resposta inicial não for uma página de resultados
                 (manutenção ou verificação anti-robô, nos raspadores que detectam isso),
                 se nenhuma página baixada render resultados ou, nos raspadores com
