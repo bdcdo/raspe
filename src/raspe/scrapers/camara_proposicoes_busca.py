@@ -172,7 +172,7 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
         """Avisa se a busca do site estourou o tempo ou falhou em parte da base."""
         if corpo.get('timed_out') or (corpo.get('_shards') or {}).get('failed'):
             warnings.warn(
-                f"{self.nome_buscador}: o site avisou que não procurou na base inteira, e o resultado pode estar "
+                f"{self._metodo}: o site avisou que não procurou na base inteira, e o resultado pode estar "
                 "incompleto. Rode a busca de novo.",
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )
