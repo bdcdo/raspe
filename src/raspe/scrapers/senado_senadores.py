@@ -3,14 +3,14 @@
 Tabelas que se cruzam pelo código do senador (``codigo_parlamentar`` nas listas,
 ``id_senador`` nas demais):
 
-- ``raspe.senado_senadores()``: os senadores em exercício hoje;
-- ``raspe.senado_senadores_afastados()``: os senadores afastados hoje;
-- ``raspe.senado_senadores_legislatura()``: os senadores com mandato numa legislatura;
-- ``raspe.senado_senadores_detalhes()``: dados pessoais e de contato;
-- ``raspe.senado_senadores_profissoes()``, ``senado_senadores_mandatos()``,
-  ``senado_senadores_licencas()``, ``senado_senadores_historico_academico()``,
-  ``senado_senadores_filiacoes()``, ``senado_senadores_comissoes()`` e
-  ``senado_senadores_cargos()``.
+- ``senado.senadores()``: os senadores em exercício hoje;
+- ``senado.senadores_afastados()``: os senadores afastados hoje;
+- ``senado.senadores_legislatura()``: os senadores com mandato numa legislatura;
+- ``senado.senadores_detalhes()``: dados pessoais e de contato;
+- ``senado.senadores_profissoes()``, ``senado.senadores_mandatos()``,
+  ``senado.senadores_licencas()``, ``senado.senadores_historico_academico()``,
+  ``senado.senadores_filiacoes()``, ``senado.senadores_comissoes()`` e
+  ``senado.senadores_cargos()``.
 
 Todas as rotas são XML convertido: os números chegam como texto, o registro único
 chega como objeto e a coleção vazia some da resposta (código de senador
@@ -18,8 +18,9 @@ inexistente devolve 200 só com os metadados, e a tabela sai vazia).
 
 Exemplo:
     >>> import raspe
-    >>> senadores = raspe.senado_senadores_legislatura().raspar(legislatura=57, uf="SP")
-    >>> mandatos = raspe.senado_senadores_mandatos().raspar(id_senador=list(senadores["codigo_parlamentar"]))
+    >>> senado = raspe.scraper("senado")
+    >>> senadores = senado.senadores_legislatura(legislatura=57, uf="SP")
+    >>> mandatos = senado.senadores_mandatos(id_senador=list(senadores["codigo_parlamentar"]))
 """
 
 from ..api_scraper import AAAAMMDD, FILTROS_DE_DATA, Rota, SenadoAPIScraper

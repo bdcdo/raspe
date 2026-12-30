@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.drj().raspar()``: atos decisórios da Receita Federal."""
+"""Schemas de ``receita.decisoes_drj()``: atos decisórios da Receita Federal."""
 
 import re
 

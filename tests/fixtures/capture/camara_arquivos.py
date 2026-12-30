@@ -1,4 +1,4 @@
-"""Script ad-hoc para capturar samples dos arquivos de dados abertos da Câmara (``raspe.camara_arquivos()``).
+"""Script ad-hoc para capturar samples dos arquivos de dados abertos da Câmara (``camara.arquivos()``).
 
 Faz requisições reais, fora do CI, a partir da raiz do repositório:
 

@@ -1,4 +1,4 @@
-"""Guarda do catálogo de ``raspe.camara_arquivos()``, no lugar do schema de saída.
+"""Guarda do catálogo de ``camara.arquivos()``, no lugar do schema de saída.
 
 Sem schema de saída, o que pode mudar em silêncio é o catálogo: a Câmara publica um arquivo
 novo, tira um ou muda o endereço. Os testes ``integration`` comparam

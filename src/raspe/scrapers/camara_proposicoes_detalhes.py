@@ -1,16 +1,16 @@
 """Tabelas por proposição da Câmara dos Deputados pela API oficial de Dados Abertos.
 
-Cinco tabelas, que se cruzam com ``raspe.camara_proposicoes()`` pela coluna
+Cinco tabelas, que se cruzam com ``camara.proposicoes()`` pela coluna
 ``id_proposicao`` (o ``id`` da lista):
 
-- ``raspe.camara_proposicoes_detalhes()``: os detalhes e o status atual;
-- ``raspe.camara_proposicoes_autores()``: os autores;
-- ``raspe.camara_proposicoes_relacionadas()``: as proposições relacionadas
+- ``camara.proposicoes_detalhes()``: os detalhes e o status atual;
+- ``camara.proposicoes_autores()``: os autores;
+- ``camara.proposicoes_relacionadas()``: as proposições relacionadas
   (pareceres, requerimentos, apensadas...);
-- ``raspe.camara_proposicoes_temas()``: as áreas temáticas;
-- ``raspe.camara_proposicoes_tramitacoes()``: o histórico de tramitação.
+- ``camara.proposicoes_temas()``: as áreas temáticas;
+- ``camara.proposicoes_tramitacoes()``: o histórico de tramitação.
 
-As votações de uma proposição estão em ``raspe.camara_votacoes().raspar(id_proposicao=...)``.
+As votações de uma proposição estão em ``camara.votacoes(id_proposicao=...)``.
 
 Regras da API, vistas ao vivo em 2026-12-23:
 
@@ -24,8 +24,9 @@ Regras da API, vistas ao vivo em 2026-12-23:
 
 Exemplo:
     >>> import raspe
-    >>> proposicoes = raspe.camara_proposicoes().raspar(pesquisa="telemedicina", ano=2020)
-    >>> autores = raspe.camara_proposicoes_autores().raspar(id_proposicao=list(proposicoes["id"]))
+    >>> camara = raspe.scraper("camara")
+    >>> proposicoes = camara.proposicoes(pesquisa="telemedicina", ano=2020)
+    >>> autores = camara.proposicoes_autores(id_proposicao=list(proposicoes["id"]))
 """
 
 from collections.abc import Iterator

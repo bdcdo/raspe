@@ -1,14 +1,14 @@
 """Script ad-hoc para capturar samples dos grupos interparlamentares da Câmara (API de Dados Abertos).
 
-Cobre ``raspe.camara_grupos()``, ``camara_grupos_detalhes()``,
-``camara_grupos_historico()`` e ``camara_grupos_membros()``. Faz requisições
+Cobre ``camara.grupos()``, ``camara.grupos_detalhes()``,
+``camara.grupos_historico()`` e ``camara.grupos_membros()``. Faz requisições
 reais, fora do CI, a partir da raiz do repositório:
 
     uv run python -m tests.fixtures.capture.camara_grupos
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.camara_grupos --saida "$saida"
 
-Sem ``--saida``, os samples vão para ``tests/camara_grupos/samples/<fábrica>/`` e
+Sem ``--saida``, os samples vão para ``tests/camara_grupos/samples/<tabela>/`` e
 sobrescrevem os commitados.
 
 O sample guarda só o corpo. Os totais do header ``X-Total-Count`` são de 23/12/2026:

@@ -1,47 +1,41 @@
-"""Testes unitários para a função `scraper()` do scraper_manager.
+"""Testes de ``raspe.scraper()``, que acha o órgão pelo nome do módulo em ``raspe.orgaos``.
 
-A função resolve o nome da fonte ("PRESIDENCIA", "IPEA", ...) pela factory
-pública de `raspe`. Os construtores não fazem rede.
+Os construtores não fazem rede.
 """
 
 import pytest
 
-from raspe.schemas.documentacao import fabricas_por_raspador
-from raspe.scraper_manager import _FABRICAS, scraper
-from raspe.scrapers.presidencia import ScraperPresidencia
+from raspe.orgao import Orgao
+from raspe.orgaos.camara import Camara
+from raspe.orgaos.presidencia import Presidencia
+from raspe.scraper_manager import classe_do_orgao, nomes_dos_orgaos, scraper
 
 
-class TestScraperFactory:
-    def test_kwargs_repassados_ao_construtor(self):
-        instance = scraper("ans", headless=False)
-        assert instance._headless is False
+def test_devolve_o_objeto_do_orgao():
+    assert isinstance(scraper("camara"), Camara)
 
-    def test_nome_case_insensitive(self):
-        """A função normaliza o nome com .upper(), aceitando minúsculas/misturas."""
-        assert isinstance(scraper("Presidencia"), ScraperPresidencia)
 
-    def test_nome_invalido_levanta_value_error(self):
-        with pytest.raises(ValueError, match="Buscador 'desconhecido' ainda não é suportado"):
-            scraper("desconhecido")
+def test_nome_nao_diferencia_maiusculas():
+    assert isinstance(scraper("Presidencia"), Presidencia)
 
-    def test_erro_lista_todas_as_fontes_suportadas(self):
-        """A mensagem enumera todas as fontes, em ordem alfabética.
 
-        Conferir só uma fonte deixaria passar uma lista cortada; o conjunto de
-        fontes é travado em `test_fontes_sao_as_factories_publicas`.
-        """
-        with pytest.raises(ValueError) as exc:
-            scraper("desconhecido")
-        listadas = str(exc.value).split("Disponíveis: ", 1)[1].removesuffix(".").split(", ")
-        assert listadas == sorted(_FABRICAS)
+@pytest.mark.parametrize("nome", ["desconhecido", "camara_votos", "__init__", ""])
+def test_nome_invalido_levanta_value_error_com_a_lista(nome):
+    with pytest.raises(ValueError, match=f"'{nome}' não existe no raspe") as erro:
+        scraper(nome)
+    listados = str(erro.value).split("Disponíveis: ", 1)[1].removesuffix(".").split(", ")
+    assert listados == nomes_dos_orgaos()
+    assert {"camara", "senado", "cfm"} <= set(listados)
 
-    def test_fontes_sao_as_factories_publicas(self):
-        """Só as funções que devolvem raspador são fontes: utilitário e exceção de `raspe.__all__` ficam fora."""
-        esperado = {fabrica.upper() for fabricas in fabricas_por_raspador().values() for fabrica in fabricas}
-        assert set(_FABRICAS) == esperado
 
-    @pytest.mark.parametrize("fonte", sorted(_FABRICAS))
-    def test_fonte_devolve_o_raspador_de_mesmo_nome(self, fonte):
-        """O nome que a classe dá ao logger confere com o da fonte, e acusa factory que devolve a classe errada."""
-        kwargs = {"api_key": "chave-de-teste"} if fonte == "NYT" else {}
-        assert scraper(fonte, **kwargs).logger.name.upper() == f"RASPE.{fonte}"
+def test_opcao_desconhecida_levanta_type_error():
+    with pytest.raises(TypeError, match="headless"):
+        scraper("camara", headless=False)
+
+
+@pytest.mark.parametrize("nome", nomes_dos_orgaos())
+def test_cada_modulo_define_um_orgao_com_coletas_e_docstring(nome):
+    classe = classe_do_orgao(nome)
+    assert issubclass(classe, Orgao)
+    assert classe.__doc__
+    assert classe.coletas()

@@ -1,52 +1,66 @@
-"""Factory que resolve um raspador a partir do nome da fonte.
+"""Acha o objeto de um órgão pelo nome, em :mod:`raspe.orgaos`."""
 
-Permite escolher a fonte dinamicamente, a partir de uma string.
-É uma alternativa às factories de `raspe` (`raspe.cfm()`, `raspe.ans()`, ...),
-útil quando o nome da fonte vem de configuração ou entrada do usuário.
-"""
-
-from collections.abc import Callable
+import importlib
+import inspect
+import pkgutil
 from typing import Any
 
-import raspe
-
-from .abstract_scraper import AbstractScraper
-
-# Nome da fonte (em maiúsculas) para a factory pública de mesmo nome. Factory é a função de
-# `raspe.__all__` definida no próprio `raspe/__init__.py`: utilitários e exceções vêm de outros módulos.
-_FABRICAS: dict[str, Callable[..., AbstractScraper]] = {
-    nome.upper(): getattr(raspe, nome)
-    for nome in raspe.__all__
-    if getattr(raspe, nome).__module__ == raspe.__name__
-}
+import raspe.orgaos
+from raspe.orgao import Orgao
 
 
-def scraper(nome_buscador: str, **kwargs: Any) -> AbstractScraper:
-    """Retorna o raspador correspondente à fonte solicitada.
-
-    Args:
-        nome_buscador: Nome da fonte, sem diferenciar maiúsculas de minúsculas
-            (ex.: "CFM", "cfm", "Folha").
-        **kwargs: Repassados ao construtor do raspador (ex.: `api_key` para o
-            NYT, `headless` para os raspadores com navegador).
+def nomes_dos_orgaos() -> list[str]:
+    """Lista os nomes que :func:`scraper` aceita: os módulos de :mod:`raspe.orgaos`.
 
     Returns:
-        AbstractScraper: Instância do raspador correspondente.
+        Nomes em ordem alfabética.
+    """
+    return sorted(info.name for info in pkgutil.iter_modules(raspe.orgaos.__path__))
+
+
+def classe_do_orgao(nome: str) -> type[Orgao]:
+    """Acha a classe de um órgão, sem instanciá-la.
+
+    Args:
+        nome: Nome do órgão, sem diferenciar maiúsculas de minúsculas.
+
+    Returns:
+        A subclasse de :class:`raspe.orgao.Orgao` definida em ``raspe/orgaos/<nome>.py``.
 
     Raises:
-        ValueError: Se a fonte não for suportada.
+        ValueError: Se não houver órgão com esse nome.
+    """
+    disponiveis = nomes_dos_orgaos()
+    if nome.lower() not in disponiveis:
+        raise ValueError(f"Órgão ou fonte '{nome}' não existe no raspe. Disponíveis: {', '.join(disponiveis)}.")
+    modulo = importlib.import_module(f"{raspe.orgaos.__name__}.{nome.lower()}")
+    [classe] = [
+        classe for _, classe in inspect.getmembers(modulo, inspect.isclass)
+        if issubclass(classe, Orgao) and classe.__module__ == modulo.__name__
+    ]
+    return classe
+
+
+# Devolve Any, e não Orgao, para o verificador de tipos de quem usa não recusar os métodos de cada
+# órgão. Uma overload por órgão os tiparia, mas faria deste arquivo um que toda fonte nova edita. Quem
+# quer o tipo importa a classe: ``from raspe.orgaos.camara import Camara``.
+def scraper(nome: str, **kwargs: Any) -> Any:
+    """Cria o objeto de um órgão ou fonte, com um método por coleta.
+
+    Args:
+        nome: Nome do órgão ou da fonte, sem diferenciar maiúsculas de minúsculas (ex.: "camara").
+        **kwargs: Opções do objeto: ``debug``, ``download_path``, ``timeout``, ``sleep_time`` e ``max_retries``
+            (ver :class:`raspe.orgao.Orgao`), ``api_key`` no NYT e ``headless`` nas fontes com navegador.
+
+    Returns:
+        O objeto do órgão, como :class:`raspe.orgaos.camara.Camara` para ``"camara"``.
+
+    Raises:
+        ValueError: Se não houver órgão ou fonte com esse nome.
+        TypeError: Se o órgão não aceitar uma das opções.
 
     Examples:
-        >>> scraper("CFM").raspar(pesquisa="doença rara")  # doctest: +SKIP
-        >>> scraper("ans", headless=False)  # doctest: +SKIP
+        >>> camara = raspe.scraper("camara")
+        >>> df = camara.proposicoes(pesquisa="telemedicina", ano=2020)  # doctest: +SKIP
     """
-
-    try:
-        fabrica = _FABRICAS[nome_buscador.upper()]
-    except KeyError as exc:
-        suportados = ", ".join(sorted(_FABRICAS))
-        raise ValueError(
-            f"Buscador '{nome_buscador}' ainda não é suportado. Disponíveis: {suportados}."
-        ) from exc
-
-    return fabrica(**kwargs)
+    return classe_do_orgao(nome)(**kwargs)

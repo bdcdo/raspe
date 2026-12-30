@@ -7,7 +7,8 @@ o raspador coleta apenas os metadados da página pública de busca.
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.capes().raspar(pesquisa="natjus")
+    >>> capes = raspe.scraper("capes")
+    >>> df = capes.periodicos(pesquisa="natjus")
     >>> df[["titulo", "autores", "ano", "revista"]].head()
 """
 

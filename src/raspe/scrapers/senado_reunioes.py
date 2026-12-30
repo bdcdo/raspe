@@ -2,11 +2,11 @@
 
 Duas tabelas:
 
-- ``raspe.senado_reunioes()``: as reuniões de comissão de um período (``data_inicio``,
+- ``senado.reunioes()``: as reuniões de comissão de um período (``data_inicio``,
   ``data_fim``) ou de códigos dados (``id_reuniao``), uma por linha, com o mesmo registro
   nas duas rotas. Cruza com as comissões pelo código do colegiado
-  (``colegiado_criador_codigo``, o ``codigo`` de ``raspe.senado_comissoes()``);
-- ``raspe.senado_reunioes_documentos()``: o endereço da pauta ou do resultado da última
+  (``colegiado_criador_codigo``, o ``codigo`` de ``senado.comissoes()``);
+- ``senado.reunioes_documentos()``: o endereço da pauta ou do resultado da última
   reunião de uma comissão.
 
 Regras da API, vistas ao vivo em 2026-12-24:
@@ -31,15 +31,16 @@ Regras da API, vistas ao vivo em 2026-12-24:
   PDF em ``Location``, ou 404 sem corpo se a comissão ou o documento não existe (vista em
   2026-12-26). A sigla diferencia maiúsculas (``CEsp`` responde, ``CESP`` é 404). O raspe
   devolve o endereço e não baixa o PDF. O endereço dos documentos das demais reuniões está
-  nas colunas ``url_*`` de ``raspe.senado_reunioes()``.
+  nas colunas ``url_*`` de ``senado.reunioes()``.
 - Os requerimentos de CPI (``/comissao/cpi/{sigla}/requerimentos``) responderam 200 sem
   corpo nas duas CPIs em atividade e 400 nas encerradas: ficam de fora (ver
   ``EXCLUIDOS`` no teste de cobertura).
 
 Exemplo:
     >>> import raspe
-    >>> reunioes = raspe.senado_reunioes().raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
-    >>> raspe.senado_reunioes().raspar(id_reuniao=[12437, 13159])
+    >>> senado = raspe.scraper("senado")
+    >>> reunioes = senado.reunioes(data_inicio="2024-11-01", data_fim="2024-11-30")
+    >>> senado.reunioes(id_reuniao=[12437, 13159])
 """
 
 import json

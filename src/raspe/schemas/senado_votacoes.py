@@ -1,7 +1,7 @@
 """Schemas das votações do Senado na API de Dados Abertos.
 
-Servem a ``raspe.senado_votacoes()``, ``raspe.senado_votacoes_comissao()`` e
-``raspe.senado_orientacoes()``. As tabelas não têm busca por termo: a coluna do
+Servem a ``senado.votacoes()``, ``senado.votacoes_comissao()`` e
+``senado.orientacoes()``. As tabelas não têm busca por termo: a coluna do
 id pedido diz de onde veio cada linha.
 """
 
@@ -32,7 +32,7 @@ class InputSenadoVotacoes(AnoMixin, IntervaloDatasMixin):
         5672,
     )
     id_processo: int | list[int] | None = campo_de_ids(
-        "Processo votado (o `id` de `raspe.senado_processos()`).", 8503515
+        "Processo votado (o `id` de `senado.processos()`).", 8503515
     )
     codigo_sessao: int | list[int] | None = campo_de_ids("Sessão do Plenário em que as votações ocorreram.", 412080)
     codigo_materia: int | None = Field(
@@ -63,7 +63,7 @@ class InputSenadoVotacoesComissao(IntervaloDatasMixin):
         "Sigla da comissão (CCJ, CAE, CAS...).", "CCJ"
     )
     materia: TextoMaiusculo | list[TextoMaiusculo] | None = campo_de_ids(
-        "Matéria votada, como `SIGLA NÚMERO/ANO` (a `identificacao` de `raspe.senado_processos()`).", "PEC 45/2019"
+        "Matéria votada, como `SIGLA NÚMERO/ANO` (a `identificacao` de `senado.processos()`).", "PEC 45/2019"
     )
 
 
@@ -94,7 +94,7 @@ class OutputSenadoVotacoes(OutputRaiz):
         examples=["Votação nominal da Emenda nº 803 (Substitutivo)"],
     )
     ementa: str = Field(description="Ementa da proposição votada.", examples=["Altera o Sistema Tributário Nacional."])
-    id_processo: int = Field(description="Processo votado (o `id` de `raspe.senado_processos()`).",
+    id_processo: int = Field(description="Processo votado (o `id` de `senado.processos()`).",
                              examples=[8503515])
     identificacao: str = Field(description="Sigla, número e ano da proposição.", examples=["PEC 45/2019"])
     informe_legislativo_casa_colegiado: str | None = Field(
@@ -220,7 +220,7 @@ class OutputSenadoOrientacoes(OutputRaiz):
     codigo_votacao_sve: int = Field(description="Código da votação no sistema eletrônico de votação.",
                                     examples=[10646])
     sequencial_votacao: int = Field(description="Sequencial da votação (o `sequencial_votacao` de "
-                                    "`raspe.senado_votacoes()`).", examples=[4199])
+                                    "`senado.votacoes()`).", examples=[4199])
     descricao_votacao: str | None = Field(
         description="O que foi votado, ou nulo.", examples=["Escolha da Senhora GILDA MOTTA SANTOS NEVES"]
     )

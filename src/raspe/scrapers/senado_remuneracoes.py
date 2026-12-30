@@ -2,8 +2,8 @@
 
 Duas tabelas, por mês (``ano`` e ``mes``, que aceita lista):
 
-- ``raspe.senado_remuneracoes()``: a remuneração de cada pessoa na folha do mês.
-- ``raspe.senado_horas_extras()``: as horas extras pagas no mês, com os dias em que foram feitas.
+- ``senado.remuneracoes()``: a remuneração de cada pessoa na folha do mês.
+- ``senado.horas_extras()``: as horas extras pagas no mês, com os dias em que foram feitas.
 
 Regras da API, vistas em 2026-12-24:
 

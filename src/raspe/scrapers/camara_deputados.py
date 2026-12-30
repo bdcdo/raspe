@@ -1,23 +1,24 @@
 """Deputados e despesas da Câmara dos Deputados pela API oficial de Dados Abertos.
 
 Tabelas que se cruzam pelo identificador do deputado (``id`` em
-``camara_deputados()``, ``id_deputado`` nas demais):
+``camara.deputados()``, ``id_deputado`` nas demais):
 
-- ``raspe.camara_deputados()``: a lista de deputados, por legislatura, período,
+- ``camara.deputados()``: a lista de deputados, por legislatura, período,
   UF, partido, sexo ou nome;
-- ``raspe.camara_deputados_detalhes()``: os dados pessoais e o último status;
-- ``raspe.camara_despesas()``: as despesas da cota parlamentar;
-- ``raspe.camara_deputados_frentes()``, ``camara_deputados_historico()``,
-  ``camara_deputados_mandatos_externos()``, ``camara_deputados_ocupacoes()``,
-  ``camara_deputados_orgaos()`` e ``camara_deputados_profissoes()``.
+- ``camara.deputados_detalhes()``: os dados pessoais e o último status;
+- ``camara.deputados_despesas()``: as despesas da cota parlamentar;
+- ``camara.deputados_frentes()``, ``camara.deputados_historico()``,
+  ``camara.deputados_mandatos_externos()``, ``camara.deputados_ocupacoes()``,
+  ``camara.deputados_orgaos()`` e ``camara.deputados_profissoes()``.
 
 A classe da lista se chama ``ScraperCamaraListaDeputados`` porque
-``ScraperCamaraDeputados`` já é o raspador de legislação de ``raspe.camara()``.
+``ScraperCamaraDeputados`` já é o raspador de legislação de ``camara.legislacao()``.
 
 Exemplo:
     >>> import raspe
-    >>> deputados = raspe.camara_deputados().raspar(id_legislatura=57, sigla_uf="PB")
-    >>> despesas = raspe.camara_despesas().raspar(id_deputado=list(deputados["id"].unique()), ano=2024)
+    >>> camara = raspe.scraper("camara")
+    >>> deputados = camara.deputados(id_legislatura=57, sigla_uf="PB")
+    >>> despesas = camara.deputados_despesas(id_deputado=list(deputados["id"].unique()), ano=2024)
 """
 
 from typing import Any
@@ -163,7 +164,7 @@ class ScraperCamaraDespesas(CamaraAPIScraper):
         kwargs = super()._validar_parametros(**kwargs)
         if kwargs.get('ano') is not None and kwargs.get('id_legislatura') is None and kwargs['ano'] < 1951:
             raise ValidationError(
-                f"{type(self).__name__}.raspar(): para 'ano' anterior a 1951, passe também 'id_legislatura' (o "
+                f"{self._metodo}: para 'ano' anterior a 1951, passe também 'id_legislatura' (o "
                 "raspador só sabe a legislatura de cada ano a partir de 1951)."
             )
         return kwargs

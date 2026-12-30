@@ -1,7 +1,7 @@
 """Contratos offline das tabelas por votação da Câmara: detalhes, votos e orientações.
 
-``raspe.camara_votacoes_detalhes()``, ``raspe.camara_votos()`` e
-``raspe.camara_orientacoes()`` pedem ``/votacoes/{id}``, ``/votacoes/{id}/votos``
+``camara.votacoes_detalhes()``, ``camara.votos()`` e
+``camara.orientacoes()`` pedem ``/votacoes/{id}``, ``/votacoes/{id}/votos``
 e ``/votacoes/{id}/orientacoes``: uma resposta por votação, sem paginação.
 Samples reais de ``tests/fixtures/capture/camara_votacoes.py``.
 """
