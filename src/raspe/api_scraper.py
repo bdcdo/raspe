@@ -122,6 +122,8 @@ class Rota:
             API devolve só uma janela padrão (o ano corrente, os últimos meses), sem
             avisar, e ``raspar()`` recusa a busca. Cada um tem de estar em ``filtros`` ou
             no caminho.
+        sem_nenhum: O que acontece sem nenhum filtro de ``exige_um_de``, para a mensagem do
+            erro, onde o motivo não é a janela padrão.
         corpo_vazio_sem_registros: A API responde 200 sem corpo quando não há
             registro (reunião de comissão inexistente, sessão plenária sem pauta):
             a consulta sai sem linhas. Nas demais rotas, o corpo vazio é erro.
@@ -169,6 +171,7 @@ class Rota:
     formato_data: str = "%Y-%m-%d"
     dispensam_periodo: tuple[str, ...] = ()
     exige_um_de: tuple[str, ...] = ()
+    sem_nenhum: str = "a API devolve só uma janela padrão, sem avisar que cortou o resultado"
     corpo_vazio_sem_registros: bool = False
     padrao_id: str | None = None
     formatos: dict[str, str] = field(default_factory=dict)
@@ -476,6 +479,9 @@ class APIScraper(BaseScraper):
     # Máximo de itens por página que a Câmara aceita.
     ITENS_POR_PAGINA = 100
 
+    #: Chave da resposta com a lista de registros (a da Câmara).
+    CHAVE_DA_LISTA: ClassVar[str] = 'dados'
+
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Tira as colunas de id de ``colunas``: o parser não as lê, :meth:`_coletar` as acrescenta.
 
@@ -662,8 +668,7 @@ class APIScraper(BaseScraper):
             *outros, ultimo = [f"'{nome}'" for nome in rota.exige_um_de]
             nomes = f"{', '.join(outros)} ou {ultimo}" if outros else ultimo
             raise ValidationError(
-                f"{metodo} precisa de {nomes} {onde}: sem nenhum deles, a API devolve só uma janela padrão, sem "
-                "avisar que cortou o resultado."
+                f"{metodo} precisa de {nomes} {onde}: sem nenhum deles, {rota.sem_nenhum}."
             )
         if rota.exige_periodo and not rota.periodo_livre(kwargs) and not kwargs.get('data_inicio'):
             livres = f" ou um destes filtros: {list(rota.dispensam_periodo)}" if rota.dispensam_periodo else ""
@@ -842,6 +847,18 @@ class APIScraper(BaseScraper):
         self._url = self.api_raiz + caminho.format(**{
             nome: quote(str(valor), safe="/" if nome in grupos else "") for nome, valor in no_caminho.items()
         })
+        return self._montar_query(rota, valores)
+
+    def _montar_query(self, rota: Rota, valores: dict[str, Any]) -> dict[str, Any]:
+        """Junta os parâmetros fixos da rota, os filtros com valor e, na rota paginada, o tamanho da página.
+
+        Args:
+            rota: A rota da consulta.
+            valores: Parâmetros de ``raspar()``, com as datas já no formato da API.
+
+        Returns:
+            dict: Parâmetros comuns a todas as páginas da consulta.
+        """
         query: dict[str, Any] = dict(rota.fixos)
         # Vai todo filtro com valor, também o 0: periodo_livre conta o filtro presente, e tirá-lo da query
         # devolveria a janela padrão da API sem o filtro.
@@ -867,7 +884,7 @@ class APIScraper(BaseScraper):
         return dict(query_real)
 
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
-        """Os registros de uma resposta: a lista em ``dados`` (Câmara); um objeto só vira lista de um.
+        """Os registros de uma resposta: a lista em :attr:`CHAVE_DA_LISTA`; um objeto só vira lista de um.
 
         As tabelas do Senado, cuja resposta tem outra forma, herdam de :class:`SenadoAPIScraper`.
 
@@ -878,14 +895,15 @@ class APIScraper(BaseScraper):
             list[dict]: Um dicionário por registro.
 
         Raises:
-            APIError: Se a resposta não tiver a lista (ou o objeto) em ``dados``.
+            APIError: Se a resposta não tiver a lista (ou o objeto) na chave.
         """
-        dados = corpo.get('dados') if isinstance(corpo, dict) else None
+        dados = corpo.get(self.CHAVE_DA_LISTA) if isinstance(corpo, dict) else None
         if isinstance(dados, dict):
             return [dados]
         if not isinstance(dados, list):
             raise APIError(
-                f"{self.nome_buscador}: a resposta de {self._url} não traz a lista 'dados', e a coleta parou. "
+                f"{self.nome_buscador}: a resposta de {self._url} não traz a lista {self.CHAVE_DA_LISTA!r}, "
+                "e a coleta parou. "
                 f"Começo do corpo: {str(corpo)[:TRECHO]}"
             )
         return dados
@@ -958,10 +976,12 @@ class APIScraper(BaseScraper):
         return pasta
 
     def _gravar_pagina(self, r: requests.Response, arquivo: str) -> Any:
-        """Grava a página e guarda os registros dela, achatados, para :meth:`_planos_da_pagina`."""
+        """Grava a página e, se há total a conferir, guarda os registros dela, achatados, para não a reler."""
         corpo = super()._gravar_pagina(r, arquivo)
         if self.type == 'JSON':
-            self._planos[arquivo] = [achatar(item) for item in self._itens(corpo)]
+            itens = self._itens(corpo)
+            if self._total_esperado is not None:
+                self._planos[arquivo] = [achatar(item) for item in itens]
         return corpo
 
     def _planos_da_pagina(self, path: str) -> list[dict[str, Any]]:
@@ -1160,6 +1180,15 @@ class CamaraAPIScraper(APIScraper):
     """
 
     api_raiz = API_CAMARA
+
+    def _pedir_a(self, raspador: BaseScraper, **parametros: Any) -> pd.DataFrame:
+        """Coleta com outro raspador da Câmara, com a sessão, o ritmo e a pasta de downloads deste."""
+        for atributo in (
+            'session', 'timeout', 'max_retries', 'max_retry_after', 'sleep_time', '_intervalo',
+            '_download_path', '_raiz_temporaria',
+        ):
+            setattr(raspador, atributo, getattr(self, atributo))
+        return raspador.raspar(**parametros)
 
 
 def _anos(inicio: str, fim: str) -> list[tuple[str, str]]:

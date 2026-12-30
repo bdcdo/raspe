@@ -27,6 +27,7 @@ from raspe.api_scraper import APIScraper
 from raspe.arquivo_scraper import ArquivosEmCacheScraper
 from raspe.scrapers.camara_arquivos import ScraperCamaraArquivos
 from raspe.scrapers.capes_docentes import ScraperCapesDocentes
+from raspe.scrapers.corteidh import ScraperCorteIDH
 from tests.schemas.test_schema_coverage import ENTRADAS
 
 
@@ -102,6 +103,8 @@ SOBRESCRITAS: dict[type[AbstractScraper], tuple[str, set[str]]] = {
     ArquivosEmCacheScraper: ("_coletar", {"paginas"}),
     # Busca por ano, e não por data.
     ScraperCapesDocentes: ("_anos_da_busca", {"data_inicio", "data_fim"}),
+    # As duas listas vêm inteiras, uma página cada.
+    ScraperCorteIDH: ("_download_data", {"paginas"}),
 }
 
 

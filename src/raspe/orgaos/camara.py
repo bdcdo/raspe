@@ -30,10 +30,24 @@ class Camara(Orgao):
 
         Lista projetos de lei, PECs, requerimentos e demais proposições, tenham
         virado norma ou não. Para a legislação já publicada, use ``camara.legislacao()``.
+        ``pesquisa`` procura na ementa e nas palavras-chave; para procurar também no inteiro teor,
+        use ``camara.proposicoes_busca()``.
 
         Examples:
             >>> camara = raspe.scraper("camara")
             >>> df = camara.proposicoes(pesquisa="telemedicina", ano=2020)
+        """
+
+    @coleta(scrapers.ScraperCamaraProposicoesBusca)
+    def proposicoes_busca(self):
+        """As proposições na busca do site da Câmara, que procura também no inteiro teor.
+
+        Acha mais do que ``camara.proposicoes()`` numa busca por termo, e traz a situação, os
+        autores e os relatores de cada proposição. A rota do site não é documentada e pode mudar.
+
+        Examples:
+            >>> camara = raspe.scraper("camara")
+            >>> df = camara.proposicoes_busca(pesquisa='"jogos de azar"', sigla_tipo="PL,PDL", ano=2019)
         """
 
     @coleta(scrapers.ScraperCamaraArquivos)
@@ -224,6 +238,20 @@ class Camara(Orgao):
         Examples:
             >>> camara = raspe.scraper("camara")
             >>> df = camara.proposicoes_autores(id_proposicao=[2239462, 2350000])
+        """
+
+    @coleta(scrapers.ScraperCamaraProposicoesInteiroTeor)
+    def proposicoes_inteiro_teor(self):
+        """O arquivo do inteiro teor das proposições da Câmara.
+
+        Aceita ``id_proposicao`` ou ``url_inteiro_teor``, um valor ou uma lista, e devolve o arquivo em
+        bytes na coluna ``conteudo``. Das proposições anteriores a abril de 2002, a Câmara só tem o Diário
+        digitalizado: a linha traz o endereço dele em ``url_diario``. Com a opção ``pasta`` de
+        ``raspe.scraper()``, os arquivos ficam guardados nela, e o que já está lá não é baixado de novo.
+
+        Examples:
+            >>> camara = raspe.scraper("camara", pasta="textos")
+            >>> df = camara.proposicoes_inteiro_teor(id_proposicao=[2239462, 2190788])
         """
 
     @coleta(scrapers.ScraperCamaraProposicoesRelacionadas)
@@ -460,7 +488,9 @@ class Camara(Orgao):
     def mesa(self):
         """A Mesa Diretora de legislaturas da Câmara (API de Dados Abertos).
 
-        ``mesa(id_legislatura=...)`` aceita um id ou uma lista; há dados da 52ª legislatura em diante.
+        ``mesa(id_legislatura=...)`` aceita um id ou uma lista. Os dados abertos da Câmara têm a Mesa da 51ª
+        legislatura (1999) em diante; das anteriores, a coleta avisa. A 51ª, que a API omite, sai do arquivo
+        ``legislaturasMesas``.
 
         Examples:
             >>> camara = raspe.scraper("camara")

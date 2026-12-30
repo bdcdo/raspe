@@ -45,6 +45,7 @@ Exemplo de uso:
 import asyncio
 import os
 import time
+import warnings
 from abc import abstractmethod
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
@@ -53,8 +54,9 @@ from enum import Enum
 from typing import Literal
 
 from raspe.abstract_scraper import AbstractScraper
-from raspe.exceptions import BrowserError, DriverNotInstalledError, ScraperError
+from raspe.exceptions import BrowserError, DriverNotInstalledError, ScraperError, ValidationError
 from raspe.html_scraper import HTMLScraper
+from raspe.utils import nivel_de_pilha_fora_do_pacote
 
 
 def _import_playwright():
@@ -103,6 +105,10 @@ class PlaywrightScraper(AbstractScraper, HTMLScraper):
         nome_buscador: Identificador único para o scraper.
         debug: Se True, mantém navegador visível e arquivos baixados.
         headless: Se True, executa navegador em modo headless.
+        max_paginas: Máximo de páginas de resultado que a busca lê; o que passa dele sai num aviso.
+
+    Raises:
+        ValidationError: Se ``max_paginas`` não for um inteiro maior ou igual a 1.
 
     Atributos:
         _page: Instância da página Playwright (None até inicialização).
@@ -134,8 +140,12 @@ class PlaywrightScraper(AbstractScraper, HTMLScraper):
         nome_buscador: str,
         debug: bool = True,
         headless: bool = True,
+        max_paginas: int = 100,
     ):
         """Inicializa o PlaywrightScraper com configuração de navegador."""
+        # bool é subclasse de int, e True viraria 1 página.
+        if not isinstance(max_paginas, int) or isinstance(max_paginas, bool) or max_paginas < 1:
+            raise ValidationError(f"'max_paginas' deve ser um inteiro maior ou igual a 1; veio {max_paginas!r}.")
         super().__init__(nome_buscador, debug)
 
         self._playwright_modules = None  # Lazy loaded
@@ -156,7 +166,7 @@ class PlaywrightScraper(AbstractScraper, HTMLScraper):
 
         # Estratégia de paginação padrão
         self._pagination_strategy: PaginationStrategy = PaginationStrategy.NONE
-        self._max_pages: int = 100  # Limite de segurança
+        self._max_pages: int = max_paginas
         # Páginas da contagem da última busca; o aviso de teto sai em _download_data.
         self._total_paginas: int = 0
         # Resultados por página, lido da contagem por _paginas_pela_contagem.
@@ -645,12 +655,11 @@ class PlaywrightScraper(AbstractScraper, HTMLScraper):
                 await asyncio.sleep(self.page_load_wait)
 
                 # Determina paginação
-                total_paginas = await self._encontrar_total_paginas()
-                self._total_paginas = total_paginas
-                total_paginas = min(total_paginas, self._max_pages)
-                self.logger.info(f"Total de páginas: {total_paginas}")
+                self._total_paginas = await self._encontrar_total_paginas()
+                a_ler = min(self._total_paginas, self._max_pages)
+                self.logger.info(f"Total de páginas: {self._total_paginas}; a ler: {a_ler}")
 
-                if total_paginas:
+                if a_ler:
                     # Salva primeira página
                     await self._salvar_html_pagina(1, download_dir)
                 else:
@@ -661,7 +670,7 @@ class PlaywrightScraper(AbstractScraper, HTMLScraper):
                     self.logger.warning("Nenhum resultado encontrado")
 
                 # Navega pelas páginas restantes
-                for pagina in range(2, total_paginas + 1):
+                for pagina in range(2, a_ler + 1):
                     self.logger.debug(f"Navegando para página {pagina}")
 
                     # A contagem diz que a página existe: parar aqui truncaria o
@@ -669,7 +678,7 @@ class PlaywrightScraper(AbstractScraper, HTMLScraper):
                     if not await self._navegar_proxima_pagina(pagina - 1):
                         raise ScraperError(
                             f"{self.nome_buscador}: não foi possível abrir a página {pagina} de "
-                            f"{total_paginas}, e o resultado ficaria incompleto. O site pode ter "
+                            f"{self._total_paginas}, e o resultado ficaria incompleto. O site pode ter "
                             "mudado o paginador ou demorado a responder. "
                             f"{self._onde_ficam_os_arquivos(download_dir)}"
                         )
@@ -703,7 +712,7 @@ class PlaywrightScraper(AbstractScraper, HTMLScraper):
             str: Pasta com as páginas salvas.
 
         Warns:
-            UserWarning: Se a contagem passa de ``_max_pages`` páginas.
+            UserWarning: Se a contagem passa de ``max_paginas`` páginas.
         """
         try:
             asyncio.get_running_loop()
@@ -714,7 +723,12 @@ class PlaywrightScraper(AbstractScraper, HTMLScraper):
                 download_dir = executor.submit(lambda: asyncio.run(self._baixar_async(**kwargs))).result()
         if self._total_paginas > self._max_pages:
             try:
-                self._avisar_teto(self._total_paginas, self._max_pages, "páginas de resultados")
+                warnings.warn(
+                    f"{self._metodo}: a busca deu {self._total_paginas:,} páginas de resultados, mas o limite é "
+                    f"{self._max_pages:,}, e o resultado ficou incompleto. Para coletar o restante, aumente "
+                    "'max_paginas' em raspe.scraper() ou use um termo mais específico.",
+                    stacklevel=nivel_de_pilha_fora_do_pacote(),
+                )
             except BaseException:
                 # Com o aviso virando erro (filterwarnings), a pasta não chega a _raspar.
                 self._apagar_sem_debug(download_dir)

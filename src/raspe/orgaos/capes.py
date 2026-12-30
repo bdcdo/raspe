@@ -17,6 +17,7 @@ class Capes(Orgao):
         Examples:
             >>> capes = raspe.scraper("capes")
             >>> df = capes.periodicos(pesquisa="natjus")
+            >>> df = capes.periodicos(pesquisa="natjus", idioma="Português", ano_inicio=2020, tipo="Artigo")
         """
 
     @coleta(scrapers.ScraperCapesDocentes)

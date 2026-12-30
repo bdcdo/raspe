@@ -112,7 +112,7 @@ class ScraperANSNip(ArquivosAnuaisScraper):
         ficam = pd.Series(True, index=do_periodo.index)
         if operadora := kwargs.get('operadora'):
             if operadora.isdecimal():
-                ficam &= do_periodo['registro_operadora'].str.lstrip("0") == operadora.lstrip("0")
+                ficam &= self._aparar(do_periodo['registro_operadora']).str.lstrip("0") == operadora.lstrip("0")
             else:
                 ficam &= contem(do_periodo['razao_social_operadora'], operadora)
         if assunto := kwargs.get('assunto'):

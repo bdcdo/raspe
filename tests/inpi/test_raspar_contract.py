@@ -370,10 +370,13 @@ def test_linha_em_branco_no_fim_nao_conta(raspador):
 
 @responses.activate
 def test_coluna_da_data_de_prioridade_com_outro_nome(raspador, tmp_path):
+    """A tabela fica no cache: baixá-la de novo a cada busca daria no mesmo erro."""
     registrar(ptn=_alterar("ptn_prioridade", lambda corpo: corpo.replace(b"DT_PEDIDO_ORIGEM", b"DT_PRIORIDADE")))
-    with pytest.raises(ScraperError, match="o cabeçalho mudou"):
-        raspador("patentes_prioridades").raspar()
-    assert not list(tmp_path.rglob("ptn_prioridade.zip.versao"))
+    for _ in range(2):
+        with pytest.raises(ScraperError, match="o cabeçalho mudou.*atualize o raspe"):
+            raspador("patentes_prioridades").raspar()
+    assert list(tmp_path.rglob("ptn_prioridade.zip.versao"))
+    assert len(pedidos(PATENTES)) == 2
 
 
 @responses.activate

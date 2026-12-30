@@ -193,22 +193,27 @@ def _recusar_pesquisa_vazia(pesquisa: str | list[str]) -> None:
 
 # Frase que `campo_de_ids` põe no fim da descrição; o teste de tipos canônicos a procura nos ids.
 FRASE_DA_LISTA_DE_IDS = " Uma lista faz uma consulta por item."
+# A mesma, onde a API aceita vários valores de uma vez (o ``or`` do Olinda, do Banco Central).
+FRASE_DA_LISTA_NUMA_CONSULTA = " Uma lista vai numa consulta só."
 
 
-def campo_de_ids(descricao: str, exemplo: Any, *, obrigatorio: bool = False) -> Any:
+def campo_de_ids(
+    descricao: str, exemplo: Any, *, obrigatorio: bool = False, numa_consulta: bool = False
+) -> Any:
     """Campo de id que aceita valor ou lista, para as tabelas das APIs de Dados Abertos.
 
     Args:
         descricao: O que o id identifica; a frase sobre a lista vai depois.
         exemplo: Um id real, que vira os exemplos ``exemplo`` e ``[exemplo]``.
         obrigatorio: Se o campo é obrigatório (sem ele, o padrão é ``None``).
+        numa_consulta: Se a lista vai numa consulta só, e não numa por item.
 
     Returns:
         O ``Field`` do pydantic.
     """
     return Field(
         PydanticUndefined if obrigatorio else None,
-        description=descricao + FRASE_DA_LISTA_DE_IDS,
+        description=descricao + (FRASE_DA_LISTA_NUMA_CONSULTA if numa_consulta else FRASE_DA_LISTA_DE_IDS),
         examples=[exemplo, [exemplo]],
     )
 
@@ -220,6 +225,8 @@ class InputBase(BaseModel):
         aliases_deprecados: Nomes antigos de parâmetro aceitos por um ciclo de
             versão, mapeados para o nome canônico. O uso emite
             ``DeprecationWarning`` (ver :func:`validar_entrada`).
+        filtros_locais: Campos que o raspador aplica depois da coleta, sobre o resultado inteiro. A
+            lista neles vai como veio, e não vira uma busca por item.
     """
 
     # ``arbitrary_types_allowed`` é exigido por ``paginas``, que aceita ``range``,
@@ -228,6 +235,7 @@ class InputBase(BaseModel):
     model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True, coerce_numbers_to_str=True)
 
     aliases_deprecados: ClassVar[dict[str, str]] = {}
+    filtros_locais: ClassVar[frozenset[str]] = frozenset()
 
     def _recusar_invertido(self, inicio: str, fim: str) -> None:
         """Levanta ``ValueError`` se o campo ``inicio`` passa do campo ``fim``; ponta ausente ou em branco não conta.
@@ -275,7 +283,8 @@ class PesquisaOpcionalMixin(InputBase):
 
         Args:
             motivo: O que a fonte faz com a busca sem critério, para a mensagem.
-            *opcoes: Campos que, como ``paginas``, dizem como coletar e não filtram nada.
+            *opcoes: Campos que não bastam como critério: os que, como ``paginas``, dizem como coletar, e os
+                filtros que sozinhos trariam quase a base toda.
 
         Raises:
             ValueError: Se a busca não tem critério nenhum.
@@ -387,6 +396,12 @@ class PeriodoDeArquivosAnuaisMixin(IntervaloDatasMixin):
         description="Último dia do período, nos mesmos formatos; sem ela, vai até hoje.",
         examples=["2016-12-31"],
     )
+
+    @field_validator("data_fim")
+    @classmethod
+    def _fim_em_branco(cls, fim: Any) -> Any:
+        """Lê o texto em branco como sem ``data_fim``."""
+        return str(fim or "").strip() or None
 
     @model_validator(mode="after")
     def _exigir_inicio(self) -> "PeriodoDeArquivosAnuaisMixin":
@@ -636,6 +651,10 @@ def _mensagem_de_erro(exc: PydanticValidationError, schema: type[InputBase], met
             motivo = "parâmetro obrigatório ausente"
         elif "value_error" in tipos:
             motivo = _motivo_do_validador(next(erro for erro in erros if erro["type"] == "value_error"))
+        elif erros[0]["type"] == "greater_than_equal":
+            motivo = f"valor {erros[0]['input']!r} inválido; o mínimo é {erros[0]['ctx']['ge']}"
+        elif erros[0]["type"] == "less_than_equal":
+            motivo = f"valor {erros[0]['input']!r} inválido; o máximo é {erros[0]['ctx']['le']}"
         else:
             esperado = descrever_tipo(schema.model_fields[campo].annotation)
             motivo = f"valor {erros[0]['input']!r} inválido; esperado {esperado}"

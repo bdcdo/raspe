@@ -50,6 +50,61 @@ Schema: `OutputDatalegis`.
 | `situacao` | texto ou nulo | Situação do ato (vigente, revogado etc.), ou nulo quando o portal não a traz. | Em vigor |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `bcb.juros_diarios()`
+
+Schema: `OutputBcbJurosDiarios`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `inicio_periodo` | texto | Primeiro dia da janela, em YYYY-MM-DD. | 2017-06-01 |
+| `fim_periodo` | texto | Último dia da janela, em YYYY-MM-DD. | 2017-06-07 |
+| `codigo_segmento` | texto | Código do segmento (`1` é pessoa física, e `2`, pessoa jurídica). | 1 |
+| `segmento` | texto | Segmento. | Pessoa Física |
+| `codigo_modalidade` | texto | Código da modalidade. | 204101 |
+| `modalidade` | texto | Nome da modalidade. | Cartão de crédito - rotativo total - Prefixado |
+| `posicao` | inteiro | Posição da instituição na modalidade e no período, da menor para a maior taxa. | 1 |
+| `instituicao_financeira` | texto | Nome atual da instituição, também nas taxas antigas. | CAIXA ECONOMICA FEDERAL |
+| `taxa_juros_ao_mes` | número | Taxa média ao mês, em %, com os encargos fiscais e operacionais. | 0.86 |
+| `taxa_juros_ao_ano` | número | Taxa média ao ano, em %. | 10.43 |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 00360305 |
+
+## `bcb.juros_mensais()`
+
+Schema: `OutputBcbJurosMensais`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `ano_mes` | texto | Mês, em YYYY-MM. | 2024-01 |
+| `mes` | texto | Mês, como o Banco Central o escreve. | Jan-2024 |
+| `modalidade` | texto | Nome da modalidade. | Financiamento imobiliário com taxas de mercado - Prefixado |
+| `posicao` | inteiro | Posição da instituição na modalidade e no período, da menor para a maior taxa. | 1 |
+| `instituicao_financeira` | texto | Nome atual da instituição, também nas taxas antigas. | CAIXA ECONOMICA FEDERAL |
+| `taxa_juros_ao_mes` | número | Taxa média ao mês, em %, com os encargos fiscais e operacionais. | 0.86 |
+| `taxa_juros_ao_ano` | número | Taxa média ao ano, em %. | 10.43 |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 00360305 |
+
+## `bcb.juros_modalidades()`
+
+Schema: `OutputBcbJurosModalidades`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_segmento` | texto | Código do segmento (`1` é pessoa física, e `2`, pessoa jurídica). | 1 |
+| `segmento` | texto | Segmento. | Pessoa Física |
+| `codigo_modalidade` | texto | Código da modalidade. | 204101 |
+| `modalidade` | texto | Nome da modalidade. | Cartão de crédito - rotativo total - Prefixado |
+| `tipo_modalidade` | texto | `D` para as taxas diárias, e `M` para as mensais. | D |
+
+## `bcb.juros_periodos()`
+
+Schema: `OutputBcbJurosPeriodos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `inicio_periodo` | texto | Primeiro dia da janela, em YYYY-MM-DD. | 2017-06-01 |
+| `fim_periodo` | texto | Último dia da janela, em YYYY-MM-DD. | 2017-06-07 |
+| `tipo_modalidade` | texto | `D` para as taxas diárias, e `M` para as mensais. | D |
+
 ## `camara.blocos()`
 
 Schema: `OutputCamaraBlocos`.
@@ -611,9 +666,9 @@ Schema: `OutputCamaraMesa`.
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/178947 |
 | `nome` | texto | Nome parlamentar. | Sóstenes Cavalcante |
 | `sigla_partido` | texto ou nulo | Sigla do partido. | PL |
-| `uri_partido` | texto ou nulo | Partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
+| `uri_partido` | texto ou nulo | Partido na API; nulo na 51ª legislatura. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
 | `sigla_uf` | texto ou nulo | Unidade da federação. | RJ |
-| `url_foto` | texto ou nulo | Endereço da foto. | https://www.camara.leg.br/internet/deputado/bandep/178947.jpg |
+| `url_foto` | texto ou nulo | Endereço da foto; nulo na 51ª legislatura. | https://www.camara.leg.br/internet/deputado/bandep/178947.jpg |
 | `email` | texto ou nulo | E-mail do gabinete (a API manda nulo). | None |
 | `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2023-02-01 |
 | `data_fim` | texto ou nulo | Fim no cargo, ou nulo se segue nele. | 2025-02-01 |
@@ -802,6 +857,37 @@ Schema: `OutputCamaraProposicoesAutores`.
 | `ordem_assinatura` | inteiro | Ordem de assinatura. | 1 |
 | `proponente` | inteiro | 1 se é proponente, 0 se só apoiou. | 1 |
 
+## `camara.proposicoes_busca()`
+
+Schema: `OutputCamaraProposicoesBusca`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador da proposição na Câmara. | 2239462 |
+| `uri` | texto | Endereço da proposição na API, que devolve os detalhes dela. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2239462 |
+| `sigla_tipo` | texto | Sigla do tipo de proposição. | PL |
+| `cod_tipo` | inteiro | Código numérico do tipo de proposição. | 139 |
+| `numero` | inteiro | Número da proposição. | 696 |
+| `ano` | inteiro | Ano da identificação da proposição, que pode diferir do ano de `data_apresentacao`. | 2020 |
+| `ementa` | texto | Ementa da proposição. | Dispõe sobre o uso da telemedicina durante a crise causada pelo coronavírus |
+| `data_apresentacao` | texto | Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve. | 2020-03-18T10:54 |
+| `titulo` | texto | Título da proposição, com a identificação anterior, se ela foi renumerada. | PL 696/2020 |
+| `explicacao_ementa` | texto ou nulo | Explicação da ementa, ou nulo. | Altera a Lei nº 7.210 de 1984. |
+| `palavras_chave` | texto ou nulo | Termos com que a Câmara indexou a proposição, ou nulo. | Autorização, Telemedicina, período, pandemia, coronavírus, emergência social. |
+| `temas` | lista de textos | Temas da proposição no site. | ['Saúde'] |
+| `situacao` | texto ou nulo | Situação no dia da coleta, por extenso, ou nulo. | Transformado em Norma Jurídica |
+| `tipo_situacao` | texto ou nulo | Tipo da situação no dia da coleta, ou nulo. | Tramitando em Conjunto |
+| `em_tramitacao` | booleano ou nulo | Se a proposição tramitava no dia da coleta. | True |
+| `data_ultima_tramitacao` | texto ou nulo | Data e hora da última tramitação, em ISO 8601 sem fuso. | 2023-02-17T09:37 |
+| `apreciacao` | texto ou nulo | Forma de apreciação, ou nulo. | Proposição Sujeita à Apreciação do Plenário |
+| `regime` | texto ou nulo | Regime de tramitação, ou nulo. | Ordinário (Art. 151, III, RICD) |
+| `autores` | lista de objetos | Autores, na ordem da Câmara, cada um com `id` (o do deputado na API, nulo nos demais), `nome`, `tipo`, `sigla_partido` e `sigla_uf`. | [{'id': 204528, 'nome': 'Adriana Ventura', 'tipo': 'Deputado(a)', 'sigla_partido': 'NOVO', 'sigla_uf': 'SP'}] |
+| `relatores` | lista de objetos | Relatores designados, cada um com `id` (o do deputado na API), `nome`, `sigla_partido`, `sigla_uf`, `comissao` e `data_inicio`. Vazia sem relator. | [{'id': 204518, 'nome': 'Dr. Frederico', 'sigla_partido': 'PATRIOTA', 'sigla_uf': 'MG', 'comissao': 'CSAUDE', 'data_inicio': '2020-03-25T19:00'}] |
+| `encontrado_em` | lista de textos | Campos em que o site destacou os termos da busca: `ementa`, `palavras_chave` e `inteiro_teor`. Vazia sem `pesquisa`, ou quando o site não destaca nada. | ['inteiro_teor'] |
+| `trechos` | lista de textos | Trechos do inteiro teor com os termos da busca, como o site os corta. | ['Ademais, \ntal direito é Constitucionalmente protegido, razão pela qual o agravamento da \npena pela venda de produtos abortivos se justifica.'] |
+| `url_inteiro_teor` | texto ou nulo | Endereço do inteiro teor, ou nulo se a Câmara não o tem. | https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127 |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
 ## `camara.proposicoes_detalhes()`
 
 Schema: `OutputCamaraProposicoesDetalhes`.
@@ -843,6 +929,19 @@ Schema: `OutputCamaraProposicoesDetalhes`.
 | `urn_final` | texto ou nulo | URN LexML da norma gerada, ou nulo. | None |
 | `texto` | texto ou nulo | Texto da proposição; a API o deixa nulo. | None |
 | `justificativa` | texto ou nulo | Justificativa; a API a deixa nula. | None |
+
+## `camara.proposicoes_inteiro_teor()`
+
+Schema: `OutputCamaraProposicoesInteiroTeor`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro ou nulo | Proposição pedida em `id_proposicao`, ou nulo. | 2239462 |
+| `url_inteiro_teor` | texto ou nulo | Endereço do inteiro teor, o pedido ou o que a API dá; nulo se a proposição não o tem. | https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127 |
+| `situacao` | texto | `arquivo` (a Câmara tem o arquivo, em `conteudo`), `diario` (o texto só está no Diário digitalizado, em `url_diario`), `sem_endereco` (a API não dá o endereço) ou `nao_encontrado` (o site não acha o arquivo). | arquivo |
+| `formato` | texto ou nulo | Formato visto no começo do arquivo: `pdf`, `doc`, `docx`, `rtf` ou `zip`; nulo sem arquivo. | pdf |
+| `conteudo` | bytes ou nulo | O arquivo, em bytes, pronto para gravar em disco; nulo sem arquivo. | b'%PDF-1.5' |
+| `url_diario` | texto ou nulo | Endereço da página do Diário digitalizado em que a proposição foi publicada, ou nulo. | http://imagem.camara.gov.br/dc_20.asp?selCodColecaoCsv=D&Datain=07/01/2000&txpagina=151&altura=650&largura=800 |
 
 ## `camara.proposicoes_relacionadas()`
 
@@ -1205,6 +1304,26 @@ Schema: `OutputCGURecursosTextos`.
 | `desc_recurso` | texto ou nulo | Texto do recurso. | Recurso fictício |
 | `resposta_recurso` | texto ou nulo | Texto da resposta. | Resposta fictícia |
 
+## `corteidh.casos()`
+
+Schema: `OutputCorteIDH`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_expediente` | inteiro | Número do expediente de supervisão no site da Corte. | 104 |
+| `caso` | texto | Nome do caso, como a Corte o escreve; só parte dos nomes traz o país (`Vs. Chile`). | Comunidad indígena Yakye Axa |
+| `pais` | texto | País condenado, em espanhol. | Paraguay |
+| `situacao` | um de 'supervisao', 'supervisao_artigo_65', 'arquivado' | Lista em que o caso está: `supervisao`, `supervisao_artigo_65` (a Corte informou o descumprimento à Assembleia Geral da OEA, pelo artigo 65 da Convenção) ou `arquivado` (sentença cumprida). | supervisao |
+| `data_sentenca` | texto | Data da sentença que determinou as reparações, em YYYY-MM-DD. Nos casos com sentenças separadas, a de mérito é anterior e não está nas listas. | 2005-06-17 |
+| `serie_c` | inteiro ou nulo | Número da sentença na Série C da jurisprudência. | 125 |
+| `url_sentenca` | texto | Endereço do PDF da sentença, em espanhol. | https://www.corteidh.or.cr/docs/casos/articulos/seriec_125_esp.pdf |
+| `arquivo_sentenca` | texto ou nulo | Caminho do PDF da sentença no cache; nulo sem `baixar_pdfs` ou se o download falhou. | None |
+| `resolucoes` | lista de objetos | Resoluções da Corte sobre o caso, da mais recente para a mais antiga, cada uma com `data` (YYYY-MM-DD, nula se ilegível), `url` e `arquivo` (como em `arquivo_sentenca`). Lista vazia se não há nenhuma. | [{'data': '2007-12-14', 'url': 'https://www.corteidh.or.cr/docs/supervisiones/sawhoyamaxa_14_12_07.pdf', 'arquivo': None}] |
+| `url_medidas_cumpridas` | texto ou nulo | Endereço do PDF com as reparações declaradas cumpridas. | https://www.corteidh.or.cr/docs/supervisiones/SCS/paraguay/yakyeaxa/yakyeaxac.pdf |
+| `url_medidas_pendentes` | texto ou nulo | Endereço do PDF com as reparações pendentes de cumprimento. | https://www.corteidh.or.cr/docs/supervisiones/SCS/paraguay/yakyeaxa/yakyeaxap.pdf |
+| `url_ficha` | texto ou nulo | Endereço da ficha técnica do caso, que os casos mais recentes ainda não têm. | https://www.corteidh.or.cr/ver_ficha_tecnica.cfm?nId_Ficha=258&lang=es |
+| `url_escritos` | texto ou nulo | Endereço dos escritos públicos da supervisão; nulo nos casos arquivados. | https://www.corteidh.or.cr/ver_supervision_escritos.cfm?nId_expediente=104&lang=es |
+
 ## `folha.noticias()`
 
 Schema: `OutputFolha`.
@@ -1215,6 +1334,48 @@ Schema: `OutputFolha`.
 | `titulo` | texto | Título da notícia. | Anvisa aprova novo remédio para distrofia muscular de Duchenne |
 | `resumo` | texto | Resumo que a busca mostra abaixo do título. | Em 2024, a Anvisa também aprovou o Elevidys, uma terapia gênica para o tratamento da distrofia muscular de Duchenne. ... |
 | `data` | texto | Data e hora de publicação, como a busca as mostra. | 13.ago.2026 às 14h20 |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `ibama.autos()`
+
+Schema: `OutputIbamaAutos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro ou nulo | Identificador do auto na base (`seq_auto_infracao`); falta em cerca de 1% dela. | 900665 |
+| `auto` | texto ou nulo | Número do auto. | 900665 |
+| `serie` | texto ou nulo | Série do auto; nula nos mais recentes. | E |
+| `processo` | texto ou nulo | Número do processo administrativo. | 02006.000665/2018-00 |
+| `situacao` | texto ou nulo | Situação do formulário do auto. | Lavrado |
+| `cancelado` | booleano ou nulo | Se o auto foi cancelado. | False |
+| `tipo` | texto ou nulo | Multa simples, multa diária ou advertência. | Multa simples |
+| `tipo_multa` | texto ou nulo | Multa aberta ou fechada, como a base traz (há códigos soltos, como `4`). | Fechada |
+| `valor` | número ou nulo | Valor do auto, como foi lançado: os antigos podem estar na moeda da época. | 5500.0 |
+| `gravidade` | texto ou nulo | Gravidade da infração; só nos autos recentes. | Baixa |
+| `descricao` | texto ou nulo | Descrição da infração. O nome do autuado pessoa física e os CPFs saem trocados por `[nome omitido]` e `[CPF omitido]`; nomes de outras pessoas podem ter ficado. | Descrição fictícia da infração, por EMPRESA FICTICIA LTDA, CPF 000.000.000-00 ou 00000000000. |
+| `codigo_infracao` | texto ou nulo | Código da infração. | 409999 |
+| `infracao` | texto ou nulo | Nome da infração. | Infração da Flora(Não Classificada-Móvel) |
+| `tipo_infracao` | texto ou nulo | Tipo da infração. | Flora |
+| `enquadramento_administrativo` | texto ou nulo | Dispositivos do enquadramento administrativo. | Art. 70 1°, Art. 72 II - Lei 9605/98, Art. 3 II - Decreto 6514/2008. |
+| `enquadramento_nao_administrativo` | texto ou nulo | Dispositivos do enquadramento que a base chama de não administrativo. | Art. 50 § 1 - Decreto 6514/2008. |
+| `enquadramento_complementar` | texto ou nulo | Outros dispositivos. | 60II 6514/2008. |
+| `data_auto` | texto ou nulo | Data e hora do auto, no horário de Brasília; meia-noite nos que só têm o dia. | 2018-05-17 15:01:00 |
+| `data_fato` | texto ou nulo | Data do fato, em YYYY-MM-DD. | 2023-12-05 |
+| `data_ciencia` | texto ou nulo | Data em que o autuado teve ciência, em YYYY-MM-DD. | 2018-05-17 |
+| `tipo_pessoa` | texto ou nulo | Autuado pessoa física (`PF`) ou jurídica (`PJ`); nulo se a base não diz. | PJ |
+| `nome_infrator` | texto ou nulo | Nome do autuado pessoa jurídica; nulo nos demais. | EMPRESA FICTICIA LTDA |
+| `cnpj_infrator` | texto ou nulo | CNPJ do autuado pessoa jurídica; nulo nos demais. | 00.000.000/0000-00 |
+| `uf` | texto ou nulo | Estado da infração. | BA |
+| `codigo_municipio` | inteiro ou nulo | Código do município no IBGE. | 2906303 |
+| `municipio` | texto ou nulo | Município da infração, na grafia da base, que varia. | CANAVIEIRAS |
+| `latitude` | número ou nulo | Latitude; há zeros nos autos antigos. | -15.7 |
+| `longitude` | número ou nulo | Longitude; há zeros nos autos antigos. | -39.0 |
+| `biomas` | texto ou nulo | Biomas atingidos. | Mata Atlantica |
+| `unidade_conservacao` | texto ou nulo | Unidade de conservação; quase sempre nula. | RESEX do Alto Juruá |
+| `operacao` | texto ou nulo | Operação de fiscalização. | INOPNUS BIODIVERSIDADE |
+| `termos_apreensao` | texto ou nulo | Termos de apreensão ligados ao auto. | TERMO1 |
+| `termos_embargo` | texto ou nulo | Termos de embargo ligados ao auto. | TERMO2 |
+| `atualizado_em` | texto ou nulo | Quando o IBAMA atualizou a base, no horário de Brasília. | 2026-12-29 18:15:15 |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
 ## `inpi.marcas()`

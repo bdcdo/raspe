@@ -8,6 +8,7 @@ O erro de um item, que o ``_parse_page`` pula para não perder os demais, sobe p
 
 import ast
 import inspect
+import json
 import textwrap
 import zipfile
 from collections.abc import Callable
@@ -21,10 +22,13 @@ from raspe.abstract_scraper import AbstractScraper
 from raspe.exceptions import ScraperError
 from raspe.schemas.documentacao import descobrir_raspadores, metodos_por_raspador
 from raspe.scrapers.camara import ScraperCamaraDeputados
+from raspe.scrapers.camara_proposicoes_busca import ScraperCamaraProposicoesBusca
+from raspe.scrapers.camara_proposicoes_inteiro_teor import ScraperCamaraProposicoesInteiroTeor
 from raspe.scrapers.capes import ScraperCapes
 from raspe.scrapers.carf import ScraperCarfInteiroTeor
 from raspe.scrapers.cfm import ScraperCFM
 from raspe.scrapers.cgu import _TabelaCGU
+from raspe.scrapers.corteidh import ScraperCorteIDH
 from raspe.scrapers.drj import ScraperDRJ
 from raspe.scrapers.folha import ScraperFolha
 from raspe.scrapers.inpi import _TabelaBADEPI
@@ -38,8 +42,10 @@ from tests._helpers import load_sample
 # Todo raspador com método público, inclusive os que herdam o _parse_page (ANS e ANVISA, do
 # ScraperDatalegis), para um raspador novo não ficar fora.
 RASPADORES = [classe for classe in descobrir_raspadores() if classe in metodos_por_raspador()]
-# O arquivo dos discursos e o PDF do CARF saem em bytes, sem decodificar: neles não há página ilegível.
-DECODIFICAM = [classe for classe in RASPADORES if classe not in (ScraperCarfInteiroTeor, ScraperSenadoDiscursosArquivo)]
+# O arquivo dos discursos, o PDF do CARF e o inteiro teor da Câmara saem em bytes, sem decodificar: neles não há página
+# que falhe com UnicodeDecodeError.
+EM_BYTES = (ScraperCamaraProposicoesInteiroTeor, ScraperCarfInteiroTeor, ScraperSenadoDiscursosArquivo)
+DECODIFICAM = [classe for classe in RASPADORES if classe not in EM_BYTES]
 
 TODOS = 10**6
 
@@ -141,6 +147,15 @@ def _senado_sem_h3(_mocker: MockerFixture, vezes: int, caminho: str) -> None:
         f.write(str(soup))
 
 
+def _busca_da_camara_com_id_ilegivel(_mocker: MockerFixture, vezes: int, caminho: str) -> None:
+    """Troca o ``id`` das ``vezes`` primeiras proposições por um texto, e elas levantam ``ValueError``."""
+    arquivo = Path(caminho)
+    corpo = json.loads(arquivo.read_text(encoding="utf-8"))
+    for item in corpo["hits"]["hits"][:vezes]:
+        item["_source"]["id"] = "ilegível"
+    arquivo.write_text(json.dumps(corpo), encoding="utf-8")
+
+
 def _e_li(tag: Tag) -> bool:
     return tag.name == "li"
 
@@ -148,8 +163,10 @@ def _e_li(tag: Tag) -> bool:
 # Raspador -> (pasta dos samples, como quebrar os itens da página típica).
 ITENS: dict[type[AbstractScraper], tuple[str, Quebrar]] = {
     ScraperCamaraDeputados: ("camara", _quebrar_tag("find", _e_li)),
+    ScraperCamaraProposicoesBusca: ("camara_proposicoes_busca", _busca_da_camara_com_id_ilegivel),
     ScraperCapes: ("capes", _quebrar_metodo(ScraperCapes, "_parse_card")),
     ScraperCFM: ("cfm", _quebrar_metodo(ScraperCFM, "_parse_article")),
+    ScraperCorteIDH: ("corteidh", _quebrar_metodo(ScraperCorteIDH, "_parse_caso")),
     ScraperDRJ: ("drj", _quebrar_metodo(ScraperDRJ, "_parse_ato")),
     ScraperFolha: ("folha", _quebrar_tag("find", _e_li)),
     ScraperIpea: ("ipea", _quebrar_tag("find", lambda t: "row" in (t.get("class") or []))),
@@ -242,9 +259,10 @@ def test_senado_diagnostico_quebrado_preserva_erro_e_linhas(mocker, tmp_path):
     assert chamadas == 1
 
 
-def _pagina(tmp_path, pasta: str) -> str:
-    caminho = tmp_path / "pagina_00001.html"
-    # A extensão da amostra é a da resposta do portal: .html, ou .xml na DRJ.
+def _pagina(tmp_path, pasta: str, extensao: str = "html") -> str:
+    """A página típica da fonte, gravada com a extensão que o ``_parse_data`` do raspador procura."""
+    caminho = tmp_path / f"pagina_00001.{extensao}"
+    # A extensão da amostra é a da resposta do portal: .html, .xml na DRJ ou .json na busca da Câmara.
     amostra = next((Path(__file__).parent / pasta / "samples" / "raspar").glob("page_01.*"))
     caminho.write_text(load_sample(pasta, f"raspar/{amostra.name}"), encoding="utf-8")
     return str(caminho)
@@ -255,8 +273,8 @@ class TestErroDeItem:
     def test_todos_os_itens_quebrados_levam_a_causa_ao_scraper_error(self, classe, mocker, tmp_path):
         raspador = _construir(classe)
         pasta, quebrar = ITENS[classe]
-        quebrar(mocker, TODOS, _pagina(tmp_path, pasta))
-        padrao = r"pagina_00001\.html \(ScraperError: \d+ de \d+ itens não puderam ser lidos \(o primeiro: "
+        quebrar(mocker, TODOS, _pagina(tmp_path, pasta, raspador.type.lower()))
+        padrao = r"pagina_00001\.\w+ \(ScraperError: \d+ de \d+ itens não puderam ser lidos \(o primeiro: "
         with pytest.raises(ScraperError, match=padrao) as e:
             raspador._parse_data(str(tmp_path))
         assert isinstance(e.value.__cause__, ScraperError)
@@ -265,9 +283,9 @@ class TestErroDeItem:
     def test_um_item_quebrado_avisa_e_mantem_os_demais(self, classe, mocker, tmp_path):
         raspador = _construir(classe)
         pasta, quebrar = ITENS[classe]
-        caminho = _pagina(tmp_path, pasta)
+        caminho = _pagina(tmp_path, pasta, raspador.type.lower())
         inteira = len(raspador._parse_page(caminho))
         quebrar(mocker, 1, caminho)
-        with pytest.warns(UserWarning, match=r"em pagina_00001\.html, 1 de \d+ itens não puderam ser lidos"):
+        with pytest.warns(UserWarning, match=r"em pagina_00001\.\w+, 1 de \d+ itens não puderam ser lidos"):
             df = raspador._parse_page(caminho)
         assert len(df) == inteira - 1
