@@ -14,7 +14,7 @@ O **raspe** foi desenvolvido para **pesquisadores** que precisam coletar grandes
 
 ## 🎯 O que o raspe faz?
 
-O raspe automatiza a coleta de dados de 16 fontes:
+O raspe automatiza a coleta de dados de 17 fontes:
 
 **Legislação federal**
 - 🏛️ **Presidência da República** - Leis, decretos e legislação federal
@@ -22,6 +22,9 @@ O raspe automatiza a coleta de dados de 16 fontes:
 - 📜 **Senado Federal** - Legislação federal na busca do Senado
 - ⚖️ **CARF** - Acórdãos do Conselho Administrativo de Recursos Fiscais, com o inteiro teor em PDF
 - 🧾 **Receita Federal** - Instruções normativas, portarias, soluções de consulta e outros atos, e as ementas dos acórdãos das Delegacias de Julgamento (DRJ)
+
+**Meio ambiente**
+- 🌳 **IBAMA** - Autos de infração ambiental desde 1977, com o número do processo
 
 **Direitos humanos**
 - 🌎 **Corte Interamericana (CorteIDH)** - Casos em supervisão de cumprimento de sentença e casos arquivados
@@ -172,7 +175,7 @@ Três notebooks explicam esses exemplos célula por célula:
 
 O [`14_cruzando_tabelas.ipynb`](notebooks/14_cruzando_tabelas.ipynb) cruza as tabelas das APIs da Câmara e do Senado com `pd.merge`: senador com processos e votações, deputado com a cota parlamentar e a cota dos senadores com a lista de senadores.
 
-Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 16 fontes (a ANS, o Banco Central, a BDTD, o CARF, a Corte Interamericana e a Receita ainda não têm).
+Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 17 fontes (a ANS, o Banco Central, a BDTD, o CARF, a Corte Interamericana, o IBAMA e a Receita ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
 
@@ -215,6 +218,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Câmara (proposições) | `camara.proposicoes()` | Projetos de lei, PECs e demais proposições, pela API oficial de Dados Abertos |
 | Câmara (proposições, busca do site) | `camara.proposicoes_busca()` | Proposições pela busca do site, que procura também no inteiro teor, com situação, autores e relatores |
 | Câmara (proposições, detalhes) | `camara.proposicoes_detalhes()`, `camara.proposicoes_autores()`, `camara.proposicoes_relacionadas()`, `camara.proposicoes_temas()`, `camara.proposicoes_tramitacoes()` | Status, autores, proposições relacionadas, temas e tramitação de cada proposição, pela API oficial de Dados Abertos |
+| Câmara (proposições, inteiro teor) | `camara.proposicoes_inteiro_teor()` | O arquivo do inteiro teor das proposições, em bytes |
 | Senado | `senado.legislacao()` | Legislação federal na busca do Senado |
 | Senado (processos) | `senado.processos()` | Projetos de lei, PECs e demais processos legislativos, pela API oficial de Dados Abertos |
 | Câmara (votações) | `camara.votacoes()`, `camara.votacoes_detalhes()`, `camara.votos()`, `camara.orientacoes()` | Votações, voto de cada deputado e orientação de cada partido, pela API oficial de Dados Abertos |
@@ -252,6 +256,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Senado (terceirizados e aprendizes) | `senado.terceirizados()`, `senado.menores_aprendizes()` | Os terceirizados, todos ou por contrato, e os menores aprendizes do Senado, pela API de Dados Abertos Administrativos |
 | IPEA | `ipea.publicacoes()` | Publicações e estudos do IPEA |
 | CARF | `carf.acordaos()`, `carf.inteiro_teor()` | Acórdãos do Conselho Administrativo de Recursos Fiscais e dos antigos Conselhos de Contribuintes, com ementa e decisão, e o PDF do inteiro teor |
+| IBAMA | `ibama.autos()` | Autos de infração ambiental: processo, valor, descrição, infração, local e situação, sem nome nem CPF de pessoas físicas |
 | Banco Central (juros) | `bcb.juros_diarios()`, `bcb.juros_mensais()`, `bcb.juros_modalidades()`, `bcb.juros_periodos()` | Taxa média de juros de cada instituição por modalidade de crédito, em janelas de cinco dias úteis desde 2012, a mensal do financiamento imobiliário, os códigos das modalidades e os períodos publicados, pela API oficial de dados abertos |
 | CFM | `cfm.normas()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `folha.noticias()` | Notícias da Folha de São Paulo |
@@ -280,7 +285,7 @@ for fonte, coleta in [("presidencia", "legislacao"), ("cfm", "normas"), ("capes"
     resultados[fonte] = getattr(raspe.scraper(fonte), coleta)(pesquisa="doença rara", paginas=range(1, 2))
 ```
 
-Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
+Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ibama`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
 
 | Opção | Onde vale | O que faz |
 | --- | --- | --- |
@@ -289,6 +294,7 @@ Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, 
 | `timeout` | todas as fontes, menos as com navegador | limites de conexão e de leitura de cada pedido, em segundos, como `(10, 600)` |
 | `sleep_time` | todas as fontes, menos as com navegador | intervalo mínimo entre dois pedidos, em segundos |
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
+| `pasta` | `camara`, só em `proposicoes_inteiro_teor()` | onde guardar os arquivos do inteiro teor, que assim não são baixados de novo |
 | `headless` | `ans`, `anvisa` e `saudelegis` | `False` mostra a janela do navegador |
 | `max_paginas` | `ans`, `anvisa` e `saudelegis` | máximo de páginas de resultado por busca (padrão: 100 na ANS e na ANVISA, 50 no SaudeLegis) |
 | `api_key` | `nyt` | chave da API do New York Times |
@@ -372,6 +378,25 @@ tramitacoes = camara.proposicoes_tramitacoes(id_proposicao=ids, data_inicio="202
 Com 20 proposições ou mais na lista, `camara.proposicoes_autores()` e `camara.proposicoes_temas()` leem os arquivos anuais da Câmara (até 45 MB por ano) e só pedem à API o que falta neles, com o mesmo resultado. Com `debug=True`, os arquivos ficam na pasta de downloads.
 
 Sem data, `camara.proposicoes_tramitacoes()` traz o histórico inteiro; as datas contam dias inteiros. As votações de uma proposição estão em `camara.votacoes(id_proposicao=...)`.
+
+`camara.proposicoes_inteiro_teor()` baixa o arquivo do inteiro teor, um pedido por endereço (`url_inteiro_teor`), ou dois por proposição (`id_proposicao`), porque o raspe precisa achar o endereço antes. Numa lista longa, prefira os endereços: eles estão em `camara.proposicoes_detalhes()` e, um ano inteiro num pedido, em `camara.arquivos(arquivo="proposicoes")`.
+
+```python
+camara = raspe.scraper("camara", pasta="textos")
+proposicoes = camara.arquivos(arquivo="proposicoes", ano=2015)
+pls = proposicoes[proposicoes["sigla_tipo"] == "PL"]
+textos = camara.proposicoes_inteiro_teor(
+    url_inteiro_teor=pls["url_inteiro_teor"].dropna().head(50).tolist()
+)
+for texto in textos[textos["situacao"] == "arquivo"].itertuples():
+    print(texto.url_inteiro_teor, texto.formato, len(texto.conteudo))
+```
+
+Com a opção `pasta` de `raspe.scraper()`, cada arquivo fica guardado, com o código dele no nome (`1867127.pdf`), e não é baixado de novo: dá para retomar uma coleta interrompida. A pasta guarda também o endereço de cada proposição pedida por id; se o texto dela mudar na Câmara, apague `proposicao_<id>.txt` para o raspe procurar de novo. A coluna `situacao` diz o que veio:
+
+- `arquivo`: o arquivo está em `conteudo`, e o formato, visto nos primeiros bytes, em `formato`.
+- `diario`: o endereço leva ao Diário digitalizado, e não ao arquivo. É o caso das proposições até o começo de abril de 2002; nas amostras de 18/04/2002 em diante, todos os endereços levaram ao arquivo, quase sempre PDF. `url_diario` traz a página do Diário.
+- `sem_endereco`: a API não dá o endereço. `nao_encontrado`: o site não acha o arquivo.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
@@ -1381,6 +1406,35 @@ Os filtros:
 - `camara`, `turma` e `relator`: o nome inteiro, sem diferenciar maiúsculas nem acentos. O portal grava o mesmo nome em várias grafias, e o raspador busca todas. O nome que o portal não tem levanta `ValidationError`, com os parecidos.
 
 O portal entrega até 20 mil acórdãos por busca, e um aviso diz quando ela passa disso. Para volumes grandes, `exportacao=True` traz até 100 mil num pedido só (acima disso, o portal recusa), com duas diferenças: exige `data_sessao_inicio` e `data_sessao_fim`, deixando de fora os acórdãos sem data de sessão no período, e não traz `id`, `arquivo_pdf` nem `url_pdf`, sem os quais não há como baixar o PDF.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### IBAMA (autos de infração)
+
+`ibama.autos()` consulta a camada de dados abertos do [PAMGIA](https://pamgia.ibama.gov.br), com mais de 700 mil autos desde 1977, atualizada todo dia. Vem o registro de cada auto, com o número do processo; os documentos do processo não são publicados ali.
+
+```python
+import raspe
+
+ibama = raspe.scraper("ibama")
+
+df = ibama.autos(pesquisa="carvão", uf="BA", data_inicio="2024-01-01")
+df = ibama.autos(municipio="Canavieiras", uf="BA")
+df = ibama.autos(processo="02006.000665/2018-00")
+
+# A base inteira: cerca de 360 pedidos
+tudo = ibama.autos(base_inteira=True)
+```
+
+Os filtros:
+
+- `pesquisa`: um trecho da descrição do auto, sem diferenciar maiúsculas. Escreva os acentos: `vegetação` acha também `VEGETACAO`, mas `vegetacao` não acha `vegetação`. Várias palavras são procuradas juntas, nessa ordem.
+- `data_inicio` e `data_fim`: a data do auto.
+- `uf`, `municipio` (o nome inteiro, com ou sem acentos), `auto`, `processo`, `tipo_infracao`, `tipo_pessoa` (`PF` ou `PJ`) e `cancelado`. O filtro de `tipo_infracao` deixa de fora os autos sem tipo, cerca de 40% da base.
+
+A busca sem filtro é recusada, a não ser com `base_inteira=True`; `tipo_pessoa` e `cancelado` não bastam sozinhos. Em 30/12/2026, os 12.311 autos de 2024 levaram 12 segundos e ocuparam 30 MB de memória; nesse ritmo, a base inteira leva cerca de 12 minutos e ocupa perto de 2 GB. Com pouca memória, colete por período.
+
+**Dados pessoais.** O IBAMA publica o nome e o CPF dos autuados. O raspe tira os das pessoas físicas, e os dos autuados que a base não diz se são pessoa ou empresa, antes de gravar qualquer arquivo; o nome e o CNPJ de empresas vêm. Na descrição, o nome do autuado pessoa física vira `[nome omitido]`, e os CPFs, `[CPF omitido]`, mas o texto é livre e pode citar outras pessoas. Confira antes de publicar.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
