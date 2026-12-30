@@ -215,6 +215,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Presidência | `presidencia.legislacao()` | Leis, decretos e legislação federal |
 | Câmara | `camara.legislacao()` | Legislação federal na busca da Câmara |
 | Câmara (proposições) | `camara.proposicoes()` | Projetos de lei, PECs e demais proposições, pela API oficial de Dados Abertos |
+| Câmara (proposições, busca do site) | `camara.proposicoes_busca()` | Proposições pela busca do site, que procura também no inteiro teor, com situação, autores e relatores |
 | Câmara (proposições, detalhes) | `camara.proposicoes_detalhes()`, `camara.proposicoes_autores()`, `camara.proposicoes_relacionadas()`, `camara.proposicoes_temas()`, `camara.proposicoes_tramitacoes()` | Status, autores, proposições relacionadas, temas e tramitação de cada proposição, pela API oficial de Dados Abertos |
 | Senado | `senado.legislacao()` | Legislação federal na busca do Senado |
 | Senado (processos) | `senado.processos()` | Projetos de lei, PECs e demais processos legislativos, pela API oficial de Dados Abertos |
@@ -325,7 +326,7 @@ As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### Câmara: proposições pela API oficial
 
-`camara.proposicoes()` consulta a [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html) e lista proposições (projetos de lei, PECs, requerimentos), tenham virado norma ou não. Para a legislação já publicada, use `camara.legislacao()`.
+`camara.proposicoes()` consulta a [API de Dados Abertos da Câmara](https://dadosabertos.camara.leg.br/swagger/api.html) e lista proposições (projetos de lei, PECs, requerimentos), tenham virado norma ou não. `pesquisa` procura na ementa e nas palavras-chave, e não no inteiro teor: para isso, use [`camara.proposicoes_busca()`](#câmara-busca-de-proposições-no-inteiro-teor). Para a legislação já publicada, use `camara.legislacao()`.
 
 ```python
 import raspe
@@ -376,6 +377,29 @@ tramitacoes = camara.proposicoes_tramitacoes(id_proposicao=ids, data_inicio="202
 Com 20 proposições ou mais na lista, `camara.proposicoes_autores()` e `camara.proposicoes_temas()` leem os arquivos anuais da Câmara (até 45 MB por ano) e só pedem à API o que falta neles, com o mesmo resultado. Com `debug=True`, os arquivos ficam na pasta de downloads.
 
 Sem data, `camara.proposicoes_tramitacoes()` traz o histórico inteiro; as datas contam dias inteiros. As votações de uma proposição estão em `camara.votacoes(id_proposicao=...)`.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Câmara: busca de proposições no inteiro teor
+
+`camara.proposicoes_busca()` usa a busca do [site da Câmara](https://www.camara.leg.br/busca-portal), que procura no inteiro teor, na ementa e nas palavras-chave. Numa busca por termo, acha bem mais do que `camara.proposicoes()`: `aborto`, nos PLs de 01/02/2019 a 31/01/2023, dá 110 proposições, contra 32. A rota não é documentada e pode mudar.
+
+```python
+import raspe
+
+camara = raspe.scraper("camara")
+
+df = camara.proposicoes_busca(pesquisa='"jogos de azar"', sigla_tipo="PL")
+df = camara.proposicoes_busca(pesquisa="aborto", sigla_tipo="PL,PDL", data_inicio="2019-02-01", data_fim="2023-01-31")
+df = camara.proposicoes_busca(pesquisa='"jogos de azar" OR loteria', ano=2015)
+```
+
+- `pesquisa` aceita `"frase exata"`, `OR`, `-termo` (tira), `termo*` (começo da palavra) e parênteses. Palavras soltas têm de aparecer todas. O `OR` só vale em maiúsculas.
+- O firewall do site recusa alguns textos com parênteses seguidos de negação, e o raspe levanta `APIError`. Ponha a negação no começo: `-bingo (jogos OR azar)`.
+- `sigla_tipo` aceita várias siglas separadas por vírgula. `ano` é o da identificação da proposição; `data_inicio` e `data_fim` filtram pela apresentação, sem limite de período.
+- O site entrega as 10 mil proposições mais recentes de cada busca. Acima disso, o raspe avisa: divida por período, ano ou tipo.
+- `encontrado_em` diz em que campos o termo apareceu, e `trechos`, o texto em volta dele no inteiro teor. A situação e os relatores são os do dia da coleta.
+- Das proposições anteriores a 2002, o site quase nunca tem o texto pesquisável, e a busca as acha só pela ementa ou pelas palavras-chave. Entre os 2.244 PLs de `loteria`, o termo apareceu no inteiro teor de 25% dos apresentados em 2000 e 2001, de quase nenhum dos anteriores e de 97% dos de 2006 em diante.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

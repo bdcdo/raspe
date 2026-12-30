@@ -8,6 +8,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionado `camara.proposicoes_busca()`, a busca de proposições do site da Câmara, que procura também no inteiro
+  teor, com a situação, os autores, os relatores e os trechos em que o termo aparece (#197).
 - Adicionada a opção `max_paginas` nas fontes com navegador, como em `raspe.scraper("anvisa", max_paginas=3)`: limita as
   páginas que `ans.normas()`, `anvisa.normas()` e `saudelegis.normas()` leem, ou passa do limite padrão, que segue em
   100, 100 e 50. O aviso de resultado incompleto agora cita a opção.
