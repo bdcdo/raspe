@@ -25,11 +25,11 @@ from bs4 import Tag
 from tqdm import tqdm
 
 from ..base_scraper import BaseScraper
-from ..exceptions import APIError, ScraperError, ValidationError
+from ..exceptions import APIError, CaptchaError, ScraperError, ValidationError
 from ..html_scraper import HTMLScraper
 from ..schemas.base import grafias_do_portal, sem_caixa_nem_acento, sugestao_parecida
 from ..schemas.corteidh import InputCorteIDH, OutputCorteIDH
-from ..utils import nivel_de_pilha_fora_do_pacote
+from ..utils import nivel_de_pilha_fora_do_pacote, texto_exibido
 
 URL_CORTE = "https://www.corteidh.or.cr"
 # Nome da lista no cache -> página.
@@ -39,7 +39,7 @@ LISTAS = {
 }
 # Por quanto tempo, em segundos, as listas do cache valem sem novo pedido.
 VALIDADE_DAS_LISTAS = 24 * 60 * 60
-# Falhas seguidas de PDF que encerram o download: insistir num site com defeito só gera pedidos. O 404 não conta.
+# Falhas seguidas de PDF que encerram o download: insistir num site com defeito só gera pedidos. O link morto não conta.
 FALHAS_SEGUIDAS = 3
 
 # Trecho do título de cada tabela -> situação dos casos dela.
@@ -52,10 +52,6 @@ _MESES = (
     "enero", "febrero", "marzo", "abril", "mayo", "junio",
     "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
 )
-
-
-def _texto(no: Tag) -> str:
-    return " ".join(no.get_text(" ").split())
 
 
 def _data(texto: str) -> str:
@@ -157,6 +153,8 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
     schema_entrada = InputCorteIDH
     schema_saida = OutputCorteIDH
 
+    _ESPERE = "Espere algumas horas antes de repetir a chamada."
+
     def __init__(self, debug: bool = True, cache_path: str | Path | None = None):
         super().__init__("CORTEIDH", debug)
         if cache_path is None:
@@ -188,24 +186,6 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
     def _find_n_pags(self, r0: requests.Response) -> int:
         """Cada lista é uma página só."""
         return 1
-
-    def _validar_parametros(self, **kwargs) -> dict[str, Any]:
-        """Valida os parâmetros e troca ``pais`` e ``caso`` pelos conjuntos de :func:`_filtro`.
-
-        Como conjunto, a lista não dispara a busca por item de :meth:`BaseScraper._raspar`: aqui ela é
-        só um filtro sobre as mesmas páginas, e o caso que casa com dois nomes sai uma vez.
-
-        Args:
-            **kwargs: Parâmetros de ``raspar()``.
-
-        Returns:
-            dict: Parâmetros validados.
-
-        Raises:
-            ValidationError: Se algum parâmetro for inválido.
-        """
-        kwargs = super()._validar_parametros(**kwargs)
-        return {**kwargs, 'pais': _filtro(kwargs['pais']), 'caso': _filtro(kwargs['caso'])}
 
     def _coletar(self, **kwargs) -> pd.DataFrame:
         """Lê as listas, filtra os casos e, se pedido, baixa os PDFs deles.
@@ -242,6 +222,9 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
             self.logger.debug(f"Listas do cache: {self.cache_path}")
             return str(self.cache_path)
         paginas = {destinos[nome]: self._pedir_lista(url) for nome, url in LISTAS.items()}
+        # Sem as antigas, a gravação interrompida no meio não deixa no cache uma lista nova e uma velha.
+        for destino in paginas:
+            destino.unlink(missing_ok=True)
         for destino, pagina in paginas.items():
             _gravar(destino, pagina)
         return str(self.cache_path)
@@ -253,6 +236,8 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
             ScraperError: Se a resposta não é a lista de casos.
         """
         r = self._pedir(url)
+        if r.status_code == 403:
+            raise ScraperError(f"{self._metodo}: o site da Corte recusou {url} (HTTP 403). {self._ESPERE}")
         r.raise_for_status()
         pagina: bytes = r.content
         try:
@@ -275,14 +260,13 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
         """Faz o GET e para na verificação antirrobô, sem insistir.
 
         Raises:
-            ScraperError: Se o site recusou o acesso ou pediu a verificação antirrobô.
+            CaptchaError: Se o site pediu a verificação antirrobô.
         """
         r = self._com_retry(lambda: self._get_inteiro(url))
-        if r.status_code == 403 or b"shield-challenge" in r.content:
-            raise ScraperError(
-                f"{self._metodo}: o site da Corte recusou {url} ou pediu verificação antirrobô "
-                f"(HTTP {r.status_code}). Espere algumas horas antes de repetir a chamada: o que já foi baixado está "
-                f"em {self.cache_path} e não será pedido de novo."
+        if b"shield-challenge" in r.content:
+            raise CaptchaError(
+                f"{self._metodo}: o site da Corte pediu verificação antirrobô em {url} (HTTP {r.status_code}). "
+                f"{self._ESPERE} O que já foi baixado está em {self.cache_path} e não será pedido de novo."
             )
         return r
 
@@ -308,7 +292,8 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
             pd.DataFrame: Um caso por linha.
 
         Raises:
-            ScraperError: Se a página não tem casos ou tem uma tabela desconhecida.
+            ScraperError: Se a página não tem casos, tem uma tabela desconhecida ou está cortada (falta o total
+                de um país).
 
         Warns:
             UserWarning: Se um caso ou a data de uma resolução não pôde ser lido ou se o total de um
@@ -326,16 +311,19 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
         for tabela in soup.find_all("table"):
             if tabela.select_one("a.ver_detalle_estado_lnk") is None:
                 continue
-            situacao = self._situacao(_texto(tabela.find_all("tr")[0]))
-            pais, vistos = "", 0
+            situacao = self._situacao(texto_exibido(tabela.find_all("tr")[0]))
+            pais, vistos, falta_total = "", 0, False
             for tr in tabela.find_all("tr"):
                 if not str(tr.get("id", "")).startswith("tr_pais_"):
                     if estado := tr.select_one("a.ver_detalle_estado_lnk"):
-                        pais, vistos = _texto(estado), 0
+                        if falta_total:
+                            break
+                        pais, vistos, falta_total = texto_exibido(estado), 0, True
                     continue
-                if total := re.search(r"Total de casos de .*: (\d+)$", _texto(tr)):
+                if total := re.search(r"Total de casos de .*: (\d+)$", texto_exibido(tr)):
                     if int(total[1]) != vistos:
                         divergentes.append(f"{pais} ({vistos} de {total[1]})")
+                    falta_total = False
                     continue
                 vistos += 1
                 try:
@@ -343,6 +331,8 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
                 except Exception as e:
                     self.logger.error(f"Erro ao ler um caso de {pais}: {e!r}")
                     erros.append(e)
+            if falta_total:
+                raise ScraperError(f"{self._metodo}: em {origem}, a lista de {pais} termina sem o total de casos.")
         self._conferir_itens(origem, erros, len(linhas))
         if not linhas:
             raise ScraperError(f"{self._metodo}: nenhum caso em {origem}. O site pode ter mudado de layout.")
@@ -379,18 +369,18 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
         _, nome, sentenca, resolucoes, medidas, *escritos = tr.find_all("td", recursive=False)
         url_sentenca = _link(sentenca)
         if url_sentenca is None:
-            raise ValueError(f"o caso {_texto(nome)!r} não tem link da sentença")
+            raise ValueError(f"o caso {texto_exibido(nome)!r} não tem link da sentença")
         serie_c = re.search(r"/seriec_(\d+)_", url_sentenca, re.IGNORECASE)
-        urls_medidas = {_texto(linha): _link(linha) for linha in medidas.find_all("tr")}
+        urls_medidas = {texto_exibido(linha): _link(linha) for linha in medidas.find_all("tr")}
         return {
             'id_expediente': int(str(tr["id"]).rsplit("_", 1)[1]),
-            'caso': _texto(nome),
-            'data_sentenca': _data(_texto(sentenca)),
+            'caso': texto_exibido(nome),
+            'data_sentenca': _data(texto_exibido(sentenca)),
             'serie_c': int(serie_c[1]) if serie_c else None,
             'url_sentenca': url_sentenca,
             'arquivo_sentenca': None,
             'resolucoes': [
-                {'data': self._data_da_resolucao(_texto(a)), 'url': _endereco(str(a["href"])), 'arquivo': None}
+                {'data': self._data_da_resolucao(texto_exibido(a)), 'url': _endereco(str(a["href"])), 'arquivo': None}
                 for a in resolucoes.select("a[href]")
             ],
             'url_medidas_cumpridas': urls_medidas.get("Declaradas cumplidas"),
@@ -406,7 +396,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
             ValidationError: Se um país de ``pais`` não está nas listas.
         """
         fica = pd.Series(True, index=df.index)
-        if (paises := kwargs['pais']) is not None:
+        if (paises := _filtro(kwargs['pais'])) is not None:
             conhecidos = grafias_do_portal(df['pais'].unique())
             if fora := sorted(paises - conhecidos.keys()):
                 raise ValidationError(
@@ -414,7 +404,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
                     f"{sugestao_parecida(fora[0], conhecidos)}. Os que estão: {', '.join(sorted(conhecidos.values()))}."
                 )
             fica &= df['pais'].map(sem_caixa_nem_acento).isin(paises)
-        if (casos := kwargs['caso']) is not None:
+        if (casos := _filtro(kwargs['caso'])) is not None:
             fica &= df['caso'].map(sem_caixa_nem_acento).map(lambda nome: any(caso in nome for caso in casos))
         if inicio := str(kwargs['data_inicio'] or "").strip():
             fica &= df['data_sentenca'] >= inicio
@@ -433,7 +423,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
             pd.DataFrame: Os casos com ``arquivo_sentenca`` e o ``arquivo`` de cada resolução.
 
         Raises:
-            ScraperError: Se o site bloqueou o acesso; os já baixados ficam no cache, e a próxima
+            CaptchaError: Se o site pediu a verificação antirrobô; os já baixados ficam no cache, e a próxima
                 chamada continua dali.
             RateLimitError: Se o rate limit (429) persistir após todas as tentativas.
 
@@ -441,27 +431,30 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
             UserWarning: Se algum PDF não pôde ser baixado; o caminho dele sai nulo. Depois de
                 :data:`FALHAS_SEGUIDAS` falhas seguidas do site, os que faltam não são pedidos.
         """
-        urls = dict.fromkeys(
+        arquivos: dict[str, str | None] = dict.fromkeys(
             url for caso in df.to_dict("records")
             for url in (caso['url_sentenca'], *(r['url'] for r in caso['resolucoes']))
         )
-        arquivos: dict[str, str | None] = dict.fromkeys(urls)
         falhas: list[str] = []
         seguidas = 0
-        for feitos, url in enumerate(tqdm(urls, desc="Baixando PDFs"), start=1):
+        for feitos, url in enumerate(tqdm(arquivos, desc="Baixando PDFs"), start=1):
             try:
-                arquivos[url] = str(self._pdf(url))
-                seguidas = 0
+                caminho = self._caminho(url)
+                if not caminho.is_file():
+                    self._baixar_pdf(url, caminho)
+                    seguidas = 0
+                arquivos[url] = str(caminho)
             except (_SemPDF, APIError, requests.RequestException) as erro:
                 falhas.append(f"{url} ({erro})")
                 if not (isinstance(erro, _SemPDF) and erro.definitivo):
                     seguidas += 1
             if seguidas == FALHAS_SEGUIDAS:
-                falhas.append(f"o download parou depois de {seguidas} falhas seguidas, sem pedir {len(urls) - feitos}")
+                faltam = len(arquivos) - feitos
+                falhas.append(f"o download parou depois de {seguidas} falhas seguidas, sem pedir {faltam}")
                 break
         if falhas:
             self._avisar(
-                f"{sum(a is None for a in arquivos.values())} de {len(urls)} PDFs não foram baixados: "
+                f"{sum(a is None for a in arquivos.values())} de {len(arquivos)} PDFs não foram baixados: "
                 f"{'; '.join(falhas)}. Repita a chamada para tentar só esses."
             )
         return df.assign(
@@ -469,24 +462,29 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
             resolucoes=[[{**r, 'arquivo': arquivos[r['url']]} for r in lista] for lista in df['resolucoes']],
         )
 
-    def _pdf(self, url: str) -> Path:
-        """Caminho do PDF no cache, baixado agora se ainda não está lá.
-
-        O cache repete as pastas do site (``docs/supervisiones/...``).
+    def _caminho(self, url: str) -> Path:
+        """Caminho do PDF no cache, que repete as pastas do site (``docs/supervisiones/...``).
 
         Raises:
-            _SemPDF: Se o endereço não é do acervo da Corte ou não devolveu um PDF.
+            _SemPDF: Se o endereço não é do acervo da Corte.
         """
         caminho = unquote(urlsplit(url).path)
         if not url.startswith(f"{URL_CORTE}/docs/") or ".." in caminho or "\\" in caminho:
             raise _SemPDF("endereço fora do acervo da Corte", definitivo=True)
-        destino = self.cache_path / caminho.lstrip("/")
-        if destino.is_file():
-            return destino
+        return self.cache_path / caminho.lstrip("/")
+
+    def _baixar_pdf(self, url: str, destino: Path) -> None:
+        """Baixa o PDF para ``destino``.
+
+        Raises:
+            _SemPDF: Se o endereço não devolveu um PDF.
+            CaptchaError: Se o site pediu a verificação antirrobô.
+        """
         r = self._pedir(url)
         if r.status_code != 200:
             raise _SemPDF(f"HTTP {r.status_code}", definitivo=r.status_code in (404, 410))
         if b"%PDF-" not in r.content[:1024]:
-            raise _SemPDF("a resposta não é um PDF")
+            # Página HTML no lugar do PDF pode ser aviso de manutenção; outro formato (Word) é do link.
+            pagina = "html" in r.headers.get("Content-Type", "").lower()
+            raise _SemPDF("a resposta não é um PDF", definitivo=not pagina)
         _gravar(destino, r.content)
-        return destino

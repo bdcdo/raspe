@@ -13,7 +13,7 @@ import requests
 import responses
 from responses.registries import OrderedRegistry
 
-from raspe.exceptions import ScraperError, ValidationError
+from raspe.exceptions import CaptchaError, ScraperError, ValidationError
 from raspe.schemas import OutputCorteIDH
 from raspe.scrapers.corteidh import LISTAS, URL_CORTE, VALIDADE_DAS_LISTAS, ScraperCorteIDH, _data, _endereco
 from tests._helpers import load_sample_bytes
@@ -152,7 +152,7 @@ class TestCacheDasListas:
     @pytest.mark.parametrize(
         ("resposta", "mensagem"),
         [
-            ({"status": 403, "body": "negado"}, "antirrobô"),
+            ({"status": 403, "body": "negado"}, "HTTP 403"),
             ({"body": '<script src="/.bunny-shield/assets/shield-challenge.js">'}, "antirrobô"),
             ({"body": "<html>Em manutenção</html>"}, "não trouxe a lista de casos"),
             ({"body": "<script>$('.ver_detalle_estado_lnk')</script>"}, "não trouxe a lista de casos"),
@@ -167,6 +167,17 @@ class TestCacheDasListas:
             raspador.raspar(atualizar=True)
         assert len(responses.calls) == 3
         assert (raspador.cache_path / "supervisao.html").read_bytes() == antes
+
+    @responses.activate
+    def test_gravacao_interrompida_nao_mistura_listas(self, raspador, mocker):
+        _registrar_listas()
+        raspador.raspar()
+        gravar = mocker.patch("raspe.scrapers.corteidh._gravar", side_effect=[None, OSError("disco cheio")])
+        with pytest.raises(OSError):
+            raspador.raspar(atualizar=True)
+        mocker.stop(gravar)
+        raspador.raspar()
+        assert len(responses.calls) == 6
 
     def test_pasta_padrao(self, monkeypatch, tmp_path):
         monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
@@ -195,7 +206,7 @@ class TestPDFs:
         _registrar_listas()
         responses.add(responses.GET, MAYAGNA[0], body=PDF)
         responses.add(responses.GET, MAYAGNA[1], status=404)
-        responses.add(responses.GET, MAYAGNA[2], body="<html>não é PDF</html>")
+        responses.add(responses.GET, MAYAGNA[2], body="<html>não é PDF</html>", content_type="text/html")
         responses.add(responses.GET, MAYAGNA[3], body=PDF)
         with pytest.warns(UserWarning, match=r"2 de 4 PDFs .*HTTP 404.*não é um PDF") as avisos:
             df = raspador.raspar(caso="mayagna", baixar_pdfs=True)
@@ -210,8 +221,9 @@ class TestPDFs:
     @responses.activate
     @pytest.mark.parametrize("falha", [
         {"status": 500},
+        {"status": 403},
         {"body": requests.ReadTimeout("lento")},
-        {"body": "<html>manutenção</html>"},
+        {"body": "<html>manutenção</html>", "content_type": "text/html"},
     ])
     def test_falhas_seguidas_do_site_param_e_devolvem_o_que_veio(self, raspador, falha):
         _registrar_listas()
@@ -223,10 +235,23 @@ class TestPDFs:
         assert MAYAGNA[3] not in _pedidos()
 
     @responses.activate
-    def test_links_mortos_nao_param_o_download(self, raspador):
+    def test_pdf_do_cache_nao_zera_as_falhas_seguidas(self, raspador, mocker):
+        """Com o site fora do ar, o cache pela metade não pode fazer a coleta insistir em cada PDF que falta."""
+        _registrar_listas()
+        mocker.patch.object(raspador, "_baixar_pdf", side_effect=requests.ReadTimeout("lento"))
+        destino = raspador._caminho(MAYAGNA[1])
+        destino.parent.mkdir(parents=True)
+        destino.write_bytes(PDF)
+        with pytest.warns(UserWarning, match=r"3 de 4 PDFs .*3 falhas seguidas, sem pedir 0"):
+            df = raspador.raspar(caso="mayagna", baixar_pdfs=True)
+        assert df["resolucoes"][0][0]["arquivo"] == str(destino)
+
+    @responses.activate
+    @pytest.mark.parametrize("resposta", [{"status": 404}, {"body": b"PK", "content_type": "application/msword"}])
+    def test_links_mortos_nao_param_o_download(self, raspador, resposta):
         _registrar_listas()
         for url in MAYAGNA[:3]:
-            responses.add(responses.GET, url, status=404)
+            responses.add(responses.GET, url, **resposta)
         responses.add(responses.GET, MAYAGNA[3], body=PDF)
         with pytest.warns(UserWarning, match="3 de 4 PDFs"):
             df = raspador.raspar(caso="mayagna", baixar_pdfs=True)
@@ -236,8 +261,8 @@ class TestPDFs:
     def test_bloqueio_para_no_primeiro_e_guarda_o_que_veio(self, raspador):
         _registrar_listas()
         responses.add(responses.GET, MAYAGNA[0], body=PDF)
-        responses.add(responses.GET, MAYAGNA[1], status=403)
-        with pytest.raises(ScraperError, match="antirrobô"):
+        responses.add(responses.GET, MAYAGNA[1], status=403, body="shield-challenge")
+        with pytest.raises(CaptchaError, match="antirrobô"):
             raspador.raspar(caso="mayagna", baixar_pdfs=True)
         assert len(responses.calls) == 4
         assert (raspador.cache_path / "docs/casos/articulos/Seriec_79_esp.pdf").is_file()
@@ -248,20 +273,18 @@ class TestPDFs:
             responses.GET, MAYAGNA[0], body=PDF, headers={"Content-Length": "9999"}, auto_calculate_content_length=False
         )
         with pytest.raises((requests.exceptions.ChunkedEncodingError, requests.ConnectionError)):
-            raspador._pdf(MAYAGNA[0])
+            raspador._baixar_pdf(MAYAGNA[0], raspador._caminho(MAYAGNA[0]))
         assert not list(raspador.cache_path.rglob("*.pdf*"))
 
-    @responses.activate
     @pytest.mark.parametrize("url", [
         "https://outro.site/docs/a.pdf",
         f"{URL_CORTE}/docs/../../../a.pdf",
         f"{URL_CORTE}/docs/%2e%2e/%2e%2e/a.pdf",
         f"{URL_CORTE}/index.cfm",
     ])
-    def test_endereco_fora_do_acervo_nao_e_pedido(self, raspador, url):
+    def test_endereco_fora_do_acervo_e_recusado(self, raspador, url):
         with pytest.raises(ScraperError, match="fora do acervo"):
-            raspador._pdf(url)
-        assert not responses.calls
+            raspador._caminho(url)
 
 
 class TestLeituraDaLista:
@@ -275,6 +298,11 @@ class TestLeituraDaLista:
         with pytest.warns(UserWarning, match=r"Paraguay \(2 de 3\)"):
             df = self._ler(raspador, tmp_path, "Total de casos de Paraguay: 2", "Total de casos de Paraguay: 3")
         assert len(df) == 4
+
+    @pytest.mark.parametrize("pais", ["Honduras", "Paraguay"])
+    def test_pagina_sem_o_total_de_um_pais_levanta(self, raspador, tmp_path, pais):
+        with pytest.raises(ScraperError, match=f"a lista de {pais} termina sem o total"):
+            self._ler(raspador, tmp_path, f"Total de casos de {pais}", "Outra coisa")
 
     def test_tabela_desconhecida_levanta(self, raspador, tmp_path):
         with pytest.raises(ScraperError, match="tabela desconhecida"):

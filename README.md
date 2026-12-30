@@ -277,8 +277,8 @@ Os nomes são `ans`, `anvisa`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `fo
 
 | Opção | Onde vale | O que faz |
 | --- | --- | --- |
-| `debug` | todas as fontes | `False` tira as mensagens de cada passo da coleta e não guarda as páginas baixadas |
-| `download_path` | todas as fontes | pasta das páginas baixadas |
+| `debug` | todas as fontes | `False` tira as mensagens de cada passo da coleta e não guarda as páginas baixadas (o cache de `corteidh` fica) |
+| `download_path` | todas as fontes, menos `corteidh` (use `cache_path`) | pasta das páginas baixadas |
 | `timeout` | todas as fontes, menos as com navegador | limites de conexão e de leitura de cada pedido, em segundos, como `(10, 600)` |
 | `sleep_time` | todas as fontes, menos as com navegador | intervalo mínimo entre dois pedidos, em segundos |
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |

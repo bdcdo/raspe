@@ -1,6 +1,6 @@
 """Schemas de ``corteidh.casos()``: casos da Corte Interamericana com supervisão de cumprimento."""
 
-from typing import Any, Literal
+from typing import Any, ClassVar, Literal
 
 from pydantic import Field
 
@@ -11,6 +11,8 @@ SituacaoCorteIDH = Literal["supervisao", "supervisao_artigo_65", "arquivado"]
 
 class InputCorteIDH(IntervaloDatasMixin):
     """Parâmetros de ``ScraperCorteIDH.raspar()``. O período filtra a data da sentença."""
+
+    filtros_locais: ClassVar[frozenset[str]] = frozenset({"pais", "caso"})
 
     pais: TextoAparado | list[TextoAparado] = Field(
         default="",

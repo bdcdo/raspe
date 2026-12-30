@@ -418,6 +418,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigido o rate limit (429) persistente com `Retry-After` em data, que levantava `ValueError` em vez de
+  `RateLimitError`.
 - Corrigida a busca por lista em que nenhum valor deu resultado e o rate limit (429) parou a coleta: sobe o
   `RateLimitError`, e não o erro de um valor anterior.
 - Corrigido `raspe.expand()`, que cortava em silêncio os termos de mais de uma palavra: `"inteligência artificial E

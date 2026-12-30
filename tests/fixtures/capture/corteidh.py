@@ -15,7 +15,6 @@ Captura de 2026-12-27: 340 casos em supervisão, 24 deles com o artigo 65, e 62 
 """
 
 import re
-from pathlib import Path
 
 from bs4 import BeautifulSoup
 
@@ -71,7 +70,7 @@ def main() -> None:
     print(f"{len(df)} casos: {df['situacao'].value_counts().to_dict()}")
     saida.mkdir(parents=True, exist_ok=True)
     for numero, nome in enumerate(LISTAS, start=1):
-        pagina = Path(raspador.cache_path / f"{nome}.html").read_bytes()
+        pagina = (raspador.cache_path / f"{nome}.html").read_bytes()
         (saida / f"page_{numero:02d}.html").write_bytes(recortar(pagina, CASOS[nome]))
 
 
