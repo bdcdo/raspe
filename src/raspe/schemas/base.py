@@ -223,6 +223,8 @@ class InputBase(BaseModel):
         aliases_deprecados: Nomes antigos de parâmetro aceitos por um ciclo de
             versão, mapeados para o nome canônico. O uso emite
             ``DeprecationWarning`` (ver :func:`validar_entrada`).
+        filtros_locais: Campos que o raspador aplica depois da coleta, sobre o resultado inteiro. A
+            lista neles vai como veio, e não vira uma busca por item.
     """
 
     # ``arbitrary_types_allowed`` é exigido por ``paginas``, que aceita ``range``,
@@ -231,6 +233,7 @@ class InputBase(BaseModel):
     model_config = ConfigDict(extra="forbid", arbitrary_types_allowed=True, coerce_numbers_to_str=True)
 
     aliases_deprecados: ClassVar[dict[str, str]] = {}
+    filtros_locais: ClassVar[frozenset[str]] = frozenset()
 
     def _recusar_invertido(self, inicio: str, fim: str) -> None:
         """Levanta ``ValueError`` se o campo ``inicio`` passa do campo ``fim``; ponta ausente ou em branco não conta.
