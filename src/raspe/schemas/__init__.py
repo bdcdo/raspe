@@ -128,6 +128,7 @@ from .camara_votacoes import (
 from .capes import InputCapes, OutputCapes
 from .carf import InputCarf, InputCarfInteiroTeor, OutputCarf, OutputCarfInteiroTeor
 from .cfm import InputCFM, OutputCFM
+from .cgu import InputCGU, OutputCGUPedidos, OutputCGUPedidosTextos, OutputCGURecursos, OutputCGURecursosTextos
 from .corteidh import InputCorteIDH, OutputCorteIDH
 from .datalegis import InputDatalegis, OutputDatalegis
 from .drj import InputDRJ, OutputDRJ
@@ -388,6 +389,7 @@ __all__ = [
     "AnoMixin",
     "InputANSNip",
     "InputBDTD",
+    "InputCGU",
     "InputBase",
     "InputBcbJurosDiarios",
     "InputBcbJurosMensais",
@@ -518,6 +520,10 @@ __all__ = [
     "IntervaloDatasMixin",
     "OutputANSNip",
     "OutputBDTD",
+    "OutputCGUPedidos",
+    "OutputCGURecursos",
+    "OutputCGUPedidosTextos",
+    "OutputCGURecursosTextos",
     "OutputBase",
     "OutputBcbJurosDiarios",
     "OutputBcbJurosMensais",

@@ -14,7 +14,7 @@ O **raspe** foi desenvolvido para **pesquisadores** que precisam coletar grandes
 
 ## 🎯 O que o raspe faz?
 
-O raspe automatiza a coleta de dados de 18 fontes:
+O raspe automatiza a coleta de dados de 19 fontes:
 
 **Legislação federal**
 - 🏛️ **Presidência da República** - Leis, decretos e legislação federal
@@ -34,6 +34,9 @@ O raspe automatiza a coleta de dados de 18 fontes:
 - 💊 **SaudeLegis** - Normas sanitárias do Ministério da Saúde
 - 🏥 **ANS** - Atos da Agência Nacional de Saúde Suplementar e reclamações de beneficiários de planos de saúde (NIP)
 - 🧪 **ANVISA** - Atos da Agência Nacional de Vigilância Sanitária
+
+**Transparência**
+- 🔎 **CGU** - Pedidos de acesso à informação e recursos do Fala.BR
 
 **Economia e finanças**
 - 🏦 **Banco Central** - Taxas de juros de cada instituição financeira, por modalidade de crédito
@@ -176,7 +179,7 @@ Três notebooks explicam esses exemplos célula por célula:
 
 O [`14_cruzando_tabelas.ipynb`](notebooks/14_cruzando_tabelas.ipynb) cruza as tabelas das APIs da Câmara e do Senado com `pd.merge`: senador com processos e votações, deputado com a cota parlamentar e a cota dos senadores com a lista de senadores.
 
-Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 18 fontes (a ANS, o Banco Central, a BDTD, o CARF, a Corte Interamericana, o IBAMA, a Receita e as revistas em OJS ainda não têm).
+Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 19 fontes (a ANS, o Banco Central, a BDTD, a CGU, o CARF, a Corte Interamericana, o IBAMA, a Receita e as revistas em OJS ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
 
@@ -272,6 +275,8 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | **SaudeLegis** | `saudelegis.normas()` | Normas do Ministério da Saúde (requer browser) |
 | **ANS** | `ans.normas()` | Atos da Agência Nacional de Saúde (requer browser) |
 | ANS (reclamações) | `ans.nip()` | Demandas de consumidores contra operadoras de planos de saúde tratadas pela NIP, de 2011 em diante, pelos dados abertos da ANS |
+| CGU (Fala.BR) | `cgu.pedidos()`, `cgu.recursos()` | Todos os pedidos de acesso à informação e os recursos, de 2012 em diante, pelos dados abertos da CGU |
+| CGU (Busca LAI) | `cgu.pedidos_textos()`, `cgu.recursos_textos()` | Os pedidos e recursos publicados na Busca LAI, com o texto do pedido e da resposta, de 2015 em diante |
 | **ANVISA** | `anvisa.normas()` | Atos da Agência de Vigilância Sanitária (requer browser) |
 
 **Paginação e vários termos.** Os raspadores HTTP de busca por termo aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: recebem um termo por chamada e coletam da primeira página até o limite da opção [`max_paginas`](#limite-de-páginas).
@@ -288,18 +293,18 @@ for fonte, coleta in [("presidencia", "legislacao"), ("cfm", "normas"), ("capes"
     resultados[fonte] = getattr(raspe.scraper(fonte), coleta)(pesquisa="doença rara", paginas=range(1, 2))
 ```
 
-Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ibama`, `ipea`, `nyt`, `ojs`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
+Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, `cgu`, `corteidh`, `folha`, `ibama`, `ipea`, `nyt`, `ojs`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
 
 | Opção | Onde vale | O que faz |
 | --- | --- | --- |
 | `debug` | todas as fontes | `False` tira as mensagens de cada passo da coleta e não guarda as páginas baixadas (o cache de `corteidh` fica) |
-| `download_path` | todas as fontes, menos `corteidh` (use `cache_path`) | pasta das páginas baixadas |
+| `download_path` | todas as fontes, menos `ans.nip()` e `cgu` (use `pasta_cache`) e `corteidh` (use `cache_path`) | pasta das páginas baixadas |
 | `timeout` | todas as fontes, menos as com navegador | limites de conexão e de leitura de cada pedido, em segundos, como `(10, 600)` |
 | `sleep_time` | todas as fontes, menos as com navegador | intervalo mínimo entre dois pedidos, em segundos |
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
 | `pasta` | `camara`, só em `proposicoes_inteiro_teor()` | onde guardar os arquivos do inteiro teor, que assim não são baixados de novo |
 | `headless` | `ans`, `anvisa` e `saudelegis` | `False` mostra a janela do navegador |
-| `pasta_cache` | `ans.nip()` | pasta dos arquivos anuais já baixados, no lugar de `~/.cache/raspe` |
+| `pasta_cache` | `ans.nip()` e `cgu` | pasta dos arquivos anuais já baixados, no lugar de `~/.cache/raspe` |
 | `max_paginas` | `ans`, `anvisa` e `saudelegis` | máximo de páginas de resultado por busca (padrão: 100 na ANS e na ANVISA, 50 no SaudeLegis) |
 | `api_key` | `nyt` | chave da API do New York Times |
 | `cache_path` | `corteidh` | pasta do cache das listas e dos PDFs |
@@ -564,6 +569,36 @@ df = ans.nip(data_inicio="2024-01-01", operadora="326305")
 - **Lacunas.** `natureza_nip` vem nula até 2013 e em parte de 2014. `idade_beneficiario` vem como a ANS a publica, com valores impossíveis (negativos e acima de 110).
 - **Resposta do beneficiário.** `resposta_beneficiario` nula e `Ausência de resposta` querem dizer o mesmo: conte as duas ao calcular a taxa de resposta.
 - **Dados pessoais.** As linhas não trazem nome nem CPF, mas trazem idade, sexo, município e o número do processo. Em município pequeno, essa combinação pode identificar a pessoa: ao publicar, agregue ou retire essas colunas.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### CGU: pedidos de acesso à informação (Fala.BR)
+
+Quatro tabelas dos [arquivos anuais da CGU](https://buscalai.cgu.gov.br/DownloadDados/DownloadDados), uma linha por pedido ou recurso:
+
+```python
+import raspe
+
+cgu = raspe.scraper("cgu")
+
+# Todos os pedidos e recursos, sem os textos (de 2012 em diante)
+pedidos = cgu.pedidos(data_inicio="2012-01-01", data_fim="2016-12-31")
+recursos = cgu.recursos(data_inicio="2024-01-01", orgao="inss")
+
+# Os da Busca LAI, com o texto do pedido, do recurso e da resposta (de 2015 em diante)
+pedidos = cgu.pedidos_textos(data_inicio="2025-01-01", data_fim="2025-12-31", orgao="ministério da saúde")
+recursos = cgu.recursos_textos(data_inicio="2025-01-01", data_fim="2025-12-31")
+```
+
+- `data_inicio` (obrigatória) e `data_fim`: data de registro do pedido ou do recurso.
+- `orgao`: parte da sigla ou do nome do órgão que recebeu o pedido, sem contar caixa e acentos. Nos recursos, também é o órgão do pedido, e não o que julgou.
+- **Virada do ano.** Se o arquivo do ano corrente ainda não saiu, a busca avisa e devolve os outros anos.
+- **Motivo da negativa.** Filtre `decisao == "Acesso Negado"` e use `especificacao_decisao`, que traz o motivo em todos os anos. `motivo_negativa_acesso` só aparece em parte dos negados, desde abril de 2025, em texto livre.
+- **Estados e municípios.** Desde 2020 `cgu.pedidos()` inclui pedidos a órgãos estaduais e municipais. Para comparar com anos anteriores, filtre `esfera == "Federal"`.
+- **A Busca LAI é parte do total:** 71.116 dos 102.423 pedidos de 2015. Para contar, use `cgu.pedidos()`. O ZIP do ano tem 48 MB em 2015 e 92 MB em 2025 e serve às duas tabelas de textos.
+- **Cache.** Os arquivos ficam em `~/.cache/raspe`; para usar outra pasta, `raspe.scraper("cgu", pasta_cache="...")`. A CGU os refaz todo dia, também os de anos fechados: a cópia vale por 12 horas e depois só é baixada de novo se mudou. Guarde a data da coleta.
+- **Captcha.** O portal pede captcha depois de umas dezenas de pedidos em poucos minutos, e a busca levanta `RateLimitError`. Espere uns 10 minutos e rode de novo: os anos já baixados estão no cache.
+- **Dados pessoais.** A CGU publica, no mesmo ZIP, nascimento, gênero, escolaridade, profissão e município dos solicitantes. O raspador não lê essa tabela e a retira antes de guardar o arquivo. Os textos da Busca LAI podem trazer dados pessoais que a CGU não tirou: reveja-os antes de publicar.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

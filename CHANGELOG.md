@@ -8,8 +8,6 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
-- Adicionado `bdtd.teses()`, com as teses e dissertações da Biblioteca Digital Brasileira de Teses e Dissertações
-  (IBICT): busca em todos os metadados, no título, no autor ou no assunto, com filtro de tipo e de período (#213).
 - Adicionado `camara.proposicoes_inteiro_teor()`, com o arquivo do inteiro teor das proposições da Câmara, em bytes. A
   coluna `situacao` separa o arquivo do endereço que só leva ao Diário digitalizado (as proposições até 2002). Com
   `raspe.scraper("camara", pasta=...)`, o que já está na pasta não é baixado de novo (#205).
@@ -46,6 +44,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   dos arquivos anuais de dados abertos da ANS (de 2011 em diante), com filtro de período, operadora e assunto. Os
   arquivos ficam num cache local (`~/.cache/raspe`, ou a pasta de `raspe.scraper("ans", pasta_cache="...")`), e só o
   que mudou no portal é baixado de novo (#217).
+- Adicionados `cgu.pedidos()` e `cgu.recursos()`, com todos os pedidos de acesso à informação do Fala.BR e os recursos,
+  dos arquivos anuais de dados abertos da CGU (de 2012 em diante), e `cgu.pedidos_textos()` e `cgu.recursos_textos()`,
+  com os da Busca LAI e o texto do pedido, do recurso e da resposta (de 2015 em diante). Todos filtram por período e
+  órgão e usam o mesmo cache local; os dados dos solicitantes que vêm nos arquivos não são lidos nem guardados (#216).
 - Adicionada a exceção `raspe.CaptchaError`, levantada quando o portal pede captcha (hoje, em
   `receita.decisoes_drj()`). Ela não herda de `RateLimitError`, porque o captcha não passa com espera; a busca com
   vários termos para nela, e o que já foi coletado volta com aviso.
@@ -288,6 +290,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionada a coluna `rotulo` à `presidencia.legislacao()`, depois de `descricao`, com o selo que o portal põe ao
   lado do nome do ato, como "Veto Parcial"; vazia quando não há.
 - Adicionado o notebook `notebooks/13_anvisa.ipynb`, com exemplos do raspador da ANVISA executados ao vivo.
+- Adicionado `bdtd.teses()`, com as teses e dissertações da Biblioteca Digital Brasileira de Teses e Dissertações
+  (IBICT): busca em todos os metadados, no título, no autor ou no assunto, com filtro de tipo e de período (#213).
 
 ### Modificado
 - **Incompatível:** a API pública passou a ter um objeto por órgão ou fonte e um método por coleta, que já devolve o

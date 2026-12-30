@@ -1164,6 +1164,122 @@ Schema: `OutputCFM`.
 | `link` | texto | Endereço do texto da norma, como o portal o devolve. | /normas/2350-2023.pdf |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `cgu.pedidos()`
+
+Schema: `OutputCGUPedidos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_pedido` | inteiro | Identificador do pedido no Fala.BR. | 1000001 |
+| `protocolo_pedido` | texto | Número de protocolo do pedido. | 00000000000000001 |
+| `esfera` | texto ou nulo | Esfera do órgão. Desde 2020 há também órgãos estaduais e municipais, entre outros. | Federal |
+| `orgao_destinatario` | texto ou nulo | Órgão que recebeu o pedido, com a sigla. | INSS – Instituto Nacional do Seguro Social |
+| `situacao` | texto ou nulo | Situação do pedido. | Concluída |
+| `data_registro` | texto | Data do pedido, em YYYY-MM-DD. | 2025-03-01 |
+| `prazo_atendimento` | texto ou nulo | Prazo da resposta, em YYYY-MM-DD. | 2025-03-11 |
+| `foi_prorrogado` | texto ou nulo | Se o prazo foi prorrogado: Sim ou Não. | Não |
+| `foi_reencaminhado` | texto ou nulo | Se o pedido foi reencaminhado a outro órgão: Sim ou Não. | Não |
+| `forma_resposta` | texto ou nulo | Como o solicitante quis receber a resposta. | Pelo sistema (com avisos por email) |
+| `origem_solicitacao` | texto ou nulo | Canal do pedido. | Internet |
+| `id_solicitante` | inteiro ou nulo | Código do solicitante, sem o nome; 0 quando ele não é identificado. | 0 |
+| `assunto_pedido` | texto ou nulo | Assunto do pedido. | Assunto fictício |
+| `sub_assunto_pedido` | texto ou nulo | Subassunto do pedido. | Subassunto fictício |
+| `tag` | texto ou nulo | Marcadores do pedido. | Tag fictícia |
+| `data_resposta` | texto ou nulo | Data da resposta, em YYYY-MM-DD. | 2025-03-06 |
+| `decisao` | texto ou nulo | Decisão do órgão. | Acesso Negado |
+| `especificacao_decisao` | texto ou nulo | Detalhe da decisão. Nos pedidos negados, traz o motivo em todos os anos. | Dados pessoais (art. 31 da Lei nº 12527/2011) |
+| `detalhamento_decisao` | texto ou nulo | Complemento da especificação; só aparece a partir dos arquivos de 2025. | Detalhamento fictício |
+| `motivo_negativa_acesso` | texto ou nulo | Justificativa da negativa, em texto livre. Só aparece em parte dos negados desde abril de 2025; para o motivo, use `especificacao_decisao`. | Motivo fictício |
+| `prazo_restricao_acesso` | inteiro ou nulo | Prazo da restrição de acesso, em anos, quando informado. | 100 |
+| `uf` | texto ou nulo | UF do órgão, só nos estaduais e municipais. | UF fictícia |
+| `municipio` | texto ou nulo | Município do órgão, só nos estaduais e municipais. | Município fictício |
+
+## `cgu.pedidos_textos()`
+
+Schema: `OutputCGUPedidosTextos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_pedido` | inteiro | Identificador do pedido no Fala.BR. | 1000001 |
+| `protocolo_pedido` | texto | Número de protocolo do pedido. | 00000000000000001 |
+| `esfera` | texto ou nulo | Esfera do órgão. Desde 2020 há também órgãos estaduais e municipais, entre outros. | Federal |
+| `orgao_destinatario` | texto ou nulo | Órgão que recebeu o pedido, com a sigla. | INSS – Instituto Nacional do Seguro Social |
+| `situacao` | texto ou nulo | Situação do pedido. | Concluída |
+| `data_registro` | texto | Data do pedido, em YYYY-MM-DD. | 2025-03-01 |
+| `prazo_atendimento` | texto ou nulo | Prazo da resposta, em YYYY-MM-DD. | 2025-03-11 |
+| `foi_prorrogado` | texto ou nulo | Se o prazo foi prorrogado: Sim ou Não. | Não |
+| `foi_reencaminhado` | texto ou nulo | Se o pedido foi reencaminhado a outro órgão: Sim ou Não. | Não |
+| `forma_resposta` | texto ou nulo | Como o solicitante quis receber a resposta. | Pelo sistema (com avisos por email) |
+| `origem_solicitacao` | texto ou nulo | Canal do pedido. | Internet |
+| `id_solicitante` | inteiro ou nulo | Código do solicitante, sem o nome; 0 quando ele não é identificado. | 0 |
+| `assunto_pedido` | texto ou nulo | Assunto do pedido. | Assunto fictício |
+| `sub_assunto_pedido` | texto ou nulo | Subassunto do pedido. | Subassunto fictício |
+| `tag` | texto ou nulo | Marcadores do pedido. | Tag fictícia |
+| `data_resposta` | texto ou nulo | Data da resposta, em YYYY-MM-DD. | 2025-03-06 |
+| `decisao` | texto ou nulo | Decisão do órgão. | Acesso Negado |
+| `especificacao_decisao` | texto ou nulo | Detalhe da decisão. Nos pedidos negados, traz o motivo em todos os anos. | Dados pessoais (art. 31 da Lei nº 12527/2011) |
+| `detalhamento_decisao` | texto ou nulo | Complemento da especificação; só aparece a partir dos arquivos de 2025. | Detalhamento fictício |
+| `motivo_negativa_acesso` | texto ou nulo | Justificativa da negativa, em texto livre. Só aparece em parte dos negados desde abril de 2025; para o motivo, use `especificacao_decisao`. | Motivo fictício |
+| `prazo_restricao_acesso` | inteiro ou nulo | Prazo da restrição de acesso, em anos, quando informado. | 100 |
+| `resumo_solicitacao` | texto ou nulo | Resumo do pedido. | Resumo fictício |
+| `detalhamento_solicitacao` | texto ou nulo | Texto do pedido. | "Pedido" fictício |
+| `resposta` | texto ou nulo | Texto da resposta do órgão. | Resposta fictícia |
+
+## `cgu.recursos()`
+
+Schema: `OutputCGURecursos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_recurso` | inteiro | Identificador do recurso. Repete-se em alguns recursos à CGU, um por linha de resposta (38 dos de 2020). | 2000001 |
+| `id_recurso_precedente` | inteiro ou nulo | Recurso da instância anterior. | 2000001 |
+| `id_pedido` | inteiro | Pedido de que se recorre. | 1000001 |
+| `id_solicitante` | inteiro ou nulo | Código do solicitante, sem o nome; 0 quando ele não é identificado. | 0 |
+| `protocolo_pedido` | texto | Número de protocolo do pedido. | 00000000000000001 |
+| `orgao_pedido` | texto ou nulo | Órgão que recebeu o pedido, com a sigla. | INSS – Instituto Nacional do Seguro Social |
+| `orgao_destinatario` | texto ou nulo | Órgão que julga o recurso: na terceira instância, a CGU. | INSS – Instituto Nacional do Seguro Social |
+| `instancia` | texto ou nulo | Instância: Primeira, Segunda, CGU, CMRI, Reclamação ou Pedido de Revisão, entre outras. | Primeira Instância |
+| `situacao` | texto ou nulo | Situação do recurso. | Respondido |
+| `data_registro` | texto | Data do recurso, em YYYY-MM-DD. | 2025-03-01 |
+| `prazo_atendimento` | texto ou nulo | Prazo da resposta, em YYYY-MM-DD. | 2025-03-11 |
+| `origem_solicitacao` | texto ou nulo | Canal do recurso. | Internet |
+| `tipo_recurso` | texto ou nulo | Razão do recurso. | Informação incompleta |
+| `data_resposta` | texto ou nulo | Data da resposta, em YYYY-MM-DD. | 2025-03-06 |
+| `tipo_resposta` | texto ou nulo | Resultado do recurso. | Indeferido |
+| `especificacao_recurso` | texto ou nulo | Fundamento da resposta; vem nula nos arquivos antigos. | Pedido genérico |
+| `detalhamento_recurso` | texto ou nulo | Complemento do fundamento; vem nulo nos arquivos antigos. | Detalhamento fictício |
+| `informacao_concedida` | texto ou nulo | Se a resposta deu acesso à informação; vem nula nos arquivos antigos. | Não foi concedido acesso à informação. |
+| `esfera` | texto ou nulo | Esfera do órgão. | Federal |
+| `uf` | texto ou nulo | UF do órgão, só nos estaduais e municipais. | UF fictícia |
+| `municipio` | texto ou nulo | Município do órgão, só nos estaduais e municipais. | Município fictício |
+
+## `cgu.recursos_textos()`
+
+Schema: `OutputCGURecursosTextos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_recurso` | inteiro | Identificador do recurso. Repete-se em alguns recursos à CGU, um por linha de resposta (38 dos de 2020). | 2000001 |
+| `id_recurso_precedente` | inteiro ou nulo | Recurso da instância anterior. | 2000001 |
+| `id_pedido` | inteiro | Pedido de que se recorre. | 1000001 |
+| `id_solicitante` | inteiro ou nulo | Código do solicitante, sem o nome; 0 quando ele não é identificado. | 0 |
+| `protocolo_pedido` | texto | Número de protocolo do pedido. | 00000000000000001 |
+| `orgao_pedido` | texto ou nulo | Órgão que recebeu o pedido, com a sigla. | INSS – Instituto Nacional do Seguro Social |
+| `orgao_destinatario` | texto ou nulo | Órgão que julga o recurso: na terceira instância, a CGU. | INSS – Instituto Nacional do Seguro Social |
+| `instancia` | texto ou nulo | Instância: Primeira, Segunda, CGU, CMRI, Reclamação ou Pedido de Revisão, entre outras. | Primeira Instância |
+| `situacao` | texto ou nulo | Situação do recurso. | Respondido |
+| `data_registro` | texto | Data do recurso, em YYYY-MM-DD. | 2025-03-01 |
+| `prazo_atendimento` | texto ou nulo | Prazo da resposta, em YYYY-MM-DD. | 2025-03-11 |
+| `origem_solicitacao` | texto ou nulo | Canal do recurso. | Internet |
+| `tipo_recurso` | texto ou nulo | Razão do recurso. | Informação incompleta |
+| `data_resposta` | texto ou nulo | Data da resposta, em YYYY-MM-DD. | 2025-03-06 |
+| `tipo_resposta` | texto ou nulo | Resultado do recurso. | Indeferido |
+| `especificacao_recurso` | texto ou nulo | Fundamento da resposta; vem nula nos arquivos antigos. | Pedido genérico |
+| `detalhamento_recurso` | texto ou nulo | Complemento do fundamento; vem nulo nos arquivos antigos. | Detalhamento fictício |
+| `informacao_concedida` | texto ou nulo | Se a resposta deu acesso à informação; vem nula nos arquivos antigos. | Não foi concedido acesso à informação. |
+| `desc_recurso` | texto ou nulo | Texto do recurso. | Recurso fictício |
+| `resposta_recurso` | texto ou nulo | Texto da resposta. | Resposta fictícia |
+
 ## `corteidh.casos()`
 
 Schema: `OutputCorteIDH`.
