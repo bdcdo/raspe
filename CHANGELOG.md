@@ -8,10 +8,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
-- Adicionado `ans.nip()`, com as demandas de consumidores contra operadoras de planos de saúde tratadas pela NIP,
-  dos arquivos anuais de dados abertos da ANS (de 2011 em diante), com filtro de período, operadora e assunto. Os
-  arquivos ficam num cache local (`~/.cache/raspe`, ou a pasta de `raspe.scraper("ans", pasta_cache="...")`), e só o
-  que mudou no portal é baixado de novo (#217).
+- Adicionadas as taxas de juros por instituição financeira do Banco Central, pela API oficial de dados abertos:
+  `bcb.juros_diarios()` (janelas de cinco dias úteis, desde 2012), `bcb.juros_mensais()` (financiamento
+  imobiliário), `bcb.juros_modalidades()` e `bcb.juros_periodos()`. A lista de modalidades ou de
+  instituições vai numa consulta só (ou em poucas, se for muito longa).
 - Adicionado `corteidh.casos()`, com os casos da Corte Interamericana de Direitos Humanos em supervisão de cumprimento
   de sentença e os já arquivados: país, data e número da sentença, resoluções e endereços dos documentos. Filtra por
   `pais`, `caso` e período e, com `baixar_pdfs=True`, baixa os PDFs das sentenças e das resoluções. As listas e os PDFs
@@ -22,6 +22,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   portal cadastrou sem ela (#201).
 - Adicionado `receita.decisoes_drj()`, com as ementas dos acórdãos das Delegacias de Julgamento da Receita Federal
   (DRJ) e dos demais atos decisórios, e todos os filtros do portal.
+- Adicionado `ans.nip()`, com as demandas de consumidores contra operadoras de planos de saúde tratadas pela NIP,
+  dos arquivos anuais de dados abertos da ANS (de 2011 em diante), com filtro de período, operadora e assunto. Os
+  arquivos ficam num cache local (`~/.cache/raspe`, ou a pasta de `raspe.scraper("ans", pasta_cache="...")`), e só o
+  que mudou no portal é baixado de novo (#217).
 - Adicionada a exceção `raspe.CaptchaError`, levantada quando o portal pede captcha (hoje, em
   `receita.decisoes_drj()`). Ela não herda de `RateLimitError`, porque o captcha não passa com espera; a busca com
   vários termos para nela, e o que já foi coletado volta com aviso.
