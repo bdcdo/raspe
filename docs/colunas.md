@@ -1212,6 +1212,29 @@ Schema: `OutputNYT`.
 | `imagem_url` | texto | Endereço da imagem principal, ou vazio sem imagem. | https://www.nytimes.com/images/2024/01/15/climate.jpg |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `ojs.artigos()`
+
+Schema: `OutputOJS`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_artigo` | texto | Identificador do artigo no OAI-PMH da revista. | oai:seer.ufrgs.br:article/43911 |
+| `titulo` | texto ou nulo | Título em português ou, se a revista não o cadastrou, no primeiro idioma que ela informa. | Verità e giustificazione nel processo penale |
+| `titulo_outros_idiomas` | texto ou nulo | Títulos nos demais idiomas, um por linha; nulo quando só há um. | Truth and justification in the criminal procedure |
+| `autores` | texto ou nulo | Autores, como a revista os escreve, separados por ponto e vírgula. | Bueno, Thiago Augusto; Aguiar, Julio Cesar |
+| `data` | texto ou nulo | Data de publicação do artigo no site, em YYYY-MM-DD. Em número antigo posto no ar depois, pode ser a data em que ele entrou no site; compare com `ano_edicao`. | 2017-03-11 |
+| `edicao` | texto ou nulo | Edição, como a revista a escreve: nome, volume, número, ano e páginas. | Revista Brasileira de Direito Processual Penal; v. 3 n. 1 (2017); 317-342 |
+| `ano_edicao` | inteiro ou nulo | Ano da edição, lido de `edicao`; nulo quando o texto dela não traz o ano. | 2017 |
+| `secao` | texto ou nulo | Sigla da seção da revista (artigos, editorial, resenhas...), que cada revista define. | ART |
+| `resumo` | texto ou nulo | Resumo, no idioma escolhido como em `titulo`; nulo quando a revista não o cadastrou. | Depois de esclarecer que a única verdade que o juiz criminal deve declarar é a |
+| `resumo_outros_idiomas` | texto ou nulo | Resumos nos demais idiomas, um por linha; nulo quando só há um. | After clarifying that the only truth that criminal judge must declare is the |
+| `palavras_chave` | texto ou nulo | Palavras-chave em todos os idiomas, cada uma uma vez, separadas por ponto e vírgula. | Bitcoin; Lavagem de dinheiro; Regulação; Money laundering; Regulation |
+| `idioma` | texto ou nulo | Idioma do artigo, no código que a revista usa; mais de um, separados por ponto e vírgula. | por |
+| `doi` | texto ou nulo | DOI do artigo; nulo quando a revista não o informa. | 10.22197/rbdpp.v3i1.30 |
+| `link` | texto ou nulo | Página do artigo no site da revista. | https://revista.ibraspp.com.br/RBDPP/article/view/30 |
+| `pdf` | texto ou nulo | Endereço para baixar o primeiro PDF do artigo; nulo quando a revista não informa um PDF. | https://revista.ibraspp.com.br/RBDPP/article/download/30/61 |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
 ## `presidencia.legislacao()`
 
 Schema: `OutputPresidencia`.

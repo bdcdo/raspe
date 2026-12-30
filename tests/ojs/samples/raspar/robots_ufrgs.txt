@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /cache/
+Disallow: /index.php/*/search
+Disallow: /*/search/
+Disallow: /*?query=*
+Disallow: /*/user/setLocale/
+Disallow: /*articlesBySimilarityPage=
