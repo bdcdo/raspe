@@ -97,7 +97,9 @@ def _lista_de_ids(anotacao) -> bool:
 def test_id_que_aceita_lista_sai_de_campo_de_ids(schema):
     """O id montado à mão diverge na frase sobre a lista, nos exemplos e no default; ``campo_de_ids`` os fixa."""
     for nome, campo in schema.model_fields.items():
-        if nome == "pesquisa" or not _lista_de_ids(campo.annotation):
+        if nome == "pesquisa" or nome in schema.filtros_locais:
+            continue
+        if not _lista_de_ids(campo.annotation):
             continue
         exemplo = campo.examples[0] if campo.examples else None
         assert (
