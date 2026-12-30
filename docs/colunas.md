@@ -1042,6 +1042,26 @@ Schema: `OutputCFM`.
 | `link` | texto | Endereço do texto da norma, como o portal o devolve. | /normas/2350-2023.pdf |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `corteidh.casos()`
+
+Schema: `OutputCorteIDH`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_expediente` | inteiro | Número do expediente de supervisão no site da Corte. | 104 |
+| `caso` | texto | Nome do caso, como a Corte o escreve; só parte dos nomes traz o país (`Vs. Chile`). | Comunidad indígena Yakye Axa |
+| `pais` | texto | País condenado, em espanhol. | Paraguay |
+| `situacao` | um de 'supervisao', 'supervisao_artigo_65', 'arquivado' | Lista em que o caso está: `supervisao`, `supervisao_artigo_65` (a Corte informou o descumprimento à Assembleia Geral da OEA, pelo artigo 65 da Convenção) ou `arquivado` (sentença cumprida). | supervisao |
+| `data_sentenca` | texto | Data da sentença que determinou as reparações, em YYYY-MM-DD. Nos casos com sentenças separadas, a de mérito é anterior e não está nas listas. | 2005-06-17 |
+| `serie_c` | inteiro ou nulo | Número da sentença na Série C da jurisprudência. | 125 |
+| `url_sentenca` | texto | Endereço do PDF da sentença, em espanhol. | https://www.corteidh.or.cr/docs/casos/articulos/seriec_125_esp.pdf |
+| `arquivo_sentenca` | texto ou nulo | Caminho do PDF da sentença no cache; nulo sem `baixar_pdfs` ou se o download falhou. | None |
+| `resolucoes` | lista de objetos | Resoluções da Corte sobre o caso, da mais recente para a mais antiga, cada uma com `data` (YYYY-MM-DD, nula se ilegível), `url` e `arquivo` (como em `arquivo_sentenca`). Lista vazia se não há nenhuma. | [{'data': '2007-12-14', 'url': 'https://www.corteidh.or.cr/docs/supervisiones/sawhoyamaxa_14_12_07.pdf', 'arquivo': None}] |
+| `url_medidas_cumpridas` | texto ou nulo | Endereço do PDF com as reparações declaradas cumpridas. | https://www.corteidh.or.cr/docs/supervisiones/SCS/paraguay/yakyeaxa/yakyeaxac.pdf |
+| `url_medidas_pendentes` | texto ou nulo | Endereço do PDF com as reparações pendentes de cumprimento. | https://www.corteidh.or.cr/docs/supervisiones/SCS/paraguay/yakyeaxa/yakyeaxap.pdf |
+| `url_ficha` | texto ou nulo | Endereço da ficha técnica do caso, que os casos mais recentes ainda não têm. | https://www.corteidh.or.cr/ver_ficha_tecnica.cfm?nId_Ficha=258&lang=es |
+| `url_escritos` | texto ou nulo | Endereço dos escritos públicos da supervisão; nulo nos casos arquivados. | https://www.corteidh.or.cr/ver_supervision_escritos.cfm?nId_expediente=104&lang=es |
+
 ## `folha.noticias()`
 
 Schema: `OutputFolha`.

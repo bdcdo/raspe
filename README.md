@@ -14,7 +14,7 @@ O **raspe** foi desenvolvido para **pesquisadores** que precisam coletar grandes
 
 ## 🎯 O que o raspe faz?
 
-O raspe automatiza a coleta de dados de 13 fontes:
+O raspe automatiza a coleta de dados de 14 fontes:
 
 **Legislação federal**
 - 🏛️ **Presidência da República** - Leis, decretos e legislação federal
@@ -22,6 +22,9 @@ O raspe automatiza a coleta de dados de 13 fontes:
 - 📜 **Senado Federal** - Legislação federal na busca do Senado
 - ⚖️ **CARF** - Acórdãos do Conselho Administrativo de Recursos Fiscais, com o inteiro teor em PDF
 - 🧾 **Receita Federal** - Instruções normativas, portarias, soluções de consulta e outros atos, e as ementas dos acórdãos das Delegacias de Julgamento (DRJ)
+
+**Direitos humanos**
+- 🌎 **Corte Interamericana (CorteIDH)** - Casos em supervisão de cumprimento de sentença e casos arquivados
 
 **Saúde**
 - 🩺 **CFM** - Normas do Conselho Federal de Medicina e dos CRMs
@@ -165,7 +168,7 @@ Três notebooks explicam esses exemplos célula por célula:
 
 O [`14_cruzando_tabelas.ipynb`](notebooks/14_cruzando_tabelas.ipynb) cruza as tabelas das APIs da Câmara e do Senado com `pd.merge`: senador com processos e votações, deputado com a cota parlamentar e a cota dos senadores com a lista de senadores.
 
-Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 13 fontes (a ANS, o CARF e a Receita ainda não têm).
+Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 14 fontes (a ANS, o CARF, a Corte Interamericana e a Receita ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
 
@@ -249,6 +252,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Receita Federal | `receita.normas()` | Atos do portal de normas da Receita: instruções normativas, portarias, soluções de consulta e outros |
 | Receita Federal (por ato) | `receita.normas_textos()`, `receita.normas_relacoes()` | Texto integral de cada ato e os atos que ele altera ou revoga, ou que o alteram ou revogam |
 | Receita Federal (julgamentos) | `receita.decisoes_drj()` | Ementas dos acórdãos das Delegacias de Julgamento (DRJ), das câmaras e turmas recursais e do CEJUL, e das soluções de consulta e de divergência |
+| Corte Interamericana (CorteIDH) | `corteidh.casos()` | Casos em supervisão de cumprimento de sentença e casos arquivados, com os PDFs das sentenças e das resoluções como opção |
 | CAPES | `capes.periodicos()` | Metadados de artigos do Portal de Periódicos da CAPES |
 | NYT | `nyt.noticias()` | Artigos do New York Times (requer API key: `raspe.scraper("nyt", api_key="...")`) |
 | **SaudeLegis** | `saudelegis.normas()` | Normas do Ministério da Saúde (requer browser) |
@@ -270,18 +274,19 @@ for fonte, coleta in [("presidencia", "legislacao"), ("cfm", "normas"), ("capes"
     resultados[fonte] = getattr(raspe.scraper(fonte), coleta)(pesquisa="doença rara", paginas=range(1, 2))
 ```
 
-Os nomes são `ans`, `anvisa`, `camara`, `capes`, `carf`, `cfm`, `folha`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
+Os nomes são `ans`, `anvisa`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `folha`, `ipea`, `nyt`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
 
 | Opção | Onde vale | O que faz |
 | --- | --- | --- |
-| `debug` | todas as fontes | `False` tira as mensagens de cada passo da coleta e não guarda as páginas baixadas |
-| `download_path` | todas as fontes | pasta das páginas baixadas |
+| `debug` | todas as fontes | `False` tira as mensagens de cada passo da coleta e não guarda as páginas baixadas (o cache de `corteidh` fica) |
+| `download_path` | todas as fontes, menos `corteidh` (use `cache_path`) | pasta das páginas baixadas |
 | `timeout` | todas as fontes, menos as com navegador | limites de conexão e de leitura de cada pedido, em segundos, como `(10, 600)` |
 | `sleep_time` | todas as fontes, menos as com navegador | intervalo mínimo entre dois pedidos, em segundos |
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
 | `headless` | `ans`, `anvisa` e `saudelegis` | `False` mostra a janela do navegador |
 | `pasta_cache` | `ans.nip()` | pasta dos arquivos anuais já baixados, no lugar de `~/.cache/raspe` |
 | `api_key` | `nyt` | chave da API do New York Times |
+| `cache_path` | `corteidh` | pasta do cache das listas e dos PDFs |
 
 ### Presidência, Câmara, Senado e IPEA
 
@@ -503,6 +508,24 @@ df = ans.nip(data_inicio="2024-01-01", operadora="326305")
 - **Dados pessoais.** As linhas não trazem nome nem CPF, mas trazem idade, sexo, município e o número do processo. Em município pequeno, essa combinação pode identificar a pessoa: ao publicar, agregue ou retire essas colunas.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Corte Interamericana: casos em supervisão
+
+`corteidh.casos()` lê as duas listas que a [Corte Interamericana de Direitos Humanos](https://www.corteidh.or.cr/casos_en_supervision_por_pais.cfm) publica: a dos casos em supervisão de cumprimento de sentença e a dos arquivados. Cada linha é um caso.
+
+```python
+import raspe
+
+corteidh = raspe.scraper("corteidh")
+
+df = corteidh.casos(pais=["Ecuador", "Paraguay"], data_inicio="2005-01-01", data_fim="2015-12-31")
+df = corteidh.casos(caso="Yakye Axa", baixar_pdfs=True)
+```
+
+- **Casos sem supervisão não entram.** O raspador não substitui a busca de jurisprudência da Corte: ficam fora, por exemplo, as sentenças que não acharam violação e as opiniões consultivas. A coluna `situacao` diz em que lista o caso está.
+- `pais` é o nome em espanhol, e `caso`, o nome do caso ou parte dele; os dois aceitam lista e não diferenciam caixa nem acentos. O período filtra a data da sentença que determinou as reparações.
+- As listas e os PDFs ficam em `~/.cache/raspe/corteidh` (mude com `raspe.scraper("corteidh", cache_path="...")`). As listas valem por um dia; `atualizar=True` as pede antes disso. O PDF que já está no cache não é pedido de novo.
+- `baixar_pdfs=True` baixa a sentença e as resoluções dos casos encontrados, um pedido a cada 2 segundos, e põe o caminho de cada arquivo em `arquivo_sentenca` e em `resolucoes`. Sem filtro, são mais de mil arquivos: filtre antes. Se o site pedir verificação antirrobô, o raspador para, e a chamada seguinte continua de onde parou.
 
 ### Senado: votações pela API oficial
 
