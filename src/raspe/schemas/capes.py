@@ -1,12 +1,119 @@
 """Schemas de ``capes.periodicos()``: metadados do Portal de Periódicos da CAPES."""
 
-from pydantic import Field
+import warnings
+from typing import Annotated, Literal, get_args
 
-from .base import OutputBase, PaginasMixin, PesquisaObrigatoriaMixin
+from pydantic import BeforeValidator, Field, field_validator, model_validator
+
+from ..utils import nivel_de_pilha_fora_do_pacote
+from .base import (
+    OutputBase,
+    PaginasMixin,
+    PesquisaObrigatoriaMixin,
+    TextoAparado,
+    grafias_do_portal,
+    na_grafia_do_portal,
+    sem_caixa_nem_acento,
+    sugestao_parecida,
+)
+
+# As opções dos filtros laterais do buscador, que só mostra parte delas em cada busca: esta é a união das vistas
+# nas buscas por ``*`` (74.881.361 registros), ``saúde`` (29.075.264) e ``tamil`` (14.575), em 2026-12-28. O portal
+# não avisa do valor que não conhece: volta vazio. O tipo ``Paratexto``, do formulário, não tem nenhum registro.
+OpcoesIdioma = Literal[
+    "", "Africâner", "Albanês", "Alemão", "Basco", "Bretão", "Búlgaro", "Catalão", "Chinês", "Coreano", "Croata",
+    "Dinamarquês", "Eslovaco", "Esloveno", "Espanhol", "Esperanto", "Estoniano", "Finlandês", "Francês", "Galego",
+    "Galês", "Grego", "Hebraico", "Hindi", "Holandês", "Húngaro", "Indonésio", "Inglês", "Islandês", "Italiano",
+    "Iídiche", "Japonês", "Latim", "Letão", "Lituano", "Macedônio", "Malaio", "Malayalam", "Malgaxe", "Mongol",
+    "Múltiplos", "Nepali", "Norueguês",
+    "Norueguês (Nynorsk)", "Não Identificado", "Persa", "Polonês", "Português", "Romeno",
+    "Russo", "Somali", "Sueco", "Suaíli", "Sérvio", "Tagalog", "Tailandês", "Tcheco", "Turco", "Tâmil", "Ucraniano",
+    "Urdu", "Vietnamita", "Árabe",
+]
+OpcoesTipo = Literal[
+    "", "Artigo", "Base", "Capítulo de livro", "Carta", "Conjunto de dados", "Dissertação", "Editorial",
+    "Entrada de Referência", "Errata", "Livro", "Materiais Suplementares", "Norma", "Outro", "Periodico", "Pré-print",
+    "Relatório", "Revisão", "Revisão por Pares",
+]
+IdiomaDoPortal = Annotated[TextoAparado, BeforeValidator(na_grafia_do_portal(OpcoesIdioma))]
+TipoDoPortal = Annotated[OpcoesTipo, BeforeValidator(na_grafia_do_portal(OpcoesTipo))]
+
+# Primeiro ano que o filtro aceita. O portal monta um gráfico com todos os anos do intervalo e dá erro 500 no
+# que começa em 1000; no que começa em 1800, responde (visto ao vivo em 2026-12-28).
+PRIMEIRO_ANO = 1800
+ULTIMO_ANO = 2100
 
 
 class InputCapes(PaginasMixin, PesquisaObrigatoriaMixin):
     """Parâmetros de ``ScraperCapes.raspar()``."""
+
+    idioma: IdiomaDoPortal = Field(
+        default="",
+        description=(
+            "Idioma do registro, sem contar caixa e acentos; vazio não filtra. O que o raspe não conhece vai ao portal "
+            "como veio, com aviso. Os poucos registros sem idioma no "
+            "portal ficam de fora de qualquer idioma, e `Não Identificado` é uma das opções."
+        ),
+        examples=["Português"],
+    )
+    tipo: TipoDoPortal = Field(
+        default="",
+        description="Tipo do registro, como na coluna `tipo`, sem contar caixa e acentos; vazio não filtra.",
+        examples=["Artigo"],
+    )
+    ano_inicio: int | None = Field(
+        default=None,
+        ge=PRIMEIRO_ANO,
+        le=ULTIMO_ANO,
+        description=f"Primeiro ano de publicação, a partir de {PRIMEIRO_ANO}.",
+        examples=[2015],
+    )
+    ano_fim: int | None = Field(
+        default=None,
+        ge=PRIMEIRO_ANO,
+        le=ULTIMO_ANO,
+        description=f"Último ano de publicação, incluído. Sem `ano_inicio`, a busca começa em {PRIMEIRO_ANO}.",
+        examples=[2020],
+    )
+    acesso_aberto: bool | None = Field(
+        default=None,
+        description="`True` traz só os registros de acesso aberto, e `False`, só os demais; sem valor, não filtra.",
+        examples=[True],
+    )
+    producao_nacional: bool | None = Field(
+        default=None,
+        description=(
+            "`True` traz só a produção nacional, e `False`, só a que o portal marca como não nacional; sem valor, "
+            "não filtra. O registro sem essa marca fica fora dos dois."
+        ),
+        examples=[True],
+    )
+    revisado_por_pares: bool | None = Field(
+        default=None,
+        description="`True` traz só os revisados por pares, e `False`, só os demais; sem valor, não filtra.",
+        examples=[True],
+    )
+
+    @field_validator("idioma")
+    @classmethod
+    def _avisar_idioma_desconhecido(cls, idioma: str) -> str:
+        """Avisa do idioma fora da lista, que pode existir no portal: ele não publica a lista inteira."""
+        conhecidos = get_args(OpcoesIdioma)[1:]
+        if idioma and idioma not in conhecidos:
+            sugestao = sugestao_parecida(sem_caixa_nem_acento(idioma), grafias_do_portal(conhecidos))
+            warnings.warn(
+                f"O raspe não conhece o idioma {idioma!r}{sugestao}. A busca segue com ele, mas o portal responde "
+                f"vazio se a grafia não for a dele. Conhecidos: {', '.join(conhecidos)}.",
+                UserWarning,
+                stacklevel=nivel_de_pilha_fora_do_pacote(),
+            )
+        return idioma
+
+    @model_validator(mode="after")
+    def _anos_em_ordem(self) -> "InputCapes":
+        """Recusa o período invertido."""
+        self._recusar_invertido("ano_inicio", "ano_fim")
+        return self
 
 
 class OutputCapes(OutputBase):
