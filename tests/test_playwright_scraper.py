@@ -12,7 +12,7 @@ import os
 import pandas as pd
 import pytest
 
-from raspe.exceptions import ScraperError
+from raspe.exceptions import ScraperError, ValidationError
 from raspe.playwright_scraper import PaginationStrategy, PlaywrightScraper
 from tests._helpers import load_sample, navegador_falso
 
@@ -22,8 +22,8 @@ class _DummyPlaywright(PlaywrightScraper):
 
     colunas = ["titulo", "link"]
 
-    def __init__(self, debug: bool = False):
-        super().__init__("DUMMY_PW", debug=debug)
+    def __init__(self, debug: bool = False, **opcoes):
+        super().__init__("DUMMY_PW", debug=debug, **opcoes)
         self.buscas: list[dict] = []
 
     @property
@@ -140,8 +140,7 @@ class _MuitasPaginas(_DuasPaginas):
     """A contagem (8 páginas) passa do teto de páginas do raspador (2)."""
 
     def __init__(self, debug: bool = False):
-        super().__init__(debug=debug)
-        self._max_pages = 2
+        super().__init__(debug=debug, max_paginas=2)
 
     async def _encontrar_total_paginas(self) -> int:
         return 8
@@ -160,6 +159,7 @@ class TestAvisoDeTeto:
         assert len(df) == 2
         [aviso] = [a for a in avisos if "8 páginas" in str(a.message)]
         assert aviso.filename == __file__
+        assert "aumente 'max_paginas' em raspe.scraper()" in str(aviso.message)
 
     def test_aviso_virando_erro_nao_deixa_a_pasta(self, mocker):
         raspador = _raspador(mocker, classe=_MuitasPaginas)
@@ -167,6 +167,21 @@ class TestAvisoDeTeto:
         with pytest.raises(UserWarning):
             raspador.raspar(assunto="x")
         assert not os.path.exists(raspador.download_path)
+
+
+class TestMaxPaginas:
+    def test_erro_de_pagina_que_nao_abre_cita_o_total_da_busca(self, mocker):
+        """O total é o da busca (8), e não o do limite (2)."""
+        raspador = _raspador(mocker, classe=_MuitasPaginas)
+        raspador.pagina_falsa.content.return_value = "<html></html>"
+        mocker.patch.object(raspador, "_navegar_proxima_pagina", mocker.AsyncMock(return_value=False))
+        with pytest.raises(ScraperError, match="página 2 de 8"):
+            raspador.raspar(assunto="x")
+
+    @pytest.mark.parametrize("valor", [0, -1, 2.0, "3", True, None, range(1, 4)])
+    def test_valor_invalido_falha_na_criacao(self, valor):
+        with pytest.raises(ValidationError, match="'max_paginas' deve ser um inteiro maior ou igual a 1; veio"):
+            _DummyPlaywright(max_paginas=valor)
 
 
 class _LinksNumerados(_MuitasPaginas):

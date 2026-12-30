@@ -16,7 +16,7 @@ import pytest
 import responses
 from responses import matchers
 
-from raspe.exceptions import ScraperError
+from raspe.exceptions import ScraperError, ValidationError
 from raspe.schemas.capes import OutputCapes
 from raspe.scrapers.capes import ScraperCapes
 from tests._helpers import load_sample, load_sample_bytes
@@ -27,15 +27,15 @@ API_URL = "https://www.periodicos.capes.gov.br/index.php/acervo/buscador.html"
 COLUNAS = OutputCapes.colunas()
 
 
-def _registrar(termo: str, *amostras: str | bytes) -> None:
-    """Registra as respostas de uma busca, uma por página.
+def _registrar(termo: str, *amostras: str | bytes, filtros: dict[str, str] | None = None) -> None:
+    """Registra as respostas de uma busca, uma por página, com os ``filtros`` na query.
 
     A página 1 também dá a contagem, como no portal, e é pedida uma vez só.
     Cada resposta só casa com a query completa daquela requisição. Cada
     amostra é o nome de um sample (``str``) ou o próprio corpo da resposta
     (``bytes``).
     """
-    query = {"q": f"all:contains({termo})", "mode": "advanced", "source": "all"}
+    query = {"q": f"all:contains({termo})", "mode": "advanced", "source": "all", **(filtros or {})}
     for pagina, amostra in enumerate(amostras, start=1):
         responses.add(
             responses.GET, API_URL,
@@ -145,6 +145,78 @@ class TestRasparContract:
 
         df = scraper.raspar(pesquisa="natjus OR nat-jus", paginas=range(1, 2))
         assert len(df) == 30
+
+
+class TestFiltros:
+    """Os filtros laterais do portal, que ignora ou responde vazio ao que não entende."""
+
+    @responses.activate
+    def test_todos_os_filtros(self, scraper, mocker):
+        """A query de cada filtro no formato do formulário; na resposta real, só vem o que passa neles."""
+        mocker.patch("time.sleep")
+        _registrar('"terrorismo de Estado"', "filtros", filtros={
+            "language[]": "language==Português", "type[]": "type==Artigo", "publishyear": "2015:2020",
+            "open_access[]": "open_access==1", "national_production[]": "national_production==1",
+            "peer_reviewed[]": "peer_reviewed==1",
+        })
+
+        df = scraper.raspar(
+            pesquisa='"terrorismo de Estado"', idioma=" portugues", tipo="ARTIGO", ano_inicio=2015, ano_fim=2020,
+            acesso_aberto=True, producao_nacional=True, revisado_por_pares=True,
+        )
+
+        assert list(df.columns) == COLUNAS
+        assert len(df) == 14
+        assert set(df["tipo"]) == {"Artigo"}
+        assert df["ano"].between("2015", "2020").all()
+        assert df[["acesso_aberto", "producao_nacional", "revisado_por_pares"]].all(axis=None)
+
+    @responses.activate
+    def test_filtros_vao_em_todas_as_paginas(self, scraper, mocker):
+        mocker.patch("time.sleep")
+        _registrar("natjus OR nat-jus", "page_01", "page_02",
+                   filtros={"language[]": "language==Português", "publishyear": "2015:2100"})
+        assert len(scraper.raspar(pesquisa="natjus OR nat-jus", idioma="português", ano_inicio=2015)) == 41
+
+    def test_idioma_desconhecido_vai_com_aviso(self, scraper):
+        """O portal não publica a lista inteira dos idiomas."""
+        with pytest.warns(UserWarning, match=r"não conhece o idioma 'Klingon'\.") as avisos:
+            query = scraper._set_query_base(**scraper._validar_parametros(pesquisa="natjus", idioma=" Klingon"))
+        assert query["language[]"] == "language==Klingon"
+        assert avisos[0].filename == __file__
+
+    def test_idioma_digitado_errado_traz_sugestao(self, scraper):
+        with pytest.warns(UserWarning, match=r"'portugês' \(você quis dizer 'Português'\?\)"):
+            scraper._validar_parametros(pesquisa="natjus", idioma="portugês")
+
+    @pytest.mark.parametrize(("parametros", "limite"), [
+        ({"ano_fim": 1700}, "'ano_fim': valor 1700 inválido; o mínimo é 1800"),
+        ({"ano_inicio": 20150}, "'ano_inicio': valor 20150 inválido; o máximo é 2100"),
+    ])
+    def test_ano_fora_do_limite_diz_qual_e(self, scraper, parametros, limite):
+        with pytest.raises(ValidationError, match=limite):
+            scraper._validar_parametros(pesquisa="natjus", **parametros)
+
+    @pytest.mark.parametrize(("parametros", "esperado"), [
+        pytest.param({}, {}, id="sem-filtro"),
+        pytest.param({"idioma": "", "tipo": ""}, {}, id="em-branco"),
+        pytest.param({"acesso_aberto": False}, {"open_access[]": "open_access==0"}, id="falso-filtra"),
+        pytest.param({"ano_fim": 2014}, {"publishyear": "1800:2014"}, id="so-ano-fim"),
+        pytest.param({"ano_inicio": 2015}, {"publishyear": "2015:2100"}, id="so-ano-inicio"),
+    ])
+    def test_query(self, scraper, parametros, esperado):
+        """Sem filtro, a query é a de sempre; o período sai sempre com os dois anos."""
+        query = scraper._set_query_base(**scraper._validar_parametros(pesquisa="natjus", **parametros))
+        assert query == {"q": "all:contains(natjus)", "mode": "advanced", "source": "all", **esperado}
+
+    @pytest.mark.parametrize("parametros", [
+        {"tipo": "tese"}, {"ano_inicio": 1000}, {"ano_inicio": 2020, "ano_fim": 2015},
+    ])
+    @responses.activate
+    def test_recusa_antes_do_pedido(self, scraper, parametros):
+        with pytest.raises(ValidationError):
+            scraper.raspar(pesquisa="natjus", **parametros)
+        assert not responses.calls
 
 
 class TestFindNPags:

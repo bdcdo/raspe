@@ -50,7 +50,8 @@ def scraper(nome: str, **kwargs: Any) -> Any:
     Args:
         nome: Nome do órgão ou da fonte, sem diferenciar maiúsculas de minúsculas (ex.: "camara").
         **kwargs: Opções do objeto: ``debug``, ``download_path``, ``timeout``, ``sleep_time`` e ``max_retries``
-            (ver :class:`raspe.orgao.Orgao`), ``api_key`` no NYT e ``headless`` nas fontes com navegador.
+            (ver :class:`raspe.orgao.Orgao`), ``api_key`` no NYT e ``headless`` e
+            ``max_paginas`` nas fontes com navegador.
 
     Returns:
         O objeto do órgão, como :class:`raspe.orgaos.camara.Camara` para ``"camara"``.

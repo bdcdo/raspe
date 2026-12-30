@@ -25,6 +25,8 @@ Cenários capturados:
   resultados em 15/11/2026, 1 página). Se passar de 30 resultados ou
   zerar, troque por outro termo restritivo.
 - ``no_results.html`` — termo absurdo, sem paginação.
+- ``filtros.html`` — ``"terrorismo de Estado"`` com todos os filtros (14
+  resultados em 28/12/2026, dos 647 sem filtro).
 """
 
 
@@ -32,6 +34,10 @@ from raspe.scrapers.capes import ScraperCapes
 from tests.fixtures.capture._util import capturar_cenarios, pasta_saida
 
 TERMO_PAGINADO = "natjus OR nat-jus"
+FILTROS = {
+    "idioma": "Português", "tipo": "Artigo", "ano_inicio": 2015, "ano_fim": 2020,
+    "acesso_aberto": True, "producao_nacional": True, "revisado_por_pares": True,
+}
 
 # (arquivo de saída, parâmetros de raspar, página do raspe)
 CENARIOS = (
@@ -39,6 +45,7 @@ CENARIOS = (
     ("page_02.html", {"pesquisa": TERMO_PAGINADO}, 2),
     ("single_page.html", {"pesquisa": "natjus saude judicializacao"}, 1),
     ("no_results.html", {"pesquisa": "termo_inexistente_xyz12345abc"}, 1),
+    ("filtros.html", {"pesquisa": '"terrorismo de Estado"', **FILTROS}, 1),
 )
 
 

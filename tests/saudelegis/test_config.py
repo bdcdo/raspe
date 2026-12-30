@@ -25,9 +25,6 @@ class TestConstrutor:
     def test_pagination_numbered_links(self, scraper):
         assert scraper.pagination_strategy == PaginationStrategy.NUMBERED_LINKS
 
-    def test_max_pages(self, scraper):
-        assert scraper._max_pages == 50
-
     def test_eh_playwright_scraper(self, scraper):
         assert isinstance(scraper, PlaywrightScraper)
 

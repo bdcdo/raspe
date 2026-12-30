@@ -11,6 +11,12 @@ efetivamente aberto.
 
 from .ans import ScraperANS
 from .anvisa import ScraperANVISA
+from .bcb_juros import (
+    ScraperBcbJurosDiarios,
+    ScraperBcbJurosMensais,
+    ScraperBcbJurosModalidades,
+    ScraperBcbJurosPeriodos,
+)
 from .camara import ScraperCamaraDeputados
 from .camara_arquivos import ScraperCamaraArquivos
 from .camara_deputados import (
@@ -50,6 +56,7 @@ from .camara_partidos import (
     ScraperCamaraPartidosMembros,
 )
 from .camara_proposicoes import ScraperCamaraProposicoes
+from .camara_proposicoes_busca import ScraperCamaraProposicoesBusca
 from .camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesAutores,
     ScraperCamaraProposicoesDetalhes,
@@ -68,6 +75,7 @@ from .camara_votacoes import (
 from .capes import ScraperCapes
 from .carf import ScraperCarf, ScraperCarfInteiroTeor
 from .cfm import ScraperCFM
+from .corteidh import ScraperCorteIDH
 from .datalegis import ScraperDatalegis
 from .drj import ScraperDRJ
 from .folha import ScraperFolha
@@ -214,6 +222,10 @@ from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, Sc
 
 __all__ = [
     # Raspadores HTTP
+    "ScraperBcbJurosDiarios",
+    "ScraperBcbJurosMensais",
+    "ScraperBcbJurosModalidades",
+    "ScraperBcbJurosPeriodos",
     "ScraperCamaraDeputados",
     "ScraperCamaraReferencias",
     "ScraperCamaraGrupos",
@@ -259,6 +271,7 @@ __all__ = [
     "ScraperCamaraListaDeputados",
     "ScraperCamaraOrientacoes",
     "ScraperCamaraProposicoes",
+    "ScraperCamaraProposicoesBusca",
     "ScraperCamaraVotacoes",
     "ScraperCamaraVotacoesDetalhes",
     "ScraperCamaraVotos",
@@ -266,6 +279,7 @@ __all__ = [
     "ScraperCarf",
     "ScraperCarfInteiroTeor",
     "ScraperCFM",
+    "ScraperCorteIDH",
     "ScraperDRJ",
     "ScraperFolha",
     "ScraperIpea",

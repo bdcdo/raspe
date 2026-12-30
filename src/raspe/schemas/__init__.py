@@ -22,6 +22,16 @@ from .base import (
     descrever_tipo,
     validar_entrada,
 )
+from .bcb_juros import (
+    InputBcbJurosDiarios,
+    InputBcbJurosMensais,
+    InputBcbJurosModalidades,
+    InputBcbJurosPeriodos,
+    OutputBcbJurosDiarios,
+    OutputBcbJurosMensais,
+    OutputBcbJurosModalidades,
+    OutputBcbJurosPeriodos,
+)
 from .camara import InputCamara, OutputCamara
 from .camara_arquivos import InputCamaraArquivos
 from .camara_deputados import (
@@ -93,6 +103,7 @@ from .camara_partidos import (
     OutputCamaraPartidosMembros,
 )
 from .camara_proposicoes import InputCamaraProposicoes, OutputCamaraProposicoes
+from .camara_proposicoes_busca import InputCamaraProposicoesBusca, OutputCamaraProposicoesBusca
 from .camara_proposicoes_detalhes import (
     InputCamaraPorProposicao,
     InputCamaraTramitacoes,
@@ -115,6 +126,7 @@ from .camara_votacoes import (
 from .capes import InputCapes, OutputCapes
 from .carf import InputCarf, InputCarfInteiroTeor, OutputCarf, OutputCarfInteiroTeor
 from .cfm import InputCFM, OutputCFM
+from .corteidh import InputCorteIDH, OutputCorteIDH
 from .datalegis import InputDatalegis, OutputDatalegis
 from .drj import InputDRJ, OutputDRJ
 from .folha import InputFolha, OutputFolha
@@ -371,6 +383,10 @@ from .senado_votacoes import (
 __all__ = [
     "AnoMixin",
     "InputBase",
+    "InputBcbJurosDiarios",
+    "InputBcbJurosMensais",
+    "InputBcbJurosModalidades",
+    "InputBcbJurosPeriodos",
     "InputCFM",
     "InputCamara",
     "InputCamaraArquivos",
@@ -401,10 +417,12 @@ __all__ = [
     "InputCamaraPorDeputado",
     "InputCamaraPorVotacao",
     "InputCamaraProposicoes",
+    "InputCamaraProposicoesBusca",
     "InputCamaraVotacoes",
     "InputCapes",
     "InputCarf",
     "InputCarfInteiroTeor",
+    "InputCorteIDH",
     "InputDRJ",
     "InputDatalegis",
     "InputFolha",
@@ -491,6 +509,10 @@ __all__ = [
     "InputSenadoVotacoesComissao",
     "IntervaloDatasMixin",
     "OutputBase",
+    "OutputBcbJurosDiarios",
+    "OutputBcbJurosMensais",
+    "OutputBcbJurosModalidades",
+    "OutputBcbJurosPeriodos",
     "OutputCFM",
     "OutputCamara",
     "OutputCamaraReferencias",
@@ -536,12 +558,14 @@ __all__ = [
     "OutputCamaraDespesas",
     "OutputCamaraOrientacoes",
     "OutputCamaraProposicoes",
+    "OutputCamaraProposicoesBusca",
     "OutputCamaraVotacoes",
     "OutputCamaraVotacoesDetalhes",
     "OutputCamaraVotos",
     "OutputCapes",
     "OutputCarf",
     "OutputCarfInteiroTeor",
+    "OutputCorteIDH",
     "OutputDRJ",
     "OutputDatalegis",
     "OutputFolha",
