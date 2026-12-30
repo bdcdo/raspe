@@ -16,6 +16,61 @@ Schema: `OutputDatalegis`.
 | `situacao` | texto ou nulo | Situação do ato (vigente, revogado etc.), ou nulo quando o portal não a traz. | Em vigor |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `bcb.juros_diarios()`
+
+Schema: `OutputBcbJurosDiarios`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `inicio_periodo` | texto | Primeiro dia da janela, em YYYY-MM-DD. | 2017-06-01 |
+| `fim_periodo` | texto | Último dia da janela, em YYYY-MM-DD. | 2017-06-07 |
+| `codigo_segmento` | texto | Código do segmento (`1` é pessoa física, e `2`, pessoa jurídica). | 1 |
+| `segmento` | texto | Segmento. | Pessoa Física |
+| `codigo_modalidade` | texto | Código da modalidade. | 204101 |
+| `modalidade` | texto | Nome da modalidade. | Cartão de crédito - rotativo total - Prefixado |
+| `posicao` | inteiro | Posição da instituição na modalidade e no período, da menor para a maior taxa. | 1 |
+| `instituicao_financeira` | texto | Nome atual da instituição, também nas taxas antigas. | CAIXA ECONOMICA FEDERAL |
+| `taxa_juros_ao_mes` | número | Taxa média ao mês, em %, com os encargos fiscais e operacionais. | 0.86 |
+| `taxa_juros_ao_ano` | número | Taxa média ao ano, em %. | 10.43 |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 00360305 |
+
+## `bcb.juros_mensais()`
+
+Schema: `OutputBcbJurosMensais`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `ano_mes` | texto | Mês, em YYYY-MM. | 2024-01 |
+| `mes` | texto | Mês, como o Banco Central o escreve. | Jan-2024 |
+| `modalidade` | texto | Nome da modalidade. | Financiamento imobiliário com taxas de mercado - Prefixado |
+| `posicao` | inteiro | Posição da instituição na modalidade e no período, da menor para a maior taxa. | 1 |
+| `instituicao_financeira` | texto | Nome atual da instituição, também nas taxas antigas. | CAIXA ECONOMICA FEDERAL |
+| `taxa_juros_ao_mes` | número | Taxa média ao mês, em %, com os encargos fiscais e operacionais. | 0.86 |
+| `taxa_juros_ao_ano` | número | Taxa média ao ano, em %. | 10.43 |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 00360305 |
+
+## `bcb.juros_modalidades()`
+
+Schema: `OutputBcbJurosModalidades`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_segmento` | texto | Código do segmento (`1` é pessoa física, e `2`, pessoa jurídica). | 1 |
+| `segmento` | texto | Segmento. | Pessoa Física |
+| `codigo_modalidade` | texto | Código da modalidade. | 204101 |
+| `modalidade` | texto | Nome da modalidade. | Cartão de crédito - rotativo total - Prefixado |
+| `tipo_modalidade` | texto | `D` para as taxas diárias, e `M` para as mensais. | D |
+
+## `bcb.juros_periodos()`
+
+Schema: `OutputBcbJurosPeriodos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `inicio_periodo` | texto | Primeiro dia da janela, em YYYY-MM-DD. | 2017-06-01 |
+| `fim_periodo` | texto | Último dia da janela, em YYYY-MM-DD. | 2017-06-07 |
+| `tipo_modalidade` | texto | `D` para as taxas diárias, e `M` para as mensais. | D |
+
 ## `camara.blocos()`
 
 Schema: `OutputCamaraBlocos`.
@@ -577,9 +632,9 @@ Schema: `OutputCamaraMesa`.
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/178947 |
 | `nome` | texto | Nome parlamentar. | Sóstenes Cavalcante |
 | `sigla_partido` | texto ou nulo | Sigla do partido. | PL |
-| `uri_partido` | texto ou nulo | Partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
+| `uri_partido` | texto ou nulo | Partido na API; nulo na 51ª legislatura. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
 | `sigla_uf` | texto ou nulo | Unidade da federação. | RJ |
-| `url_foto` | texto ou nulo | Endereço da foto. | https://www.camara.leg.br/internet/deputado/bandep/178947.jpg |
+| `url_foto` | texto ou nulo | Endereço da foto; nulo na 51ª legislatura. | https://www.camara.leg.br/internet/deputado/bandep/178947.jpg |
 | `email` | texto ou nulo | E-mail do gabinete (a API manda nulo). | None |
 | `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2023-02-01 |
 | `data_fim` | texto ou nulo | Fim no cargo, ou nulo se segue nele. | 2025-02-01 |
