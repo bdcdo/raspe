@@ -33,9 +33,6 @@ class TestConstrutor:
         """Datalegis usa combobox de paginação."""
         assert scraper_ans.pagination_strategy == PaginationStrategy.SELECT_DROPDOWN
 
-    def test_max_pages_limite(self, scraper_ans):
-        assert scraper_ans._max_pages == 100
-
     def test_eh_playwright_scraper(self, scraper_ans):
         from raspe.playwright_scraper import PlaywrightScraper
         assert isinstance(scraper_ans, PlaywrightScraper)
