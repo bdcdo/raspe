@@ -185,7 +185,7 @@ class ScraperCamaraMesa(CamaraAPIScraper):
         sem_mesa = [legislatura for legislatura in pedidas if legislatura < self.SO_NO_ARQUIVO]
         if sem_mesa:
             warnings.warn(
-                f"{self.nome_buscador}: os dados abertos da Câmara não têm a Mesa das legislaturas {sem_mesa}, "
+                f"{self._metodo}: os dados abertos da Câmara não têm a Mesa das legislaturas {sem_mesa}, "
                 f"que ficaram fora do resultado. Eles começam na {self.SO_NO_ARQUIVO}ª (1999).",
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )
