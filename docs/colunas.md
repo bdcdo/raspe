@@ -4,6 +4,40 @@
 
 Cada seção é um método do objeto que `raspe.scraper()` devolve: `camara.votos()` é o método `votos` de `raspe.scraper("camara")`. Ele devolve um `pandas.DataFrame` com exatamente estas colunas, nesta ordem, inclusive quando a busca não tem resultado. A coluna `termo_busca` repete o termo pesquisado, o que permite empilhar buscas diferentes num mesmo DataFrame. Nas tabelas das APIs de Dados Abertos sem busca por termo, quem faz esse papel são as colunas de id (`id_votacao`, `id_proposicao`...), com o id pedido. Toda quebra de linha dos textos sai como `\n`, também onde a fonte manda `\r\n` ou `\r`. Os exemplos saem das amostras usadas nos testes do pacote.
 
+## `ans.nip()`
+
+Schema: `OutputANSNip`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `nr_demanda` | inteiro | Identificador da demanda na ANS. | 1000001 |
+| `dt_abertura_demanda` | texto | Data em que a demanda foi registrada, em YYYY-MM-DD. | 2012-07-17 |
+| `ano_referencia` | inteiro | Ano do registro da demanda. | 2012 |
+| `mes_referencia` | inteiro | Mês do registro da demanda. | 7 |
+| `situacao_demanda` | texto ou nulo | Último evento da demanda. | Arquivamento |
+| `forma_contato_ans` | texto ou nulo | Meio do registro da demanda. | Telefone |
+| `assunto` | texto ou nulo | Eixo, tema e subtema da demanda, separados por `>>`. | Produto ou Plano >> Cobertura >> Reembolso |
+| `registro_operadora` | texto ou nulo | Registro da operadora na ANS, em geral com seis dígitos (há poucos com cinco). | 005711 |
+| `razao_social_operadora` | texto ou nulo | Razão social da operadora. | BRADESCO SAÚDE S.A. |
+| `modalidade_operadora` | texto ou nulo | Modalidade da operadora. | Seguradora Especializada em Saúde |
+| `tipo_plano_contratado` | texto ou nulo | Tipo de contratação do plano. | Coletivo Empresarial |
+| `epoca_adesao_plano` | texto ou nulo | Se o plano é anterior ou posterior a 1999; `-` ou `NÃO INFORMADO` quando a ANS não informa. | POSTERIOR A 1999 |
+| `tipos_coberturas_contratadas` | texto ou nulo | Segmentação do plano. | Ambulatorial + Hospitalar c/ Obstetrícia (A) + (H) + (OB) |
+| `idade_beneficiario` | inteiro ou nulo | Idade do beneficiário, como a ANS a publica: há valores negativos e acima de 110. | 40 |
+| `sexo_beneficiario` | texto ou nulo | Sexo do beneficiário: F, M e, raro, S. | F |
+| `uf_beneficiario` | texto ou nulo | UF do beneficiário. | SP |
+| `municipio_beneficiario` | texto ou nulo | Município do beneficiário, em maiúsculas e sem acentos. | SAO PAULO |
+| `uf_local_atendimento` | texto ou nulo | UF do local de atendimento. | SP |
+| `municipio_local_atendimento` | texto ou nulo | Município do local de atendimento. | SAO PAULO |
+| `cd_municipio_local_atendimento` | texto ou nulo | Código do município do local de atendimento, como a ANS o publica. | 355030 |
+| `classificacao_nip` | texto ou nulo | Classificação da NIP, como `INATIVA`, `NÚCLEO`, `NP` ou `RVE`. | INATIVA |
+| `natureza_nip` | texto ou nulo | `Assistencial` (cobertura) ou `Não Assistencial`; nula até 2013 e em parte de 2014. | Assistencial |
+| `situacao_nip` | texto ou nulo | Situação da NIP. | Demanda NIP Finalizada - Inativa |
+| `dt_auto` | texto ou nulo | Data do auto de infração, em YYYY-MM-DD. | 2013-12-04 |
+| `status_auto` | texto ou nulo | Situação do auto de infração. | Finalizado |
+| `nr_processo` | texto ou nulo | Número do processo administrativo na ANS, só com dígitos. | 00000000000000000 |
+| `resposta_beneficiario` | texto ou nulo | Resposta do beneficiário: `Sim, resolvido`, `Não resolvido`, `Cobertura dentro do prazo`, `Cobertura fora do prazo` ou `Ausência de resposta`. A falta de resposta também vem nula. | Sim, resolvido |
+
 ## `ans.normas()` e `anvisa.normas()`
 
 Schema: `OutputDatalegis`.
@@ -130,7 +164,7 @@ Schema: `OutputBcbProcessosAutorizacao`.
 | `data_base` | texto | Último dia do mês, como a API o escreve (DD/MM/AAAA). | 30/06/2024 |
 | `numero_pe` | inteiro | Número do processo eletrônico. | 271208 |
 | `nome_interessado` | texto | Nome do interessado. | JA DIGITAL INSTITUICAO DE PAGAMENTOS S.A. |
-| `cnpj_interessado` | texto ou nulo | Raiz do CNPJ do interessado, com pontos; vazio se não informado. | 36.656.138 |
+| `cnpj_interessado` | texto ou nulo | Raiz do CNPJ do interessado, com pontos; vazio ou nulo se não informado. | 36.656.138 |
 | `cpf_interessado` | texto ou nulo | CPF do interessado, com máscara; vazio se não informado. | 815.051.\*\*\*-\*\* |
 | `data_protocolo` | texto ou nulo | Dia do protocolo (DD/MM/AAAA); vazio na maior parte das listas recentes. | 20/06/2024 |
 | `segmento_pretendido` | texto ou nulo | Tipo de instituição pretendido. | Instituição de Pagamento |
@@ -739,9 +773,9 @@ Schema: `OutputCamaraMesa`.
 | `uri` | texto | Endereço do deputado na API. | https://dadosabertos.camara.leg.br/api/v2/deputados/178947 |
 | `nome` | texto | Nome parlamentar. | Sóstenes Cavalcante |
 | `sigla_partido` | texto ou nulo | Sigla do partido. | PL |
-| `uri_partido` | texto ou nulo | Partido na API. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
+| `uri_partido` | texto ou nulo | Partido na API; nulo na 51ª legislatura. | https://dadosabertos.camara.leg.br/api/v2/partidos/37906 |
 | `sigla_uf` | texto ou nulo | Unidade da federação. | RJ |
-| `url_foto` | texto ou nulo | Endereço da foto. | https://www.camara.leg.br/internet/deputado/bandep/178947.jpg |
+| `url_foto` | texto ou nulo | Endereço da foto; nulo na 51ª legislatura. | https://www.camara.leg.br/internet/deputado/bandep/178947.jpg |
 | `email` | texto ou nulo | E-mail do gabinete (a API manda nulo). | None |
 | `data_inicio` | texto | Início no cargo, AAAA-MM-DD. | 2023-02-01 |
 | `data_fim` | texto ou nulo | Fim no cargo, ou nulo se segue nele. | 2025-02-01 |
@@ -930,6 +964,37 @@ Schema: `OutputCamaraProposicoesAutores`.
 | `ordem_assinatura` | inteiro | Ordem de assinatura. | 1 |
 | `proponente` | inteiro | 1 se é proponente, 0 se só apoiou. | 1 |
 
+## `camara.proposicoes_busca()`
+
+Schema: `OutputCamaraProposicoesBusca`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador da proposição na Câmara. | 2239462 |
+| `uri` | texto | Endereço da proposição na API, que devolve os detalhes dela. | https://dadosabertos.camara.leg.br/api/v2/proposicoes/2239462 |
+| `sigla_tipo` | texto | Sigla do tipo de proposição. | PL |
+| `cod_tipo` | inteiro | Código numérico do tipo de proposição. | 139 |
+| `numero` | inteiro | Número da proposição. | 696 |
+| `ano` | inteiro | Ano da identificação da proposição, que pode diferir do ano de `data_apresentacao`. | 2020 |
+| `ementa` | texto | Ementa da proposição. | Dispõe sobre o uso da telemedicina durante a crise causada pelo coronavírus |
+| `data_apresentacao` | texto | Data e hora de apresentação, em ISO 8601 sem fuso, como a API devolve. | 2020-03-18T10:54 |
+| `titulo` | texto | Título da proposição, com a identificação anterior, se ela foi renumerada. | PL 696/2020 |
+| `explicacao_ementa` | texto ou nulo | Explicação da ementa, ou nulo. | Altera a Lei nº 7.210 de 1984. |
+| `palavras_chave` | texto ou nulo | Termos com que a Câmara indexou a proposição, ou nulo. | Autorização, Telemedicina, período, pandemia, coronavírus, emergência social. |
+| `temas` | lista de textos | Temas da proposição no site. | ['Saúde'] |
+| `situacao` | texto ou nulo | Situação no dia da coleta, por extenso, ou nulo. | Transformado em Norma Jurídica |
+| `tipo_situacao` | texto ou nulo | Tipo da situação no dia da coleta, ou nulo. | Tramitando em Conjunto |
+| `em_tramitacao` | booleano ou nulo | Se a proposição tramitava no dia da coleta. | True |
+| `data_ultima_tramitacao` | texto ou nulo | Data e hora da última tramitação, em ISO 8601 sem fuso. | 2023-02-17T09:37 |
+| `apreciacao` | texto ou nulo | Forma de apreciação, ou nulo. | Proposição Sujeita à Apreciação do Plenário |
+| `regime` | texto ou nulo | Regime de tramitação, ou nulo. | Ordinário (Art. 151, III, RICD) |
+| `autores` | lista de objetos | Autores, na ordem da Câmara, cada um com `id` (o do deputado na API, nulo nos demais), `nome`, `tipo`, `sigla_partido` e `sigla_uf`. | [{'id': 204528, 'nome': 'Adriana Ventura', 'tipo': 'Deputado(a)', 'sigla_partido': 'NOVO', 'sigla_uf': 'SP'}] |
+| `relatores` | lista de objetos | Relatores designados, cada um com `id` (o do deputado na API), `nome`, `sigla_partido`, `sigla_uf`, `comissao` e `data_inicio`. Vazia sem relator. | [{'id': 204518, 'nome': 'Dr. Frederico', 'sigla_partido': 'PATRIOTA', 'sigla_uf': 'MG', 'comissao': 'CSAUDE', 'data_inicio': '2020-03-25T19:00'}] |
+| `encontrado_em` | lista de textos | Campos em que o site destacou os termos da busca: `ementa`, `palavras_chave` e `inteiro_teor`. Vazia sem `pesquisa`, ou quando o site não destaca nada. | ['inteiro_teor'] |
+| `trechos` | lista de textos | Trechos do inteiro teor com os termos da busca, como o site os corta. | ['Ademais, \ntal direito é Constitucionalmente protegido, razão pela qual o agravamento da \npena pela venda de produtos abortivos se justifica.'] |
+| `url_inteiro_teor` | texto ou nulo | Endereço do inteiro teor, ou nulo se a Câmara não o tem. | https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127 |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
 ## `camara.proposicoes_detalhes()`
 
 Schema: `OutputCamaraProposicoesDetalhes`.
@@ -971,6 +1036,19 @@ Schema: `OutputCamaraProposicoesDetalhes`.
 | `urn_final` | texto ou nulo | URN LexML da norma gerada, ou nulo. | None |
 | `texto` | texto ou nulo | Texto da proposição; a API o deixa nulo. | None |
 | `justificativa` | texto ou nulo | Justificativa; a API a deixa nula. | None |
+
+## `camara.proposicoes_inteiro_teor()`
+
+Schema: `OutputCamaraProposicoesInteiroTeor`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_proposicao` | inteiro ou nulo | Proposição pedida em `id_proposicao`, ou nulo. | 2239462 |
+| `url_inteiro_teor` | texto ou nulo | Endereço do inteiro teor, o pedido ou o que a API dá; nulo se a proposição não o tem. | https://www.camara.leg.br/proposicoesWeb/prop_mostrarintegra?codteor=1867127 |
+| `situacao` | texto | `arquivo` (a Câmara tem o arquivo, em `conteudo`), `diario` (o texto só está no Diário digitalizado, em `url_diario`), `sem_endereco` (a API não dá o endereço) ou `nao_encontrado` (o site não acha o arquivo). | arquivo |
+| `formato` | texto ou nulo | Formato visto no começo do arquivo: `pdf`, `doc`, `docx`, `rtf` ou `zip`; nulo sem arquivo. | pdf |
+| `conteudo` | bytes ou nulo | O arquivo, em bytes, pronto para gravar em disco; nulo sem arquivo. | b'%PDF-1.5' |
+| `url_diario` | texto ou nulo | Endereço da página do Diário digitalizado em que a proposição foi publicada, ou nulo. | http://imagem.camara.gov.br/dc_20.asp?selCodColecaoCsv=D&Datain=07/01/2000&txpagina=151&altura=650&largura=800 |
 
 ## `camara.proposicoes_relacionadas()`
 
@@ -1170,6 +1248,122 @@ Schema: `OutputCFM`.
 | `link` | texto | Endereço do texto da norma, como o portal o devolve. | /normas/2350-2023.pdf |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `cgu.pedidos()`
+
+Schema: `OutputCGUPedidos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_pedido` | inteiro | Identificador do pedido no Fala.BR. | 1000001 |
+| `protocolo_pedido` | texto | Número de protocolo do pedido. | 00000000000000001 |
+| `esfera` | texto ou nulo | Esfera do órgão. Desde 2020 há também órgãos estaduais e municipais, entre outros. | Federal |
+| `orgao_destinatario` | texto ou nulo | Órgão que recebeu o pedido, com a sigla. | INSS – Instituto Nacional do Seguro Social |
+| `situacao` | texto ou nulo | Situação do pedido. | Concluída |
+| `data_registro` | texto | Data do pedido, em YYYY-MM-DD. | 2025-03-01 |
+| `prazo_atendimento` | texto ou nulo | Prazo da resposta, em YYYY-MM-DD. | 2025-03-11 |
+| `foi_prorrogado` | texto ou nulo | Se o prazo foi prorrogado: Sim ou Não. | Não |
+| `foi_reencaminhado` | texto ou nulo | Se o pedido foi reencaminhado a outro órgão: Sim ou Não. | Não |
+| `forma_resposta` | texto ou nulo | Como o solicitante quis receber a resposta. | Pelo sistema (com avisos por email) |
+| `origem_solicitacao` | texto ou nulo | Canal do pedido. | Internet |
+| `id_solicitante` | inteiro ou nulo | Código do solicitante, sem o nome; 0 quando ele não é identificado. | 0 |
+| `assunto_pedido` | texto ou nulo | Assunto do pedido. | Assunto fictício |
+| `sub_assunto_pedido` | texto ou nulo | Subassunto do pedido. | Subassunto fictício |
+| `tag` | texto ou nulo | Marcadores do pedido. | Tag fictícia |
+| `data_resposta` | texto ou nulo | Data da resposta, em YYYY-MM-DD. | 2025-03-06 |
+| `decisao` | texto ou nulo | Decisão do órgão. | Acesso Negado |
+| `especificacao_decisao` | texto ou nulo | Detalhe da decisão. Nos pedidos negados, traz o motivo em todos os anos. | Dados pessoais (art. 31 da Lei nº 12527/2011) |
+| `detalhamento_decisao` | texto ou nulo | Complemento da especificação; só aparece a partir dos arquivos de 2025. | Detalhamento fictício |
+| `motivo_negativa_acesso` | texto ou nulo | Justificativa da negativa, em texto livre. Só aparece em parte dos negados desde abril de 2025; para o motivo, use `especificacao_decisao`. | Motivo fictício |
+| `prazo_restricao_acesso` | inteiro ou nulo | Prazo da restrição de acesso, em anos, quando informado. | 100 |
+| `uf` | texto ou nulo | UF do órgão, só nos estaduais e municipais. | UF fictícia |
+| `municipio` | texto ou nulo | Município do órgão, só nos estaduais e municipais. | Município fictício |
+
+## `cgu.pedidos_textos()`
+
+Schema: `OutputCGUPedidosTextos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_pedido` | inteiro | Identificador do pedido no Fala.BR. | 1000001 |
+| `protocolo_pedido` | texto | Número de protocolo do pedido. | 00000000000000001 |
+| `esfera` | texto ou nulo | Esfera do órgão. Desde 2020 há também órgãos estaduais e municipais, entre outros. | Federal |
+| `orgao_destinatario` | texto ou nulo | Órgão que recebeu o pedido, com a sigla. | INSS – Instituto Nacional do Seguro Social |
+| `situacao` | texto ou nulo | Situação do pedido. | Concluída |
+| `data_registro` | texto | Data do pedido, em YYYY-MM-DD. | 2025-03-01 |
+| `prazo_atendimento` | texto ou nulo | Prazo da resposta, em YYYY-MM-DD. | 2025-03-11 |
+| `foi_prorrogado` | texto ou nulo | Se o prazo foi prorrogado: Sim ou Não. | Não |
+| `foi_reencaminhado` | texto ou nulo | Se o pedido foi reencaminhado a outro órgão: Sim ou Não. | Não |
+| `forma_resposta` | texto ou nulo | Como o solicitante quis receber a resposta. | Pelo sistema (com avisos por email) |
+| `origem_solicitacao` | texto ou nulo | Canal do pedido. | Internet |
+| `id_solicitante` | inteiro ou nulo | Código do solicitante, sem o nome; 0 quando ele não é identificado. | 0 |
+| `assunto_pedido` | texto ou nulo | Assunto do pedido. | Assunto fictício |
+| `sub_assunto_pedido` | texto ou nulo | Subassunto do pedido. | Subassunto fictício |
+| `tag` | texto ou nulo | Marcadores do pedido. | Tag fictícia |
+| `data_resposta` | texto ou nulo | Data da resposta, em YYYY-MM-DD. | 2025-03-06 |
+| `decisao` | texto ou nulo | Decisão do órgão. | Acesso Negado |
+| `especificacao_decisao` | texto ou nulo | Detalhe da decisão. Nos pedidos negados, traz o motivo em todos os anos. | Dados pessoais (art. 31 da Lei nº 12527/2011) |
+| `detalhamento_decisao` | texto ou nulo | Complemento da especificação; só aparece a partir dos arquivos de 2025. | Detalhamento fictício |
+| `motivo_negativa_acesso` | texto ou nulo | Justificativa da negativa, em texto livre. Só aparece em parte dos negados desde abril de 2025; para o motivo, use `especificacao_decisao`. | Motivo fictício |
+| `prazo_restricao_acesso` | inteiro ou nulo | Prazo da restrição de acesso, em anos, quando informado. | 100 |
+| `resumo_solicitacao` | texto ou nulo | Resumo do pedido. | Resumo fictício |
+| `detalhamento_solicitacao` | texto ou nulo | Texto do pedido. | "Pedido" fictício |
+| `resposta` | texto ou nulo | Texto da resposta do órgão. | Resposta fictícia |
+
+## `cgu.recursos()`
+
+Schema: `OutputCGURecursos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_recurso` | inteiro | Identificador do recurso. Repete-se em alguns recursos à CGU, um por linha de resposta (38 dos de 2020). | 2000001 |
+| `id_recurso_precedente` | inteiro ou nulo | Recurso da instância anterior. | 2000001 |
+| `id_pedido` | inteiro | Pedido de que se recorre. | 1000001 |
+| `id_solicitante` | inteiro ou nulo | Código do solicitante, sem o nome; 0 quando ele não é identificado. | 0 |
+| `protocolo_pedido` | texto | Número de protocolo do pedido. | 00000000000000001 |
+| `orgao_pedido` | texto ou nulo | Órgão que recebeu o pedido, com a sigla. | INSS – Instituto Nacional do Seguro Social |
+| `orgao_destinatario` | texto ou nulo | Órgão que julga o recurso: na terceira instância, a CGU. | INSS – Instituto Nacional do Seguro Social |
+| `instancia` | texto ou nulo | Instância: Primeira, Segunda, CGU, CMRI, Reclamação ou Pedido de Revisão, entre outras. | Primeira Instância |
+| `situacao` | texto ou nulo | Situação do recurso. | Respondido |
+| `data_registro` | texto | Data do recurso, em YYYY-MM-DD. | 2025-03-01 |
+| `prazo_atendimento` | texto ou nulo | Prazo da resposta, em YYYY-MM-DD. | 2025-03-11 |
+| `origem_solicitacao` | texto ou nulo | Canal do recurso. | Internet |
+| `tipo_recurso` | texto ou nulo | Razão do recurso. | Informação incompleta |
+| `data_resposta` | texto ou nulo | Data da resposta, em YYYY-MM-DD. | 2025-03-06 |
+| `tipo_resposta` | texto ou nulo | Resultado do recurso. | Indeferido |
+| `especificacao_recurso` | texto ou nulo | Fundamento da resposta; vem nula nos arquivos antigos. | Pedido genérico |
+| `detalhamento_recurso` | texto ou nulo | Complemento do fundamento; vem nulo nos arquivos antigos. | Detalhamento fictício |
+| `informacao_concedida` | texto ou nulo | Se a resposta deu acesso à informação; vem nula nos arquivos antigos. | Não foi concedido acesso à informação. |
+| `esfera` | texto ou nulo | Esfera do órgão. | Federal |
+| `uf` | texto ou nulo | UF do órgão, só nos estaduais e municipais. | UF fictícia |
+| `municipio` | texto ou nulo | Município do órgão, só nos estaduais e municipais. | Município fictício |
+
+## `cgu.recursos_textos()`
+
+Schema: `OutputCGURecursosTextos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_recurso` | inteiro | Identificador do recurso. Repete-se em alguns recursos à CGU, um por linha de resposta (38 dos de 2020). | 2000001 |
+| `id_recurso_precedente` | inteiro ou nulo | Recurso da instância anterior. | 2000001 |
+| `id_pedido` | inteiro | Pedido de que se recorre. | 1000001 |
+| `id_solicitante` | inteiro ou nulo | Código do solicitante, sem o nome; 0 quando ele não é identificado. | 0 |
+| `protocolo_pedido` | texto | Número de protocolo do pedido. | 00000000000000001 |
+| `orgao_pedido` | texto ou nulo | Órgão que recebeu o pedido, com a sigla. | INSS – Instituto Nacional do Seguro Social |
+| `orgao_destinatario` | texto ou nulo | Órgão que julga o recurso: na terceira instância, a CGU. | INSS – Instituto Nacional do Seguro Social |
+| `instancia` | texto ou nulo | Instância: Primeira, Segunda, CGU, CMRI, Reclamação ou Pedido de Revisão, entre outras. | Primeira Instância |
+| `situacao` | texto ou nulo | Situação do recurso. | Respondido |
+| `data_registro` | texto | Data do recurso, em YYYY-MM-DD. | 2025-03-01 |
+| `prazo_atendimento` | texto ou nulo | Prazo da resposta, em YYYY-MM-DD. | 2025-03-11 |
+| `origem_solicitacao` | texto ou nulo | Canal do recurso. | Internet |
+| `tipo_recurso` | texto ou nulo | Razão do recurso. | Informação incompleta |
+| `data_resposta` | texto ou nulo | Data da resposta, em YYYY-MM-DD. | 2025-03-06 |
+| `tipo_resposta` | texto ou nulo | Resultado do recurso. | Indeferido |
+| `especificacao_recurso` | texto ou nulo | Fundamento da resposta; vem nula nos arquivos antigos. | Pedido genérico |
+| `detalhamento_recurso` | texto ou nulo | Complemento do fundamento; vem nulo nos arquivos antigos. | Detalhamento fictício |
+| `informacao_concedida` | texto ou nulo | Se a resposta deu acesso à informação; vem nula nos arquivos antigos. | Não foi concedido acesso à informação. |
+| `desc_recurso` | texto ou nulo | Texto do recurso. | Recurso fictício |
+| `resposta_recurso` | texto ou nulo | Texto da resposta. | Resposta fictícia |
+
 ## `corteidh.casos()`
 
 Schema: `OutputCorteIDH`.
@@ -1202,6 +1396,48 @@ Schema: `OutputFolha`.
 | `data` | texto | Data e hora de publicação, como a busca as mostra. | 13.ago.2026 às 14h20 |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `ibama.autos()`
+
+Schema: `OutputIbamaAutos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro ou nulo | Identificador do auto na base (`seq_auto_infracao`); falta em cerca de 1% dela. | 900665 |
+| `auto` | texto ou nulo | Número do auto. | 900665 |
+| `serie` | texto ou nulo | Série do auto; nula nos mais recentes. | E |
+| `processo` | texto ou nulo | Número do processo administrativo. | 02006.000665/2018-00 |
+| `situacao` | texto ou nulo | Situação do formulário do auto. | Lavrado |
+| `cancelado` | booleano ou nulo | Se o auto foi cancelado. | False |
+| `tipo` | texto ou nulo | Multa simples, multa diária ou advertência. | Multa simples |
+| `tipo_multa` | texto ou nulo | Multa aberta ou fechada, como a base traz (há códigos soltos, como `4`). | Fechada |
+| `valor` | número ou nulo | Valor do auto, como foi lançado: os antigos podem estar na moeda da época. | 5500.0 |
+| `gravidade` | texto ou nulo | Gravidade da infração; só nos autos recentes. | Baixa |
+| `descricao` | texto ou nulo | Descrição da infração. O nome do autuado pessoa física e os CPFs saem trocados por `[nome omitido]` e `[CPF omitido]`; nomes de outras pessoas podem ter ficado. | Descrição fictícia da infração, por EMPRESA FICTICIA LTDA, CPF 000.000.000-00 ou 00000000000. |
+| `codigo_infracao` | texto ou nulo | Código da infração. | 409999 |
+| `infracao` | texto ou nulo | Nome da infração. | Infração da Flora(Não Classificada-Móvel) |
+| `tipo_infracao` | texto ou nulo | Tipo da infração. | Flora |
+| `enquadramento_administrativo` | texto ou nulo | Dispositivos do enquadramento administrativo. | Art. 70 1°, Art. 72 II - Lei 9605/98, Art. 3 II - Decreto 6514/2008. |
+| `enquadramento_nao_administrativo` | texto ou nulo | Dispositivos do enquadramento que a base chama de não administrativo. | Art. 50 § 1 - Decreto 6514/2008. |
+| `enquadramento_complementar` | texto ou nulo | Outros dispositivos. | 60II 6514/2008. |
+| `data_auto` | texto ou nulo | Data e hora do auto, no horário de Brasília; meia-noite nos que só têm o dia. | 2018-05-17 15:01:00 |
+| `data_fato` | texto ou nulo | Data do fato, em YYYY-MM-DD. | 2023-12-05 |
+| `data_ciencia` | texto ou nulo | Data em que o autuado teve ciência, em YYYY-MM-DD. | 2018-05-17 |
+| `tipo_pessoa` | texto ou nulo | Autuado pessoa física (`PF`) ou jurídica (`PJ`); nulo se a base não diz. | PJ |
+| `nome_infrator` | texto ou nulo | Nome do autuado pessoa jurídica; nulo nos demais. | EMPRESA FICTICIA LTDA |
+| `cnpj_infrator` | texto ou nulo | CNPJ do autuado pessoa jurídica; nulo nos demais. | 00.000.000/0000-00 |
+| `uf` | texto ou nulo | Estado da infração. | BA |
+| `codigo_municipio` | inteiro ou nulo | Código do município no IBGE. | 2906303 |
+| `municipio` | texto ou nulo | Município da infração, na grafia da base, que varia. | CANAVIEIRAS |
+| `latitude` | número ou nulo | Latitude; há zeros nos autos antigos. | -15.7 |
+| `longitude` | número ou nulo | Longitude; há zeros nos autos antigos. | -39.0 |
+| `biomas` | texto ou nulo | Biomas atingidos. | Mata Atlantica |
+| `unidade_conservacao` | texto ou nulo | Unidade de conservação; quase sempre nula. | RESEX do Alto Juruá |
+| `operacao` | texto ou nulo | Operação de fiscalização. | INOPNUS BIODIVERSIDADE |
+| `termos_apreensao` | texto ou nulo | Termos de apreensão ligados ao auto. | TERMO1 |
+| `termos_embargo` | texto ou nulo | Termos de embargo ligados ao auto. | TERMO2 |
+| `atualizado_em` | texto ou nulo | Quando o IBAMA atualizou a base, no horário de Brasília. | 2026-12-29 18:15:15 |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
 ## `ipea.publicacoes()`
 
 Schema: `OutputIpea`.
@@ -1231,6 +1467,29 @@ Schema: `OutputNYT`.
 | `autor` | texto | Assinatura do artigo. | By Jane Doe |
 | `palavras` | inteiro | Número de palavras do artigo. | 1200 |
 | `imagem_url` | texto | Endereço da imagem principal, ou vazio sem imagem. | https://www.nytimes.com/images/2024/01/15/climate.jpg |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `ojs.artigos()`
+
+Schema: `OutputOJS`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id_artigo` | texto | Identificador do artigo no OAI-PMH da revista. | oai:seer.ufrgs.br:article/43911 |
+| `titulo` | texto ou nulo | Título em português ou, se a revista não o cadastrou, no primeiro idioma que ela informa. | Verità e giustificazione nel processo penale |
+| `titulo_outros_idiomas` | texto ou nulo | Títulos nos demais idiomas, um por linha; nulo quando só há um. | Truth and justification in the criminal procedure |
+| `autores` | texto ou nulo | Autores, como a revista os escreve, separados por ponto e vírgula. | Bueno, Thiago Augusto; Aguiar, Julio Cesar |
+| `data` | texto ou nulo | Data de publicação do artigo no site, em YYYY-MM-DD. Em número antigo posto no ar depois, pode ser a data em que ele entrou no site; compare com `ano_edicao`. | 2017-03-11 |
+| `edicao` | texto ou nulo | Edição, como a revista a escreve: nome, volume, número, ano e páginas. | Revista Brasileira de Direito Processual Penal; v. 3 n. 1 (2017); 317-342 |
+| `ano_edicao` | inteiro ou nulo | Ano da edição, lido de `edicao`; nulo quando o texto dela não traz o ano. | 2017 |
+| `secao` | texto ou nulo | Sigla da seção da revista (artigos, editorial, resenhas...), que cada revista define. | ART |
+| `resumo` | texto ou nulo | Resumo, no idioma escolhido como em `titulo`; nulo quando a revista não o cadastrou. | Depois de esclarecer que a única verdade que o juiz criminal deve declarar é a |
+| `resumo_outros_idiomas` | texto ou nulo | Resumos nos demais idiomas, um por linha; nulo quando só há um. | After clarifying that the only truth that criminal judge must declare is the |
+| `palavras_chave` | texto ou nulo | Palavras-chave em todos os idiomas, cada uma uma vez, separadas por ponto e vírgula. | Bitcoin; Lavagem de dinheiro; Regulação; Money laundering; Regulation |
+| `idioma` | texto ou nulo | Idioma do artigo, no código que a revista usa; mais de um, separados por ponto e vírgula. | por |
+| `doi` | texto ou nulo | DOI do artigo; nulo quando a revista não o informa. | 10.22197/rbdpp.v3i1.30 |
+| `link` | texto ou nulo | Página do artigo no site da revista. | https://revista.ibraspp.com.br/RBDPP/article/view/30 |
+| `pdf` | texto ou nulo | Endereço para baixar o primeiro PDF do artigo; nulo quando a revista não informa um PDF. | https://revista.ibraspp.com.br/RBDPP/article/download/30/61 |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
 ## `presidencia.legislacao()`

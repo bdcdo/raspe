@@ -12,6 +12,20 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   dos processos sancionadores, nas duas instâncias, com decisão desde 2013), `bcb.inabilitados()`, `bcb.proibidos()`,
   `bcb.multas()` (totais por ano e infração), `bcb.regimes_resolucao()` (liquidações extrajudiciais e outros regimes
   em curso), `bcb.processos_autorizacao()` (pedidos em aberto num mês) e `bcb.processos_autorizacao_situacao()`.
+- Adicionado `camara.proposicoes_inteiro_teor()`, com o arquivo do inteiro teor das proposições da Câmara, em bytes. A
+  coluna `situacao` separa o arquivo do endereço que só leva ao Diário digitalizado (as proposições até 2002). Com
+  `raspe.scraper("camara", pasta=...)`, o que já está na pasta não é baixado de novo (#205).
+- Adicionado `camara.proposicoes_busca()`, a busca de proposições do site da Câmara, que procura também no inteiro
+  teor, com a situação, os autores, os relatores e os trechos em que o termo aparece (#197).
+- Adicionada a opção `max_paginas` nas fontes com navegador, como em `raspe.scraper("anvisa", max_paginas=3)`: limita as
+  páginas que `ans.normas()`, `anvisa.normas()` e `saudelegis.normas()` leem, ou passa do limite padrão, que segue em
+  100, 100 e 50. O aviso de resultado incompleto agora cita a opção.
+- Adicionados a `capes.periodicos()` os filtros do Portal de Periódicos: `idioma`, `tipo`, `ano_inicio`, `ano_fim`,
+  `acesso_aberto`, `producao_nacional` e `revisado_por_pares`. A busca filtrada pede menos páginas ao portal. O tipo
+  que ele não conhece é recusado antes do pedido, e o idioma fora da lista do raspe vai com aviso (#214).
+- Adicionado `ibama.autos()`, com os autos de infração do IBAMA desde 1977 (processo, valor, descrição, infração, local
+  e situação) e filtros de texto, período, local, processo e tipo. O nome e o CPF de pessoas físicas ficam de fora, e
+  `base_inteira=True` baixa a base toda.
 - Adicionadas as taxas de juros por instituição financeira do Banco Central, pela API oficial de dados abertos:
   `bcb.juros_diarios()` (janelas de cinco dias úteis, desde 2012), `bcb.juros_mensais()` (financiamento
   imobiliário), `bcb.juros_modalidades()` e `bcb.juros_periodos()`. A lista de modalidades ou de
@@ -20,12 +34,24 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   de sentença e os já arquivados: país, data e número da sentença, resoluções e endereços dos documentos. Filtra por
   `pais`, `caso` e período e, com `baixar_pdfs=True`, baixa os PDFs das sentenças e das resoluções. As listas e os PDFs
   ficam num cache local, e as chamadas seguintes baixam só o que falta. Casos sem supervisão não entram.
+- Adicionado `ojs.artigos()`, com os artigos de qualquer revista que use o Open Journal Systems (OJS), por termo e
+  período: título, autores, data, edição, resumo, palavras-chave, DOI, link e endereço do PDF. A revista vem inteira
+  pelo OAI-PMH, 100 artigos por pedido, e a busca é feita no que foi baixado. O raspador respeita o `robots.txt` do
+  site (#219).
 - Adicionado `carf.acordaos()`, com os acórdãos do CARF e dos antigos Conselhos de Contribuintes (ementa, decisão e
   todos os filtros do portal), e `carf.inteiro_teor()`, com o PDF do inteiro teor em bytes. `exportacao=True`
   traz até 100 mil acórdãos num pedido só. Um aviso lembra que o filtro de data deixa de fora os acórdãos que o
   portal cadastrou sem ela (#201).
 - Adicionado `receita.decisoes_drj()`, com as ementas dos acórdãos das Delegacias de Julgamento da Receita Federal
   (DRJ) e dos demais atos decisórios, e todos os filtros do portal.
+- Adicionado `ans.nip()`, com as demandas de consumidores contra operadoras de planos de saúde tratadas pela NIP,
+  dos arquivos anuais de dados abertos da ANS (de 2011 em diante), com filtro de período, operadora e assunto. Os
+  arquivos ficam num cache local (`~/.cache/raspe`, ou a pasta de `raspe.scraper("ans", pasta_cache="...")`), e só o
+  que mudou no portal é baixado de novo (#217).
+- Adicionados `cgu.pedidos()` e `cgu.recursos()`, com todos os pedidos de acesso à informação do Fala.BR e os recursos,
+  dos arquivos anuais de dados abertos da CGU (de 2012 em diante), e `cgu.pedidos_textos()` e `cgu.recursos_textos()`,
+  com os da Busca LAI e o texto do pedido, do recurso e da resposta (de 2015 em diante). Todos filtram por período e
+  órgão e usam o mesmo cache local; os dados dos solicitantes que vêm nos arquivos não são lidos nem guardados (#216).
 - Adicionada a exceção `raspe.CaptchaError`, levantada quando o portal pede captcha (hoje, em
   `receita.decisoes_drj()`). Ela não herda de `RateLimitError`, porque o captcha não passa com espera; a busca com
   vários termos para nela, e o que já foi coletado volta com aviso.
@@ -426,6 +452,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `juscraper.scraper("comunica_cnj").listar_comunicacoes(...)`.
 
 ### Corrigido
+- Corrigida a mensagem do parâmetro numérico fora do limite, que dizia só o tipo esperado: agora diz o mínimo ou o
+  máximo aceito (#225).
+- Corrigido `camara.mesa()`, que omitia sem aviso as legislaturas sem Mesa na API. A 51ª (1999 a 2003) agora sai
+  do arquivo `legislaturasMesas`, e um aviso diz quais das pedidas os dados abertos não têm (as anteriores a 1999) (#198).
 - Corrigido o rate limit (429) persistente com `Retry-After` em data, que levantava `ValueError` em vez de
   `RateLimitError`.
 - Corrigida a busca por lista em que nenhum valor deu resultado e o rate limit (429) parou a coleta: sobe o

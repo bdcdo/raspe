@@ -7,6 +7,7 @@ devolve. Cada raspador aponta para os seus nos atributos de classe
 schemas de saída por :mod:`raspe.schemas.documentacao`.
 """
 
+from .ans_nip import InputANSNip, OutputANSNip
 from .base import (
     AnoMixin,
     InputBase,
@@ -119,6 +120,7 @@ from .camara_partidos import (
     OutputCamaraPartidosMembros,
 )
 from .camara_proposicoes import InputCamaraProposicoes, OutputCamaraProposicoes
+from .camara_proposicoes_busca import InputCamaraProposicoesBusca, OutputCamaraProposicoesBusca
 from .camara_proposicoes_detalhes import (
     InputCamaraPorProposicao,
     InputCamaraTramitacoes,
@@ -128,6 +130,7 @@ from .camara_proposicoes_detalhes import (
     OutputCamaraProposicoesTemas,
     OutputCamaraProposicoesTramitacoes,
 )
+from .camara_proposicoes_inteiro_teor import InputCamaraProposicoesInteiroTeor, OutputCamaraProposicoesInteiroTeor
 from .camara_referencias import InputCamaraReferencias, OutputCamaraReferencias
 from .camara_votacoes import (
     InputCamaraPorVotacao,
@@ -140,12 +143,15 @@ from .camara_votacoes import (
 from .capes import InputCapes, OutputCapes
 from .carf import InputCarf, InputCarfInteiroTeor, OutputCarf, OutputCarfInteiroTeor
 from .cfm import InputCFM, OutputCFM
+from .cgu import InputCGU, OutputCGUPedidos, OutputCGUPedidosTextos, OutputCGURecursos, OutputCGURecursosTextos
 from .corteidh import InputCorteIDH, OutputCorteIDH
 from .datalegis import InputDatalegis, OutputDatalegis
 from .drj import InputDRJ, OutputDRJ
 from .folha import InputFolha, OutputFolha
+from .ibama import InputIbamaAutos, OutputIbamaAutos
 from .ipea import InputIpea, OutputIpea
 from .nyt import InputNYT, OutputNYT
+from .ojs import InputOJS, OutputOJS
 from .presidencia import InputPresidencia, OutputPresidencia
 from .receita import InputReceita, OutputReceita
 from .receita_atos import InputReceitaPorAto, OutputReceitaRelacoes, OutputReceitaTextos
@@ -396,6 +402,8 @@ from .senado_votacoes import (
 
 __all__ = [
     "AnoMixin",
+    "InputANSNip",
+    "InputCGU",
     "InputBase",
     "InputBcbInabilitados",
     "InputBcbJurosDiarios",
@@ -430,6 +438,7 @@ __all__ = [
     "InputCamaraPorOrgao",
     "InputCamaraDiscursos",
     "InputCamaraPorProposicao",
+    "InputCamaraProposicoesInteiroTeor",
     "InputCamaraTramitacoes",
     "InputCamaraDeputados",
     "InputCamaraDeputadosOrgaos",
@@ -437,14 +446,17 @@ __all__ = [
     "InputCamaraPorDeputado",
     "InputCamaraPorVotacao",
     "InputCamaraProposicoes",
+    "InputCamaraProposicoesBusca",
     "InputCamaraVotacoes",
     "InputCapes",
     "InputCarf",
     "InputCarfInteiroTeor",
     "InputCorteIDH",
     "InputDRJ",
+    "InputOJS",
     "InputDatalegis",
     "InputFolha",
+    "InputIbamaAutos",
     "InputIpea",
     "InputNYT",
     "InputPresidencia",
@@ -527,6 +539,11 @@ __all__ = [
     "InputSenadoVotacoes",
     "InputSenadoVotacoesComissao",
     "IntervaloDatasMixin",
+    "OutputANSNip",
+    "OutputCGUPedidos",
+    "OutputCGURecursos",
+    "OutputCGUPedidosTextos",
+    "OutputCGURecursosTextos",
     "OutputBase",
     "OutputBcbInabilitados",
     "OutputBcbJurosDiarios",
@@ -569,6 +586,7 @@ __all__ = [
     "OutputCamaraDiscursos",
     "OutputCamaraProposicoesAutores",
     "OutputCamaraProposicoesDetalhes",
+    "OutputCamaraProposicoesInteiroTeor",
     "OutputCamaraProposicoesRelacionadas",
     "OutputCamaraProposicoesTemas",
     "OutputCamaraProposicoesTramitacoes",
@@ -583,6 +601,7 @@ __all__ = [
     "OutputCamaraDespesas",
     "OutputCamaraOrientacoes",
     "OutputCamaraProposicoes",
+    "OutputCamaraProposicoesBusca",
     "OutputCamaraVotacoes",
     "OutputCamaraVotacoesDetalhes",
     "OutputCamaraVotos",
@@ -591,8 +610,10 @@ __all__ = [
     "OutputCarfInteiroTeor",
     "OutputCorteIDH",
     "OutputDRJ",
+    "OutputOJS",
     "OutputDatalegis",
     "OutputFolha",
+    "OutputIbamaAutos",
     "OutputIpea",
     "OutputNYT",
     "OutputRaiz",

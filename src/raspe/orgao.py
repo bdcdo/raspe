@@ -92,8 +92,8 @@ class Orgao:
             - ``timeout``: limites de conexão e de leitura de cada pedido, em segundos;
             - ``sleep_time``: intervalo mínimo entre dois pedidos, em segundos;
             - ``max_retries``: número máximo de tentativas de cada pedido;
-            - o que mais o construtor de algum raspador do órgão aceitar, como ``headless`` nas fontes com
-              navegador, que não leem as três opções anteriores.
+            - o que mais o construtor de algum raspador do órgão aceitar, como ``headless`` e
+              ``max_paginas`` nas fontes com navegador, que não leem as três opções anteriores.
 
     Raises:
         TypeError: Se nenhuma coleta do órgão aceitar uma das opções.

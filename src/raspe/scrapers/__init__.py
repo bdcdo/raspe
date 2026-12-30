@@ -10,6 +10,7 @@ efetivamente aberto.
 """
 
 from .ans import ScraperANS
+from .ans_nip import ScraperANSNip
 from .anvisa import ScraperANVISA
 from .bcb_juros import (
     ScraperBcbJurosDiarios,
@@ -65,6 +66,7 @@ from .camara_partidos import (
     ScraperCamaraPartidosMembros,
 )
 from .camara_proposicoes import ScraperCamaraProposicoes
+from .camara_proposicoes_busca import ScraperCamaraProposicoesBusca
 from .camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesAutores,
     ScraperCamaraProposicoesDetalhes,
@@ -72,6 +74,7 @@ from .camara_proposicoes_detalhes import (
     ScraperCamaraProposicoesTemas,
     ScraperCamaraProposicoesTramitacoes,
 )
+from .camara_proposicoes_inteiro_teor import ScraperCamaraProposicoesInteiroTeor
 from .camara_referencias import ScraperCamaraReferencias
 from .camara_votacoes import (
     ScraperCamaraOrientacoes,
@@ -82,12 +85,15 @@ from .camara_votacoes import (
 from .capes import ScraperCapes
 from .carf import ScraperCarf, ScraperCarfInteiroTeor
 from .cfm import ScraperCFM
+from .cgu import ScraperCGUPedidos, ScraperCGUPedidosTextos, ScraperCGURecursos, ScraperCGURecursosTextos
 from .corteidh import ScraperCorteIDH
 from .datalegis import ScraperDatalegis
 from .drj import ScraperDRJ
 from .folha import ScraperFolha
+from .ibama import ScraperIbamaAutos
 from .ipea import IpeaScraper, ScraperIpea
 from .nyt import ScraperNYT
+from .ojs import ScraperOJS
 from .presidencia import ScraperPresidencia
 from .receita import ScraperReceita
 from .receita_atos import ScraperReceitaRelacoes, ScraperReceitaTextos
@@ -270,6 +276,7 @@ __all__ = [
     "ScraperCamaraDiscursos",
     "ScraperCamaraProposicoesAutores",
     "ScraperCamaraProposicoesDetalhes",
+    "ScraperCamaraProposicoesInteiroTeor",
     "ScraperCamaraProposicoesRelacionadas",
     "ScraperCamaraProposicoesTemas",
     "ScraperCamaraProposicoesTramitacoes",
@@ -284,6 +291,7 @@ __all__ = [
     "ScraperCamaraListaDeputados",
     "ScraperCamaraOrientacoes",
     "ScraperCamaraProposicoes",
+    "ScraperCamaraProposicoesBusca",
     "ScraperCamaraVotacoes",
     "ScraperCamaraVotacoesDetalhes",
     "ScraperCamaraVotos",
@@ -293,7 +301,9 @@ __all__ = [
     "ScraperCFM",
     "ScraperCorteIDH",
     "ScraperDRJ",
+    "ScraperOJS",
     "ScraperFolha",
+    "ScraperIbamaAutos",
     "ScraperIpea",
     "ScraperNYT",
     "ScraperPresidencia",
@@ -421,6 +431,11 @@ __all__ = [
     "ScraperSenadoVotacoesComissao",
     # Raspadores Playwright
     "ScraperANS",
+    "ScraperANSNip",
+    "ScraperCGUPedidos",
+    "ScraperCGURecursos",
+    "ScraperCGUPedidosTextos",
+    "ScraperCGURecursosTextos",
     "ScraperANVISA",
     "ScraperDatalegis",
     "ScraperSaudeLegis",

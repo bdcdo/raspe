@@ -265,7 +265,9 @@ teste de cobertura. A função com parâmetro obrigatório é uma rota pelo id, 
 - Nenhum CPF real nos samples: troque por `CPF_FICTICIO`, com o `sem_cpf` de `_util.py`, o CPF de
   deputado, o de fornecedor pessoa física e o login de servidor que é CPF. A guarda
   (`tests/test_samples_guardas.py`) acusa também qualquer número de 11 dígitos com dígito
-  verificador de CPF válido fora de `CAMPOS_SEM_CPF`. A saída dos raspadores não mascara nada.
+  verificador de CPF válido fora de `CAMPOS_SEM_CPF`. A saída dos raspadores não mascara nada, com uma
+  exceção: `ibama.autos()` tira o nome e o CPF das pessoas físicas autuadas, que o IBAMA publica sem
+  máscara (decisão de 30/12/2026).
 - Contratos em `tests/<area>/test_raspar_contract.py` (e `test_raspar_<grupo>_contract.py`, quando a
   área tem várias tabelas), com `responses` e `query_param_matcher` na query exata: use, de
   `tests/_helpers.py`, `registrar_api` (rota sem paginação) e `registrar_pagina_api` (página com

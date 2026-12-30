@@ -14,7 +14,6 @@ import pandas as pd
 import requests
 
 from ..api_scraper import CamaraAPIScraper
-from ..base_scraper import BaseScraper
 from ..exceptions import RateLimitError, ScraperError
 from .camara_arquivos import ScraperCamaraArquivos
 
@@ -78,7 +77,7 @@ class _ListaPorArquivo(CamaraAPIScraper):
         """
         ...
 
-    def _preparar_lista(self, valores: list[Any] | tuple[Any, ...]) -> dict[Any, pd.DataFrame]:
+    def _preparar_lista(self, valores: list[Any] | tuple[Any, ...], **kwargs: Any) -> dict[Any, pd.DataFrame]:
         """Lê os arquivos de um ano por vez, enquanto a lista tiver ids bastantes para compensar.
 
         Args:
@@ -156,15 +155,6 @@ class _ListaPorArquivo(CamaraAPIScraper):
             f"O arquivo de {ano} difere da API em {self.parametro}={conferido}; seguindo pela API"
         )
         return {conferido: da_api}
-
-    def _pedir_a(self, raspador: BaseScraper, **parametros: Any) -> pd.DataFrame:
-        """Coleta com outro raspador da Câmara, com a sessão, o ritmo e a pasta de downloads deste."""
-        for atributo in (
-            'session', 'timeout', 'max_retries', 'max_retry_after', 'sleep_time', '_intervalo',
-            '_download_path', '_raiz_temporaria',
-        ):
-            setattr(raspador, atributo, getattr(self, atributo))
-        return raspador.raspar(**parametros)
 
     def _arquivo(self, arquivo: str, ano: int) -> pd.DataFrame:
         """Um arquivo anual da Câmara, com as colunas como texto."""

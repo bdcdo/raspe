@@ -45,12 +45,17 @@ MIXINS_CANONICOS = {
 
 # Nomes que os raspadores usavam, ou que um raspador novo tenderia a usar, no
 # lugar dos canônicos. Podem aparecer como alias deprecado, nunca como campo.
-# "assunto" ao lado de ``pesquisa`` é outro filtro (o assunto do ato), e não sinônimo dela.
+# "assunto" ao lado de ``pesquisa`` é outro filtro (o assunto do ato), e não sinônimo dela. Também não é
+# sinônimo na fonte sem busca por termo que tem a coluna ``assunto`` (``COM_COLUNA_ASSUNTO``).
 SINONIMOS = {
     "texto", "termo", "assunto", "q", "query", "busca", "keyword",
     "pagina", "page", "pages",
     "data_inicial", "data_final", "inicio", "fim", "begin_date", "end_date",
     "year",
+}
+
+COM_COLUNA_ASSUNTO = {
+    classe.schema_entrada for classe, registro in ESPERADOS.items() if "assunto" in registro.saida.model_fields
 }
 
 _SNAKE_CASE_ASCII = re.compile(r"^[a-z][a-z0-9]*(_[a-z0-9]+)*$")
@@ -171,7 +176,8 @@ def test_excecao_de_maiusculas_aponta_para_campo(chave):
 @pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)
 def test_sinonimo_nao_vira_campo(schema):
     campos = set(schema.model_fields)
-    assert not campos & (SINONIMOS - {"assunto"} if "pesquisa" in campos else SINONIMOS)
+    outro_filtro = "pesquisa" in campos or schema in COM_COLUNA_ASSUNTO
+    assert not campos & (SINONIMOS - {"assunto"} if outro_filtro else SINONIMOS)
 
 
 @pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)

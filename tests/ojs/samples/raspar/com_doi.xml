@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="https://revista.ibraspp.com.br/lib/pkp/xml/oai2.xsl" ?>
+<OAI-PMH xmlns="http://www.openarchives.org/OAI/2.0/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/
+		http://www.openarchives.org/OAI/2.0/OAI-PMH.xsd">
+	<responseDate>2026-12-28T18:04:58Z</responseDate>
+	<request verb="GetRecord" metadataPrefix="oai_dc" identifier="oai:ojs.revista.ibraspp.com.br:article/30">https://revista.ibraspp.com.br/RBDPP/oai</request>
+	<GetRecord>
+		<record>
+			<header>
+				<identifier>oai:ojs.revista.ibraspp.com.br:article/30</identifier>
+				<datestamp>2017-06-08T17:40:57Z</datestamp>
+				<setSpec>RBDPP:FUND</setSpec>
+				<setSpec>driver</setSpec>
+			</header>
+			<metadata>
+<oai_dc:dc
+	xmlns:oai_dc="http://www.openarchives.org/OAI/2.0/oai_dc/"
+	xmlns:dc="http://purl.org/dc/elements/1.1/"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.openarchives.org/OAI/2.0/oai_dc/
+	http://www.openarchives.org/OAI/2.0/oai_dc.xsd">
+	<dc:title xml:lang="en">Truth and justification in the criminal procedure</dc:title>
+	<dc:title xml:lang="it">Verità e giustificazione nel processo penale</dc:title>
+	<dc:title xml:lang="pt-BR">Verità e giustificazione nel processo penale</dc:title>
+	<dc:creator xml:lang="pt-BR">Caprioli, Francesco</dc:creator>
+	<dc:subject xml:lang="en">Criminal Procedure</dc:subject>
+	<dc:subject xml:lang="en">Truth</dc:subject>
+	<dc:subject xml:lang="en">Evidence Valuation</dc:subject>
+	<dc:subject xml:lang="en">Italian criminal procedure.</dc:subject>
+	<dc:subject xml:lang="it">Processo penale</dc:subject>
+	<dc:subject xml:lang="it">verità</dc:subject>
+	<dc:subject xml:lang="it">valutazione della prova</dc:subject>
+	<dc:subject xml:lang="it">processo penale italiano</dc:subject>
+	<dc:subject xml:lang="pt-BR">Processo Penal</dc:subject>
+	<dc:subject xml:lang="pt-BR">Verdade</dc:subject>
+	<dc:subject xml:lang="pt-BR">Valoração da prova</dc:subject>
+	<dc:subject xml:lang="pt-BR">Processo penal italiano.</dc:subject>
+	<dc:description xml:lang="en">After clarifying that the only truth that criminal judge must declare is the “sad truth” of the defendant’s culpability, the Author of this article disputes the widespread opinion that this truth would be a minor and conventional truth, not comparable to scientific or historical ones. Also in the criminal proceedings we pursue the Truth with capital T, which must be regarded as correspondence between the indictment and the facts described in it. Only under these conditions the judgment of conviction can be considered rationally justified.</dc:description>
+	<dc:description xml:lang="it">Dopo avere premesso che l’unica verità che il giudice penale è tenuto a dichiarare è la “triste verità” della colpevolezza dell’imputato, l’Autore di questo articolo contesta la diffusa opinione che si tratti di una verità minore, formale, convenzionale, non assimilabile alla verità dello scienziato o dello storico. Anche nel processo penale si persegue la Verità con la V maiuscola, da intendersi come corrispondenza dell’enunciato d’accusa ai fatti in esso descritti. Solo a queste condizioni, del resto, la sentenza di condanna può ritenersi razionalmente giustificata.</dc:description>
+	<dc:description xml:lang="pt-BR">Depois de esclarecer que a única verdade que o juiz criminal deve declarar é a “triste verdade” da culpabilidade do acusado, o Autor deste artigo questiona a visão disseminada de que essa verdade seria uma verdade menor, formal e convencional, não comparável com a verdade científica ou histórica. Mesmo no processo penal se persegue a Verdade com V maiúsculo, que deve ser entendida como a correspondência do enunciado da acusação e os fatos nela descritos. Somente se atendidas tais condições é que a sentença condenatória poderá ser aceita como racionalmente justificada.</dc:description>
+	<dc:publisher xml:lang="pt-BR">Instituto Brasileiro de Direito Processual Penal - IBRASPP</dc:publisher>
+	<dc:date>2017-03-11</dc:date>
+	<dc:type>info:eu-repo/semantics/article</dc:type>
+	<dc:type>info:eu-repo/semantics/publishedVersion</dc:type>
+	<dc:format>application/pdf</dc:format>
+	<dc:identifier>https://revista.ibraspp.com.br/RBDPP/article/view/30</dc:identifier>
+	<dc:identifier>10.22197/rbdpp.v3i1.30</dc:identifier>
+	<dc:source xml:lang="en">Brazilian Journal of Criminal Procedure; Vol. 3 No. 1 (2017); 317-342</dc:source>
+	<dc:source xml:lang="es">Revista Brasileña de Derecho Procesal Penal; Vol. 3 Núm. 1 (2017); 317-342</dc:source>
+	<dc:source xml:lang="it">Revista Brasileira de Direito Processual Penal; V. 3 N. 1 (2017); 317-342</dc:source>
+	<dc:source xml:lang="pt-BR">Revista Brasileira de Direito Processual Penal; v. 3 n. 1 (2017); 317-342</dc:source>
+	<dc:source>2525-510X</dc:source>
+	<dc:source>10.22197/rbdpp.v3i1</dc:source>
+	<dc:language>ita</dc:language>
+	<dc:relation>https://revista.ibraspp.com.br/RBDPP/article/view/30/61</dc:relation>
+	<dc:rights xml:lang="pt-BR">Copyright (c) 2017 Francesco Caprioli</dc:rights>
+</oai_dc:dc>
+			</metadata>
+		</record>
+	</GetRecord>
+</OAI-PMH>

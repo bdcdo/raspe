@@ -190,8 +190,8 @@ class AbstractScraper(ABC):
 
     @property
     @abstractmethod
-    def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS']:
-        """Tipo de arquivo de dados baixados ('JSON', 'HTML', 'CSV' ou 'ICS'), a extensão das páginas gravadas."""
+    def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS', 'XML']:
+        """Tipo de arquivo baixado ('JSON', 'HTML', 'CSV', 'ICS' ou 'XML'), a extensão das páginas gravadas."""
         ...
 
     @property
@@ -316,22 +316,19 @@ class AbstractScraper(ABC):
             total = max_resultados
         return (total + por_pagina - 1) // por_pagina
 
-    def _avisar_teto(
-        self, total: int, maximo: int, unidade: str = "resultados", dica: str = _DICA_PADRAO
-    ) -> None:
-        """Avisa que a busca passou do teto que a fonte (ou o raspador) coleta.
+    def _avisar_teto(self, total: int, maximo: int, dica: str = _DICA_PADRAO) -> None:
+        """Avisa que a busca passou do teto de resultados que a fonte entrega.
 
         Args:
-            total: Total que a fonte informa, em ``unidade``.
-            maximo: Quanto pode ser coletado, no máximo, em ``unidade``.
-            unidade: "resultados" ou "páginas de resultados".
+            total: Total de resultados que a fonte informa.
+            maximo: Quantos resultados podem ser coletados, no máximo.
             dica: Como dividir a busca.
 
         Warns:
             UserWarning: Sempre.
         """
         warnings.warn(
-            f"{self.nome_buscador}: a busca deu {total:,} {unidade}, mas o limite é {maximo:,}; o resultado "
+            f"{self.nome_buscador}: a busca deu {total:,} resultados, mas o limite é {maximo:,}; o resultado "
             f"pode ficar incompleto. Divida a busca ({dica}) para coletar o restante.",
             stacklevel=nivel_de_pilha_fora_do_pacote(),
         )

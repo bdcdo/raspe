@@ -281,7 +281,8 @@ class PesquisaOpcionalMixin(InputBase):
 
         Args:
             motivo: O que a fonte faz com a busca sem critério, para a mensagem.
-            *opcoes: Campos que, como ``paginas``, dizem como coletar e não filtram nada.
+            *opcoes: Campos que não bastam como critério: os que, como ``paginas``, dizem como coletar, e os
+                filtros que sozinhos trariam quase a base toda.
 
         Raises:
             ValueError: Se a busca não tem critério nenhum.
@@ -382,6 +383,32 @@ class IntervaloDatasMixin(InputBase):
     def _inicio_ate_o_fim(self) -> "IntervaloDatasMixin":
         """Recusa o período invertido; o dia em branco, que :data:`Dia` deixa passar, não entra na conta."""
         self._recusar_invertido("data_inicio", "data_fim")
+        return self
+
+
+class PeriodoDeArquivosAnuaisMixin(IntervaloDatasMixin):
+    """Período nas fontes com um arquivo por ano (``ArquivosAnuaisScraper``): ``data_inicio`` é obrigatória."""
+
+    data_fim: Dia | None = Field(
+        default=None,
+        description="Último dia do período, nos mesmos formatos; sem ela, vai até hoje.",
+        examples=["2016-12-31"],
+    )
+
+    @field_validator("data_fim")
+    @classmethod
+    def _fim_em_branco(cls, fim: Any) -> Any:
+        """Lê o texto em branco como sem ``data_fim``."""
+        return str(fim or "").strip() or None
+
+    @model_validator(mode="after")
+    def _exigir_inicio(self) -> "PeriodoDeArquivosAnuaisMixin":
+        """Recusa a busca sem ``data_inicio``, que baixaria todos os anos, e a que começa no futuro."""
+        inicio = str(self.data_inicio or "").strip()
+        if not inicio:
+            raise ValueError("informe 'data_inicio': cada ano do período é um arquivo a baixar.")
+        if inicio > date.today().isoformat():
+            raise ValueError(f"'data_inicio' ({inicio}) está no futuro.")
         return self
 
 
@@ -622,6 +649,10 @@ def _mensagem_de_erro(exc: PydanticValidationError, schema: type[InputBase], met
             motivo = "parâmetro obrigatório ausente"
         elif "value_error" in tipos:
             motivo = _motivo_do_validador(next(erro for erro in erros if erro["type"] == "value_error"))
+        elif erros[0]["type"] == "greater_than_equal":
+            motivo = f"valor {erros[0]['input']!r} inválido; o mínimo é {erros[0]['ctx']['ge']}"
+        elif erros[0]["type"] == "less_than_equal":
+            motivo = f"valor {erros[0]['input']!r} inválido; o máximo é {erros[0]['ctx']['le']}"
         else:
             esperado = descrever_tipo(schema.model_fields[campo].annotation)
             motivo = f"valor {erros[0]['input']!r} inválido; esperado {esperado}"
@@ -668,6 +699,22 @@ def _aceita_nulo(anotacao: Any) -> bool:
 def _tipos(anotacao: Any) -> set[Any]:
     """Os tipos que a anotação aceita, fora o ``None``: ``int | None`` -> ``{int}``."""
     return set(get_args(anotacao)) - {type(None)} if _aceita_nulo(anotacao) else {anotacao}
+
+
+def _dtype(anotacao: Any) -> str | None:
+    """Dtype do pandas que guarda a coluna sem perder o tipo: inteiro com nulo vira ``Int64``.
+
+    O ``float`` vira ``float64`` mesmo quando a página só traz números redondos, que o JSON
+    manda sem a parte decimal e o pandas leria como inteiros.
+    """
+    tipos = _tipos(anotacao)
+    if tipos == {int}:
+        return "Int64"
+    if tipos == {float}:
+        return "float64"
+    if tipos == {bool}:
+        return "boolean"
+    return None
 
 
 def _so_texto(serie: pd.Series) -> bool:

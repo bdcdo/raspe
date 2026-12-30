@@ -4,10 +4,12 @@ import os
 import re
 import time
 import warnings
+from collections.abc import Callable
 from datetime import datetime
 from typing import Any
 
 import pandas as pd
+import pydantic
 import requests
 from bs4 import BeautifulSoup as bs
 from bs4 import Tag
@@ -31,6 +33,8 @@ COTAS_CAMARA = "https://www.camara.leg.br/cotas"
 # Diretório do pacote ``raspe``, com separador no fim para que um pacote vizinho
 # de nome parecido (``raspe_extra``) não seja confundido com ele.
 _DIRETORIO_PACOTE = os.path.dirname(os.path.abspath(__file__)) + os.sep
+# O pydantic fica no meio da pilha quando o aviso sai de um validador de schema.
+_DIRETORIOS_INTERNOS = (_DIRETORIO_PACOTE, os.path.dirname(os.path.abspath(pydantic.__file__)) + os.sep)
 
 
 def nivel_de_pilha_fora_do_pacote() -> int:
@@ -40,7 +44,7 @@ def nivel_de_pilha_fora_do_pacote() -> int:
     atribuído ao módulo ``__main__`` (ou à célula do notebook). Atribuído a um
     arquivo interno do raspe, ele sumiria. A pilha até aqui varia (``raspar``,
     ``scrape``, raspadores com navegador), por isso o nível é contado subindo
-    os frames até o primeiro fora do pacote, como faz o ``skip_file_prefixes``
+    os frames até o primeiro fora do pacote e do pydantic, como faz o ``skip_file_prefixes``
     do Python 3.12.
 
     Returns:
@@ -51,7 +55,7 @@ def nivel_de_pilha_fora_do_pacote() -> int:
     # O primeiro frame é o desta função; o seguinte é o de quem vai chamar warn.
     frame = frame.f_back if frame is not None else None
     nivel = 1
-    while frame is not None and frame.f_code.co_filename.startswith(_DIRETORIO_PACOTE):
+    while frame is not None and frame.f_code.co_filename.startswith(_DIRETORIOS_INTERNOS):
         frame = frame.f_back
         nivel += 1
     return nivel
@@ -203,7 +207,7 @@ def ler_busca(texto: str) -> list[str]:
     return pedacos
 
 
-def montar_busca(texto: str, *, so_negacao: bool = True) -> str:
+def montar_busca(texto: str, *, so_negacao: bool = True, ligacao: str = " AND ") -> str:
     """Escreve a busca com todos os ``AND`` e parênteses que os portais com Solr deixam subentendidos.
 
     Palavras soltas têm de aparecer todas, e o ``AND`` vale antes do ``OR``. Sem isso, o portal pode
@@ -212,6 +216,7 @@ def montar_busca(texto: str, *, so_negacao: bool = True) -> str:
     Args:
         texto: Texto da busca, em branco ou não.
         so_negacao: Se o portal entende a busca, ou o grupo dela, que só tem negação (``-stock``).
+        ligacao: O que vai entre os termos que têm de aparecer todos; um espaço, no portal em que ele já é um ``AND``.
 
     Returns:
         str: A busca por extenso; a de um termo só sai como veio, com aspas retas.
@@ -249,11 +254,54 @@ def montar_busca(texto: str, *, so_negacao: bool = True) -> str:
             negada = bool(termos) and all(termo.startswith(("-", "NOT ")) for termo in termos)
             if negada and not so_negacao:
                 raise ValueError(f"a busca {texto!r} tem uma parte só com negação, e o portal responde zero a ela.")
-            escrita = " AND ".join(termos)
+            escrita = ligacao.join(termos)
             escritas.append(f"({escrita})" if len(alternativas) > 1 and (negada or len(termos) > 1) else escrita)
         return " OR ".join(escritas)
 
     return ler_grupo()
+
+
+def avaliar_busca(texto: str, aparece: Callable[[str], bool]) -> bool:
+    """Diz se um registro atende à busca, para as fontes que entregam tudo e deixam o filtro para nós.
+
+    Lê a busca com as regras de :func:`montar_busca`: palavras soltas têm de aparecer todas, e o
+    ``AND`` vale antes do ``OR``.
+
+    Args:
+        texto: Texto da busca; em branco, todo registro atende.
+        aparece: Diz se um termo, ou uma frase com as aspas, está no registro.
+
+    Returns:
+        bool: Se o registro atende.
+
+    Raises:
+        ValueError: Os erros de :func:`ler_busca`.
+
+    Examples:
+        >>> avaliar_busca("(armas OR drogas) -prisão", {"drogas", "pena"}.__contains__)
+        True
+    """
+    pedacos = iter(ler_busca(texto))
+
+    def avaliar_termo(pedaco: str) -> bool:
+        if pedaco == "NOT":
+            return not avaliar_termo(next(pedacos))
+        achou = avaliar_grupo() if pedaco.endswith("(") else aparece(pedaco.lstrip("+-"))
+        return achou != pedaco.startswith("-")
+
+    def avaliar_grupo() -> bool:
+        alternativas = [True]
+        for pedaco in pedacos:
+            if pedaco == ")":
+                break
+            if pedaco in _LIGAM_COM_OU:
+                alternativas.append(True)
+            elif pedaco not in _LIGAM_COM_E:
+                # O termo é lido mesmo com o resultado já decidido: ele consome os pedaços do grupo.
+                alternativas[-1] = avaliar_termo(pedaco) and alternativas[-1]
+        return any(alternativas)
+
+    return avaliar_grupo()
 
 
 def remove_duplicates(df: pd.DataFrame) -> pd.DataFrame:
