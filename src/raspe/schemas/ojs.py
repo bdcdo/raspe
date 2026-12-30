@@ -4,11 +4,8 @@ import re
 
 from pydantic import Field, field_validator
 
-from ..utils import ler_busca
+from ..utils import avaliar_busca, ler_busca
 from .base import IntervaloDatasMixin, OutputBase, PesquisaComOperadoresMixin
-
-# Os operadores escritos com letras passam na regra do termo.
-_SIMBOLOS = ("(", "-(", "+(", ")", "&&", "||")
 
 
 class InputOJS(IntervaloDatasMixin, PesquisaComOperadoresMixin):
@@ -41,9 +38,16 @@ class InputOJS(IntervaloDatasMixin, PesquisaComOperadoresMixin):
     @classmethod
     def _conferir_termo(cls, termo: str) -> None:
         """Recusa também o termo sem letra nem número, que casaria com qualquer artigo."""
-        for pedaco in ler_busca(termo):
-            if pedaco not in _SIMBOLOS and not re.search(r"\w", pedaco):
+
+        def conferir(pedaco: str) -> bool:
+            if not re.search(r"[^\W_]", pedaco):
                 raise ValueError(f"o termo {pedaco!r} da busca {termo!r} não tem letra nem número.")
+            return True
+
+        avaliar_busca(termo, conferir)
+        # Os sinais soltos ("-") não são termos: uma busca só com eles traria a revista inteira.
+        if termo.strip() and not ler_busca(termo):
+            conferir(termo)
 
 
 class OutputOJS(OutputBase):

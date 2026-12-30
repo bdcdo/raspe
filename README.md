@@ -1374,7 +1374,7 @@ df = ojs.artigos(revista=rbccrim)  # a revista inteira
 - **Como escrever a busca.** Acentos e maiúsculas não contam. As palavras são inteiras (`tráfico` não acha "traficante"; `trafic*` acha), e as soltas têm de aparecer todas. Valem `AND`, `OR`, `NOT`, `-`, aspas e parênteses.
 - **Data.** O período filtra `data`, a de publicação no site. Quando a revista pôs números antigos no ar depois, essa data pode ser anos posterior à edição. O raspe avisa quando os anos de `data` e de `ano_edicao` discordam sobre o período; para filtrar pela edição, busque sem período e use `ano_edicao`.
 - **PDF.** A coluna `pdf` traz o endereço; o arquivo não é baixado.
-- **Registro com defeito.** Quando o servidor da revista falha numa página, o raspe divide a coleta até cercar os registros com defeito, traz os demais e avisa quantos faltaram.
+- **Registro com defeito.** Quando o servidor da revista falha numa página, o raspe divide a coleta até cercar os registros com defeito, traz os demais e avisa do que faltou. Com mais de dez defeitos, para com erro.
 - **Sites.** Testado em nove revistas com OJS 3.3, 3.4 e 3.5; nenhuma com OJS 2. O raspador lê o `robots.txt` do site e para com erro se ele vedar a coleta. A revista que desligou o OAI-PMH ou bloqueia robôs também dá erro.
 
 ### CARF (Conselho Administrativo de Recursos Fiscais)

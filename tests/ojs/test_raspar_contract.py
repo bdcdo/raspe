@@ -98,8 +98,8 @@ class TestRasparContract:
         assert list(df.columns) == COLUNAS
         assert scraper._raspador("artigos").api_base == UERJ_DESTINO
         assert [c.request.url.split("?")[0] for c in responses.calls] == [
-            "https://www.e-publicacoes.uerj.br/robots.txt", f"{UERJ}/oai", UERJ_DESTINO,
-            "https://e-publicacoes.uerj.br/robots.txt",
+            "https://www.e-publicacoes.uerj.br/robots.txt", f"{UERJ}/oai",
+            "https://e-publicacoes.uerj.br/robots.txt", UERJ_DESTINO,
         ]
 
     @responses.activate
@@ -130,7 +130,7 @@ class TestRasparContract:
     def test_avisa_quando_a_edicao_e_a_data_discordam(self, scraper):
         """Os números de 2015 a 2017 da UERJ entraram no site em 2019."""
         _uerj()
-        with pytest.warns(UserWarning, match=r"6 artigos .*0 ficaram de fora e 6 são") as avisos:
+        with pytest.warns(UserWarning, match=r"6 artigos .*0 ficaram de fora e 6 entraram") as avisos:
             df = scraper.artigos(revista=UERJ, data_inicio="2019-01-01", data_fim="2019-12-31")
         assert avisos[0].filename == __file__
         assert len(df) == 6
@@ -150,6 +150,22 @@ class TestRasparContract:
     def test_periodo_dentro_do_ano_nao_acusa_divergencia(self, scraper):
         _ufrgs()
         assert scraper.artigos(revista=UFRGS, data_inicio="2019-01-01", data_fim="2019-06-30").empty
+
+    @responses.activate
+    def test_artigo_fora_do_periodo_nao_entra_na_divergencia(self, scraper):
+        """Os números antigos da UERJ entraram no site em 2019, mas não nestes dois dias."""
+        _uerj()
+        assert scraper.artigos(revista=UERJ, data_inicio="2019-01-01", data_fim="2019-01-02").empty
+
+    @responses.activate
+    def test_data_em_branco_vale_como_ausente(self, scraper):
+        _uerj()
+        assert len(scraper.artigos(revista=UERJ, data_inicio=" ", data_fim="")) == 36
+
+    @responses.activate
+    def test_lista_vazia_nao_faz_pedido(self, scraper):
+        assert list(scraper.artigos(revista=UFRGS, pesquisa=[]).columns) == COLUNAS
+        assert not responses.calls
 
     @responses.activate
     def test_frase_nao_atravessa_campos_nem_palavras_chave(self, scraper):
@@ -231,6 +247,20 @@ class TestRegistroComDefeito:
         assert any(query.get("until", "9999") < self.DEFEITO for query in pedidos)
 
     @responses.activate
+    def test_varios_defeitos_distantes(self, scraper):
+        """O limite de erros vale para cada defeito, e não para a revista."""
+        datas = [f"20{10 + i // 12}-{i % 12 + 1:02}-01T00:00:00Z" for i in range(60)]
+        self._servidor(datas, set(datas[5::12]))
+        with pytest.warns(UserWarning, match="informou 60 artigos, e vieram 55"):
+            assert len(scraper.artigos(revista=UFRGS)) == 55
+
+    @responses.activate
+    def test_defeito_na_primeira_pagina_diz_que_o_total_e_desconhecido(self, scraper):
+        self._servidor([self.DEFEITO, "2024-06-18T10:00:00Z"], {self.DEFEITO})
+        with pytest.warns(UserWarning, match="Não dá para saber quantos são"):
+            assert len(scraper.artigos(revista=UFRGS)) == 1
+
+    @responses.activate
     def test_defeitos_demais_encerram_a_coleta(self, scraper):
         defeitos = [f"2026-12-24T18:{i // 60:02}:{i % 60:02}Z" for i in range(0, 200, 2)]
         self._servidor(defeitos, set(defeitos))
@@ -264,6 +294,15 @@ class TestErros:
         assert len(responses.calls) == 1
 
     @responses.activate
+    def test_robots_do_destino_e_lido_antes_do_redirecionamento(self, scraper):
+        _robots("https://www.e-publicacoes.uerj.br")
+        _robots("https://e-publicacoes.uerj.br", "User-agent: *\nDisallow: /")
+        _pagina(f"{UERJ}/oai", status=302, headers={"Location": f"{UERJ_DESTINO}?verb=ListRecords"})
+        with pytest.raises(ScraperError, match="não permite"):
+            scraper.artigos(revista=UERJ)
+        assert len(responses.calls) == 3
+
+    @responses.activate
     def test_pausa_do_robots_vale_so_para_a_coleta_do_site(self, scraper, mocker):
         _robots("https://seer.ufrgs.br", "User-agent: *\nCrawl-delay: 5")
         _pagina(f"{UFRGS}/oai", "no_results.xml")
@@ -281,7 +320,8 @@ class TestErros:
         _pagina(UERJ_DESTINO, "single_page.xml")
         with pytest.raises(ScraperError, match="não pôde ser lido"):
             scraper.artigos(revista=UERJ)
-        assert len(responses.calls) == 6
+        # O robots.txt da origem, a lista, e três tentativas do robots.txt do destino.
+        assert len(responses.calls) == 5
 
     @responses.activate
     @pytest.mark.parametrize("resposta, erro, mensagem", [
@@ -322,6 +362,8 @@ class TestErros:
         ({"revista": "RBCCRIM"}, "endereço completo"),
         ({"revista": UFRGS, "pesquisa": '"aberta'}, "aspas"),
         ({"revista": UFRGS, "pesquisa": "droga AND §"}, "não tem letra nem número"),
+        ({"revista": UFRGS, "pesquisa": ["droga", "-"]}, "não tem letra nem número"),
+        ({"revista": UFRGS, "pesquisa": "_"}, "não tem letra nem número"),
         ({"revista": UFRGS, "data_inicio": "2020-01-01", "data_fim": "2019-01-01"}, "posterior"),
     ])
     def test_entrada_invalida(self, scraper, parametros, mensagem):
@@ -374,7 +416,7 @@ def test_link_do_pdf():
     assert ojs._link_do_pdf([], [f"{ver}/2"]) is None
 
 
-@pytest.mark.parametrize("proibido", ["\x02", "\ufffe", "&#2;", "&#x1F;"])
+@pytest.mark.parametrize("proibido", ["\x02", "\ufffe", "&#2;", "&#x1F;", "&#65535;", "&#xD800;", "&#9999999;"])
 def test_caractere_proibido_no_resumo_nao_derruba_a_pagina(scraper, tmp_path, proibido):
     pagina = tmp_path / "p.xml"
     original = load_sample("ojs", "raspar/com_doi.xml")

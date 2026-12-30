@@ -11,6 +11,7 @@ link, o que pediria mais uma página por artigo. O OAI-PMH não busca por termo,
 """
 
 import re
+import sys
 import warnings
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator
@@ -18,7 +19,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from functools import lru_cache
 from typing import Any, Literal
-from urllib.parse import urlencode, urlsplit
+from urllib.parse import urlencode, urljoin, urlsplit
 
 import pandas as pd
 import requests
@@ -37,18 +38,17 @@ _ALTERADO_EM = f"{_OAI}header/{_OAI}datestamp"
 _DC = "{http://purl.org/dc/elements/1.1/}"
 _IDIOMA = "{http://www.w3.org/XML/1998/namespace}lang"
 # Caracteres que o XML 1.0 proíbe e que resumos colados de PDF trazem, soltos ou como ``&#2;``.
-_PROIBIDOS = re.compile(
-    "[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]"
-    "|&#(?:0*(?:[0-8]|1[1245-9]|2[0-9]|3[01])|x0*(?:[0-8bcef]|1[0-9a-f]|fff[ef]));",
-    re.IGNORECASE,
-)
+_PROIBIDOS = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]")
+_REFERENCIA = re.compile(r"&#(?:x([0-9a-f]+)|([0-9]+));", re.IGNORECASE)
 # Janela da data de alteração dos registros: primeiro e último instante.
 _Janela = tuple[datetime, datetime]
 _FORMATO = "%Y-%m-%dT%H:%M:%SZ"
 _SEGUNDO = timedelta(seconds=1)
 _PRIMEIRO_OJS = datetime(2001, 1, 1, tzinfo=UTC)
-# Cercar um registro com defeito custa até 30 janelas com erro, uma por divisão até chegar a um segundo.
+# Cercar um registro com defeito custa até 30 janelas com erro, uma por divisão até chegar a um segundo. O
+# primeiro limite vale para cada defeito; o segundo encerra a coleta quando o problema é do servidor inteiro.
 _MAX_FALHAS = 80
+_MAX_DEFEITOS = 10
 _ANO = r"(?:1[89]|20)\d\d"
 # Onde a busca procura.
 _COLUNAS_DA_BUSCA = ["titulo", "titulo_outros_idiomas", "resumo", "resumo_outros_idiomas", "palavras_chave"]
@@ -111,7 +111,8 @@ class ScraperOJS(BaseScraper):
 
     def _preparar_lista(self, valores: list[Any] | tuple[Any, ...], **kwargs: Any) -> dict[Any, pd.DataFrame]:
         # A coleta fica fora do laço dos termos: se falhar, não se repete a cada um.
-        self._colher(kwargs['revista'])
+        if valores:
+            self._colher(kwargs['revista'])
         return {}
 
     def _colher(self, revista: str) -> _Colheita:
@@ -150,15 +151,17 @@ class ScraperOJS(BaseScraper):
                 f" O servidor dela responde com erro aos registros alterados em {', '.join(self._defeitos)}, que "
                 "ficaram de fora."
             )
+            if self._total_esperado is None:
+                faltas += " Não dá para saber quantos são."
         return faltas
 
     def _avisar_sobre(self, resultado: pd.DataFrame, parametros: dict[str, Any]) -> None:
         """Avisa, a cada busca, que a coleta da revista ficou incompleta."""
-        faltas = self._colher(parametros['revista']).faltas
-        if faltas:
+        colheita = self._revistas.get(parametros['revista'])
+        if colheita and colheita.faltas:
             warnings.warn(
-                f"{self.nome_buscador}: a coleta de {parametros['revista']} pode estar incompleta.{faltas} As buscas "
-                "neste objeto usam o que veio; para baixar a revista de novo, crie outro.",
+                f"{self._metodo}: a coleta de {parametros['revista']} pode estar incompleta.{colheita.faltas} "
+                "As buscas neste objeto usam o que veio; para baixar a revista de novo, crie outro.",
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )
 
@@ -182,24 +185,29 @@ class ScraperOJS(BaseScraper):
         ]
         artigos = colheita.artigos[pd.Series(atendem, dtype=bool)]
 
-        if kwargs['data_inicio'] or kwargs['data_fim']:
-            inicio, fim = kwargs['data_inicio'] or "0000", kwargs['data_fim'] or "9999"
+        # A data em branco vale como ausente.
+        inicio = (kwargs['data_inicio'] or "").strip()
+        fim = (kwargs['data_fim'] or "").strip()
+        if inicio or fim:
+            inicio, fim = inicio or "0000", fim or "9999"
             data = artigos['data'].fillna("")
             # A comparação com a edição é de anos: ela não traz o mês.
             pela_data = data.str[:4].between(inicio[:4], fim[:4])
             pela_edicao = artigos['ano_edicao'].between(int(inicio[:4]), int(fim[:4])).fillna(pela_data)
-            if divergentes := int((pela_data != pela_edicao).sum()):
-                self._avisar_edicao(pesquisa, divergentes, int((pela_edicao & ~pela_data).sum()))
-            artigos = artigos[data.between(inicio, fim)]
+            no_periodo = data.between(inicio, fim)
+            de_fora, incluidos = int((pela_edicao & ~pela_data).sum()), int((no_periodo & ~pela_edicao).sum())
+            if de_fora or incluidos:
+                self._avisar_edicao(pesquisa, de_fora, incluidos)
+            artigos = artigos[no_periodo]
         escolhidos: pd.DataFrame = artigos.reset_index(drop=True)
         return escolhidos
 
-    def _avisar_edicao(self, pesquisa: str, divergentes: int, de_fora: int) -> None:
+    def _avisar_edicao(self, pesquisa: str, de_fora: int, incluidos: int) -> None:
         """Avisa que a data no site e o ano da edição discordam sobre o período."""
         warnings.warn(
-            f"{self.nome_buscador}: na busca {pesquisa!r}, {divergentes} artigos têm o ano de publicação no site e o "
-            f"da edição em lados diferentes do período. O filtro usa a data no site: por ela, {de_fora} ficaram de "
-            f"fora e {divergentes - de_fora} são do período. Para filtrar pela edição, "
+            f"{self._metodo}: na busca {pesquisa!r}, {de_fora + incluidos} artigos têm o ano de publicação no site e "
+            f"o da edição em lados diferentes do período. O filtro usa a data no site: por ela, {de_fora} ficaram de "
+            f"fora e {incluidos} entraram. Para filtrar pela edição, "
             "busque sem período e use 'ano_edicao'.",
             stacklevel=nivel_de_pilha_fora_do_pacote(),
         )
@@ -208,10 +216,17 @@ class ScraperOJS(BaseScraper):
         return {'verb': 'ListRecords', 'metadataPrefix': 'oai_dc'}
 
     def _set_r(self, query_atual: dict[str, Any]) -> requests.Response:
-        r = super()._set_r(query_atual)
+        r = self.session.get(
+            self.api_base, params=query_atual, timeout=self.timeout, hooks={'response': self._conferir_destino}
+        )
         # O OAI-PMH é sempre UTF-8; sem o charset no cabeçalho, o requests leria text/xml como latin-1.
         r.encoding = 'utf-8'
         return r
+
+    def _conferir_destino(self, r: requests.Response, *_: Any, **__: Any) -> None:
+        """Lê o ``robots.txt`` do destino antes de o requests seguir um redirecionamento."""
+        if r.is_redirect:
+            self._conferir_robots(urljoin(r.url, r.headers['Location']))
 
     def _find_n_pags(self, r0: requests.Response) -> int:
         """Conta as páginas pelo total que o token da página 1 informa; sem token, há uma só."""
@@ -235,7 +250,7 @@ class ScraperOJS(BaseScraper):
 
         Raises:
             ScraperError: Se o ``robots.txt`` vedar o OAI-PMH, ou se o endereço não responder em OAI-PMH.
-            APIError: Se o servidor recusar um pedido, ou se os erros 5xx passarem de ``_MAX_FALHAS``.
+            APIError: Se o servidor recusar um pedido, ou se os erros 5xx passarem dos limites.
             RateLimitError: Se o rate limit (429) persistir.
             requests.RequestException: Se um pedido falhar com erro de rede.
         """
@@ -250,31 +265,30 @@ class ScraperOJS(BaseScraper):
                 while janelas:
                     janela = janelas.pop()
                     try:
-                        for r, raiz in self._paginas(janela):
+                        for r, raiz, total in self._paginas(janela):
                             if janela is None and barra.total is None:
                                 barra.total = self._find_n_pags(r)
                             barra.update()
-                            vivos = False
-                            for registro in raiz.iter(f"{_OAI}record"):
-                                id_artigo = registro.findtext(_ID, "")
-                                alterados[id_artigo] = registro.findtext(_ALTERADO_EM, "")
-                                if _excluido(registro):
-                                    excluidos.add(id_artigo)
-                                else:
-                                    vivos = True
-                            if vivos:
+                            registros = list(raiz.iter(f"{_OAI}record"))
+                            alterados |= {reg.findtext(_ID, ""): reg.findtext(_ALTERADO_EM, "") for reg in registros}
+                            sem_artigo = [reg.findtext(_ID, "") for reg in registros if _excluido(reg)]
+                            excluidos.update(sem_artigo)
+                            if len(sem_artigo) < len(registros):
                                 gravadas += 1
                                 self._gravar_pagina(r, f"{pasta}/{self.nome_buscador}_{gravadas:05d}.xml")
                             # Na coleta dividida, a janela repete o que já veio: com tudo dela na mão, chega.
-                            total, _ = _ler_token(raiz)
                             if janela and total is not None and len(_na_janela(alterados, janela)) >= total:
                                 break
                     except APIError as e:
                         falhas += 1
-                        if (e.status_code or 0) < 500 or falhas > _MAX_FALHAS:
+                        if (e.status_code or 0) < 500 or falhas > _MAX_FALHAS or len(self._defeitos) > _MAX_DEFEITOS:
                             raise
-                        janelas += self._janelas_apos_falha(janela, alterados)
+                        divididas = self._janelas_apos_falha(janela, alterados)
+                        if not divididas:
+                            falhas = 0
+                        janelas += divididas
         except BaseException:
+            self.logger.error(f"Coleta interrompida. {self._onde_ficam_os_arquivos(pasta)}")
             self._apagar_sem_debug(pasta)
             raise
         # O total do OJS conta os artigos excluídos, que vêm sem metadados.
@@ -305,14 +319,14 @@ class ScraperOJS(BaseScraper):
             return []
         return _dividir_janela(janela, _na_janela(alterados, janela))
 
-    def _paginas(self, janela: _Janela | None) -> Iterator[tuple[requests.Response, ET.Element]]:
+    def _paginas(self, janela: _Janela | None) -> Iterator[tuple[requests.Response, ET.Element, int | None]]:
         """Pede as páginas da revista, ou da janela, até a que não traz token.
 
         Args:
             janela: Primeiro e último instante de alteração dos registros; ``None`` pede todos.
 
         Yields:
-            tuple: A resposta e a raiz do XML dela.
+            tuple: A resposta, a raiz do XML dela e o total de registros da consulta, se a página o informa.
         """
         query = self._set_query_base()
         insistir = True
@@ -323,13 +337,11 @@ class ScraperOJS(BaseScraper):
         vistos: set[str] = set()
         while True:
             r = self._pedir(query, insistir)
-            # Boa parte dos sites redireciona (domínio, idioma): os pedidos seguintes vão direto ao destino,
-            # que pode ser outro site, com outro robots.txt.
-            self._conferir_robots(r.url)
+            # Boa parte dos sites redireciona (domínio, idioma): os pedidos seguintes vão direto ao destino.
             self._api_base = r.url.split("?", 1)[0]
             raiz = self._ler_resposta(r)
-            yield r, raiz
-            _, token = _ler_token(raiz)
+            total, token = _ler_token(raiz)
+            yield r, raiz, total
             if not token:
                 return
             if token in vistos:
@@ -449,7 +461,12 @@ def _dividir_janela(janela: _Janela, alterados: list[str]) -> list[_Janela]:
 
 
 def _ler_xml(texto: str) -> ET.Element:
-    return ET.fromstring(_PROIBIDOS.sub("", texto).strip())
+    def conferir(referencia: re.Match[str]) -> str:
+        hexadecimal, decimal = referencia.groups()
+        codigo = int(hexadecimal, 16) if hexadecimal else int(decimal)
+        return "" if codigo > sys.maxunicode or _PROIBIDOS.match(chr(codigo)) else referencia[0]
+
+    return ET.fromstring(_REFERENCIA.sub(conferir, _PROIBIDOS.sub("", texto)).strip())
 
 
 def _excluido(registro: ET.Element) -> bool:
