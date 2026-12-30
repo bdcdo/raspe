@@ -32,9 +32,8 @@ from urllib.parse import quote, urlencode
 
 import requests
 
-from .api_scraper import APIScraper, Rota
+from .api_scraper import APIScraper, Rota, _tem_valor
 from .corpo_json import TRECHO, exigir_json
-from .exceptions import APIError
 from .utils import API_OLINDA, nivel_de_pilha_fora_do_pacote
 
 #: Tamanho máximo do endereço. O servidor aceitou 8.105 caracteres e recusou 10.905 com HTTP 414 (2026-12-27).
@@ -82,6 +81,8 @@ class OlindaAPIScraper(APIScraper):
     # Medido em 2026-12-27 no serviço de juros: 20 mil registros (6,4 MB) levam cerca de 4 s; 50 mil
     # (15,6 MB), 95 s.
     ITENS_POR_PAGINA = 20_000
+
+    CHAVE_DA_LISTA = 'value'
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Monta ``api_raiz`` do serviço e da versão.
@@ -155,7 +156,7 @@ class OlindaAPIScraper(APIScraper):
         condicoes = [query['$filter']] if '$filter' in query else []
         for nome, modelo in rota.filtros.items():
             valor = valores.get(nome)
-            if valor is None:
+            if not _tem_valor(valor):
                 continue
             itens = valor if isinstance(valor, list) else [valor]
             alternativas = " or ".join(modelo.format(literal_odata(item)) for item in itens)
@@ -181,26 +182,6 @@ class OlindaAPIScraper(APIScraper):
             return json.loads(re.sub(r"^/\*|\*/$", "", r0.text.strip()))['mensagem']
         except (ValueError, KeyError, TypeError):
             return r0.text[:TRECHO]
-
-    def _itens(self, corpo: Any) -> list[dict[str, Any]]:
-        """Os registros da resposta, na lista ``value``.
-
-        Args:
-            corpo: Resposta decodificada.
-
-        Returns:
-            list[dict]: Um dicionário por registro.
-
-        Raises:
-            APIError: Se a resposta não tiver a lista.
-        """
-        valores = corpo.get('value') if isinstance(corpo, dict) else None
-        if not isinstance(valores, list):
-            raise APIError(
-                f"{self.nome_buscador}: a resposta de {self._url} não traz a lista 'value', e a coleta parou. "
-                f"Começo do corpo: {str(corpo)[:TRECHO]}"
-            )
-        return valores
 
     def _find_n_pags(self, r0: requests.Response) -> int:
         """Diz se a página 1 trouxe registros; as demais páginas saem por :meth:`_ha_mais_paginas`.
@@ -236,7 +217,7 @@ class OlindaAPIScraper(APIScraper):
         itens = self._itens(exigir_json(r, self.nome_buscador))
         if self._ultimo_registro is not None and itens[:1] != [self._ultimo_registro]:
             warnings.warn(
-                f"{self.nome_buscador}: a base do Banco Central mudou durante a coleta, e o resultado pode estar "
+                f"{self._metodo}: a base do Banco Central mudou durante a coleta, e o resultado pode estar "
                 "incompleto; rode a busca de novo.",
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
             )

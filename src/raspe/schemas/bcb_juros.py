@@ -7,9 +7,9 @@ Servem a ``bcb.juros_diarios()``, ``bcb.juros_mensais()``, ``bcb.juros_modalidad
 import re
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, Field
+from pydantic import AfterValidator, BeforeValidator, Field
 
-from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoMaiusculo, campo_de_ids
+from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, TextoMaiusculo, campo_de_ids
 
 #: Modalidades de financiamento imobiliário, só com taxa mensal: os códigos começam com 90.
 ModalidadeMensal = Literal[
@@ -24,7 +24,6 @@ ModalidadeMensal = Literal[
 
 def _codigo_de_modalidade_diaria(codigo: str) -> str:
     """Recusa o que não é código de modalidade e as modalidades que só têm taxa mensal."""
-    codigo = codigo.strip()
     if not re.fullmatch(r"\d{6,7}", codigo):
         raise ValueError(
             f"{codigo!r} não é código de modalidade (6 ou 7 dígitos, como '204101'); "
@@ -37,15 +36,18 @@ def _codigo_de_modalidade_diaria(codigo: str) -> str:
 
 def _raiz_de_cnpj(cnpj8: str) -> str:
     """Recusa o que não são os 8 primeiros dígitos do CNPJ, que a API compararia por igualdade sem achar nada."""
-    cnpj8 = cnpj8.strip()
     if not re.fullmatch(r"\d{8}", cnpj8):
         raise ValueError(f"{cnpj8!r} não é a raiz do CNPJ: são os 8 primeiros dígitos, com os zeros à esquerda.")
     return cnpj8
 
 
-CodigoModalidadeDiaria = Annotated[str, AfterValidator(_codigo_de_modalidade_diaria)]
-RaizCNPJ = Annotated[str, AfterValidator(_raiz_de_cnpj)]
-CodigoSegmento = Literal["1", "2"]
+CodigoModalidadeDiaria = Annotated[TextoAparado, AfterValidator(_codigo_de_modalidade_diaria)]
+RaizCNPJ = Annotated[TextoAparado, AfterValidator(_raiz_de_cnpj)]
+CodigoSegmento = Annotated[
+    Literal["1", "2"] | None,
+    BeforeValidator(lambda codigo: str(codigo) if isinstance(codigo, int) else codigo),
+    Field(description="Segmento: `1` é pessoa física, e `2`, pessoa jurídica.", examples=["1"]),
+]
 
 
 class _InstituicaoMixin(InputBase):
@@ -68,9 +70,7 @@ class InputBcbJurosDiarios(_InstituicaoMixin, IntervaloDatasMixin):
         "Modalidade de crédito, como o `codigo_modalidade` de `bcb.juros_modalidades()`.", "204101",
         numa_consulta=True,
     )
-    codigo_segmento: CodigoSegmento | None = Field(
-        default=None, description="Segmento: `1` é pessoa física, e `2`, pessoa jurídica.", examples=["1"]
-    )
+    codigo_segmento: CodigoSegmento = None
 
 
 class InputBcbJurosMensais(_InstituicaoMixin, IntervaloDatasMixin):
@@ -93,9 +93,7 @@ class _TipoModalidadeMixin(InputBase):
 class InputBcbJurosModalidades(_TipoModalidadeMixin):
     """Parâmetros de ``ScraperBcbJurosModalidades.raspar()``: sem filtro, todas as modalidades."""
 
-    codigo_segmento: CodigoSegmento | None = Field(
-        default=None, description="Segmento: `1` é pessoa física, e `2`, pessoa jurídica.", examples=["1"]
-    )
+    codigo_segmento: CodigoSegmento = None
 
 
 class InputBcbJurosPeriodos(_TipoModalidadeMixin, IntervaloDatasMixin):

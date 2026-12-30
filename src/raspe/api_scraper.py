@@ -495,6 +495,9 @@ class APIScraper(BaseScraper):
     # Máximo de itens por página que a Câmara aceita.
     ITENS_POR_PAGINA = 100
 
+    #: Chave da resposta com a lista de registros (a da Câmara).
+    CHAVE_DA_LISTA: ClassVar[str] = 'dados'
+
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Tira as colunas de id de ``colunas``: o parser não as lê, :meth:`_coletar` as acrescenta.
 
@@ -897,7 +900,7 @@ class APIScraper(BaseScraper):
         return dict(query_real)
 
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
-        """Os registros de uma resposta: a lista em ``dados`` (Câmara); um objeto só vira lista de um.
+        """Os registros de uma resposta: a lista em :attr:`CHAVE_DA_LISTA`; um objeto só vira lista de um.
 
         As tabelas do Senado, cuja resposta tem outra forma, herdam de :class:`SenadoAPIScraper`.
 
@@ -908,14 +911,15 @@ class APIScraper(BaseScraper):
             list[dict]: Um dicionário por registro.
 
         Raises:
-            APIError: Se a resposta não tiver a lista (ou o objeto) em ``dados``.
+            APIError: Se a resposta não tiver a lista (ou o objeto) na chave.
         """
-        dados = corpo.get('dados') if isinstance(corpo, dict) else None
+        dados = corpo.get(self.CHAVE_DA_LISTA) if isinstance(corpo, dict) else None
         if isinstance(dados, dict):
             return [dados]
         if not isinstance(dados, list):
             raise APIError(
-                f"{self.nome_buscador}: a resposta de {self._url} não traz a lista 'dados', e a coleta parou. "
+                f"{self.nome_buscador}: a resposta de {self._url} não traz a lista {self.CHAVE_DA_LISTA!r}, "
+                "e a coleta parou. "
                 f"Começo do corpo: {str(corpo)[:TRECHO]}"
             )
         return dados
@@ -988,10 +992,12 @@ class APIScraper(BaseScraper):
         return pasta
 
     def _gravar_pagina(self, r: requests.Response, arquivo: str) -> Any:
-        """Grava a página e guarda os registros dela, achatados, para :meth:`_planos_da_pagina`."""
+        """Grava a página e, se há total a conferir, guarda os registros dela, achatados, para não a reler."""
         corpo = super()._gravar_pagina(r, arquivo)
         if self.type == 'JSON':
-            self._planos[arquivo] = [achatar(item) for item in self._itens(corpo)]
+            itens = self._itens(corpo)
+            if self._total_esperado is not None:
+                self._planos[arquivo] = [achatar(item) for item in itens]
         return corpo
 
     def _planos_da_pagina(self, path: str) -> list[dict[str, Any]]:

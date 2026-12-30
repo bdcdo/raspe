@@ -84,7 +84,7 @@ class TestDiarios:
             "ConsultaUnificada", "bcb_juros_diarios/single_page",
             f"{SEM_MENSAIS} and codigoModalidade eq '211204' and codigoSegmento eq '2'",
         )
-        df = raspe.scraper("bcb").juros_diarios(codigo_modalidade="211204", codigo_segmento="2")
+        df = raspe.scraper("bcb").juros_diarios(codigo_modalidade=211204, codigo_segmento=2)
         assert len(df) == 24
         assert list(df.columns) == OutputBcbJurosDiarios.colunas()
 
@@ -128,6 +128,8 @@ class TestDiarios:
     @responses.activate
     @pytest.mark.parametrize(("parametros", "motivo"), [
         ({}, "base inteira"),
+        ({"codigo_segmento": "1"}, "base inteira"),
+        ({"data_fim": "2026-12-31"}, "base inteira"),
         ({"codigo_modalidade": "903101"}, r"bcb\.juros_mensais"),
         ({"codigo_modalidade": "903202"}, r"bcb\.juros_mensais"),
         ({"codigo_modalidade": "cartão"}, "não é código de modalidade"),

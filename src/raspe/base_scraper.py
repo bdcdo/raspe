@@ -485,6 +485,8 @@ class BaseScraper(AbstractScraper):
     def _ha_mais_paginas(self, r: requests.Response) -> bool:  # pylint: disable=unused-argument
         """Diz se há página depois da última conhecida, para a fonte que não informa o total.
 
+        Não vale com ``paginas``: a coleta seguiria além do intervalo pedido.
+
         Args:
             r: Resposta da última página baixada.
 

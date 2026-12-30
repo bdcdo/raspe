@@ -1340,8 +1340,8 @@ Regras que mudam o resultado:
 
 - **As janelas se sobrepõem.** Há uma janela para cada dia útil, e cada uma cobre cinco. Para uma série sem sobreposição, escolha uma janela a cada cinco (as datas estão em `bcb.juros_periodos()`).
 - **O nome da instituição é o atual**, também nas taxas antigas. Prefira o `cnpj8`. Na busca pelo nome, os acentos contam: `"ITAÚ"` não acha `BCO ITAUCARD`.
-- **As taxas diárias pedem ao menos um filtro**, porque a base inteira tem milhões de linhas. Um trimestre com todas as modalidades tem cerca de 48 mil.
-- A lista de códigos, de CNPJs ou de nomes vai numa consulta só, ou em poucas, se passar de cerca de 200 itens.
+- **As taxas diárias pedem a modalidade, a instituição ou `data_inicio`**, porque a base inteira tem milhões de linhas. Um trimestre com todas as modalidades tem cerca de 48 mil.
+- A lista de códigos, de CNPJs ou de nomes vai numa consulta só. Quando o endereço ficaria longo demais (cerca de 200 CNPJs ou 100 nomes), ela vai em partes, e as linhas saem em ordem de data dentro de cada parte, não no conjunto.
 
 ### CFM (Conselho Federal de Medicina)
 

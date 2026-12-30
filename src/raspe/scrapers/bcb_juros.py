@@ -51,8 +51,8 @@ class ScraperBcbJurosDiarios(_ScraperBcbJuros):
 
     - Há uma janela por dia útil, desde 2012-01-02: as janelas vizinhas se sobrepõem. O período de ``raspar()``
       filtra o primeiro dia da janela.
-    - Um trimestre de todas as modalidades tem cerca de 48 mil linhas. A busca sem filtro, que baixaria a base
-      inteira, é recusada.
+    - Um trimestre de todas as modalidades tem cerca de 48 mil linhas. A busca sem modalidade, instituição
+      nem data inicial, que baixaria quase a base inteira, é recusada.
     - O nome da instituição é o atual em todo o histórico (as taxas de 2015 do antigo CBSS vêm como ``BANCO
       DIGIO``).
     - ``/ConsultaUnificada`` traz também o financiamento imobiliário mensal (códigos que começam com 90), com as
@@ -79,10 +79,9 @@ class ScraperBcbJurosDiarios(_ScraperBcbJuros):
             '$filter': "not startswith(codigoModalidade,'90')",
             '$orderby': "InicioPeriodo,codigoModalidade,codigoSegmento,Posicao,cnpj8",
         },
-        exige_um_de=(
-            'codigo_modalidade', 'cnpj8', 'instituicao_financeira', 'codigo_segmento', 'data_inicio', 'data_fim',
-        ),
-        sem_nenhum="a busca baixaria a base inteira, com milhões de linhas",
+        # O segmento ou só a data final ainda trariam quase tudo.
+        exige_um_de=('codigo_modalidade', 'cnpj8', 'instituicao_financeira', 'data_inicio'),
+        sem_nenhum="a busca baixaria quase a base inteira, com milhões de linhas",
     )}
 
 

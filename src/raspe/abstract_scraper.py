@@ -519,8 +519,8 @@ class AbstractScraper(ABC):
         Args:
             **kwargs: Parâmetros de busca para o raspador. Nos raspadores HTTP,
                 uma lista em ``pesquisa`` (ou, sem ``schema_entrada``, em outro
-                parâmetro) dispara uma busca por item (nas tabelas do Banco Central,
-                vai inteira na consulta), e ``paginas`` aceita um
+                parâmetro) dispara uma busca por item, ou uma consulta só onde a
+                fonte aceita a lista inteira, e ``paginas`` aceita um
                 ``range`` com as páginas a baixar.
 
         Returns:

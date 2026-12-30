@@ -11,9 +11,9 @@ class BCB(Orgao):
     def juros_diarios(self):
         """As taxas de juros por instituição financeira, em janelas de cinco dias úteis.
 
-        A taxa é a média de cada instituição na modalidade de crédito, desde 2012. A busca precisa de ao menos
-        um filtro, e a lista de instituições ou de modalidades vai numa consulta só. O financiamento
-        imobiliário, que só tem taxa mensal, está em ``bcb.juros_mensais()``.
+        A taxa é a média de cada instituição na modalidade de crédito, desde 2012. A busca precisa da
+        modalidade, da instituição ou de ``data_inicio``, e a lista de instituições ou de modalidades vai numa
+        consulta só. O financiamento imobiliário, que só tem taxa mensal, está em ``bcb.juros_mensais()``.
 
         Examples:
             >>> bcb = raspe.scraper("bcb")
