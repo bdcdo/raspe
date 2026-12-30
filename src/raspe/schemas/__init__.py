@@ -23,6 +23,16 @@ from .base import (
     descrever_tipo,
     validar_entrada,
 )
+from .bcb_juros import (
+    InputBcbJurosDiarios,
+    InputBcbJurosMensais,
+    InputBcbJurosModalidades,
+    InputBcbJurosPeriodos,
+    OutputBcbJurosDiarios,
+    OutputBcbJurosMensais,
+    OutputBcbJurosModalidades,
+    OutputBcbJurosPeriodos,
+)
 from .camara import InputCamara, OutputCamara
 from .camara_arquivos import InputCamaraArquivos
 from .camara_deputados import (
@@ -94,6 +104,7 @@ from .camara_partidos import (
     OutputCamaraPartidosMembros,
 )
 from .camara_proposicoes import InputCamaraProposicoes, OutputCamaraProposicoes
+from .camara_proposicoes_busca import InputCamaraProposicoesBusca, OutputCamaraProposicoesBusca
 from .camara_proposicoes_detalhes import (
     InputCamaraPorProposicao,
     InputCamaraTramitacoes,
@@ -103,6 +114,7 @@ from .camara_proposicoes_detalhes import (
     OutputCamaraProposicoesTemas,
     OutputCamaraProposicoesTramitacoes,
 )
+from .camara_proposicoes_inteiro_teor import InputCamaraProposicoesInteiroTeor, OutputCamaraProposicoesInteiroTeor
 from .camara_referencias import InputCamaraReferencias, OutputCamaraReferencias
 from .camara_votacoes import (
     InputCamaraPorVotacao,
@@ -117,9 +129,11 @@ from .capes_docentes import InputCapesDocentes, OutputCapesDocentes
 from .carf import InputCarf, InputCarfInteiroTeor, OutputCarf, OutputCarfInteiroTeor
 from .cfm import InputCFM, OutputCFM
 from .cgu import InputCGU, OutputCGUPedidos, OutputCGUPedidosTextos, OutputCGURecursos, OutputCGURecursosTextos
+from .corteidh import InputCorteIDH, OutputCorteIDH
 from .datalegis import InputDatalegis, OutputDatalegis
 from .drj import InputDRJ, OutputDRJ
 from .folha import InputFolha, OutputFolha
+from .ibama import InputIbamaAutos, OutputIbamaAutos
 from .ipea import InputIpea, OutputIpea
 from .nyt import InputNYT, OutputNYT
 from .presidencia import InputPresidencia, OutputPresidencia
@@ -375,6 +389,10 @@ __all__ = [
     "InputANSNip",
     "InputCGU",
     "InputBase",
+    "InputBcbJurosDiarios",
+    "InputBcbJurosMensais",
+    "InputBcbJurosModalidades",
+    "InputBcbJurosPeriodos",
     "InputCFM",
     "InputCamara",
     "InputCamaraArquivos",
@@ -397,6 +415,7 @@ __all__ = [
     "InputCamaraPorOrgao",
     "InputCamaraDiscursos",
     "InputCamaraPorProposicao",
+    "InputCamaraProposicoesInteiroTeor",
     "InputCamaraTramitacoes",
     "InputCamaraDeputados",
     "InputCamaraDeputadosOrgaos",
@@ -404,14 +423,17 @@ __all__ = [
     "InputCamaraPorDeputado",
     "InputCamaraPorVotacao",
     "InputCamaraProposicoes",
+    "InputCamaraProposicoesBusca",
     "InputCamaraVotacoes",
     "InputCapes",
     "InputCapesDocentes",
     "InputCarf",
     "InputCarfInteiroTeor",
+    "InputCorteIDH",
     "InputDRJ",
     "InputDatalegis",
     "InputFolha",
+    "InputIbamaAutos",
     "InputIpea",
     "InputNYT",
     "InputPresidencia",
@@ -500,6 +522,10 @@ __all__ = [
     "OutputCGUPedidosTextos",
     "OutputCGURecursosTextos",
     "OutputBase",
+    "OutputBcbJurosDiarios",
+    "OutputBcbJurosMensais",
+    "OutputBcbJurosModalidades",
+    "OutputBcbJurosPeriodos",
     "OutputCFM",
     "OutputCamara",
     "OutputCamaraReferencias",
@@ -530,6 +556,7 @@ __all__ = [
     "OutputCamaraDiscursos",
     "OutputCamaraProposicoesAutores",
     "OutputCamaraProposicoesDetalhes",
+    "OutputCamaraProposicoesInteiroTeor",
     "OutputCamaraProposicoesRelacionadas",
     "OutputCamaraProposicoesTemas",
     "OutputCamaraProposicoesTramitacoes",
@@ -544,6 +571,7 @@ __all__ = [
     "OutputCamaraDespesas",
     "OutputCamaraOrientacoes",
     "OutputCamaraProposicoes",
+    "OutputCamaraProposicoesBusca",
     "OutputCamaraVotacoes",
     "OutputCamaraVotacoesDetalhes",
     "OutputCamaraVotos",
@@ -551,9 +579,11 @@ __all__ = [
     "OutputCapesDocentes",
     "OutputCarf",
     "OutputCarfInteiroTeor",
+    "OutputCorteIDH",
     "OutputDRJ",
     "OutputDatalegis",
     "OutputFolha",
+    "OutputIbamaAutos",
     "OutputIpea",
     "OutputNYT",
     "OutputRaiz",

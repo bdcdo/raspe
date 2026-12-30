@@ -32,12 +32,6 @@ from ..schemas.cgu import InputCGU, OutputCGUPedidos, OutputCGUPedidosTextos, Ou
 _TABELAS = re.compile(r"\d+_(Pedidos|Recursos|Recursos_Reclamacoes)_csv_\d+\.csv")
 
 
-def _em_iso(coluna: pd.Series) -> pd.Series:
-    """Passa de DD/MM/YYYY para YYYY-MM-DD; o que não é data fica como está."""
-    em_iso: pd.Series = coluna.str.replace(r"^(\d\d)/(\d\d)/(\d{4})$", r"\3-\2-\1", regex=True)
-    return em_iso
-
-
 class _TabelaCGU(ArquivosAnuaisScraper):
     """Um dos CSVs dos ZIPs anuais da CGU.
 
@@ -148,6 +142,13 @@ class _TabelaCGU(ArquivosAnuaisScraper):
                 raise ValueError(f"o zip traz {len(nomes)} arquivos {self.membro}, e não um")
             return arquivo.open(nomes[0])
 
+    def _em_iso(self, bloco: pd.DataFrame, *colunas: str) -> pd.DataFrame:
+        """Passa as colunas de DD/MM/YYYY para YYYY-MM-DD; o que não é data fica como está."""
+        return bloco.assign(**{
+            coluna: self._aparar(bloco[coluna]).str.replace(r"^(\d\d)/(\d\d)/(\d{4})$", r"\3-\2-\1", regex=True)
+            for coluna in colunas
+        })
+
     def _blocos(self, path: str) -> Iterator[pd.DataFrame]:
         """Os blocos da base, com a data que o filtro lê em YYYY-MM-DD.
 
@@ -156,20 +157,13 @@ class _TabelaCGU(ArquivosAnuaisScraper):
 
         Yields:
             pd.DataFrame: Um bloco de linhas, em texto.
-
-        Raises:
-            ValueError: Se uma data de registro não é DD/MM/YYYY: o filtro a tiraria do resultado sem aviso.
         """
         for bloco in super()._blocos(path):
-            dia = _em_iso(bloco[self.coluna_data])
-            if not dia.str.fullmatch(r"\d{4}-\d\d-\d\d").eq(True).all():
-                raise ValueError(f"há {self.coluna_data} fora do formato DD/MM/YYYY")
-            bloco[self.coluna_data] = dia
-            yield bloco
+            yield self._em_iso(bloco, self.coluna_data)
 
     def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
         """O da base, com as outras datas em YYYY-MM-DD, convertidas só nas linhas que passaram no filtro."""
-        return super()._tipar(df.assign(**{nome: _em_iso(df[nome]) for nome in ("prazo_atendimento", "data_resposta")}))
+        return super()._tipar(self._em_iso(df, "prazo_atendimento", "data_resposta"))
 
     def _filtrar(self, bloco: pd.DataFrame, **kwargs) -> pd.DataFrame:
         """Corta pelo período e pelo órgão.

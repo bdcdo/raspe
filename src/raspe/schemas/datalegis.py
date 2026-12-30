@@ -10,7 +10,7 @@ from .base import OutputBase, PesquisaNavegadorMixin
 class InputDatalegis(PesquisaNavegadorMixin):
     """Parâmetros de ``ScraperANS.raspar()`` e ``ScraperANVISA.raspar()``.
 
-    Sem ``paginas``: o raspador percorre todas as páginas até o limite interno.
+    Sem ``paginas``: o raspador percorre as páginas em ordem, até ``max_paginas``, parâmetro do construtor.
     """
 
     aliases_deprecados: ClassVar[dict[str, str]] = {"termo": "pesquisa"}

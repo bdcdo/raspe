@@ -27,7 +27,7 @@ Exemplo de uso:
 import time
 import warnings
 from abc import abstractmethod
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from typing import Any, ClassVar, Literal
 
 import pandas as pd
@@ -136,6 +136,8 @@ class BaseScraper(AbstractScraper):
     def _raspar(self, **kwargs) -> pd.DataFrame:
         """Baixa e lê as páginas de resultado, uma busca por item quando um parâmetro é lista.
 
+        A lista dos parâmetros de :meth:`_listas_numa_consulta` vai inteira na busca.
+
         A busca única segue o caminho de :meth:`AbstractScraper._raspar`. Exceções e
         avisos estão documentados em :meth:`AbstractScraper.raspar`.
 
@@ -146,8 +148,13 @@ class BaseScraper(AbstractScraper):
             pd.DataFrame: DataFrame combinado com todos os dados raspados.
         """
         self.logger.info(f"Iniciando raspagem com parâmetros {kwargs}")
+        inteiras = self._listas_numa_consulta(kwargs)
+        if any(kwargs.get(nome) == [] for nome in inteiras):
+            return self._resultado_da_lista_vazia()
         # Suporte a lista de valores de busca
-        list_keys = [k for k, v in kwargs.items() if isinstance(v, (list, tuple)) and k != "paginas"]
+        filtros_locais = self.schema_entrada.filtros_locais if self.schema_entrada else set()
+        sem_busca_por_item = {"paginas", *filtros_locais, *inteiras}
+        list_keys = [k for k, v in kwargs.items() if isinstance(v, (list, tuple)) and k not in sem_busca_por_item]
         if list_keys:
             if len(list_keys) > 1:
                 raise ValueError("raspar() só suporta lista de valores de busca para um parâmetro")
@@ -199,6 +206,17 @@ class BaseScraper(AbstractScraper):
             # vazio (colunas object) com os demais alargaria os tipos das colunas.
             return pd.concat([df for df in dfs if not df.empty] or dfs, ignore_index=True)
         return super()._raspar(**kwargs)
+
+    def _listas_numa_consulta(self, kwargs: dict[str, Any]) -> Collection[str]:  # pylint: disable=unused-argument
+        """Os parâmetros cuja lista a fonte recebe numa consulta só; por padrão, nenhum (uma busca por item).
+
+        Args:
+            kwargs: Parâmetros já validados.
+
+        Returns:
+            Collection[str]: Os nomes dos parâmetros.
+        """
+        return ()
 
     def _preparar_lista(self, valores: list[Any] | tuple[Any, ...]) -> dict[Any, pd.DataFrame]:
         """O que a fonte dá de uma vez, antes da busca por lista; por padrão, nada.
@@ -460,6 +478,9 @@ class BaseScraper(AbstractScraper):
                 file_name = f"{download_dir}/{self.nome_buscador}_{pag:05d}.{self.type.lower()}"
                 self._gravar_pagina(r, file_name)
                 self.logger.debug(f"Arquivo salvo: {file_name}")
+                # O laço segue pelo item posto na lista enquanto a percorre.
+                if pag == total_pages[-1] and self._ha_mais_paginas(r):
+                    total_pages.append(pag + 1)
             except BaseException:
                 self.logger.error(
                     f"Coleta interrompida na página {pag}. {self._onde_ficam_os_arquivos(download_dir)}"
@@ -468,6 +489,19 @@ class BaseScraper(AbstractScraper):
                 raise
 
         return download_dir
+
+    def _ha_mais_paginas(self, r: requests.Response) -> bool:  # pylint: disable=unused-argument
+        """Diz se há página depois da última conhecida, para a fonte que não informa o total.
+
+        Não vale com ``paginas``: a coleta seguiria além do intervalo pedido.
+
+        Args:
+            r: Resposta da última página baixada.
+
+        Returns:
+            bool: Se a coleta pede mais uma página; por padrão, não.
+        """
+        return False
 
     def _gravar_pagina(self, r: requests.Response, arquivo: str) -> Any:
         """Grava o corpo de uma página baixada; no raspador JSON, só depois de conferir que é JSON.
@@ -592,15 +626,11 @@ class BaseScraper(AbstractScraper):
 
             # Rate limit (429)
             if r.status_code == 429:
-                retry_after = r.headers.get('Retry-After')
-                if retry_after:
-                    try:
-                        wait_time = int(retry_after)
-                    except ValueError:
-                        wait_time = 2 ** attempt
-                else:
-                    wait_time = 2 ** attempt
-                wait_time = min(wait_time, self.max_retry_after)
+                try:
+                    retry_after = int(r.headers.get('Retry-After', ''))
+                except ValueError:  # Ausente ou em data, que o HTTP também aceita.
+                    retry_after = None
+                wait_time = min(2 ** attempt if retry_after is None else retry_after, self.max_retry_after)
 
                 if attempt < retries - 1:
                     self.logger.warning(
@@ -612,7 +642,7 @@ class BaseScraper(AbstractScraper):
                 raise RateLimitError(
                     f"Rate limit excedido após {retries} tentativas. "
                     f"Aguarde alguns minutos antes de tentar novamente.",
-                    retry_after=int(retry_after) if retry_after else None
+                    retry_after=retry_after
                 )
 
             # Erro de servidor (5xx)

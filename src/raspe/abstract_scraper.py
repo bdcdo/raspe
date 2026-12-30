@@ -316,22 +316,19 @@ class AbstractScraper(ABC):
             total = max_resultados
         return (total + por_pagina - 1) // por_pagina
 
-    def _avisar_teto(
-        self, total: int, maximo: int, unidade: str = "resultados", dica: str = _DICA_PADRAO
-    ) -> None:
-        """Avisa que a busca passou do teto que a fonte (ou o raspador) coleta.
+    def _avisar_teto(self, total: int, maximo: int, dica: str = _DICA_PADRAO) -> None:
+        """Avisa que a busca passou do teto de resultados que a fonte entrega.
 
         Args:
-            total: Total que a fonte informa, em ``unidade``.
-            maximo: Quanto pode ser coletado, no máximo, em ``unidade``.
-            unidade: "resultados" ou "páginas de resultados".
+            total: Total de resultados que a fonte informa.
+            maximo: Quantos resultados podem ser coletados, no máximo.
             dica: Como dividir a busca.
 
         Warns:
             UserWarning: Sempre.
         """
         warnings.warn(
-            f"{self.nome_buscador}: a busca deu {total:,} {unidade}, mas o limite é {maximo:,}; o resultado "
+            f"{self.nome_buscador}: a busca deu {total:,} resultados, mas o limite é {maximo:,}; o resultado "
             f"pode ficar incompleto. Divida a busca ({dica}) para coletar o restante.",
             stacklevel=nivel_de_pilha_fora_do_pacote(),
         )
@@ -519,7 +516,8 @@ class AbstractScraper(ABC):
         Args:
             **kwargs: Parâmetros de busca para o raspador. Nos raspadores HTTP,
                 uma lista em ``pesquisa`` (ou, sem ``schema_entrada``, em outro
-                parâmetro) dispara uma busca por item, e ``paginas`` aceita um
+                parâmetro) dispara uma busca por item, ou uma consulta só onde a
+                fonte aceita a lista inteira, e ``paginas`` aceita um
                 ``range`` com as páginas a baixar.
 
         Returns:

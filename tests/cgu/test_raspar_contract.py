@@ -7,8 +7,10 @@ import io
 import os
 import time
 import zipfile
+from collections.abc import Callable
 from datetime import date
 from http import HTTPStatus
+from pathlib import Path
 
 import pytest
 import requests
@@ -56,15 +58,25 @@ def _com_membro(amostra: str, nome: str, corpo: bytes) -> bytes:
     return memoria.getvalue()
 
 
-def _trocado(amostra: str, de: str, para: str) -> bytes:
-    """O sample com um trecho do CSV trocado."""
+def _editado(amostra: str, editar: Callable[[str], str]) -> bytes:
+    """O sample com o texto de cada CSV mudado por ``editar``."""
     memoria = io.BytesIO()
     with zipfile.ZipFile(io.BytesIO(_amostra(amostra))) as origem, zipfile.ZipFile(memoria, "w") as saida:
         for nome in origem.namelist():
-            texto = origem.read(nome).decode("utf-16")
-            assert de in texto
-            saida.writestr(nome, texto.replace(de, para).encode("utf-16"))
+            saida.writestr(nome, editar(origem.read(nome).decode("utf-16")).encode("utf-16"))
     return memoria.getvalue()
+
+
+def _so_o_cabecalho(amostra: str) -> bytes:
+    return _editado(amostra, lambda texto: texto.split("\r\n")[0] + "\r\n")
+
+
+def _trocado(amostra: str, de: str, para: str) -> bytes:
+    """O sample com um trecho do CSV trocado."""
+    def trocar(texto: str) -> str:
+        assert de in texto
+        return texto.replace(de, para)
+    return _editado(amostra, trocar)
 
 
 def _envelhecer(pasta, horas: int) -> None:
@@ -104,22 +116,33 @@ def test_celula_com_espaco_ou_caractere_nulo_vira_nula(tmp_path):
     assert df["uf"].isna().tolist() == [True, True, False, True, True, True, True]
 
 
+TABELAS = pytest.mark.parametrize(("classe", "url", "amostra", "saida"), [
+    (ScraperCGUPedidos, PEDIDOS, "Pedidos_csv_2025.zip", OutputCGUPedidos),
+    (ScraperCGURecursos, RECURSOS, "Recursos_Reclamacoes_csv_2025.zip", OutputCGURecursos),
+    (ScraperCGUPedidosTextos, TEXTOS, "Arquivos_csv_2025.zip", OutputCGUPedidosTextos),
+    (ScraperCGURecursosTextos, TEXTOS, "Arquivos_csv_2025.zip", OutputCGURecursosTextos),
+], ids=["pedidos", "recursos", "pedidos_textos", "recursos_textos"])
+
+
+@TABELAS
 @responses.activate(assert_all_requests_are_fired=True)
-def test_single_page_corta_pelos_dias_do_periodo(tmp_path):
-    registrar(f"{PEDIDOS}2025.zip", "Pedidos_csv_2025.zip")
+def test_single_page_corta_pelos_dias_do_periodo(tmp_path, classe, url, amostra, saida):
+    registrar(f"{url}2025.zip", amostra)
 
-    df = ScraperCGUPedidos(debug=False, pasta_cache=tmp_path).raspar(data_inicio="02/03/2025", data_fim="2025-03-04")
+    df = classe(debug=False, pasta_cache=tmp_path).raspar(data_inicio="02/03/2025", data_fim="2025-03-04")
 
+    assert list(df.columns) == saida.colunas()
     assert df["data_registro"].tolist() == ["2025-03-02", "2025-03-03", "2025-03-04"]
 
 
+@TABELAS
 @responses.activate(assert_all_requests_are_fired=True)
-def test_no_results_so_com_cabecalho(tmp_path):
-    registrar(f"{PEDIDOS}2025.zip", "no_results.zip")
+def test_no_results_so_com_cabecalho(tmp_path, classe, url, amostra, saida):
+    registrar(f"{url}2025.zip", _so_o_cabecalho(amostra))
 
-    df = ScraperCGUPedidos(debug=False, pasta_cache=tmp_path).raspar(**ANO_2025)
+    df = classe(debug=False, pasta_cache=tmp_path).raspar(**ANO_2025)
 
-    assert df.empty and list(df.columns) == OutputCGUPedidos.colunas()
+    assert df.empty and list(df.columns) == saida.colunas()
 
 
 @pytest.mark.parametrize(("orgao", "ids"), [
@@ -259,7 +282,7 @@ def test_resposta_que_nao_e_zip_levanta_e_nao_fica_no_cache(tmp_path):
 @pytest.mark.parametrize(("corpo", "motivo"), [
     (lambda: _amostra("Recursos_Reclamacoes_csv_2025.zip"), "traz 0 arquivos Pedidos"),
     (lambda: _trocado("Pedidos_csv_2025.zip", "FoiProrrogado", "Prorrogado"), "o cabeçalho mudou"),
-    (lambda: _trocado("Pedidos_csv_2025.zip", "01/03/2025", "2025.03.01"), "data_registro fora do formato"),
+    (lambda: _trocado("Pedidos_csv_2025.zip", "01/03/2025", "2025.03.01"), "há data_registro fora do formato"),
 ])
 @responses.activate(assert_all_requests_are_fired=True)
 def test_zip_diferente_do_esperado_levanta(tmp_path, corpo, motivo):
@@ -267,6 +290,44 @@ def test_zip_diferente_do_esperado_levanta(tmp_path, corpo, motivo):
 
     with pytest.raises(ScraperError, match=f"não pôde ser lido como CSV .*{motivo}"):
         ScraperCGUPedidos(debug=False, pasta_cache=tmp_path).raspar(**ANO_2025)
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_arquivo_inteiro_com_layout_novo_nao_e_baixado_de_novo(tmp_path):
+    registrar(f"{PEDIDOS}2025.zip", _trocado("Pedidos_csv_2025.zip", "FoiProrrogado", "Prorrogado"))
+    raspador = ScraperCGUPedidos(debug=False, pasta_cache=tmp_path)
+
+    for _ in range(2):
+        with pytest.raises(ScraperError, match="o cabeçalho mudou.*atualize o raspe"):
+            raspador.raspar(**ANO_2025)
+
+    assert len(responses.calls) == 1
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_data_com_espaco_na_ponta_sai_em_iso(tmp_path):
+    corpo = _trocado("Pedidos_csv_2025.zip", ";06/03/2025;", ";06/03/2025 ;")
+    registrar(f"{PEDIDOS}2025.zip", corpo)
+
+    df = ScraperCGUPedidos(debug=False, pasta_cache=tmp_path).raspar(**ANO_2025)
+
+    assert df["data_resposta"].iloc[0] == "2025-03-06"
+    assert df["data_registro"].iloc[5] == "2025-03-06"
+
+
+@pytest.mark.parametrize("data_fim", ["", "  ", None])
+@responses.activate(assert_all_requests_are_fired=True)
+def test_data_fim_em_branco_vai_ate_hoje(tmp_path, data_fim):
+    ano = date.today().year
+    registrar(f"{PEDIDOS}{ano}.zip", "Pedidos_csv_2025.zip")
+
+    df = ScraperCGUPedidos(debug=False, pasta_cache=tmp_path).raspar(data_inicio=f"{ano}-01-01", data_fim=data_fim)
+
+    assert list(df.columns) == OutputCGUPedidos.colunas()
+
+
+def test_pasta_cache_aceita_o_til():
+    assert ScraperCGUPedidos(pasta_cache="~/dados").pasta_cache == Path.home() / "dados"
 
 
 @responses.activate(assert_all_requests_are_fired=True)

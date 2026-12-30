@@ -16,7 +16,8 @@ Adaptadas de ``juscraper/tests/`` (``test_samples_proveniencia.py``,
   CPF com máscara, os 11 dígitos de campo com "cpf" ou "cnpj" no nome (no CSV, de coluna) e
   qualquer texto de 11 dígitos com dígito verificador de CPF válido fora de ``CAMPOS_SEM_CPF``,
   como o login (número JSON não conta: o CPF perderia o zero à esquerda). O zip é lido por
-  dentro. A saída dos raspadores não mascara nada: a regra vale só para os samples commitados.
+  dentro. A saída dos raspadores não mascara nada (salvo a de ``ibama.autos()``): a regra vale só para os
+  samples commitados.
 """
 
 import ast
