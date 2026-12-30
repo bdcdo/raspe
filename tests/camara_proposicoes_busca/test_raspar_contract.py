@@ -129,6 +129,7 @@ class TestConsulta:
 
     @pytest.mark.parametrize("parametros", [
         {}, {"pesquisa": '"jogos de azar'}, {"pesquisa": "jogos OR"}, {"pesquisa": " - "},
+        {"pesquisa": "aborto", "sigla_tipo": " , "},
     ])
     def test_busca_malformada_ou_sem_criterio_recusa(self, scraper, parametros):
         with pytest.raises(ValidationError):
@@ -183,6 +184,27 @@ class TestErros:
         responses.add(responses.POST, URL, json={"hits": {}})
         with pytest.raises(APIError, match="contagem"):
             scraper.raspar(pesquisa="aborto")
+
+    @responses.activate
+    @pytest.mark.parametrize("corpo", ["null", "[]"])
+    def test_resposta_que_nao_e_objeto_levanta(self, scraper, corpo):
+        responses.add(responses.POST, URL, body=corpo, content_type="application/json")
+        with pytest.raises(APIError, match="não é um objeto JSON"):
+            scraper.raspar(pesquisa="aborto")
+
+    @responses.activate
+    def test_proposicao_ilegivel_nao_derruba_as_demais(self, scraper):
+        corpo = _amostra("page_01")
+        itens = corpo["hits"]["hits"]
+        del itens[0]["_source"]["titulo"]
+        corpo["hits"]["total"]["value"] = len(itens)
+        _registrar({"q": "(aborto)"}, corpo)
+
+        with pytest.warns(UserWarning) as avisos:
+            df = scraper.raspar(pesquisa="aborto")
+
+        assert any(f"1 de {len(itens)} itens não puderam ser lidos" in str(aviso.message) for aviso in avisos)
+        assert len(df) == len(itens) - 1
 
     @responses.activate
     def test_campo_descritivo_ausente_sai_nulo(self, scraper):

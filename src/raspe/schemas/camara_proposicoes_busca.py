@@ -34,8 +34,11 @@ class InputCamaraProposicoesBusca(PaginasMixin, AnoMixin, IntervaloDatasMixin, P
     @field_validator("sigla_tipo")
     @classmethod
     def _sem_espacos_na_lista(cls, siglas: str) -> str:
-        """Tira os espaços em volta das vírgulas, com que o site perde resultados sem avisar."""
-        return ",".join(sigla.strip() for sigla in siglas.split(",") if sigla.strip())
+        """Tira os espaços em volta das vírgulas, com que o site perde resultados, e recusa a lista sem sigla."""
+        lista = ",".join(sigla.strip() for sigla in siglas.split(",") if sigla.strip())
+        if siglas.strip() and not lista:
+            raise ValueError(f"{siglas!r} não tem nenhuma sigla.")
+        return lista
 
     @classmethod
     def _conferir_termo(cls, termo: str) -> None:

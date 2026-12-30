@@ -128,11 +128,18 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
         """Pede uma página e confere, em todas, a recusa e o aviso de busca parcial.
 
         Raises:
-            APIError: Se o site recusar a consulta, ou se a resposta não for JSON.
+            APIError: Se o site recusar a consulta, ou se a resposta não for um objeto JSON.
         """
         r = super()._request_with_retry(query, max_retries)
         self._levantar_se_recusada(r)
-        self._avisar_se_parcial(exigir_json(r, self.nome_buscador))
+        corpo = exigir_json(r, self.nome_buscador)
+        if not isinstance(corpo, dict):
+            raise APIError(
+                f"{self._metodo}: a resposta do site não é um objeto JSON",
+                status_code=r.status_code,
+                response_text=r.text,
+            )
+        self._avisar_se_parcial(corpo)
         return r
 
     def _motivo_da_recusa(self, r0: requests.Response) -> str:
@@ -187,10 +194,20 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
             pd.DataFrame: DataFrame com as colunas de ``self.colunas``.
 
         Raises:
-            KeyError: Se uma proposição vier sem um dos campos que a identificam. O site mudou de
-                formato, e :meth:`_parse_data` leva o erro a quem chamou.
+            ScraperError: Se nenhuma proposição da página puder ser lida.
+
+        Warns:
+            UserWarning: Se parte das proposições não puder ser lida (ver :meth:`_conferir_itens`).
         """
-        registros = [self._ler_item(item) for item in ler_json(path)['hits']['hits']]
+        registros: list[dict[str, Any]] = []
+        erros: list[Exception] = []
+        for item in ler_json(path)['hits']['hits']:
+            try:
+                registros.append(self._ler_item(item))
+            except (AttributeError, KeyError, TypeError, ValueError) as e:
+                self.logger.warning(f"Erro ao processar proposição em {path}: {e!r}")
+                erros.append(e)
+        self._conferir_itens(path, erros, len(registros))
         return pd.DataFrame(registros, columns=self.colunas).astype({'em_tramitacao': 'boolean'})
 
     @staticmethod
