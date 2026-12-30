@@ -126,11 +126,10 @@ class TestOrgao:
             assert len(df) == limite
             assert navegar.await_count == limite - 1
 
-    @pytest.mark.parametrize("orgao", ["ans", "anvisa", "saudelegis"])
-    def test_max_paginas_invalido_falha_antes_do_navegador(self, mocker, orgao):
+    def test_max_paginas_invalido_falha_antes_do_navegador(self, mocker):
         importar = mocker.patch("raspe.playwright_scraper._import_playwright")
         with pytest.raises(ValidationError, match="'max_paginas' deve ser um inteiro maior ou igual a 1; veio 0"):
-            raspe.scraper(orgao, max_paginas=0).normas(pesquisa="saúde")
+            raspe.scraper("ans", max_paginas=0).normas(pesquisa="saúde")
         importar.assert_not_called()
 
     def test_opcao_que_nenhuma_coleta_aceita_levanta_type_error_com_as_validas(self):

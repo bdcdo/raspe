@@ -1400,7 +1400,7 @@ As colunas estão em [`docs/colunas.md`](docs/colunas.md#raspeans-e-raspeanvisa)
 
 ### Limite de páginas
 
-Cada página leva alguns segundos para abrir, e uma busca genérica pode ter centenas delas. A coleta para em 100 páginas na ANS e na ANVISA e em 50 no SaudeLegis. A opção `max_paginas` muda esse limite, para uma coleta de teste ou para ir além dele:
+Cada página leva alguns segundos para abrir, e uma busca genérica pode ter centenas delas. A coleta para no limite padrão de cada fonte ([tabela de opções](#escolhendo-a-fonte-pelo-nome)). A opção `max_paginas` muda esse limite, para uma coleta de teste ou para ir além dele:
 
 ```python
 # Só as duas primeiras páginas
