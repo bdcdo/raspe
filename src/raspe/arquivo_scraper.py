@@ -37,6 +37,14 @@ _TRACOS = str.maketrans("–—", "--")
 ERROS_DE_ZIP = (zipfile.BadZipFile, zlib.error, EOFError)
 
 
+class _NaoEATabela(ValueError):
+    """O conteúdo não tem nenhuma coluna da tabela: é outra coisa, como uma página de bloqueio."""
+
+
+# O que diz que a cópia do cache não presta, e não que a fonte mudou o formato do arquivo.
+_ESTRAGADO = (_NaoEATabela, UnicodeError, pd.errors.ParserError, pd.errors.EmptyDataError, *ERROS_DE_ZIP)
+
+
 class _NaoPublicado(ScraperError):
     """A fonte respondeu 404: o arquivo não existe nela."""
 
@@ -227,7 +235,7 @@ class ArquivosAnuaisScraper(ArquivoScraper):
 
     def __init__(self, debug: bool = True, pasta_cache: str | os.PathLike[str] | None = None):
         super().__init__(self.nome, debug)
-        self.pasta_cache = Path(pasta_cache) if pasta_cache is not None else Path.home() / ".cache" / "raspe"
+        self.pasta_cache = Path(pasta_cache or Path.home() / ".cache" / "raspe").expanduser()
 
     @abstractmethod
     def _publicados(self) -> dict[int, ArquivoDoAno]:
@@ -286,8 +294,13 @@ class ArquivosAnuaisScraper(ArquivoScraper):
 
         Returns:
             pd.DataFrame: As linhas que passam nos filtros.
+
+        Raises:
+            ValueError: Se há data fora de YYYY-MM-DD, que a comparação tiraria do resultado sem aviso.
         """
         dia = bloco[self.coluna_data]
+        if not dia.str.fullmatch(r"\d{4}-\d\d-\d\d").eq(True).all():
+            raise ValueError(f"há {self.coluna_data} fora do formato de data esperado")
         do_periodo: pd.DataFrame = bloco[
             (dia >= kwargs['data_inicio']) & (dia <= (kwargs.get('data_fim') or "9999-12-31"))
         ]
@@ -321,7 +334,7 @@ class ArquivosAnuaisScraper(ArquivoScraper):
             pd.DataFrame: Um bloco de linhas, em texto; ao menos um, vazio se o arquivo só traz o cabeçalho.
 
         Raises:
-            ValueError: Se o cabeçalho não é o esperado.
+            ValueError: Se o cabeçalho não é o esperado (``_NaoEATabela``, se não tem nenhuma das colunas).
         """
         with self._abrir(path) as arquivo, pd.read_csv(
             arquivo, sep=";", dtype=str, keep_default_na=False, na_values=[""], encoding=self.CODIFICACAO,
@@ -329,6 +342,8 @@ class ArquivosAnuaisScraper(ArquivoScraper):
         ) as leitor:
             for bloco in leitor:
                 bloco.columns = bloco.columns.map(self._nome_da_coluna)
+                if not set(bloco.columns) & set(self.colunas):
+                    raise _NaoEATabela(f"nenhuma coluna da tabela em {list(bloco.columns)}")
                 if sorted(bloco.columns) != sorted(self.colunas):
                     raise ValueError(f"o cabeçalho mudou: {list(bloco.columns)}")
                 yield bloco
@@ -380,10 +395,16 @@ class ArquivosAnuaisScraper(ArquivoScraper):
                 blocos += [self._tipar(self._filtrar(bloco, **kwargs)) for bloco in self._blocos(str(caminho))]
             except (ValueError, TypeError, *ERROS_DE_ZIP) as erro:
                 # UnicodeDecodeError e o ParserError do pandas são ValueError; o TypeError é o do número quebrado
-                # numa coluna inteira. Sem o registro, a próxima busca baixa o arquivo de novo.
-                self._registro(caminho).unlink(missing_ok=True)
+                # numa coluna inteira.
+                if isinstance(erro, _ESTRAGADO):
+                    # Sem o registro, a próxima busca baixa o arquivo de novo.
+                    self._registro(caminho).unlink(missing_ok=True)
+                    dica = "A próxima busca o baixa de novo."
+                else:
+                    # Baixá-lo de novo a cada busca daria no mesmo erro.
+                    dica = "A fonte pode ter mudado o formato: atualize o raspe. Para baixar de novo, apague o arquivo."
                 raise ScraperError(
-                    f"{self._metodo}: {caminho} não pôde ser lido como CSV ({type(erro).__name__}: {erro})."
+                    f"{self._metodo}: {caminho} não pôde ser lido como CSV ({type(erro).__name__}: {erro}). {dica}"
                 ) from erro
         # Como na busca por lista: bloco vazio só entra se todos vierem vazios.
         return pd.concat([bloco for bloco in blocos if not bloco.empty] or blocos[:1], ignore_index=True)

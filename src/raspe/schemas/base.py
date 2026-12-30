@@ -386,6 +386,12 @@ class PeriodoDeArquivosAnuaisMixin(IntervaloDatasMixin):
         examples=["2016-12-31"],
     )
 
+    @field_validator("data_fim")
+    @classmethod
+    def _fim_em_branco(cls, fim: Any) -> Any:
+        """Lê o texto em branco como sem ``data_fim``."""
+        return str(fim or "").strip() or None
+
     @model_validator(mode="after")
     def _exigir_inicio(self) -> "PeriodoDeArquivosAnuaisMixin":
         """Recusa a busca sem ``data_inicio``, que baixaria todos os anos, e a que começa no futuro."""
