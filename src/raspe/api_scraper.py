@@ -1181,6 +1181,15 @@ class CamaraAPIScraper(APIScraper):
 
     api_raiz = API_CAMARA
 
+    def _pedir_a(self, raspador: BaseScraper, **parametros: Any) -> pd.DataFrame:
+        """Coleta com outro raspador da Câmara, com a sessão, o ritmo e a pasta de downloads deste."""
+        for atributo in (
+            'session', 'timeout', 'max_retries', 'max_retry_after', 'sleep_time', '_intervalo',
+            '_download_path', '_raiz_temporaria',
+        ):
+            setattr(raspador, atributo, getattr(self, atributo))
+        return raspador.raspar(**parametros)
+
 
 def _anos(inicio: str, fim: str) -> list[tuple[str, str]]:
     """Primeiro e último dia de cada ano de ``inicio`` a ``fim`` (YYYY-MM-DD)."""
