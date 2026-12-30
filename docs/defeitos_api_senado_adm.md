@@ -14,7 +14,7 @@ avisá-los, e para quem mantém as tabelas saber o que é da API e o que é do r
 - **Rota:** `/v1/servidores/pensionistas/remuneracoes/{ano}/{mes}` (e o `/csv` dela).
 - **O que se viu:** devolve a folha dos servidores, idêntica à de `/v1/servidores/remuneracoes/{ano}/{mes}`,
   nos seis meses conferidos entre 2013 e 2026. Em nov/2026, as duas rotas trouxeram as mesmas 11.180 linhas.
-- **No raspe:** `senado_remuneracoes(grupo="servidores/pensionistas")` emite `UserWarning` (#165).
+- **No raspe:** `senado.remuneracoes(grupo="servidores/pensionistas")` emite `UserWarning` (#165).
 
 ### Compras de suprimento de fundos repetidas ou omitidas
 
@@ -23,7 +23,7 @@ avisá-los, e para quem mantém as tabelas saber o que é da API e o que é do r
   de 2018 e outra de 2014 a 2018) e dá às duas os subtipos de despesa de ambas. Em três desses códigos, traz
   uma compra duas vezes e omite a outra, e qual delas vem pode mudar: o total de 2018 passou de
   633.092,31 para 632.741,31 reais entre duas capturas (24/12/2026, depois de a API reprocessar os dados).
-- **No raspe:** as linhas saem como a API manda; a docstring de `senado_supridos_movimentacoes()` e o
+- **No raspe:** as linhas saem como a API manda; a docstring de `senado.supridos_movimentacoes()` e o
   README avisam (#163).
 
 ### Atos de concessão sem os empenhos
@@ -65,7 +65,7 @@ avisá-los, e para quem mantém as tabelas saber o que é da API e o que é do r
 - **O que se viu:** as atas de registro de preço aparecem também na lista de contratos, com o `id` somado a
   10.000.000. Esse id não acha nada nas rotas de detalhe do contrato.
 - **No raspe:** o id de contrato a partir de 10.000.000 levanta `ValidationError` e aponta
-  `senado_atas_registro_preco()` (#166).
+  `senado.atas_registro_preco()` (#166).
 
 ## Formato e protocolo
 

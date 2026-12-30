@@ -1,13 +1,14 @@
 """Raspador de proposições da Câmara dos Deputados pela API oficial de Dados Abertos.
 
 Consulta ``https://dadosabertos.camara.leg.br/api/v2/proposicoes``, que devolve
-JSON. A fonte é outra em relação a ``raspe.camara()``: aquele lê a busca de
+JSON. A fonte é outra em relação a ``camara.legislacao()``: aquele lê a busca de
 legislação (normas já publicadas) no portal; este lista proposições (projetos
 de lei, PECs, requerimentos...), tenham virado norma ou não.
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.camara_proposicoes().raspar(pesquisa="telemedicina", ano=2020)
+    >>> camara = raspe.scraper("camara")
+    >>> df = camara.proposicoes(pesquisa="telemedicina", ano=2020)
     >>> df[["sigla_tipo", "numero", "ano", "ementa"]].head()
 """
 
@@ -48,7 +49,7 @@ class ScraperCamaraProposicoes(BaseScraper):
     Regras da API, vistas ao vivo:
 
     - ``pesquisa`` (o filtro ``keywords``) procura na ementa e nas palavras-chave, e não no inteiro
-      teor. Quem procura nele é ``raspe.camara_proposicoes_busca()``.
+      teor. Quem procura nele é ``camara.proposicoes_busca()``.
     - Alguns filtros documentados não filtram (vistos ao vivo em 2026-12-23) e ficaram de
       fora: ``codSituacao`` é ignorado, mesmo com código inexistente, e
       ``tramitacaoSenado=true`` exclui proposições que passaram pelo Senado.
@@ -124,7 +125,7 @@ class ScraperCamaraProposicoes(BaseScraper):
         if not any(kwargs.get(nome) for nome in (*_FILTROS_SELETIVOS, 'ano', 'data_inicio', 'data_fim')):
             seletivos = ", ".join(f"'{nome}'" for nome in _FILTROS_SELETIVOS)
             raise ValidationError(
-                f"{type(self).__name__}.raspar() precisa de um destes filtros: {seletivos}; ou de um filtro de "
+                f"{self._metodo} precisa de um destes filtros: {seletivos}; ou de um filtro de "
                 "tempo ('ano', 'data_inicio' ou 'data_fim'). Sem eles, a API da Câmara não responde a tempo."
             )
         if kwargs.get('paginas') is None:
@@ -132,7 +133,7 @@ class ScraperCamaraProposicoes(BaseScraper):
         consultas = len(self._dividir_busca(**kwargs))
         if consultas > 1:
             raise ValidationError(
-                f"{type(self).__name__}.raspar() não aceita 'paginas' nesta busca: o período pedido passa de "
+                f"{self._metodo} não aceita 'paginas' nesta busca: o período pedido passa de "
                 f"{self.MESES_POR_CONSULTA} meses e sai em {consultas} consultas, cada uma com a sua paginação. "
                 "Tire 'paginas' ou encurte o período."
             )

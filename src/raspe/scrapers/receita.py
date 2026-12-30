@@ -6,7 +6,8 @@ de consulta e os demais atos que a Receita publica, inclusive os revogados.
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.receita().raspar(pesquisa="drawback", tipo="IN", ano=2022)
+    >>> receita = raspe.scraper("receita")
+    >>> df = receita.normas(pesquisa="drawback", tipo="IN", ano=2022)
     >>> df[["tipo", "numero", "data_publicacao", "ementa"]].head()
 """
 
@@ -159,7 +160,7 @@ class ScraperReceita(BaseScraper):
         ]
         if not ids:
             raise ValidationError(
-                f"{type(self).__name__}.raspar(): '{filtro}' {valor!r} não existe no portal da Receita. "
+                f"{self._metodo}: '{filtro}' {valor!r} não existe no portal da Receita. "
                 f"A lista está em {self.URL_API}/{caminho}"
             )
         return ",".join(ids)

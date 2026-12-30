@@ -1,4 +1,4 @@
-"""Contratos offline de ``raspe.carf()`` e ``raspe.carf_inteiro_teor()``.
+"""Contratos offline de ``carf.acordaos()`` e ``carf.inteiro_teor()``.
 
 Os samples são respostas reais do portal do CARF, gravadas por
 ``python -m tests.fixtures.capture.carf``.

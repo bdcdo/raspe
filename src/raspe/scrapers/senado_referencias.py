@@ -1,6 +1,6 @@
 """Listas de referência da API de Dados Abertos do Senado.
 
-``raspe.senado_referencias()`` traz os tipos, siglas, classes e códigos que as demais
+``senado.referencias()`` traz os tipos, siglas, classes e códigos que as demais
 tabelas do Senado usam. Uma consulta por lista, sem paginação nem filtro.
 
 Regras da API:
@@ -11,12 +11,13 @@ Regras da API:
 - ``senador/partidos`` e ``composicao/lista/partidos`` redirecionam ao mesmo arquivo
   (``/dados/ListaPartidos.json``, visto em 2026-12-26): as duas dão as mesmas linhas.
   ``plenario/legislatura/{data}``, a legislatura de uma data (uma linha de
-  ``plenario/lista/legislaturas``), é ``raspe.senado_legislaturas()``.
+  ``plenario/lista/legislaturas``), é ``senado.legislaturas()``.
 - ``processo/entes`` é a maior lista (12 mil entes, 2,5 MB).
 
 Example:
     >>> import raspe
-    >>> siglas = raspe.senado_referencias().raspar(tabela="processo/siglas")
+    >>> senado = raspe.scraper("senado")
+    >>> siglas = senado.referencias(tabela="processo/siglas")
 """
 
 from typing import Any

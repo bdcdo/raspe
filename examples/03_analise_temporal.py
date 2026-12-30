@@ -52,9 +52,9 @@ def coletar_publicacoes(termo: str) -> pd.DataFrame:
         DataFrame com as colunas de COLUNAS. Trabalhos sem ano legível ficam com ano vazio.
     """
     # Apaga as páginas baixadas ao fim da busca e deixa na tela só avisos e erros.
-    raspador = raspe.capes(debug=False)
-    raspador.logger.setLevel(logging.WARNING)
-    publicacoes = raspador.raspar(pesquisa=termo, paginas=PAGINAS)
+    capes = raspe.scraper("capes", debug=False)
+    logging.getLogger("raspe").setLevel(logging.WARNING)
+    publicacoes = capes.periodicos(pesquisa=termo, paginas=PAGINAS)
 
     # O mesmo trabalho pode aparecer em duas páginas se o portal reordenar os resultados
     # durante a coleta; o id do OpenAlex identifica o trabalho.

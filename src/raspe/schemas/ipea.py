@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.ipea().raspar()``: publicações do IPEA."""
+"""Schemas de ``ipea.publicacoes()``: publicações do IPEA."""
 
 from pydantic import Field
 

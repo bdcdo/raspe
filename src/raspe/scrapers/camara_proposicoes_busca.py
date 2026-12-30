@@ -1,12 +1,13 @@
 """Busca de proposições do site da Câmara dos Deputados, que procura também no inteiro teor.
 
 Consulta a rota JSON que a própria busca do site (``https://www.camara.leg.br/busca-portal``) usa. Ela
-não é documentada e pode mudar. A API oficial, de ``raspe.camara_proposicoes()``, procura só na ementa e
+não é documentada e pode mudar. A API oficial, de ``camara.proposicoes()``, procura só na ementa e
 nas palavras-chave.
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.camara_proposicoes_busca().raspar(pesquisa='"jogos de azar"', sigla_tipo="PL", ano=2019)
+    >>> camara = raspe.scraper("camara")
+    >>> df = camara.proposicoes_busca(pesquisa='"jogos de azar"', sigla_tipo="PL", ano=2019)
     >>> df[["titulo", "situacao", "encontrado_em"]].head()
 """
 
@@ -160,7 +161,7 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
             total = int(exigir_json(r0, self.nome_buscador)['hits']['total']['value'])
         except (KeyError, TypeError, ValueError) as e:
             raise APIError(
-                f"{self.nome_buscador}: resposta do site sem a contagem de resultados ('hits.total.value')",
+                f"{self._metodo}: resposta do site sem a contagem de resultados ('hits.total.value')",
                 status_code=r0.status_code,
                 response_text=r0.text,
             ) from e

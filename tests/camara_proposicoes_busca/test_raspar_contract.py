@@ -1,4 +1,4 @@
-"""Contratos offline de ``raspe.camara_proposicoes_busca()``.
+"""Contratos offline de ``camara.proposicoes_busca()``.
 
 Os samples são respostas reais do site da Câmara, gravadas por
 ``python -m tests.fixtures.capture.camara_proposicoes_busca``.

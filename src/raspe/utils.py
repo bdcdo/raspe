@@ -22,7 +22,7 @@ API_SENADO = "https://legis.senado.leg.br/dadosabertos"
 # API de Dados Abertos Administrativos do Senado (gastos e benefícios dos senadores, servidores, contratos).
 # A raiz para antes da versão: quase tudo está em /v1, mas a lista de senadores com links (HATEOAS), em /v2.
 API_SENADO_ADM = "https://adm.senado.gov.br/adm-dadosabertos/api"
-# Arquivos anuais da Câmara (``raspe.camara_arquivos()``); a cota parlamentar fica em outro endereço.
+# Arquivos anuais da Câmara (``camara.arquivos()``); a cota parlamentar fica em outro endereço.
 ARQUIVOS_CAMARA = "https://dadosabertos.camara.leg.br/arquivos"
 COTAS_CAMARA = "https://www.camara.leg.br/cotas"
 

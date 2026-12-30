@@ -2,14 +2,14 @@
 
 Oito tabelas, todas com a lista completa do dia, sem filtro nem paginação:
 
-- ``raspe.senado_quantitativos_pessoal()``: efetivos, aposentados e pensões por padrão da carreira.
-- ``raspe.senado_quantitativos_cargos_funcoes()``: cargos em comissão e funções por nível.
-- ``raspe.senado_previsao_aposentadoria()``: quantos servidores adquirem o direito em cada mês.
-- ``raspe.senado_quadro_estabilidade()``: servidores estáveis e não estáveis por cargo.
-- ``raspe.senado_diretores_coordenadores()``: titular e substituto de cada setor.
-- ``raspe.senado_quadro_cargos_efetivos()``: cargos ocupados e vagos por especialidade.
-- ``raspe.senado_quadro_cargos_efetivos_categorias()``: os totais desses cargos por categoria.
-- ``raspe.senado_quadro_funcoes_comissionadas()``: funções ocupadas e livres por referência.
+- ``senado.quantitativos_pessoal()``: efetivos, aposentados e pensões por padrão da carreira.
+- ``senado.quantitativos_cargos_funcoes()``: cargos em comissão e funções por nível.
+- ``senado.previsao_aposentadoria()``: quantos servidores adquirem o direito em cada mês.
+- ``senado.quadro_estabilidade()``: servidores estáveis e não estáveis por cargo.
+- ``senado.diretores_coordenadores()``: titular e substituto de cada setor.
+- ``senado.quadro_cargos_efetivos()``: cargos ocupados e vagos por especialidade.
+- ``senado.quadro_cargos_efetivos_categorias()``: os totais desses cargos por categoria.
+- ``senado.quadro_funcoes_comissionadas()``: funções ocupadas e livres por referência.
 
 O que a API devolvia em 2026-12-24:
 

@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.camara_proposicoes_busca().raspar()``: a busca de proposições do site da Câmara."""
+"""Schemas de ``camara.proposicoes_busca()``: a busca de proposições do site da Câmara."""
 
 from typing import Any
 
