@@ -76,6 +76,7 @@ from .camara_votacoes import (
 from .capes import ScraperCapes
 from .carf import ScraperCarf, ScraperCarfInteiroTeor
 from .cfm import ScraperCFM
+from .cgu import ScraperCGUPedidos, ScraperCGUPedidosTextos, ScraperCGURecursos, ScraperCGURecursosTextos
 from .corteidh import ScraperCorteIDH
 from .datalegis import ScraperDatalegis
 from .drj import ScraperDRJ
@@ -415,6 +416,10 @@ __all__ = [
     # Raspadores Playwright
     "ScraperANS",
     "ScraperANSNip",
+    "ScraperCGUPedidos",
+    "ScraperCGURecursos",
+    "ScraperCGUPedidosTextos",
+    "ScraperCGURecursosTextos",
     "ScraperANVISA",
     "ScraperDatalegis",
     "ScraperSaudeLegis",

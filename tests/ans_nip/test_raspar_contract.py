@@ -37,11 +37,12 @@ def _url(ano: int) -> str:
     return f"{PASTA}pda-013-demandas_dos_consumidores_nip-{ano}.csv"
 
 
-def registrar(*anos: int, listagem: bytes | None = None, amostra: str | None = None) -> None:
-    """Registra a listagem da pasta e, uma vez, o arquivo de cada ano."""
+def registrar(*anos: int, listagem: bytes | None = None, amostra: str | bytes | None = None) -> None:
+    """Registra a listagem da pasta e, uma vez, o arquivo de cada ano; ``amostra`` é o sample ou o corpo."""
     responses.add(responses.GET, PASTA, body=listagem or _amostra("pasta.html"), content_type="text/html")
     for ano in anos:
-        responses.add(responses.GET, _url(ano), body=_amostra(amostra or f"{ano}.csv"), content_type="text/csv")
+        corpo = amostra if isinstance(amostra, bytes) else _amostra(amostra or f"{ano}.csv")
+        responses.add(responses.GET, _url(ano), body=corpo, content_type="text/csv")
 
 
 def _pedidos() -> list[str]:
@@ -149,7 +150,7 @@ def test_so_baixa_de_novo_o_ano_que_mudou(raspador):
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_download_que_falha_nao_estraga_o_cache(raspador, tmp_path):
-    responses.add(responses.GET, PASTA, body=_amostra("pasta.html"), content_type="text/html")
+    registrar()
     responses.add(responses.GET, _url(2012), body=requests.ConnectionError("caiu"))
 
     with pytest.raises(requests.ConnectionError):
@@ -186,9 +187,8 @@ def test_pasta_sem_arquivos_levanta(raspador):
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_cabecalho_novo_levanta(raspador):
-    responses.add(responses.GET, PASTA, body=_amostra("pasta.html"), content_type="text/html")
     corpo = _amostra("2012.csv").replace(b"NATUREZA_NIP", b"NATUREZA")
-    responses.add(responses.GET, _url(2012), body=corpo, content_type="text/csv")
+    registrar(2012, amostra=corpo)
 
     with pytest.raises(ScraperError, match="não pôde ser lido como CSV .*o cabeçalho mudou"):
         raspador.raspar(data_inicio="2012-01-01", data_fim="2012-12-31")
@@ -197,7 +197,7 @@ def test_cabecalho_novo_levanta(raspador):
 @responses.activate(assert_all_requests_are_fired=True)
 def test_arquivo_ilegivel_nao_fica_no_cache(raspador):
     """A página de bloqueio servida como texto não pode valer como o arquivo do ano nas buscas seguintes."""
-    responses.add(responses.GET, PASTA, body=_amostra("pasta.html"), content_type="text/html")
+    registrar()
     responses.add(responses.GET, _url(2012), body=b"Acesso negado", content_type="text/plain")
     responses.add(responses.GET, _url(2012), body=_amostra("2012.csv"), content_type="text/csv")
     ano = {"data_inicio": "2012-01-01", "data_fim": "2012-12-31"}
@@ -211,19 +211,38 @@ def test_arquivo_ilegivel_nao_fica_no_cache(raspador):
 @pytest.mark.parametrize("idade", [b"ND", b"40.5"])
 @responses.activate(assert_all_requests_are_fired=True)
 def test_valor_que_nao_e_inteiro_levanta_com_o_nome_do_arquivo(raspador, idade):
-    responses.add(responses.GET, PASTA, body=_amostra("pasta.html"), content_type="text/html")
     corpo = _amostra("2012.csv").replace(b';"40";', b';"' + idade + b'";', 1)
-    responses.add(responses.GET, _url(2012), body=corpo, content_type="text/csv")
+    registrar(2012, amostra=corpo)
 
     with pytest.raises(ScraperError, match="nip-2012.csv não pôde ser lido como CSV"):
         raspador.raspar(data_inicio="2012-01-01", data_fim="2012-12-31")
 
 
+@pytest.mark.parametrize("data", ["17/07/2012", "2012-07-17 10:00:00", ""])
+@responses.activate(assert_all_requests_are_fired=True)
+def test_data_noutro_formato_levanta_em_vez_de_sumir(raspador, data):
+    assert b'"2012-07-17"' in _amostra("2012.csv")
+    corpo = _amostra("2012.csv").replace(b'"2012-07-17"', f'"{data}"'.encode())
+    registrar(2012, amostra=corpo)
+
+    with pytest.raises(ScraperError, match="dt_abertura_demanda fora do formato"):
+        raspador.raspar(data_inicio="2012-01-01", data_fim="2012-12-31")
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_registro_da_operadora_com_espaco_no_arquivo(raspador):
+    corpo = _amostra("2012.csv").replace(b'"005711"', b'"005711 "')
+    registrar(2012, amostra=corpo)
+
+    df = raspador.raspar(data_inicio="2012-01-01", data_fim="2012-12-31", operadora="5711")
+
+    assert df["nr_demanda"].tolist() == [1000015]
+
+
 @responses.activate(assert_all_requests_are_fired=True)
 def test_operadora_com_espaco_repetido_no_arquivo(raspador):
-    responses.add(responses.GET, PASTA, body=_amostra("pasta.html"), content_type="text/html")
     corpo = _amostra("2012.csv").replace("BRADESCO SAÚDE".encode(), "BRADESCO  SAÚDE".encode())
-    responses.add(responses.GET, _url(2012), body=corpo, content_type="text/csv")
+    registrar(2012, amostra=corpo)
 
     df = raspador.raspar(data_inicio="2012-01-01", data_fim="2012-12-31", operadora="bradesco saúde")
 

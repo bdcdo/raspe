@@ -21,6 +21,7 @@ Adaptadas de ``juscraper/tests/`` (``test_samples_proveniencia.py``,
 """
 
 import ast
+import codecs
 import csv
 import io
 import re
@@ -185,7 +186,13 @@ def _textos(sample: Path) -> dict[str, str]:
     if sample.suffix != ".zip":
         return {sample.name: sample.read_text(encoding="utf-8", errors="replace")}
     with zipfile.ZipFile(sample) as z:
-        return {nome: z.read(nome).decode("utf-8", errors="replace") for nome in z.namelist()}
+        return {nome: _decodificar(z.read(nome)) for nome in z.namelist()}
+
+
+def _decodificar(corpo: bytes) -> str:
+    """O texto em UTF-8 ou, se começa pela marca dele, em UTF-16 (os CSVs da CGU)."""
+    utf16 = corpo.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE))
+    return corpo.decode("utf-16" if utf16 else "utf-8", errors="replace")
 
 
 SAMPLES = sorted(caminho for caminho in TESTS.glob("*/samples/**/*") if caminho.is_file())
@@ -225,7 +232,8 @@ def test_guarda_de_cpf_le_o_zip_por_dentro(tmp_path):
     caminho = tmp_path / "a.zip"
     with zipfile.ZipFile(caminho, "w") as z:
         z.writestr("a.csv", '"cpf"\n"123.456.789-09"\n')
-    assert _textos(caminho) == {"a.csv": '"cpf"\n"123.456.789-09"\n'}
+        z.writestr("b.csv", '"cpf"\n"123.456.789-09"\n'.encode("utf-16"))
+    assert _textos(caminho) == {nome: '"cpf"\n"123.456.789-09"\n' for nome in ("a.csv", "b.csv")}
 
 
 def test_guarda_de_cpf_acha_o_login_com_cara_de_cpf():

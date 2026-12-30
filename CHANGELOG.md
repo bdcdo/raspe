@@ -44,6 +44,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   dos arquivos anuais de dados abertos da ANS (de 2011 em diante), com filtro de período, operadora e assunto. Os
   arquivos ficam num cache local (`~/.cache/raspe`, ou a pasta de `raspe.scraper("ans", pasta_cache="...")`), e só o
   que mudou no portal é baixado de novo (#217).
+- Adicionados `cgu.pedidos()` e `cgu.recursos()`, com todos os pedidos de acesso à informação do Fala.BR e os recursos,
+  dos arquivos anuais de dados abertos da CGU (de 2012 em diante), e `cgu.pedidos_textos()` e `cgu.recursos_textos()`,
+  com os da Busca LAI e o texto do pedido, do recurso e da resposta (de 2015 em diante). Todos filtram por período e
+  órgão e usam o mesmo cache local; os dados dos solicitantes que vêm nos arquivos não são lidos nem guardados (#216).
 - Adicionada a exceção `raspe.CaptchaError`, levantada quando o portal pede captcha (hoje, em
   `receita.decisoes_drj()`). Ela não herda de `RateLimitError`, porque o captcha não passa com espera; a busca com
   vários termos para nela, e o que já foi coletado volta com aviso.
