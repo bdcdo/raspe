@@ -1,4 +1,4 @@
-"""Contratos offline de ``raspe.corteidh()``.
+"""Contratos offline de ``corteidh.casos()``.
 
 As duas listas vêm inteiras num GET cada uma, e os filtros são do raspador: o caso único
 (single_page) e a busca vazia (no_results) saem das mesmas amostras da busca típica.
@@ -13,7 +13,6 @@ import requests
 import responses
 from responses.registries import OrderedRegistry
 
-import raspe
 from raspe.exceptions import ScraperError, ValidationError
 from raspe.schemas import OutputCorteIDH
 from raspe.scrapers.corteidh import LISTAS, URL_CORTE, VALIDADE_DAS_LISTAS, ScraperCorteIDH, _data, _endereco
@@ -35,7 +34,7 @@ def _sem_espera(mocker):
 
 @pytest.fixture(name="raspador")
 def _raspador(tmp_path) -> ScraperCorteIDH:
-    return raspe.corteidh(cache_path=tmp_path / "cache")
+    return ScraperCorteIDH(cache_path=tmp_path / "cache")
 
 
 def _registrar_listas() -> None:
@@ -129,7 +128,7 @@ class TestCacheDasListas:
     def test_na_validade_nao_pede_de_novo_nem_em_outra_instancia(self, raspador):
         _registrar_listas()
         primeiro = raspador.raspar()
-        segundo = raspe.corteidh(cache_path=raspador.cache_path).raspar()
+        segundo = ScraperCorteIDH(cache_path=raspador.cache_path).raspar()
         assert len(responses.calls) == 2
         assert primeiro.equals(segundo)
 
@@ -171,9 +170,9 @@ class TestCacheDasListas:
 
     def test_pasta_padrao(self, monkeypatch, tmp_path):
         monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path))
-        assert raspe.corteidh().cache_path == tmp_path / "raspe" / "corteidh"
+        assert ScraperCorteIDH().cache_path == tmp_path / "raspe" / "corteidh"
         monkeypatch.delenv("XDG_CACHE_HOME")
-        assert raspe.corteidh().cache_path == Path.home() / ".cache" / "raspe" / "corteidh"
+        assert ScraperCorteIDH().cache_path == Path.home() / ".cache" / "raspe" / "corteidh"
 
 
 class TestPDFs:

@@ -10,6 +10,7 @@ import ast
 import inspect
 import textwrap
 from collections.abc import Callable
+from pathlib import Path
 
 import pytest
 from bs4 import BeautifulSoup, Tag
@@ -17,11 +18,13 @@ from pytest_mock import MockerFixture
 
 from raspe.abstract_scraper import AbstractScraper
 from raspe.exceptions import ScraperError
-from raspe.schemas.documentacao import descobrir_raspadores, fabricas_por_raspador
+from raspe.schemas.documentacao import descobrir_raspadores, metodos_por_raspador
 from raspe.scrapers.camara import ScraperCamaraDeputados
 from raspe.scrapers.capes import ScraperCapes
+from raspe.scrapers.carf import ScraperCarfInteiroTeor
 from raspe.scrapers.cfm import ScraperCFM
 from raspe.scrapers.corteidh import ScraperCorteIDH
+from raspe.scrapers.drj import ScraperDRJ
 from raspe.scrapers.folha import ScraperFolha
 from raspe.scrapers.ipea import ScraperIpea
 from raspe.scrapers.nyt import ScraperNYT
@@ -30,11 +33,11 @@ from raspe.scrapers.senado import ScraperSenadoFederal
 from raspe.scrapers.senado_discursos import ScraperSenadoDiscursosArquivo
 from tests._helpers import load_sample
 
-# Todo raspador com fábrica pública, inclusive os que herdam o _parse_page (ANS e ANVISA, do
+# Todo raspador com método público, inclusive os que herdam o _parse_page (ANS e ANVISA, do
 # ScraperDatalegis), para um raspador novo não ficar fora.
-RASPADORES = [classe for classe in descobrir_raspadores() if classe.__name__ in fabricas_por_raspador()]
-# O arquivo dos discursos sai em bytes, sem decodificar: nele não há página ilegível.
-DECODIFICAM = [classe for classe in RASPADORES if classe is not ScraperSenadoDiscursosArquivo]
+RASPADORES = [classe for classe in descobrir_raspadores() if classe in metodos_por_raspador()]
+# O arquivo dos discursos e o PDF do CARF saem em bytes, sem decodificar: neles não há página ilegível.
+DECODIFICAM = [classe for classe in RASPADORES if classe not in (ScraperCarfInteiroTeor, ScraperSenadoDiscursosArquivo)]
 
 TODOS = 10**6
 
@@ -144,6 +147,7 @@ ITENS: dict[type[AbstractScraper], tuple[str, Quebrar]] = {
     ScraperCapes: ("capes", _quebrar_metodo(ScraperCapes, "_parse_card")),
     ScraperCFM: ("cfm", _quebrar_metodo(ScraperCFM, "_parse_article")),
     ScraperCorteIDH: ("corteidh", _quebrar_metodo(ScraperCorteIDH, "_parse_caso")),
+    ScraperDRJ: ("drj", _quebrar_metodo(ScraperDRJ, "_parse_ato")),
     ScraperFolha: ("folha", _quebrar_tag("find", _e_li)),
     ScraperIpea: ("ipea", _quebrar_tag("find", lambda t: "row" in (t.get("class") or []))),
     ScraperPresidencia: ("presidencia", _quebrar_tag("select_one", lambda t: t.name == "div")),
@@ -237,7 +241,9 @@ def test_senado_diagnostico_quebrado_preserva_erro_e_linhas(mocker, tmp_path):
 
 def _pagina(tmp_path, pasta: str) -> str:
     caminho = tmp_path / "pagina_00001.html"
-    caminho.write_text(load_sample(pasta, "raspar/page_01.html"), encoding="utf-8")
+    # A extensão da amostra é a da resposta do portal: .html, ou .xml na DRJ.
+    amostra = next((Path(__file__).parent / pasta / "samples" / "raspar").glob("page_01.*"))
+    caminho.write_text(load_sample(pasta, f"raspar/{amostra.name}"), encoding="utf-8")
     return str(caminho)
 
 

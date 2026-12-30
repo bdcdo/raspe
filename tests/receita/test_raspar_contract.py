@@ -177,6 +177,7 @@ class TestFiltros:
             pytest.param({"tipo": " ", "orgao": ""}, {}, id="tipo_e_orgao_em_branco"),
             pytest.param({"apenas_vigentes": True}, {"apenasAtosVigentes": True}, id="apenas_vigentes"),
             pytest.param({"data_inicio": "2020-03-01"}, {"dataInicio": "01/03/2020"}, id="so_data_inicio"),
+            pytest.param({"data_inicio": "2020-03-01", "data_fim": " "}, {"dataInicio": "01/03/2020"}, id="fim_vazio"),
         ],
     )
     @responses.activate(assert_all_requests_are_fired=True)

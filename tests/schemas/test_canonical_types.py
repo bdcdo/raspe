@@ -44,6 +44,7 @@ MIXINS_CANONICOS = {
 
 # Nomes que os raspadores usavam, ou que um raspador novo tenderia a usar, no
 # lugar dos canônicos. Podem aparecer como alias deprecado, nunca como campo.
+# "assunto" ao lado de ``pesquisa`` é outro filtro (o assunto do ato), e não sinônimo dela.
 SINONIMOS = {
     "texto", "termo", "assunto", "q", "query", "busca", "keyword",
     "pagina", "page", "pages",
@@ -162,7 +163,8 @@ def test_excecao_de_maiusculas_aponta_para_campo(chave):
 
 @pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)
 def test_sinonimo_nao_vira_campo(schema):
-    assert not set(schema.model_fields) & SINONIMOS
+    campos = set(schema.model_fields)
+    assert not campos & (SINONIMOS - {"assunto"} if "pesquisa" in campos else SINONIMOS)
 
 
 @pytest.mark.parametrize("schema", _ENTRADAS, ids=_ids)

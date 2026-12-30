@@ -2,16 +2,16 @@
 
 Nove tabelas:
 
-- ``raspe.senado_servidores()``: o cadastro de quem tem ou teve vínculo com o Senado, inteiro,
+- ``senado.servidores()``: o cadastro de quem tem ou teve vínculo com o Senado, inteiro,
   filtrado ou por recorte (ativos, comissionados, efetivos, inativos).
-- ``raspe.senado_servidores_ativos()``: os servidores ativos, com o dia da admissão, a jornada,
+- ``senado.servidores_ativos()``: os servidores ativos, com o dia da admissão, a jornada,
   o afastamento e a lotação na hierarquia, que o cadastro não traz.
-- ``raspe.senado_servidores_aposentados()``: os aposentados, por vínculo ou matrícula.
-- ``raspe.senado_servidores_cedidos_ao_senado()`` e ``raspe.senado_servidores_cedidos_pelo_senado()``.
-- ``raspe.senado_servidores_exonerados()``: as exonerações.
-- ``raspe.senado_servidores_pensionistas()``: os pensionistas, com quem instituiu a pensão.
-- ``raspe.senado_servidores_referencias()``: as listas de cargos e de lotações.
-- ``raspe.senado_estagiarios()``: os estagiários.
+- ``senado.servidores_aposentados()``: os aposentados, por vínculo ou matrícula.
+- ``senado.servidores_cedidos_ao_senado()`` e ``senado.servidores_cedidos_pelo_senado()``.
+- ``senado.servidores_exonerados()``: as exonerações.
+- ``senado.servidores_pensionistas()``: os pensionistas, com quem instituiu a pensão.
+- ``senado.servidores_referencias()``: as listas de cargos e de lotações.
+- ``senado.estagiarios()``: os estagiários.
 
 Regras da API, vistas em 2026-12-24:
 

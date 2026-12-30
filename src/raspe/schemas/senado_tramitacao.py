@@ -1,10 +1,10 @@
 """Schemas das contagens do que tramita hoje no Senado e no Congresso (API de Dados Abertos).
 
-Servem a ``raspe.senado_autores()`` (os autores, com quantos processos de cada um
-tramitam), a ``raspe.senado_processos_em_tramitacao()`` (quantos processos estão em
-cada colegiado, por tipo e ano), a ``raspe.senado_distribuicao_autoria()`` (quantos
+Servem a ``senado.autores()`` (os autores, com quantos processos de cada um
+tramitam), a ``senado.processos_em_tramitacao()`` (quantos processos estão em
+cada colegiado, por tipo e ano), a ``senado.distribuicao_autoria()`` (quantos
 processos de cada senador estão em cada comissão) e a
-``raspe.senado_distribuicao_relatoria()`` (quantos processos de uma comissão cada
+``senado.distribuicao_relatoria()`` (quantos processos de uma comissão cada
 senador relata). São um retrato do dia da consulta, sem período.
 
 As quatro são XML convertido e mandam os números como texto (``"30"``), que o

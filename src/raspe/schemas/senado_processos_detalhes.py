@@ -1,8 +1,8 @@
 """Schemas dos detalhes, documentos, emendas, relatorias e prazos dos processos do Senado.
 
-Servem a ``raspe.senado_processos_detalhes()``, ``raspe.senado_documentos()``,
-``raspe.senado_emendas()``, ``raspe.senado_relatorias()`` e ``raspe.senado_prazos()``.
-As tabelas se cruzam pelo processo: ``id`` em ``raspe.senado_processos()`` e nos
+Servem a ``senado.processos_detalhes()``, ``senado.documentos()``,
+``senado.emendas()``, ``senado.relatorias()`` e ``senado.prazos()``.
+As tabelas se cruzam pelo processo: ``id`` em ``senado.processos()`` e nos
 detalhes, ``id_processo`` nas demais. As rotas são as novas da API, em JSON com
 tipos: os valores vêm como a API os escreve, inclusive ``"Sim"``/``"Não"``.
 """
@@ -13,7 +13,7 @@ from pydantic import Field, ValidationInfo, field_validator
 
 from .base import Dia, InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, TextoMaiusculo, campo_de_ids
 
-_PROCESSO = "Processo (o `id` de `raspe.senado_processos()`)."
+_PROCESSO = "Processo (o `id` de `senado.processos()`)."
 _AUTOR = "Código do senador autor (`codigo_parlamentar` nas listas de senadores)."
 _MATERIA = "Código da matéria no sistema anterior do Senado (MATE)."
 _COLEGIADO = "Código do colegiado (comissão ou Plenário; 34 é a CCJ)."
@@ -80,7 +80,7 @@ class InputSenadoEmendas(_DoProcesso, IntervaloDatasMixin):
 
     id_emenda: int | list[int] | None = campo_de_ids("Emenda (o `id` desta tabela).", 9478466)
     id_documento: int | list[int] | None = campo_de_ids(
-        "Documento da emenda (`id_documento_emenda`, o `id` de `raspe.senado_documentos()`).", 9478464
+        "Documento da emenda (`id_documento_emenda`, o `id` de `senado.documentos()`).", 9478464
     )
     id_autor: int | list[int] | None = campo_de_ids(_AUTOR, 5672)
 
@@ -243,7 +243,7 @@ class OutputSenadoProcessosDetalhes(OutputRaiz):
         default=None, description="Assunto específico.", examples=["Organização político-administrativa do Estado"],
     )
     documento_id: int = Field(
-        description="Documento inicial (o `id` de `raspe.senado_documentos()`).", examples=[1392565],
+        description="Documento inicial (o `id` de `senado.documentos()`).", examples=[1392565],
     )
     documento_sigla_tipo: str = Field(description="Sigla do tipo do documento inicial.", examples=["PROJETO_RESOLUCAO"])
     documento_tipo: str = Field(description="Tipo do documento inicial.", examples=["Projeto de Resolução"])
@@ -674,7 +674,7 @@ class OutputSenadoEmendas(OutputRaiz):
     sigla_colegiado: str = Field(description="Sigla do colegiado.", examples=["CCJ"])
     nome_colegiado: str = Field(description="Colegiado.", examples=["Plenário do Senado Federal"])
     id_documento_emenda: int = Field(
-        description="Documento da emenda (o `id` de `raspe.senado_documentos()`).", examples=[9838038],
+        description="Documento da emenda (o `id` de `senado.documentos()`).", examples=[9838038],
     )
     descricao_documento_emenda: str | None = Field(
         default=None, description="Descrição do documento.", examples=["Emenda  ao PL 182/2024 - Setores Estratégicos"],

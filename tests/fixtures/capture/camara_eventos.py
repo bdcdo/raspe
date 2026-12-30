@@ -1,15 +1,15 @@
 """Script ad-hoc para capturar samples dos eventos da Câmara (API de Dados Abertos).
 
-Cobre ``raspe.camara_eventos()``, ``camara_eventos_detalhes()``,
-``camara_eventos_deputados()``, ``camara_eventos_orgaos()`` e
-``camara_eventos_pauta()``. Faz requisições reais, fora do CI, a partir da raiz do
+Cobre ``camara.eventos()``, ``camara.eventos_detalhes()``,
+``camara.eventos_deputados()``, ``camara.eventos_orgaos()`` e
+``camara.eventos_pauta()``. Faz requisições reais, fora do CI, a partir da raiz do
 repositório:
 
     uv run python -m tests.fixtures.capture.camara_eventos
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.camara_eventos --saida "$saida"
 
-Sem ``--saida``, os samples vão para ``tests/camara_eventos/samples/<fábrica>/`` e
+Sem ``--saida``, os samples vão para ``tests/camara_eventos/samples/<tabela>/`` e
 sobrescrevem os commitados.
 
 O sample guarda só o corpo. Os totais do header ``X-Total-Count`` (vínculos entre

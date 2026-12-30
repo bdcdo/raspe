@@ -14,6 +14,7 @@ from .base import (
     OutputBase,
     OutputRaiz,
     PaginasMixin,
+    PesquisaComOperadoresMixin,
     PesquisaNavegadorMixin,
     PesquisaObrigatoriaMixin,
     PesquisaOpcionalMixin,
@@ -111,9 +112,11 @@ from .camara_votacoes import (
     OutputCamaraVotos,
 )
 from .capes import InputCapes, OutputCapes
+from .carf import InputCarf, InputCarfInteiroTeor, OutputCarf, OutputCarfInteiroTeor
 from .cfm import InputCFM, OutputCFM
 from .corteidh import InputCorteIDH, OutputCorteIDH
 from .datalegis import InputDatalegis, OutputDatalegis
+from .drj import InputDRJ, OutputDRJ
 from .folha import InputFolha, OutputFolha
 from .ipea import InputIpea, OutputIpea
 from .nyt import InputNYT, OutputNYT
@@ -399,7 +402,10 @@ __all__ = [
     "InputCamaraProposicoes",
     "InputCamaraVotacoes",
     "InputCapes",
+    "InputCarf",
+    "InputCarfInteiroTeor",
     "InputCorteIDH",
+    "InputDRJ",
     "InputDatalegis",
     "InputFolha",
     "InputIpea",
@@ -533,7 +539,10 @@ __all__ = [
     "OutputCamaraVotacoesDetalhes",
     "OutputCamaraVotos",
     "OutputCapes",
+    "OutputCarf",
+    "OutputCarfInteiroTeor",
     "OutputCorteIDH",
+    "OutputDRJ",
     "OutputDatalegis",
     "OutputFolha",
     "OutputIpea",
@@ -672,6 +681,7 @@ __all__ = [
     "OutputSenadoVotacoes",
     "OutputSenadoVotacoesComissao",
     "PaginasMixin",
+    "PesquisaComOperadoresMixin",
     "PesquisaNavegadorMixin",
     "PesquisaObrigatoriaMixin",
     "PesquisaOpcionalMixin",

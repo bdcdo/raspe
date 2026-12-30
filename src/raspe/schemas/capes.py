@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.capes().raspar()``: metadados do Portal de Periódicos da CAPES."""
+"""Schemas de ``capes.periodicos()``: metadados do Portal de Periódicos da CAPES."""
 
 from pydantic import Field
 

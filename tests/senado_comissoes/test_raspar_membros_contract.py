@@ -1,4 +1,4 @@
-"""Contratos offline de ``raspe.senado_comissoes_membros()`` e ``raspe.senado_comissoes_mistas_membros()``.
+"""Contratos offline de ``senado.comissoes_membros()`` e ``senado.comissoes_mistas_membros()``.
 
 Samples reais, de ``tests/fixtures/capture/senado_comissoes.py``.
 """

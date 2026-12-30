@@ -2,12 +2,12 @@
 
 Cinco tabelas, que se cruzam pelo código do pronunciamento (``codigo_pronunciamento``):
 
-- ``raspe.senado_discursos()``: os pronunciamentos das sessões de um período, de
+- ``senado.discursos()``: os pronunciamentos das sessões de um período, de
   senadores e de autores externos, uma linha por pronunciamento, com a sessão;
-- ``raspe.senado_senadores_discursos()``: os pronunciamentos de senadores;
-- ``raspe.senado_senadores_apartes()``: os apartes que senadores fizeram, com o orador aparteado;
-- ``raspe.senado_discursos_texto()``: o texto integral de pronunciamentos;
-- ``raspe.senado_discursos_arquivo()``: o mesmo texto no arquivo formatado (DOCX ou RTF).
+- ``senado.senadores_discursos()``: os pronunciamentos de senadores;
+- ``senado.senadores_apartes()``: os apartes que senadores fizeram, com o orador aparteado;
+- ``senado.discursos_texto()``: o texto integral de pronunciamentos;
+- ``senado.discursos_arquivo()``: o mesmo texto no arquivo formatado (DOCX ou RTF).
 
 Regras da API, vistas ao vivo em 2026-12-24 (5672 é Alan Rick, 825 é Paulo Paim):
 
@@ -40,16 +40,15 @@ Regras da API, vistas ao vivo em 2026-12-24 (5672 é Alan Rick, 825 é Paulo Pai
 
 Exemplo:
     >>> import raspe
-    >>> discursos = raspe.senado_discursos().raspar(data_inicio="2024-11-01", data_fim="2024-11-30")
-    >>> textos = raspe.senado_discursos_texto().raspar(codigo_pronunciamento=list(discursos["codigo_pronunciamento"]))
+    >>> senado = raspe.scraper("senado")
+    >>> discursos = senado.discursos(data_inicio="2024-11-01", data_fim="2024-11-30")
+    >>> textos = senado.discursos_texto(codigo_pronunciamento=list(discursos["codigo_pronunciamento"]))
 """
-
-from typing import Any, Literal
 
 import pandas as pd
 import requests
 
-from ..api_scraper import AAAAMMDD, FILTROS_DE_DATA, Rota, SenadoAPIScraper
+from ..api_scraper import AAAAMMDD, FILTROS_DE_DATA, DocumentoPorId, Rota, SenadoAPIScraper
 from ..corpo_json import TRECHO
 from ..exceptions import APIError
 from ..schemas.senado_discursos import (
@@ -120,11 +119,8 @@ class ScraperSenadoSenadoresApartes(SenadoAPIScraper):
     rotas = {'id_senador': Rota("/senador/{id}/apartes", filtros=_FILTROS_SENADOR, formato_data=AAAAMMDD)}
 
 
-class _PorPronunciamento(SenadoAPIScraper):
-    """Base das tabelas de um documento por pronunciamento, que guardam a linha do que a API não tem.
-
-    A resposta não é JSON, e a página vai gravada como ``.html`` (o tipo que a base conhece além de JSON).
-    """
+class _PorPronunciamento(DocumentoPorId, SenadoAPIScraper):
+    """Base das tabelas de um documento por pronunciamento."""
 
     aceita: str  # O Accept do pedido.
     tipo_esperado: str  # Começo do Content-Type do documento.
@@ -134,10 +130,6 @@ class _PorPronunciamento(SenadoAPIScraper):
     def __init__(self, debug: bool = True):
         super().__init__(debug)
         self.session.headers.update({"Accept": self.aceita})
-
-    @property
-    def type(self) -> Literal['JSON', 'HTML']:
-        return 'HTML'
 
     def _e_o_documento(self, r0: requests.Response) -> bool:
         """Diz se a resposta traz o documento, pelo Content-Type."""
@@ -165,20 +157,6 @@ class _PorPronunciamento(SenadoAPIScraper):
             )
         return 1
 
-    def _coletar(self, **kwargs: Any) -> pd.DataFrame:
-        """Coleta o documento de um pronunciamento; o 404 dá a linha com as demais colunas nulas.
-
-        Args:
-            **kwargs: Parâmetros já validados, com um código só.
-
-        Returns:
-            pd.DataFrame: Uma linha.
-        """
-        df = super()._coletar(**kwargs)
-        if not df.empty:
-            return df
-        return self._com_ids(pd.DataFrame([dict.fromkeys(self.colunas)]), kwargs)
-
 
 class ScraperSenadoDiscursosTexto(_PorPronunciamento):
     """Texto integral de pronunciamentos (``/discurso/texto-integral/{codigo}``), uma linha por pronunciamento.
@@ -196,8 +174,12 @@ class ScraperSenadoDiscursosTexto(_PorPronunciamento):
     tipo_esperado = "text/plain"
     documento = "texto puro"
 
+    def _gravar_pagina(self, r: requests.Response, arquivo: str) -> None:
+        """Grava o texto já decodificado, e não os bytes: um byte inválido na resposta não perde o texto."""
+        super(DocumentoPorId, self)._gravar_pagina(r, arquivo)
+
     def _parse_page(self, path: str) -> pd.DataFrame:
-        """O texto da página inteiro, com as quebras de linha como LF (a página foi gravada no formato do sistema)."""
+        """O texto da página inteiro, com as quebras de linha como LF."""
         with open(path, encoding="utf-8") as arquivo:
             return pd.DataFrame({'texto': [arquivo.read()]}, columns=self.colunas)
 
@@ -225,11 +207,6 @@ class ScraperSenadoDiscursosArquivo(_PorPronunciamento):
     def _e_o_documento(self, r0: requests.Response) -> bool:
         """Além do tipo, exige corpo: arquivo vazio não é DOCX nem RTF."""
         return super()._e_o_documento(r0) and bool(r0.content)
-
-    def _gravar_pagina(self, r: requests.Response, arquivo: str) -> None:
-        """Grava os bytes da resposta, sem decodificar."""
-        with open(arquivo, "wb") as pagina:
-            pagina.write(r.content)
 
     def _parse_page(self, path: str) -> pd.DataFrame:
         """O arquivo inteiro numa linha, com o formato visto nos primeiros bytes."""

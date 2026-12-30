@@ -2,11 +2,11 @@
 
 Três tabelas:
 
-- ``raspe.senado_notas_taquigraficas()``: o texto das notas, um quarto (o trecho de cerca de 4
+- ``senado.notas_taquigraficas()``: o texto das notas, um quarto (o trecho de cerca de 4
   minutos) por linha, com as falas do quarto em lista, pela sessão (``id_sessao``) ou pela
   reunião (``id_reuniao``).
-- ``raspe.senado_videos()``: os trechos de vídeo e áudio, um por fala, pela sessão ou pela reunião.
-- ``raspe.senado_reunioes_notas()``: se a reunião tem notas taquigráficas, com o endereço da
+- ``senado.videos()``: os trechos de vídeo e áudio, um por fala, pela sessão ou pela reunião.
+- ``senado.reunioes_notas()``: se a reunião tem notas taquigráficas, com o endereço da
   página delas, pela reunião.
 
 Regras da API, vistas em 2026-12-24:
@@ -64,7 +64,6 @@ class _PorEncontro(SenadoAPIScraper):
         """
         if r0.status_code == 404 and self._404_do_registro(r0):
             self._conferir_encontro()
-            self._total_esperado = None
             return 0
         return super()._find_n_pags(r0)
 

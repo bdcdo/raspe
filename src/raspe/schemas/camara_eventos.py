@@ -1,9 +1,9 @@
 """Schemas dos eventos da Câmara (sessões, reuniões, audiências...) na API de Dados Abertos.
 
-Servem a ``raspe.camara_eventos()`` (a lista, por período, deputado ou órgão),
-``camara_eventos_detalhes()``, ``camara_eventos_deputados()``,
-``camara_eventos_orgaos()`` e ``camara_eventos_pauta()``. O ``id`` da lista é o
-``id_evento`` das demais e o de ``raspe.camara_votacoes(id_evento=...)``.
+Servem a ``camara.eventos()`` (a lista, por período, deputado ou órgão),
+``camara.eventos_detalhes()``, ``camara.eventos_deputados()``,
+``camara.eventos_orgaos()`` e ``camara.eventos_pauta()``. O ``id`` da lista é o
+``id_evento`` das demais e o de ``camara.votacoes(id_evento=...)``.
 """
 
 from typing import Any
@@ -34,10 +34,10 @@ class InputCamaraEventos(IntervaloDatasMixin):
     """
 
     id_deputado: int | list[int] | None = campo_de_ids(
-        "Deputado: os eventos de que ele participou, como o `id` de `raspe.camara_deputados()`.", 74041
+        "Deputado: os eventos de que ele participou, como o `id` de `camara.deputados()`.", 74041
     )
     id_orgao: int | list[int] | None = campo_de_ids(
-        "Órgão: os eventos dele, como o `id` de `raspe.camara_orgaos()`.", 2003
+        "Órgão: os eventos dele, como o `id` de `camara.orgaos()`.", 2003
     )
     cod_tipo_evento: int | None = _codigo(
         "Código do tipo de evento (110 é sessão deliberativa, 120 é audiência pública), da lista em "
@@ -60,7 +60,7 @@ class InputCamaraPorEvento(InputBase):
     """Parâmetros de ``raspar()`` nas tabelas de um evento (detalhes, deputados, órgãos, pauta)."""
 
     id_evento: int | list[int] = campo_de_ids(
-        "Identificador do evento, como o `id` de `raspe.camara_eventos()`.", 72163, obrigatorio=True
+        "Identificador do evento, como o `id` de `camara.eventos()`.", 72163, obrigatorio=True
     )
 
 
@@ -121,7 +121,7 @@ class OutputCamaraEventos(_Evento, _BuscaDeEventos):
     """
 
     orgao_id: int | None = Field(
-        description="Órgão que promove o evento, o `id` de `raspe.camara_orgaos()`; nulo se o evento vier sem órgão.",
+        description="Órgão que promove o evento, o `id` de `camara.orgaos()`; nulo se o evento vier sem órgão.",
         examples=[2003],
     )
     orgao_uri: str | None = Field(description="Endereço do órgão na API.", examples=[f"{API_CAMARA}/orgaos/2003"])
@@ -145,7 +145,7 @@ class OutputCamaraEventosDetalhes(_Evento, _PorEvento):
         description=(
             "Órgãos que promovem o evento, cada um com `id`, `uri`, `sigla`, `nome`, `apelido`, `codTipoOrgao`, "
             "`tipoOrgao`, `nomePublicacao` e `nomeResumido`. A API às vezes repete o órgão; a lista sem repetição "
-            "está em `raspe.camara_eventos_orgaos()`."
+            "está em `camara.eventos_orgaos()`."
         ),
         examples=[[{
             "id": 537870, "uri": f"{API_CAMARA}/orgaos/537870", "sigla": "CMULHER", "nome": _CMULHER,
@@ -200,7 +200,7 @@ class OutputCamaraEventosPauta(_PorEvento):
         description="Data e hora da apresentação, ou nulo.", examples=["2022-05-25T16:20"]
     )
     relator_id: int | None = Field(
-        description="Relator, o `id` de `raspe.camara_deputados()`; nulo sem relator.", examples=[178963]
+        description="Relator, o `id` de `camara.deputados()`; nulo sem relator.", examples=[178963]
     )
     relator_uri: str | None = Field(
         description="Endereço do relator na API.", examples=[f"{API_CAMARA}/deputados/178963"]

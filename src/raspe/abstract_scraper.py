@@ -27,7 +27,8 @@ from raspe.utils import nivel_de_pilha_fora_do_pacote, normalizar_quebras_de_lin
 # Como dividir uma busca que passa do teto da fonte, no aviso de _avisar_teto.
 _DICA_PADRAO = "por período, por exemplo"
 
-# Parâmetros que trazem o termo buscado, para a coluna termo_busca (vale o primeiro dos kwargs).
+# Parâmetros que podem trazer o termo buscado, para a coluna termo_busca. Vale o primeiro desta ordem:
+# na fonte com ``pesquisa``, os demais são filtros como outros quaisquer (o assunto de um ato).
 _PARAMETROS_DO_TERMO = ('pesquisa', 'assunto', 'termo', 'q', 'query')
 
 # Fora da classe porque, dentro dela, o nome 'type' é a propriedade abstrata
@@ -162,11 +163,14 @@ class AbstractScraper(ABC):
         schema_saida: Schema pydantic das colunas do DataFrame de ``raspar()``,
             conferido no fim de :meth:`raspar`. Com ele, ``colunas`` sai do
             schema (``OutputXx.colunas_da_fonte()``) e não precisa ser declarado.
+        metodo_publico: Método com que o usuário chama a coleta (``camara.votos()``), para as mensagens
+            de erro. Quem o preenche é o :class:`raspe.orgao.Orgao`.
     """
 
     colunas: ClassVar[list[str]] = []
     schema_entrada: ClassVar[_SchemaEntrada] = None
     schema_saida: ClassVar[_SchemaSaida] = None
+    metodo_publico: str | None = None
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Tira ``colunas`` do ``schema_saida``, quando a subclasse não as declara."""
@@ -189,6 +193,11 @@ class AbstractScraper(ABC):
     def type(self) -> Literal['JSON', 'HTML', 'CSV', 'ICS']:
         """Tipo de arquivo de dados baixados ('JSON', 'HTML', 'CSV' ou 'ICS'), a extensão das páginas gravadas."""
         ...
+
+    @property
+    def _metodo(self) -> str:
+        """Nome da coleta nas mensagens de erro: o que o usuário chamou, ou ``ScraperX.raspar()``."""
+        return self.metodo_publico or f"{type(self).__name__}.raspar()"
 
     def _start_logger(self) -> None:
         """Configura o logger para o scraper.
@@ -224,7 +233,7 @@ class AbstractScraper(ABC):
         """
         if self.schema_entrada is None:
             return dict(kwargs)
-        return validar_entrada(self.schema_entrada, dict(kwargs), metodo=f"{type(self).__name__}.raspar()")
+        return validar_entrada(self.schema_entrada, dict(kwargs), metodo=self._metodo)
 
     def _create_download_dir(self) -> str:
         """Cria um diretório novo para os arquivos baixados de uma busca.
@@ -523,6 +532,7 @@ class AbstractScraper(ABC):
                 HTTP sem ``schema_entrada``.
             RateLimitError: Nos raspadores HTTP, se alguma requisição esbarrar em
                 rate limit (429) persistente.
+            CaptchaError: Se o portal pedir captcha, nos raspadores que detectam isso.
             APIError: Nos raspadores HTTP, se alguma requisição esbarrar em erro de
                 servidor (5xx) persistente.
             requests.RequestException: Nos raspadores HTTP, se uma página falhar
@@ -536,12 +546,12 @@ class AbstractScraper(ABC):
             UserWarning: Se parte das páginas baixadas não render linhas. Nos
                 raspadores HTTP, também no modo lista, quando parte dos valores
                 falha: os que deram certo voltam no resultado; se todos falharem,
-                o primeiro erro sobe.
+                sobe o do bloqueio (429 ou captcha) ou, sem ele, o primeiro.
         """
         kwargs = self._validar_parametros(**kwargs)
         resultado = normalizar_quebras_de_linha(self._raspar(**kwargs))
         if self.schema_saida is not None:
-            resultado = conferir_saida(resultado, self.schema_saida, metodo=f"{type(self).__name__}.raspar()")
+            resultado = conferir_saida(resultado, self.schema_saida, metodo=self._metodo)
         self._avisar_sobre(resultado, kwargs)
         return resultado
 
@@ -587,7 +597,7 @@ class AbstractScraper(ABC):
         """
         result = self._coletar(**kwargs)
 
-        termo_param = next((k for k in kwargs if k in _PARAMETROS_DO_TERMO), None)
+        termo_param = next((nome for nome in _PARAMETROS_DO_TERMO if nome in kwargs), None)
         if termo_param and self._com_termo_busca():
             termo_busca = str(kwargs[termo_param])
             result = result.assign(termo_busca=termo_busca)

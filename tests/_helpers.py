@@ -5,6 +5,7 @@ e versionados em `tests/<scraper>/samples/`. Usados pelos contratos offline
 com `responses`.
 """
 
+import csv
 import json
 from collections.abc import Sequence
 from contextlib import asynccontextmanager
@@ -22,6 +23,7 @@ from responses import matchers
 from raspe.api_scraper import APIScraper
 from raspe.playwright_scraper import PlaywrightScraper
 from raspe.schemas.documentacao import descobrir_raspadores
+from raspe.utils import ARQUIVOS_CAMARA
 
 P = TypeVar("P", bound=PlaywrightScraper)
 
@@ -181,6 +183,18 @@ def _registrar_amostra(
         headers=headers,
         match=[matchers.query_param_matcher(params), *extras],
     )
+
+
+def registrar_csv_camara(arquivo: str, linhas: list[dict[str, Any]], ano: int) -> None:
+    """Registra no ``responses`` um arquivo anual da Câmara, no formato dela (``;``, tudo entre aspas, BOM).
+
+    Args:
+        arquivo: Nome do arquivo, como em ``camara.arquivos()``.
+        linhas: As linhas, com os nomes de coluna do arquivo real.
+        ano: Ano do arquivo.
+    """
+    corpo = pd.DataFrame(linhas).to_csv(sep=";", index=False, quoting=csv.QUOTE_ALL).encode("utf-8-sig")
+    responses.add(responses.GET, f"{ARQUIVOS_CAMARA}/{arquivo}/csv/{arquivo}-{ano}.csv", body=corpo)
 
 
 def registrar_404_camara(url: str) -> None:

@@ -1,4 +1,4 @@
-"""Contratos offline de ``raspe.camara_votacoes()``.
+"""Contratos offline de ``camara.votacoes()``.
 
 Samples reais, de ``tests/fixtures/capture/camara_votacoes.py``.
 """
@@ -241,7 +241,7 @@ class TestConferencia:
         _registrar("/orgaos/2003/votacoes", "page_01", 199, **_janela("2023-05-01", "2023-06-01", 1))
         _registrar("/orgaos/2003/votacoes", "page_02", 199, **_janela("2023-05-01", "2023-06-01", 2))
 
-        with pytest.warns(UserWarning, match="a API informou 199 registros .* as páginas trouxeram 198"):
+        with pytest.warns(UserWarning, match="a fonte informou 199 registros em .*, e vieram 198"):
             df = scraper.raspar(id_orgao=2003, data_inicio="2023-05-01", data_fim="2023-05-31")
 
         assert len(df) == 198
@@ -253,7 +253,7 @@ class TestConferencia:
         _registrar("/orgaos/2003/votacoes", "page_01", 200, **_janela("2023-05-01", "2023-06-01", 1))
         _registrar("/orgaos/2003/votacoes", "page_01", 200, **_janela("2023-05-01", "2023-06-01", 2))
 
-        with pytest.warns(UserWarning, match="a API informou 200 registros .* as páginas trouxeram 100"):
+        with pytest.warns(UserWarning, match="a fonte informou 200 registros em .*, e vieram 100"):
             df = scraper.raspar(id_orgao=2003, data_inicio="2023-05-01", data_fim="2023-05-31")
 
         assert len(df) == 100 and df["id"].is_unique

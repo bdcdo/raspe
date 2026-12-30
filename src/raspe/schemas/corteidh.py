@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.corteidh().raspar()``: casos da Corte Interamericana com supervisão de cumprimento."""
+"""Schemas de ``corteidh.casos()``: casos da Corte Interamericana com supervisão de cumprimento."""
 
 from typing import Any, Literal
 

@@ -1,0 +1,569 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:a4j="http://richfaces.org/a4j" xmlns:rich="http://richfaces.org/rich"><head>
+<meta content="IE=9" http-equiv="X-UA-Compatible"/>
+<meta content="text/html; charset=utf-8" http-equiv="content-type"/><link href="/consultaweb/javax.faces.resource/theme.css.jsf?ln=primefaces-aristo" rel="stylesheet" type="text/css"/><link href="/consultaweb/javax.faces.resource/primefaces.css.jsf;jsessionid=zTYUHWGwQhyWSJb9tc0yU+Zi?ln=primefaces" rel="stylesheet" type="text/css"/><link href="/consultaweb/javax.faces.resource/watermark/watermark.css.jsf;jsessionid=zTYUHWGwQhyWSJb9tc0yU+Zi?ln=primefaces" rel="stylesheet" type="text/css"/>
+<title>Suite de Aplicativos RFB
+	</title>
+
+<link href="/consultaweb/resources/styles/framework/libraries.css" media="all" rel="stylesheet" type="text/css"/>
+<link href="/consultaweb/resources/styles/framework/template.css" media="all" rel="stylesheet" type="text/css"/>
+<link href="/consultaweb/resources/styles/framework/grids.css" media="all" rel="stylesheet" type="text/css"/>
+<link href="/consultaweb/resources/styles/framework/mod.css" media="all" rel="stylesheet" type="text/css"/>
+
+<link href="/consultaweb/resources/styles/ui-estruturas.css" media="all" rel="stylesheet" type="text/css"/>
+<link href="/consultaweb/resources/styles/ui-menu-decisoes.css" media="all" rel="stylesheet" type="text/css"/>
+<link href="/consultaweb/resources/styles/ui-elementos.css" media="all" rel="stylesheet" type="text/css"/>
+<link href="/consultaweb/resources/styles/ui-componentes-rf.css" media="all" rel="stylesheet" type="text/css"/>
+<link href="/consultaweb/resources/styles/ui-componentes-pf.css" media="all" rel="stylesheet" type="text/css"/>
+<link href="/consultaweb/resources/styles/portal.css" media="all" rel="stylesheet" type="text/css"/>
+<link href="/consultaweb/resources/styles/ui-sistema-normas.css?versao=20181010-1000" media="all" rel="stylesheet" type="text/css"/>
+
+
+
+</head><body>
+<rich:jquery rendered="false"></rich:jquery>
+<div class="page liquid">
+<form accept-charset="UTF-8" action="/consultaweb/index.jsf;jsessionid=zTYUHWGwQhyWSJb9tc0yU+Zi" class="mainBodyForm" enctype="application/x-www-form-urlencoded" id="formPrincipal" method="post" name="formPrincipal" onkeypress="return event.keyCode != 13;">
+<input name="formPrincipal" type="hidden" value="formPrincipal"/>
+<div style="background-color: #FFFFFF; margin-right: 50px"><a href="#" onclick="mojarra.jsfcljs(document.getElementById('formPrincipal'),{'formPrincipal:j_idt10':'formPrincipal:j_idt10'},'');return false">
+<img border="0" src="images/layout_rfb/tituloNormasInternet.png"/></a>
+<img align="right" border="0" src="images/layout_rfb/menu_canto_direito.png"/>
+</div>
+<div class="body" id="mainBodyContainer"><div aria-live="polite" class="ui-messages ui-widget" id="formPrincipal:messages"></div>
+<div class="line">
+<div class="unit unitGroup noBorder" style="ESTILO_NAO_DEFINIDO"><button class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only botaoSelecaoPesquisa" id="formPrincipal:btnUnidade" name="formPrincipal:btnUnidade" onclick="dialogUnidade.show();PrimeFaces.ab({source:'formPrincipal:btnUnidade'});return false;" type="submit"><span class="ui-button-text ui-c">Unidade</span></button><div class="ui-tooltip ui-widget ui-widget-content ui-shadow ui-corner-all" id="formPrincipal:ttpUnidade">Escolha as unidades a serem consideradas</div>
+</div>
+
+					  
+
+					
+
+	<div class="unit unitGroup noBorder" style="ESTILO_NAO_DEFINIDO"><input class="pesquisaRFBPreenchida bordaCaixaTexto" id="formPrincipal:inpTextoPesquisavel" name="formPrincipal:inpTextoPesquisavel" onkeypress="if (event.keyCode == 13) { document.getElementById('formPrincipal:btnPesq').click();return false; }" style="width:500px;border-radius:0px;" title="Pesquisa Textual: " type="text"/>
+</div>
+<div class="unit unitGroup noBorder" style="ESTILO_NAO_DEFINIDO"><span class="pesquisaRFB" style="margin-left: 30px; margin-right: 9px;">Núm. do ato:</span><input class="pesquisaRFBPreenchida bordaCaixaTexto" id="formPrincipal:numeroAto" maxlength="15" name="formPrincipal:numeroAto" onkeypress="return keyPressNumeroAto(event);if (event.keyCode == 13) { document.getElementById('formPrincipal:btnPesq').click()};" onkeyup="tratarConteudoNumeroAtoKeyUp(event);" style="width:110px;border-radius:0px;text-align:center" type="text"/>
+</div>
+</div>
+<div class="line CLASSE_NAO_DEFINIDA" style="ESTILO_NAO_DEFINIDO">
+<div class="unit unitGroup noBorder" style="ESTILO_NAO_DEFINIDO"><button class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only botaoSelecaoPesquisa" id="formPrincipal:btnTipoAto" name="formPrincipal:btnTipoAto" onclick="dialogTipoAto.show();PrimeFaces.ab({source:'formPrincipal:btnTipoAto'});return false;" style="white-space:normal !important;" type="submit"><span class="ui-button-text ui-c">Tipo de ato</span></button><div class="ui-tooltip ui-widget ui-widget-content ui-shadow ui-corner-all" id="formPrincipal:ttpTipoAto">Escolha os tipos de ato a serem considerados</div>
+</div>
+<div class="unit unitGroup noBorder" style="ESTILO_NAO_DEFINIDO"><span class="pesquisaRFB" style="margin-right: 5px;">Data do ato:</span><span class="pesquisaDataRFBPreenchida" id="formPrincipal:dataAtoInicial"><input class="ui-inputfield ui-widget ui-state-default ui-corner-all" id="formPrincipal:dataAtoInicial_input" name="formPrincipal:dataAtoInicial_input" onkeypress="if (event.keyCode == 13) { document.getElementById('formPrincipal:btnPesq').click()};return(mascaraData(this,event))" type="text"/></span><span class="pesquisaRFB">a </span><span class="pesquisaDataRFBPreenchida" id="formPrincipal:dataAtoFinal"><input class="ui-inputfield ui-widget ui-state-default ui-corner-all" id="formPrincipal:dataAtoFinal_input" name="formPrincipal:dataAtoFinal_input" onkeypress="if (event.keyCode == 13) { document.getElementById('formPrincipal:btnPesq').click()};return(mascaraData(this,event))" type="text"/></span>
+</div>
+<div class="unit unitGroup noBorder" style="ESTILO_NAO_DEFINIDO"><span class="pesquisaRFB" style="margin-left: 228px; margin-right: 5px;">Ano do ato:</span><input class="pesquisaRFBPreenchida bordaCaixaTexto" id="formPrincipal:anoAto" maxlength="4" name="formPrincipal:anoAto" onkeypress="return keyPressAnoAto(event);" style="width:110px;border-radius:0px;text-align:center" type="text"/>
+</div>
+</div>
+<div class="line CLASSE_NAO_DEFINIDA" style="ESTILO_NAO_DEFINIDO">
+<div class="unit unitGroup noBorder" style="ESTILO_NAO_DEFINIDO"><button class="ui-button ui-widget ui-state-default ui-corner-all ui-button-text-only botaoSelecaoPesquisa" id="formPrincipal:btnAssunto" name="formPrincipal:btnAssunto" onclick="dialogAssunto.show();PrimeFaces.ab({source:'formPrincipal:btnAssunto'});return false;" type="submit"><span class="ui-button-text ui-c">Assunto</span></button><div class="ui-tooltip ui-widget ui-widget-content ui-shadow ui-corner-all" id="formPrincipal:ttpAssunto">Escolha os assuntos a serem considerados</div>
+</div>
+<div class="unit unitGroup noBorder" style="ESTILO_NAO_DEFINIDO"><span class="styleAtualizar" id="formPrincipal:captchaPanel"></span>
+</div>
+<div class="unit unitGroup noBorder" style="ESTILO_NAO_DEFINIDO"><a aria-label="Pesquisar" class="ui-commandlink ui-widget" href="#" id="formPrincipal:btnPesq" onclick="PrimeFaces.ab({source:'formPrincipal:btnPesq',update:'formPrincipal:list formPrincipal:captchaPanel',oncomplete:function(xhr,status,args){reloadCaptcha('formPrincipal');;}});return false;" style="margin-left: 800px; vertical-align: top" title="Pesquisar"><img alt="" id="formPrincipal:j_idt56" src="images/layout_rfb/lupa.png;jsessionid=zTYUHWGwQhyWSJb9tc0yU+Zi" style="vertical-align: bottom"/></a><a href="#" id="formPrincipal:btnLimpar" onclick="mojarra.jsfcljs(document.getElementById('formPrincipal'),{'formPrincipal:btnLimpar':'formPrincipal:btnLimpar'},'');return false" style="margin-left: 5px; vertical-align: bottom"><img alt="" id="formPrincipal:j_idt57" src="images/layout_rfb/btn_limpar.png;jsessionid=zTYUHWGwQhyWSJb9tc0yU+Zi" style="vertical-align: bottom"/></a>
+</div>
+</div><div class="ui-datatable ui-widget dataGrid" id="formPrincipal:list"><div class="ui-datatable-header ui-widget-header ui-corner-top"><span class="styleAtualizar" id="formPrincipal:list:totalTxt">Total de atos localizados: </span></div><div class="ui-datatable-tablewrapper"><table role="grid"><thead id="formPrincipal:list_head"><tr role="row"><th class="ui-state-default ui-sortable-column" id="formPrincipal:list:j_idt61" role="columnheader" style="width:100px; white-space:normal !important;"><span>Tipo de ato</span><span class="ui-sortable-column-icon ui-icon ui-icon-carat-2-n-s"></span></th><th class="ui-state-default ui-sortable-column" id="formPrincipal:list:j_idt63" role="columnheader" style="width:100px; white-space:normal !important;"><span>Unidade</span><span class="ui-sortable-column-icon ui-icon ui-icon-carat-2-n-s"></span></th><th class="ui-state-default ui-sortable-column" id="formPrincipal:list:j_idt65" role="columnheader" style="width:100px; text-align:center; white-space:normal !important;"><span>Número do ato</span><span class="ui-sortable-column-icon ui-icon ui-icon-carat-2-n-s"></span></th><th class="ui-state-default ui-sortable-column" id="formPrincipal:list:j_idt67" role="columnheader" style="width:100px; white-space:normal !important;"><span>Data do ato</span><span class="ui-sortable-column-icon ui-icon ui-icon-carat-2-n-s"></span></th><th class="ui-state-default ui-filter-column" id="formPrincipal:list:j_idt69" role="columnheader" style="min-width:200px; max-width:300px; white-space:normal !important;"><span>Ementa</span><input autocomplete="off" class="ui-column-filter ui-inputfield ui-inputtext ui-widget ui-state-default ui-corner-all" id="formPrincipal:list:j_idt69:filter" name="formPrincipal:list:j_idt69:filter" value=""/></th></tr></thead><tfoot></tfoot><tbody class="ui-datatable-data ui-widget-content" id="formPrincipal:list_data"><tr class="ui-widget-content ui-datatable-empty-message"><td colspan="5">Ementas não encontradas. Refine os critérios de pesquisa.</td></tr></tbody></table></div><div class="ui-paginator ui-paginator-bottom ui-widget-header ui-corner-bottom" id="formPrincipal:list_paginator_bottom"><span class="ui-paginator-first ui-state-default ui-corner-all ui-state-disabled"><span class="ui-icon ui-icon-seek-first">p</span></span><span class="ui-paginator-prev ui-state-default ui-corner-all ui-state-disabled"><span class="ui-icon ui-icon-seek-prev">p</span></span><span class="ui-paginator-current">Resultados: 0-0 | Página 1/1</span><select class="ui-paginator-jtp-select ui-widget ui-state-default ui-corner-left" value="0"></select><span class="ui-paginator-next ui-state-default ui-corner-all ui-state-disabled"><span class="ui-icon ui-icon-seek-next">p</span></span><span class="ui-paginator-last ui-state-default ui-corner-all ui-state-disabled"><span class="ui-icon ui-icon-seek-end">p</span></span></div><input autocomplete="off" id="formPrincipal:list_selection" name="formPrincipal:list_selection" type="hidden" value=""/></div><div class="ui-panel ui-widget ui-widget-content ui-corner-all" id="formPrincipal:panelunidade" style="border:none"><div class="ui-panel-content ui-widget-content" id="formPrincipal:panelunidade_content"><div class="ui-dialog ui-widget ui-widget-content ui-overlay-hidden ui-corner-all ui-shadow menuSuspensoRFB" id="formPrincipal:idDialogUnidade"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span class="ui-dialog-title" id="formPrincipal:idDialogUnidade_title">Selecione a(s) unidade(s) desejada(s)</span><a class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" href="#"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content"><span class="pesquisaRFB">Filtro:</span><input class="pesquisaRFBFiltro bordaCaixaTexto" id="formPrincipal:filtroUnidade" maxlength="15" name="formPrincipal:filtroUnidade" onkeyup="PrimeFaces.ab({source:this,event:'keyup',process:'formPrincipal:filtroUnidade',update:'formPrincipal:painelListaUnidades formPrincipal:selectUnidade'}, arguments[1]);" style="width:100px;border-radius:0px" type="text" value=""/>
+<br/>
+<br/><div class="ui-scrollpanel ui-widget ui-widget-content ui-corner-all noBorder" id="formPrincipal:painelListaUnidades" style="width:600px;height:310px"><table id="formPrincipal:selectUnidade">
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:0" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="504||21600"/><label class="" for="formPrincipal:selectUnidade:0"> CEJUL/ENAJ - Centro de Julgamento de Penalidades Aduaneiras</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:1" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="501||21600"/><label class="" for="formPrincipal:selectUnidade:1"> CJ01 - 1ª Câmara Recursal do CEJUL</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:2" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="502||21600"/><label class="" for="formPrincipal:selectUnidade:2"> CJ02 - 2ª Câmara Recursal do CEJUL</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:3" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="503||21600"/><label class="" for="formPrincipal:selectUnidade:3"> CJ03 - 3ª Câmara Recursal do CEJUL</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:4" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="241||21801"/><label class="" for="formPrincipal:selectUnidade:4"> Coana - Coordenação-Geral de Administração Aduaneira</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:5" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="242||21601"/><label class="" for="formPrincipal:selectUnidade:5"> Cosit - Coordenação-Geral de Tributação</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:6" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="441||21603"/><label class="" for="formPrincipal:selectUnidade:6"> CR01 - 1ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:7" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="461||21603"/><label class="" for="formPrincipal:selectUnidade:7"> CR02 - 2ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:8" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="462||21603"/><label class="" for="formPrincipal:selectUnidade:8"> CR03 - 3ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:9" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="463||21603"/><label class="" for="formPrincipal:selectUnidade:9"> CR04 - 4ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:10" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="442||21603"/><label class="" for="formPrincipal:selectUnidade:10"> CR05 - 5ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:11" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="443||21603"/><label class="" for="formPrincipal:selectUnidade:11"> CR06 - 6ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:12" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="464||21603"/><label class="" for="formPrincipal:selectUnidade:12"> CR07 - 7ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:13" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="465||21603"/><label class="" for="formPrincipal:selectUnidade:13"> CR08 - 8ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:14" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="466||21603"/><label class="" for="formPrincipal:selectUnidade:14"> CR09 - 9ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:15" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="467||21603"/><label class="" for="formPrincipal:selectUnidade:15"> CR10 - 10ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:16" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="468||21603"/><label class="" for="formPrincipal:selectUnidade:16"> CR11 - 11ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:17" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="469||21603"/><label class="" for="formPrincipal:selectUnidade:17"> CR12 - 12ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:18" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="470||21603"/><label class="" for="formPrincipal:selectUnidade:18"> CR13 - 13ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:19" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="471||21603"/><label class="" for="formPrincipal:selectUnidade:19"> CR14 - 14ª Câmara Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:20" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="150||100100"/><label class="" for="formPrincipal:selectUnidade:20"> DIANA/SRRF01 - Divisão de Administração Aduaneira da 1ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:21" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="151||200100"/><label class="" for="formPrincipal:selectUnidade:21"> DIANA/SRRF02 - Divisão de Administração Aduaneira da 2ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:22" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="152||300100"/><label class="" for="formPrincipal:selectUnidade:22"> DIANA/SRRF03 - Divisão de Administração Aduaneira da 3ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:23" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="153||400100"/><label class="" for="formPrincipal:selectUnidade:23"> DIANA/SRRF04 - Divisão de Administração Aduaneira da 4ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:24" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="154||500100"/><label class="" for="formPrincipal:selectUnidade:24"> DIANA/SRRF05 - Divisão de Administração Aduaneira da 5ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:25" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="155||600100"/><label class="" for="formPrincipal:selectUnidade:25"> DIANA/SRRF06 - Divisão de Administração Aduaneira da 6ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:26" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="156||700100"/><label class="" for="formPrincipal:selectUnidade:26"> DIANA/SRRF07 - Divisão de Administração Aduaneira da 7ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:27" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="157||800100"/><label class="" for="formPrincipal:selectUnidade:27"> DIANA/SRRF08 - Divisão de Administração Aduaneira da 8ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:28" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="158||900100"/><label class="" for="formPrincipal:selectUnidade:28"> DIANA/SRRF09 - Divisão de Administração Aduaneira da 9ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:29" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="159||1000100"/><label class="" for="formPrincipal:selectUnidade:29"> DIANA/SRRF10 - Divisão de Administração Aduaneira da 10ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:30" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="140||100100"/><label class="" for="formPrincipal:selectUnidade:30"> DISIT/SRRF01 - Divisão de Tributação da 1ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:31" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="141||200100"/><label class="" for="formPrincipal:selectUnidade:31"> DISIT/SRRF02 - Divisão de Tributação da 2ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:32" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="142||300100"/><label class="" for="formPrincipal:selectUnidade:32"> DISIT/SRRF03 - Divisão de Tributação da 3ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:33" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="143||400100"/><label class="" for="formPrincipal:selectUnidade:33"> DISIT/SRRF04 - Divisão de Tributação da 4ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:34" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="144||500100"/><label class="" for="formPrincipal:selectUnidade:34"> DISIT/SRRF05 - Divisão de Tributação da 5ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:35" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="145||600100"/><label class="" for="formPrincipal:selectUnidade:35"> DISIT/SRRF06 - Divisão de Tributação da 6ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:36" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="146||700100"/><label class="" for="formPrincipal:selectUnidade:36"> DISIT/SRRF07 - Divisão de Tributação da 7ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:37" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="147||800100"/><label class="" for="formPrincipal:selectUnidade:37"> DISIT/SRRF08 - Divisão de Tributação da 8ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:38" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="148||900100"/><label class="" for="formPrincipal:selectUnidade:38"> DISIT/SRRF09 - Divisão de Tributação da 9ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:39" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="149||1000100"/><label class="" for="formPrincipal:selectUnidade:39"> DISIT/SRRF10 - Divisão de Tributação da 10ª Região Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:40" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="126||214000"/><label class="" for="formPrincipal:selectUnidade:40"> DRJ/BEL - Delegacia da Receita Federal do Brasil de Julgamento em Belém</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:41" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="127||614000"/><label class="" for="formPrincipal:selectUnidade:41"> DRJ/BHE - Delegacia da Receita Federal do Brasil de Julgamento em Belo Horizonte</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:42" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="134||114000"/><label class="" for="formPrincipal:selectUnidade:42"> DRJ/BSB - Delegacia da Receita Federal do Brasil de Julgamento em Brasília</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:43" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="135||144000"/><label class="" for="formPrincipal:selectUnidade:43"> DRJ/CGE - Delegacia da Receita Federal do Brasil de Julgamento em Campo Grande</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:44" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="129||10100"/><label class="" for="formPrincipal:selectUnidade:44"> DRJ/CPS - Delegacia da Receita Federal do Brasil de Julgamento em Campinas</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:45" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="130||914000"/><label class="" for="formPrincipal:selectUnidade:45"> DRJ/CTA - Delegacia da Receita Federal do Brasil de Julgamento em Curitiba</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:46" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="131||924000"/><label class="" for="formPrincipal:selectUnidade:46"> DRJ/FNS - Delegacia da Receita Federal do Brasil de Julgamento em Florianópolis</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:47" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="132||314000"/><label class="" for="formPrincipal:selectUnidade:47"> DRJ/FOR - Delegacia da Receita Federal do Brasil de Julgamento em Fortaleza</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:48" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="161||10100"/><label class="" for="formPrincipal:selectUnidade:48"> DRJ/FOZ - Delegacia da Receita Federal do Brasil de Julgamento em Foz do Iguaçu</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:49" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="133||614100"/><label class="" for="formPrincipal:selectUnidade:49"> DRJ/JFA - Delegacia da Receita Federal do Brasil de Julgamento em Juiz de Fora</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:50" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="160||10100"/><label class="" for="formPrincipal:selectUnidade:50"> DRJ/MNS - Delegacia da Receita Federal do Brasil de Julgamento em Manaus</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:51" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="128||1014000"/><label class="" for="formPrincipal:selectUnidade:51"> DRJ/POA - Delegacia da Receita Federal do Brasil de Julgamento em Porto Alegre</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:52" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="136||414000"/><label class="" for="formPrincipal:selectUnidade:52"> DRJ/REC - Delegacia da Receita Federal do Brasil de Julgamento em Recife</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:53" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="122||714100"/><label class="" for="formPrincipal:selectUnidade:53"> DRJ/RJO - Delegacia da Receita Federal do Brasil de Julgamento em Rio de Janeiro</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:54" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="137||814300"/><label class="" for="formPrincipal:selectUnidade:54"> DRJ/RPO - Delegacia da Receita Federal do Brasil de Julgamento em Ribeirão Preto</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:55" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="138||514000"/><label class="" for="formPrincipal:selectUnidade:55"> DRJ/SDR - Delegacia da Receita Federal do Brasil de Julgamento em Salvador</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:56" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="123||814100"/><label class="" for="formPrincipal:selectUnidade:56"> DRJ/SPO - Delegacia da Receita Federal do Brasil de Julgamento em São Paulo</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:57" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="139||10100"/><label class="" for="formPrincipal:selectUnidade:57"> DRJ/STM - Delegacia da Receita Federal do Brasil de Julgamento em Santa Maria</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:58" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="341||114000"/><label class="" for="formPrincipal:selectUnidade:58"> DRJ01 - Delegacia de Julgamento da Receita Federal do Brasil 01</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:59" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="361||214000"/><label class="" for="formPrincipal:selectUnidade:59"> DRJ02 - Delegacia de Julgamento da Receita Federal do Brasil 02</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:60" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="381||314000"/><label class="" for="formPrincipal:selectUnidade:60"> DRJ03 - Delegacia de Julgamento da Receita Federal do Brasil 03</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:61" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="401||414000"/><label class="" for="formPrincipal:selectUnidade:61"> DRJ04 - Delegacia de Julgamento da Receita Federal do Brasil 04</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:62" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="382||514000"/><label class="" for="formPrincipal:selectUnidade:62"> DRJ05 - Delegacia de Julgamento da Receita Federal do Brasil 05</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:63" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="402||614000"/><label class="" for="formPrincipal:selectUnidade:63"> DRJ06 - Delegacia de Julgamento da Receita Federal do Brasil 06</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:64" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="421||714100"/><label class="" for="formPrincipal:selectUnidade:64"> DRJ07 - Delegacia de Julgamento da Receita Federal do Brasil 07</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:65" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="403||814100"/><label class="" for="formPrincipal:selectUnidade:65"> DRJ08 - Delegacia de Julgamento da Receita Federal do Brasil 08</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:66" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="422||914000"/><label class="" for="formPrincipal:selectUnidade:66"> DRJ09 - Delegacia de Julgamento da Receita Federal do Brasil 09</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:67" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="383||1014000"/><label class="" for="formPrincipal:selectUnidade:67"> DRJ10 - Delegacia de Julgamento da Receita Federal do Brasil 10</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:68" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="481||21603"/><label class="" for="formPrincipal:selectUnidade:68"> TR01 - 1ª Turma Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:69" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="482||21603"/><label class="" for="formPrincipal:selectUnidade:69"> TR02 - 2ª Turma Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:70" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="483||21603"/><label class="" for="formPrincipal:selectUnidade:70"> TR03 - 3ª Turma Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:71" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="484||21603"/><label class="" for="formPrincipal:selectUnidade:71"> TR04 - 4ª Turma Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:72" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="485||21603"/><label class="" for="formPrincipal:selectUnidade:72"> TR05 - 5ª Turma Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:73" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="486||21603"/><label class="" for="formPrincipal:selectUnidade:73"> TR06 - 6ª Turma Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:74" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="487||21603"/><label class="" for="formPrincipal:selectUnidade:74"> TR07 - 7ª Turma Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:75" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="488||21603"/><label class="" for="formPrincipal:selectUnidade:75"> TR08 - 8ª Turma Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:76" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="489||21603"/><label class="" for="formPrincipal:selectUnidade:76"> TR09 - 9ª Turma Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:77" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="490||21603"/><label class="" for="formPrincipal:selectUnidade:77"> TR10 - 10ª Turma Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:78" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="491||21603"/><label class="" for="formPrincipal:selectUnidade:78"> TR11 - 11ª Turma Recursal de DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectUnidade:79" name="formPrincipal:selectUnidade" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="492||21603"/><label class="" for="formPrincipal:selectUnidade:79"> TR12 - 12ª Turma Recursal de DRJ</label></td>
+</tr>
+</table></div>
+<br/><input class="buttonPage" id="formPrincipal:confirmardialogunidade" name="formPrincipal:confirmardialogunidade" onclick="dialogUnidade.hide()" type="submit" value="selecionar"/><input class="buttonPage" id="formPrincipal:cancelardialogunidade" name="formPrincipal:cancelardialogunidade" type="submit" value="Cancelar"/><input class="buttonPage" id="formPrincipal:selectallund" name="formPrincipal:selectallund" onclick="mojarra.ab(this,event,'action','formPrincipal:painelListaUnidades','formPrincipal:painelListaUnidades');return false" type="submit" value="Selecionar Todos"/><input class="buttonPage" id="formPrincipal:deselectallund" name="formPrincipal:deselectallund" onclick="mojarra.ab(this,event,'action','formPrincipal:painelListaUnidades','formPrincipal:painelListaUnidades');return false" type="submit" value="Limpar Seleção"/></div></div></div></div><div class="ui-panel ui-widget ui-widget-content ui-corner-all" id="formPrincipal:paneltipoato" style="border:none"><div class="ui-panel-content ui-widget-content" id="formPrincipal:paneltipoato_content"><div class="ui-dialog ui-widget ui-widget-content ui-overlay-hidden ui-corner-all ui-shadow" id="formPrincipal:idDialogTipoAto"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span class="ui-dialog-title" id="formPrincipal:idDialogTipoAto_title">Selecione o(s) tipo(s) de ato(s) desejado(s)</span><a class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" href="#"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content"><div class="ui-scrollpanel ui-widget ui-widget-content ui-corner-all" id="formPrincipal:painelListaTiposAto" style="width:540px;height:300px"><table id="formPrincipal:selectTipoAto">
+<tr>
+<td>
+<input id="formPrincipal:selectTipoAto:0" name="formPrincipal:selectTipoAto" type="checkbox" value="441"/><label class="" for="formPrincipal:selectTipoAto:0"> Acórdão</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectTipoAto:1" name="formPrincipal:selectTipoAto" type="checkbox" value="521"/><label class="" for="formPrincipal:selectTipoAto:1"> Acórdão Câmara Recursal </label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectTipoAto:2" name="formPrincipal:selectTipoAto" type="checkbox" value="561"/><label class="" for="formPrincipal:selectTipoAto:2"> Acórdão de CR/CEJUL</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectTipoAto:3" name="formPrincipal:selectTipoAto" type="checkbox" value="541"/><label class="" for="formPrincipal:selectTipoAto:3"> Acórdão Turma Recursal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectTipoAto:4" name="formPrincipal:selectTipoAto" type="checkbox" value="562"/><label class="" for="formPrincipal:selectTipoAto:4"> Decisão CEJUL/ENAJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectTipoAto:5" name="formPrincipal:selectTipoAto" type="checkbox" value="542"/><label class="" for="formPrincipal:selectTipoAto:5"> Decisão DRJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectTipoAto:6" name="formPrincipal:selectTipoAto" type="checkbox" value="79"/><label class="" for="formPrincipal:selectTipoAto:6"> Solução de Consulta</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectTipoAto:7" name="formPrincipal:selectTipoAto" type="checkbox" value="80"/><label class="" for="formPrincipal:selectTipoAto:7"> Solução de Divergência</label></td>
+</tr>
+</table></div>
+<br/><input class="buttonPage" id="formPrincipal:confirmardialogtipoato" name="formPrincipal:confirmardialogtipoato" type="submit" value="selecionar"/><input class="buttonPage" id="formPrincipal:cancelardialogtipoato" name="formPrincipal:cancelardialogtipoato" onclick="dialogTipoAto.hide()" type="submit" value="Cancelar"/><input class="buttonPage" id="formPrincipal:selectalltpato" name="formPrincipal:selectalltpato" onclick="mojarra.ab(this,event,'action','formPrincipal:painelListaTiposAto','formPrincipal:painelListaTiposAto');return false" type="submit" value="Selecionar Todos"/><input class="buttonPage" id="formPrincipal:deselectalltpato" name="formPrincipal:deselectalltpato" onclick="mojarra.ab(this,event,'action','formPrincipal:painelListaTiposAto','formPrincipal:painelListaTiposAto');return false" type="submit" value="Limpar Seleção"/></div></div></div></div><div class="ui-panel ui-widget ui-widget-content ui-corner-all" id="formPrincipal:panelassunto" style="border:none"><div class="ui-panel-content ui-widget-content" id="formPrincipal:panelassunto_content"><div class="ui-dialog ui-widget ui-widget-content ui-overlay-hidden ui-corner-all ui-shadow menuSuspensoRFB" id="formPrincipal:idDialogAssunto"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span class="ui-dialog-title" id="formPrincipal:idDialogAssunto_title">Selecione o(s) assunto(s) desejado(s)</span><a class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" href="#"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content"><span class="pesquisaRFB">Filtro:</span><input class="pesquisaRFBFiltro bordaCaixaTexto" id="formPrincipal:filtroAssunto" maxlength="15" name="formPrincipal:filtroAssunto" onkeyup="PrimeFaces.ab({source:this,event:'keyup',process:'formPrincipal:filtroAssunto',update:'formPrincipal:painelListaAssuntos formPrincipal:selectAssunto'}, arguments[1]);" style="width:100px;border-radius:0px" type="text" value=""/>
+<br/>
+<br/><div class="ui-scrollpanel ui-widget ui-widget-content ui-corner-all noBorder" id="formPrincipal:painelListaAssuntos" style="width:790px;height:310px"><table id="formPrincipal:selectAssunto">
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:0" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="2421||91"/><label class="" for="formPrincipal:selectAssunto:0"> Antecipação de Tutela</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:1" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1545||91"/><label class="" for="formPrincipal:selectAssunto:1"> Ação Judicial</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:2" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1521||91"/><label class="" for="formPrincipal:selectAssunto:2"> Classificação de Mercadorias</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:3" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1542||91"/><label class="" for="formPrincipal:selectAssunto:3"> Contribuição de Intervenção no Domínio Econômico - CIDE</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:4" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1522||91"/><label class="" for="formPrincipal:selectAssunto:4"> Contribuição para o Financiamento da Seguridade Social - Cofins</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:5" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1523||91"/><label class="" for="formPrincipal:selectAssunto:5"> Contribuição para o PIS/Pasep</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:6" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1524||91"/><label class="" for="formPrincipal:selectAssunto:6"> Contribuição Provisória sobre Movimentação ou Transmissão de Valores e de Créditos e Direitos de Natureza Financeira - CPMF</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:7" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="2561||91"/><label class="" for="formPrincipal:selectAssunto:7"> Contribuição Social sobre Bens e Serviços - CBS</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:8" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1525||91"/><label class="" for="formPrincipal:selectAssunto:8"> Contribuição Social sobre o Lucro Líquido - CSLL</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:9" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1543||91"/><label class="" for="formPrincipal:selectAssunto:9"> Contribuições Sociais Previdenciárias</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:10" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="2522||91"/><label class="" for="formPrincipal:selectAssunto:10"> Controle Aduaneiro</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:11" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1544||91"/><label class="" for="formPrincipal:selectAssunto:11"> Direitos Antidumping, Compensatórios ou de Salvaguardas Comerciais</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:12" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1526||91"/><label class="" for="formPrincipal:selectAssunto:12"> Empréstimo Compulsório</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:13" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="2562||91"/><label class="" for="formPrincipal:selectAssunto:13"> Imposto Seletivo - IS</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:14" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1527||91"/><label class="" for="formPrincipal:selectAssunto:14"> Imposto sobre a Exportação - IE</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:15" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1528||91"/><label class="" for="formPrincipal:selectAssunto:15"> Imposto sobre a Importação - II</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:16" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1529||91"/><label class="" for="formPrincipal:selectAssunto:16"> Imposto sobre a Propriedade Territorial Rural - ITR</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:17" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1530||91"/><label class="" for="formPrincipal:selectAssunto:17"> Imposto sobre a Renda de Pessoa Física - IRPF</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:18" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1531||91"/><label class="" for="formPrincipal:selectAssunto:18"> Imposto sobre a Renda de Pessoa Jurídica - IRPJ</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:19" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1532||91"/><label class="" for="formPrincipal:selectAssunto:19"> Imposto sobre a Renda Retido na Fonte - IRRF</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:20" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1533||91"/><label class="" for="formPrincipal:selectAssunto:20"> Imposto sobre Operações de Crédito, Câmbio e Seguros ou relativas a Títulos ou Valores Mobiliários - IOF</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:21" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1534||91"/><label class="" for="formPrincipal:selectAssunto:21"> Imposto sobre Produtos Industrializados - IPI</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:22" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="2422||91"/><label class="" for="formPrincipal:selectAssunto:22"> Liminar em Mandado de Segurança</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:23" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="2423||91"/><label class="" for="formPrincipal:selectAssunto:23"> Mandado de Segurança</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:24" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="2521||91"/><label class="" for="formPrincipal:selectAssunto:24"> Normas de Administração Aduaneira</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:25" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1535||91"/><label class="" for="formPrincipal:selectAssunto:25"> Normas de Administração Tributária</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:26" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1536||91"/><label class="" for="formPrincipal:selectAssunto:26"> Normas Gerais de Direito Tributário</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:27" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1537||91"/><label class="" for="formPrincipal:selectAssunto:27"> Obrigações Acessórias</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:28" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1538||91"/><label class="" for="formPrincipal:selectAssunto:28"> Outros Tributos ou Contribuições</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:29" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1539||91"/><label class="" for="formPrincipal:selectAssunto:29"> Processo Administrativo Fiscal</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:30" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1540||91"/><label class="" for="formPrincipal:selectAssunto:30"> Regimes Aduaneiros</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:31" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="2424||91"/><label class="" for="formPrincipal:selectAssunto:31"> Sentença</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:32" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="2425||91"/><label class="" for="formPrincipal:selectAssunto:32"> Sentença Transitada em Julgado</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:33" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1546||91"/><label class="" for="formPrincipal:selectAssunto:33"> Simples Nacional</label></td>
+</tr>
+<tr>
+<td>
+<input id="formPrincipal:selectAssunto:34" name="formPrincipal:selectAssunto" onclick="mojarra.ab(this,event,'valueChange',0,0)" type="checkbox" value="1541||91"/><label class="" for="formPrincipal:selectAssunto:34"> Sistema Integrado de Pagamento de Impostos e Contribuições das Microempresas e das Empresas de Pequeno Porte - Simples</label></td>
+</tr>
+</table></div>
+<br/><input class="buttonPage" id="formPrincipal:confirmardialogassunto" name="formPrincipal:confirmardialogassunto" onclick="dialogAssunto.hide()" type="submit" value="selecionar"/><input class="buttonPage" id="formPrincipal:cancelardialogAssunto" name="formPrincipal:cancelardialogAssunto" type="submit" value="Cancelar"/><input class="buttonPage" id="formPrincipal:selectallassuntos" name="formPrincipal:selectallassuntos" onclick="mojarra.ab(this,event,'action','formPrincipal:painelListaAssuntos','formPrincipal:painelListaAssuntos');return false" type="submit" value="Selecionar Todos"/><input class="buttonPage" id="formPrincipal:deselectallassuntos" name="formPrincipal:deselectallassuntos" onclick="mojarra.ab(this,event,'action','formPrincipal:painelListaAssuntos','formPrincipal:painelListaAssuntos');return false" type="submit" value="Limpar Seleção"/></div></div></div></div><div class="ui-dialog ui-widget ui-widget-content ui-overlay-hidden ui-corner-all ui-shadow styleAtualizar" id="formPrincipal:ementaDlg"><div class="ui-dialog-titlebar ui-widget-header ui-helper-clearfix ui-corner-top"><span class="ui-dialog-title" id="formPrincipal:ementaDlg_title">Ementa</span><a class="ui-dialog-titlebar-icon ui-dialog-titlebar-close ui-corner-all" href="#"><span class="ui-icon ui-icon-closethick"></span></a></div><div class="ui-dialog-content ui-widget-content"></div></div>
+</div><input autocomplete="off" id="javax.faces.ViewState" name="javax.faces.ViewState" type="hidden" value="3654500391011063196:-6783895719288794957"/>
+</form>
+</div></body>
+</html>

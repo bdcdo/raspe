@@ -1,4 +1,4 @@
-"""Schemas de ``raspe.nyt().raspar()``: Article Search API do New York Times."""
+"""Schemas de ``nyt.noticias()``: Article Search API do New York Times."""
 
 from typing import ClassVar, Literal
 

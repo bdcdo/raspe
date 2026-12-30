@@ -1,14 +1,15 @@
 """Raspador de processos legislativos do Senado Federal pela API oficial de Dados Abertos.
 
 Consulta ``https://legis.senado.leg.br/dadosabertos/processo``, que devolve
-JSON. A fonte é outra em relação a ``raspe.senado()``: aquele lê a busca de
+JSON. A fonte é outra em relação a ``senado.legislacao()``: aquele lê a busca de
 legislação (normas já publicadas) no portal; este lista os processos
 legislativos (projetos de lei, PECs, requerimentos...) do Senado e do
 Congresso Nacional, tenham virado norma ou não.
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.senado_processos().raspar(pesquisa="telemedicina", ano=2020)
+    >>> senado = raspe.scraper("senado")
+    >>> df = senado.processos(pesquisa="telemedicina", ano=2020)
     >>> df[["identificacao", "ementa", "situacao_atual"]].head()
 """
 
@@ -144,7 +145,7 @@ class ScraperSenadoProcessos(BaseScraper):
         if not kwargs.get('data_inicio'):
             filtros = ", ".join(f"'{nome}'" for nome in ('data_inicio', *_FILTROS_SEM_LIMITE_DE_PERIODO))
             raise ValidationError(
-                f"{type(self).__name__}.raspar() precisa de um destes filtros: {filtros}. Sem eles, a API do Senado "
+                f"{self._metodo} precisa de um destes filtros: {filtros}. Sem eles, a API do Senado "
                 "só devolve os processos que ainda tramitam ou, com 'data_fim', os do ano anterior a ela."
             )
         if not kwargs.get('data_fim') and kwargs['data_inicio'] > _hoje():

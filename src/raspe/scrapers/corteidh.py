@@ -5,8 +5,9 @@ O raspador guarda as duas, e os PDFs que baixa, num cache local.
 
 Exemplo:
     >>> import raspe
-    >>> casos = raspe.corteidh().raspar(pais="Ecuador", data_inicio="2010-01-01")
-    >>> com_pdfs = raspe.corteidh().raspar(caso="Yakye Axa", baixar_pdfs=True)
+    >>> corteidh = raspe.scraper("corteidh")
+    >>> casos = corteidh.casos(pais="Ecuador", data_inicio="2010-01-01")
+    >>> com_pdfs = corteidh.casos(caso="Yakye Axa", baixar_pdfs=True)
 """
 
 import os
@@ -261,7 +262,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
                 self._ler_lista(pagina, url)
         except (ScraperError, UnicodeDecodeError) as erro:
             raise ScraperError(
-                f"{self.nome_buscador}: {url} não trouxe a lista de casos ({erro}). O site pode estar em "
+                f"{self._metodo}: {url} não trouxe a lista de casos ({erro}). O site pode estar em "
                 "manutenção ou ter mudado de layout."
             ) from erro
         return pagina
@@ -279,7 +280,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
         r = self._com_retry(lambda: self._get_inteiro(url))
         if r.status_code == 403 or b"shield-challenge" in r.content:
             raise ScraperError(
-                f"{self.nome_buscador}: o site da Corte recusou {url} ou pediu verificação antirrobô "
+                f"{self._metodo}: o site da Corte recusou {url} ou pediu verificação antirrobô "
                 f"(HTTP {r.status_code}). Espere algumas horas antes de repetir a chamada: o que já foi baixado está "
                 f"em {self.cache_path} e não será pedido de novo."
             )
@@ -344,7 +345,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
                     erros.append(e)
         self._conferir_itens(origem, erros, len(linhas))
         if not linhas:
-            raise ScraperError(f"{self.nome_buscador}: nenhum caso em {origem}. O site pode ter mudado de layout.")
+            raise ScraperError(f"{self._metodo}: nenhum caso em {origem}. O site pode ter mudado de layout.")
         if divergentes:
             self._avisar(
                 f"em {os.path.basename(origem)}, o número de casos lidos difere do total que a Corte informa: "
@@ -355,7 +356,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
         return pd.DataFrame(linhas, columns=self.colunas).astype({'serie_c': 'Int64'})
 
     def _avisar(self, mensagem: str) -> None:
-        warnings.warn(f"{self.nome_buscador}: {mensagem}", stacklevel=nivel_de_pilha_fora_do_pacote())
+        warnings.warn(f"{self._metodo}: {mensagem}", stacklevel=nivel_de_pilha_fora_do_pacote())
 
     def _data_da_resolucao(self, texto: str) -> str | None:
         """A data da resolução, ou ``None`` se ilegível: um rótulo com defeito não tira o caso do resultado."""
@@ -371,7 +372,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
         for trecho, situacao in _SITUACOES.items():
             if trecho in simples:
                 return situacao
-        raise ScraperError(f"{self.nome_buscador}: tabela desconhecida na lista de casos: {titulo!r}")
+        raise ScraperError(f"{self._metodo}: tabela desconhecida na lista de casos: {titulo!r}")
 
     def _parse_caso(self, tr: Tag) -> dict[str, Any]:
         """Lê a linha de um caso, menos o país e a situação, que vêm dos títulos acima dela."""
@@ -409,7 +410,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
             conhecidos = grafias_do_portal(df['pais'].unique())
             if fora := sorted(paises - conhecidos.keys()):
                 raise ValidationError(
-                    f"{type(self).__name__}.raspar(): o país {fora[0]!r} não está nas listas da Corte"
+                    f"{self._metodo}: o país {fora[0]!r} não está nas listas da Corte"
                     f"{sugestao_parecida(fora[0], conhecidos)}. Os que estão: {', '.join(sorted(conhecidos.values()))}."
                 )
             fica &= df['pais'].map(sem_caixa_nem_acento).isin(paises)

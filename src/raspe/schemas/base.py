@@ -31,7 +31,7 @@ from pydantic import field_validator, model_validator
 from pydantic_core import ErrorDetails, PydanticUndefined
 
 from raspe.exceptions import ValidationError
-from raspe.utils import ler_dia, nivel_de_pilha_fora_do_pacote
+from raspe.utils import ler_busca, ler_dia, nivel_de_pilha_fora_do_pacote
 
 # Filtro de texto sem os espaços das pontas: em branco, vale como ausente. Um autor em branco
 # dá erro 500 na API da Câmara.
@@ -227,6 +227,21 @@ class InputBase(BaseModel):
 
     aliases_deprecados: ClassVar[dict[str, str]] = {}
 
+    def _recusar_invertido(self, inicio: str, fim: str) -> None:
+        """Levanta ``ValueError`` se o campo ``inicio`` passa do campo ``fim``; ponta ausente ou em branco não conta.
+
+        Args:
+            inicio: Nome do campo do começo do intervalo.
+            fim: Nome do campo do fim.
+
+        Raises:
+            ValueError: Se o intervalo estiver invertido.
+        """
+        pontas = (getattr(self, inicio), getattr(self, fim))
+        de, ate = (ponta.strip() if isinstance(ponta, str) else ponta for ponta in pontas)
+        if de and ate and de > ate:
+            raise ValueError(f"'{inicio}' ({de}) não pode ser posterior a '{fim}' ({ate}).")
+
 
 class PesquisaObrigatoriaMixin(InputBase):
     """``pesquisa`` obrigatória, para fontes que só buscam por termo."""
@@ -252,6 +267,38 @@ class PesquisaOpcionalMixin(InputBase):
         description=_DESCRICAO_PESQUISA + " Vazio busca só pelos demais filtros.",
         examples=["doenças raras", ["doenças raras", "medicamentos órfãos"]],
     )
+
+    def _exigir_criterio(self, motivo: str, *opcoes: str) -> None:
+        """Levanta ``ValueError`` se algum termo está em branco e nenhum filtro veio.
+
+        Args:
+            motivo: O que a fonte faz com a busca sem critério, para a mensagem.
+            *opcoes: Campos que, como ``paginas``, dizem como coletar e não filtram nada.
+
+        Raises:
+            ValueError: Se a busca não tem critério nenhum.
+        """
+        termos = [self.pesquisa] if isinstance(self.pesquisa, str) else self.pesquisa
+        filtros = self.model_dump(exclude={"pesquisa", "paginas", *opcoes}).values()
+        if any(not termo.strip() for termo in termos) and not any(str(filtro or "").strip() for filtro in filtros):
+            raise ValueError(f"informe 'pesquisa' ou ao menos um filtro: {motivo}")
+
+
+class PesquisaComOperadoresMixin(PesquisaOpcionalMixin):
+    """``pesquisa`` opcional, para portais com ``AND``, ``OR``, aspas e parênteses."""
+
+    @field_validator("pesquisa")
+    @classmethod
+    def _conferir_operadores(cls, pesquisa: str | list[str]) -> str | list[str]:
+        """Recusa a busca malformada, que o portal responde sem acusar o erro."""
+        for termo in [pesquisa] if isinstance(pesquisa, str) else pesquisa:
+            cls._conferir_termo(termo)
+        return pesquisa
+
+    @classmethod
+    def _conferir_termo(cls, termo: str) -> None:
+        """Levanta ``ValueError`` se o portal não entende o termo; o schema da fonte acrescenta as regras dela."""
+        ler_busca(termo)
 
 
 class PesquisaNavegadorMixin(InputBase):
@@ -326,9 +373,7 @@ class IntervaloDatasMixin(InputBase):
     @model_validator(mode="after")
     def _inicio_ate_o_fim(self) -> "IntervaloDatasMixin":
         """Recusa o período invertido; o dia em branco, que :data:`Dia` deixa passar, não entra na conta."""
-        inicio, fim = str(self.data_inicio or "").strip(), str(self.data_fim or "").strip()
-        if inicio and fim and inicio > fim:
-            raise ValueError(f"'data_inicio' ({inicio}) não pode ser posterior a 'data_fim' ({fim}).")
+        self._recusar_invertido("data_inicio", "data_fim")
         return self
 
 

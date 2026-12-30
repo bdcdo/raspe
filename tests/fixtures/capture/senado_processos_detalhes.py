@@ -1,14 +1,14 @@
 """Script ad-hoc para capturar samples dos detalhes, documentos, emendas, relatorias e prazos de processos do Senado.
 
-Cobre ``raspe.senado_processos_detalhes()``, ``senado_documentos()``, ``senado_emendas()``,
-``senado_relatorias()`` e ``senado_prazos()``. Faz requisições reais, fora do CI, a partir
+Cobre ``senado.processos_detalhes()``, ``senado.documentos()``, ``senado.emendas()``,
+``senado.relatorias()`` e ``senado.prazos()``. Faz requisições reais, fora do CI, a partir
 da raiz do repositório:
 
     uv run python -m tests.fixtures.capture.senado_processos_detalhes
     saida=$(mktemp -d)
     uv run python -m tests.fixtures.capture.senado_processos_detalhes --saida "$saida"
 
-Sem ``--saida``, os samples vão para ``tests/senado_processos_detalhes/samples/<fábrica>/``
+Sem ``--saida``, os samples vão para ``tests/senado_processos_detalhes/samples/<tabela>/``
 e sobrescrevem os commitados. As requisições saem da sessão, da rota e da query dos
 próprios raspadores. A API não pagina nem informa total; os totais abaixo são os
 registros de cada resposta, em 23/12/2026 (8294609 é o PL 2253/2022, 5672 é Alan Rick):

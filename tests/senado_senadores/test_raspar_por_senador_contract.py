@@ -1,9 +1,9 @@
 """Contratos offline das tabelas por senador do Senado.
 
-Cobre ``raspe.senado_senadores_detalhes()``, ``senado_senadores_profissoes()``,
-``senado_senadores_mandatos()``, ``senado_senadores_licencas()``,
-``senado_senadores_historico_academico()``, ``senado_senadores_filiacoes()``,
-``senado_senadores_comissoes()`` e ``senado_senadores_cargos()``. Samples reais, de
+Cobre ``senado.senadores_detalhes()``, ``senado.senadores_profissoes()``,
+``senado.senadores_mandatos()``, ``senado.senadores_licencas()``,
+``senado.senadores_historico_academico()``, ``senado.senadores_filiacoes()``,
+``senado.senadores_comissoes()`` e ``senado.senadores_cargos()``. Samples reais, de
 ``tests/fixtures/capture/senado_senadores.py``.
 """
 

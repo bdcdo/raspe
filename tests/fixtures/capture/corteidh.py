@@ -1,6 +1,6 @@
 """Captura de samples da Corte Interamericana (listas de casos em supervisão e arquivados).
 
-Roda ``raspe.corteidh()``, que faz dois pedidos (nenhum, se as listas do cache têm menos de um dia),
+Roda ``ScraperCorteIDH.raspar()``, que faz dois pedidos (nenhum, se as listas do cache têm menos de um dia),
 e recorta das duas páginas os casos de ``CASOS``, escolhidos por terem no nome uma comunidade, um
 povo ou um grupo, e não uma vítima. O recorte muda só o que segue:
 

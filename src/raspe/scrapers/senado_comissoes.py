@@ -3,12 +3,12 @@
 Quatro tabelas, que se cruzam pelo código do colegiado (``codigo`` na lista,
 ``id_colegiado`` nas demais):
 
-- ``raspe.senado_comissoes()``: os colegiados em atividade, do Senado e do Congresso;
-- ``raspe.senado_comissoes_detalhes()``: cada colegiado, com cargos, eventos e a
+- ``senado.comissoes()``: os colegiados em atividade, do Senado e do Congresso;
+- ``senado.comissoes_detalhes()``: cada colegiado, com cargos, eventos e a
   composição por bloco em listas;
-- ``raspe.senado_comissoes_membros()``: a composição atual de um colegiado, do Senado ou do
+- ``senado.comissoes_membros()``: a composição atual de um colegiado, do Senado ou do
   Congresso;
-- ``raspe.senado_comissoes_mistas_membros()``: quem foi membro de uma comissão do
+- ``senado.comissoes_mistas_membros()``: quem foi membro de uma comissão do
   Congresso num período, com o início e o fim de cada vaga.
 
 Regras da API, vistas ao vivo em 2026-12-24:
@@ -36,8 +36,9 @@ Regras da API, vistas ao vivo em 2026-12-24:
 
 Exemplo:
     >>> import raspe
-    >>> comissoes = raspe.senado_comissoes().raspar()
-    >>> membros = raspe.senado_comissoes_membros().raspar(id_colegiado=[34, 38])
+    >>> senado = raspe.scraper("senado")
+    >>> comissoes = senado.comissoes()
+    >>> membros = senado.comissoes_membros(id_colegiado=[34, 38])
 """
 
 from ..api_scraper import AAAAMMDD, Rota, SenadoAPIScraper

@@ -6,7 +6,8 @@ e coleta atos normativos do portal ANSLegis.
 
 Exemplo:
     >>> import raspe
-    >>> df = raspe.ans().raspar(pesquisa="doença rara")
+    >>> ans = raspe.scraper("ans")
+    >>> df = ans.normas(pesquisa="doença rara")
     >>> print(df.head())
 """
 
