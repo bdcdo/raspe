@@ -263,7 +263,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | **ANS** | `ans.normas()` | Atos da Agência Nacional de Saúde (requer browser) |
 | **ANVISA** | `anvisa.normas()` | Atos da Agência de Vigilância Sanitária (requer browser) |
 
-**Paginação e vários termos.** Os raspadores HTTP de busca por termo aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: coletam todas as páginas até um limite interno e recebem um termo por chamada.
+**Paginação e vários termos.** Os raspadores HTTP de busca por termo aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: recebem um termo por chamada e coletam da primeira página até o limite da opção [`max_paginas`](#limite-de-páginas).
 
 ### Escolhendo a fonte pelo nome
 
@@ -287,6 +287,7 @@ Os nomes são `ans`, `anvisa`, `camara`, `capes`, `carf`, `cfm`, `corteidh`, `fo
 | `sleep_time` | todas as fontes, menos as com navegador | intervalo mínimo entre dois pedidos, em segundos |
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
 | `headless` | `ans`, `anvisa` e `saudelegis` | `False` mostra a janela do navegador |
+| `max_paginas` | `ans`, `anvisa` e `saudelegis` | máximo de páginas de resultado por busca (padrão: 100 na ANS e na ANVISA, 50 no SaudeLegis) |
 | `api_key` | `nyt` | chave da API do New York Times |
 | `cache_path` | `corteidh` | pasta do cache das listas e dos PDFs |
 
@@ -1447,6 +1448,17 @@ df.to_excel("normas_saude.xlsx", index=False)
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md#raspeans-e-raspeanvisa).
 
+### Limite de páginas
+
+Cada página leva alguns segundos para abrir, e uma busca genérica pode ter centenas delas. A coleta para no limite padrão de cada fonte ([tabela de opções](#escolhendo-a-fonte-pelo-nome)). A opção `max_paginas` muda esse limite, para uma coleta de teste ou para ir além dele:
+
+```python
+# Só as duas primeiras páginas
+df = raspe.scraper("anvisa", max_paginas=2).normas(pesquisa="medicamento")
+```
+
+Quando a busca tem mais páginas do que o limite, um `UserWarning` diz quantas são e que o resultado ficou incompleto.
+
 ### Modo visual (debug)
 
 Se precisar visualizar o navegador durante a coleta (útil para debug):
@@ -1869,7 +1881,7 @@ Quando usar datas (como `data_inicio` e `data_fim`), você pode usar qualquer um
 
 ### "Quanto tempo leva para coletar os dados?"
 
-Depende da busca. Termos genéricos podem ter milhares de resultados e levar horas. Comece testando com `paginas=range(1, 6)` para ver uma amostra rápida (SaudeLegis, ANS e ANVISA não aceitam `paginas`).
+Depende da busca. Termos genéricos podem ter milhares de resultados e levar horas. Comece testando com `paginas=range(1, 6)` para ver uma amostra rápida (no SaudeLegis, na ANS e na ANVISA, use a opção [`max_paginas`](#limite-de-páginas)).
 
 ### "Os dados vêm em que formato?"
 

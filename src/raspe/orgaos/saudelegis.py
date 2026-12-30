@@ -11,9 +11,11 @@ class SaudeLegis(Orgao):
     def normas(self):
         """Normas sanitárias do portal SaudeLegis.
 
-        Abre um navegador (Playwright) e pede ``pip install raspe[browser]``.
+        Abre um navegador (Playwright) e pede ``pip install raspe[browser]``. Lê até 50 páginas de
+        resultado; para outro limite, use a opção ``max_paginas`` de ``raspe.scraper("saudelegis")``.
 
         Examples:
             >>> saudelegis = raspe.scraper("saudelegis")
             >>> df = saudelegis.normas(pesquisa="doença rara")
+            >>> amostra = raspe.scraper("saudelegis", max_paginas=2).normas(pesquisa="saúde")
         """

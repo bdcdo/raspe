@@ -35,6 +35,7 @@ class ScraperSaudeLegis(PlaywrightScraper):
     Args:
         debug: Se True, mantém navegador visível e arquivos.
         headless: Se True, executa em modo headless.
+        max_paginas: Máximo de páginas de resultado que a busca lê; o que passa dele sai num aviso.
 
     Atributos:
         Herda todos os atributos de PlaywrightScraper.
@@ -53,17 +54,17 @@ class ScraperSaudeLegis(PlaywrightScraper):
     schema_entrada = InputSaudeLegis
     schema_saida = OutputSaudeLegis
 
-    def __init__(self, debug: bool = True, headless: bool = True):
+    def __init__(self, debug: bool = True, headless: bool = True, max_paginas: int = 50):
         """Inicializa o ScraperSaudeLegis."""
         super().__init__(
             nome_buscador="SAUDELEGIS",
             debug=debug,
             headless=headless,
+            max_paginas=max_paginas,
         )
 
         self._url_base = "https://saudelegis.saude.gov.br/saudelegis/secure/norma/listPublic.xhtml"
         self._pagination_strategy = PaginationStrategy.NUMBERED_LINKS
-        self._max_pages = 50
 
     @property
     def url_base(self) -> str:
