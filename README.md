@@ -1402,7 +1402,8 @@ Regras que mudam o resultado:
 - **Uma pessoa pode ter várias linhas no mesmo processo**, uma por penalidade. Para contar pessoas ou processos, tire as repetições antes. A base de penalidades inteira (cerca de 17 mil linhas) vem num pedido só.
 - **`NÃO HOUVE PENALIDADE` também é linha** de `bcb.penalidades()`: olhe o tipo de penalidade nas duas instâncias antes de contar sanções.
 - **`bcb.inabilitados()`, `bcb.proibidos()` e `bcb.regimes_resolucao()` são a lista do dia da coleta.** O que já terminou não aparece, e, no caso dos regimes, a API não guarda o histórico.
-- A lista de `mes` ou de `numero_pe` faz uma consulta por item; a dos demais filtros vai numa consulta só.
+- **A busca de sanção sem resultado é confirmada** com mais um pedido, de uma linha: se o quadro inteiro vier vazio, o que o serviço já fez por instantes, sai `APIError` em vez de tabela vazia.
+- A lista de `mes` ou de `numero_pe` faz uma consulta por item; a dos demais filtros vai numa consulta só, ou em partes, se for muito longa.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

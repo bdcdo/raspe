@@ -13,16 +13,26 @@ from pydantic import AfterValidator, Field
 from .base import AnoMixin, InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, TextoMaiusculo, campo_de_ids
 
 
+def _digitos_de_cpf_conferem(cpf: str) -> bool:
+    """Confere os dois dígitos verificadores de um CPF de 11 dígitos."""
+    for tamanho in (9, 10):
+        soma = sum(int(digito) * (tamanho + 1 - i) for i, digito in enumerate(cpf[:tamanho]))
+        if soma * 10 % 11 % 10 != int(cpf[tamanho]):
+            return False
+    return True
+
+
 def _documento_como_na_api(documento: str) -> str:
     """Deixa o CNPJ só com os caracteres e o CPF com a máscara com que a API o publica (``***.827.945-**``)."""
     if re.fullmatch(r"\*{3}\.\d{3}\.\d{3}-\*{2}", documento):
         return documento
     limpo = re.sub(r"[.\-/\s]", "", documento).upper()
-    if re.fullmatch(r"\d{11}", limpo):
+    # O CNPJ que perdeu três zeros à esquerda também tem 11 dígitos, e a busca por ele viria vazia.
+    if re.fullmatch(r"\d{11}", limpo) and _digitos_de_cpf_conferem(limpo):
         return f"***.{limpo[3:6]}.{limpo[6:9]}-**"
     if re.fullmatch(r"[0-9A-Z]{12}\d{2}", limpo):
         return limpo
-    raise ValueError(f"{documento!r} não é CNPJ (14 caracteres) nem CPF (11 dígitos), com os zeros à esquerda.")
+    raise ValueError(f"{documento!r} não é CNPJ (14 caracteres) nem CPF válido (11 dígitos), com os zeros à esquerda.")
 
 
 def _mes(mes: str) -> str:
@@ -226,7 +236,7 @@ class OutputBcbProcessosAutorizacao(OutputRaiz):
         description="Nome do interessado.", examples=["JA DIGITAL INSTITUICAO DE PAGAMENTOS S.A."]
     )
     cnpj_interessado: str | None = Field(
-        default=None, description="Raiz do CNPJ do interessado, com pontos; vazio se não informado.",
+        default=None, description="Raiz do CNPJ do interessado, com pontos; vazio ou nulo se não informado.",
         examples=["36.656.138"],
     )
     cpf_interessado: str | None = Field(

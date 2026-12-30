@@ -8,9 +8,13 @@ Exemplo:
 """
 
 import re
+import time
 from typing import Any, ClassVar
 
+import requests
+
 from ..api_scraper import Rota
+from ..exceptions import APIError
 from ..olinda_scraper import OlindaAPIScraper
 from ..schemas.bcb_supervisao import (
     InputBcbInabilitados,
@@ -32,7 +36,39 @@ from ..schemas.bcb_supervisao import (
 _NOME_E_PROCESSO = {'nome': "contains(toupper(Nome),{})", 'pas': "PAS eq {}"}
 
 
-class ScraperBcbPenalidades(OlindaAPIScraper):
+class _ScraperBcbSancoes(OlindaAPIScraper):
+    """Base dos quadros de penalidades, que confirma a busca vazia.
+
+    Em 2026-12-30, os quadros de inabilitados e de proibidos responderam por instantes 200 com a lista vazia a
+    filtros que acharam linhas logo depois. Sem a confirmação, a pessoa punida pareceria sem penalidade.
+    """
+
+    def _find_n_pags(self, r0: requests.Response) -> int:
+        """Conta como a base e, na resposta vazia, confere com um pedido de uma linha se o quadro tem dados.
+
+        Args:
+            r0: Resposta da busca.
+
+        Returns:
+            int: 1, ou 0 sem registros.
+
+        Raises:
+            APIError: Se o quadro inteiro vier vazio, além dos casos da base.
+        """
+        n_pags = super()._find_n_pags(r0)
+        if n_pags:
+            return n_pags
+        time.sleep(self.sleep_time)
+        quadro = self._request_with_retry({'$format': 'json', '$top': 1})
+        if not super()._find_n_pags(quadro):
+            raise APIError(
+                f"{self._metodo}: o Banco Central respondeu com o quadro inteiro vazio, e não dá para saber se a busca "
+                "tem resultado. A base pode estar em atualização; tente de novo em alguns minutos."
+            )
+        return 0
+
+
+class ScraperBcbPenalidades(_ScraperBcbSancoes):
     """Penalidades dos processos sancionadores desde 2013 (``/QuadroGeralProcessoAdministrativoSancionador``).
 
     Visto ao vivo em 2026-12-30:
@@ -59,7 +95,7 @@ class ScraperBcbPenalidades(OlindaAPIScraper):
     )}
 
 
-class _ScraperBcbQuadrosGerais(OlindaAPIScraper):
+class _ScraperBcbQuadrosGerais(_ScraperBcbSancoes):
     """Base dos quadros de quem cumpre penalidade."""
 
     servico: ClassVar[str] = "Gepad_QuadrosGeraisInternet"
@@ -124,6 +160,8 @@ class ScraperBcbProcessosAutorizacao(_ScraperBcbAutorizacao):
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
         """Separa a sigla da palavra em ``CNPJInteressado`` e ``CPFInteressado``, que a base juntaria numa só.
 
+        O ``###########`` que a API manda no lugar de parte dos CNPJs vira nulo.
+
         Args:
             corpo: Resposta decodificada.
 
@@ -131,7 +169,8 @@ class ScraperBcbProcessosAutorizacao(_ScraperBcbAutorizacao):
             list[dict]: Os registros, com ``CNPJ_Interessado`` e ``CPF_Interessado``.
         """
         return [
-            {re.sub(r"^(CNPJ|CPF)(?=Interessado$)", r"\1_", chave): valor for chave, valor in item.items()}
+            {re.sub(r"^(CNPJ|CPF)(?=Interessado$)", r"\1_", chave): None if set(str(valor)) == {"#"} else valor
+             for chave, valor in item.items()}
             for item in super()._itens(corpo)
         ]
 

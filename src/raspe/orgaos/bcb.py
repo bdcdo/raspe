@@ -62,8 +62,9 @@ class BCB(Orgao):
         """As penalidades aplicadas em processos administrativos sancionadores, com decisão desde 2013.
 
         Traz a decisão do Banco Central e, se houve recurso, a do Conselho de Recursos do Sistema Financeiro
-        Nacional (CRSFN), com o tipo de penalidade, o valor da multa e a situação atual. O período filtra a
-        decisão de 1ª instância. Sem filtro, vem a base inteira, num pedido só.
+        Nacional (CRSFN), com o tipo de penalidade, o valor da multa e a situação atual. O processo sem
+        punição também é linha (``NÃO HOUVE PENALIDADE``): confira o tipo de penalidade nas duas instâncias antes
+        de contar. O período filtra a decisão de 1ª instância. Sem filtro, vem a base inteira, num pedido só.
 
         Examples:
             >>> bcb = raspe.scraper("bcb")
@@ -75,7 +76,8 @@ class BCB(Orgao):
     def inabilitados(self):
         """As pessoas inabilitadas para cargos de administração em instituições supervisionadas.
 
-        São as inabilitações em cumprimento; as já cumpridas estão em ``bcb.penalidades()``.
+        São as inabilitações em cumprimento; as já cumpridas, com decisão desde 2013, estão em
+        ``bcb.penalidades()``.
 
         Examples:
             >>> bcb = raspe.scraper("bcb")

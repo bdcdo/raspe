@@ -1,5 +1,8 @@
 """Contratos offline das sanções e da supervisão do Banco Central, com respostas reais do Olinda."""
 
+import json
+import re
+
 import pytest
 import responses
 from responses import matchers
@@ -30,6 +33,14 @@ def registrar(rota: str, amostra: str, filtro: str | None = None) -> None:
     )
 
 
+def registrar_quadro(rota: str, amostra: str) -> None:
+    """Registra o pedido de uma linha, sem filtro, que confirma a busca vazia nos quadros de sanções."""
+    responses.add(
+        responses.GET, f"{API_OLINDA}/{rota}", body=amostra_api(f"{amostra}.json"),
+        match=[matchers.query_param_matcher({"$format": "json", "$top": "1"})],
+    )
+
+
 # método, parâmetros, rota, condição do $filter, amostra, número de linhas.
 CENARIOS = [
     ("penalidades", {"cpf_cnpj": "00.360.305/0001-04"}, PENALIDADES, "CPF_CNPJ eq '00360305000104'",
@@ -40,6 +51,17 @@ CENARIOS = [
      "bcb_penalidades/no_results", 0),
     ("inabilitados", {"pas": ["58130", "57852"]}, f"{QUADROS}/QuadroGeralInabilitados",
      "(PAS eq '58130' or PAS eq '57852')", "bcb_inabilitados/typical", 23),
+    ("inabilitados", {"nome": "conversano"}, f"{QUADROS}/QuadroGeralInabilitados",
+     "contains(toupper(Nome),'CONVERSANO')", "bcb_inabilitados/single_page", 2),
+    ("proibidos", {"pas": "133259"}, f"{QUADROS}/QuadroGeralProibidos", "PAS eq '133259'",
+     "bcb_proibidos/single_page", 1),
+    ("multas", {"ano": 2024}, "SGM/versao/v1/odata/ObterMultas", "anoMulta eq 2024", "bcb_multas/single_page", 13),
+    ("processos_autorizacao", {"mes": "2022-01"},
+     f"{AUTORIZACAO}/ProcessosAutorizacaoFuncionamentoEmAberto(dataBase='2022-01')", None,
+     "bcb_processos_autorizacao/single_page", 185),
+    ("processos_autorizacao_situacao", {"numero_pe": 319470},
+     f"{AUTORIZACAO}/SituacaoProcessosAutorizacao(numeroPE=319470)", None,
+     "bcb_processos_autorizacao_situacao/single_page", 1),
     ("inabilitados", {"pas": "0"}, f"{QUADROS}/QuadroGeralInabilitados", "PAS eq '0'",
      "bcb_inabilitados/no_results", 0),
     ("proibidos", {}, f"{QUADROS}/QuadroGeralProibidos", None, "bcb_proibidos/typical", 2),
@@ -68,15 +90,18 @@ CENARIOS = [
     ("metodo", "parametros", "rota", "filtro", "amostra", "linhas"), CENARIOS, ids=[c[4] for c in CENARIOS]
 )
 def test_contrato(metodo, parametros, rota, filtro, amostra, linhas):
-    """Um pedido só, com a condição exata, e as colunas do schema também sem resultado."""
+    """Um pedido só (dois na sanção sem resultado, que se confirma), com a condição exata, e as colunas do schema também sem resultado."""
     registrar(rota, amostra, filtro)
+    confirma = not linhas and "Gepad" in rota
+    if confirma:
+        registrar_quadro(rota, amostra.replace("no_results", "typical"))
     df = getattr(raspe.scraper("bcb"), metodo)(**parametros)
     saida = getattr(schemas, "OutputBcb" + "".join(parte.capitalize() for parte in metodo.split("_")))
     assert list(df.columns) == saida.colunas()
     assert len(df) == linhas
     if linhas > 1:
         assert not [coluna for coluna in df if df[coluna].isna().all()], "coluna sem valor: nome diferente do da API?"
-    assert len(responses.calls) == 1
+    assert len(responses.calls) == 1 + confirma
 
 
 class TestPenalidades:
@@ -101,12 +126,13 @@ class TestPenalidades:
             "(CPF_CNPJ eq '***.456.789-**' or CPF_CNPJ eq '***.111.222-**' or CPF_CNPJ eq '12ABC34501DE35') "
             "and contains(toupper(Nome),'D''ÁVILA')",
         )
+        registrar_quadro(PENALIDADES, "bcb_penalidades/typical")
         raspe.scraper("bcb").penalidades(
-            cpf_cnpj=["123.456.789-00", "***.111.222-**", "12.abc.345/01de-35"], nome="d'ávila"
+            cpf_cnpj=["123.456.789-09", "***.111.222-**", "12.abc.345/01de-35"], nome="d'ávila"
         )
 
     @responses.activate
-    @pytest.mark.parametrize("documento", ["00360305", "360305000104", "***.45.789-**", "abc"])
+    @pytest.mark.parametrize("documento", ["00360305", "360305000104", "***.45.789-**", "abc", 74569000100])
     def test_documento_incompleto_para_antes_do_pedido(self, documento):
         """A API o compararia por igualdade e responderia vazio, como se a pessoa não tivesse penalidade."""
         with pytest.raises(ValidationError, match="não é CNPJ"):
@@ -118,7 +144,8 @@ class TestInabilitados:
     def test_cpf_filtra_a_coluna_cpf(self):
         """O quadro de inabilitados chama de ``CPF`` a coluna que os outros chamam de ``CPF_CNPJ``."""
         registrar(f"{QUADROS}/QuadroGeralInabilitados", "bcb_inabilitados/no_results", "CPF eq '***.456.789-**'")
-        raspe.scraper("bcb").inabilitados(cpf_cnpj="12345678900")
+        registrar_quadro(f"{QUADROS}/QuadroGeralInabilitados", "bcb_inabilitados/typical")
+        raspe.scraper("bcb").inabilitados(cpf_cnpj="12345678909")
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_prazo_final_guarda_o_texto_consolidado(self):
@@ -140,6 +167,7 @@ class TestProcessosAutorizacao:
         assert set(df["data_base"]) == {"30/06/2024"}
         linha = df[df["numero_pe"] == 271208].iloc[0]
         assert linha["cnpj_interessado"] == "36.656.138"
+        assert not df["cnpj_interessado"].str.contains("#", na=False).any()
         assert df["cpf_interessado"].str.contains("***", regex=False).any()
 
     @responses.activate
@@ -147,6 +175,34 @@ class TestProcessosAutorizacao:
     def test_mes_invalido_para_antes_do_pedido(self, mes):
         with pytest.raises(ValidationError, match="não é um mês"):
             raspe.scraper("bcb").processos_autorizacao(mes=mes)
+
+
+@responses.activate
+@pytest.mark.parametrize("metodo", ["penalidades", "inabilitados", "proibidos"])
+def test_quadro_inteiro_vazio_levanta_erro(metodo):
+    """O serviço já respondeu 200 com a lista vazia a quem tinha penalidade."""
+    responses.add(responses.GET, re.compile(".*Gepad.*"), json={"value": []})
+    with pytest.raises(APIError, match="quadro inteiro vazio"):
+        getattr(raspe.scraper("bcb"), metodo)(pas="133259")
+
+
+@responses.activate
+def test_lista_em_partes_nao_repete_a_linha_que_casa_com_as_duas():
+    """As linhas iguais que a API manda numa mesma resposta ficam."""
+    itens = json.loads(amostra_api("bcb_proibidos/typical.json"))["value"]
+    responses.add(responses.GET, f"{API_OLINDA}/{QUADROS}/QuadroGeralProibidos", json={"value": [*itens, itens[0]]})
+    df = raspe.scraper("bcb").proibidos(nome=[f"EMPRESA NUMERO {numero}" for numero in range(200)])
+    assert len(responses.calls) > 1
+    assert len(df) == 3
+
+
+@responses.activate
+def test_regimes_sem_nenhum_em_curso():
+    """A rota não tem filtro que a deixe vazia: a resposta é montada."""
+    responses.add(responses.GET, f"{API_OLINDA}/regimes_especiais/versao/v1/odata/Regimes", json={"value": []})
+    df = raspe.scraper("bcb").regimes_resolucao()
+    assert df.empty
+    assert list(df.columns) == schemas.OutputBcbRegimesResolucao.colunas()
 
 
 @responses.activate

@@ -32,6 +32,7 @@ from collections.abc import Collection
 from typing import Any, ClassVar
 from urllib.parse import quote, urlencode
 
+import pandas as pd
 import requests
 
 from .api_scraper import APIScraper, Rota, _tem_valor
@@ -143,6 +144,25 @@ class OlindaAPIScraper(APIScraper):
             meio = len(valores) // 2
             fila[:0] = [{**consulta, maior: valores[:meio]}, {**consulta, maior: valores[meio:]}]
         return consultas
+
+    def _juntar_consultas(self, dfs: list[pd.DataFrame]) -> pd.DataFrame:
+        """Junta como a base e, na tabela sem ``coluna_id``, tira a linha que veio em mais de uma parte da lista.
+
+        Um nome pode casar com trechos que caíram em partes diferentes. As linhas iguais que a própria API manda
+        numa consulta ficam: a comparação leva em conta a ordem da repetição dentro de cada consulta.
+
+        Args:
+            dfs: As linhas de cada consulta.
+
+        Returns:
+            pd.DataFrame: As linhas de todas as consultas.
+        """
+        df = super()._juntar_consultas(dfs)
+        if self.colunas_id() or df.empty:
+            return df
+        vezes = pd.concat([parte.groupby(list(parte), dropna=False).cumcount() for parte in dfs if not parte.empty])
+        unicas: pd.DataFrame = df.loc[~df.assign(_vez=vezes.to_numpy()).duplicated()].reset_index(drop=True)
+        return unicas
 
     def _montar_query(self, rota: Rota, valores: dict[str, Any]) -> dict[str, Any]:
         """Monta a consulta OData, com o ``$filter`` fixo da rota e as condições dos filtros.
