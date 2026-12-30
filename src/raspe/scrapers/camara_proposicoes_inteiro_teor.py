@@ -233,7 +233,7 @@ class ScraperCamaraProposicoesInteiroTeor(DocumentoPorId):
         if not faltando.empty:
             motivos = ", ".join(f"{quantos} {situacao!r}" for situacao, quantos in faltando.items())
             warnings.warn(
-                f"{self.nome_buscador}: {faltando.sum()} de {len(resultado)} linhas vieram sem o arquivo ({motivos}, "
+                f"{self._metodo}: {faltando.sum()} de {len(resultado)} linhas vieram sem o arquivo ({motivos}, "
                 "na coluna 'situacao'). Os textos anteriores a abril de 2002 costumam estar só no Diário digitalizado, "
                 "no endereço de 'url_diario'.",
                 stacklevel=nivel_de_pilha_fora_do_pacote(),
