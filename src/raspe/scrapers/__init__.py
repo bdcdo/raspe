@@ -12,6 +12,12 @@ efetivamente aberto.
 from .ans import ScraperANS
 from .ans_nip import ScraperANSNip
 from .anvisa import ScraperANVISA
+from .bcb_juros import (
+    ScraperBcbJurosDiarios,
+    ScraperBcbJurosMensais,
+    ScraperBcbJurosModalidades,
+    ScraperBcbJurosPeriodos,
+)
 from .camara import ScraperCamaraDeputados
 from .camara_arquivos import ScraperCamaraArquivos
 from .camara_deputados import (
@@ -216,6 +222,10 @@ from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, Sc
 
 __all__ = [
     # Raspadores HTTP
+    "ScraperBcbJurosDiarios",
+    "ScraperBcbJurosMensais",
+    "ScraperBcbJurosModalidades",
+    "ScraperBcbJurosPeriodos",
     "ScraperCamaraDeputados",
     "ScraperCamaraReferencias",
     "ScraperCamaraGrupos",

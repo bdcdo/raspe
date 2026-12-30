@@ -19,6 +19,7 @@ import pandas as pd
 import pytest
 from pydantic import TypeAdapter
 
+from raspe.olinda_scraper import OlindaAPIScraper
 from raspe.schemas import (
     AnoMixin,
     IntervaloDatasMixin,
@@ -28,7 +29,7 @@ from raspe.schemas import (
     PesquisaObrigatoriaMixin,
     PesquisaOpcionalMixin,
 )
-from raspe.schemas.base import FRASE_DA_LISTA_DE_IDS
+from raspe.schemas.base import FRASE_DA_LISTA_DE_IDS, FRASE_DA_LISTA_NUMA_CONSULTA
 from tests.schemas.test_output_parity import acrescentadas, extrair
 from tests.schemas.test_schema_coverage import ENTRADAS, ESPERADOS
 
@@ -108,10 +109,19 @@ def test_id_que_aceita_lista_sai_de_campo_de_ids(schema):
             continue
         exemplo = campo.examples[0] if campo.examples else None
         assert (
-            (campo.description or "").endswith(FRASE_DA_LISTA_DE_IDS)
+            (campo.description or "").endswith((FRASE_DA_LISTA_DE_IDS, FRASE_DA_LISTA_NUMA_CONSULTA))
             and campo.examples == [exemplo, [exemplo]]
             and (campo.is_required() or (campo.default is None and campo.default_factory is None))
         ), f"{schema.__name__}.{nome} montado sem campo_de_ids"
+
+
+@pytest.mark.parametrize("classe", ENTRADAS, ids=lambda classe: classe.__name__)
+def test_frase_da_lista_diz_o_que_o_raspador_faz(classe):
+    """Só as tabelas do Olinda mandam a lista inteira numa consulta."""
+    outra = FRASE_DA_LISTA_DE_IDS if issubclass(classe, OlindaAPIScraper) else FRASE_DA_LISTA_NUMA_CONSULTA
+    assert not [
+        nome for nome, campo in ENTRADAS[classe].model_fields.items() if (campo.description or "").endswith(outra)
+    ]
 
 
 # Campos com exemplo em maiúsculas que vão à fonte como o usuário os escreve, e o motivo.

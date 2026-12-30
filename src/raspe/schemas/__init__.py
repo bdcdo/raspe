@@ -23,6 +23,16 @@ from .base import (
     descrever_tipo,
     validar_entrada,
 )
+from .bcb_juros import (
+    InputBcbJurosDiarios,
+    InputBcbJurosMensais,
+    InputBcbJurosModalidades,
+    InputBcbJurosPeriodos,
+    OutputBcbJurosDiarios,
+    OutputBcbJurosMensais,
+    OutputBcbJurosModalidades,
+    OutputBcbJurosPeriodos,
+)
 from .camara import InputCamara, OutputCamara
 from .camara_arquivos import InputCamaraArquivos
 from .camara_deputados import (
@@ -375,6 +385,10 @@ __all__ = [
     "InputANSNip",
     "InputCGU",
     "InputBase",
+    "InputBcbJurosDiarios",
+    "InputBcbJurosMensais",
+    "InputBcbJurosModalidades",
+    "InputBcbJurosPeriodos",
     "InputCFM",
     "InputCamara",
     "InputCamaraArquivos",
@@ -500,6 +514,10 @@ __all__ = [
     "OutputCGUPedidosTextos",
     "OutputCGURecursosTextos",
     "OutputBase",
+    "OutputBcbJurosDiarios",
+    "OutputBcbJurosMensais",
+    "OutputBcbJurosModalidades",
+    "OutputBcbJurosPeriodos",
     "OutputCFM",
     "OutputCamara",
     "OutputCamaraReferencias",
