@@ -1753,7 +1753,7 @@ lideres = camara.lideres(id_legislatura=57)
 mesa = camara.mesa(id_legislatura=[56, 57])
 ```
 
-Os líderes e a Mesa só existem da 52ª legislatura (2003) em diante. O cadastro de líderes repete algumas linhas inteiras (35 na 56ª legislatura, vistas em 23/12/2026); `camara.lideres()` as devolve uma vez só. As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+Os líderes só existem da 52ª legislatura (2003) em diante. A Mesa existe da 51ª (1999) em diante: a API omite a 51ª, e o raspe a lê do arquivo `legislaturasMesas`, sem `uri_partido` nem `url_foto`. Se você pedir uma Mesa anterior, que os dados abertos não têm, `camara.mesa()` avisa. O cadastro de líderes repete algumas linhas inteiras (35 na 56ª legislatura, vistas em 23/12/2026); `camara.lideres()` as devolve uma vez só. As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### Câmara: frentes e grupos pela API oficial
 
