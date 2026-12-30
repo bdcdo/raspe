@@ -250,7 +250,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Receita Federal (por ato) | `receita.normas_textos()`, `receita.normas_relacoes()` | Texto integral de cada ato e os atos que ele altera ou revoga, ou que o alteram ou revogam |
 | Receita Federal (julgamentos) | `receita.decisoes_drj()` | Ementas dos acórdãos das Delegacias de Julgamento (DRJ), das câmaras e turmas recursais e do CEJUL, e das soluções de consulta e de divergência |
 | CAPES | `capes.periodicos()` | Metadados de artigos do Portal de Periódicos da CAPES |
-| NYT | `nyt.noticias(api_key="...")` | Artigos do New York Times (requer API key) |
+| NYT | `nyt.noticias()` | Artigos do New York Times (requer API key: `raspe.scraper("nyt", api_key="...")`) |
 | **SaudeLegis** | `saudelegis.normas()` | Normas do Ministério da Saúde (requer browser) |
 | **ANS** | `ans.normas()` | Atos da Agência Nacional de Saúde (requer browser) |
 | **ANVISA** | `anvisa.normas()` | Atos da Agência de Vigilância Sanitária (requer browser) |
@@ -276,6 +276,8 @@ Os nomes são `ans`, `anvisa`, `camara`, `capes`, `carf`, `cfm`, `folha`, `ipea`
 | `debug` | todas as fontes | `False` tira as mensagens de cada passo da coleta e não guarda as páginas baixadas |
 | `download_path` | todas as fontes | pasta das páginas baixadas |
 | `timeout` | todas as fontes, menos as com navegador | limites de conexão e de leitura de cada pedido, em segundos, como `(10, 600)` |
+| `sleep_time` | todas as fontes, menos as com navegador | intervalo mínimo entre dois pedidos, em segundos |
+| `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
 | `headless` | `ans`, `anvisa` e `saudelegis` | `False` mostra a janela do navegador |
 | `api_key` | `nyt` | chave da API do New York Times |
 

@@ -19,6 +19,7 @@ Os objetos ficam em ``raspe/orgaos/``, um módulo por órgão (ver :mod:`raspe.o
 
 from importlib.metadata import version
 
+from . import scrapers
 from .exceptions import SeleniumError  # Alias para compatibilidade
 from .exceptions import (
     APIError,
@@ -37,6 +38,7 @@ __version__ = version("raspe")
 
 __all__ = [
     "scraper",
+    "scrapers",
     # Utilitários
     "expand",
     "remove_duplicates",

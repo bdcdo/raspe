@@ -86,7 +86,7 @@ class ScraperNYT(BaseScraper):
                 "║  4. Copie sua API key                                            ║\n"
                 "║                                                                  ║\n"
                 "║  Como usar:                                                      ║\n"
-                "║  • Opção 1: nyt.noticias(api_key='sua-chave-aqui')                  ║\n"
+                "║  • Opção 1: raspe.scraper('nyt', api_key='sua-chave-aqui')       ║\n"
                 "║  • Opção 2: export NYT_API_KEY='sua-chave-aqui'                  ║\n"
                 "║                                                                  ║\n"
                 "╚══════════════════════════════════════════════════════════════════╝"

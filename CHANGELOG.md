@@ -247,7 +247,7 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Adicionados os notebooks `10_pipeline_completo.ipynb`, `11_multiplas_fontes.ipynb` e
   `12_analise_longitudinal.ipynb`, que reaproveitam as funções de `examples/` e explicam cada etapa.
 - Adicionado o parâmetro `debug` aos raspadores da Presidência, do Senado, da Câmara, da CAPES, do CFM, da Folha,
-  do IPEA e do NYT, que também passa pelas funções `raspe.<fonte>()`: `ipea.publicacoes(debug=False)`.
+  do IPEA e do NYT, que também vale em `raspe.scraper()`: `raspe.scraper("ipea", debug=False)`.
 - Adicionados schemas pydantic de entrada e saída em `raspe.schemas` (atributos `schema_entrada` e `schema_saida`)
   para todos os raspadores.
 - Adicionado `docs/colunas.md`, com coluna, tipo, descrição e exemplo de cada fonte, gerado dos schemas por
@@ -260,8 +260,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ### Modificado
 - **Incompatível:** a API pública passou a ter um objeto por órgão ou fonte e um método por coleta, que já devolve o
   `DataFrame`. `raspe.scraper("camara")` cria o objeto, e `camara.votos(...)` faz a coleta, no lugar de
-  `raspe.camara_votos().raspar(...)`. As opções do construtor (`debug`, `download_path`, e as novas `timeout`, em
-  todas as fontes, e `headless` e `api_key`, nas que as usam) vão em `raspe.scraper()` e valem para todas as coletas do
+  `raspe.camara_votos().raspar(...)`. As opções do construtor (`debug`, `download_path` e, nas fontes que as
+  usam, `headless` e `api_key`), mais `timeout`, `sleep_time` e `max_retries`, que eram atributos do raspador, vão em `raspe.scraper()` e valem para todas as coletas do
   objeto, que também reaproveita a sessão entre chamadas. As mensagens de erro citam o método
   (`camara.votos() recebeu parâmetros inválidos`), e `help(camara.votos)` mostra os parâmetros. O que mudou de nome em
   relação à 0.1.0:
@@ -365,7 +365,7 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   incompleto.
 - Modificado o intervalo padrão entre requisições dos raspadores HTTP, de 2 para 1 segundo. As fontes com intervalo
   próprio não mudam: 0,5 s nas tabelas e nos arquivos de dados abertos e 12 s no `nyt.noticias()`. Para outro valor,
-  use o atributo `sleep_time` da classe de raspador (`raspe.scrapers`).
+  use a opção `sleep_time` de `raspe.scraper()`.
 - A espera pedida pelo header `Retry-After` de um 429 passou a ter teto de 5 minutos, configurável no atributo
   `max_retry_after` dos raspadores HTTP.
 - Os logs dos raspadores saem pelo logger `raspe.<FONTE>` (antes, `<FONTE>`), filho de `raspe`, que tem o handler de

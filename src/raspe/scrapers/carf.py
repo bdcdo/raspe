@@ -102,11 +102,11 @@ class ScraperCarf(_RecusaDoCarf):
     ITENS_POR_PAGINA = 100
     MAX_RESULTADOS = 20_000
     MAX_SUGESTOES = 20
-    # Um ano inteiro (35.696 acórdãos) levou 18 s, contra 0,4 s de uma página.
-    TIMEOUT_DA_EXPORTACAO = (10, 120)
 
     def __init__(self, debug: bool = True):
         super().__init__("CARF", debug)
+        # A exportação de um ano inteiro (35.696 acórdãos) levou 18 s, contra 0,4 s de uma página.
+        self.timeout = (10, 120)
         self.session.headers.update({"Accept": "application/json"})
         self._api_base = f"{URL_PORTAL}/api/busca"
         self._type = 'JSON'
@@ -246,11 +246,8 @@ class ScraperCarf(_RecusaDoCarf):
         Returns:
             requests.Response: Resposta da API.
         """
-        if 'formato' in query_atual:
-            return self.session.post(
-                f"{URL_PORTAL}/api/exportar", json=query_atual, timeout=self.TIMEOUT_DA_EXPORTACAO
-            )
-        return self.session.post(self.api_base, json=query_atual, timeout=self.timeout)
+        url = f"{URL_PORTAL}/api/exportar" if 'formato' in query_atual else self.api_base
+        return self.session.post(url, json=query_atual, timeout=self.timeout)
 
     def _find_n_pags(self, r0: requests.Response) -> int:
         """Conta as páginas pelo total que a API informa; a exportação é uma só.

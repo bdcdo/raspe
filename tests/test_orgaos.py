@@ -7,7 +7,7 @@ import pandas as pd
 import pytest
 
 import raspe
-from raspe.exceptions import APIKeyError, ValidationError
+from raspe.exceptions import APIKeyError, ScraperError, ValidationError
 from raspe.orgao import Orgao, coleta
 from raspe.scraper_manager import classe_do_orgao, nomes_dos_orgaos
 from raspe.scrapers import ScraperANS, ScraperCamaraVotos, ScraperNYT, ScraperPresidencia
@@ -82,14 +82,24 @@ class TestOrgao:
     def test_criar_o_objeto_nao_cria_os_raspadores(self):
         assert not raspe.scraper("senado")._raspadores
 
-    def test_download_path_e_timeout(self, tmp_path):
-        raspador = raspe.scraper("presidencia", download_path=str(tmp_path), timeout=(10, 600))._raspador("legislacao")
-        assert raspador.download_path == str(tmp_path)
-        assert raspador.timeout == (10, 600)
+    @pytest.mark.parametrize(("orgao", "nome"), [("ipea", "publicacoes"), ("carf", "acordaos")])
+    def test_opcoes_que_sao_atributos_do_raspador(self, tmp_path, orgao, nome):
+        """O construtor do IPEA tem um ``download_path`` descontinuado, que não pode receber a opção."""
+        opcoes = {"download_path": str(tmp_path), "timeout": (10, 600), "sleep_time": 9, "max_retries": 5}
+        raspador = raspe.scraper(orgao, **opcoes)._raspador(nome)
+        assert {opcao: getattr(raspador, opcao) for opcao in opcoes} == opcoes
 
-    def test_sem_timeout_fica_o_do_raspador(self):
-        raspador = raspe.scraper("presidencia")._raspador("legislacao")
-        assert raspador.timeout == ScraperPresidencia().timeout
+    @pytest.mark.parametrize("opcoes", [{}, {"timeout": None, "sleep_time": None, "download_path": None}])
+    def test_opcao_ausente_ou_none_fica_a_do_raspador(self, opcoes):
+        raspador = raspe.scraper("presidencia", **opcoes)._raspador("legislacao")
+        padrao = ScraperPresidencia()
+        assert (raspador.timeout, raspador.sleep_time) == (padrao.timeout, padrao.sleep_time)
+        assert raspador.download_path
+
+    def test_erro_do_portal_cita_o_metodo_publico(self):
+        raspador = raspe.scraper("cfm")._raspador("normas")
+        with pytest.raises(ScraperError, match=r"^cfm\.normas\(\): a resposta não traz a contagem"):
+            raspador._confirmar_busca_vazia(raspador.soup_it(b"<title>Manuten\xc3\xa7\xc3\xa3o</title>"))
 
     def test_headless_chega_ao_navegador(self):
         raspador = raspe.scraper("ans", headless=False)._raspador("normas")
@@ -119,6 +129,6 @@ class TestOrgao:
 
     def test_nyt_pede_a_chave_na_criacao(self, monkeypatch):
         monkeypatch.delenv("NYT_API_KEY", raising=False)
-        with pytest.raises(APIKeyError):
+        with pytest.raises(APIKeyError, match=r"raspe\.scraper\('nyt', api_key="):
             raspe.scraper("nyt")
         assert isinstance(raspe.scraper("nyt", api_key="x")._raspador("noticias"), ScraperNYT)

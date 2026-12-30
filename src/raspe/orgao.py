@@ -26,6 +26,9 @@ from raspe.schemas.base import InputBase
 
 _EXEMPLOS = "\n\nExamples:\n"
 
+# Opções que são atributos dos raspadores. As demais são parâmetros do construtor deles.
+_ATRIBUTOS = {'download_path', 'max_retries', 'sleep_time', 'timeout'}
+
 
 def _assinatura(entrada: type[InputBase] | None) -> inspect.Signature:
     """Monta a assinatura de uma coleta: ``self`` e, só por nome, os campos do schema de entrada."""
@@ -82,35 +85,27 @@ class Orgao:
     """Órgão ou fonte de dados, com um método por coleta. Criado por ``raspe.scraper("<nome>")``.
 
     Args:
-        debug: Se True, mostra cada passo da coleta e guarda as páginas baixadas.
-        download_path: Pasta das páginas baixadas. ``None`` usa uma pasta temporária por coleta.
-        timeout: Limites de conexão e de leitura de cada pedido, em segundos. ``None`` mantém os de cada
-            coleta; as que usam navegador não o leem.
-        **opcoes: As opções próprias do órgão: o que mais o construtor de algum raspador dele aceitar, como
-            ``headless`` nas fontes com navegador.
+        **opcoes: Valem para todas as coletas do objeto; a que falta, ou é ``None``, fica como em cada coleta.
+
+            - ``debug``: se True, o padrão, mostra cada passo da coleta e guarda as páginas baixadas;
+            - ``download_path``: pasta das páginas baixadas, no lugar de uma temporária por coleta;
+            - ``timeout``: limites de conexão e de leitura de cada pedido, em segundos;
+            - ``sleep_time``: intervalo mínimo entre dois pedidos, em segundos;
+            - ``max_retries``: número máximo de tentativas de cada pedido;
+            - o que mais o construtor de algum raspador do órgão aceitar, como ``headless`` nas fontes com
+              navegador, que não leem as três opções anteriores.
 
     Raises:
         TypeError: Se nenhuma coleta do órgão aceitar uma das opções.
     """
 
-    def __init__(
-        self,
-        *,
-        debug: bool = True,
-        download_path: str | None = None,
-        timeout: tuple[int, int] | None = None,
-        **opcoes: Any,
-    ) -> None:
-        aceitas = {nome for classe in self.coletas().values() for nome in inspect.signature(classe).parameters}
+    def __init__(self, **opcoes: Any) -> None:
+        aceitas = _ATRIBUTOS.union(*(inspect.signature(classe).parameters for classe in self.coletas().values()))
         if desconhecidas := sorted(set(opcoes) - aceitas):
-            validas = sorted({'debug', 'download_path', 'timeout'} | aceitas)
             raise TypeError(
-                f"{type(self).__name__} não aceita {', '.join(desconhecidas)}. Opções: {', '.join(validas)}."
+                f"{type(self).__name__} não aceita {', '.join(desconhecidas)}. Opções: {', '.join(sorted(aceitas))}."
             )
-        self._opcoes: dict[str, Any] = {'debug': debug, **opcoes}
-        self._atributos = {
-            nome: valor for nome, valor in (('download_path', download_path), ('timeout', timeout)) if valor is not None
-        }
+        self._opcoes = {nome: valor for nome, valor in opcoes.items() if valor is not None}
         self._raspadores: dict[str, AbstractScraper] = {}
 
     @classmethod
@@ -141,10 +136,11 @@ class Orgao:
         """
         if nome not in self._raspadores:
             classe = self.coletas()[nome]
-            aceitos = inspect.signature(classe).parameters
-            raspador = classe(**{opcao: valor for opcao, valor in self._opcoes.items() if opcao in aceitos})
+            # O atributo tem precedência: o construtor do IPEA ainda aceita ``download_path``, mas o ignora.
+            do_construtor = inspect.signature(classe).parameters.keys() - _ATRIBUTOS
+            raspador = classe(**{opcao: self._opcoes[opcao] for opcao in do_construtor & self._opcoes.keys()})
             raspador.metodo_publico = f"{type(self).__module__.rpartition('.')[2]}.{nome}()"
-            for atributo, valor in self._atributos.items():
-                setattr(raspador, atributo, valor)
+            for atributo in _ATRIBUTOS & self._opcoes.keys():
+                setattr(raspador, atributo, self._opcoes[atributo])
             self._raspadores[nome] = raspador
         return self._raspadores[nome]

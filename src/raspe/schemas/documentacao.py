@@ -114,10 +114,8 @@ def gerar_documento_colunas() -> str:
     metodos = metodos_por_raspador()
     grupos: dict[type[OutputRaiz], list[str]] = {}
     for classe in descobrir_raspadores():
-        nomes = metodos.get(classe, [])
-        if classe.schema_saida is None:
-            continue
-        grupos.setdefault(classe.schema_saida, []).extend(nomes)
+        if classe.schema_saida is not None:
+            grupos.setdefault(classe.schema_saida, []).extend(metodos.get(classe, []))
 
     secoes = sorted(
         ((sorted(nomes), schema) for schema, nomes in grupos.items() if nomes),
