@@ -49,6 +49,7 @@ from .bcb_supervisao import (
     OutputBcbProibidos,
     OutputBcbRegimesResolucao,
 )
+from .bdtd import InputBDTD, OutputBDTD
 from .camara import InputCamara, OutputCamara
 from .camara_arquivos import InputCamaraArquivos
 from .camara_deputados import (
@@ -403,6 +404,7 @@ from .senado_votacoes import (
 __all__ = [
     "AnoMixin",
     "InputANSNip",
+    "InputBDTD",
     "InputCGU",
     "InputBase",
     "InputBcbInabilitados",
@@ -540,6 +542,7 @@ __all__ = [
     "InputSenadoVotacoesComissao",
     "IntervaloDatasMixin",
     "OutputANSNip",
+    "OutputBDTD",
     "OutputCGUPedidos",
     "OutputCGURecursos",
     "OutputCGUPedidosTextos",

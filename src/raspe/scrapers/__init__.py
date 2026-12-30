@@ -27,6 +27,7 @@ from .bcb_supervisao import (
     ScraperBcbProibidos,
     ScraperBcbRegimesResolucao,
 )
+from .bdtd import ScraperBDTD
 from .camara import ScraperCamaraDeputados
 from .camara_arquivos import ScraperCamaraArquivos
 from .camara_deputados import (
@@ -295,6 +296,7 @@ __all__ = [
     "ScraperCamaraVotacoes",
     "ScraperCamaraVotacoesDetalhes",
     "ScraperCamaraVotos",
+    "ScraperBDTD",
     "ScraperCapes",
     "ScraperCarf",
     "ScraperCarfInteiroTeor",

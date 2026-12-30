@@ -14,7 +14,7 @@ O **raspe** foi desenvolvido para **pesquisadores** que precisam coletar grandes
 
 ## 🎯 O que o raspe faz?
 
-O raspe automatiza a coleta de dados de 18 fontes:
+O raspe automatiza a coleta de dados de 19 fontes:
 
 **Legislação federal**
 - 🏛️ **Presidência da República** - Leis, decretos e legislação federal
@@ -44,6 +44,7 @@ O raspe automatiza a coleta de dados de 18 fontes:
 **Pesquisa acadêmica**
 - 📊 **IPEA** - Estudos e pesquisas econômicas aplicadas
 - 🎓 **CAPES** - Metadados acadêmicos do Portal de Periódicos
+- 📚 **BDTD** - Teses e dissertações das universidades brasileiras
 - 📚 **Revistas em OJS** - Artigos de revistas acadêmicas que usam o Open Journal Systems
 
 **Imprensa**
@@ -178,7 +179,7 @@ Três notebooks explicam esses exemplos célula por célula:
 
 O [`14_cruzando_tabelas.ipynb`](notebooks/14_cruzando_tabelas.ipynb) cruza as tabelas das APIs da Câmara e do Senado com `pd.merge`: senador com processos e votações, deputado com a cota parlamentar e a cota dos senadores com a lista de senadores.
 
-Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 18 fontes (a ANS, o Banco Central, a CGU, o CARF, a Corte Interamericana, o IBAMA, a Receita e as revistas em OJS ainda não têm).
+Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 19 fontes (a ANS, o Banco Central, a BDTD, a CGU, o CARF, a Corte Interamericana, o IBAMA, a Receita e as revistas em OJS ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
 
@@ -269,6 +270,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Receita Federal (julgamentos) | `receita.decisoes_drj()` | Ementas dos acórdãos das Delegacias de Julgamento (DRJ), das câmaras e turmas recursais e do CEJUL, e das soluções de consulta e de divergência |
 | Corte Interamericana (CorteIDH) | `corteidh.casos()` | Casos em supervisão de cumprimento de sentença e casos arquivados, com os PDFs das sentenças e das resoluções como opção |
 | CAPES | `capes.periodicos()` | Metadados de artigos do Portal de Periódicos da CAPES |
+| BDTD | `bdtd.teses()` | Teses e dissertações da Biblioteca Digital do IBICT, com orientador, instituição, resumo e o link do repositório |
 | Revistas em OJS | `ojs.artigos()` | Artigos de revistas acadêmicas que usam o Open Journal Systems, por termo e período |
 | NYT | `nyt.noticias()` | Artigos do New York Times (requer API key: `raspe.scraper("nyt", api_key="...")`) |
 | **SaudeLegis** | `saudelegis.normas()` | Normas do Ministério da Saúde (requer browser) |
@@ -292,7 +294,7 @@ for fonte, coleta in [("presidencia", "legislacao"), ("cfm", "normas"), ("capes"
     resultados[fonte] = getattr(raspe.scraper(fonte), coleta)(pesquisa="doença rara", paginas=range(1, 2))
 ```
 
-Os nomes são `ans`, `anvisa`, `bcb`, `camara`, `capes`, `carf`, `cfm`, `cgu`, `corteidh`, `folha`, `ibama`, `ipea`, `nyt`, `ojs`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
+Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, `cgu`, `corteidh`, `folha`, `ibama`, `ipea`, `nyt`, `ojs`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
 
 | Opção | Onde vale | O que faz |
 | --- | --- | --- |
@@ -1416,6 +1418,25 @@ df = capes.periodicos(
 - Filtros: `idioma`, `tipo`, `ano_inicio`, `ano_fim`, `acesso_aberto`, `producao_nacional` e `revisado_por_pares`. Eles se somam. Tipo desconhecido é recusado antes do pedido, e idioma fora da lista do raspe vai ao portal com aviso, porque o portal responde vazio, sem dizer nada, ao valor que não conhece.
 - A tabela não tem a coluna de idioma. O registro sem idioma no portal fica fora de qualquer `idioma` (menos de 0,1% da base em 28/12/2026).
 - `acesso_aberto`, `producao_nacional` e `revisado_por_pares` aceitam `True` ou `False`. Uns 0,4% da base não têm a marca de produção nacional e ficam fora dos dois valores.
+
+### BDTD (teses e dissertações)
+
+`bdtd.teses()` consulta a [Biblioteca Digital Brasileira de Teses e Dissertações](https://bdtd.ibict.br), do IBICT, com mais de um milhão de trabalhos.
+
+```python
+import raspe
+
+bdtd = raspe.scraper("bdtd")
+
+df = bdtd.teses(pesquisa='"ensino jurídico"', campo="titulo", ano_inicio=2004, ano_fim=2014)
+df = bdtd.teses(pesquisa="pretuguês", tipo="tese")
+```
+
+- A busca lê os metadados (título, resumo, assunto, autor), e não o texto do trabalho. Quem espera o resultado do Google Acadêmico acha menos. O PDF fica no repositório de cada universidade, no endereço da coluna `link`.
+- `campo` diz onde procurar: `todos` (o padrão), `titulo`, `autor` ou `assunto`. Dá para buscar também só por `tipo` e período.
+- Palavras soltas têm de aparecer todas; aspas buscam a expressão exata, e `OR` aceita qualquer uma. Aspas ou parênteses que não fecham são recusados.
+- O mesmo trabalho pode sair em mais de uma linha, com `id` diferente, quando mais de um repositório o informa: foram nove pares nos 147 trabalhos com "ensino jurídico" no título. Para contar trabalhos, compare título e autor; o ano pode mudar de um repositório para o outro.
+- `orientador`, `coorientador` e `programa` só vêm quando o repositório os informa: em 100 trabalhos sobre ensino jurídico, 72 tinham o orientador e 36, o programa.
 
 ### Revistas em OJS
 
