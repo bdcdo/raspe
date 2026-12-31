@@ -28,6 +28,17 @@ from .bcb_supervisao import (
     ScraperBcbProibidos,
     ScraperBcbRegimesResolucao,
 )
+from .bcb_tarifas import (
+    ScraperBcbOuvidorias,
+    ScraperBcbOuvidoriasRanking,
+    ScraperBcbOuvidoriasRankingPeriodos,
+    ScraperBcbTarifas,
+    ScraperBcbTarifasGrupos,
+    ScraperBcbTarifasGruposInstituicoes,
+    ScraperBcbTarifasPorServico,
+    ScraperBcbTarifasServicos,
+    ScraperBcbTarifasValores,
+)
 from .bdtd import ScraperBDTD
 from .camara import ScraperCamaraDeputados
 from .camara_arquivos import ScraperCamaraArquivos
@@ -257,11 +268,20 @@ __all__ = [
     "ScraperBcbJurosModalidades",
     "ScraperBcbJurosPeriodos",
     "ScraperBcbMultas",
+    "ScraperBcbOuvidorias",
+    "ScraperBcbOuvidoriasRanking",
+    "ScraperBcbOuvidoriasRankingPeriodos",
     "ScraperBcbPenalidades",
     "ScraperBcbProcessosAutorizacao",
     "ScraperBcbProcessosAutorizacaoSituacao",
     "ScraperBcbProibidos",
     "ScraperBcbRegimesResolucao",
+    "ScraperBcbTarifas",
+    "ScraperBcbTarifasGrupos",
+    "ScraperBcbTarifasGruposInstituicoes",
+    "ScraperBcbTarifasPorServico",
+    "ScraperBcbTarifasServicos",
+    "ScraperBcbTarifasValores",
     "ScraperCamaraDeputados",
     "ScraperCamaraReferencias",
     "ScraperCamaraGrupos",

@@ -460,6 +460,8 @@ class APIScraper(BaseScraper):
         rotas: Parâmetro de id que escolhe a rota -> :class:`Rota`. A chave
             ``None`` é a rota sem id; sem ela, um dos ids é obrigatório. Os ids
             são campos do schema de entrada e colunas do de saída.
+        parametros_ecoados: Parâmetros do caminho da rota, fora o id, que a resposta não repete e que voltam
+            como coluna do schema de saída.
         coluna_id: Coluna que identifica o registro, ou tupla de colunas (chave
             composta), para tirar repetição entre as janelas de um período dividido
             (ver :class:`BaseScraper`).
@@ -472,6 +474,9 @@ class APIScraper(BaseScraper):
     nome: ClassVar[str]
     api_raiz: ClassVar[str]
     rotas: ClassVar[dict[str | None, Rota]] = {}
+    parametros_ecoados: ClassVar[tuple[str, ...]] = ()
+    #: Se a API escreve o número decimal como texto com vírgula (``"1.915,00"``). Fora daqui, ele é erro.
+    DECIMAL_COM_VIRGULA: ClassVar[bool] = False
     # Parâmetros que vão à API no formato de data da rota: o período e os campos Dia do schema de entrada.
     _campos_de_dia: ClassVar[frozenset[str]] = frozenset(FILTROS_DE_DATA)
     colunas_csv: ClassVar[Mapping[str, str]] = {}
@@ -483,7 +488,7 @@ class APIScraper(BaseScraper):
     CHAVE_DA_LISTA: ClassVar[str] = 'dados'
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
-        """Tira as colunas de id de ``colunas``: o parser não as lê, :meth:`_coletar` as acrescenta.
+        """Tira de ``colunas`` as de id e as de ``parametros_ecoados``: o parser não as lê, :meth:`_coletar` as põe.
 
         Raises:
             TypeError: Se uma rota com ``coluna_data`` divide o período e a tabela não
@@ -497,7 +502,7 @@ class APIScraper(BaseScraper):
         if cls.coluna_id is None and any(r.coluna_data and r.divide_periodo for r in cls.rotas.values()):
             raise TypeError(f"{cls.__name__}: rota com 'coluna_data' que divide o período exige 'coluna_id'.")
         if cls.schema_saida is not None and not declarou:
-            cls.colunas = [coluna for coluna in cls.colunas if coluna not in cls.rotas]
+            cls.colunas = [coluna for coluna in cls.colunas if coluna not in (*cls.rotas, *cls.parametros_ecoados)]
         if cls.schema_entrada is not None:
             cls._campos_de_dia = campos_de_dia(cls.schema_entrada)
         cls._conferir_coluna_id()
@@ -751,7 +756,9 @@ class APIScraper(BaseScraper):
         return self._com_ids(df, kwargs)
 
     def _com_ids(self, df: pd.DataFrame, ids: dict[str, Any]) -> pd.DataFrame:
-        """Põe as colunas de id (nulo no id não pedido) e tipa: o último passo de toda coleta, também da lista vazia.
+        """Põe as colunas de id (nulo no id não pedido) e as de ``parametros_ecoados`` e tipa.
+
+        É o último passo de toda coleta, também da lista vazia.
 
         Args:
             df: Linhas coletadas.
@@ -760,7 +767,7 @@ class APIScraper(BaseScraper):
         Returns:
             pd.DataFrame: As linhas, com as colunas de id e os dtypes do schema (ver :meth:`_tipar`).
         """
-        for nome in self.parametros_de_id():
+        for nome in (*self.parametros_de_id(), *self.parametros_ecoados):
             df[nome] = ids.get(nome)
         return self._tipar(df)
 
@@ -1107,6 +1114,8 @@ class APIScraper(BaseScraper):
             return df
         for coluna, campo in self.schema_saida.model_fields.items():
             dtype = _dtype(campo.annotation)
+            if self.DECIMAL_COM_VIRGULA and dtype == "float64" and coluna in df.columns:
+                df[coluna] = _ponto_decimal(df[coluna])
             # A coluna Int64 ou boolean já passou pela conferência: :meth:`_parse_page` tipa cada página, e
             # :meth:`_coletar` tipa de novo só o que mudou ao juntar as páginas (as colunas de id). A float64
             # passa de novo: o pandas já a monta assim do JSON, que pode trazer Infinity.
@@ -1561,6 +1570,9 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
             tem de trazer todo campo que o schema declara sob o prefixo.
     """
 
+    # A API escreve assim os valores em reais no CSV e, em parte das rotas, também no JSON.
+    DECIMAL_COM_VIRGULA = True
+
     api_raiz = API_SENADO_ADM
     registros = ("data",)
     prefixo_do_item: ClassVar[str | None] = None
@@ -1651,17 +1663,6 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
                 status_code=status,
             )
         return super()._itens(corpo)
-
-    def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Põe os dtypes como :class:`APIScraper`, com o texto em vírgula decimal (``"1.915,00"``) lido como número.
-
-        A API escreve assim os valores em reais no CSV e, em parte das rotas, também no JSON.
-        """
-        campos = self.schema_saida.model_fields if self.schema_saida is not None else {}
-        for coluna, campo in campos.items():
-            if coluna in df.columns and _dtype(campo.annotation) == "float64":
-                df[coluna] = _ponto_decimal(df[coluna])
-        return super()._tipar(df)
 
 
 # Linha de conteúdo do iCal (RFC 5545, 3.1): nome, parâmetros (o valor entre aspas pode ter ``:``) e valor.

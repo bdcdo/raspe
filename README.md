@@ -40,7 +40,7 @@ O raspe automatiza a coleta de dados de 20 fontes:
 - 🔎 **CGU** - Pedidos de acesso à informação e recursos do Fala.BR
 
 **Economia e finanças**
-- 🏦 **Banco Central** - Taxas de juros de cada instituição financeira, por modalidade de crédito, e as sanções, as liquidações e os pedidos de autorização
+- 🏦 **Banco Central** - Taxas de juros de cada instituição financeira, por modalidade de crédito, e as sanções, as liquidações, os pedidos de autorização, as tarifas bancárias e as ouvidorias
 
 **Pesquisa acadêmica**
 - 📊 **IPEA** - Estudos e pesquisas econômicas aplicadas
@@ -264,6 +264,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | IBAMA | `ibama.autos()` | Autos de infração ambiental: processo, valor, descrição, infração, local e situação, sem nome nem CPF de pessoas físicas |
 | Banco Central (juros) | `bcb.juros_diarios()`, `bcb.juros_mensais()`, `bcb.juros_modalidades()`, `bcb.juros_periodos()` | Taxa média de juros de cada instituição por modalidade de crédito, em janelas de cinco dias úteis desde 2012, a mensal do financiamento imobiliário, os códigos das modalidades e os períodos publicados, pela API oficial de dados abertos |
 | Banco Central (sanções e supervisão) | `bcb.penalidades()`, `bcb.inabilitados()`, `bcb.proibidos()`, `bcb.multas()`, `bcb.regimes_resolucao()`, `bcb.processos_autorizacao()`, `bcb.processos_autorizacao_situacao()` | Penalidades dos processos administrativos sancionadores, com o recurso ao CRSFN, os inabilitados e os proibidos de atuar, os totais de multas, as instituições em liquidação extrajudicial e outros regimes e os pedidos de autorização para funcionar, pela API oficial de dados abertos |
+| Banco Central (tarifas e ouvidorias) | `bcb.tarifas()`, `bcb.tarifas_por_servico()`, `bcb.tarifas_valores()`, `bcb.tarifas_servicos()`, `bcb.tarifas_grupos()`, `bcb.tarifas_grupos_instituicoes()`, `bcb.ouvidorias()`, `bcb.ouvidorias_ranking()`, `bcb.ouvidorias_ranking_periodos()` | Tarifas bancárias em vigor, por instituição, por serviço e por grupo de instituições, o contato da ouvidoria de cada instituição e o ranking das ouvidorias de 2017 a 2021, pela API oficial de dados abertos |
 | CFM | `cfm.normas()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `folha.noticias()` | Notícias da Folha de São Paulo |
 | Receita Federal | `receita.normas()` | Atos do portal de normas da Receita: instruções normativas, portarias, soluções de consulta e outros |
@@ -1674,6 +1675,46 @@ Regras que mudam o resultado:
 - **A busca de sanção sem resultado é confirmada** com mais dois pedidos, porque o serviço já respondeu vazio, por instantes, a quem tinha penalidade: um de uma linha, para ver se a lista tem dados, e a busca de novo. Se a lista inteira vier vazia, sai `APIError`, também em `bcb.regimes_resolucao()`. Em `bcb.proibidos()`, que tem poucas linhas e pode esvaziar de fato, sai um aviso.
 - **O mês ainda não publicado** vem vazio em `bcb.processos_autorizacao()`.
 - A lista de `mes` ou de `numero_pe` faz uma consulta por item; a dos demais filtros vai numa consulta só, ou em partes, se for muito longa.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Banco Central: tarifas bancárias e ouvidorias
+
+As tarifas que cada instituição cobra de pessoas físicas (`pessoa="F"`) e jurídicas (`"J"`), e o contato e o ranking das ouvidorias:
+
+```python
+bcb = raspe.scraper("bcb")
+
+df = bcb.tarifas(cnpj8="00360305", pessoa="F")                        # todas as tarifas de uma instituição
+cadastro = bcb.tarifas_por_servico(codigo_servico="1101")             # um serviço em todas as instituições
+privados = bcb.tarifas_valores(codigo_grupo="01", pessoa="F")         # menor, maior e média por serviço
+
+servicos = bcb.tarifas_servicos()                                     # os códigos dos serviços
+grupos = bcb.tarifas_grupos()                                         # os códigos dos grupos
+bancos = bcb.tarifas_grupos_instituicoes(codigo_grupo="01")           # as instituições de um grupo
+
+ouvidorias = bcb.ouvidorias()                                         # ouvidor, telefone e página
+ranking = bcb.ouvidorias_ranking(ano=2021, periodo=[1, 2, 3, 4])      # trimestres de 2021
+```
+
+| Parâmetro | Tabelas | O que filtra |
+|-----------|---------|--------------|
+| `cnpj8` | tarifas e ouvidorias | raiz do CNPJ (8 dígitos, com os zeros à esquerda), ou lista; obrigatório em `bcb.tarifas()` |
+| `pessoa` | tarifas e valores | obrigatório: `F` ou `J` |
+| `codigo_servico` | tarifas por serviço | obrigatório: código de 4 dígitos, ou lista |
+| `codigo_grupo` | valores, instituições do grupo e tarifas por serviço | código de 2 dígitos; aceita lista nas duas primeiras, em que é obrigatório; na última, o padrão é `15` (todas) |
+| `nome` | ouvidorias | nome da instituição, ou parte dele, ou lista |
+| `ano`, `periodo`, `tipo_periodo` | ranking | ano (2017 a 2021), trimestre (ou lista) e, só no primeiro semestre de 2017, `tipo_periodo="S"` |
+
+Regras que mudam o resultado:
+
+- **As tarifas são as do dia da coleta.** A API não guarda as anteriores: `data_vigencia` diz desde quando o valor vale.
+- **Tarifa 0 com periodicidade `-` é valor não informado**, e não serviço gratuito. O menor valor e a média de `bcb.tarifas_valores()` contam essas instituições como 0, e a média vem nula na tarifa que não é por evento, em que o Banco Central não a calcula. Para uma média só das que informam, use `bcb.tarifas_por_servico()` e tire essas linhas.
+- **Há valores como 99999,99**, que puxam a média para cima: confira a distribuição antes de usá-la.
+- **O código terminado em `00`** em `bcb.tarifas_servicos()` (`0100`, Cadastro) é o título de um conjunto de serviços e não tem tarifa.
+- **Nota 0 no ranking** aparece em ouvidorias com poucas respostas (no fim de 2021, até 47), quase sempre com nota de prazo e tempo médio também 0: não a leia como a pior nota.
+- **Código ou CNPJ que não existe** vem vazio, sem erro. Em `bcb.ouvidorias()`, a busca vazia é confirmada com mais dois pedidos, como a das sanções; se uma lista inteira vier vazia, sai `APIError`.
+- A lista de `nome` ou de `cnpj8` em `bcb.ouvidorias()` vai numa consulta só; as demais listas fazem uma consulta por item.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

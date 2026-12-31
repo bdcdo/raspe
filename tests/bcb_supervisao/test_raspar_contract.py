@@ -11,7 +11,7 @@ import raspe
 from raspe import schemas
 from raspe.exceptions import APIError, ValidationError
 from raspe.utils import API_OLINDA
-from tests._helpers import amostra_api, registrar_api
+from tests._helpers import amostra_api, registrar_olinda
 
 PENALIDADES = "Gepad_QuadroPenalidades/versao/v1/odata/QuadroGeralProcessoAdministrativoSancionador"
 QUADROS = "Gepad_QuadrosGeraisInternet/versao/v1/odata"
@@ -23,15 +23,9 @@ def _sem_espera(mocker):
     mocker.patch("time.sleep")
 
 
-def registrar(rota: str, amostra: str, filtro: str | None = None, **extra: str) -> None:
-    """Registra uma resposta do Olinda, com a query exata: nenhuma destas tabelas é paginada."""
-    query = {"$format": "json", **extra} | ({"$filter": filtro} if filtro else {})
-    registrar_api(f"{API_OLINDA}/{rota}", amostra, **query)
-
-
 def registrar_quadro(rota: str, amostra: str) -> None:
     """Registra o pedido de uma linha, sem filtro, que confirma a busca vazia nos quadros de sanções."""
-    registrar(rota, amostra, **{"$top": "1"})
+    registrar_olinda(rota, amostra, **{"$top": "1"})
 
 
 # método, parâmetros, rota, condição do $filter, amostra, número de linhas.
@@ -84,7 +78,7 @@ CENARIOS = [
 )
 def test_contrato(metodo, parametros, rota, filtro, amostra, linhas):
     """A condição exata num pedido só (três na sanção sem resultado), e as colunas do schema também na busca vazia."""
-    registrar(rota, amostra, filtro)
+    registrar_olinda(rota, amostra, filtro)
     confirma = not linhas and "Gepad" in rota
     if confirma:
         registrar_quadro(rota, amostra.replace("no_results", "typical"))
@@ -100,12 +94,12 @@ def test_contrato(metodo, parametros, rota, filtro, amostra, linhas):
 class TestPenalidades:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_base_inteira_vai_num_pedido_sem_filtro(self):
-        registrar(PENALIDADES, "bcb_penalidades/typical")
+        registrar_olinda(PENALIDADES, "bcb_penalidades/typical")
         raspe.scraper("bcb").penalidades()
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_valores_das_duas_instancias(self):
-        registrar(PENALIDADES, "bcb_penalidades/typical", "CPF_CNPJ eq '00360305000104'")
+        registrar_olinda(PENALIDADES, "bcb_penalidades/typical", "CPF_CNPJ eq '00360305000104'")
         df = raspe.scraper("bcb").penalidades(cpf_cnpj="00360305000104")
         linha = df[df["pas"] == "63472"].iloc[0]
         assert linha["data_da_decisao_1_instancia"] == "2015-06-30"
@@ -114,7 +108,7 @@ class TestPenalidades:
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_cpf_vai_com_a_mascara_da_api_e_o_nome_em_maiusculas(self):
-        registrar(
+        registrar_olinda(
             PENALIDADES, "bcb_penalidades/no_results",
             "(CPF_CNPJ eq '***.456.789-**' or CPF_CNPJ eq '***.111.222-**' or CPF_CNPJ eq '12ABC34501DE35') "
             "and contains(toupper(Nome),'D''ÁVILA')",
@@ -138,13 +132,13 @@ class TestInabilitados:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_cpf_filtra_a_coluna_cpf(self):
         """O quadro de inabilitados chama de ``CPF`` a coluna que os outros chamam de ``CPF_CNPJ``."""
-        registrar(f"{QUADROS}/QuadroGeralInabilitados", "bcb_inabilitados/no_results", "CPF eq '***.456.789-**'")
+        registrar_olinda(f"{QUADROS}/QuadroGeralInabilitados", "bcb_inabilitados/no_results", "CPF eq '***.456.789-**'")
         registrar_quadro(f"{QUADROS}/QuadroGeralInabilitados", "bcb_inabilitados/typical")
         raspe.scraper("bcb").inabilitados(cpf="12345678909")
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_prazo_final_guarda_o_texto_consolidado(self):
-        registrar(f"{QUADROS}/QuadroGeralInabilitados", "bcb_inabilitados/typical")
+        registrar_olinda(f"{QUADROS}/QuadroGeralInabilitados", "bcb_inabilitados/typical")
         prazos = raspe.scraper("bcb").inabilitados()["prazo_final_penalidade"]
         assert {"2028-05-08", "Consolidado"} <= set(prazos)
 
@@ -153,7 +147,7 @@ class TestProcessosAutorizacao:
     @responses.activate(assert_all_requests_are_fired=True)
     def test_lista_de_meses_faz_um_pedido_por_mes(self):
         for mes, amostra in (("2024-06", "typical"), ("2015-01", "no_results")):
-            registrar(
+            registrar_olinda(
                 f"{AUTORIZACAO}/ProcessosAutorizacaoFuncionamentoEmAberto(dataBase='{mes}')",
                 f"bcb_processos_autorizacao/{amostra}",
             )
@@ -197,9 +191,9 @@ def test_proibidos_pode_esvaziar_de_fato(parametros):
 def test_vazio_passageiro_e_refeito():
     """O filtro que veio vazio por instantes traz a pessoa na segunda vez."""
     rota = f"{QUADROS}/QuadroGeralProibidos"
-    registrar(rota, "bcb_proibidos/no_results", "PAS eq '133259'")
+    registrar_olinda(rota, "bcb_proibidos/no_results", "PAS eq '133259'")
     registrar_quadro(rota, "bcb_proibidos/typical")
-    registrar(rota, "bcb_proibidos/single_page", "PAS eq '133259'")
+    registrar_olinda(rota, "bcb_proibidos/single_page", "PAS eq '133259'")
     assert len(raspe.scraper("bcb").proibidos(pas="133259")) == 1
 
 

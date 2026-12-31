@@ -249,15 +249,15 @@ class OutputBcbProcessosAutorizacao(OutputRaiz):
         description="Nome do interessado.", examples=["JA DIGITAL INSTITUICAO DE PAGAMENTOS S.A."]
     )
     cnpj_interessado: str | None = Field(
-        default=None, description="Raiz do CNPJ do interessado, com pontos; vazio ou nulo se não informado.",
+        default=None, description="Raiz do CNPJ do interessado, com pontos; nulo se não informado.",
         examples=["36.656.138"],
     )
     cpf_interessado: str | None = Field(
-        default=None, description="CPF do interessado, com máscara; vazio se não informado.",
+        default=None, description="CPF do interessado, com máscara; nulo se não informado.",
         examples=["815.051.***-**"],
     )
     data_protocolo: str | None = Field(
-        default=None, description="Dia do protocolo (DD/MM/AAAA); vazio na maior parte das listas recentes.",
+        default=None, description="Dia do protocolo (DD/MM/AAAA); nulo na maior parte das listas recentes.",
         examples=["20/06/2024"],
     )
     segmento_pretendido: str | None = Field(

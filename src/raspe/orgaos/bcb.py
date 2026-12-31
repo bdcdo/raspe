@@ -132,3 +132,98 @@ class BCB(Orgao):
             >>> bcb = raspe.scraper("bcb")
             >>> df = bcb.processos_autorizacao_situacao(numero_pe=[319847, 319470])
         """
+
+    @coleta(scrapers.ScraperBcbTarifas)
+    def tarifas(self):
+        """As tarifas que uma instituição cobra de pessoas físicas ou jurídicas, por serviço.
+
+        É a tabela em vigor no dia da coleta, com o valor máximo e a data em que ele passou a valer.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.tarifas(cnpj8=["00360305", "00000000"], pessoa="F")
+        """
+
+    @coleta(scrapers.ScraperBcbTarifasValores)
+    def tarifas_valores(self):
+        """O menor valor, o maior e a média das tarifas de cada serviço num grupo de instituições.
+
+        O menor valor e a média contam como 0 a instituição que não informa a tarifa. Para uma média só das que
+        informam, parta de ``bcb.tarifas_por_servico()``.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.tarifas_valores(codigo_grupo="01", pessoa="F")
+        """
+
+    @coleta(scrapers.ScraperBcbTarifasPorServico)
+    def tarifas_por_servico(self):
+        """O valor que cada instituição cobra por um serviço.
+
+        Sem ``codigo_grupo``, vêm todas as instituições. A que não informa valor vem com 0 e periodicidade ``-``.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.tarifas_por_servico(codigo_servico="1101", codigo_grupo="01")
+        """
+
+    @coleta(scrapers.ScraperBcbTarifasServicos)
+    def tarifas_servicos(self):
+        """Os serviços bancários com tarifa e o código de cada um.
+
+        Traz os códigos que ``bcb.tarifas_por_servico()`` recebe em ``codigo_servico``.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.tarifas_servicos()
+        """
+
+    @coleta(scrapers.ScraperBcbTarifasGrupos)
+    def tarifas_grupos(self):
+        """Os grupos de instituições das tabelas de tarifas, como bancos privados e cooperativas de crédito.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.tarifas_grupos()
+        """
+
+    @coleta(scrapers.ScraperBcbTarifasGruposInstituicoes)
+    def tarifas_grupos_instituicoes(self):
+        """As instituições de um grupo, com a raiz do CNPJ que ``bcb.tarifas()`` recebe.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.tarifas_grupos_instituicoes(codigo_grupo="01")
+        """
+
+    @coleta(scrapers.ScraperBcbOuvidorias)
+    def ouvidorias(self):
+        """A ouvidoria de cada instituição, com o ouvidor, o telefone e a página.
+
+        Sem filtro, vem a lista inteira, num pedido só.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.ouvidorias()
+            >>> caixa = bcb.ouvidorias(cnpj8="00360305")
+        """
+
+    @coleta(scrapers.ScraperBcbOuvidoriasRanking)
+    def ouvidorias_ranking(self):
+        """O ranking de qualidade das ouvidorias num período, publicado de 2017 a 2021.
+
+        Os períodos publicados estão em ``bcb.ouvidorias_ranking_periodos()``.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.ouvidorias_ranking(ano=2021, periodo=[1, 2, 3, 4])
+        """
+
+    @coleta(scrapers.ScraperBcbOuvidoriasRankingPeriodos)
+    def ouvidorias_ranking_periodos(self):
+        """Os períodos com ranking das ouvidorias.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.ouvidorias_ranking_periodos()
+        """

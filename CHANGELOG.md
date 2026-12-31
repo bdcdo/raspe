@@ -8,6 +8,11 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as tarifas bancárias e as ouvidorias das instituições financeiras, pela API oficial de dados abertos do
+  Banco Central: `bcb.tarifas()` (as de uma instituição), `bcb.tarifas_por_servico()` (as de um serviço, por
+  instituição), `bcb.tarifas_valores()` (menor, maior e média por grupo de instituições), `bcb.tarifas_servicos()`,
+  `bcb.tarifas_grupos()`, `bcb.tarifas_grupos_instituicoes()`, `bcb.ouvidorias()`, `bcb.ouvidorias_ranking()` (2017 a
+  2021) e `bcb.ouvidorias_ranking_periodos()`.
 - Adicionadas as sanções e a supervisão do Banco Central, pela API oficial de dados abertos: `bcb.penalidades()` (as
   dos processos sancionadores, nas duas instâncias, com decisão desde 2013), `bcb.inabilitados()`, `bcb.proibidos()`,
   `bcb.multas()` (totais por ano e infração), `bcb.regimes_resolucao()` (liquidações extrajudiciais e outros regimes
