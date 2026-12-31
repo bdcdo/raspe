@@ -18,6 +18,15 @@ from .bcb_juros import (
     ScraperBcbJurosModalidades,
     ScraperBcbJurosPeriodos,
 )
+from .bcb_supervisao import (
+    ScraperBcbInabilitados,
+    ScraperBcbMultas,
+    ScraperBcbPenalidades,
+    ScraperBcbProcessosAutorizacao,
+    ScraperBcbProcessosAutorizacaoSituacao,
+    ScraperBcbProibidos,
+    ScraperBcbRegimesResolucao,
+)
 from .bdtd import ScraperBDTD
 from .camara import ScraperCamaraDeputados
 from .camara_arquivos import ScraperCamaraArquivos
@@ -228,10 +237,17 @@ from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, Sc
 
 __all__ = [
     # Raspadores HTTP
+    "ScraperBcbInabilitados",
     "ScraperBcbJurosDiarios",
     "ScraperBcbJurosMensais",
     "ScraperBcbJurosModalidades",
     "ScraperBcbJurosPeriodos",
+    "ScraperBcbMultas",
+    "ScraperBcbPenalidades",
+    "ScraperBcbProcessosAutorizacao",
+    "ScraperBcbProcessosAutorizacaoSituacao",
+    "ScraperBcbProibidos",
+    "ScraperBcbRegimesResolucao",
     "ScraperCamaraDeputados",
     "ScraperCamaraReferencias",
     "ScraperCamaraGrupos",

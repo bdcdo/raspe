@@ -35,7 +35,12 @@ from raspe.utils import API_OLINDA
 
 PASTA = Path(__file__).parent
 
-_JUROS = f"{API_OLINDA}/taxaJuros/versao/v2/odata"
+
+def _olinda(servico: str, versao: str = "v1") -> tuple[str, str, str, str]:
+    """A entrada de um serviço do Olinda em ``SWAGGERS``."""
+    raiz = f"{API_OLINDA}/{servico}/versao/{versao}/odata"
+    return raiz, f"metadata-bcb-{servico}.xml", f"{raiz}/$metadata", ""
+
 
 # API -> (raiz das rotas, cópia da especificação, endereço dela ao vivo, prefixo dos caminhos).
 SWAGGERS = {
@@ -44,7 +49,12 @@ SWAGGERS = {
                "/dadosabertos"),
     "senado_adm": (API_SENADO_ADM, "swagger-senado-adm.json", "https://adm.senado.gov.br/adm-dadosabertos/v3/api-docs",
                    "/api"),
-    "bcb_juros": (_JUROS, "metadata-bcb-taxaJuros.xml", f"{_JUROS}/$metadata", ""),
+    "bcb_juros": _olinda("taxaJuros", "v2"),
+    "bcb_penalidades": _olinda("Gepad_QuadroPenalidades"),
+    "bcb_quadros_gerais": _olinda("Gepad_QuadrosGeraisInternet"),
+    "bcb_multas": _olinda("SGM"),
+    "bcb_regimes": _olinda("regimes_especiais"),
+    "bcb_autorizacao": _olinda("Processos_Autorizacao"),
 }
 
 # Endpoints GET não descontinuados que ficam fora do raspe, com o motivo.
@@ -82,8 +92,11 @@ PENDENTES: dict[tuple[str, str], str] = {}
 
 
 def normalizar(caminho: str) -> str:
-    """Troca o nome de cada parâmetro de caminho por ``{}``: ``/votacoes/{id}`` e ``/votacoes/{codigo}`` são o mesmo."""
-    return re.sub(r"\{[^}]+\}", "{}", caminho)
+    """Troca o nome de cada parâmetro de caminho por ``{}``: ``/votacoes/{id}`` e ``/votacoes/{codigo}`` são o mesmo.
+
+    A função do Olinda perde os parâmetros: ``/Situacao(numeroPE={id})`` é o ``/Situacao`` da especificação.
+    """
+    return re.sub(r"\(.*\)$", "", re.sub(r"\{[^}]+\}", "{}", caminho))
 
 
 def endpoints_do_swagger(swagger: dict, prefixo: str) -> dict[str, bool]:
@@ -99,7 +112,9 @@ def endpoints_da_especificacao(texto: str, api: str) -> dict[str, bool]:
     """Os endpoints da especificação da API: os conjuntos e as funções do ``$metadata`` do Olinda, ou os do Swagger."""
     _, arquivo, _, prefixo = SWAGGERS[api]
     if arquivo.endswith(".xml"):
-        return {f"/{nome}": False for nome in re.findall(r'<(?:EntitySet|FunctionImport)\s[^>]*?\bName="(\w+)"', texto)}
+        # O conjunto de nome com "_" na frente é o que o Olinda cria para a função.
+        nomes = re.findall(r'<(?:EntitySet|FunctionImport)\s[^>]*?\bName="([^_"]\w*)"', texto)
+        return {f"/{nome}": False for nome in nomes}
     return endpoints_do_swagger(json.loads(texto), prefixo)
 
 

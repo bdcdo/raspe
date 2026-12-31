@@ -39,7 +39,7 @@ O raspe automatiza a coleta de dados de 19 fontes:
 - 🔎 **CGU** - Pedidos de acesso à informação e recursos do Fala.BR
 
 **Economia e finanças**
-- 🏦 **Banco Central** - Taxas de juros de cada instituição financeira, por modalidade de crédito
+- 🏦 **Banco Central** - Taxas de juros de cada instituição financeira, por modalidade de crédito, e as sanções, as liquidações e os pedidos de autorização
 
 **Pesquisa acadêmica**
 - 📊 **IPEA** - Estudos e pesquisas econômicas aplicadas
@@ -262,6 +262,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | CARF | `carf.acordaos()`, `carf.inteiro_teor()` | Acórdãos do Conselho Administrativo de Recursos Fiscais e dos antigos Conselhos de Contribuintes, com ementa e decisão, e o PDF do inteiro teor |
 | IBAMA | `ibama.autos()` | Autos de infração ambiental: processo, valor, descrição, infração, local e situação, sem nome nem CPF de pessoas físicas |
 | Banco Central (juros) | `bcb.juros_diarios()`, `bcb.juros_mensais()`, `bcb.juros_modalidades()`, `bcb.juros_periodos()` | Taxa média de juros de cada instituição por modalidade de crédito, em janelas de cinco dias úteis desde 2012, a mensal do financiamento imobiliário, os códigos das modalidades e os períodos publicados, pela API oficial de dados abertos |
+| Banco Central (sanções e supervisão) | `bcb.penalidades()`, `bcb.inabilitados()`, `bcb.proibidos()`, `bcb.multas()`, `bcb.regimes_resolucao()`, `bcb.processos_autorizacao()`, `bcb.processos_autorizacao_situacao()` | Penalidades dos processos administrativos sancionadores, com o recurso ao CRSFN, os inabilitados e os proibidos de atuar, os totais de multas, as instituições em liquidação extrajudicial e outros regimes e os pedidos de autorização para funcionar, pela API oficial de dados abertos |
 | CFM | `cfm.normas()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `folha.noticias()` | Notícias da Folha de São Paulo |
 | Receita Federal | `receita.normas()` | Atos do portal de normas da Receita: instruções normativas, portarias, soluções de consulta e outros |
@@ -1576,6 +1577,48 @@ Regras que mudam o resultado:
 - **O nome da instituição é o atual**, também nas taxas antigas. Prefira o `cnpj8`. Na busca pelo nome, os acentos contam: `"ITAÚ"` não acha `BCO ITAUCARD`.
 - **As taxas diárias pedem a modalidade, a instituição ou `data_inicio`**, porque a base inteira tem milhões de linhas. Um trimestre com todas as modalidades tem cerca de 48 mil.
 - A lista de códigos, de CNPJs ou de nomes vai numa consulta só. Quando o endereço ficaria longo demais (cerca de 200 CNPJs ou 100 nomes), ela vai em partes, e as linhas saem em ordem de data dentro de cada parte, não no conjunto.
+
+### Banco Central: sanções e supervisão
+
+As penalidades dos processos administrativos sancionadores, as instituições em regime de resolução e os pedidos de autorização para funcionar:
+
+```python
+bcb = raspe.scraper("bcb")
+
+df = bcb.penalidades(data_inicio="2024-01-01", data_fim="2024-12-31")
+caixa = bcb.penalidades(cpf_cnpj="00.360.305/0001-04")
+
+inabilitados = bcb.inabilitados()        # inabilitações em cumprimento
+proibidos = bcb.proibidos()              # proibições de atuar em cumprimento
+multas = bcb.multas(ano=2024)            # totais por fundamento legal e infração
+liquidacoes = bcb.regimes_resolucao()    # regimes em curso hoje
+
+pedidos = bcb.processos_autorizacao(mes=["2026-10", "2026-11"])
+situacao = bcb.processos_autorizacao_situacao(numero_pe=[319847, 319470])
+```
+
+| Parâmetro | Tabelas | O que filtra |
+|-----------|---------|--------------|
+| `data_inicio`, `data_fim` | penalidades | o dia da decisão de 1ª instância |
+| `nome` | penalidades, inabilitados e proibidos | nome da pessoa ou da empresa, ou parte dele, ou lista |
+| `cpf_cnpj` | penalidades e proibidos | CNPJ ou CPF completo, com ou sem pontuação, ou lista |
+| `cpf` | inabilitados | CPF completo, com ou sem pontuação, ou lista |
+| `pas` | penalidades, inabilitados e proibidos | número do processo administrativo sancionador, ou lista |
+| `ano` | multas | ano da multa, desde 2020 |
+| `mes` | processos de autorização | obrigatório: mês em `YYYY-MM` ou `MM/YYYY`, ou lista |
+| `numero_pe` | situação do processo de autorização | obrigatório: número do processo, ou lista |
+
+Regras que mudam o resultado:
+
+- **O CPF vem mascarado**, só com os seis dígitos do meio (`***.220.888-**`), e a busca por CPF compara só esses seis. Pessoas diferentes podem ter os mesmos: confira o nome.
+- **Uma pessoa pode ter várias linhas no mesmo processo**, uma por penalidade. Para contar pessoas ou processos, tire as repetições antes. A base de penalidades inteira (cerca de 17 mil linhas) vem num pedido só.
+- **`NÃO HOUVE PENALIDADE` também é linha** de `bcb.penalidades()`: olhe o tipo de penalidade nas duas instâncias antes de contar sanções.
+- **`bcb.inabilitados()`, `bcb.proibidos()` e `bcb.regimes_resolucao()` são a lista do dia da coleta.** O que já terminou não aparece, e, no caso dos regimes, a API não guarda o histórico.
+- **A busca de sanção sem resultado é confirmada** com mais dois pedidos, porque o serviço já respondeu vazio, por instantes, a quem tinha penalidade: um de uma linha, para ver se a lista tem dados, e a busca de novo. Se a lista inteira vier vazia, sai `APIError`, também em `bcb.regimes_resolucao()`. Em `bcb.proibidos()`, que tem poucas linhas e pode esvaziar de fato, sai um aviso.
+- **O mês ainda não publicado** vem vazio em `bcb.processos_autorizacao()`.
+- A lista de `mes` ou de `numero_pe` faz uma consulta por item; a dos demais filtros vai numa consulta só, ou em partes, se for muito longa.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 
 ### CFM (Conselho Federal de Medicina)
 
