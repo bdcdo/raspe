@@ -330,7 +330,7 @@ Schema: `OutputBcbTarifasValores`.
 | `periodicidade_valor_minimo` | texto ou nulo | Periodicidade da menor tarifa (`-` quando ela é 0). | - |
 | `valor_maximo` | número ou nulo | Maior tarifa do grupo. | 99999.99 |
 | `periodicidade_valor_maximo` | texto ou nulo | Periodicidade da maior tarifa. | Por Evento |
-| `valor_medio` | número ou nulo | Média do grupo, em que a instituição sem valor informado conta como 0. | 3135.93 |
+| `valor_medio` | número ou nulo | Média do grupo, em que a instituição sem valor informado conta como 0; nula na tarifa que não é por evento, em que o Banco Central não a calcula. | 3135.93 |
 
 ## `bdtd.teses()`
 

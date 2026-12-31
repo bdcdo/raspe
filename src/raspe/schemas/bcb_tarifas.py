@@ -8,7 +8,7 @@ e ``bcb.ouvidorias_ranking_periodos()``.
 import re
 from typing import Annotated, Literal
 
-from pydantic import AfterValidator, Field
+from pydantic import AfterValidator, Field, model_validator
 
 from .base import AnoMixin, InputBase, OutputRaiz, TextoAparado, TextoMaiusculo, campo_de_ids
 from .bcb_juros import RaizCNPJ
@@ -108,6 +108,18 @@ class InputBcbOuvidoriasRanking(AnoMixin):
         examples=["T"],
     )
 
+    @model_validator(mode="after")
+    def _periodo_do_tipo(self) -> "InputBcbOuvidoriasRanking":
+        """Recusa o semestre pedido como trimestre e o contrário, que a API responde vazio."""
+        periodos = set(self.periodo if isinstance(self.periodo, list) else [self.periodo])
+        if self.tipo_periodo == "S" and periodos - {1, 2}:
+            raise ValueError("'periodo' do semestre (tipo_periodo='S') é 1 ou 2.")
+        if self.tipo_periodo == "T" and self.ano == 2017 and periodos & {1, 2}:
+            raise ValueError(
+                "o primeiro semestre de 2017 não tem ranking por trimestre: use periodo=1 e tipo_periodo='S'."
+            )
+        return self
+
 
 class InputBcbOuvidoriasRankingPeriodos(InputBase):
     """``ScraperBcbOuvidoriasRankingPeriodos.raspar()`` não tem parâmetros: a lista é curta e vem inteira."""
@@ -156,7 +168,8 @@ class OutputBcbTarifasValores(OutputRaiz):
         default=None, description="Periodicidade da maior tarifa.", examples=["Por Evento"]
     )
     valor_medio: float | None = Field(
-        default=None, description="Média do grupo, em que a instituição sem valor informado conta como 0.",
+        default=None, description="Média do grupo, em que a instituição sem valor informado conta como 0; nula na "
+        "tarifa que não é por evento, em que o Banco Central não a calcula.",
         examples=[3135.93],
     )
 

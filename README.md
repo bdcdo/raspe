@@ -1633,11 +1633,11 @@ ranking = bcb.ouvidorias_ranking(ano=2021, periodo=[1, 2, 3, 4])      # trimestr
 Regras que mudam o resultado:
 
 - **As tarifas são as do dia da coleta.** A API não guarda as anteriores: `data_vigencia` diz desde quando o valor vale.
-- **Tarifa 0 com periodicidade `-` é valor não informado**, e não serviço gratuito. O menor valor e a média de `bcb.tarifas_valores()` contam essas instituições como 0. Para uma média só das que informam, use `bcb.tarifas_por_servico()` e tire essas linhas.
+- **Tarifa 0 com periodicidade `-` é valor não informado**, e não serviço gratuito. O menor valor e a média de `bcb.tarifas_valores()` contam essas instituições como 0, e a média vem nula na tarifa que não é por evento, em que o Banco Central não a calcula. Para uma média só das que informam, use `bcb.tarifas_por_servico()` e tire essas linhas.
 - **Há valores como 99999,99**, que puxam a média para cima: confira a distribuição antes de usá-la.
 - **O código terminado em `00`** em `bcb.tarifas_servicos()` (`0100`, Cadastro) é o título de um conjunto de serviços e não tem tarifa.
 - **Nota 0 no ranking** aparece em ouvidorias com poucas respostas (no fim de 2021, até 47), quase sempre com nota de prazo e tempo médio também 0: não a leia como a pior nota.
-- **Código ou CNPJ que não existe** vem vazio, sem erro.
+- **Código ou CNPJ que não existe** vem vazio, sem erro. Em `bcb.ouvidorias()`, a busca vazia é confirmada com mais dois pedidos, como a das sanções; se uma lista inteira vier vazia, sai `APIError`.
 - A lista de `nome` ou de `cnpj8` em `bcb.ouvidorias()` vai numa consulta só; as demais listas fazem uma consulta por item.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).

@@ -37,6 +37,7 @@ import requests
 
 from .api_scraper import APIScraper, Rota, _tem_valor
 from .corpo_json import exigir_json
+from .exceptions import APIError
 from .utils import API_OLINDA, nivel_de_pilha_fora_do_pacote
 
 #: Tamanho máximo do endereço. O servidor aceitou 8.105 caracteres e recusou 10.905 com HTTP 414 (2026-12-27).
@@ -244,3 +245,53 @@ class OlindaAPIScraper(APIScraper):
             )
         self._ultimo_registro = itens[-1] if itens else None
         return len(itens) >= self.ITENS_POR_PAGINA
+
+
+class OlindaConfirmadoScraper(OlindaAPIScraper):
+    """Base das listas em que a resposta vazia precisa ser confirmada.
+
+    Em 2026-12-30, os quadros de inabilitados e de proibidos responderam por instantes 200 com a lista vazia a
+    filtros que acharam linhas logo depois. Sem a confirmação, a pessoa punida pareceria sem penalidade.
+    """
+
+    #: Se a lista inteira pode ficar vazia de fato: sai um aviso, e não um erro.
+    PODE_ESVAZIAR: ClassVar[bool] = False
+
+    def _vazia(self, r: requests.Response) -> bool:
+        """Diz se a resposta foi aceita e não traz registro nenhum."""
+        return r.status_code < 400 and not self._itens(exigir_json(r, self.nome_buscador))
+
+    def _request_with_retry(self, query: dict, max_retries: int | None = None) -> requests.Response:
+        """Pede como a base e confirma a resposta vazia.
+
+        Com filtro, um pedido de uma linha diz se a lista tem dados, e a busca é refeita: só o segundo vazio vale.
+
+        Args:
+            query: Parâmetros da requisição.
+            max_retries: Como na base.
+
+        Returns:
+            requests.Response: A resposta, ou a da busca refeita.
+
+        Raises:
+            APIError: Se a lista inteira vier vazia, salvo em :attr:`PODE_ESVAZIAR`.
+
+        Warns:
+            UserWarning: Se a lista inteira vier vazia, em :attr:`PODE_ESVAZIAR`.
+        """
+        r = super()._request_with_retry(query, max_retries)
+        if not self._vazia(r):
+            return r
+        if '$filter' in query:
+            lista = super()._request_with_retry({'$format': 'json', '$top': 1}, max_retries)
+            if not self._vazia(lista):
+                self._levantar_se_recusada(lista)
+                return super()._request_with_retry(query, max_retries)
+        motivo = (
+            f"{self._metodo}: o Banco Central respondeu com a lista inteira vazia, e não dá para saber se a busca tem "
+            "resultado. A base pode estar em atualização; tente de novo em alguns minutos."
+        )
+        if not self.PODE_ESVAZIAR:
+            raise APIError(motivo)
+        warnings.warn(motivo, stacklevel=nivel_de_pilha_fora_do_pacote())
+        return r

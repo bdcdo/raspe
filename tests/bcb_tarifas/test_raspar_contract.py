@@ -5,7 +5,7 @@ import responses
 
 import raspe
 from raspe import schemas
-from raspe.exceptions import ValidationError
+from raspe.exceptions import APIError, ScraperError, ValidationError
 from raspe.utils import API_OLINDA
 from tests._helpers import registrar_api
 
@@ -81,13 +81,16 @@ CENARIOS = [
     ("metodo", "parametros", "rota", "filtro", "cenario", "linhas"), CENARIOS, ids=[f"{c[0]}-{c[4]}" for c in CENARIOS]
 )
 def test_contrato(metodo, parametros, rota, filtro, cenario, linhas):
-    """O endereço e a condição exatos num pedido só, e as colunas do schema também na busca vazia."""
+    """O endereço e a condição exatos num pedido só (três na ouvidoria não achada), e as colunas do schema."""
     registrar(rota, f"bcb_{metodo}/{cenario}", filtro)
+    confirma = metodo == "ouvidorias" and not linhas
+    if confirma:
+        registrar_api(f"{API_OLINDA}/{rota}", "bcb_ouvidorias/typical", **{"$format": "json", "$top": "1"})
     df = getattr(raspe.scraper("bcb"), metodo)(**parametros)
     saida = getattr(schemas, "OutputBcb" + "".join(parte.capitalize() for parte in metodo.split("_")))
     assert list(df.columns) == saida.colunas()
     assert len(df) == linhas
-    assert len(responses.calls) == 1
+    assert len(responses.calls) == 1 + 2 * confirma
     if linhas:
         assert not [coluna for coluna in df if df[coluna].isna().all()], "coluna sem valor: nome diferente do da API?"
         for nome in saida.colunas():
@@ -120,6 +123,38 @@ def test_ranking_traz_notas_como_numero_e_o_conglomerado_sem_cnpj():
     assert df.loc[df["tipo"] == "Conglomerado", "cnpj8"].isna().all()
 
 
+@responses.activate(assert_all_requests_are_fired=True)
+def test_media_que_o_banco_central_nao_calcula_vem_nula():
+    registrar(_valores("J", "02"), "bcb_tarifas_valores/single_page")
+    df = raspe.scraper("bcb").tarifas_valores(codigo_grupo="02", pessoa="J").set_index("codigo_servico")
+    assert df.loc["0102", "valor_minimo"] == 36.0
+    assert df["valor_medio"].isna().sum() == 11
+    assert set(df.loc[df["valor_medio"].isna(), "periodicidade_valor_maximo"]) == {"A cada 30 dias", "A cada 360 dias"}
+
+
+@responses.activate
+@pytest.mark.parametrize(("metodo", "rota", "amostra"), [
+    ("ouvidorias", OUVIDORIAS, "bcb_ouvidorias/no_results"),
+    ("tarifas_servicos", f"{POR_SERVICO}/ServicosBancarios", "bcb_tarifas_por_servico/no_results"),
+])
+def test_lista_inteira_vazia_e_falha_do_servico(metodo, rota, amostra):
+    registrar(rota, amostra)
+    with pytest.raises(APIError, match="lista inteira vazia"):
+        getattr(raspe.scraper("bcb"), metodo)()
+
+
+@responses.activate
+def test_campo_que_a_api_renomeou_e_erro_explicado_e_texto_vazio_e_nulo():
+    url = f"{API_OLINDA}/{_por_servico('15', '1101')}"
+    linha = {"RazaoSocial": "BANCO", "ValorMaximo": 1.0, "Periodicidade": ""}
+    responses.get(url, json={"value": [{**linha, "Cnpj": 1}]})
+    responses.get(url, json={"value": [{**linha, "CNPJ_Novo": 1}]})
+    bcb = raspe.scraper("bcb")
+    assert bcb.tarifas_por_servico(codigo_servico="1101")["periodicidade"].isna().all()
+    with pytest.raises(ScraperError, match="cnpj8"):
+        bcb.tarifas_por_servico(codigo_servico="1101")
+
+
 @responses.activate
 @pytest.mark.parametrize(("metodo", "parametros", "mensagem"), [
     ("tarifas", {"cnpj8": "360305", "pessoa": "F"}, "raiz do CNPJ"),
@@ -128,6 +163,8 @@ def test_ranking_traz_notas_como_numero_e_o_conglomerado_sem_cnpj():
     ("tarifas_valores", {"codigo_grupo": 1, "pessoa": "F"}, "2 dígitos"),
     ("ouvidorias_ranking", {"ano": 2021, "periodo": 5}, "periodo"),
     ("ouvidorias_ranking", {"periodo": 4}, "ano"),
+    ("ouvidorias_ranking", {"ano": 2017, "periodo": [1, 3]}, "tipo_periodo='S'"),
+    ("ouvidorias_ranking", {"ano": 2021, "periodo": 4, "tipo_periodo": "S"}, "1 ou 2"),
 ])
 def test_parametro_que_a_api_responderia_vazio_para_antes_do_pedido(metodo, parametros, mensagem):
     with pytest.raises(ValidationError, match=mensagem):

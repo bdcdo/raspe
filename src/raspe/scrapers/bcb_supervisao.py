@@ -7,15 +7,10 @@ Exemplo:
     >>> liquidacoes = bcb.regimes_resolucao()
 """
 
-import warnings
 from typing import Any, ClassVar
 
-import requests
-
 from ..api_scraper import Rota
-from ..corpo_json import exigir_json
-from ..exceptions import APIError
-from ..olinda_scraper import OlindaAPIScraper
+from ..olinda_scraper import OlindaAPIScraper, OlindaConfirmadoScraper
 from ..schemas.bcb_supervisao import (
     InputBcbInabilitados,
     InputBcbMultas,
@@ -32,62 +27,11 @@ from ..schemas.bcb_supervisao import (
     OutputBcbProibidos,
     OutputBcbRegimesResolucao,
 )
-from ..utils import nivel_de_pilha_fora_do_pacote
 
 _NOME_E_PROCESSO = {'nome': "contains(toupper(Nome),{})", 'pas': "PAS eq {}"}
 
 
-class _ScraperBcbConfirmado(OlindaAPIScraper):
-    """Base das listas em que a resposta vazia precisa ser confirmada.
-
-    Em 2026-12-30, os quadros de inabilitados e de proibidos responderam por instantes 200 com a lista vazia a
-    filtros que acharam linhas logo depois. Sem a confirmação, a pessoa punida pareceria sem penalidade.
-    """
-
-    #: Se a lista inteira pode ficar vazia de fato: sai um aviso, e não um erro.
-    PODE_ESVAZIAR: ClassVar[bool] = False
-
-    def _vazia(self, r: requests.Response) -> bool:
-        """Diz se a resposta foi aceita e não traz registro nenhum."""
-        return r.status_code < 400 and not self._itens(exigir_json(r, self.nome_buscador))
-
-    def _request_with_retry(self, query: dict, max_retries: int | None = None) -> requests.Response:
-        """Pede como a base e confirma a resposta vazia.
-
-        Com filtro, um pedido de uma linha diz se a lista tem dados, e a busca é refeita: só o segundo vazio vale.
-
-        Args:
-            query: Parâmetros da requisição.
-            max_retries: Como na base.
-
-        Returns:
-            requests.Response: A resposta, ou a da busca refeita.
-
-        Raises:
-            APIError: Se a lista inteira vier vazia, salvo em :attr:`PODE_ESVAZIAR`.
-
-        Warns:
-            UserWarning: Se a lista inteira vier vazia, em :attr:`PODE_ESVAZIAR`.
-        """
-        r = super()._request_with_retry(query, max_retries)
-        if not self._vazia(r):
-            return r
-        if '$filter' in query:
-            lista = super()._request_with_retry({'$format': 'json', '$top': 1}, max_retries)
-            if not self._vazia(lista):
-                self._levantar_se_recusada(lista)
-                return super()._request_with_retry(query, max_retries)
-        motivo = (
-            f"{self._metodo}: o Banco Central respondeu com a lista inteira vazia, e não dá para saber se a busca tem "
-            "resultado. A base pode estar em atualização; tente de novo em alguns minutos."
-        )
-        if not self.PODE_ESVAZIAR:
-            raise APIError(motivo)
-        warnings.warn(motivo, stacklevel=nivel_de_pilha_fora_do_pacote())
-        return r
-
-
-class ScraperBcbPenalidades(_ScraperBcbConfirmado):
+class ScraperBcbPenalidades(OlindaConfirmadoScraper):
     """Penalidades dos processos sancionadores desde 2013 (``/QuadroGeralProcessoAdministrativoSancionador``).
 
     Visto ao vivo em 2026-12-30:
@@ -114,7 +58,7 @@ class ScraperBcbPenalidades(_ScraperBcbConfirmado):
     )}
 
 
-class _ScraperBcbQuadrosGerais(_ScraperBcbConfirmado):
+class _ScraperBcbQuadrosGerais(OlindaConfirmadoScraper):
     """Base dos quadros de quem cumpre penalidade."""
 
     servico: ClassVar[str] = "Gepad_QuadrosGeraisInternet"
@@ -154,7 +98,7 @@ class ScraperBcbMultas(OlindaAPIScraper):
     rotas = {None: Rota("/ObterMultas", filtros={'ano': "anoMulta eq {}"})}
 
 
-class ScraperBcbRegimesResolucao(_ScraperBcbConfirmado):
+class ScraperBcbRegimesResolucao(OlindaConfirmadoScraper):
     """Instituições em regime de resolução (``/Regimes``): só os regimes em curso, sem histórico."""
 
     nome = "BCB_REGIMES_RESOLUCAO"
