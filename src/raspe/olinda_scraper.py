@@ -4,7 +4,9 @@ O Olinda publica cada serviço (taxas de juros, expectativas de mercado, PTAX, P
 uma API OData própria, com a especificação em ``$metadata``. A tabela herda de
 :class:`OlindaAPIScraper`, diz o serviço e a versão e declara as rotas como as demais tabelas
 das APIs (:mod:`raspe.api_scraper`). O que muda é o que vai em ``Rota.filtros``: a condição
-OData, com ``{}`` no lugar do valor::
+OData, com ``{}`` no lugar do valor, ou ``{dia}`` na coluna que a especificação declara ``Edm.Date``,
+que a API só compara com a data sem aspas. A função com parâmetro leva o valor no caminho
+(``/Processos(dataBase='{id}')``)::
 
     class ScraperBcbJurosDiarios(OlindaAPIScraper):
         nome = "BCB_JUROS_DIARIOS"
@@ -30,6 +32,7 @@ from collections.abc import Collection
 from typing import Any, ClassVar
 from urllib.parse import quote, urlencode
 
+import pandas as pd
 import requests
 
 from .api_scraper import APIScraper, Rota, _tem_valor
@@ -142,6 +145,24 @@ class OlindaAPIScraper(APIScraper):
             fila[:0] = [{**consulta, maior: valores[:meio]}, {**consulta, maior: valores[meio:]}]
         return consultas
 
+    def _juntar_consultas(self, dfs: list[pd.DataFrame]) -> pd.DataFrame:
+        """Junta como a base e, na tabela sem ``coluna_id``, tira a linha que veio em mais de uma parte da lista.
+
+        Um nome pode casar com trechos que caíram em partes diferentes. As linhas iguais que a própria API manda
+        numa consulta ficam: a comparação leva em conta a ordem da repetição dentro de cada consulta.
+
+        Args:
+            dfs: As linhas de cada consulta.
+
+        Returns:
+            pd.DataFrame: As linhas de todas as consultas.
+        """
+        cheias = [df for df in dfs if not df.empty]
+        if self.colunas_id() or not cheias:
+            return super()._juntar_consultas(dfs)
+        numeradas = [df.assign(_vez=df.groupby(list(df), dropna=False).cumcount()) for df in cheias]
+        return pd.concat(numeradas).drop_duplicates(ignore_index=True).drop(columns="_vez")
+
     def _montar_query(self, rota: Rota, valores: dict[str, Any]) -> dict[str, Any]:
         """Monta a consulta OData, com o ``$filter`` fixo da rota e as condições dos filtros.
 
@@ -159,7 +180,7 @@ class OlindaAPIScraper(APIScraper):
             if not _tem_valor(valor):
                 continue
             itens = valor if isinstance(valor, list) else [valor]
-            alternativas = " or ".join(modelo.format(literal_odata(item)) for item in itens)
+            alternativas = " or ".join(modelo.format(literal_odata(item), dia=item) for item in itens)
             condicoes.append(f"({alternativas})" if len(itens) > 1 else alternativas)
         if condicoes:
             query['$filter'] = " and ".join(condicoes)

@@ -117,11 +117,12 @@ def test_id_que_aceita_lista_sai_de_campo_de_ids(schema):
 
 @pytest.mark.parametrize("classe", ENTRADAS, ids=lambda classe: classe.__name__)
 def test_frase_da_lista_diz_o_que_o_raspador_faz(classe):
-    """Só as tabelas do Olinda mandam a lista inteira numa consulta."""
-    outra = FRASE_DA_LISTA_DE_IDS if issubclass(classe, OlindaAPIScraper) else FRASE_DA_LISTA_NUMA_CONSULTA
-    assert not [
-        nome for nome, campo in ENTRADAS[classe].model_fields.items() if (campo.description or "").endswith(outra)
-    ]
+    """Só o filtro das tabelas do Olinda leva a lista inteira numa consulta; o id no caminho faz uma por item."""
+    filtros = set().union(*(rota.filtros for rota in classe.rotas.values())) if issubclass(
+        classe, OlindaAPIScraper) else set()
+    for nome, campo in ENTRADAS[classe].model_fields.items():
+        outra = FRASE_DA_LISTA_DE_IDS if nome in filtros else FRASE_DA_LISTA_NUMA_CONSULTA
+        assert not (campo.description or "").endswith(outra), nome
 
 
 # Campos com exemplo em maiúsculas que vão à fonte como o usuário os escreve, e o motivo.

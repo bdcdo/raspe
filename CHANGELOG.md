@@ -8,6 +8,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as sanções e a supervisão do Banco Central, pela API oficial de dados abertos: `bcb.penalidades()` (as
+  dos processos sancionadores, nas duas instâncias, com decisão desde 2013), `bcb.inabilitados()`, `bcb.proibidos()`,
+  `bcb.multas()` (totais por ano e infração), `bcb.regimes_resolucao()` (liquidações extrajudiciais e outros regimes
+  em curso), `bcb.processos_autorizacao()` (pedidos em aberto num mês) e `bcb.processos_autorizacao_situacao()`.
 - Adicionado `camara.proposicoes_inteiro_teor()`, com o arquivo do inteiro teor das proposições da Câmara, em bytes. A
   coluna `situacao` separa o arquivo do endereço que só leva ao Diário digitalizado (as proposições até 2002). Com
   `raspe.scraper("camara", pasta=...)`, o que já está na pasta não é baixado de novo (#205).

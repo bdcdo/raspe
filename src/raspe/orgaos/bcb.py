@@ -56,3 +56,79 @@ class BCB(Orgao):
             >>> bcb = raspe.scraper("bcb")
             >>> df = bcb.juros_periodos(tipo_modalidade="D", data_inicio="2024-01-01")
         """
+
+    @coleta(scrapers.ScraperBcbPenalidades)
+    def penalidades(self):
+        """As penalidades aplicadas em processos administrativos sancionadores, com decisão desde 2013.
+
+        Traz a decisão do Banco Central e, se houve recurso, a do Conselho de Recursos do Sistema Financeiro
+        Nacional (CRSFN), com o tipo de penalidade, o valor da multa e a situação atual. O processo sem
+        punição também é linha (``NÃO HOUVE PENALIDADE``): confira o tipo de penalidade nas duas instâncias antes
+        de contar. O período filtra a decisão de 1ª instância. Sem filtro, vem a base inteira, num pedido só.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.penalidades(data_inicio="2024-01-01", data_fim="2024-12-31")
+            >>> caixa = bcb.penalidades(cpf_cnpj="00.360.305/0001-04")
+        """
+
+    @coleta(scrapers.ScraperBcbInabilitados)
+    def inabilitados(self):
+        """As pessoas inabilitadas para cargos de administração em instituições supervisionadas.
+
+        São as inabilitações em cumprimento; as já cumpridas, com decisão desde 2013, estão em
+        ``bcb.penalidades()``.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.inabilitados()
+        """
+
+    @coleta(scrapers.ScraperBcbProibidos)
+    def proibidos(self):
+        """As pessoas proibidas de atuar no sistema financeiro, com a proibição em cumprimento.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.proibidos()
+        """
+
+    @coleta(scrapers.ScraperBcbMultas)
+    def multas(self):
+        """O número e o valor das multas do Banco Central por ano, fundamento legal e infração, desde 2020.
+
+        São totais: a multa de cada pessoa em processo sancionador está em ``bcb.penalidades()``.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.multas(ano=2024)
+        """
+
+    @coleta(scrapers.ScraperBcbRegimesResolucao)
+    def regimes_resolucao(self):
+        """As instituições em regime de resolução, como a liquidação extrajudicial, e o responsável por cada um.
+
+        A lista é a dos regimes em curso no dia da coleta: a API não guarda os encerrados.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.regimes_resolucao()
+        """
+
+    @coleta(scrapers.ScraperBcbProcessosAutorizacao)
+    def processos_autorizacao(self):
+        """Os pedidos de autorização para funcionar em aberto no fim de um mês.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.processos_autorizacao(mes="2026-11")
+        """
+
+    @coleta(scrapers.ScraperBcbProcessosAutorizacaoSituacao)
+    def processos_autorizacao_situacao(self):
+        """A situação atual de um processo de autorização e o setor em que ele está.
+
+        Examples:
+            >>> bcb = raspe.scraper("bcb")
+            >>> df = bcb.processos_autorizacao_situacao(numero_pe=[319847, 319470])
+        """

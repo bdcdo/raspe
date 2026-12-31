@@ -50,6 +50,20 @@ Schema: `OutputDatalegis`.
 | `situacao` | texto ou nulo | Situação do ato (vigente, revogado etc.), ou nulo quando o portal não a traz. | Em vigor |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `bcb.inabilitados()`
+
+Schema: `OutputBcbInabilitados`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `pas` | texto | Número do processo administrativo sancionador. | 58130 |
+| `nome` | texto | Nome da pessoa. | ANTONIO CARLOS CONVERSANO |
+| `cpf` | texto | CPF, só com os seis dígitos do meio. | \*\*\*.220.888-\*\* |
+| `penalidade` | texto | Penalidade em cumprimento. | INABILITAÇÃO |
+| `prazo_em_anos` | número ou nulo | Prazo da penalidade, em anos. | 10.0 |
+| `inicio_do_cumprimento` | texto ou nulo | Início do cumprimento, em YYYY-MM-DD. | 2018-05-08 |
+| `prazo_final_penalidade` | texto ou nulo | Fim do cumprimento, em YYYY-MM-DD, ou `Consolidado`, no lugar da data, em parte das linhas. | 2028-05-08 |
+
 ## `bcb.juros_diarios()`
 
 Schema: `OutputBcbJurosDiarios`.
@@ -104,6 +118,99 @@ Schema: `OutputBcbJurosPeriodos`.
 | `inicio_periodo` | texto | Primeiro dia da janela, em YYYY-MM-DD. | 2017-06-01 |
 | `fim_periodo` | texto | Último dia da janela, em YYYY-MM-DD. | 2017-06-07 |
 | `tipo_modalidade` | texto | `D` para as taxas diárias, e `M` para as mensais. | D |
+
+## `bcb.multas()`
+
+Schema: `OutputBcbMultas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `ano_multa` | inteiro | Ano da multa. | 2020 |
+| `fundamento_legal` | texto | Lei que fundamenta a multa. | Lei 4.595, de 31.12.1964 |
+| `fato_gerador` | texto | Infração, com a instância entre colchetes. | [1ª Instância] Atuação indevida como instituição financeira autorizada |
+| `qtde_multas` | inteiro | Número de multas. | 1 |
+| `valor_total` | número | Soma das multas, em reais. | 500000.0 |
+
+## `bcb.penalidades()`
+
+Schema: `OutputBcbPenalidades`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `pas` | texto | Número do processo administrativo sancionador. | 63472 |
+| `nome` | texto | Nome da pessoa ou da empresa. | CAIXA ECONOMICA FEDERAL |
+| `cpf_cnpj` | texto | CNPJ sem pontuação, ou CPF só com os seis dígitos do meio. | 00360305000104 |
+| `data_da_citacao` | texto ou nulo | Dia da citação, em YYYY-MM-DD. | 2014-03-25 |
+| `numero_decisao_1_instancia` | texto ou nulo | Decisão de 1ª instância, do Banco Central. | DIORF - 2015 / 0189 |
+| `data_da_decisao_1_instancia` | texto ou nulo | Dia da decisão de 1ª instância, em YYYY-MM-DD. | 2015-06-30 |
+| `tipo_penalidade_1_instancia` | texto ou nulo | Penalidade em 1ª instância (`NÃO HOUVE PENALIDADE` se não houve). | MULTA |
+| `duracao_da_pena_1_instancia` | número ou nulo | Duração da pena em 1ª instância, em anos. | 0.0 |
+| `valor_da_multa_1_instancia` | número ou nulo | Valor da multa em 1ª instância. | 100000.0 |
+| `apresentou_recurso` | texto ou nulo | Se houve recurso (`SIM` ou `NÃO`). | SIM |
+| `numero_decisao_2_instancia` | texto ou nulo | Decisão de 2ª instância, do Conselho de Recursos do Sistema Financeiro (CRSFN). | CRSFN - 2020 / 0034 |
+| `data_da_decisao_2_instancia` | texto ou nulo | Dia da decisão de 2ª instância, em YYYY-MM-DD. | 2020-04-30 |
+| `tipo_penalidade_2_instancia` | texto ou nulo | Penalidade em 2ª instância. | MULTA |
+| `duracao_da_pena_2_instancia` | número ou nulo | Duração da pena em 2ª instância, em anos. | 0.0 |
+| `valor_da_multa_2_instancia` | número ou nulo | Valor da multa em 2ª instância. | 100000.0 |
+| `situacao` | texto ou nulo | Situação da penalidade. | MULTA PAGA |
+
+## `bcb.processos_autorizacao()`
+
+Schema: `OutputBcbProcessosAutorizacao`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `mes` | texto | Mês pedido, em YYYY-MM. | 2024-06 |
+| `data_base` | texto | Último dia do mês, como a API o escreve (DD/MM/AAAA). | 30/06/2024 |
+| `numero_pe` | inteiro | Número do processo eletrônico. | 271208 |
+| `nome_interessado` | texto | Nome do interessado. | JA DIGITAL INSTITUICAO DE PAGAMENTOS S.A. |
+| `cnpj_interessado` | texto ou nulo | Raiz do CNPJ do interessado, com pontos; vazio ou nulo se não informado. | 36.656.138 |
+| `cpf_interessado` | texto ou nulo | CPF do interessado, com máscara; vazio se não informado. | 815.051.\*\*\*-\*\* |
+| `data_protocolo` | texto ou nulo | Dia do protocolo (DD/MM/AAAA); vazio na maior parte das listas recentes. | 20/06/2024 |
+| `segmento_pretendido` | texto ou nulo | Tipo de instituição pretendido. | Instituição de Pagamento |
+
+## `bcb.processos_autorizacao_situacao()`
+
+Schema: `OutputBcbProcessosAutorizacaoSituacao`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `numero_pe` | inteiro | Número do processo eletrônico. | 319847 |
+| `situacao` | texto ou nulo | Situação do processo. | Em Agenda |
+| `subunidade_responsavel` | texto ou nulo | Setor do Banco Central com o processo. | DEORF/GEOF4/DIFIN |
+
+## `bcb.proibidos()`
+
+Schema: `OutputBcbProibidos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `pas` | texto | Número do processo administrativo sancionador. | 133259 |
+| `nome` | texto | Nome da pessoa ou da empresa. | CARLOS ALBERTO BORGES BASTOS |
+| `cpf_cnpj` | texto | CNPJ sem pontuação, ou CPF só com os seis dígitos do meio. | \*\*\*.457.207-\*\* |
+| `penalidade` | texto | Penalidade em cumprimento. | PROIBIÇÃO PARA ATUAR |
+| `prazo_em_anos` | número ou nulo | Prazo da penalidade, em anos. | 6.0 |
+| `inicio_do_cumprimento` | texto ou nulo | Início do cumprimento, em YYYY-MM-DD. | 2022-07-27 |
+| `prazo_final_penalidade` | texto ou nulo | Fim do cumprimento, em YYYY-MM-DD. | 2028-07-27 |
+
+## `bcb.regimes_resolucao()`
+
+Schema: `OutputBcbRegimesResolucao`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `cnpj_instituicao` | texto | CNPJ da instituição (14 caracteres). | 33171211000146 |
+| `cnpj_raiz` | texto | Raiz do CNPJ (8 dígitos). | 33171211 |
+| `nome_instituicao` | texto | Nome da instituição. | ACQIO ADQUIRENCIA INSTITUICAO DE PAGAMENTO S.A. |
+| `inicio` | texto | Início do regime, como a API o escreve (DD/MM/AAAA). | 27/03/2026 |
+| `tipo` | texto | Regime. | LIQUIDAÇÃO EXTRAJUDICIAL |
+| `responsavel` | texto ou nulo | Liquidante, interventor ou administrador do regime. | CASSIO HAIG VARTANIAN |
+| `endereco` | texto ou nulo | Endereço do responsável. | Av. Paulista, 475 - 12º andar |
+| `municipio` | texto ou nulo | Município. | São Paulo |
+| `uf` | texto ou nulo | Sigla da UF. | SP |
+| `cep` | texto ou nulo | CEP. | 01311-000 |
+| `emails` | texto ou nulo | E-mails de contato. | liquidacao@acqio.com.br |
+| `telefones` | texto ou nulo | Telefones de contato. | (11)40001829 |
 
 ## `bdtd.teses()`
 
@@ -1664,7 +1771,7 @@ Schema: `OutputSenadoComissoesDetalhes`.
 | `eventos` | lista de objetos | Eventos (instalação, encerramento...). | [{'TipoEvento': 'Designação', 'DataEvento': '01/07/2021', 'OrdemImpressao': '1'}] |
 | `eventos_prorrogacao` | lista de objetos | Prorrogações do prazo, com os eventos de cada uma em `Eventos`. | [{'Leitura': '07/12/1999', 'Eventos': [{'TipoEvento': 'Instalação', 'DataEvento': '19/03/2025', 'CodigoColegiado': '449'}]}] |
 | `observacoes_vaga` | lista de objetos | Observações sobre as vagas. | [{'Linha': '45', 'ObservacaoParlamentar': 'Vago em 1º.04.2026, em razão do retorno do titular.'}] |
-| `observacoes_comissao` | lista de objetos | Observações sobre o colegiado. | [{'Linha': '****************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************************', 'ObservacaoColegiado': '1 (uma) vaga compartilhada entre os Blocos Parlamentares Democracia, Pelo Brasil e Aliança, de acordo com o cálculo de proporcionalidade de 18/02/2025.'}] |
+| `observacoes_comissao` | lista de objetos | Observações sobre o colegiado. | [{'Linha': '\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*\*', 'ObservacaoColegiado': '1 (uma) vaga compartilhada entre os Blocos Parlamentares Democracia, Pelo Brasil e Aliança, de acordo com o cálculo de proporcionalidade de 18/02/2025.'}] |
 | `sub_comissao` | lista de objetos | Subcomissões, com as mesmas coleções do colegiado, sempre listas. `Requerimentos` fica como a API o manda (vazio em todos os colegiados vistos). | [{'CodigoColegiado': '1664', 'NomeColegiado': 'Relatores Setoriais do Projeto de Lei Orçamentária', 'SiglaColegiado': 'RELSETCMO', 'Requerimentos': {}, 'Cargos': [], 'Eventos': [], 'MembrosBlocoSF': [{'PartidosBloco': [], 'MembrosSF': []}, {'PartidosBloco': [], 'MembrosSF': []}, {'PartidosBloco': [], 'MembrosSF': []}, {'PartidosBloco': [], 'MembrosSF': []}, {'PartidosBloco': [], 'MembrosSF': []}], 'MembrosBlocoCD': [{'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}, {'MembrosCD': []}], 'EventosProrrogacao': [{'Leitura': '26/12/2006', 'Eventos': []}], 'ObservacoesVaga': [], 'ObservacoesComissao': [], 'TipoColegiado': {'TipoColegiado': 'Relatores Setoriais do PLOA', 'SiglaCasa': 'CN', 'CodigoTipo': '125'}}] |
 | `membros_bloco_sf` | lista de objetos | Senadores membros, agrupados por bloco ou partido, com os partidos do bloco (`PartidosBloco`) e os membros (`MembrosSF`) em listas. | [{'PartidosBloco': [], 'MembrosSF': []}] |
 | `membros_bloco_cd` | lista de objetos | Deputados membros (comissões do Congresso), agrupados por partido, com os membros em `MembrosCD`. | [{'MembrosCD': []}] |
@@ -1815,7 +1922,7 @@ Schema: `OutputSenadoComposicoes`.
 | `cargos` | lista de objetos | Cargos da comissão: o nome do cargo em `Cargo` (uma lista de textos) e o código do parlamentar em `Http`. | [{'Cargo': ['VICE-PRESIDENTE'], 'NomeParlamentar': 'VAGO', 'NumeroOrdemImpressao': '2', 'ObservacaoCargo': '2', 'Origem': 'O'}] |
 | `eventos` | lista de objetos | Eventos da comissão (só nas temporárias). | [{'DescricaoTipoEvento': 'Leitura', 'DataEvento': '22/04/2025', 'NumeroOrdemImpressao': '1'}] |
 | `observacoes` | lista de objetos | Observações sobre os membros, com as publicações de cada uma em `Publicacoes`. | [{'Linha': '24', 'ObservacaoCargoParlamentar': 'Vago em 31.03.2026, em razão do retorno do titular.', 'Publicacoes': []}] |
-| `observacoes_colegiado` | lista de objetos | Observações sobre a comissão. | [{'Linha': '***', 'ObservacaoColegiado': 'Prazo final prorrogado para 22.12.2026, nos termos do Ato do Presidente do Senado Federal nº 15, de 2026.'}] |
+| `observacoes_colegiado` | lista de objetos | Observações sobre a comissão. | [{'Linha': '\*\*\*', 'ObservacaoColegiado': 'Prazo final prorrogado para 22.12.2026, nos termos do Ato do Presidente do Senado Federal nº 15, de 2026.'}] |
 | `sub_colegiados` | lista de objetos | Subcomissões das permanentes, com as mesmas coleções da comissão, sempre listas. | [{'CodigoColegiado': '2636', 'NomeColegiado': 'SUBCOMISSÃO PERMANENTE MUNICIPALISTA', 'DescricaoSubtitulo': 'Requerimento nº 160, de 2023/CAE - CAESM', 'SiglaColegiado': 'CAESM', 'Requerimentos': [{'IdentificacaoRequerimento': 'Requerimento 160, de 2023 - CAE'}], 'Finalidade': 'opinar sobre questões municipalistas, tais como: (a) desenvolvimento econômico-social; (b) políticas de financiamento das ações de competência municipal, inclusive mediante transferências constitucionais; (c) endividamento público; (d) política tributária; (e) viabilidade econômica e fiscal para criação, incorporação, fusão e desmembramento de municípios; (f) cooperação técnica e financeira com a União; (g) políticas de geração de emprego e renda; e (h) políticas de ordenamento territorial.', 'DataInicio': '2023-09-19', 'Titulares': '9', 'Suplentes': '9', 'MembrosBloco': [], 'SiglaCasa': 'SF', 'DescricaoTipoColegiado': 'Subcomissão Permanente', 'CodigoTipoColegiado': '66', 'Cargos': [], 'Eventos': [], 'Observacoes': [], 'ObservacoesColegiado': []}] |
 | `membros_bloco` | lista de objetos | Membros, por bloco ou partido, com os partidos em `PartidosBloco` e os senadores em `Membros` (código em `Http`; na vaga vazia, sem código). | [{'UnidadePartidaria': 'Bloco Parlamentar Vanguarda', 'NumeroMembros': '2', 'Membros': [{'NomeParlamentar': '    ', 'TipoVaga': 'Titular', 'Ordem': '1', 'CodigoPartidoBloco': '0', 'Url': 'http://www25.senado.leg.br/web/senadores/senador/-/perfil/', 'Foto': 'http://www.senado.leg.br/senadores/img/fotos-oficiais/senador.jpg'}, {'NomeParlamentar': '    ', 'TipoVaga': 'Suplente', 'Ordem': '1', 'CodigoPartidoBloco': '0', 'Url': 'http://www25.senado.leg.br/web/senadores/senador/-/perfil/', 'Foto': 'http://www.senado.leg.br/senadores/img/fotos-oficiais/senador.jpg'}], 'PartidosBloco': []}] |
 
@@ -2368,7 +2475,7 @@ Schema: `OutputSenadoMenoresAprendizes`.
 | Coluna | Tipo | Descrição | Exemplo |
 | --- | --- | --- | --- |
 | `nome` | texto | Nome do aprendiz. | PESSOA FICTÍCIA 1 |
-| `cpf` | texto ou nulo | CPF, com os dígitos do meio ocultos pela API. | 000******00 |
+| `cpf` | texto ou nulo | CPF, com os dígitos do meio ocultos pela API. | 000\*\*\*\*\*\*00 |
 | `situacao` | texto | Situação do aprendiz. | Ativo |
 | `fornecedor` | texto ou nulo | Entidade que contrata o aprendiz. | INSPETORIA SÃO JOÃO BOSCO - CENTRO SALESIANO DO MENOR - CESAM. |
 | `orgao_sigla` | texto ou nulo | Sigla do setor em que ele trabalha. | SEMAIN |
@@ -4047,7 +4154,7 @@ Schema: `OutputSenadoTerceirizados`.
 | --- | --- | --- | --- |
 | `id_contrato` | inteiro ou nulo | Contrato pedido em `id_contrato`; nulo na lista completa (o contrato está em `cod_contrato`). | 9373 |
 | `id` | inteiro | O mesmo que `cod_item`: o item do contrato, que se repete entre os terceirizados, e não a pessoa. | 42448 |
-| `cpf` | texto ou nulo | CPF, com os dígitos do meio ocultos pela API. | 000.***.***-00 |
+| `cpf` | texto ou nulo | CPF, com os dígitos do meio ocultos pela API. | 000.\*\*\*.\*\*\*-00 |
 | `nome` | texto | Nome do terceirizado. | PESSOA FICTÍCIA 1 |
 | `situacao` | texto | Situação do terceirizado. | Ativo |
 | `empresa` | texto ou nulo | Empresa contratada. | VINCORA SERVIÇOS LTDA |
