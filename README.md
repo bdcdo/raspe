@@ -14,13 +14,14 @@ O **raspe** foi desenvolvido para **pesquisadores** que precisam coletar grandes
 
 ## 🎯 O que o raspe faz?
 
-O raspe automatiza a coleta de dados de 19 fontes:
+O raspe automatiza a coleta de dados de 20 fontes:
 
 **Legislação federal**
 - 🏛️ **Presidência da República** - Leis, decretos e legislação federal
 - 📋 **Câmara dos Deputados** - Legislação federal na busca da Câmara
 - 📜 **Senado Federal** - Legislação federal na busca do Senado
 - ⚖️ **CARF** - Acórdãos do Conselho Administrativo de Recursos Fiscais, com o inteiro teor em PDF
+- 📡 **Anatel** - Resoluções da agência, com a situação (vigente ou revogada), o texto e as alterações
 - 🧾 **Receita Federal** - Instruções normativas, portarias, soluções de consulta e outros atos, e as ementas dos acórdãos das Delegacias de Julgamento (DRJ)
 
 **Meio ambiente**
@@ -179,7 +180,7 @@ Três notebooks explicam esses exemplos célula por célula:
 
 O [`14_cruzando_tabelas.ipynb`](notebooks/14_cruzando_tabelas.ipynb) cruza as tabelas das APIs da Câmara e do Senado com `pd.merge`: senador com processos e votações, deputado com a cota parlamentar e a cota dos senadores com a lista de senadores.
 
-Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 19 fontes (a ANS, o Banco Central, a BDTD, a CGU, o CARF, a Corte Interamericana, o IBAMA, a Receita e as revistas em OJS ainda não têm).
+Há também um notebook por fonte, de [`01_presidencia.ipynb`](notebooks/01_presidencia.ipynb) a [`09_saudelegis.ipynb`](notebooks/09_saudelegis.ipynb), mais [`13_anvisa.ipynb`](notebooks/13_anvisa.ipynb), para dez das 20 fontes (a Anatel, a ANS, o Banco Central, a BDTD, a CGU, o CARF, a Corte Interamericana, o IBAMA, a Receita e as revistas em OJS ainda não têm).
 
 ### Passo 1: Criar um arquivo Python
 
@@ -280,6 +281,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | CGU (Fala.BR) | `cgu.pedidos()`, `cgu.recursos()` | Todos os pedidos de acesso à informação e os recursos, de 2012 em diante, pelos dados abertos da CGU |
 | CGU (Busca LAI) | `cgu.pedidos_textos()`, `cgu.recursos_textos()` | Os pedidos e recursos publicados na Busca LAI, com o texto do pedido e da resposta, de 2015 em diante |
 | INPI | `inpi.patentes()`, `inpi.marcas()` e as tabelas ligadas a elas | Pedidos de patente e de marca de 2000 em diante, com depositantes, inventores, despachos e classificações, pelos microdados do INPI (BADEPI) |
+| Anatel | `anatel.normas()`, `anatel.normas_textos()` | Resoluções da Anatel, com ementa e situação (vigente ou revogada), e o texto de cada uma, com as resoluções que a alteraram |
 | **ANVISA** | `anvisa.normas()` | Atos da Agência de Vigilância Sanitária (requer browser) |
 
 **Paginação e vários termos.** Os raspadores HTTP de busca por termo aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: recebem um termo por chamada e coletam da primeira página até o limite da opção [`max_paginas`](#limite-de-páginas).
@@ -296,18 +298,18 @@ for fonte, coleta in [("presidencia", "legislacao"), ("cfm", "normas"), ("capes"
     resultados[fonte] = getattr(raspe.scraper(fonte), coleta)(pesquisa="doença rara", paginas=range(1, 2))
 ```
 
-Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, `cgu`, `corteidh`, `folha`, `ibama`, `inpi`, `ipea`, `nyt`, `ojs`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
+Os nomes são `anatel`, `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, `cgu`, `corteidh`, `folha`, `ibama`, `inpi`, `ipea`, `nyt`, `ojs`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
 
 | Opção | Onde vale | O que faz |
 | --- | --- | --- |
 | `debug` | todas as fontes | `False` tira as mensagens de cada passo da coleta e não guarda as páginas baixadas (o cache de `corteidh` fica) |
-| `download_path` | todas as fontes, menos `ans.nip()`, `cgu` e `inpi` (use `pasta_cache`) e `corteidh` (use `cache_path`) | pasta das páginas baixadas |
+| `download_path` | todas as fontes, menos `anatel.normas()`, `ans.nip()`, `cgu` e `inpi` (use `pasta_cache`) e `corteidh` (use `cache_path`) | pasta das páginas baixadas |
 | `timeout` | todas as fontes, menos as com navegador | limites de conexão e de leitura de cada pedido, em segundos, como `(10, 600)` |
 | `sleep_time` | todas as fontes, menos as com navegador | intervalo mínimo entre dois pedidos, em segundos |
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
 | `pasta` | `camara`, só em `proposicoes_inteiro_teor()` | onde guardar os arquivos do inteiro teor, que assim não são baixados de novo |
 | `headless` | `ans`, `anvisa` e `saudelegis` | `False` mostra a janela do navegador |
-| `pasta_cache` | `ans.nip()`, `capes.docentes()`, `cgu` e `inpi` | pasta dos arquivos já baixados, no lugar de `~/.cache/raspe` |
+| `pasta_cache` | `anatel.normas()`, `ans.nip()`, `capes.docentes()`, `cgu` e `inpi` | pasta dos arquivos já baixados, no lugar de `~/.cache/raspe` |
 | `max_paginas` | `ans`, `anvisa` e `saudelegis` | máximo de páginas de resultado por busca (padrão: 100 na ANS e na ANVISA, 50 no SaudeLegis) |
 | `api_key` | `nyt` | chave da API do New York Times |
 | `cache_path` | `corteidh` | pasta do cache das listas e dos PDFs |
@@ -1471,6 +1473,27 @@ marcas = inpi.marcas(no_pedido=clube["no_pedido"].tolist())
 - **Cache.** A primeira busca baixa só a tabela pedida, de 3 a 146 MB, e a guarda em `~/.cache/raspe`; para usar outra pasta, `raspe.scraper("inpi", pasta_cache="...")`. A página do INPI é conferida uma vez por dia, e a tabela só é baixada de novo quando a versão da base ou o endereço muda. Se o INPI corrigir o arquivo sem mudar nenhum dos dois, apague a pasta `inpi` do cache.
 - **Dados pessoais.** As tabelas de depositantes e inventores trazem o nome de pessoas físicas. O CPF, que o INPI publica mascarado, é retirado antes de o arquivo entrar no cache; fica só o CNPJ. O que a razão social de empresário individual traz vira `[CPF omitido]`.
 - **Ainda fora.** Desenhos industriais, contratos, programas de computador, indicações geográficas, topografias e a base de PI e gênero.
+
+### Anatel: resoluções
+
+`anatel.normas()` lê o índice de resoluções que a Anatel publica nos dados abertos, e `anatel.normas_textos()`, a página de cada resolução:
+
+```python
+anatel = raspe.scraper("anatel")
+
+vigentes = anatel.normas(situacao="Vigente")
+anatel.normas(pesquisa="satélite", ano=2021)  # também numero=717 e tema="Gestão Interna"
+
+# Texto e alterações: um pedido por resolução
+textos = anatel.normas_textos(url=vigentes["url"].tolist())
+alteradas = textos[textos["alterada_por"].str.len() > 0]
+```
+
+- **Situação.** A Anatel só informa `Vigente` ou `Revogada`, com o número da resolução que revogou e a data. A **resolução alterada consta como `Vigente`**. Para achá-la, use `alterada_por`, de `anatel.normas_textos()`, que o raspe lê das notas do texto, como "(Redação dada pela Resolução nº 718, de 07 de fevereiro de 2020)". Alteração sem nota, ou feita por acórdão ou outro ato, fica de fora.
+- **Texto.** `texto` traz tudo o que a página mostra, inclusive os dispositivos revogados e as redações anteriores, que ela risca. `texto_sem_riscados` tira esses trechos: na resolução vigente, é a redação em vigor; na revogada, que a Anatel risca inteira, quase nada sobra.
+- **Busca.** `pesquisa` procura no título, na ementa, no tema e nas palavras-chave, e não no texto da norma. Todas as palavras precisam aparecer; entre aspas, vale o trecho exato. Também aceita `OR`, `NOT` (ou `-termo`) e parênteses.
+- **O que há no índice** (28/12/2026). 774 resoluções de 1997 a 2026, 85 delas vigentes. Faltam 24 números entre 1 e 794, sem explicação da Anatel. Súmulas, portarias, atos e resoluções internas ficam de fora.
+- **Cache.** O índice tem 1 MB e fica em `~/.cache/raspe`; para usar outra pasta, `raspe.scraper("anatel", pasta_cache="...")`. Ele é conferido no portal no máximo a cada quatro horas e só é baixado de novo se mudou.
 
 ### BDTD (teses e dissertações)
 

@@ -350,8 +350,8 @@ class ArquivosEmCacheScraper(ArquivoScraper):
         """Dá às colunas numéricas o tipo do schema de saída e tira o espaço das pontas dos textos."""
         assert self.schema_saida is not None
         tipadas: dict[str, pd.Series] = {}
-        for nome, campo in self.schema_saida.model_fields.items():
-            dtype = _dtype(campo.annotation)
+        for nome in self.colunas:
+            dtype = _dtype(self.schema_saida.model_fields[nome].annotation)
             aparada = self._aparar(df[nome])
             tipadas[nome] = aparada if dtype is None else pd.to_numeric(aparada).astype(dtype)
         return pd.DataFrame(tipadas)
