@@ -14,7 +14,7 @@ Cenários de 28/12/2026, na versão 12 da base:
 - ``pagina.html`` — o trecho da página da BADEPI com a versão e os endereços.
 - ``badepiv12_ptn.zip`` e ``badepiv12_mrc.zip`` — os dois primeiros registros de cada tabela e os dos casos de
   :data:`TABELAS`, na codificação original.
-- ``no_results.zip`` — as tabelas de patentes, só com o cabeçalho.
+- ``no_results_ptn.zip`` e ``no_results_mrc.zip`` — as mesmas tabelas, só com o cabeçalho.
 """
 
 import csv
@@ -165,12 +165,11 @@ def main() -> None:
                 linhas = primeiros_e(leitor, *casos, primeiros=2)
         pedidos: dict[str, int] = {}
         ficticias = [_ficticia(linha, pedidos, n) for n, linha in enumerate(linhas, 1)]
-        zips.setdefault(nome.split("_")[1], {})[nome] = _csv(cabecalho, ficticias, raspador.CODIFICACAO)
-        if raspador.ativo == "Patentes":
-            zips.setdefault("vazio", {})[nome] = _csv(cabecalho, [], raspador.CODIFICACAO)
-    for ativo, membros in zips.items():
-        destino = saida / ("no_results.zip" if ativo == "vazio" else f"badepiv12_{ativo}.zip")
-        with zipfile.ZipFile(destino, "w", zipfile.ZIP_DEFLATED) as z:
+        ativo = nome.split("_")[1]
+        zips.setdefault(f"badepiv12_{ativo}.zip", {})[nome] = _csv(cabecalho, ficticias, raspador.CODIFICACAO)
+        zips.setdefault(f"no_results_{ativo}.zip", {})[nome] = _csv(cabecalho, [], raspador.CODIFICACAO)
+    for destino, membros in zips.items():
+        with zipfile.ZipFile(saida / destino, "w", zipfile.ZIP_DEFLATED) as z:
             for nome, corpo in membros.items():
                 z.writestr(nome, corpo)
 

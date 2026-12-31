@@ -13,9 +13,10 @@ from responses import matchers
 from responses.registries import OrderedRegistry
 
 import raspe
+from raspe.cpf import sem_cpf
 from raspe.exceptions import APIError, ValidationError
 from raspe.schemas.ibama import OutputIbamaAutos
-from raspe.scrapers.ibama import _CAMPOS, URL_AUTOS, ScraperIbamaAutos, _momento, _sem_cpf, _sem_pessoa
+from raspe.scrapers.ibama import _CAMPOS, URL_AUTOS, ScraperIbamaAutos, _momento, _sem_pessoa
 from tests._helpers import load_sample, load_sample_bytes
 
 COLUNAS = OutputIbamaAutos.colunas()
@@ -178,7 +179,7 @@ class TestDadosPessoais:
         (None, None),
     ])
     def test_sem_cpf(self, texto, esperado):
-        assert _sem_cpf(texto, "11122233399") == esperado
+        assert sem_cpf(texto, "11122233399") == esperado
 
     @pytest.mark.parametrize("nome, na_descricao", [
         ("JOSE DA CONCEICAO", "José da  Conceição"),

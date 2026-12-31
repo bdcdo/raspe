@@ -1466,9 +1466,9 @@ marcas = inpi.marcas(no_pedido=clube["no_pedido"].tolist())
 
 - **Só pedidos de 2000 em diante.** A contagem de depósitos por ano sai certa. O número de concessões por ano e o tempo até a concessão saem **menores que os reais**, sobretudo nos primeiros anos, porque faltam os pedidos feitos antes de 2000. Em 2010, a base tem 3.073 concessões, e um artigo que usou a estatística do INPI conta 3.609. A busca por `codigo_despacho="16.1"`, a concessão, avisa disso.
 - **Filtro.** As tabelas têm até milhões de linhas, e a busca pede ao menos um filtro. As de PCT e de prioridades dispensam.
-- **Número do pedido.** Na grafia do INPI, sem `BR`, espaços nem dígito verificador: `102012000290`, `PI0300001`.
+- **Número do pedido.** A base o traz sem `BR`, espaços nem dígito verificador: `102012000290`, `PI0300001`. O filtro aceita também o número impresso, `BR 10 2012 000290 3`.
 - **Cache.** A primeira busca baixa só a tabela pedida, de 3 a 146 MB, e a guarda em `~/.cache/raspe`; para usar outra pasta, `raspe.scraper("inpi", pasta_cache="...")`. A página do INPI é conferida uma vez por dia, e a tabela só é baixada de novo quando a versão da base ou o endereço muda. Se o INPI corrigir o arquivo sem mudar nenhum dos dois, apague a pasta `inpi` do cache.
-- **Dados pessoais.** As tabelas de depositantes e inventores trazem o nome de pessoas físicas. O CPF, que o INPI publica mascarado, é retirado antes de o arquivo entrar no cache; fica só o CNPJ.
+- **Dados pessoais.** As tabelas de depositantes e inventores trazem o nome de pessoas físicas. O CPF, que o INPI publica mascarado, é retirado antes de o arquivo entrar no cache; fica só o CNPJ. O que a razão social de empresário individual traz vira `[CPF omitido]`.
 - **Ainda fora.** Desenhos industriais, contratos, programas de computador, indicações geográficas, topografias e a base de PI e gênero.
 
 ### BDTD (teses e dissertações)

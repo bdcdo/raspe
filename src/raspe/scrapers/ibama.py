@@ -18,6 +18,7 @@ import requests
 
 from ..base_scraper import BaseScraper
 from ..corpo_json import TRECHO, exigir_json, ler_json
+from ..cpf import sem_cpf
 from ..exceptions import APIError, ValidationError
 from ..schemas.base import sem_caixa_nem_acento
 from ..schemas.ibama import InputIbamaAutos, OutputIbamaAutos
@@ -68,10 +69,6 @@ _SIM_NAO = {"S": True, "N": False}
 # Coluna de data -> se ela traz a hora.
 _DATAS = {'data_auto': True, 'data_fato': False, 'data_ciencia': False, 'atualizado_em': True}
 
-# Onze dígitos, com ou sem a pontuação do CPF, que o texto livre traz de muitas formas (123.456.789/09).
-_CPF = re.compile(r"(?<!\d)\d{3}[.\s]?\d{3}[.\s]?\d{3}[-./\s]{0,3}\d{2}(?!\d)")
-_CPF_PONTUADO = re.compile(r"\d{3}\.\d{3}\.\d{3}-\d{2}")
-
 
 def _texto_sql(texto: str) -> str:
     """O texto entre aspas simples, com as de dentro dobradas."""
@@ -88,33 +85,6 @@ def _contem_sql(campo: str, termo: str) -> str:
         literal = re.sub(r"([\\%_])", r"\\\1", forma)
         condicoes.append(f"UPPER({campo}) LIKE {_texto_sql(f'%{literal}%')} ESCAPE '\\'")
     return "(" + " OR ".join(condicoes) + ")"
-
-
-def _e_cpf(trecho: str) -> bool:
-    """Diz se o trecho é CPF: pela pontuação ou, nas outras formas (que podem ser telefone), pelos verificadores."""
-    if _CPF_PONTUADO.fullmatch(trecho):
-        return True
-    digitos = [int(d) for d in trecho if d.isdigit()]
-    return all(
-        sum(d * peso for d, peso in zip(digitos, range(n + 1, 1, -1))) * 10 % 11 % 10 == digitos[n] for n in (9, 10)
-    )
-
-
-def _sem_cpf(texto: str | None, documento: str = "") -> str | None:
-    """O texto com os CPFs trocados por ``[CPF omitido]``.
-
-    Args:
-        texto: O texto, ou nulo.
-        documento: O CPF do autuado, em dígitos, que sai também se os verificadores não fecham.
-
-    Returns:
-        str | None: O texto sem os CPFs.
-    """
-    def trocar(achado: re.Match[str]) -> str:
-        do_autuado = re.sub(r"\D", "", achado[0]) == documento
-        return "[CPF omitido]" if do_autuado or _e_cpf(achado[0]) else achado[0]
-
-    return texto and _CPF.sub(trocar, texto)
 
 
 def _sem_nome(texto: str, nome: str) -> str:
@@ -159,8 +129,8 @@ def _sem_pessoa(auto: dict[str, Any]) -> dict[str, Any]:
         nome = documento = None
     return {
         **auto,
-        'nome_infrator': _sem_cpf(nome, digitos),
-        'des_auto_infracao': _sem_cpf(descricao, digitos),
+        'nome_infrator': sem_cpf(nome, digitos),
+        'des_auto_infracao': sem_cpf(descricao, digitos),
         'cpf_cnpj_infrator': documento,
     }
 

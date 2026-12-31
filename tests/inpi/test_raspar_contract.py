@@ -17,6 +17,7 @@ import responses
 
 import raspe
 from raspe.exceptions import ScraperError, ValidationError
+from raspe.schemas import InputINPI
 from raspe.scrapers.inpi import _e_cnpj, _Trecho
 from tests._helpers import load_sample_bytes
 
@@ -54,10 +55,11 @@ def _amostra(nome: str) -> bytes:
     return load_sample_bytes("inpi", f"raspar/{nome}")
 
 
-def registrar(ptn: bytes | None = None, pagina: bytes | None = None) -> None:
+def registrar(ptn: bytes | None = None, mrc: bytes | None = None, pagina: bytes | None = None) -> None:
     """Registra a página e os dois ZIPs, que só atendem a pedido de trecho, como o INPI Drive."""
     responses.add(responses.GET, PAGINA, body=pagina or _amostra("pagina.html"), content_type="text/html")
-    for url, corpo in ((PATENTES, ptn or _amostra("badepiv12_ptn.zip")), (MARCAS, _amostra("badepiv12_mrc.zip"))):
+    zips = {PATENTES: ptn or _amostra("badepiv12_ptn.zip"), MARCAS: mrc or _amostra("badepiv12_mrc.zip")}
+    for url, corpo in zips.items():
         def trecho(pedido, corpo=corpo):
             faixa = re.fullmatch(r"bytes=(\d*)-(\d+)", pedido.headers["Range"])
             assert faixa
@@ -116,10 +118,10 @@ def test_single_page_baixa_so_a_tabela_e_uma_vez(raspador, tmp_path):
         assert z.namelist() == ["badepiv12_ptn_pct.csv"]
 
 
-@pytest.mark.parametrize("coleta", [nome for nome in TODAS if "patentes" in nome])
+@pytest.mark.parametrize("coleta", TODAS)
 @responses.activate
 def test_no_results_mantem_as_colunas(raspador, coleta):
-    registrar(ptn=_amostra("no_results.zip"))
+    registrar(ptn=_amostra("no_results_ptn.zip"), mrc=_amostra("no_results_mrc.zip"))
     tabela = raspador(coleta)
     df = tabela.raspar(**TODAS[coleta][0])
     assert df.empty and list(df.columns) == tabela.schema_saida.colunas()
@@ -212,10 +214,29 @@ def test_documento_do_inventor_nao_sai_nem_fica_no_cache(raspador, tmp_path):
 @pytest.mark.parametrize(("documento", "valido"), [
     ("11222333000181", True), ("00000000000191", True), ("11222333000182", False), ("11222333000191", False),
     ("00000000000000", False), ("00012345678909", False), ("12ABC34501DE35", True), ("12ABC34501DE36", False),
-    ("12345678909", False), ("***000000**", False), ("", False),
+    ("12345678909", False), ("***000000**", False), ("", False), ("00000123456797", False),
 ])
 def test_cnpj(documento, valido):
     assert _e_cnpj(documento) is valido
+
+
+@responses.activate
+def test_cpf_no_nome_nao_sai_nem_fica_no_cache(raspador, tmp_path):
+    com_cpf = _alterar("ptn_inventor", lambda corpo: corpo.replace("FICTÍCIA 1".encode("cp1252"), b"X 12345678909"))
+    registrar(ptn=com_cpf)
+    assert "PESSOA X [CPF omitido]" in raspador("patentes_inventores").raspar(nome="pessoa")["nm_complet_pfpj"].tolist()
+    guardado, = tmp_path.rglob("ptn_inventor.zip")
+    with zipfile.ZipFile(guardado) as z:
+        assert b"12345678909" not in z.read(z.namelist()[0])
+
+
+@pytest.mark.parametrize(("impresso", "pedido"), [
+    ("BR 10 2012 000009-3", "102012000009"), ("PI 0300001-5", "PI0300001"), ("102012000009", "102012000009"),
+    ("900123456", "900123456"),
+])
+def test_numero_do_pedido_impresso(impresso, pedido):
+    assert InputINPI(no_pedido=impresso).no_pedido == pedido
+    assert InputINPI(no_pedido=[impresso]).no_pedido == {pedido}
 
 
 @responses.activate
@@ -225,7 +246,7 @@ def test_versao_nova_substitui_a_do_cache(raspador, tmp_path):
     ontem = time.time() - 25 * 3600
     os.utime(tmp_path / "inpi" / "badepi.html", (ontem, ontem))
     responses.reset()
-    registrar(ptn=_amostra("no_results.zip"), pagina=_amostra("pagina.html").replace(b"12.0", b"13.0"))
+    registrar(ptn=_amostra("no_results_ptn.zip"), pagina=_amostra("pagina.html").replace(b"12.0", b"13.0"))
 
     assert raspador("patentes_pct").raspar().empty
     assert len(list(tmp_path.rglob("ptn_pct.zip"))) == 1
@@ -272,7 +293,9 @@ def test_resposta_que_nao_e_o_trecho(raspador, tmp_path):
         "tem 2 campos", id="linha-cortada",
     ),
     pytest.param("patentes", _alterar("ptn_deposito", lambda corpo: corpo.decode("cp1252").encode()),
-                 "mudou de cp1252 para UTF-8", id="codificacao"),
+                 "mudou de cp1252 para utf-8", id="cp1252-para-utf-8"),
+    pytest.param("patentes_despachos", _alterar("ptn_despacho", lambda corpo: corpo.decode().encode("cp1252")),
+                 "mudou de utf-8 para cp1252", id="utf-8-para-cp1252"),
 ])
 @responses.activate
 def test_arquivo_estranho_nao_entra_no_cache(raspador, tmp_path, coleta, ptn, erro):

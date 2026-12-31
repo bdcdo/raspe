@@ -33,6 +33,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from ..arquivo_scraper import ERROS_DE_ZIP, ArquivoDoAno, ArquivosEmCacheScraper, NaoPublicadoError, contem
+from ..cpf import e_cpf, sem_cpf
 from ..exceptions import ScraperError
 from ..schemas.inpi import (
     InputINPI,
@@ -81,14 +82,19 @@ def _so(bloco: pd.DataFrame, ficam: pd.Series) -> pd.DataFrame:
 
 @functools.lru_cache(maxsize=1 << 16)
 def _e_cnpj(documento: str) -> bool:
-    """Diz se é um CNPJ, também o alfanumérico: o CPF completado com zeros não fecha os dígitos verificadores."""
+    """Diz se é um CNPJ, também o alfanumérico, e não um CPF completado com zeros.
+
+    O CPF começado por ``00`` fecha também os dígitos verificadores do CNPJ. Na dúvida, só passa o da matriz
+    (``0001``), como o do Banco do Brasil.
+    """
     if not _CNPJ.fullmatch(documento) or not documento.strip("0"):
         return False
     for tamanho in (12, 13):
         soma = sum((ord(letra) - 48) * peso for letra, peso in zip(documento[:tamanho], _PESOS_DO_CNPJ[-tamanho:]))
         if soma * 10 % 11 % 10 != int(documento[tamanho]):
             return False
-    return True
+    return not (documento.startswith("000") and documento[8:12] != "0001"
+                and documento.isdecimal() and e_cpf(documento[3:]))
 
 
 @dataclass
@@ -115,7 +121,8 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
     - O endereço dos ZIPs sai da página da BADEPI, pedida no máximo uma vez por dia. O servidor não informa data nem
       ETag: a cópia do cache vale enquanto a página trouxer a mesma versão e o mesmo endereço.
     - CSV em cp1252, menos os despachos e as prioridades de patentes, em UTF-8. As datas trazem a hora, que sai.
-    - O CPF vem mascarado, e às vezes na linha de pessoa jurídica. O raspador só deixa entrar no cache o CNPJ.
+    - O CPF vem mascarado, e às vezes na linha de pessoa jurídica. O raspador só deixa entrar no cache o CNPJ,
+      e troca por ``[CPF omitido]`` o CPF que a razão social de empresário individual pode trazer.
     """
 
     schema_entrada = InputINPI
@@ -320,9 +327,8 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
                 zipfile.ZipFile(limpo, "w", zipfile.ZIP_DEFLATED, compresslevel=1) as novo,
             ):
                 membro = self._membro(z)
-                if self.CODIFICACAO != "utf-8":
-                    with z.open(membro) as de:
-                        self._conferir_codificacao(de)
+                with z.open(membro) as de:
+                    self._conferir_codificacao(de)
                 with z.open(membro) as de, novo.open(membro.filename, "w", force_zip64=True) as para:
                     self._copiar(de, para)
         except (*ERROS_DE_ZIP, ValueError, csv.Error) as erro:
@@ -332,23 +338,25 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
         os.replace(limpo, path)
 
     def _conferir_codificacao(self, csv_do_inpi: IO[bytes]) -> None:
-        """Confere que o CSV não passou de cp1252 para UTF-8: os acentos sairiam trocados, sem erro.
+        """Confere que o CSV não trocou de codificação: de cp1252 para UTF-8, os acentos sairiam trocados, sem erro.
 
         Args:
             csv_do_inpi: O CSV da tabela.
 
         Raises:
-            ValueError: Se ele está em UTF-8.
+            ValueError: Se ele está em UTF-8 e devia estar em cp1252, ou o contrário.
         """
         decodificador = codecs.getincrementaldecoder("utf-8")()
-        acentos = False
+        # O texto só com ASCII é igual nas duas.
+        achada = self.CODIFICACAO
         try:
             while bloco := csv_do_inpi.read(1 << 20):
-                acentos |= not decodificador.decode(bloco).isascii()
+                if not decodificador.decode(bloco).isascii():
+                    achada = "utf-8"
         except UnicodeDecodeError:
-            return
-        if acentos:
-            raise ValueError(f"a codificação mudou de {self.CODIFICACAO} para UTF-8")
+            achada = "cp1252"
+        if achada != self.CODIFICACAO:
+            raise ValueError(f"a codificação mudou de {self.CODIFICACAO} para {achada}")
 
     def _copiar(self, de: IO[bytes], para: IO[bytes]) -> None:
         """Copia o CSV para o cache; aqui, como veio.
@@ -423,7 +431,7 @@ class _Pessoas(_TabelaBADEPI):
         return ajustado if "no_cnpj" in self.colunas else ajustado.drop(columns="no_cnpj", errors="ignore")
 
     def _copiar(self, de: IO[bytes], para: IO[bytes]) -> None:
-        """Copia o CSV sem os documentos que não são CNPJ de pessoa jurídica.
+        """Copia o CSV sem os documentos que não são CNPJ de pessoa jurídica e sem o CPF que vem no nome.
 
         Args:
             de: O CSV do INPI.
@@ -442,6 +450,7 @@ class _Pessoas(_TabelaBADEPI):
             if sorted(nomes) != sorted({*self.colunas, "no_cnpj_cpf"} - {"no_cnpj"}):
                 raise ValueError(f"o cabeçalho mudou: {nomes}")
             documento = nomes.index("no_cnpj_cpf")
+            nome = nomes.index("nm_complet_pfpj")
             tipo = nomes.index("cd_tipo_pfpj") if "cd_tipo_pfpj" in nomes else None
             escritor = csv.writer(saida, delimiter=";")
             escritor.writerow(cabecalho)
@@ -450,6 +459,7 @@ class _Pessoas(_TabelaBADEPI):
                     raise ValueError(f"a linha {linhas.line_num} tem {len(linha)} campos, e não {len(nomes)}")
                 if tipo is None or linha[tipo] == "F" or not _e_cnpj(linha[documento].strip()):
                     linha[documento] = ""
+                linha[nome] = sem_cpf(linha[nome]) or ""
                 escritor.writerow(linha)
 
     def _filtrar(self, bloco: pd.DataFrame, **kwargs) -> pd.DataFrame:

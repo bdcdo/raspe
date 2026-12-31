@@ -1,23 +1,32 @@
 """Schemas das tabelas do INPI com os microdados de patentes e marcas (``raspe.scraper("inpi")``)."""
 
+import re
 from typing import Annotated
 
-from pydantic import BeforeValidator, Field, model_validator
+from pydantic import AfterValidator, BeforeValidator, Field, model_validator
 
 from .base import InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, TextoMaiusculo, na_grafia_do_portal
 from .capes_docentes import UF
 
+
+def _na_grafia_do_inpi(pedido: str) -> str:
+    """Tira do número impresso (``BR 10 2012 000290 3``) o que a base não traz: país, separadores e verificador."""
+    numero = re.sub(r"[\s.-]", "", pedido).removeprefix("BR")
+    return re.sub(r"^(\d{12}|[A-Z]{2}\d{7})\d$", r"\1", numero)
+
+
+_Pedido = Annotated[TextoMaiusculo, AfterValidator(_na_grafia_do_inpi)]
 _Classe = Annotated[int, Field(ge=1, le=45)]
 
 
 class InputINPI(InputBase):
     """Parâmetros das tabelas do INPI que só se filtram pelo pedido; sem ele, vem a tabela inteira."""
 
-    no_pedido: TextoMaiusculo | frozenset[TextoMaiusculo] | None = Field(
+    no_pedido: _Pedido | frozenset[_Pedido] | None = Field(
         default=None,
         description=(
-            "Número do pedido, ou uma lista deles, lida de uma vez. Na grafia do INPI, sem `BR`, espaços nem dígito "
-            "verificador: `102012000290`, `PI0300001`."
+            "Número do pedido, ou uma lista deles, lida de uma vez. Vale também o número impresso, com `BR`, espaços e "
+            "dígito verificador (`BR 10 2012 000290 3`); a tabela traz `102012000290`."
         ),
         examples=["PI0300001"],
     )
