@@ -142,7 +142,7 @@ src/raspe/
   abstract_scraper.py    # interface mínima
   base_scraper.py        # BaseScraper: paginação, retry, montagem do DataFrame
   html_scraper.py        # HTMLScraper: helpers de parsing com BeautifulSoup
-  arquivo_scraper.py     # ArquivoScraper (download de arquivo grande) e ArquivosAnuaisScraper (cache local)
+  arquivo_scraper.py     # ArquivoScraper (download de arquivo grande) e as bases com cache local
   playwright_scraper.py  # base async para fontes que exigem navegador
   exceptions.py          # ScraperError e derivadas
   utils.py

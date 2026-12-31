@@ -24,7 +24,7 @@ import pytest
 
 from raspe.abstract_scraper import AbstractScraper
 from raspe.api_scraper import APIScraper
-from raspe.arquivo_scraper import ArquivosAnuaisScraper
+from raspe.arquivo_scraper import ArquivosEmCacheScraper
 from raspe.scrapers.camara_arquivos import ScraperCamaraArquivos
 from raspe.scrapers.capes_docentes import ScraperCapesDocentes
 from raspe.scrapers.corteidh import ScraperCorteIDH
@@ -100,8 +100,8 @@ def _chaves_da_classe(base: type) -> set[str]:
 SOBRESCRITAS: dict[type[AbstractScraper], tuple[str, set[str]]] = {
     # Um arquivo por pedido: o _download_data próprio não pagina.
     ScraperCamaraArquivos: ("_download_data", {"paginas"}),
-    # Lê do cache os arquivos anuais: o _coletar próprio nem chama o _download_data.
-    ArquivosAnuaisScraper: ("_coletar", {"paginas"}),
+    # Lê do cache os arquivos: o _coletar próprio nem chama o _download_data.
+    ArquivosEmCacheScraper: ("_coletar", {"paginas"}),
     # Busca por ano, e não por data.
     ScraperCapesDocentes: ("_anos_da_busca", {"data_inicio", "data_fim"}),
     # As duas listas vêm inteiras, uma página cada.

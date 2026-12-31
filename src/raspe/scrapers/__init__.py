@@ -93,6 +93,19 @@ from .datalegis import ScraperDatalegis
 from .drj import ScraperDRJ
 from .folha import ScraperFolha
 from .ibama import ScraperIbamaAutos
+from .inpi import (
+    ScraperINPIMarcas,
+    ScraperINPIMarcasClasses,
+    ScraperINPIMarcasDepositantes,
+    ScraperINPIMarcasDespachos,
+    ScraperINPIPatentes,
+    ScraperINPIPatentesDepositantes,
+    ScraperINPIPatentesDespachos,
+    ScraperINPIPatentesInventores,
+    ScraperINPIPatentesIPC,
+    ScraperINPIPatentesPCT,
+    ScraperINPIPatentesPrioridades,
+)
 from .ipea import IpeaScraper, ScraperIpea
 from .nyt import ScraperNYT
 from .ojs import ScraperOJS
@@ -308,6 +321,17 @@ __all__ = [
     "ScraperOJS",
     "ScraperFolha",
     "ScraperIbamaAutos",
+    "ScraperINPIMarcas",
+    "ScraperINPIMarcasClasses",
+    "ScraperINPIMarcasDepositantes",
+    "ScraperINPIMarcasDespachos",
+    "ScraperINPIPatentes",
+    "ScraperINPIPatentesDepositantes",
+    "ScraperINPIPatentesDespachos",
+    "ScraperINPIPatentesIPC",
+    "ScraperINPIPatentesInventores",
+    "ScraperINPIPatentesPCT",
+    "ScraperINPIPatentesPrioridades",
     "ScraperIpea",
     "ScraperNYT",
     "ScraperPresidencia",

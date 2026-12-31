@@ -56,6 +56,12 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   (permanente, colaborador ou visitante), dos arquivos anuais de dados abertos da CAPES (de 2013 em diante), com
   filtro de ano, área de avaliação, instituição, UF e categoria. O documento do docente é retirado antes de o arquivo
   entrar no cache (#215).
+- Adicionados `inpi.patentes()` e `inpi.marcas()`, com os pedidos de patente e de marca de 2000 em diante dos microdados
+  do INPI (BADEPI), e as tabelas ligadas a eles pelo número do pedido: `inpi.patentes_depositantes()`,
+  `inpi.patentes_inventores()`, `inpi.patentes_despachos()`, `inpi.patentes_ipc()`, `inpi.patentes_pct()`,
+  `inpi.patentes_prioridades()`, `inpi.marcas_depositantes()`, `inpi.marcas_despachos()` e `inpi.marcas_classes()`. Só a
+  tabela pedida é baixada, uma vez por versão da base. O CPF mascarado é retirado antes de a tabela entrar no cache
+  (#202).
 - Adicionada a exceção `raspe.CaptchaError`, levantada quando o portal pede captcha (hoje, em
   `receita.decisoes_drj()`). Ela não herda de `RateLimitError`, porque o captcha não passa com espera; a busca com
   vários termos para nela, e o que já foi coletado volta com aviso.

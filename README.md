@@ -279,6 +279,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | ANS (reclamações) | `ans.nip()` | Demandas de consumidores contra operadoras de planos de saúde tratadas pela NIP, de 2011 em diante, pelos dados abertos da ANS |
 | CGU (Fala.BR) | `cgu.pedidos()`, `cgu.recursos()` | Todos os pedidos de acesso à informação e os recursos, de 2012 em diante, pelos dados abertos da CGU |
 | CGU (Busca LAI) | `cgu.pedidos_textos()`, `cgu.recursos_textos()` | Os pedidos e recursos publicados na Busca LAI, com o texto do pedido e da resposta, de 2015 em diante |
+| INPI | `inpi.patentes()`, `inpi.marcas()` e as tabelas ligadas a elas | Pedidos de patente e de marca de 2000 em diante, com depositantes, inventores, despachos e classificações, pelos microdados do INPI (BADEPI) |
 | **ANVISA** | `anvisa.normas()` | Atos da Agência de Vigilância Sanitária (requer browser) |
 
 **Paginação e vários termos.** Os raspadores HTTP de busca por termo aceitam `paginas`, um `range` com as páginas a coletar (ex.: `paginas=range(1, 6)`), e uma **lista** em `pesquisa`: o raspador faz uma busca por termo e junta os resultados, e a coluna `termo_busca` diz de qual busca veio cada linha. SaudeLegis, ANS e ANVISA recusam os dois: recebem um termo por chamada e coletam da primeira página até o limite da opção [`max_paginas`](#limite-de-páginas).
@@ -295,18 +296,18 @@ for fonte, coleta in [("presidencia", "legislacao"), ("cfm", "normas"), ("capes"
     resultados[fonte] = getattr(raspe.scraper(fonte), coleta)(pesquisa="doença rara", paginas=range(1, 2))
 ```
 
-Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, `cgu`, `corteidh`, `folha`, `ibama`, `ipea`, `nyt`, `ojs`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
+Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, `cgu`, `corteidh`, `folha`, `ibama`, `inpi`, `ipea`, `nyt`, `ojs`, `presidencia`, `receita`, `saudelegis` e `senado`, sem diferenciar maiúsculas de minúsculas. As opções do objeto vão na mesma chamada e valem para todas as coletas dele:
 
 | Opção | Onde vale | O que faz |
 | --- | --- | --- |
 | `debug` | todas as fontes | `False` tira as mensagens de cada passo da coleta e não guarda as páginas baixadas (o cache de `corteidh` fica) |
-| `download_path` | todas as fontes, menos `ans.nip()` e `cgu` (use `pasta_cache`) e `corteidh` (use `cache_path`) | pasta das páginas baixadas |
+| `download_path` | todas as fontes, menos `ans.nip()`, `cgu` e `inpi` (use `pasta_cache`) e `corteidh` (use `cache_path`) | pasta das páginas baixadas |
 | `timeout` | todas as fontes, menos as com navegador | limites de conexão e de leitura de cada pedido, em segundos, como `(10, 600)` |
 | `sleep_time` | todas as fontes, menos as com navegador | intervalo mínimo entre dois pedidos, em segundos |
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
 | `pasta` | `camara`, só em `proposicoes_inteiro_teor()` | onde guardar os arquivos do inteiro teor, que assim não são baixados de novo |
 | `headless` | `ans`, `anvisa` e `saudelegis` | `False` mostra a janela do navegador |
-| `pasta_cache` | `ans.nip()`, `capes.docentes()` e `cgu` | pasta dos arquivos anuais já baixados, no lugar de `~/.cache/raspe` |
+| `pasta_cache` | `ans.nip()`, `capes.docentes()`, `cgu` e `inpi` | pasta dos arquivos já baixados, no lugar de `~/.cache/raspe` |
 | `max_paginas` | `ans`, `anvisa` e `saudelegis` | máximo de páginas de resultado por busca (padrão: 100 na ANS e na ANVISA, 50 no SaudeLegis) |
 | `api_key` | `nyt` | chave da API do New York Times |
 | `cache_path` | `corteidh` | pasta do cache das listas e dos PDFs |
@@ -1437,6 +1438,39 @@ permanentes.groupby("an_base")["id_pessoa"].nunique()  # pessoas, e não víncul
 - **De 2004 a 2012** a CAPES publica um arquivo só, com outras colunas. O raspador não o lê.
 - **Cache.** Cada ano tem de 37 a 52 MB, baixados na primeira busca e guardados em `~/.cache/raspe`; para usar outra pasta, `raspe.scraper("capes", pasta_cache="...")`. O arquivo só é baixado de novo quando a data dele muda no catálogo.
 - **Dados pessoais.** A tabela traz nome, ano de nascimento e nacionalidade dos docentes. O CPF mascarado e o número do passaporte, que vêm no arquivo da CAPES, são retirados antes de ele entrar no cache.
+
+### INPI: patentes e marcas
+
+Os microdados do INPI (BADEPI) saem uma vez por ano. Cada tabela é um método, e `no_pedido` liga umas às outras:
+
+| Patentes | Marcas | O que traz | Filtros, além de `no_pedido` |
+|---|---|---|---|
+| `inpi.patentes()` | `inpi.marcas()` | Um pedido por linha: título, ano e datas | `ano_inicio`, `ano_fim`, `titulo` |
+| `inpi.patentes_depositantes()` | `inpi.marcas_depositantes()` | Nome, domicílio e CNPJ | `nome`, `uf` |
+| `inpi.patentes_inventores()` | | Nome e domicílio | `nome`, `uf` |
+| `inpi.patentes_despachos()` | `inpi.marcas_despachos()` | Código, data e número da RPI | `codigo_despacho`, `data_inicio`, `data_fim` |
+| `inpi.patentes_ipc()` | `inpi.marcas_classes()` | Classificação (IPC ou Nice) | `ipc` ou `classe_nice` |
+| `inpi.patentes_pct()` | | Pedido e publicação internacionais, só da numeração de 2012 em diante | |
+| `inpi.patentes_prioridades()` | | Número e país do pedido de origem, só da numeração de 2012 em diante | |
+
+```python
+inpi = raspe.scraper("inpi")
+
+# Depósitos de patente por ano
+pedidos = inpi.patentes(ano_inicio=2010, ano_fim=2013)
+pedidos["ano"].value_counts()
+
+# As marcas de um depositante: a lista de pedidos é lida de uma vez
+clube = inpi.marcas_depositantes(nome="sociedade esportiva palmeiras")
+marcas = inpi.marcas(no_pedido=clube["no_pedido"].tolist())
+```
+
+- **Só pedidos de 2000 em diante.** A contagem de depósitos por ano sai certa. O número de concessões por ano e o tempo até a concessão saem **menores que os reais**, sobretudo nos primeiros anos, porque faltam os pedidos feitos antes de 2000. Em 2010, a base tem 3.073 concessões, e um artigo que usou a estatística do INPI conta 3.609. A busca por `codigo_despacho="16.1"`, a concessão, avisa disso.
+- **Filtro.** As tabelas têm até milhões de linhas, e a busca pede ao menos um filtro. As de PCT e de prioridades dispensam.
+- **Número do pedido.** A base o traz sem `BR`, espaços nem dígito verificador: `102012000290`, `PI0300001`. O filtro aceita também o número impresso, `BR 10 2012 000290 3`.
+- **Cache.** A primeira busca baixa só a tabela pedida, de 3 a 146 MB, e a guarda em `~/.cache/raspe`; para usar outra pasta, `raspe.scraper("inpi", pasta_cache="...")`. A página do INPI é conferida uma vez por dia, e a tabela só é baixada de novo quando a versão da base ou o endereço muda. Se o INPI corrigir o arquivo sem mudar nenhum dos dois, apague a pasta `inpi` do cache.
+- **Dados pessoais.** As tabelas de depositantes e inventores trazem o nome de pessoas físicas. O CPF, que o INPI publica mascarado, é retirado antes de o arquivo entrar no cache; fica só o CNPJ. O que a razão social de empresário individual traz vira `[CPF omitido]`.
+- **Ainda fora.** Desenhos industriais, contratos, programas de computador, indicações geográficas, topografias e a base de PI e gênero.
 
 ### BDTD (teses e dissertações)
 
