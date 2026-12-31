@@ -90,7 +90,8 @@ class TestRasparContract:
     @responses.activate
     @pytest.mark.parametrize("corpo, formato", [
         (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", "doc"), (b"{\\rtf1", "rtf"),
-        (b"PK\x03\x04...word/document.xml", "docx"), (b"PK\x03\x04mimetype", "zip"), (b"\r\n%PDF-1.4", "pdf"),
+        (b"PK\x03\x04...word/document.xml", "docx"), (b"PK\x03\x04.word/document2.xml", "docx"),
+        (b"PK\x03\x04mimetype", "zip"), (b"\r\n%PDF-1.4", "pdf"),
     ])
     def test_formato_sai_do_comeco_do_arquivo(self, scraper, corpo, formato):
         _registrar(PDF, corpo)

@@ -189,7 +189,7 @@ class TestAliasDeprecado:
 class TestFindNPags:
     def test_um_registro_no_singular(self, scraper, mocker):
         """Com um resultado só, o portal escreve "1 registro encontrado"."""
-        r0 = mocker.Mock(content="<p>1 registro encontrado</p>".encode())
+        r0 = mocker.Mock(status_code=200, content="<p>1 registro encontrado</p>".encode())
         assert scraper._find_n_pags(r0) == 1
 
 

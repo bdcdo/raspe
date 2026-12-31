@@ -29,7 +29,7 @@ from ..exceptions import APIError, CaptchaError, ScraperError, ValidationError
 from ..html_scraper import HTMLScraper
 from ..schemas.base import grafias_do_portal, sem_caixa_nem_acento, sugestao_parecida
 from ..schemas.corteidh import InputCorteIDH, OutputCorteIDH
-from ..utils import nivel_de_pilha_fora_do_pacote, texto_exibido
+from ..utils import formato_do_arquivo, nivel_de_pilha_fora_do_pacote, texto_exibido
 
 URL_CORTE = "https://www.corteidh.or.cr"
 # Nome da lista no cache -> página.
@@ -215,7 +215,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
 
         Raises:
             ScraperError: Se uma resposta não é a lista de casos; as do cache ficam como estavam.
-            requests.RequestException: Se um pedido falhar com erro HTTP ou de rede.
+            requests.RequestException: Se um pedido falhar com erro de rede.
         """
         destinos = {nome: self.cache_path / f"{nome}.html" for nome in LISTAS}
         if not kwargs['atualizar'] and all(map(self._na_validade, destinos.values())):
@@ -238,7 +238,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
         r = self._pedir(url)
         if r.status_code == 403:
             raise ScraperError(f"{self._metodo}: o site da Corte recusou {url} (HTTP 403). {self._ESPERE}")
-        r.raise_for_status()
+        self._levantar_se_recusada(r)
         pagina: bytes = r.content
         try:
             # Os avisos da leitura saem depois, quando a lista do cache é lida.
@@ -483,7 +483,7 @@ class ScraperCorteIDH(HTMLScraper, BaseScraper):
         r = self._pedir(url)
         if r.status_code != 200:
             raise _SemPDF(f"HTTP {r.status_code}", definitivo=r.status_code in (404, 410))
-        if b"%PDF-" not in r.content[:1024]:
+        if formato_do_arquivo(r.content) != "pdf":
             # Página HTML no lugar do PDF pode ser aviso de manutenção; outro formato (Word) é do link.
             pagina = "html" in r.headers.get("Content-Type", "").lower()
             raise _SemPDF("a resposta não é um PDF", definitivo=not pagina)

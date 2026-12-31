@@ -287,7 +287,7 @@ class TestErros:
         corpo = {"detail": "Invalid request content.", "instance": "/dadosabertos/processo", "status": 400}
         _registrar(_QUERY_TELEMEDICINA, json.dumps(corpo).encode(), status=400)
 
-        padrao = r"SENADO_PROCESSOS: a API recusou a consulta \(HTTP 400\): Invalid request content\."
+        padrao = r"a fonte recusou a consulta \(HTTP 400\): Invalid request content\."
         with pytest.raises(APIError, match=padrao) as erro:
             scraper.raspar(pesquisa="telemedicina", ano=2020)
         assert erro.value.status_code == 400

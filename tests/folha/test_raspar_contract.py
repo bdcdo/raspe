@@ -185,12 +185,12 @@ class TestRasparContract:
 class TestTetoDeResultados:
     def test_contagem_no_limite_de_10000_avisa(self, scraper, mocker):
         """A busca da Folha para em 10.000 resultados, e a contagem também."""
-        r0 = mocker.Mock(content=b'<div class="c-search__result">10000 Resultados para x</div>')
+        r0 = mocker.Mock(status_code=200, content=b'<div class="c-search__result">10000 Resultados para x</div>')
         with pytest.warns(UserWarning, match="10,000 resultados, mas o limite é 10,000"):
             assert scraper._find_n_pags(r0) == 400
 
     def test_abaixo_do_limite_nao_avisa(self, scraper, mocker):
-        r0 = mocker.Mock(content=b'<div class="c-search__result">386 Resultados para x</div>')
+        r0 = mocker.Mock(status_code=200, content=b'<div class="c-search__result">386 Resultados para x</div>')
         assert scraper._find_n_pags(r0) == 16
 
 

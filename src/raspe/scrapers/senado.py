@@ -125,7 +125,7 @@ class ScraperSenadoFederal(BaseScraper, HTMLScraper):
 
         campos['tries'] = str(tentativa)
         url = urljoin(url_pagina, str(form.get('action') or '/_challenge'))
-        self.session.post(url, data=campos, timeout=self.timeout).raise_for_status()
+        self._levantar_se_recusada(self.session.post(url, data=campos, timeout=self.timeout))
 
     def _set_query_base(self, **kwargs) -> dict[str, Any]:
         pesquisa = kwargs.get('pesquisa')
@@ -150,7 +150,7 @@ class ScraperSenadoFederal(BaseScraper, HTMLScraper):
 
     def _find_n_pags(self, r0) -> int:
         # Erros 429 e 5xx são tratados automaticamente pelo BaseScraper._request_with_retry()
-        r0.raise_for_status()
+        self._levantar_se_recusada(r0)
 
         r0s = self.soup_it(r0.content)
         a_tag = r0s.find('a', attrs={"data-click-type": "dynnav.colecao.Legislação Federal"})
