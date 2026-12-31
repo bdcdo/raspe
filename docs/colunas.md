@@ -1202,6 +1202,53 @@ Schema: `OutputCamaraVotos`.
 | `deputado_url_foto` | texto | Endereço da foto do deputado. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
 | `deputado_email` | texto ou nulo | E-mail do gabinete do deputado, ou nulo. | dep.luizcouto@camara.leg.br |
 
+## `capes.docentes()`
+
+Schema: `OutputCapesDocentes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `an_base` | inteiro | Ano a que o vínculo se refere, o do arquivo. | 2016 |
+| `cd_area_avaliacao` | texto | Código da área de avaliação. | 26 |
+| `nm_area_avaliacao` | texto | Área de avaliação do programa na CAPES. | DIREITO |
+| `nm_grande_area_conhecimento` | texto | Grande área do conhecimento do programa. | CIÊNCIAS SOCIAIS APLICADAS |
+| `nm_area_conhecimento` | texto | Área do conhecimento do programa. | DIREITO |
+| `cd_programa_ies` | texto | Código do programa na CAPES. | 12008010002P5 |
+| `nm_programa_ies` | texto | Nome do programa. | DIREITO AMBIENTAL |
+| `nm_grau_programa` | texto | Graus que o programa oferece. | MESTRADO |
+| `nm_modalidade_programa` | texto | Modalidade: ACADÊMICO ou PROFISSIONAL. | ACADÊMICO |
+| `cd_conceito_programa` | texto | Conceito do programa, de 1 a 7, ou A. | 3 |
+| `cd_entidade_capes` | texto | Código da instituição do programa na CAPES. | 12008010 |
+| `cd_entidade_emec` | texto ou nulo | Código da instituição do programa no e-MEC, quando informado. | 3172 |
+| `sg_entidade_ensino` | texto | Sigla da instituição do programa. | UEA |
+| `nm_entidade_ensino` | texto | Instituição do programa. | UNIVERSIDADE DO ESTADO DO AMAZONAS |
+| `ds_dependencia_administrativa` | texto | PÚBLICA ou PRIVADA. | PÚBLICA |
+| `cs_status_juridico` | texto | Esfera da instituição: FEDERAL, ESTADUAL, MUNICIPAL, PARTICULAR ou ESTRANGEIRA. | ESTADUAL |
+| `nm_municipio_programa_ies` | texto | Município do programa. | MANAUS |
+| `sg_uf_programa` | texto | UF do programa; no único do exterior visto (2024), IT19. | AM |
+| `nm_regiao` | texto | Região do programa. | NORTE |
+| `id_pessoa` | inteiro | Identificador do docente na CAPES, o mesmo nos vários programas do ano. | 1000005 |
+| `nm_docente` | texto | Nome do docente. | DOCENTE FICTÍCIO 5 |
+| `an_nascimento_docente` | inteiro ou nulo | Ano de nascimento. | 1970 |
+| `ds_faixa_etaria` | texto ou nulo | Faixa etária no ano do arquivo. | 45 A 49 ANOS |
+| `ds_tipo_nacionalidade_docente` | texto ou nulo | BRASILEIRO ou ESTRANGEIRO. | BRASILEIRO |
+| `nm_pais_nacionalidade_docente` | texto ou nulo | País de nacionalidade. | BRASIL |
+| `ds_categoria_docente` | texto | Categoria no programa: PERMANENTE, COLABORADOR ou VISITANTE. | PERMANENTE |
+| `ds_tipo_vinculo_docente_ies` | texto ou nulo | Vínculo com a instituição. | SERVIDOR PÚBLICO |
+| `ds_regime_trabalho` | texto ou nulo | Regime de trabalho. | INTEGRAL |
+| `cd_cat_bolsa_produtividade` | texto ou nulo | Nível da bolsa de produtividade do CNPq; `NA` quando não há. | NA |
+| `in_doutor` | texto ou nulo | Se o docente tem doutorado: S ou N. | S |
+| `an_titulacao` | inteiro ou nulo | Ano da titulação. | 2000 |
+| `nm_grau_titulacao` | texto ou nulo | Grau da titulação. | DOUTORADO |
+| `cd_area_basica_titulacao` | texto ou nulo | Código da área da titulação. | 60100001 |
+| `nm_area_basica_titulacao` | texto ou nulo | Área da titulação. | DIREITO |
+| `sg_ies_titulacao` | texto ou nulo | Sigla da instituição que titulou, quando informada. | USP |
+| `nm_ies_titulacao` | texto ou nulo | Instituição que titulou. | UNIVERSIDADE DE SÃO PAULO |
+| `nm_pais_ies_titulacao` | texto ou nulo | País da instituição que titulou. | BRASIL |
+| `id_add_foto_programa` | inteiro | Identificador do programa na versão dos dados do ano. | 60174 |
+| `id_add_foto_programa_ies` | inteiro | Identificador do programa e da instituição na versão dos dados do ano. | 124381 |
+| `ds_clientela_quadrienal_2017` | texto ou nulo | Situação do programa na avaliação quadrienal de 2017; nula de 2017 em diante. | AVALIAÇÃO |
+
 ## `capes.periodicos()`
 
 Schema: `OutputCapes`.

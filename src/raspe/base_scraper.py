@@ -40,6 +40,9 @@ from raspe.exceptions import APIError, CaptchaError, RateLimitError, ScraperErro
 from raspe.intervalo import IntervaloEntrePedidos
 from raspe.utils import dividir_periodo, nivel_de_pilha_fora_do_pacote, start_session
 
+# Fora da classe, onde ``type`` é a propriedade do raspador.
+_Erros = tuple[type[Exception], ...]
+
 
 class BaseScraper(AbstractScraper):
     """Classe base para scrapers baseados em requisições HTTP.
@@ -73,6 +76,11 @@ class BaseScraper(AbstractScraper):
     coluna_id: ClassVar[str | tuple[str, ...] | None] = None
     # Como o aviso de contagem chama os registros da fonte (ver _conferir_total).
     unidade: ClassVar[str] = "registros"
+    # O que se repete como falha de rede. Inclui o ConnectTimeout e o corpo que a conexão cortou no meio. O
+    # ReadTimeout fica de fora: em geral o servidor recebeu o pedido e travou, e repetir só multiplicaria a espera.
+    FALHAS_DE_REDE: ClassVar[_Erros] = (
+        requests.ConnectionError, requests.exceptions.ChunkedEncodingError,
+    )
     # Se o POST leva a consulta em JSON, e não como formulário.
     envia_json: ClassVar[bool] = False
 
@@ -619,9 +627,7 @@ class BaseScraper(AbstractScraper):
                 # Só a primeira tentativa espera o intervalo; entre as demais vale o backoff.
                 with self._intervalo.pedido(self.sleep_time if attempt == 0 else 0):
                     r = enviar()
-            except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError) as e:
-                # Inclui ConnectTimeout e o corpo que a conexão cortou no meio. O ReadTimeout sobe
-                # direto: o servidor recebeu o pedido e travou, e repetir só multiplicaria a espera.
+            except self.FALHAS_DE_REDE as e:
                 if attempt == retries - 1:
                     raise
                 self.logger.warning(

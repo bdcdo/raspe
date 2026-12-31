@@ -43,7 +43,7 @@ O raspe automatiza a coleta de dados de 19 fontes:
 
 **Pesquisa acadêmica**
 - 📊 **IPEA** - Estudos e pesquisas econômicas aplicadas
-- 🎓 **CAPES** - Metadados acadêmicos do Portal de Periódicos
+- 🎓 **CAPES** - Metadados acadêmicos do Portal de Periódicos e os docentes da pós-graduação
 - 📚 **BDTD** - Teses e dissertações das universidades brasileiras
 - 📚 **Revistas em OJS** - Artigos de revistas acadêmicas que usam o Open Journal Systems
 
@@ -270,6 +270,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Receita Federal (julgamentos) | `receita.decisoes_drj()` | Ementas dos acórdãos das Delegacias de Julgamento (DRJ), das câmaras e turmas recursais e do CEJUL, e das soluções de consulta e de divergência |
 | Corte Interamericana (CorteIDH) | `corteidh.casos()` | Casos em supervisão de cumprimento de sentença e casos arquivados, com os PDFs das sentenças e das resoluções como opção |
 | CAPES | `capes.periodicos()` | Metadados de artigos do Portal de Periódicos da CAPES |
+| CAPES (docentes da pós-graduação) | `capes.docentes()` | Os docentes de cada programa de mestrado e doutorado, com a categoria do vínculo, de 2013 em diante, pelos dados abertos da CAPES |
 | BDTD | `bdtd.teses()` | Teses e dissertações da Biblioteca Digital do IBICT, com orientador, instituição, resumo e o link do repositório |
 | Revistas em OJS | `ojs.artigos()` | Artigos de revistas acadêmicas que usam o Open Journal Systems, por termo e período |
 | NYT | `nyt.noticias()` | Artigos do New York Times (requer API key: `raspe.scraper("nyt", api_key="...")`) |
@@ -305,7 +306,7 @@ Os nomes são `ans`, `anvisa`, `bcb`, `bdtd`, `camara`, `capes`, `carf`, `cfm`, 
 | `max_retries` | todas as fontes, menos as com navegador | número máximo de tentativas de cada pedido |
 | `pasta` | `camara`, só em `proposicoes_inteiro_teor()` | onde guardar os arquivos do inteiro teor, que assim não são baixados de novo |
 | `headless` | `ans`, `anvisa` e `saudelegis` | `False` mostra a janela do navegador |
-| `pasta_cache` | `ans.nip()` e `cgu` | pasta dos arquivos anuais já baixados, no lugar de `~/.cache/raspe` |
+| `pasta_cache` | `ans.nip()`, `capes.docentes()` e `cgu` | pasta dos arquivos anuais já baixados, no lugar de `~/.cache/raspe` |
 | `max_paginas` | `ans`, `anvisa` e `saudelegis` | máximo de páginas de resultado por busca (padrão: 100 na ANS e na ANVISA, 50 no SaudeLegis) |
 | `api_key` | `nyt` | chave da API do New York Times |
 | `cache_path` | `corteidh` | pasta do cache das listas e dos PDFs |
@@ -1418,6 +1419,24 @@ df = capes.periodicos(
 - Filtros: `idioma`, `tipo`, `ano_inicio`, `ano_fim`, `acesso_aberto`, `producao_nacional` e `revisado_por_pares`. Eles se somam. Tipo desconhecido é recusado antes do pedido, e idioma fora da lista do raspe vai ao portal com aviso, porque o portal responde vazio, sem dizer nada, ao valor que não conhece.
 - A tabela não tem a coluna de idioma. O registro sem idioma no portal fica fora de qualquer `idioma` (menos de 0,1% da base em 28/12/2026).
 - `acesso_aberto`, `producao_nacional` e `revisado_por_pares` aceitam `True` ou `False`. Uns 0,4% da base não têm a marca de produção nacional e ficam fora dos dois valores.
+
+### CAPES: docentes da pós-graduação
+
+Uma linha por vínculo entre docente e programa em cada ano, dos [dados abertos da CAPES](https://dadosabertos.capes.gov.br):
+
+```python
+capes = raspe.scraper("capes")
+
+df = capes.docentes(ano_inicio=2016, ano_fim=2024, area_avaliacao="direito")
+permanentes = df[df["ds_categoria_docente"] == "PERMANENTE"]
+permanentes.groupby("an_base")["id_pessoa"].nunique()  # pessoas, e não vínculos
+```
+
+- **Filtros.** `ano_inicio` é obrigatório; sem `ano_fim`, vai até o último ano publicado (2024, em dezembro de 2026). `area_avaliacao` aceita parte do nome; `instituicao`, a sigla inteira ou palavras seguidas do nome; `uf`, a do programa; `categoria`, `"permanente"`, `"colaborador"` ou `"visitante"`.
+- **Vínculos e pessoas.** Quem atua em dois programas aparece em duas linhas. Para contar pessoas, use `id_pessoa`.
+- **De 2004 a 2012** a CAPES publica um arquivo só, com outras colunas. O raspador não o lê.
+- **Cache.** Cada ano tem de 37 a 52 MB, baixados na primeira busca e guardados em `~/.cache/raspe`; para usar outra pasta, `raspe.scraper("capes", pasta_cache="...")`. O arquivo só é baixado de novo quando a data dele muda no catálogo.
+- **Dados pessoais.** A tabela traz nome, ano de nascimento e nacionalidade dos docentes. O CPF mascarado e o número do passaporte, que vêm no arquivo da CAPES, são retirados antes de ele entrar no cache.
 
 ### BDTD (teses e dissertações)
 
