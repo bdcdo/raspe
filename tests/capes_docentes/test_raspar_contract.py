@@ -111,7 +111,7 @@ def test_filtros(raspador):
 
     assert ids(categoria="visitante") == {visitante["id_pessoa"]}
     assert ids(area_avaliacao="Direito") == esperado(todos["nm_area_avaliacao"] == "DIREITO")
-    assert ids(uf="sp") == esperado(todos["sg_uf_programa"] == "SP")
+    assert ids(uf="ma") == esperado(todos["sg_uf_programa"] == "MA") != set()
     sigla, nome = visitante["sg_entidade_ensino"], visitante["nm_entidade_ensino"]
     da_instituicao = esperado(todos["sg_entidade_ensino"] == sigla)
     assert ids(instituicao=sigla.lower()) == ids(instituicao=nome) == da_instituicao
@@ -152,7 +152,9 @@ def test_repete_o_pedido_sem_resposta(raspador):
 @pytest.mark.parametrize(("corpo", "erro"), [
     pytest.param(b"\x81", "UnicodeDecodeError", id="codificacao"),
     pytest.param(_amostra("2016.csv").replace(b"NR_DOCUMENTO", b"DOCUMENTO"), "o cabeçalho mudou", id="coluna-nova"),
-    pytest.param(_amostra("no_results.csv") + b"2016;1\r\n", "IndexError", id="linha-cortada"),
+    pytest.param(_amostra("no_results.csv") + b"2016;1\r\n", "tem 2 campos", id="linha-cortada"),
+    # O campo a mais empurraria o documento para uma coluna que fica no cache.
+    pytest.param(_amostra("2016.csv").replace(b"DIREITO", b"DIREITO;", 1), "campos, e n", id="linha-deslocada"),
 ])
 @responses.activate
 def test_arquivo_estranho_nao_entra_no_cache(raspador, tmp_path, corpo, erro):
@@ -163,11 +165,30 @@ def test_arquivo_estranho_nao_entra_no_cache(raspador, tmp_path, corpo, erro):
     assert not list(tmp_path.rglob("*.csv"))
 
 
+@pytest.mark.parametrize("anos", [{"ano_inicio": 2025}, {"ano_inicio": 2025, "ano_fim": 2_000_000_000}])
 @responses.activate
-def test_ano_ainda_nao_publicado(raspador):
+def test_ano_ainda_nao_publicado(raspador, anos):
     registrar()
     with pytest.raises(ScraperError, match="2013 a 2024"):
-        raspador.raspar(ano_inicio=2025)
+        raspador.raspar(**anos)
+
+
+@responses.activate
+def test_catalogo_recusado(raspador):
+    responses.add(responses.GET, CATALOGO, status=403)
+    with pytest.raises(ScraperError, match="403"):
+        raspador.raspar(**SO_2016)
+
+
+@responses.activate(assert_all_requests_are_fired=True)
+def test_ano_em_dois_conjuntos_vale_o_mais_novo(raspador):
+    catalogo = json.loads(_amostra("catalogo.json"))
+    novo = _url(2016).replace("2023-08-01", "2027-01-05")
+    recurso = {"name": "2016", "url": novo, "last_modified": "2027-01-05T00:00:00"}
+    catalogo["result"]["results"].insert(0, {"title": "Novo", "resources": [recurso]})
+    registrar(catalogo=json.dumps(catalogo).encode())
+    responses.add(responses.GET, novo, body=_amostra("2016.csv"), content_type="text/csv")
+    assert len(raspador.raspar(**SO_2016)) == 4
 
 
 @responses.activate

@@ -119,7 +119,7 @@ class ArquivoScraper(BaseScraper):
             try:
                 r = self._com_retry(lambda: self._pedir_e_gravar(url, destino, retomada, etag_local))
                 break
-            except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError):
+            except self.FALHAS_DE_REDE:
                 if not retomada or _tamanho(destino) - antes < self.MINIMO_POR_RODADA:
                     raise
                 self.logger.warning(f"A conexão caiu com {_tamanho(destino)} bytes de {url}; continuando dali")
