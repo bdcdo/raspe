@@ -175,19 +175,27 @@ def capturar_tabela(
     capturar_cenarios(classe(debug=False), cenarios, saida / classe.nome.lower(), enxugar)
 
 
-def primeiros_e(itens: list[dict], *casos: Callable[[dict], bool], primeiros: int = 4) -> list[dict]:
+def primeiros_e(itens: Iterable[dict], *casos: Callable[[dict], bool], primeiros: int = 4) -> list[dict]:
     """Os primeiros itens e, de cada caso, o primeiro item que o satisfaz, na ordem da resposta.
+
+    Para de ler quando já tem todos, e não guarda os demais: há tabela com 1 GB.
 
     Raises:
         RuntimeError: Se nenhum item satisfaz um caso, que o sample perderia sem avisar.
     """
-    escolhidos = {id(item) for item in itens[:primeiros]}
-    for caso in casos:
-        achado = next((item for item in itens if caso(item)), None)
-        if achado is None:
-            raise RuntimeError(f"Nenhum item da resposta satisfaz o caso {caso.__name__}; revise os cenários.")
-        escolhidos.add(id(achado))
-    return [item for item in itens if id(item) in escolhidos]
+    escolhidos: list[dict] = []
+    faltam = list(casos)
+    for i, item in enumerate(itens):
+        if i >= primeiros and not faltam:
+            break
+        achados = [caso for caso in faltam if caso(item)]
+        if i < primeiros or achados:
+            escolhidos.append(item)
+        faltam = [caso for caso in faltam if caso not in achados]
+    if faltam:
+        nomes = ", ".join(caso.__name__ for caso in faltam)
+        raise RuntimeError(f"Nenhum item da resposta satisfaz o caso {nomes}; revise os cenários.")
+    return escolhidos
 
 
 def json_compacto(resposta: Any) -> bytes:

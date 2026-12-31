@@ -32,6 +32,7 @@ from raspe.scrapers.cgu import _TabelaCGU
 from raspe.scrapers.corteidh import ScraperCorteIDH
 from raspe.scrapers.drj import ScraperDRJ
 from raspe.scrapers.folha import ScraperFolha
+from raspe.scrapers.inpi import _TabelaBADEPI
 from raspe.scrapers.ipea import ScraperIpea
 from raspe.scrapers.nyt import ScraperNYT
 from raspe.scrapers.presidencia import ScraperPresidencia
@@ -57,9 +58,10 @@ def _construir(classe: type[AbstractScraper]) -> AbstractScraper:
 @pytest.mark.parametrize("classe", DECODIFICAM, ids=lambda c: c.__name__)
 def test_pagina_ilegivel_leva_o_erro_original_ao_scraper_error(classe: type[AbstractScraper], mocker, tmp_path):
     raspador = _construir(classe)
-    # Bytes que não são UTF-8 nem ZIP: a leitura falha com UnicodeDecodeError ou, na CGU, ao abrir o ZIP.
-    esperado = zipfile.BadZipFile if issubclass(classe, _TabelaCGU) else UnicodeDecodeError
-    (tmp_path / f"pagina_00001.{raspador.type.lower()}").write_bytes(b"\xff\xfe\x00 quebrado")
+    # Bytes que não são UTF-8, cp1252 (o 0x81) nem ZIP: a leitura falha com UnicodeDecodeError ou, na CGU e no
+    # INPI, no ZIP.
+    esperado = zipfile.BadZipFile if issubclass(classe, (_TabelaCGU, _TabelaBADEPI)) else UnicodeDecodeError
+    (tmp_path / f"pagina_00001.{raspador.type.lower()}").write_bytes(b"\xff\xfe\x00\x81 quebrado")
     with pytest.raises(ScraperError, match=rf"pagina_00001\.\w+ \({esperado.__name__}: ") as erro:
         raspador._parse_data(str(tmp_path))
     assert isinstance(erro.value.__cause__, esperado)

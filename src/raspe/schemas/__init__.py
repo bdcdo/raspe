@@ -162,6 +162,7 @@ from .camara_votacoes import (
     OutputCamaraVotos,
 )
 from .capes import InputCapes, OutputCapes
+from .capes_docentes import InputCapesDocentes, OutputCapesDocentes
 from .carf import InputCarf, InputCarfInteiroTeor, OutputCarf, OutputCarfInteiroTeor
 from .cfm import InputCFM, OutputCFM
 from .cgu import InputCGU, OutputCGUPedidos, OutputCGUPedidosTextos, OutputCGURecursos, OutputCGURecursosTextos
@@ -170,6 +171,24 @@ from .datalegis import InputDatalegis, OutputDatalegis
 from .drj import InputDRJ, OutputDRJ
 from .folha import InputFolha, OutputFolha
 from .ibama import InputIbamaAutos, OutputIbamaAutos
+from .inpi import (
+    InputINPI,
+    InputINPIDepositos,
+    InputINPIDespachos,
+    InputINPIMarcasClasses,
+    InputINPIPatentesIPC,
+    InputINPIPessoas,
+    OutputINPIDepositantes,
+    OutputINPIInventores,
+    OutputINPIMarcas,
+    OutputINPIMarcasClasses,
+    OutputINPIMarcasDespachos,
+    OutputINPIPatentes,
+    OutputINPIPatentesDespachos,
+    OutputINPIPatentesIPC,
+    OutputINPIPatentesPCT,
+    OutputINPIPatentesPrioridades,
+)
 from .ipea import InputIpea, OutputIpea
 from .nyt import InputNYT, OutputNYT
 from .ojs import InputOJS, OutputOJS
@@ -480,6 +499,7 @@ __all__ = [
     "InputCamaraProposicoesBusca",
     "InputCamaraVotacoes",
     "InputCapes",
+    "InputCapesDocentes",
     "InputCarf",
     "InputCarfInteiroTeor",
     "InputCorteIDH",
@@ -488,6 +508,12 @@ __all__ = [
     "InputDatalegis",
     "InputFolha",
     "InputIbamaAutos",
+    "InputINPI",
+    "InputINPIDepositos",
+    "InputINPIDespachos",
+    "InputINPIMarcasClasses",
+    "InputINPIPatentesIPC",
+    "InputINPIPessoas",
     "InputIpea",
     "InputNYT",
     "InputPresidencia",
@@ -647,6 +673,7 @@ __all__ = [
     "OutputCamaraVotacoesDetalhes",
     "OutputCamaraVotos",
     "OutputCapes",
+    "OutputCapesDocentes",
     "OutputCarf",
     "OutputCarfInteiroTeor",
     "OutputCorteIDH",
@@ -655,6 +682,16 @@ __all__ = [
     "OutputDatalegis",
     "OutputFolha",
     "OutputIbamaAutos",
+    "OutputINPIDepositantes",
+    "OutputINPIInventores",
+    "OutputINPIMarcas",
+    "OutputINPIMarcasClasses",
+    "OutputINPIMarcasDespachos",
+    "OutputINPIPatentes",
+    "OutputINPIPatentesDespachos",
+    "OutputINPIPatentesIPC",
+    "OutputINPIPatentesPCT",
+    "OutputINPIPatentesPrioridades",
     "OutputIpea",
     "OutputNYT",
     "OutputRaiz",

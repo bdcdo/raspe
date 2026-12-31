@@ -1322,6 +1322,53 @@ Schema: `OutputCamaraVotos`.
 | `deputado_url_foto` | texto | Endereço da foto do deputado. | https://www.camara.leg.br/internet/deputado/bandep/74041.jpg |
 | `deputado_email` | texto ou nulo | E-mail do gabinete do deputado, ou nulo. | dep.luizcouto@camara.leg.br |
 
+## `capes.docentes()`
+
+Schema: `OutputCapesDocentes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `an_base` | inteiro | Ano a que o vínculo se refere, o do arquivo. | 2016 |
+| `cd_area_avaliacao` | texto | Código da área de avaliação. | 26 |
+| `nm_area_avaliacao` | texto | Área de avaliação do programa na CAPES. | DIREITO |
+| `nm_grande_area_conhecimento` | texto | Grande área do conhecimento do programa. | CIÊNCIAS SOCIAIS APLICADAS |
+| `nm_area_conhecimento` | texto | Área do conhecimento do programa. | DIREITO |
+| `cd_programa_ies` | texto | Código do programa na CAPES. | 12008010002P5 |
+| `nm_programa_ies` | texto | Nome do programa. | DIREITO AMBIENTAL |
+| `nm_grau_programa` | texto | Graus que o programa oferece. | MESTRADO |
+| `nm_modalidade_programa` | texto | Modalidade: ACADÊMICO ou PROFISSIONAL. | ACADÊMICO |
+| `cd_conceito_programa` | texto | Conceito do programa, de 1 a 7, ou A. | 3 |
+| `cd_entidade_capes` | texto | Código da instituição do programa na CAPES. | 12008010 |
+| `cd_entidade_emec` | texto ou nulo | Código da instituição do programa no e-MEC, quando informado. | 3172 |
+| `sg_entidade_ensino` | texto | Sigla da instituição do programa. | UEA |
+| `nm_entidade_ensino` | texto | Instituição do programa. | UNIVERSIDADE DO ESTADO DO AMAZONAS |
+| `ds_dependencia_administrativa` | texto | PÚBLICA ou PRIVADA. | PÚBLICA |
+| `cs_status_juridico` | texto | Esfera da instituição: FEDERAL, ESTADUAL, MUNICIPAL, PARTICULAR ou ESTRANGEIRA. | ESTADUAL |
+| `nm_municipio_programa_ies` | texto | Município do programa. | MANAUS |
+| `sg_uf_programa` | texto | UF do programa; no único do exterior visto (2024), IT19. | AM |
+| `nm_regiao` | texto | Região do programa. | NORTE |
+| `id_pessoa` | inteiro | Identificador do docente na CAPES, o mesmo nos vários programas do ano. | 1000005 |
+| `nm_docente` | texto | Nome do docente. | DOCENTE FICTÍCIO 5 |
+| `an_nascimento_docente` | inteiro ou nulo | Ano de nascimento. | 1970 |
+| `ds_faixa_etaria` | texto ou nulo | Faixa etária no ano do arquivo. | 45 A 49 ANOS |
+| `ds_tipo_nacionalidade_docente` | texto ou nulo | BRASILEIRO ou ESTRANGEIRO. | BRASILEIRO |
+| `nm_pais_nacionalidade_docente` | texto ou nulo | País de nacionalidade. | BRASIL |
+| `ds_categoria_docente` | texto | Categoria no programa: PERMANENTE, COLABORADOR ou VISITANTE. | PERMANENTE |
+| `ds_tipo_vinculo_docente_ies` | texto ou nulo | Vínculo com a instituição. | SERVIDOR PÚBLICO |
+| `ds_regime_trabalho` | texto ou nulo | Regime de trabalho. | INTEGRAL |
+| `cd_cat_bolsa_produtividade` | texto ou nulo | Nível da bolsa de produtividade do CNPq; `NA` quando não há. | NA |
+| `in_doutor` | texto ou nulo | Se o docente tem doutorado: S ou N. | S |
+| `an_titulacao` | inteiro ou nulo | Ano da titulação. | 2000 |
+| `nm_grau_titulacao` | texto ou nulo | Grau da titulação. | DOUTORADO |
+| `cd_area_basica_titulacao` | texto ou nulo | Código da área da titulação. | 60100001 |
+| `nm_area_basica_titulacao` | texto ou nulo | Área da titulação. | DIREITO |
+| `sg_ies_titulacao` | texto ou nulo | Sigla da instituição que titulou, quando informada. | USP |
+| `nm_ies_titulacao` | texto ou nulo | Instituição que titulou. | UNIVERSIDADE DE SÃO PAULO |
+| `nm_pais_ies_titulacao` | texto ou nulo | País da instituição que titulou. | BRASIL |
+| `id_add_foto_programa` | inteiro | Identificador do programa na versão dos dados do ano. | 60174 |
+| `id_add_foto_programa_ies` | inteiro | Identificador do programa e da instituição na versão dos dados do ano. | 124381 |
+| `ds_clientela_quadrienal_2017` | texto ou nulo | Situação do programa na avaliação quadrienal de 2017; nula de 2017 em diante. | AVALIAÇÃO |
+
 ## `capes.periodicos()`
 
 Schema: `OutputCapes`.
@@ -1580,6 +1627,133 @@ Schema: `OutputIbamaAutos`.
 | `termos_embargo` | texto ou nulo | Termos de embargo ligados ao auto. | TERMO2 |
 | `atualizado_em` | texto ou nulo | Quando o IBAMA atualizou a base, no horário de Brasília. | 2026-12-29 18:15:15 |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `inpi.marcas()`
+
+Schema: `OutputINPIMarcas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de marcas. | 900000001 |
+| `ano` | inteiro | Ano de entrada no INPI. | 2003 |
+| `dt_entrada_inpi` | texto | Data do depósito no INPI ou da entrada na fase nacional, em YYYY-MM-DD. | 2003-03-01 |
+| `dt_deposito` | texto | Data do primeiro depósito, em YYYY-MM-DD: no pedido que veio por tratado internacional, a da fase internacional. | 2003-03-01 |
+| `tp_entrada` | texto | Via do pedido: M (direta) ou T (Protocolo de Madri). | M |
+| `nm_titulo_marca` | texto ou nulo | Nome da marca; nulo na que é só figura. | MARCA FICTÍCIA 1 |
+| `cd_naturez_marca` | texto | Código da natureza da marca. | 2 |
+| `ds_naturez_marca` | texto | Natureza da marca. | Marca de Serviço |
+| `cd_apresen_marca` | texto | Apresentação: M (mista), D (nominativa), F (figurativa), T (tridimensional) ou O. | M |
+
+## `inpi.marcas_classes()`
+
+Schema: `OutputINPIMarcasClasses`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de marcas. | 900000001 |
+| `cd_classe_nice` | inteiro | Classe de Nice, de 1 a 45. | 41 |
+| `rev_classe_nice` | inteiro | Edição da classificação de Nice; 0 quando não há. | 11 |
+| `st_classe_nice` | texto | Situação da classe: L (da lista oficial), P (provisória), Y (confirmada), I (indefinida), N (não se aplica) ou C. | Y |
+
+## `inpi.marcas_depositantes()` e `inpi.patentes_depositantes()`
+
+Schema: `OutputINPIDepositantes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas do mesmo ativo. | PI0300001 |
+| `no_ordem` | inteiro ou nulo | Ordem no pedido; o primeiro define a origem dele. Vem vazia em boa parte das marcas. | 1 |
+| `nm_complet_pfpj` | texto ou nulo | Nome, inclusive de pessoas físicas; no inventor que pediu sigilo, um aviso no lugar dele. | PESSOA FICTÍCIA 1 |
+| `cd_pais_pfpj` | texto ou nulo | Sigla do país de domicílio ou sede. | BR |
+| `cd_uf_pfpj` | texto ou nulo | UF, só dos residentes no Brasil. | SP |
+| `nm_cidade_pfpj` | texto ou nulo | Município ou cidade. | São Paulo |
+| `cd_ibge_cidade` | texto ou nulo | Código do município no IBGE; `0000000` quando não há. | 3550308 |
+| `cd_tipo_pfpj` | texto ou nulo | F (pessoa física) ou J (jurídica); vazio na maioria dos estrangeiros. | J |
+| `no_cnpj` | texto ou nulo | CNPJ da pessoa jurídica. O documento de pessoa física fica fora. | 11222333000181 |
+
+## `inpi.marcas_despachos()`
+
+Schema: `OutputINPIMarcasDespachos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de marcas. | 900000001 |
+| `no_rpi` | inteiro | Número da Revista da Propriedade Industrial (RPI). | 2000 |
+| `dt_publicacao` | texto | Data da revista, em YYYY-MM-DD. | 2010-03-02 |
+| `cd_despach_rpi` | texto | Código do despacho na RPI. | IPAS158 |
+
+## `inpi.patentes()`
+
+Schema: `OutputINPIPatentes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas do mesmo ativo. | PI0300001 |
+| `ano` | inteiro | Ano de entrada no INPI. | 2003 |
+| `dt_entrada_inpi` | texto | Data do depósito no INPI ou da entrada na fase nacional, em YYYY-MM-DD. | 2003-03-01 |
+| `dt_deposito` | texto | Data do primeiro depósito, em YYYY-MM-DD: no pedido que veio por tratado internacional, a da fase internacional. | 2003-03-01 |
+| `nm_titulo_patente` | texto ou nulo | Título do pedido. | FILTRO FICTÍCIO 1 |
+
+## `inpi.patentes_despachos()`
+
+Schema: `OutputINPIPatentesDespachos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas do mesmo ativo. | PI0300001 |
+| `no_rpi` | inteiro | Número da Revista da Propriedade Industrial (RPI). | 2000 |
+| `dt_publicacao` | texto | Data da revista, em YYYY-MM-DD. | 2010-03-02 |
+| `cd_despach_rpi` | texto | Código do despacho na RPI. | 16.1 |
+| `ds_tipo_despach` | texto | Descrição do código, às vezes cortada pelo INPI. | Arquivamento - Art.86 da LPI |
+
+## `inpi.patentes_inventores()`
+
+Schema: `OutputINPIInventores`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas do mesmo ativo. | PI0300001 |
+| `no_ordem` | inteiro ou nulo | Ordem no pedido; o primeiro define a origem dele. Vem vazia em boa parte das marcas. | 1 |
+| `nm_complet_pfpj` | texto ou nulo | Nome, inclusive de pessoas físicas; no inventor que pediu sigilo, um aviso no lugar dele. | PESSOA FICTÍCIA 1 |
+| `cd_pais_pfpj` | texto ou nulo | Sigla do país de domicílio ou sede. | BR |
+| `cd_uf_pfpj` | texto ou nulo | UF, só dos residentes no Brasil. | SP |
+| `nm_cidade_pfpj` | texto ou nulo | Município ou cidade. | São Paulo |
+| `cd_ibge_cidade` | texto ou nulo | Código do município no IBGE; `0000000` quando não há. | 3550308 |
+| `cd_anonima` | texto | S se o inventor pediu sigilo do nome, N se não. | N |
+
+## `inpi.patentes_ipc()`
+
+Schema: `OutputINPIPatentesIPC`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de patentes. | 102012000001 |
+| `no_ordem_classe` | inteiro | Ordem da classificação no pedido. | 1 |
+| `cd_classif` | texto ou nulo | Código da IPC; nulo no pedido ainda sem classificação. | A61K 8/18 |
+| `version_indicator` | texto ou nulo | Versão da IPC, em ano e mês. | 2006.01 |
+| `campo_tec` | inteiro ou nulo | Campo tecnológico da OMPI, de 1 a 35 (16 é o de produtos farmacêuticos). | 14 |
+
+## `inpi.patentes_pct()`
+
+Schema: `OutputINPIPatentesPCT`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de patentes. | 102012000001 |
+| `no_pct` | texto ou nulo | Número do pedido internacional. | BR2010000001 |
+| `dt_pct` | texto | Data do depósito internacional, em YYYY-MM-DD. | 2010-03-02 |
+| `cd_ompi` | texto ou nulo | Número da publicação internacional. | 2010/000001 |
+| `dt_ompi` | texto ou nulo | Data da publicação internacional, em YYYY-MM-DD. | 2010-09-02 |
+
+## `inpi.patentes_prioridades()`
+
+Schema: `OutputINPIPatentesPrioridades`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `no_pedido` | texto | Número do pedido, que liga as tabelas de patentes. | 102012000001 |
+| `no_pedido_origem` | texto | Número do pedido no país de origem. | 10/000001 |
+| `cd_pais` | texto | Sigla do país ou do escritório de origem. | US |
 
 ## `ipea.publicacoes()`
 

@@ -95,6 +95,7 @@ from .camara_votacoes import (
     ScraperCamaraVotos,
 )
 from .capes import ScraperCapes
+from .capes_docentes import ScraperCapesDocentes
 from .carf import ScraperCarf, ScraperCarfInteiroTeor
 from .cfm import ScraperCFM
 from .cgu import ScraperCGUPedidos, ScraperCGUPedidosTextos, ScraperCGURecursos, ScraperCGURecursosTextos
@@ -103,6 +104,19 @@ from .datalegis import ScraperDatalegis
 from .drj import ScraperDRJ
 from .folha import ScraperFolha
 from .ibama import ScraperIbamaAutos
+from .inpi import (
+    ScraperINPIMarcas,
+    ScraperINPIMarcasClasses,
+    ScraperINPIMarcasDepositantes,
+    ScraperINPIMarcasDespachos,
+    ScraperINPIPatentes,
+    ScraperINPIPatentesDepositantes,
+    ScraperINPIPatentesDespachos,
+    ScraperINPIPatentesInventores,
+    ScraperINPIPatentesIPC,
+    ScraperINPIPatentesPCT,
+    ScraperINPIPatentesPrioridades,
+)
 from .ipea import IpeaScraper, ScraperIpea
 from .nyt import ScraperNYT
 from .ojs import ScraperOJS
@@ -318,6 +332,7 @@ __all__ = [
     "ScraperCamaraVotos",
     "ScraperBDTD",
     "ScraperCapes",
+    "ScraperCapesDocentes",
     "ScraperCarf",
     "ScraperCarfInteiroTeor",
     "ScraperCFM",
@@ -326,6 +341,17 @@ __all__ = [
     "ScraperOJS",
     "ScraperFolha",
     "ScraperIbamaAutos",
+    "ScraperINPIMarcas",
+    "ScraperINPIMarcasClasses",
+    "ScraperINPIMarcasDepositantes",
+    "ScraperINPIMarcasDespachos",
+    "ScraperINPIPatentes",
+    "ScraperINPIPatentesDepositantes",
+    "ScraperINPIPatentesDespachos",
+    "ScraperINPIPatentesIPC",
+    "ScraperINPIPatentesInventores",
+    "ScraperINPIPatentesPCT",
+    "ScraperINPIPatentesPrioridades",
     "ScraperIpea",
     "ScraperNYT",
     "ScraperPresidencia",

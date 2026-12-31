@@ -57,6 +57,16 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   dos arquivos anuais de dados abertos da CGU (de 2012 em diante), e `cgu.pedidos_textos()` e `cgu.recursos_textos()`,
   com os da Busca LAI e o texto do pedido, do recurso e da resposta (de 2015 em diante). Todos filtram por período e
   órgão e usam o mesmo cache local; os dados dos solicitantes que vêm nos arquivos não são lidos nem guardados (#216).
+- Adicionado `capes.docentes()`, com os docentes dos programas de pós-graduação stricto sensu e a categoria do vínculo
+  (permanente, colaborador ou visitante), dos arquivos anuais de dados abertos da CAPES (de 2013 em diante), com
+  filtro de ano, área de avaliação, instituição, UF e categoria. O documento do docente é retirado antes de o arquivo
+  entrar no cache (#215).
+- Adicionados `inpi.patentes()` e `inpi.marcas()`, com os pedidos de patente e de marca de 2000 em diante dos microdados
+  do INPI (BADEPI), e as tabelas ligadas a eles pelo número do pedido: `inpi.patentes_depositantes()`,
+  `inpi.patentes_inventores()`, `inpi.patentes_despachos()`, `inpi.patentes_ipc()`, `inpi.patentes_pct()`,
+  `inpi.patentes_prioridades()`, `inpi.marcas_depositantes()`, `inpi.marcas_despachos()` e `inpi.marcas_classes()`. Só a
+  tabela pedida é baixada, uma vez por versão da base. O CPF mascarado é retirado antes de a tabela entrar no cache
+  (#202).
 - Adicionada a exceção `raspe.CaptchaError`, levantada quando o portal pede captcha (hoje, em
   `receita.decisoes_drj()`). Ela não herda de `RateLimitError`, porque o captcha não passa com espera; a busca com
   vários termos para nela, e o que já foi coletado volta com aviso.
