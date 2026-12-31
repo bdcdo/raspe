@@ -460,6 +460,8 @@ class APIScraper(BaseScraper):
         rotas: Parâmetro de id que escolhe a rota -> :class:`Rota`. A chave
             ``None`` é a rota sem id; sem ela, um dos ids é obrigatório. Os ids
             são campos do schema de entrada e colunas do de saída.
+        parametros_ecoados: Parâmetros do caminho da rota, fora o id, que a resposta não repete e que voltam
+            como coluna do schema de saída.
         coluna_id: Coluna que identifica o registro, ou tupla de colunas (chave
             composta), para tirar repetição entre as janelas de um período dividido
             (ver :class:`BaseScraper`).
@@ -472,6 +474,7 @@ class APIScraper(BaseScraper):
     nome: ClassVar[str]
     api_raiz: ClassVar[str]
     rotas: ClassVar[dict[str | None, Rota]] = {}
+    parametros_ecoados: ClassVar[tuple[str, ...]] = ()
     # Parâmetros que vão à API no formato de data da rota: o período e os campos Dia do schema de entrada.
     _campos_de_dia: ClassVar[frozenset[str]] = frozenset(FILTROS_DE_DATA)
     colunas_csv: ClassVar[Mapping[str, str]] = {}
@@ -483,7 +486,7 @@ class APIScraper(BaseScraper):
     CHAVE_DA_LISTA: ClassVar[str] = 'dados'
 
     def __init_subclass__(cls, **kwargs: Any) -> None:
-        """Tira as colunas de id de ``colunas``: o parser não as lê, :meth:`_coletar` as acrescenta.
+        """Tira de ``colunas`` as de id e as de ``parametros_ecoados``: o parser não as lê, :meth:`_coletar` as põe.
 
         Raises:
             TypeError: Se uma rota com ``coluna_data`` divide o período e a tabela não
@@ -497,7 +500,7 @@ class APIScraper(BaseScraper):
         if cls.coluna_id is None and any(r.coluna_data and r.divide_periodo for r in cls.rotas.values()):
             raise TypeError(f"{cls.__name__}: rota com 'coluna_data' que divide o período exige 'coluna_id'.")
         if cls.schema_saida is not None and not declarou:
-            cls.colunas = [coluna for coluna in cls.colunas if coluna not in cls.rotas]
+            cls.colunas = [coluna for coluna in cls.colunas if coluna not in (*cls.rotas, *cls.parametros_ecoados)]
         if cls.schema_entrada is not None:
             cls._campos_de_dia = campos_de_dia(cls.schema_entrada)
         cls._conferir_coluna_id()
@@ -751,7 +754,9 @@ class APIScraper(BaseScraper):
         return self._com_ids(df, kwargs)
 
     def _com_ids(self, df: pd.DataFrame, ids: dict[str, Any]) -> pd.DataFrame:
-        """Põe as colunas de id (nulo no id não pedido) e tipa: o último passo de toda coleta, também da lista vazia.
+        """Põe as colunas de id (nulo no id não pedido) e as de ``parametros_ecoados`` e tipa.
+
+        É o último passo de toda coleta, também da lista vazia.
 
         Args:
             df: Linhas coletadas.
@@ -760,7 +765,7 @@ class APIScraper(BaseScraper):
         Returns:
             pd.DataFrame: As linhas, com as colunas de id e os dtypes do schema (ver :meth:`_tipar`).
         """
-        for nome in self.parametros_de_id():
+        for nome in (*self.parametros_de_id(), *self.parametros_ecoados):
             df[nome] = ids.get(nome)
         return self._tipar(df)
 

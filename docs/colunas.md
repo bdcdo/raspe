@@ -131,6 +131,53 @@ Schema: `OutputBcbMultas`.
 | `qtde_multas` | inteiro | Número de multas. | 1 |
 | `valor_total` | número | Soma das multas, em reais. | 500000.0 |
 
+## `bcb.ouvidorias()`
+
+Schema: `OutputBcbOuvidorias`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 00360305 |
+| `nome` | texto | Nome da instituição. | CAIXA ECONOMICA FEDERAL |
+| `ouvidor` | texto ou nulo | Nome do ouvidor. | ANDRESSA PESSOA LODI |
+| `website` | texto ou nulo | Página da instituição. | https://www.caixa.gov.br/atendimentobacen/ |
+| `telefone` | texto ou nulo | Telefone da ouvidoria. | 08007257474 |
+| `site` | texto ou nulo | Página da ouvidoria. | https://www.caixa.gov.br/atendimentobacen/ |
+
+## `bcb.ouvidorias_ranking()`
+
+Schema: `OutputBcbOuvidoriasRanking`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `ano` | inteiro | Ano. | 2021 |
+| `periodo` | inteiro | Número do trimestre ou do semestre. | 4 |
+| `tipo_periodo` | texto | `T` para trimestre, `S` para semestre. | T |
+| `categoria` | texto | Porte do grupo em que a instituição concorre; os nomes mudaram ao longo dos anos. | Demais Bancos, Financeiras e Instituições de Pagamento |
+| `tipo` | texto | `Conglomerado` ou `Banco/financeira`. | Conglomerado |
+| `cnpj8` | texto ou nulo | Raiz do CNPJ da instituição; nulo no conglomerado. | 09464032 |
+| `instituicao_financeira` | texto | Nome da instituição ou do conglomerado. | ABC-BRASIL |
+| `numero_respostas_fornecidas` | inteiro ou nulo | Respostas que a ouvidoria deu no período. | 4 |
+| `numero_respostas_atrasadas` | inteiro ou nulo | Respostas dadas fora do prazo. | 0 |
+| `tempo_medio_respostas` | número ou nulo | Tempo médio de resposta, na unidade da API, que ela não informa. | 0.0 |
+| `quantidade_reclamacoes_proc_qualid` | inteiro ou nulo | Campo `QuantidadeReclamacoesProcQualid`, que a API não explica. | 0 |
+| `quantidade_reclamacoes_encerradas` | inteiro ou nulo | Reclamações encerradas no período. | 2 |
+| `quantidade_reclamacoes_proc_ouvidoria` | inteiro ou nulo | Campo `QuantidadeReclamacoesProcOuvidoria`, que a API não explica. | 0 |
+| `adesao_consumidor_gov` | texto ou nulo | Se a instituição aderiu ao consumidor.gov.br: `SIM` ou `NAO`. | SIM |
+| `nota_prazo` | número ou nulo | Nota de prazo. | 0.0 |
+| `nota_qualidade` | número ou nulo | Nota de qualidade. | 0.0 |
+| `nota_final` | número ou nulo | Nota final. | 0.0 |
+
+## `bcb.ouvidorias_ranking_periodos()`
+
+Schema: `OutputBcbOuvidoriasRankingPeriodos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `ano` | inteiro | Ano. | 2021 |
+| `periodo` | inteiro | Número do trimestre ou do semestre. | 4 |
+| `tipo_periodo` | texto | `T` para trimestre, `S` para semestre. | T |
+
 ## `bcb.penalidades()`
 
 Schema: `OutputBcbPenalidades`.
@@ -211,6 +258,79 @@ Schema: `OutputBcbRegimesResolucao`.
 | `cep` | texto ou nulo | CEP. | 01311-000 |
 | `emails` | texto ou nulo | E-mails de contato. | liquidacao@acqio.com.br |
 | `telefones` | texto ou nulo | Telefones de contato. | (11)40001829 |
+
+## `bcb.tarifas()`
+
+Schema: `OutputBcbTarifas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `cnpj8` | texto | Raiz do CNPJ pedida. | 00360305 |
+| `pessoa` | texto | Tipo de cliente pedido: `F` ou `J`. | F |
+| `codigo_servico` | texto | Código do serviço. | 1101 |
+| `servico` | texto | Nome do serviço. | Confecção de cadastro para início de relacionamento - CADASTRO |
+| `unidade` | texto ou nulo | Unidade da cobrança. | Por cliente |
+| `data_vigencia` | texto ou nulo | Dia em que o valor passou a valer, em YYYY-MM-DD. | 2026-04-19 |
+| `valor_maximo` | número ou nulo | Maior valor que a instituição cobra: em reais ou em %, conforme `tipo_valor`. | 8.5 |
+| `tipo_valor` | texto ou nulo | `Real` ou `Percentual`. | Real |
+| `periodicidade` | texto ou nulo | Periodicidade da cobrança. | Por evento |
+
+## `bcb.tarifas_grupos()`
+
+Schema: `OutputBcbTarifasGrupos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo` | texto | Código do grupo. | 01 |
+| `nome` | texto | Nome do grupo. | Bancos privados |
+
+## `bcb.tarifas_grupos_instituicoes()`
+
+Schema: `OutputBcbTarifasGruposInstituicoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_grupo` | texto | Código do grupo pedido. | 01 |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 75647891 |
+| `nome` | texto | Nome da instituição. | BANCO CRÉDIT AGRICOLE BRASIL S.A. |
+
+## `bcb.tarifas_por_servico()`
+
+Schema: `OutputBcbTarifasPorServico`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_servico` | texto | Código do serviço pedido. | 1101 |
+| `codigo_grupo` | texto | Código do grupo pedido. | 01 |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 00556603 |
+| `razao_social` | texto | Nome da instituição. | BANCO BARI DE INVESTIMENTOS E FINANCIAMENTOS S.A. |
+| `valor_maximo` | número ou nulo | Maior valor que a instituição cobra (0, com a periodicidade `-`, se ela não informa valor). | 99999.99 |
+| `periodicidade` | texto ou nulo | Periodicidade da cobrança. | Por evento |
+
+## `bcb.tarifas_servicos()`
+
+Schema: `OutputBcbTarifasServicos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo` | texto | Código do serviço. | 1101 |
+| `nome` | texto | Nome do serviço. | Confecção de cadastro para início de relacionamento - CADASTRO |
+
+## `bcb.tarifas_valores()`
+
+Schema: `OutputBcbTarifasValores`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `codigo_grupo` | texto | Código do grupo pedido. | 01 |
+| `pessoa` | texto | Tipo de cliente pedido: `F` ou `J`. | F |
+| `codigo_servico` | texto | Código do serviço. | 1101 |
+| `nome_servico` | texto | Nome do serviço. | Confecção de cadastro para início de relacionamento - CADASTRO |
+| `valor_minimo` | número ou nulo | Menor tarifa do grupo (0 se alguma instituição não informa valor). | 0.0 |
+| `periodicidade_valor_minimo` | texto ou nulo | Periodicidade da menor tarifa (`-` quando ela é 0). | - |
+| `valor_maximo` | número ou nulo | Maior tarifa do grupo. | 99999.99 |
+| `periodicidade_valor_maximo` | texto ou nulo | Periodicidade da maior tarifa. | Por Evento |
+| `valor_medio` | número ou nulo | Média do grupo, em que a instituição sem valor informado conta como 0. | 3135.93 |
 
 ## `bdtd.teses()`
 

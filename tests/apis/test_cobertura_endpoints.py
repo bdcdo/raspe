@@ -55,7 +55,14 @@ SWAGGERS = {
     "bcb_multas": _olinda("SGM"),
     "bcb_regimes": _olinda("regimes_especiais"),
     "bcb_autorizacao": _olinda("Processos_Autorizacao"),
+    "bcb_tarifas": _olinda("Informes_ListaTarifasPorInstituicaoFinanceira"),
+    "bcb_tarifas_por_servico": _olinda("Informes_ListaTarifaPorValores"),
+    "bcb_tarifas_valores": _olinda("Informes_ListaValoresDeServicoBancario"),
+    "bcb_ouvidorias": _olinda("Informes_Ouvidorias"),
+    "bcb_ouvidorias_ranking": _olinda("RankingOuvidorias"),
 }
+
+_GRUPOS_REPETIDOS = "os mesmos 15 grupos de bcb.tarifas_grupos() (visto em 2026-12-31)"
 
 # Endpoints GET não descontinuados que ficam fora do raspe, com o motivo.
 # A API administrativa (senado_adm) entra inteira (decisão de 24/12/2026), e nenhuma rota dela pode vir para cá. A rota
@@ -73,6 +80,8 @@ EXCLUIDOS = {
         "HTTP 500 a toda consulta (visto em 2026-12-27), e o tipo dos registros é o mesmo de /ConsultaUnificada, "
         "que bcb.juros_diarios() usa"
     ),
+    ("bcb_tarifas_por_servico", "/GruposConsolidados"): _GRUPOS_REPETIDOS,
+    ("bcb_tarifas_valores", "/GruposConsolidados"): _GRUPOS_REPETIDOS,
 }
 
 # Endpoints atendidos por raspador fora da base declarativa -> (classe, motivo de ficar fora dela).
