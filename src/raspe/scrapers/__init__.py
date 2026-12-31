@@ -13,6 +13,19 @@ from .anatel import ScraperAnatel, ScraperAnatelNormasTextos
 from .ans import ScraperANS
 from .ans_nip import ScraperANSNip
 from .anvisa import ScraperANVISA
+from .bcb_instituicoes import (
+    ScraperBcbAgencias,
+    ScraperBcbConsorciosFiliais,
+    ScraperBcbCorrespondentes,
+    ScraperBcbEntidades,
+    ScraperBcbEntidadesCooperativas,
+    ScraperBcbEntidadesReferencias,
+    ScraperBcbInstituicoes,
+    ScraperBcbInstituicoesDominios,
+    ScraperBcbPostosAtendimento,
+    ScraperBcbPostosEletronicos,
+    ScraperBcbTomadoresBaas,
+)
 from .bcb_juros import (
     ScraperBcbJurosDiarios,
     ScraperBcbJurosMensais,
@@ -262,7 +275,15 @@ from .senado_votacoes import ScraperSenadoOrientacoes, ScraperSenadoVotacoes, Sc
 
 __all__ = [
     # Raspadores HTTP
+    "ScraperBcbAgencias",
+    "ScraperBcbConsorciosFiliais",
+    "ScraperBcbCorrespondentes",
+    "ScraperBcbEntidades",
+    "ScraperBcbEntidadesCooperativas",
+    "ScraperBcbEntidadesReferencias",
     "ScraperBcbInabilitados",
+    "ScraperBcbInstituicoes",
+    "ScraperBcbInstituicoesDominios",
     "ScraperBcbJurosDiarios",
     "ScraperBcbJurosMensais",
     "ScraperBcbJurosModalidades",
@@ -272,6 +293,8 @@ __all__ = [
     "ScraperBcbOuvidoriasRanking",
     "ScraperBcbOuvidoriasRankingPeriodos",
     "ScraperBcbPenalidades",
+    "ScraperBcbPostosAtendimento",
+    "ScraperBcbPostosEletronicos",
     "ScraperBcbProcessosAutorizacao",
     "ScraperBcbProcessosAutorizacaoSituacao",
     "ScraperBcbProibidos",
@@ -282,6 +305,7 @@ __all__ = [
     "ScraperBcbTarifasPorServico",
     "ScraperBcbTarifasServicos",
     "ScraperBcbTarifasValores",
+    "ScraperBcbTomadoresBaas",
     "ScraperCamaraDeputados",
     "ScraperCamaraReferencias",
     "ScraperCamaraGrupos",

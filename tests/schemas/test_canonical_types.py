@@ -160,7 +160,9 @@ def test_codigo_em_maiusculas_vai_maiusculo_a_fonte(schema):
             continue
         if not _texto_em_maiusculas(campo):
             continue
-        if any(get_origin(parte) is Literal for parte in (campo.annotation, *get_args(campo.annotation))):
+        partes = (campo.annotation, *get_args(campo.annotation))
+        # O Annotated é o do Literal que na_grafia_do_portal lê sem caixa, numa união.
+        if any(Literal in (get_origin(parte), get_origin(getattr(parte, "__origin__", None))) for parte in partes):
             continue
         adaptador = TypeAdapter(campo.rebuild_annotation())
         assert adaptador.validate_python(" pec ") == "PEC", f"{schema.__name__}.{nome} sem TextoMaiusculo"
@@ -233,6 +235,10 @@ def test_linhas_da_amostra_passam_no_schema_de_saida(classe):
 LIMITE_DE_CAMPOS_COPIADOS = 4
 # Pares acima do limite que não cabem numa base, e o motivo.
 COPIAS_SEM_BASE = {
+    ("OutputBcbEntidades", "OutputBcbEntidadesCooperativas"): (
+        "as entidades intercalam o tipo e a esfera pública entre a natureza jurídica e os nomes: a base mudaria a "
+        "ordem da API"
+    ),
     ("OutputCamaraDeputados", "OutputCamaraDeputadosHistorico"): (
         "o histórico intercala `nome_eleitoral` e troca a ordem de `email` e `url_foto`: a base mudaria a ordem da API"
     ),

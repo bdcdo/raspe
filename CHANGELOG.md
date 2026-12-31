@@ -8,6 +8,12 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionado o cadastro das instituições financeiras, pela API oficial de dados abertos do Banco Central:
+  `bcb.instituicoes()` (as que funcionam hoje), `bcb.instituicoes_dominios()`, `bcb.entidades()` e
+  `bcb.entidades_cooperativas()` (a situação de cada uma num dia, com as já encerradas),
+  `bcb.entidades_referencias()`, `bcb.agencias()`, `bcb.correspondentes()`, `bcb.postos_atendimento()`,
+  `bcb.postos_eletronicos()`, `bcb.consorcios_filiais()` e `bcb.tomadores_baas()`. O CPF que aparece no nome de
+  microempreendedores sai mascarado.
 - Adicionadas as tarifas bancárias e as ouvidorias das instituições financeiras, pela API oficial de dados abertos do
   Banco Central: `bcb.tarifas()` (as de uma instituição), `bcb.tarifas_por_servico()` (as de um serviço, por
   instituição), `bcb.tarifas_valores()` (menor, maior e média por grupo de instituições), `bcb.tarifas_servicos()`,
