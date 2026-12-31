@@ -10,7 +10,7 @@ import pytest
 import requests
 import responses
 
-from raspe.exceptions import ScraperError, ValidationError
+from raspe.exceptions import APIError, ScraperError, ValidationError
 from raspe.schemas import OutputANSNip
 from raspe.scrapers.ans_nip import ScraperANSNip
 from tests._helpers import load_sample_bytes
@@ -262,7 +262,7 @@ def test_listagem_sem_data_levanta(raspador):
 def test_erro_http_na_listagem(raspador):
     responses.add(responses.GET, PASTA, status=HTTPStatus.FORBIDDEN)
 
-    with pytest.raises(requests.HTTPError):
+    with pytest.raises(APIError, match="HTTP 403"):
         raspador.raspar(**DOIS_ANOS)
 
 

@@ -149,8 +149,8 @@ class ScraperCamaraArquivos(ArquivoScraper):
         Raises:
             ScraperError: Se a Câmara não publica o arquivo (404) ou se o zip não traz CSV.
             RateLimitError: Se o rate limit (429) persistir após todas as tentativas.
-            APIError: Se o erro de servidor (5xx) persistir após todas as tentativas.
-            requests.RequestException: Se o pedido falhar com outro erro HTTP ou de rede.
+            APIError: Se o erro de servidor (5xx) persistir após todas as tentativas, ou se a Câmara recusar o pedido.
+            requests.RequestException: Se o pedido falhar com erro de rede.
         """
         url = self.url(kwargs['arquivo'], kwargs.get('ano'), kwargs.get('legislatura'))
         pasta = self._create_download_dir()

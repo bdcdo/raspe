@@ -251,7 +251,7 @@ class TestErros:
             json={"detail": "Failed to read request", "status": 400, "title": "Bad Request"},
         )
 
-        with pytest.raises(APIError, match=r"RECEITA: a API recusou a consulta \(HTTP 400\): Failed to read request"):
+        with pytest.raises(APIError, match=r"a fonte recusou a consulta \(HTTP 400\): Failed to read request"):
             scraper.raspar(pesquisa="drawback")
 
     @pytest.mark.parametrize(

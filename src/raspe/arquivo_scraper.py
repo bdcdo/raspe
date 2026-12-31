@@ -110,9 +110,8 @@ class ArquivoScraper(BaseScraper):
             requests.Response: A última resposta, já fechada: 200 ou 206, ou 304 se a cópia local vale.
 
         Raises:
-            ScraperError: Se a fonte não publica o arquivo (404) ou devolve uma página HTML.
-            requests.RequestException: Se o pedido falhar com outro erro HTTP, ou se a conexão
-                cair em todas as tentativas de uma rodada que quase não avançou.
+            ScraperError: Se a fonte não publica o arquivo (404), recusa o pedido ou devolve uma página HTML.
+            requests.RequestException: Se a conexão cair em todas as tentativas de uma rodada que quase não avançou.
         """
         retomada: dict[str, str] = {}
         r = self._em_rodadas(
@@ -141,9 +140,8 @@ class ArquivoScraper(BaseScraper):
             requests.Response: A última resposta, já fechada.
 
         Raises:
-            ScraperError: Se a fonte não publica o arquivo (404).
-            requests.RequestException: Se o pedido falhar com outro erro HTTP, ou se a conexão
-                cair em todas as tentativas de uma rodada que quase não avançou.
+            ScraperError: Se a fonte não publica o arquivo (404) ou recusa o pedido.
+            requests.RequestException: Se a conexão cair em todas as tentativas de uma rodada que quase não avançou.
         """
         while True:
             antes = posicao()
@@ -158,7 +156,7 @@ class ArquivoScraper(BaseScraper):
             raise NaoPublicadoError(
                 f"{self._metodo}: {self.publicador} não publica {url} (HTTP 404). {dica_404}"
             )
-        r.raise_for_status()
+        self._levantar_se_recusada(r)
         return r
 
     def _conferir_resposta(self, r: requests.Response) -> None:

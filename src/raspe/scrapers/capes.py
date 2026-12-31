@@ -107,7 +107,7 @@ class ScraperCapes(BaseScraper, HTMLScraper):
         return query
 
     def _find_n_pags(self, r0) -> int:
-        r0.raise_for_status()
+        self._levantar_se_recusada(r0)
         soup = self.soup_it(r0.content)
 
         nav = soup.find('nav', class_='br-pagination')

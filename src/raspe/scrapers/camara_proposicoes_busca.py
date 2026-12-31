@@ -19,7 +19,7 @@ import pandas as pd
 import requests
 
 from ..base_scraper import BaseScraper
-from ..corpo_json import TRECHO, exigir_json, ler_json
+from ..corpo_json import exigir_json, ler_json
 from ..exceptions import APIError
 from ..schemas.camara_proposicoes_busca import InputCamaraProposicoesBusca, OutputCamaraProposicoesBusca
 from ..utils import API_CAMARA, montar_busca, nivel_de_pilha_fora_do_pacote
@@ -72,6 +72,7 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
     schema_saida = OutputCamaraProposicoesBusca
     coluna_id = 'id'
     unidade = "proposições"
+    envia_json = True
 
     ITENS_POR_PAGINA = 500
     MAX_RESULTADOS = 10_000
@@ -120,10 +121,6 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
             **{nome: valor for nome, valor in filtros.items() if valor},
         }
 
-    def _set_r(self, query_atual: dict[str, Any]) -> requests.Response:
-        """Envia a consulta como JSON."""
-        return self.session.post(self.api_base, json=query_atual, timeout=self.timeout)
-
     def _request_with_retry(self, query: dict[str, Any], max_retries: int | None = None) -> requests.Response:
         """Pede uma página e confere, em todas, a recusa e o aviso de busca parcial.
 
@@ -142,7 +139,7 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
         self._avisar_se_parcial(corpo)
         return r
 
-    def _motivo_da_recusa(self, r0: requests.Response) -> str:
+    def _motivo_da_recusa(self, r0: requests.Response) -> Any:
         """O começo do corpo do erro; no 403, o que costuma causá-lo."""
         if r0.status_code == 403:
             return (
@@ -150,7 +147,7 @@ class ScraperCamaraProposicoesBusca(BaseScraper):
                 "negação: ponha a negação no começo ('-bingo (jogos OR azar)') ou divida a busca. Se uma busca "
                 "simples também falhar, o bloqueio não é do texto."
             )
-        return r0.text[:TRECHO]
+        return super()._motivo_da_recusa(r0)
 
     def _find_n_pags(self, r0: requests.Response) -> int:
         """Conta as páginas pelo total que o site informa.

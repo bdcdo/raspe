@@ -61,6 +61,7 @@ from ..schemas.senado_discursos import (
     OutputSenadoSenadoresApartes,
     OutputSenadoSenadoresDiscursos,
 )
+from ..utils import formato_do_arquivo
 
 _PUBLICACOES = {"Publicacoes": "Publicacao"}
 _FILTROS_SESSAO = {'tipo_sessao': 'tipoSessao', 'numero_sessao': 'numeroSessao'}
@@ -184,10 +185,6 @@ class ScraperSenadoDiscursosTexto(_PorPronunciamento):
             return pd.DataFrame({'texto': [arquivo.read()]}, columns=self.colunas)
 
 
-# Começo do arquivo -> formato. O DOCX é um ZIP.
-_FORMATOS = {b"PK\x03\x04": "docx", b"{\\rtf": "rtf"}
-
-
 class ScraperSenadoDiscursosArquivo(_PorPronunciamento):
     """Arquivo do texto de pronunciamentos (``/discurso/texto-binario/{codigo}``), uma linha por pronunciamento.
 
@@ -212,5 +209,4 @@ class ScraperSenadoDiscursosArquivo(_PorPronunciamento):
         """O arquivo inteiro numa linha, com o formato visto nos primeiros bytes."""
         with open(path, "rb") as arquivo:
             conteudo = arquivo.read()
-        formato = next((nome for comeco, nome in _FORMATOS.items() if conteudo.startswith(comeco)), None)
-        return pd.DataFrame({'formato': [formato], 'conteudo': [conteudo]}, columns=self.colunas)
+        return pd.DataFrame({'formato': [formato_do_arquivo(conteudo)], 'conteudo': [conteudo]}, columns=self.colunas)

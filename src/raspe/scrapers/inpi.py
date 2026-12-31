@@ -166,7 +166,7 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
     def _pedir_pagina(self) -> requests.Response:
         """Pede a página da BADEPI."""
         r = self._com_retry(lambda: self.session.get(self.api_base, timeout=self.timeout))
-        r.raise_for_status()
+        self._levantar_se_recusada(r)
         return r
 
     def _arquivos_da_busca(self, **kwargs) -> dict[int, ArquivoDoAno]:
@@ -225,9 +225,9 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
             requests.Response: A última resposta, já fechada.
 
         Raises:
-            ScraperError: Se o INPI não publica o arquivo, não manda o trecho pedido, ou se ele não é um ZIP com a
-                tabela.
-            requests.RequestException: Se o pedido falhar com outro erro HTTP ou de rede.
+            ScraperError: Se o INPI não publica o arquivo, recusa o pedido, não manda o trecho, ou se ele não é um ZIP
+                com a tabela.
+            requests.RequestException: Se o pedido falhar por erro de rede.
         """
         self._baixar_trecho(url, destino, _Trecho(None, _FIM_DO_ZIP), dica_404)
         try:
@@ -267,8 +267,8 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
             requests.Response: A última resposta, já fechada.
 
         Raises:
-            ScraperError: Se o INPI não publica o arquivo ou não manda o trecho.
-            requests.RequestException: Se o pedido falhar com outro erro HTTP ou de rede.
+            ScraperError: Se o INPI não publica o arquivo, recusa o pedido ou não manda o trecho.
+            requests.RequestException: Se o pedido falhar por erro de rede.
         """
         try:
             return self._em_rodadas(

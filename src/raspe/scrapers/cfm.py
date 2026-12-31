@@ -143,7 +143,7 @@ class ScraperCFM(BaseScraper, HTMLScraper):
         Returns:
             int: Número total de páginas
         """
-        r0.raise_for_status()
+        self._levantar_se_recusada(r0)
 
         soup = self.soup_it(r0.content)
 
