@@ -92,7 +92,7 @@ class ScraperCamaraDeputados(BaseScraper, HTMLScraper):
 
     def _find_n_pags(self, r0) -> int:
         # Erros 429 e 5xx são tratados automaticamente pelo BaseScraper._request_with_retry()
-        r0.raise_for_status()
+        self._levantar_se_recusada(r0)
 
         r0s = self.soup_it(r0.content)
         div_element = r0s.find('div', class_='busca-info__resultado busca-info__resultado--informado')

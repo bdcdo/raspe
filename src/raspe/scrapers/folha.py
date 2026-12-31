@@ -140,7 +140,7 @@ class ScraperFolha(BaseScraper, HTMLScraper):
         Procura pela contagem de resultados na div com classe c-search__result.
         Avisa (``UserWarning``) se o número de resultados atingir o limite máximo.
         """
-        r0.raise_for_status()
+        self._levantar_se_recusada(r0)
 
         soup = self.soup_it(r0.content)
 

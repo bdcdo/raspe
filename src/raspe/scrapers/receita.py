@@ -60,6 +60,7 @@ class ScraperReceita(BaseScraper):
     # A lista vai do ato mais novo para o mais antigo: o que o portal publica durante a
     # coleta empurra os demais, e o fim de uma página volta no começo da seguinte.
     coluna_id = 'id'
+    envia_json = True  # A única forma que a API aceita.
 
     # O máximo da API. Medido ao vivo em 2026-12-26: a página de 1.000 soluções de consulta, as de ementa mais
     # longa, veio em 0,7 s (2,5 MB), e a mais funda de 22.669 atos, em 1,2 s.
@@ -96,17 +97,6 @@ class ScraperReceita(BaseScraper):
     @property
     def api_method(self) -> Literal['GET', 'POST']:
         return self._api_method
-
-    def _set_r(self, query_atual: dict[str, Any]) -> requests.Response:
-        """Envia a consulta como JSON, a única forma que a API aceita.
-
-        Args:
-            query_atual: Corpo da consulta, com o número da página.
-
-        Returns:
-            requests.Response: Resposta da API.
-        """
-        return self.session.post(self.api_base, json=query_atual, timeout=self.timeout)
 
     def _catalogo(self, caminho: str) -> list[dict[str, Any]]:
         """Baixa um catálogo do portal, uma vez por instância do raspador.

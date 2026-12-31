@@ -68,7 +68,7 @@ class ScraperANSNip(ArquivosAnuaisScraper):
     def _pedir_listagem(self) -> requests.Response:
         """Pede a listagem da pasta dos arquivos."""
         r = self._com_retry(lambda: self.session.get(self.api_base, timeout=self.timeout))
-        r.raise_for_status()
+        self._levantar_se_recusada(r)
         return r
 
     def _ler_listagem(self, html: str) -> dict[int, ArquivoDoAno]:

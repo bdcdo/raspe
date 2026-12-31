@@ -319,8 +319,8 @@ class OutputSenadoDiscursosArquivo(OutputRaiz):
     formato: str | None = Field(
         default=None,
         description=(
-            "Formato do arquivo, visto no conteúdo: `docx` ou `rtf` (a API chama todos de `.rtf`). Nulo sem o arquivo "
-            "ou em outro formato."
+            "Formato do arquivo, visto no conteúdo: em geral `docx` ou `rtf` (a API chama todos de `.rtf`); também "
+            "`doc`, `pdf` ou `zip`. Nulo sem o arquivo ou em outro formato."
         ),
         examples=["docx"],
     )

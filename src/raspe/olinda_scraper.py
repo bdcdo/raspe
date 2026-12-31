@@ -36,7 +36,7 @@ import pandas as pd
 import requests
 
 from .api_scraper import APIScraper, Rota, _tem_valor
-from .corpo_json import TRECHO, exigir_json
+from .corpo_json import exigir_json
 from .utils import API_OLINDA, nivel_de_pilha_fora_do_pacote
 
 #: Tamanho máximo do endereço. O servidor aceitou 8.105 caracteres e recusou 10.905 com HTTP 414 (2026-12-27).
@@ -202,7 +202,7 @@ class OlindaAPIScraper(APIScraper):
         try:
             return json.loads(re.sub(r"^/\*|\*/$", "", r0.text.strip()))['mensagem']
         except (ValueError, KeyError, TypeError):
-            return r0.text[:TRECHO]
+            return super()._motivo_da_recusa(r0)
 
     def _find_n_pags(self, r0: requests.Response) -> int:
         """Diz se a página 1 trouxe registros; as demais páginas saem por :meth:`_ha_mais_paginas`.

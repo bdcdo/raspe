@@ -154,8 +154,8 @@ class Senado(Orgao):
     def discursos_arquivo(self):
         """O arquivo formatado do texto de pronunciamentos do Senado (API de Dados Abertos).
 
-        Uma linha por pronunciamento, com o arquivo em bytes (``conteudo``) e o ``formato`` dele (``docx`` ou
-        ``rtf``). Sem o texto na API, a linha sai com as duas colunas nulas.
+        Uma linha por pronunciamento, com o arquivo em bytes (``conteudo``) e o ``formato`` dele (em
+        geral, ``docx`` ou ``rtf``). Sem o texto na API, a linha sai com as duas colunas nulas.
 
         Examples:
             >>> senado = raspe.scraper("senado")
