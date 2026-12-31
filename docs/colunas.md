@@ -85,6 +85,143 @@ Schema: `OutputDatalegis`.
 | `situacao` | texto ou nulo | Situação do ato (vigente, revogado etc.), ou nulo quando o portal não a traz. | Em vigor |
 | `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
 
+## `bcb.agencias()`
+
+Schema: `OutputBcbAgencias`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 00000000 |
+| `cnpj_sequencial` | texto ou nulo | Os 4 dígitos do CNPJ que identificam a agência. | 2541 |
+| `cnpj_dv` | texto ou nulo | Os 2 dígitos verificadores do CNPJ da agência. | 00 |
+| `nome_if` | texto | Nome da instituição. | BANCO DO BRASIL S.A. |
+| `segmento` | texto ou nulo | Tipo de instituição. | Banco Múltiplo |
+| `codigo_compe` | texto ou nulo | Código da agência na compensação. | 02027 |
+| `nome_agencia` | texto ou nulo | Nome da agência. | DOIS IRMAOS |
+| `endereco` | texto ou nulo | Endereço, às vezes já com o número. | PRESIDENTE KENNEDY |
+| `numero` | texto ou nulo | Número. | 70 |
+| `complemento` | texto ou nulo | Complemento do endereço. | SALA |
+| `bairro` | texto ou nulo | Bairro. | CENTRO |
+| `cep` | texto ou nulo | CEP, com hífen. | 93950-000 |
+| `municipio_ibge` | texto ou nulo | Código do município no IBGE (7 dígitos). | 4306403 |
+| `municipio` | texto ou nulo | Município, sem acento. | DOIS IRMAOS |
+| `uf` | texto ou nulo | Sigla do estado. | RS |
+| `data_inicio` | texto ou nulo | Início do funcionamento (DD/MM/AAAA). | 17/10/1986 |
+| `ddd` | texto ou nulo | DDD do telefone. | 51 |
+| `telefone` | texto ou nulo | Telefone. | 35641102 |
+| `posicao` | texto | Dia da posição dos dados (DD/MM/AAAA). | 30/12/2026 |
+
+## `bcb.consorcios_filiais()`
+
+Schema: `OutputBcbConsorciosFiliais`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 73235962 |
+| `nome_instituicao` | texto | Nome da instituição. | BREITKOPF ADMINISTRADORA DE CONSÓRCIO LTDA. |
+| `endereco` | texto ou nulo | Endereço, às vezes já com o número. | PRESIDENTE KENNEDY |
+| `numero` | texto ou nulo | Número. | 70 |
+| `complemento` | texto ou nulo | Complemento do endereço. | SALA |
+| `bairro` | texto ou nulo | Bairro. | CENTRO |
+| `cep` | texto ou nulo | CEP, com hífen. | 93950-000 |
+| `municipio_ibge` | texto ou nulo | Código do município no IBGE (7 dígitos). | 4306403 |
+| `municipio` | texto ou nulo | Município, sem acento. | DOIS IRMAOS |
+| `uf` | texto ou nulo | Sigla do estado. | RS |
+| `data_inicio` | texto ou nulo | Início do funcionamento, em YYYY-MM-DD. | 2021-01-11 |
+| `ddd` | texto ou nulo | DDD do telefone. | 47 |
+| `telefone` | texto ou nulo | Telefone. | 35648400 |
+| `posicao` | texto | Dia da posição dos dados (DD/MM/AAAA). | 30/12/2026 |
+
+## `bcb.correspondentes()`
+
+Schema: `OutputBcbCorrespondentes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `cnpj_contratante` | texto | Raiz do CNPJ da instituição contratante. | 00360305 |
+| `nome_contratante` | texto | Nome da instituição contratante. | CAIXA ECONOMICA FEDERAL |
+| `cnpj_correspondente` | texto | Raiz do CNPJ do correspondente. | 46748581 |
+| `nome_correspondente` | texto | Nome do correspondente, com o CPF mascarado (`***.456.789-**`) onde o traz. | E.S.FREITAS LTDA |
+| `tipo` | texto ou nulo | Tipo do ponto: `Sede`, `Filial`, `Posto` ou `Agência`. | Sede |
+| `ordem` | texto ou nulo | Ordem do ponto entre os do correspondente, como a API a escreve. | I00001 |
+| `municipio_ibge` | texto ou nulo | Código do município no IBGE (7 dígitos). | 1200401 |
+| `municipio` | texto ou nulo | Município, sem acento. | RIO BRANCO |
+| `uf` | texto ou nulo | Sigla do estado. | AC |
+| `servicos_correspondentes` | texto ou nulo | Serviços que presta, pelos incisos da norma sobre correspondentes. | Inc. I, Inc. V, Inc. VIII |
+| `posicao` | texto | Dia da posição dos dados (DD/MM/AAAA). | 30/12/2026 |
+
+## `bcb.entidades()`
+
+Schema: `OutputBcbEntidades`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `data` | texto | Dia pedido, em YYYY-MM-DD. | 2026-11-30 |
+| `codigo_identificador_bacen` | texto | Identificador da entidade no Banco Central. | Z9372356 |
+| `codigo_sisbacen` | texto ou nulo | Código no Sisbacen. | 32681 |
+| `sigla_iso3digitos` | texto ou nulo | País, na sigla ISO de três letras. | BRA |
+| `nome_do_pais` | texto ou nulo | País. | Brasil |
+| `nome_da_unidade_federativa` | texto ou nulo | Estado, por extenso. | Mato Grosso |
+| `codigo_do_municipio_no_ibge` | inteiro ou nulo | Código do município no IBGE (7 dígitos). | 5107909 |
+| `nome_do_municipio` | texto ou nulo | Município. | Sinop |
+| `nome_entidade_interesse` | texto | Nome da entidade. | COOPERATIVA DE CRÉDITO DE LIVRE ADMISSÃO DO NORTE DE MATO GROSSO - SICOOB NORTE MT |
+| `nome_entidade_interesse_nao_formatado` | texto ou nulo | Nome sem acentos nem pontuação, em parte das linhas. | COOPERATIVA DE CRÉDITO DE LIVRE ADMISSÃO DO NORTE DE MATO GROSSO - SICOOB NORTE MT |
+| `cnpj` | texto ou nulo | CNPJ da entidade (14 dígitos). | 23623636000195 |
+| `cnpj8` | texto ou nulo | Raiz do CNPJ (8 dígitos). | 23623636 |
+| `codigo_tipo_situacao_pessoa_juridica` | inteiro ou nulo | Código da situação. | 3 |
+| `descricao_tipo_situacao_pessoa_juridica` | texto ou nulo | Situação naquele dia, como `Autorizada em Atividade` ou `Em Liquidação Extrajudicial`. | Autorizada em Atividade |
+| `codigo_tipo_entidade_supervisionada` | inteiro ou nulo | Código do tipo de entidade. | 9 |
+| `descricao_tipo_entidade_supervisionada` | texto ou nulo | Tipo de entidade. | Cooperativa de Crédito |
+| `codigo_natureza_juridica` | inteiro ou nulo | Código da natureza jurídica. | 4 |
+| `descricao_natureza_juridica` | texto ou nulo | Natureza jurídica. | Sociedade Cooperativa |
+| `codigo_esfera_publica` | inteiro ou nulo | Código da esfera pública. | 1 |
+| `indicador_esfera_publica` | inteiro ou nulo | Campo `indicadorEsferaPublica`, que a API não explica. | 2 |
+| `nome_reduzido` | texto ou nulo | Nome reduzido. | CCLA NORTE DE MATO GROSSO - SICOOB NORTE MT |
+| `sigla_da_pessoa_juridica` | texto ou nulo | Sigla. | SICOOB NORTE MT |
+| `nome_fantasia` | texto ou nulo | Nome fantasia. | SICOOB NORTE MARANHENSE |
+
+## `bcb.entidades_cooperativas()`
+
+Schema: `OutputBcbEntidadesCooperativas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `data` | texto | Dia pedido, em YYYY-MM-DD. | 2026-11-30 |
+| `codigo_identificador_bacen` | texto | Identificador da entidade no Banco Central. | Z9372356 |
+| `codigo_sisbacen` | texto ou nulo | Código no Sisbacen. | 32681 |
+| `sigla_iso3digitos` | texto ou nulo | País, na sigla ISO de três letras. | BRA |
+| `nome_do_pais` | texto ou nulo | País. | Brasil |
+| `nome_da_unidade_federativa` | texto ou nulo | Estado, por extenso. | Mato Grosso |
+| `codigo_do_municipio_no_ibge` | inteiro ou nulo | Código do município no IBGE (7 dígitos). | 5107909 |
+| `nome_do_municipio` | texto ou nulo | Município. | Sinop |
+| `nome_entidade_interesse` | texto | Nome da entidade. | COOPERATIVA DE CRÉDITO DE LIVRE ADMISSÃO DO NORTE DE MATO GROSSO - SICOOB NORTE MT |
+| `nome_entidade_interesse_nao_formatado` | texto ou nulo | Nome sem acentos nem pontuação, em parte das linhas. | COOPERATIVA DE CRÉDITO DE LIVRE ADMISSÃO DO NORTE DE MATO GROSSO - SICOOB NORTE MT |
+| `cnpj` | texto ou nulo | CNPJ da entidade (14 dígitos). | 23623636000195 |
+| `cnpj8` | texto ou nulo | Raiz do CNPJ (8 dígitos). | 23623636 |
+| `codigo_tipo_situacao_pessoa_juridica` | inteiro ou nulo | Código da situação. | 3 |
+| `descricao_tipo_situacao_pessoa_juridica` | texto ou nulo | Situação naquele dia, como `Autorizada em Atividade` ou `Em Liquidação Extrajudicial`. | Autorizada em Atividade |
+| `codigo_natureza_juridica` | inteiro ou nulo | Código da natureza jurídica. | 4 |
+| `descricao_natureza_juridica` | texto ou nulo | Natureza jurídica. | Sociedade Cooperativa |
+| `nome_reduzido` | texto ou nulo | Nome reduzido. | CCC DO NORTE DO BRASIL |
+| `sigla_da_pessoa_juridica` | texto ou nulo | Sigla. | SICOOB NORTE |
+| `nome_fantasia` | texto ou nulo | Nome fantasia. | CCC DO NORTE DO BRASIL - SICOOB NORTE |
+| `codigo_classe_cooperativa` | inteiro ou nulo | Código da classe. | 1 |
+| `descricao_classe_cooperativa` | texto ou nulo | Classe: singular, central ou confederação. | Central |
+| `codigo_tipo_cooperativa` | inteiro ou nulo | Código do tipo de associação. | 21 |
+| `descricao_tipo_cooperativa` | texto ou nulo | Quem pode se associar. | Empresários |
+| `codigo_categoria_cooperativa` | inteiro ou nulo | Código da categoria. | 2 |
+| `descricao_categoria_cooperativa` | texto ou nulo | Categoria: plena, clássica ou de capital e empréstimo. | Clássica |
+
+## `bcb.entidades_referencias()`
+
+Schema: `OutputBcbEntidadesReferencias`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `tabela` | texto | Tabela pedida. | TipoSituacaoPessoaJuridica |
+| `codigo` | inteiro | Código; os negativos marcam falta de informação. | 15 |
+| `descricao` | texto | Descrição do código. | Arquivada |
+
 ## `bcb.inabilitados()`
 
 Schema: `OutputBcbInabilitados`.
@@ -98,6 +235,48 @@ Schema: `OutputBcbInabilitados`.
 | `prazo_em_anos` | número ou nulo | Prazo da penalidade, em anos. | 10.0 |
 | `inicio_do_cumprimento` | texto ou nulo | Início do cumprimento, em YYYY-MM-DD. | 2018-05-08 |
 | `prazo_final_penalidade` | texto ou nulo | Fim do cumprimento, em YYYY-MM-DD, ou `Consolidado`, no lugar da data, em parte das linhas. | 2028-05-08 |
+
+## `bcb.instituicoes()`
+
+Schema: `OutputBcbInstituicoes`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `tipo` | texto | Lista de onde veio a linha, como no parâmetro `tipo`. | BancoComMultCE |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 17351180 |
+| `nome_instituicao` | texto | Nome da instituição. | BANCO TRIANGULO S.A. |
+| `segmento` | texto ou nulo | Tipo de instituição, nos bancos e nas sociedades. | Banco Múltiplo |
+| `endereco` | texto ou nulo | Endereço. | AV CESARIO ALVIM 2209 |
+| `complemento` | texto ou nulo | Complemento do endereço. | EDIFÍCIO STATEMENT, 8, 11, 12, 13, 14 E 15 ANDARES |
+| `bairro` | texto ou nulo | Bairro. | APARECIDA |
+| `cep` | texto ou nulo | CEP, só com os dígitos. | 38400696 |
+| `municipio` | texto ou nulo | Município. | UBERLÂNDIA |
+| `uf` | texto ou nulo | Sigla do estado. | MG |
+| `ddd` | texto ou nulo | DDD do telefone. | 34 |
+| `telefone` | texto ou nulo | Telefone. | 32181421 |
+| `carteira_comercial` | texto ou nulo | Se o banco tem carteira comercial (`Sim` ou `Não`). | Sim |
+| `classe` | texto ou nulo | Classe da cooperativa: singular, central ou confederação. | Singular |
+| `associacao` | texto ou nulo | Quem pode se associar à cooperativa. | Livre Admissão |
+| `categcoopsing` | texto ou nulo | Categoria da cooperativa singular. | Clássica |
+| `filiacao` | texto ou nulo | Central a que a cooperativa é filiada. | CREDISIS - CENTRAL DE COOPERATIVAS DE CRÉDITO |
+| `email` | texto ou nulo | E-mail de contato. | COMPLIANCE@TRIBANCO.COM.BR |
+| `sitio_na_internet` | texto ou nulo | Página na internet. | WWW.TRIBANCO.COM.BR |
+| `municipio_ibge` | texto ou nulo | Código do município no IBGE (7 dígitos). | 3170206 |
+
+## `bcb.instituicoes_dominios()`
+
+Schema: `OutputBcbInstituicoesDominios`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 00000000 |
+| `instituicao_financeira` | texto | Nome da instituição. | BANCO DO BRASIL S.A. |
+| `dominio` | texto ou nulo | Domínio; nulo se não há domínio verificado. | bb.com.br |
+| `tipo_de_dominio` | texto ou nulo | Se o domínio é próprio, de integrante do conglomerado ou se não há domínio verificado. | Dominio próprio |
+| `codigo_do_conglomerado` | texto ou nulo | Código do conglomerado. | C0080329 |
+| `conglomerado` | texto ou nulo | Nome do conglomerado. | BB - PRUDENCIAL |
+| `proprietario_do_dominio` | texto ou nulo | Titular do registro do domínio. | BANCO DO BRASIL S.A. |
+| `cnpj_no_registro_do_dominio` | texto ou nulo | Raiz do CNPJ do titular do registro. | 00000000 |
 
 ## `bcb.juros_diarios()`
 
@@ -236,6 +415,54 @@ Schema: `OutputBcbPenalidades`.
 | `valor_da_multa_2_instancia` | número ou nulo | Valor da multa em 2ª instância. | 100000.0 |
 | `situacao` | texto ou nulo | Situação da penalidade. | MULTA PAGA |
 
+## `bcb.postos_atendimento()`
+
+Schema: `OutputBcbPostosAtendimento`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 60746948 |
+| `nome_if` | texto | Nome da instituição. | BANCO BRADESCO S.A. |
+| `segmento` | texto ou nulo | Tipo de instituição. | Banco Múltiplo |
+| `nome_posto` | texto ou nulo | Nome do posto. | DOIS IRMAOS |
+| `tipo_posto` | texto ou nulo | Tipo do posto. | Posto de Atendimento Bancário |
+| `endereco` | texto ou nulo | Endereço, às vezes já com o número. | PRESIDENTE KENNEDY |
+| `numero` | texto ou nulo | Número. | 70 |
+| `complemento` | texto ou nulo | Complemento do endereço. | SALA |
+| `bairro` | texto ou nulo | Bairro. | CENTRO |
+| `cep` | texto ou nulo | CEP, com hífen. | 93950-000 |
+| `municipio_ibge` | texto ou nulo | Código do município no IBGE (7 dígitos). | 4306403 |
+| `municipio` | texto ou nulo | Município, sem acento. | DOIS IRMAOS |
+| `uf` | texto ou nulo | Sigla do estado. | RS |
+| `ddd` | texto ou nulo | DDD do telefone. | 11 |
+| `telefone` | texto ou nulo | Telefone. | 30034828 |
+| `cnpj_assist` | texto ou nulo | CNPJ da instituição assistida, com pontuação; parte veio sem o zero à esquerda. | 60.701.190/0001-04 |
+| `nome_assist` | texto ou nulo | Nome da instituição assistida. | ITAÚ UNIBANCO S.A. |
+| `posicao` | texto | Dia da posição dos dados (DD/MM/AAAA). | 30/12/2026 |
+
+## `bcb.postos_eletronicos()`
+
+Schema: `OutputBcbPostosEletronicos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `cnpj8` | texto | Raiz do CNPJ da instituição (8 dígitos). | 60746948 |
+| `nome_if` | texto | Nome da instituição. | BANCO BRADESCO S.A. |
+| `segmento` | texto ou nulo | Tipo de instituição. | Banco Múltiplo |
+| `nome_posto` | texto ou nulo | Nome do posto. | DOIS IRMAOS |
+| `tipo_posto` | texto ou nulo | Tipo do posto. | Posto de Atendimento Bancário |
+| `endereco` | texto ou nulo | Endereço, às vezes já com o número. | PRESIDENTE KENNEDY |
+| `numero` | texto ou nulo | Número. | 70 |
+| `complemento` | texto ou nulo | Complemento do endereço. | SALA |
+| `bairro` | texto ou nulo | Bairro. | CENTRO |
+| `cep` | texto ou nulo | CEP, com hífen. | 93950-000 |
+| `municipio_ibge` | texto ou nulo | Código do município no IBGE (7 dígitos). | 4306403 |
+| `municipio` | texto ou nulo | Município, sem acento. | DOIS IRMAOS |
+| `uf` | texto ou nulo | Sigla do estado. | RS |
+| `cnpj_assist` | texto ou nulo | CNPJ da instituição assistida, com pontuação; parte veio sem o zero à esquerda. | 00.000.000/0000-00 |
+| `nome_assist` | texto ou nulo | Nome da instituição assistida. | SAA-PALOTINA |
+| `posicao` | texto | Dia da posição dos dados (DD/MM/AAAA). | 30/12/2026 |
+
 ## `bcb.processos_autorizacao()`
 
 Schema: `OutputBcbProcessosAutorizacao`.
@@ -366,6 +593,19 @@ Schema: `OutputBcbTarifasValores`.
 | `valor_maximo` | número ou nulo | Maior tarifa do grupo. | 99999.99 |
 | `periodicidade_valor_maximo` | texto ou nulo | Periodicidade da maior tarifa. | Por Evento |
 | `valor_medio` | número ou nulo | Média do grupo, em que a instituição sem valor informado conta como 0; nula na tarifa que não é por evento, em que o Banco Central não a calcula. | 3135.93 |
+
+## `bcb.tomadores_baas()`
+
+Schema: `OutputBcbTomadoresBaas`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `cnpj_instituicao_financeira` | texto | Raiz do CNPJ da instituição que presta o serviço. | 37715993 |
+| `instituicao_financeira` | texto | Nome da instituição que presta o serviço. | ACCREDITO - SOCIEDADE DE CRÉDITO DIRETO S.A. |
+| `cnpj_tomador_de_servicos` | texto | Raiz do CNPJ da empresa que contrata o serviço. | 30699142 |
+| `tomador_de_servicos` | texto | Nome da empresa que contrata o serviço, com o CPF mascarado onde o traz. | B.FACIL SERVICOS E TECNOLOGIA S.A |
+| `data_inicio_vinculo` | texto ou nulo | Início do contrato (DD/MM/AAAA). | 17/10/2024 |
+| `data_fim_vinculo` | texto ou nulo | Fim do contrato (DD/MM/AAAA), ou `AINDA VIGENTE`. | AINDA VIGENTE |
 
 ## `bdtd.teses()`
 

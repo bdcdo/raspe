@@ -1,0 +1,1 @@
+{"@odata.context":"https://was-p.bcnet.bcb.gov.br/olinda/servico/BcBase/versao/v2/odata$metadata#ClasseCooperativa","value":[{"codigo":-10,"descricaoClasse":"Falta de integridade referencial na fonte"},{"codigo":1,"descricaoClasse":"Central"},{"codigo":2,"descricaoClasse":"Singular"},{"codigo":3,"descricaoClasse":"Confederação"}]}

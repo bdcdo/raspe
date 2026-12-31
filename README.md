@@ -40,7 +40,7 @@ O raspe automatiza a coleta de dados de 20 fontes:
 - 🔎 **CGU** - Pedidos de acesso à informação e recursos do Fala.BR
 
 **Economia e finanças**
-- 🏦 **Banco Central** - Taxas de juros de cada instituição financeira, por modalidade de crédito, e as sanções, as liquidações, os pedidos de autorização, as tarifas bancárias e as ouvidorias
+- 🏦 **Banco Central** - Taxas de juros de cada instituição financeira, por modalidade de crédito, e as sanções, as liquidações, os pedidos de autorização, as tarifas bancárias, as ouvidorias e o cadastro das instituições
 
 **Pesquisa acadêmica**
 - 📊 **IPEA** - Estudos e pesquisas econômicas aplicadas
@@ -265,6 +265,7 @@ Na tabela abaixo, `camara.proposicoes()` é o método `proposicoes` do objeto qu
 | Banco Central (juros) | `bcb.juros_diarios()`, `bcb.juros_mensais()`, `bcb.juros_modalidades()`, `bcb.juros_periodos()` | Taxa média de juros de cada instituição por modalidade de crédito, em janelas de cinco dias úteis desde 2012, a mensal do financiamento imobiliário, os códigos das modalidades e os períodos publicados, pela API oficial de dados abertos |
 | Banco Central (sanções e supervisão) | `bcb.penalidades()`, `bcb.inabilitados()`, `bcb.proibidos()`, `bcb.multas()`, `bcb.regimes_resolucao()`, `bcb.processos_autorizacao()`, `bcb.processos_autorizacao_situacao()` | Penalidades dos processos administrativos sancionadores, com o recurso ao CRSFN, os inabilitados e os proibidos de atuar, os totais de multas, as instituições em liquidação extrajudicial e outros regimes e os pedidos de autorização para funcionar, pela API oficial de dados abertos |
 | Banco Central (tarifas e ouvidorias) | `bcb.tarifas()`, `bcb.tarifas_por_servico()`, `bcb.tarifas_valores()`, `bcb.tarifas_servicos()`, `bcb.tarifas_grupos()`, `bcb.tarifas_grupos_instituicoes()`, `bcb.ouvidorias()`, `bcb.ouvidorias_ranking()`, `bcb.ouvidorias_ranking_periodos()` | Tarifas bancárias em vigor, por instituição, por serviço e por grupo de instituições, o contato da ouvidoria de cada instituição e o ranking das ouvidorias de 2017 a 2021, pela API oficial de dados abertos |
+| Banco Central (instituições) | `bcb.instituicoes()`, `bcb.instituicoes_dominios()`, `bcb.entidades()`, `bcb.entidades_cooperativas()`, `bcb.entidades_referencias()`, `bcb.agencias()`, `bcb.correspondentes()`, `bcb.postos_atendimento()`, `bcb.postos_eletronicos()`, `bcb.consorcios_filiais()`, `bcb.tomadores_baas()` | Instituições em funcionamento, com o contato da sede e os domínios de internet, a situação de cada entidade supervisionada num dia (em atividade, em liquidação, encerrada), as agências, os correspondentes, os postos e as empresas que oferecem serviços financeiros por meio de outra instituição, pela API oficial de dados abertos |
 | CFM | `cfm.normas()` | Normas do Conselho Federal de Medicina e dos CRMs |
 | Folha | `folha.noticias()` | Notícias da Folha de São Paulo |
 | Receita Federal | `receita.normas()` | Atos do portal de normas da Receita: instruções normativas, portarias, soluções de consulta e outros |
@@ -1715,6 +1716,52 @@ Regras que mudam o resultado:
 - **Nota 0 no ranking** aparece em ouvidorias com poucas respostas (no fim de 2021, até 47), quase sempre com nota de prazo e tempo médio também 0: não a leia como a pior nota.
 - **Código ou CNPJ que não existe** vem vazio, sem erro. Em `bcb.ouvidorias()`, a busca vazia é confirmada com mais dois pedidos, como a das sanções; se uma lista inteira vier vazia, sai `APIError`.
 - A lista de `nome` ou de `cnpj8` em `bcb.ouvidorias()` vai numa consulta só; as demais listas fazem uma consulta por item.
+
+As colunas estão em [`docs/colunas.md`](docs/colunas.md).
+
+### Banco Central: cadastro das instituições
+
+Quem funciona hoje, quem funcionava numa data e onde cada instituição atende:
+
+```python
+bcb = raspe.scraper("bcb")
+
+instituicoes = bcb.instituicoes()                                        # todas as que funcionam hoje
+bancos = bcb.instituicoes(tipo="BancoComMultCE", uf="SP")
+dominios = bcb.instituicoes_dominios()                                   # sites verificados e o titular do registro
+
+entidades = bcb.entidades(data="2026-11-30")                             # a situação de cada entidade no dia
+historico = bcb.entidades(data=["2020-12-31", "2026-11-30"], cnpj8="00000000")
+coop = bcb.entidades_cooperativas(data="2026-11-30")
+situacoes = bcb.entidades_referencias(tabela="TipoSituacaoPessoaJuridica")
+
+agencias = bcb.agencias(municipio_ibge="3550308")
+postos = bcb.postos_atendimento(uf="AC")
+eletronicos = bcb.postos_eletronicos(uf="AC")
+filiais = bcb.consorcios_filiais()
+correspondentes = bcb.correspondentes(cnpj_contratante="00360305", uf="AC")
+baas = bcb.tomadores_baas()                                              # banking as a service
+```
+
+| Parâmetro | Tabelas | O que filtra |
+|-----------|---------|--------------|
+| `data` | entidades e cooperativas do histórico | obrigatório: o dia, ou lista |
+| `cnpj8`, `nome` | todas, menos domínios, tomadores, correspondentes e códigos | raiz do CNPJ (8 dígitos) e nome da instituição, ou parte dele, ou lista |
+| `uf`, `municipio_ibge` | sedes, agências, postos, filiais e correspondentes | sigla do estado e código do município no IBGE (7 dígitos), ou lista |
+| `cnpj_contratante`, `cnpj_correspondente` | correspondentes | raiz do CNPJ da instituição e do correspondente, ou lista |
+| `tipo` | instituições | `BancoComMultCE` (bancos e Caixa), `Sociedades` (financeiras, corretoras, instituições de pagamento e outras), `Consorcios` ou `Cooperativas`, ou lista; sem ele, as quatro |
+| `tabela` | códigos das entidades | obrigatório: nome da tabela na API, ou lista |
+
+Regras que mudam o resultado:
+
+- **Só `bcb.entidades()` e `bcb.entidades_cooperativas()` têm histórico.** As demais são a lista do dia da coleta, ou de um dia antes (a coluna `posicao`).
+- **`bcb.entidades()` inclui as já encerradas**, mais da metade das linhas: filtre `descricao_tipo_situacao_pessoa_juridica` antes de contar. Há linhas com `Falta de integridade referencial na fonte`, texto do próprio Banco Central.
+- **O CPF no nome sai mascarado** em `bcb.correspondentes()` e `bcb.tomadores_baas()`. A API publica o CPF completo na razão social de microempreendedores individuais (cerca de 12,9 mil linhas de correspondentes); aqui ele vira `***.456.789-**`. O CNPJ continua na linha.
+- **Cada linha de `bcb.correspondentes()` é um ponto por instituição contratante**: o mesmo correspondente aparece uma vez para cada banco. A lista inteira tem mais de 200 mil linhas (73 MB) e vem num pedido só; filtre se não precisar dela toda.
+- **Os postos têm linhas repetidas na própria API**, que ficam no resultado.
+- **`bcb.instituicoes_dominios()` e `bcb.tomadores_baas()` não têm filtro**: a API recusa qualquer um. Instituição sem domínio verificado também é linha.
+- **A busca vazia é confirmada** com mais dois pedidos nas listas do dia; no histórico e nos códigos de uma data sem dados, o vazio vem direto.
+- A lista de `data`, de `tipo` ou de `tabela` faz uma consulta por item; a dos demais filtros vai numa consulta só.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).
 

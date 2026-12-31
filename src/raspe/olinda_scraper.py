@@ -88,10 +88,11 @@ class OlindaAPIScraper(APIScraper):
 
     CHAVE_DA_LISTA = 'value'
 
-    #: O que fazer com a resposta sem registros. ``aceita``: é a busca sem resultado, a única opção nas funções, que
-    #: não têm ``$filter``. ``recusa`` e ``avisa``: confirma a busca com filtro e, se a lista inteira vier vazia,
-    #: levanta erro ou, na lista que pode esvaziar de fato, só avisa. Em 2026-12-30, os quadros de inabilitados e de
-    #: proibidos responderam por instantes 200 com a lista vazia a filtros que acharam linhas logo depois.
+    #: O que fazer com a resposta sem registros. ``aceita``: é a busca sem resultado, a única opção nas funções
+    #: com parâmetro, em que o vazio pode ser do valor pedido. ``recusa`` e ``avisa``: confirma a busca com filtro e,
+    #: se a lista inteira vier vazia, levanta erro ou, na lista que pode esvaziar de fato, só avisa. Em 2026-12-30, os
+    #: quadros de inabilitados e de proibidos responderam por instantes 200 com a lista vazia a filtros que acharam
+    #: linhas logo depois.
     LISTA_VAZIA: ClassVar[Literal["aceita", "avisa", "recusa"]] = "aceita"
 
     #: Campo da API -> nome dele na coluna, onde o nome da API não serve: a sigla colada à palavra

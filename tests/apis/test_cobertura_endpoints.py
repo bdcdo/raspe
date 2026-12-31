@@ -60,6 +60,13 @@ SWAGGERS = {
     "bcb_tarifas_valores": _olinda("Informes_ListaValoresDeServicoBancario"),
     "bcb_ouvidorias": _olinda("Informes_Ouvidorias"),
     "bcb_ouvidorias_ranking": _olinda("RankingOuvidorias"),
+    "bcb_instituicoes": _olinda("Instituicoes_em_funcionamento"),
+    "bcb_entidades": _olinda("BcBase", "v2"),
+    "bcb_correspondentes": _olinda("Informes_Correspondentes"),
+    "bcb_agencias": _olinda("Informes_Agencias"),
+    "bcb_postos": _olinda("Informes_PostosDeAtendimento"),
+    "bcb_postos_eletronicos": _olinda("Informes_PostosDeAtendimentoEletronico"),
+    "bcb_consorcios_filiais": _olinda("Informes_FiliaisAdministradorasConsorcios"),
 }
 
 _GRUPOS_REPETIDOS = "os mesmos 15 grupos de bcb.tarifas_grupos() (visto em 2026-12-31)"
