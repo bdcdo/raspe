@@ -10,7 +10,7 @@ from typing import Annotated
 
 from pydantic import AfterValidator, Field
 
-from ..utils import verificadores_de_cpf_conferem
+from ..utils import verificadores_de_cnpj_conferem, verificadores_de_cpf_conferem
 from .base import AnoMixin, InputBase, IntervaloDatasMixin, OutputRaiz, TextoAparado, TextoMaiusculo, campo_de_ids
 
 
@@ -22,9 +22,17 @@ def _documento_como_na_api(documento: str) -> str:
     # O CNPJ que perdeu três zeros à esquerda também tem 11 dígitos, e a busca por ele viria vazia.
     if re.fullmatch(r"\d{11}", limpo) and verificadores_de_cpf_conferem(limpo):
         return f"***.{limpo[3:6]}.{limpo[6:9]}-**"
-    if re.fullmatch(r"[0-9A-Z]{12}\d{2}", limpo):
+    if re.fullmatch(r"[0-9A-Z]{12}\d{2}", limpo) and verificadores_de_cnpj_conferem(limpo):
         return limpo
-    raise ValueError(f"{documento!r} não é CNPJ (14 caracteres) nem CPF válido (11 dígitos), com os zeros à esquerda.")
+    raise ValueError(f"{documento!r} não é CNPJ (14 caracteres) nem CPF (11 dígitos) válido, com os zeros à esquerda.")
+
+
+def _cpf_como_na_api(cpf: str) -> str:
+    """O CPF com a máscara da API; recusa o CNPJ, que o quadro de pessoas físicas não tem."""
+    documento = _documento_como_na_api(cpf)
+    if not documento.startswith("*"):
+        raise ValueError(f"{cpf!r} é CNPJ, e o quadro só tem pessoas físicas.")
+    return documento
 
 
 def _mes(mes: str) -> str:
@@ -37,6 +45,7 @@ def _mes(mes: str) -> str:
 
 
 Documento = Annotated[TextoAparado, AfterValidator(_documento_como_na_api)]
+Cpf = Annotated[TextoAparado, AfterValidator(_cpf_como_na_api)]
 Mes = Annotated[TextoAparado, AfterValidator(_mes)]
 
 
@@ -47,25 +56,36 @@ class _Sancionado(InputBase):
         "Nome da pessoa ou da empresa, ou parte dele, sem contar a caixa. Os acentos contam.", "CAIXA ECONOMICA",
         numa_consulta=True,
     )
-    cpf_cnpj: Documento | list[Documento] | None = campo_de_ids(
-        "CNPJ ou CPF completo, com ou sem pontuação. A API só publica os seis dígitos do meio do CPF, e a busca é "
-        "por eles: confira o nome.",
-        "00360305000104", numa_consulta=True,
-    )
     pas: TextoAparado | list[TextoAparado] | None = campo_de_ids(
         "Número do processo administrativo sancionador (PAS).", "63472", numa_consulta=True
     )
 
 
-class InputBcbPenalidades(_Sancionado, IntervaloDatasMixin):
+class _SancionadoComCnpj(_Sancionado):
+    """Os filtros e o documento, nos quadros que também têm empresas."""
+
+    cpf_cnpj: Documento | list[Documento] | None = campo_de_ids(
+        "CNPJ ou CPF completo, com ou sem pontuação. A API só publica os seis dígitos do meio do CPF, e a busca é "
+        "por eles: confira o nome.",
+        "00360305000104", numa_consulta=True,
+    )
+
+
+class InputBcbPenalidades(_SancionadoComCnpj, IntervaloDatasMixin):
     """Parâmetros de ``ScraperBcbPenalidades.raspar()``. O período filtra a decisão de 1ª instância."""
 
 
 class InputBcbInabilitados(_Sancionado):
-    """Parâmetros de ``ScraperBcbInabilitados.raspar()``: sem filtro, o quadro inteiro."""
+    """Parâmetros de ``ScraperBcbInabilitados.raspar()``: sem filtro, o quadro inteiro. Só há pessoas físicas."""
+
+    cpf: Cpf | list[Cpf] | None = campo_de_ids(
+        "CPF completo, com ou sem pontuação. A API só publica os seis dígitos do meio, e a busca é por eles: confira "
+        "o nome.",
+        "***.220.888-**", numa_consulta=True,
+    )
 
 
-class InputBcbProibidos(_Sancionado):
+class InputBcbProibidos(_SancionadoComCnpj):
     """Parâmetros de ``ScraperBcbProibidos.raspar()``: sem filtro, o quadro inteiro."""
 
 
@@ -83,7 +103,8 @@ class InputBcbProcessosAutorizacao(InputBase):
     """Parâmetros de ``ScraperBcbProcessosAutorizacao.raspar()``."""
 
     mes: Mes | list[Mes] = campo_de_ids(
-        "Mês da lista, em YYYY-MM ou MM/YYYY: os processos em aberto no último dia dele.", "2026-11", obrigatorio=True
+        "Mês da lista, em YYYY-MM ou MM/YYYY: os processos em aberto no último dia dele. O mês ainda não "
+        "publicado vem vazio.", "2026-11", obrigatorio=True
     )
 
 

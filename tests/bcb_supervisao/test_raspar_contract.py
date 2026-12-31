@@ -5,6 +5,7 @@ import re
 
 import pytest
 import responses
+from responses import registries
 
 import raspe
 from raspe import schemas
@@ -82,7 +83,7 @@ CENARIOS = [
     ("metodo", "parametros", "rota", "filtro", "amostra", "linhas"), CENARIOS, ids=[c[4] for c in CENARIOS]
 )
 def test_contrato(metodo, parametros, rota, filtro, amostra, linhas):
-    """A condição exata num pedido só (dois na sanção sem resultado), e as colunas do schema também na busca vazia."""
+    """A condição exata num pedido só (três na sanção sem resultado), e as colunas do schema também na busca vazia."""
     registrar(rota, amostra, filtro)
     confirma = not linhas and "Gepad" in rota
     if confirma:
@@ -93,7 +94,7 @@ def test_contrato(metodo, parametros, rota, filtro, amostra, linhas):
     assert len(df) == linhas
     if linhas > 1:
         assert not [coluna for coluna in df if df[coluna].isna().all()], "coluna sem valor: nome diferente do da API?"
-    assert len(responses.calls) == 1 + confirma
+    assert len(responses.calls) == 1 + 2 * confirma
 
 
 class TestPenalidades:
@@ -124,7 +125,9 @@ class TestPenalidades:
         )
 
     @responses.activate
-    @pytest.mark.parametrize("documento", ["00360305", "360305000104", "***.45.789-**", "abc", 74569000100])
+    @pytest.mark.parametrize("documento", [
+        "00360305", "360305000104", "***.45.789-**", "abc", 74569000100, "00360305000140",
+    ])
     def test_documento_incompleto_para_antes_do_pedido(self, documento):
         """A API o compararia por igualdade e responderia vazio, como se a pessoa não tivesse penalidade."""
         with pytest.raises(ValidationError, match="não é CNPJ"):
@@ -137,7 +140,7 @@ class TestInabilitados:
         """O quadro de inabilitados chama de ``CPF`` a coluna que os outros chamam de ``CPF_CNPJ``."""
         registrar(f"{QUADROS}/QuadroGeralInabilitados", "bcb_inabilitados/no_results", "CPF eq '***.456.789-**'")
         registrar_quadro(f"{QUADROS}/QuadroGeralInabilitados", "bcb_inabilitados/typical")
-        raspe.scraper("bcb").inabilitados(cpf_cnpj="12345678909")
+        raspe.scraper("bcb").inabilitados(cpf="12345678909")
 
     @responses.activate(assert_all_requests_are_fired=True)
     def test_prazo_final_guarda_o_texto_consolidado(self):
@@ -170,16 +173,40 @@ class TestProcessosAutorizacao:
 
 
 @responses.activate
-@pytest.mark.parametrize("metodo", ["penalidades", "inabilitados", "proibidos"])
-def test_quadro_inteiro_vazio_levanta_erro(metodo):
+@pytest.mark.parametrize(("metodo", "parametros", "pedidos"), [
+    ("penalidades", {"pas": "133259"}, 2), ("inabilitados", {"pas": "133259"}, 2), ("inabilitados", {}, 1),
+    ("regimes_resolucao", {}, 1),
+])
+def test_lista_inteira_vazia_levanta_erro(metodo, parametros, pedidos):
     """O serviço já respondeu 200 com a lista vazia a quem tinha penalidade."""
-    responses.add(responses.GET, re.compile(".*Gepad.*"), json={"value": []})
-    with pytest.raises(APIError, match="quadro inteiro vazio"):
-        getattr(raspe.scraper("bcb"), metodo)(pas="133259")
-    assert len(responses.calls) == 2
-    with pytest.raises(APIError, match="quadro inteiro vazio"):
-        getattr(raspe.scraper("bcb"), metodo)()
-    assert len(responses.calls) == 3, "sem filtro, a resposta já é o quadro inteiro"
+    responses.add(responses.GET, re.compile(".*"), json={"value": []})
+    with pytest.raises(APIError, match="lista inteira vazia"):
+        getattr(raspe.scraper("bcb"), metodo)(**parametros)
+    assert len(responses.calls) == pedidos
+
+
+@responses.activate
+@pytest.mark.parametrize("parametros", [{}, {"pas": "133259"}])
+def test_proibidos_pode_esvaziar_de_fato(parametros):
+    responses.add(responses.GET, re.compile(".*"), json={"value": []})
+    with pytest.warns(UserWarning, match="lista inteira vazia"):
+        assert raspe.scraper("bcb").proibidos(**parametros).empty
+
+
+@responses.activate(registry=registries.OrderedRegistry, assert_all_requests_are_fired=True)
+def test_vazio_passageiro_e_refeito():
+    """O filtro que veio vazio por instantes traz a pessoa na segunda vez."""
+    rota = f"{QUADROS}/QuadroGeralProibidos"
+    registrar(rota, "bcb_proibidos/no_results", "PAS eq '133259'")
+    registrar_quadro(rota, "bcb_proibidos/typical")
+    registrar(rota, "bcb_proibidos/single_page", "PAS eq '133259'")
+    assert len(raspe.scraper("bcb").proibidos(pas="133259")) == 1
+
+
+@responses.activate
+def test_cnpj_nos_inabilitados_e_recusado():
+    with pytest.raises(ValidationError, match="só tem pessoas físicas"):
+        raspe.scraper("bcb").inabilitados(cpf="00360305000104")
 
 
 @responses.activate
@@ -190,15 +217,6 @@ def test_lista_em_partes_nao_repete_a_linha_que_casa_com_as_duas():
     df = raspe.scraper("bcb").proibidos(nome=[f"EMPRESA NUMERO {numero}" for numero in range(200)])
     assert len(responses.calls) > 1
     assert len(df) == 3
-
-
-@responses.activate
-def test_regimes_sem_nenhum_em_curso():
-    """A rota não tem filtro que a deixe vazia: a resposta é montada."""
-    responses.add(responses.GET, f"{API_OLINDA}/regimes_especiais/versao/v1/odata/Regimes", json={"value": []})
-    df = raspe.scraper("bcb").regimes_resolucao()
-    assert df.empty
-    assert list(df.columns) == schemas.OutputBcbRegimesResolucao.colunas()
 
 
 @responses.activate

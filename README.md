@@ -1582,7 +1582,8 @@ situacao = bcb.processos_autorizacao_situacao(numero_pe=[319847, 319470])
 |-----------|---------|--------------|
 | `data_inicio`, `data_fim` | penalidades | o dia da decisão de 1ª instância |
 | `nome` | penalidades, inabilitados e proibidos | nome da pessoa ou da empresa, ou parte dele, ou lista |
-| `cpf_cnpj` | penalidades, inabilitados e proibidos | CNPJ ou CPF completo, com ou sem pontuação, ou lista |
+| `cpf_cnpj` | penalidades e proibidos | CNPJ ou CPF completo, com ou sem pontuação, ou lista |
+| `cpf` | inabilitados | CPF completo, com ou sem pontuação, ou lista |
 | `pas` | penalidades, inabilitados e proibidos | número do processo administrativo sancionador, ou lista |
 | `ano` | multas | ano da multa, desde 2020 |
 | `mes` | processos de autorização | obrigatório: mês em `YYYY-MM` ou `MM/YYYY`, ou lista |
@@ -1594,7 +1595,8 @@ Regras que mudam o resultado:
 - **Uma pessoa pode ter várias linhas no mesmo processo**, uma por penalidade. Para contar pessoas ou processos, tire as repetições antes. A base de penalidades inteira (cerca de 17 mil linhas) vem num pedido só.
 - **`NÃO HOUVE PENALIDADE` também é linha** de `bcb.penalidades()`: olhe o tipo de penalidade nas duas instâncias antes de contar sanções.
 - **`bcb.inabilitados()`, `bcb.proibidos()` e `bcb.regimes_resolucao()` são a lista do dia da coleta.** O que já terminou não aparece, e, no caso dos regimes, a API não guarda o histórico.
-- **A busca de sanção sem resultado é confirmada** com mais um pedido, de uma linha: se o quadro inteiro vier vazio, o que o serviço já fez por instantes, sai `APIError` em vez de tabela vazia.
+- **A busca de sanção sem resultado é confirmada** com mais dois pedidos, porque o serviço já respondeu vazio, por instantes, a quem tinha penalidade: um de uma linha, para ver se a lista tem dados, e a busca de novo. Se a lista inteira vier vazia, sai `APIError`, também em `bcb.regimes_resolucao()`. Em `bcb.proibidos()`, que tem poucas linhas e pode esvaziar de fato, sai um aviso.
+- **O mês ainda não publicado** vem vazio em `bcb.processos_autorizacao()`.
 - A lista de `mes` ou de `numero_pe` faz uma consulta por item; a dos demais filtros vai numa consulta só, ou em partes, se for muito longa.
 
 As colunas estão em [`docs/colunas.md`](docs/colunas.md).

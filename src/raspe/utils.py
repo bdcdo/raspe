@@ -545,8 +545,30 @@ def verificadores_de_cpf_conferem(cpf: str) -> bool:
         True
     """
     digitos = [int(d) for d in cpf if d.isdigit()]
-    return all(
+    return len(digitos) == 11 and all(
         sum(d * peso for d, peso in zip(digitos, range(n + 1, 1, -1))) * 10 % 11 % 10 == digitos[n] for n in (9, 10)
+    )
+
+
+def verificadores_de_cnpj_conferem(cnpj: str) -> bool:
+    """Confere os dois dígitos verificadores de um CNPJ, inclusive o alfanumérico.
+
+    Args:
+        cnpj: Os 14 caracteres, sem pontuação e com as letras em maiúsculas.
+
+    Returns:
+        bool: Se os verificadores fecham.
+
+    Examples:
+        >>> verificadores_de_cnpj_conferem("00360305000104")
+        True
+        >>> verificadores_de_cnpj_conferem("12ABC34501DE35")
+        True
+    """
+    # A letra vale o código ASCII menos 48, como o dígito. Os pesos vão de 2 a 9, da direita para a esquerda.
+    valores = [ord(caractere) - 48 for caractere in cnpj]
+    return len(valores) == 14 and all(
+        sum(v * (2 + i % 8) for i, v in enumerate(reversed(valores[:n]))) * 10 % 11 % 10 == valores[n] for n in (12, 13)
     )
 
 
