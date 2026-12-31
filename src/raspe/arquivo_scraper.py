@@ -148,7 +148,7 @@ class ArquivoScraper(BaseScraper):
             try:
                 r = self._com_retry(pedir)
                 break
-            except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError):
+            except self.FALHAS_DE_REDE:
                 if posicao() - antes < self.MINIMO_POR_RODADA:
                     raise
                 self.logger.warning(f"A conexão caiu no byte {posicao()} de {url}; continuando dali")

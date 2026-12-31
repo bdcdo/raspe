@@ -8,6 +8,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 ## [Não lançado]
 
 ### Adicionado
+- Adicionadas as sanções e a supervisão do Banco Central, pela API oficial de dados abertos: `bcb.penalidades()` (as
+  dos processos sancionadores, nas duas instâncias, com decisão desde 2013), `bcb.inabilitados()`, `bcb.proibidos()`,
+  `bcb.multas()` (totais por ano e infração), `bcb.regimes_resolucao()` (liquidações extrajudiciais e outros regimes
+  em curso), `bcb.processos_autorizacao()` (pedidos em aberto num mês) e `bcb.processos_autorizacao_situacao()`.
 - Adicionado `camara.proposicoes_inteiro_teor()`, com o arquivo do inteiro teor das proposições da Câmara, em bytes. A
   coluna `situacao` separa o arquivo do endereço que só leva ao Diário digitalizado (as proposições até 2002). Com
   `raspe.scraper("camara", pasta=...)`, o que já está na pasta não é baixado de novo (#205).
@@ -463,6 +467,8 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
 - Corrigido o erro das buscas que o site recusa (HTTP 4xx), que chegava como `requests.HTTPError`, em inglês e sem o
   motivo, na página 2 em diante e, em algumas fontes, já na primeira. Agora é `raspe.APIError`, que `except ScraperError`
   também pega, com o status e o que o site respondeu. Quem captura `requests.HTTPError` precisa trocar a exceção.
+- Corrigido `camara.arquivos()` com o ZIP da cota parlamentar corrompido, que podia levantar `zlib.error`: agora levanta
+  `ScraperError`, e a mensagem diz que o arquivo não é zip ou está estragado e onde ele ficou.
 - Corrigida a mensagem do parâmetro numérico fora do limite, que dizia só o tipo esperado: agora diz o mínimo ou o
   máximo aceito (#225).
 - Corrigido `camara.mesa()`, que omitia sem aviso as legislaturas sem Mesa na API. A 51ª (1999 a 2003) agora sai

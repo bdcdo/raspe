@@ -33,7 +33,7 @@ import requests
 from bs4 import BeautifulSoup
 
 from ..arquivo_scraper import ERROS_DE_ZIP, ArquivoDoAno, ArquivosEmCacheScraper, NaoPublicadoError, contem
-from ..cpf import e_cpf, sem_cpf
+from ..cpf import sem_cpf
 from ..exceptions import ScraperError
 from ..schemas.inpi import (
     InputINPI,
@@ -53,14 +53,13 @@ from ..schemas.inpi import (
     OutputINPIPatentesPCT,
     OutputINPIPatentesPrioridades,
 )
-from ..utils import nivel_de_pilha_fora_do_pacote
+from ..utils import nivel_de_pilha_fora_do_pacote, verificadores_de_cnpj_conferem, verificadores_de_cpf_conferem
 
 _VERSAO = re.compile(r"BADEPI em sua versão (\d+)[.\d]*")
 _DRIVE = re.compile(r"https://inpidrive\.inpi\.gov\.br/index\.php/s/\w+")
 # O fim do ZIP que traz o índice dele, com folga: o de patentes, o maior, tem menos de 1 KB.
 _FIM_DO_ZIP = 65_536
 _CNPJ = re.compile(r"[0-9A-Z]{12}[0-9]{2}")
-_PESOS_DO_CNPJ = (6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2)
 
 
 def _valores(pedidos: object) -> Collection[object]:
@@ -87,14 +86,10 @@ def _e_cnpj(documento: str) -> bool:
     O CPF começado por ``00`` fecha também os dígitos verificadores do CNPJ. Na dúvida, só passa o da matriz
     (``0001``), como o do Banco do Brasil.
     """
-    if not _CNPJ.fullmatch(documento) or not documento.strip("0"):
+    if not _CNPJ.fullmatch(documento) or not documento.strip("0") or not verificadores_de_cnpj_conferem(documento):
         return False
-    for tamanho in (12, 13):
-        soma = sum((ord(letra) - 48) * peso for letra, peso in zip(documento[:tamanho], _PESOS_DO_CNPJ[-tamanho:]))
-        if soma * 10 % 11 % 10 != int(documento[tamanho]):
-            return False
     return not (documento.startswith("000") and documento[8:12] != "0001"
-                and documento.isdecimal() and e_cpf(documento[3:]))
+                and documento.isdecimal() and verificadores_de_cpf_conferem(documento[3:]))
 
 
 @dataclass
@@ -130,6 +125,8 @@ class _TabelaBADEPI(ArquivosEmCacheScraper):
     pasta_da_fonte = "inpi"
     CODIFICACAO = "cp1252"
     HORAS_SEM_CONFERIR = 24
+    # O download continua de onde parou, então vale repetir também quando o servidor demora a responder.
+    FALHAS_DE_REDE = (*ArquivosEmCacheScraper.FALHAS_DE_REDE, requests.ReadTimeout)
     DICA_404 = "O INPI pode ter trocado o endereço: rode a busca de novo, que ela relê a página da BADEPI."
 
     # Nome do ZIP na página da BADEPI, e o fim do nome do CSV dentro dele.

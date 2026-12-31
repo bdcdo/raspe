@@ -308,6 +308,17 @@ class BaseScraper(AbstractScraper):
             dfs.append(df)
         if len(dfs) == 1:
             return dfs[0]
+        return self._juntar_consultas(dfs)
+
+    def _juntar_consultas(self, dfs: list[pd.DataFrame]) -> pd.DataFrame:
+        """Junta as linhas das consultas de uma busca dividida, sem as que se repetem entre elas.
+
+        Args:
+            dfs: As linhas de cada consulta, já sem repetição dentro dela.
+
+        Returns:
+            pd.DataFrame: As linhas de todas as consultas.
+        """
         # Como na busca por lista: consulta vazia só entra se todas vierem vazias.
         return self._sem_repetidas(pd.concat([df for df in dfs if not df.empty] or dfs[:1], ignore_index=True))
 

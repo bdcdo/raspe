@@ -13,6 +13,7 @@ Exemplo:
 import csv
 import os
 import re
+from datetime import date
 
 import pandas as pd
 import requests
@@ -65,7 +66,7 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
         r = self._com_retry(lambda: self.session.get(
             self.api_base, params={"q": "title:docentes", "rows": 100}, timeout=self.timeout,
         ))
-        r.raise_for_status()
+        self._levantar_se_recusada(r)
         return r
 
     def _publicados(self) -> dict[int, ArquivoDoAno]:
@@ -85,19 +86,21 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
             ScraperError: Se o catálogo não traz nenhum arquivo anual.
         """
         publicados: dict[int, ArquivoDoAno] = {}
-        for conjunto in exigir_json(r, self.nome_buscador)["result"]["results"]:
-            # Do mais antigo ao mais novo: se um ano tiver dois arquivos, vale o último.
-            for recurso in sorted(conjunto["resources"], key=lambda recurso: recurso["last_modified"] or ""):
-                if nome := _ARQUIVO.fullmatch(recurso["url"]):
-                    ano = int(nome[1])
-                    publicados[ano] = ArquivoDoAno(recurso["url"], recurso["last_modified"], f"docentes_{ano}.csv")
+        conjuntos = exigir_json(r, self.nome_buscador)["result"]["results"]
+        recursos = [recurso for conjunto in conjuntos for recurso in conjunto["resources"]]
+        # Do mais antigo ao mais novo: se um ano tiver dois arquivos, vale o último.
+        for recurso in sorted(recursos, key=lambda recurso: recurso["last_modified"] or ""):
+            if nome := _ARQUIVO.fullmatch(recurso["url"]):
+                ano = int(nome[1])
+                publicados[ano] = ArquivoDoAno(recurso["url"], recurso["last_modified"], f"docentes_{ano}.csv")
         if not publicados:
             raise ScraperError(f"{self._metodo}: o catálogo não trouxe nenhum arquivo anual de docentes.")
         return publicados
 
     def _anos_da_busca(self, publicados: dict[int, ArquivoDoAno], **kwargs) -> range:
-        """Os anos pedidos; sem ``ano_fim``, até o último publicado."""
-        return range(kwargs['ano_inicio'], (kwargs.get('ano_fim') or max(publicados)) + 1)
+        """Os anos pedidos, no máximo até o corrente; sem ``ano_fim``, até o último publicado."""
+        fim = min(kwargs.get('ano_fim') or max(publicados), date.today().year)
+        return range(kwargs['ano_inicio'], fim + 1)
 
     def _antes_de_guardar(self, path: str) -> None:
         """Refaz o CSV sem os documentos dos docentes, que assim não ficam no cache.
@@ -123,8 +126,13 @@ class ScraperCapesDocentes(ArquivosAnuaisScraper):
                 ficam = [i for i, nome in enumerate(nomes) if nome not in _DOCUMENTO]
                 escritor = csv.writer(saida, delimiter=";")
                 escritor.writerow([cabecalho[i] for i in ficam])
-                escritor.writerows([linha[i] for i in ficam] for linha in linhas if linha)
-        except (ValueError, IndexError, csv.Error) as erro:
+                for linha in linhas:
+                    # Um campo a mais ou a menos desloca os demais, e o documento cairia noutra coluna.
+                    if linha and len(linha) != len(cabecalho):
+                        raise ValueError(f"a linha {linhas.line_num} tem {len(linha)} campos, e não {len(cabecalho)}")
+                    if linha:
+                        escritor.writerow([linha[i] for i in ficam])
+        except (ValueError, csv.Error) as erro:
             raise ScraperError(
                 f"{self._metodo}: a CAPES devolveu um arquivo que não pôde ser lido como CSV "
                 f"({type(erro).__name__}: {erro})."
