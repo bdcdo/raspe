@@ -41,12 +41,6 @@ class _ComPessoa(InputBase):
     )
 
 
-class _ComGrupo(InputBase):
-    """O grupo de instituições; sem ele, todas."""
-
-    codigo_grupo: CodigoGrupo = Field(default="15", description=_DESCRICAO_GRUPO, examples=["01"])
-
-
 class InputBcbTarifas(_ComPessoa):
     """Parâmetros de ``ScraperBcbTarifas.raspar()``."""
 
@@ -61,13 +55,14 @@ class InputBcbTarifasValores(_ComPessoa):
     codigo_grupo: CodigoGrupo | list[CodigoGrupo] = campo_de_ids(_DESCRICAO_GRUPO, "01", obrigatorio=True)
 
 
-class InputBcbTarifasPorServico(_ComGrupo):
+class InputBcbTarifasPorServico(InputBase):
     """Parâmetros de ``ScraperBcbTarifasPorServico.raspar()``."""
 
     codigo_servico: CodigoServico | list[CodigoServico] = campo_de_ids(
         "Código do serviço (4 dígitos, com o zero à esquerda), de `bcb.tarifas_servicos()`.", "1101",
         obrigatorio=True,
     )
+    codigo_grupo: CodigoGrupo = Field(default="15", description=_DESCRICAO_GRUPO, examples=["01"])
 
 
 class InputBcbTarifasServicos(InputBase):

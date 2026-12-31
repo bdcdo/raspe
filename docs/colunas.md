@@ -211,9 +211,9 @@ Schema: `OutputBcbProcessosAutorizacao`.
 | `data_base` | texto | Último dia do mês, como a API o escreve (DD/MM/AAAA). | 30/06/2024 |
 | `numero_pe` | inteiro | Número do processo eletrônico. | 271208 |
 | `nome_interessado` | texto | Nome do interessado. | JA DIGITAL INSTITUICAO DE PAGAMENTOS S.A. |
-| `cnpj_interessado` | texto ou nulo | Raiz do CNPJ do interessado, com pontos; vazio ou nulo se não informado. | 36.656.138 |
-| `cpf_interessado` | texto ou nulo | CPF do interessado, com máscara; vazio se não informado. | 815.051.\*\*\*-\*\* |
-| `data_protocolo` | texto ou nulo | Dia do protocolo (DD/MM/AAAA); vazio na maior parte das listas recentes. | 20/06/2024 |
+| `cnpj_interessado` | texto ou nulo | Raiz do CNPJ do interessado, com pontos; nulo se não informado. | 36.656.138 |
+| `cpf_interessado` | texto ou nulo | CPF do interessado, com máscara; nulo se não informado. | 815.051.\*\*\*-\*\* |
+| `data_protocolo` | texto ou nulo | Dia do protocolo (DD/MM/AAAA); nulo na maior parte das listas recentes. | 20/06/2024 |
 | `segmento_pretendido` | texto ou nulo | Tipo de instituição pretendido. | Instituição de Pagamento |
 
 ## `bcb.processos_autorizacao_situacao()`

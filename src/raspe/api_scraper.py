@@ -475,6 +475,8 @@ class APIScraper(BaseScraper):
     api_raiz: ClassVar[str]
     rotas: ClassVar[dict[str | None, Rota]] = {}
     parametros_ecoados: ClassVar[tuple[str, ...]] = ()
+    #: Se a API escreve o número decimal como texto com vírgula (``"1.915,00"``). Fora daqui, ele é erro.
+    DECIMAL_COM_VIRGULA: ClassVar[bool] = False
     # Parâmetros que vão à API no formato de data da rota: o período e os campos Dia do schema de entrada.
     _campos_de_dia: ClassVar[frozenset[str]] = frozenset(FILTROS_DE_DATA)
     colunas_csv: ClassVar[Mapping[str, str]] = {}
@@ -1112,6 +1114,8 @@ class APIScraper(BaseScraper):
             return df
         for coluna, campo in self.schema_saida.model_fields.items():
             dtype = _dtype(campo.annotation)
+            if self.DECIMAL_COM_VIRGULA and dtype == "float64" and coluna in df.columns:
+                df[coluna] = _ponto_decimal(df[coluna])
             # A coluna Int64 ou boolean já passou pela conferência: :meth:`_parse_page` tipa cada página, e
             # :meth:`_coletar` tipa de novo só o que mudou ao juntar as páginas (as colunas de id). A float64
             # passa de novo: o pandas já a monta assim do JSON, que pode trazer Infinity.
@@ -1566,6 +1570,9 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
             tem de trazer todo campo que o schema declara sob o prefixo.
     """
 
+    # A API escreve assim os valores em reais no CSV e, em parte das rotas, também no JSON.
+    DECIMAL_COM_VIRGULA = True
+
     api_raiz = API_SENADO_ADM
     registros = ("data",)
     prefixo_do_item: ClassVar[str | None] = None
@@ -1656,17 +1663,6 @@ class SenadoAdmAPIScraper(SenadoAPIScraper):
                 status_code=status,
             )
         return super()._itens(corpo)
-
-    def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Põe os dtypes como :class:`APIScraper`, com o texto em vírgula decimal (``"1.915,00"``) lido como número.
-
-        A API escreve assim os valores em reais no CSV e, em parte das rotas, também no JSON.
-        """
-        campos = self.schema_saida.model_fields if self.schema_saida is not None else {}
-        for coluna, campo in campos.items():
-            if coluna in df.columns and _dtype(campo.annotation) == "float64":
-                df[coluna] = _ponto_decimal(df[coluna])
-        return super()._tipar(df)
 
 
 # Linha de conteúdo do iCal (RFC 5545, 3.1): nome, parâmetros (o valor entre aspas pode ter ``:``) e valor.

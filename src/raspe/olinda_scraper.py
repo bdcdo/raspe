@@ -28,8 +28,8 @@ Câmara e do Senado, cuja API pede um valor por consulta.
 import json
 import re
 import warnings
-from collections.abc import Collection
-from typing import Any, ClassVar
+from collections.abc import Collection, Mapping
+from typing import Any, ClassVar, Literal
 from urllib.parse import quote, urlencode
 
 import pandas as pd
@@ -88,6 +88,16 @@ class OlindaAPIScraper(APIScraper):
 
     CHAVE_DA_LISTA = 'value'
 
+    #: O que fazer com a resposta sem registros. ``aceita``: é a busca sem resultado, a única opção nas funções, que
+    #: não têm ``$filter``. ``recusa`` e ``avisa``: confirma a busca com filtro e, se a lista inteira vier vazia,
+    #: levanta erro ou, na lista que pode esvaziar de fato, só avisa. Em 2026-12-30, os quadros de inabilitados e de
+    #: proibidos responderam por instantes 200 com a lista vazia a filtros que acharam linhas logo depois.
+    LISTA_VAZIA: ClassVar[Literal["aceita", "avisa", "recusa"]] = "aceita"
+
+    #: Campo da API -> nome dele na coluna, onde o nome da API não serve: a sigla colada à palavra
+    #: (``CNPJInteressado``) ou a raiz do CNPJ, que cada serviço chama de um jeito e aqui é ``cnpj8``.
+    RENOMEADOS: ClassVar[Mapping[str, str]] = {}
+
     def __init_subclass__(cls, **kwargs: Any) -> None:
         """Monta ``api_raiz`` do serviço e da versão.
 
@@ -117,6 +127,24 @@ class OlindaAPIScraper(APIScraper):
     @property
     def query_page_name(self) -> str:
         return '$skip'
+
+    def _itens(self, corpo: Any) -> list[dict[str, Any]]:
+        """Os registros, com os nomes de :attr:`RENOMEADOS`, o texto vazio como nulo e o ``cnpj8`` em 8 dígitos.
+
+        Há serviço que manda a raiz do CNPJ como número, sem os zeros à esquerda.
+
+        Args:
+            corpo: Resposta decodificada.
+
+        Returns:
+            list[dict]: Um dicionário por registro.
+        """
+        itens = [{self.RENOMEADOS.get(campo, campo): None if valor == "" else valor for campo, valor in item.items()}
+                 for item in super()._itens(corpo)]
+        for item in itens:
+            if item.get('cnpj8') is not None:
+                item['cnpj8'] = str(item['cnpj8']).zfill(8)
+        return itens
 
     def _listas_numa_consulta(self, kwargs: dict[str, Any]) -> Collection[str]:
         """As listas dos filtros viram ``or`` no ``$filter``."""
@@ -246,23 +274,12 @@ class OlindaAPIScraper(APIScraper):
         self._ultimo_registro = itens[-1] if itens else None
         return len(itens) >= self.ITENS_POR_PAGINA
 
-
-class OlindaConfirmadoScraper(OlindaAPIScraper):
-    """Base das listas em que a resposta vazia precisa ser confirmada.
-
-    Em 2026-12-30, os quadros de inabilitados e de proibidos responderam por instantes 200 com a lista vazia a
-    filtros que acharam linhas logo depois. Sem a confirmação, a pessoa punida pareceria sem penalidade.
-    """
-
-    #: Se a lista inteira pode ficar vazia de fato: sai um aviso, e não um erro.
-    PODE_ESVAZIAR: ClassVar[bool] = False
-
     def _vazia(self, r: requests.Response) -> bool:
         """Diz se a resposta foi aceita e não traz registro nenhum."""
         return r.status_code < 400 and not self._itens(exigir_json(r, self.nome_buscador))
 
     def _request_with_retry(self, query: dict, max_retries: int | None = None) -> requests.Response:
-        """Pede como a base e confirma a resposta vazia.
+        """Pede como a base e confirma a resposta vazia, conforme :attr:`LISTA_VAZIA`.
 
         Com filtro, um pedido de uma linha diz se a lista tem dados, e a busca é refeita: só o segundo vazio vale.
 
@@ -274,13 +291,13 @@ class OlindaConfirmadoScraper(OlindaAPIScraper):
             requests.Response: A resposta, ou a da busca refeita.
 
         Raises:
-            APIError: Se a lista inteira vier vazia, salvo em :attr:`PODE_ESVAZIAR`.
+            APIError: Se a lista inteira vier vazia, com ``recusa``.
 
         Warns:
-            UserWarning: Se a lista inteira vier vazia, em :attr:`PODE_ESVAZIAR`.
+            UserWarning: Se a lista inteira vier vazia, com ``avisa``.
         """
         r = super()._request_with_retry(query, max_retries)
-        if not self._vazia(r):
+        if self.LISTA_VAZIA == "aceita" or not self._vazia(r):
             return r
         if '$filter' in query:
             lista = super()._request_with_retry({'$format': 'json', '$top': 1}, max_retries)
@@ -291,7 +308,7 @@ class OlindaConfirmadoScraper(OlindaAPIScraper):
             f"{self._metodo}: o Banco Central respondeu com a lista inteira vazia, e não dá para saber se a busca tem "
             "resultado. A base pode estar em atualização; tente de novo em alguns minutos."
         )
-        if not self.PODE_ESVAZIAR:
+        if self.LISTA_VAZIA == "recusa":
             raise APIError(motivo)
         warnings.warn(motivo, stacklevel=nivel_de_pilha_fora_do_pacote())
         return r

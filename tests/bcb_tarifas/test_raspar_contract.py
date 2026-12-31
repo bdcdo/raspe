@@ -7,7 +7,7 @@ import raspe
 from raspe import schemas
 from raspe.exceptions import APIError, ScraperError, ValidationError
 from raspe.utils import API_OLINDA
-from tests._helpers import registrar_api
+from tests._helpers import registrar_olinda
 
 INSTITUICAO = "Informes_ListaTarifasPorInstituicaoFinanceira/versao/v1/odata"
 POR_SERVICO = "Informes_ListaTarifaPorValores/versao/v1/odata"
@@ -19,11 +19,6 @@ RANKING = "RankingOuvidorias/versao/v1/odata"
 @pytest.fixture(autouse=True)
 def _sem_espera(mocker):
     mocker.patch("time.sleep")
-
-
-def registrar(rota: str, amostra: str, filtro: str | None = None) -> None:
-    """Registra uma resposta do Olinda, com a query exata: nenhuma destas tabelas é paginada."""
-    registrar_api(f"{API_OLINDA}/{rota}", amostra, **{"$format": "json"}, **({"$filter": filtro} if filtro else {}))
 
 
 def _tarifas(pessoa: str, cnpj8: str) -> str:
@@ -82,10 +77,10 @@ CENARIOS = [
 )
 def test_contrato(metodo, parametros, rota, filtro, cenario, linhas):
     """O endereço e a condição exatos num pedido só (três na ouvidoria não achada), e as colunas do schema."""
-    registrar(rota, f"bcb_{metodo}/{cenario}", filtro)
+    registrar_olinda(rota, f"bcb_{metodo}/{cenario}", filtro)
     confirma = metodo == "ouvidorias" and not linhas
     if confirma:
-        registrar_api(f"{API_OLINDA}/{rota}", "bcb_ouvidorias/typical", **{"$format": "json", "$top": "1"})
+        registrar_olinda(rota, "bcb_ouvidorias/typical", **{"$top": "1"})
     df = getattr(raspe.scraper("bcb"), metodo)(**parametros)
     saida = getattr(schemas, "OutputBcb" + "".join(parte.capitalize() for parte in metodo.split("_")))
     assert list(df.columns) == saida.colunas()
@@ -100,7 +95,7 @@ def test_contrato(metodo, parametros, rota, filtro, cenario, linhas):
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_sem_grupo_a_tarifa_do_servico_vem_de_todas_as_instituicoes_com_os_zeros_do_cnpj():
-    registrar(_por_servico("15", "1101"), "bcb_tarifas_por_servico/typical")
+    registrar_olinda(_por_servico("15", "1101"), "bcb_tarifas_por_servico/typical")
     df = raspe.scraper("bcb").tarifas_por_servico(codigo_servico="1101")
     assert df["cnpj8"].str.fullmatch(r"\d{8}").all()
     assert df.loc[0, ["codigo_grupo", "cnpj8"]].tolist() == ["15", "00556603"]
@@ -108,15 +103,15 @@ def test_sem_grupo_a_tarifa_do_servico_vem_de_todas_as_instituicoes_com_os_zeros
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_lista_de_instituicoes_vai_num_pedido_por_cnpj():
-    registrar(_tarifas("F", "00360305"), "bcb_tarifas/typical")
-    registrar(_tarifas("F", "99999999"), "bcb_tarifas/no_results")
+    registrar_olinda(_tarifas("F", "00360305"), "bcb_tarifas/typical")
+    registrar_olinda(_tarifas("F", "99999999"), "bcb_tarifas/no_results")
     df = raspe.scraper("bcb").tarifas(cnpj8=["00360305", "99999999"], pessoa="F")
     assert len(df) == 35
 
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_ranking_traz_notas_como_numero_e_o_conglomerado_sem_cnpj():
-    registrar(_ranking(2021, 4, "T"), "bcb_ouvidorias_ranking/typical")
+    registrar_olinda(_ranking(2021, 4, "T"), "bcb_ouvidorias_ranking/typical")
     df = raspe.scraper("bcb").ouvidorias_ranking(ano=2021, periodo=4)
     midway = df[df["cnpj8"] == "09464032"].iloc[0]
     assert midway[["tempo_medio_respostas", "nota_prazo", "nota_final"]].tolist() == [3.535135, 4.232432, 4.716216]
@@ -125,7 +120,7 @@ def test_ranking_traz_notas_como_numero_e_o_conglomerado_sem_cnpj():
 
 @responses.activate(assert_all_requests_are_fired=True)
 def test_media_que_o_banco_central_nao_calcula_vem_nula():
-    registrar(_valores("J", "02"), "bcb_tarifas_valores/single_page")
+    registrar_olinda(_valores("J", "02"), "bcb_tarifas_valores/single_page")
     df = raspe.scraper("bcb").tarifas_valores(codigo_grupo="02", pessoa="J").set_index("codigo_servico")
     assert df.loc["0102", "valor_minimo"] == 36.0
     assert df["valor_medio"].isna().sum() == 11
@@ -138,7 +133,7 @@ def test_media_que_o_banco_central_nao_calcula_vem_nula():
     ("tarifas_servicos", f"{POR_SERVICO}/ServicosBancarios", "bcb_tarifas_por_servico/no_results"),
 ])
 def test_lista_inteira_vazia_e_falha_do_servico(metodo, rota, amostra):
-    registrar(rota, amostra)
+    registrar_olinda(rota, amostra)
     with pytest.raises(APIError, match="lista inteira vazia"):
         getattr(raspe.scraper("bcb"), metodo)()
 

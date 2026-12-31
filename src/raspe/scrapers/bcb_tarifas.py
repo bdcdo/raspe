@@ -9,10 +9,8 @@ Exemplo:
 
 from typing import Any, ClassVar
 
-import pandas as pd
-
-from ..api_scraper import Rota, _ponto_decimal
-from ..olinda_scraper import OlindaAPIScraper, OlindaConfirmadoScraper
+from ..api_scraper import Rota
+from ..olinda_scraper import OlindaAPIScraper
 from ..schemas.bcb_tarifas import (
     InputBcbOuvidorias,
     InputBcbOuvidoriasRanking,
@@ -35,46 +33,19 @@ from ..schemas.bcb_tarifas import (
 )
 
 
-class _ScraperBcbTarifas(OlindaAPIScraper):
-    """Base das tabelas deste módulo: o texto vazio vira nulo, e os campos de :attr:`RENOMEADOS` trocam de nome."""
-
-    versao: ClassVar[str] = "v1"
-
-    #: Campo da API -> nome no schema. Cada serviço dá um nome à raiz do CNPJ, que sai como ``cnpj8``, o nome das
-    #: tabelas de juros.
-    RENOMEADOS: ClassVar[dict[str, str]] = {}
-
-    def _itens(self, corpo: Any) -> list[dict[str, Any]]:
-        """Os registros, com os nomes do schema e o ``cnpj8`` em 8 dígitos.
-
-        O serviço das tarifas por serviço manda o CNPJ como número, sem os zeros à esquerda.
-
-        Args:
-            corpo: Resposta decodificada.
-
-        Returns:
-            list[dict]: Um dicionário por registro.
-        """
-        itens = [{self.RENOMEADOS.get(campo, campo): None if valor == "" else valor for campo, valor in item.items()}
-                 for item in super()._itens(corpo)]
-        for item in itens:
-            if item.get('cnpj8') is not None:
-                item['cnpj8'] = str(item['cnpj8']).zfill(8)
-        return itens
-
-
-class ScraperBcbTarifas(_ScraperBcbTarifas):
+class ScraperBcbTarifas(OlindaAPIScraper):
     """Tarifas de uma instituição (``/ListaTarifasPorInstituicaoFinanceira``)."""
 
     nome = "BCB_TARIFAS"
     servico: ClassVar[str] = "Informes_ListaTarifasPorInstituicaoFinanceira"
+    versao: ClassVar[str] = "v1"
     schema_entrada = InputBcbTarifas
     schema_saida = OutputBcbTarifas
     rotas = {'cnpj8': Rota("/ListaTarifasPorInstituicaoFinanceira(PessoaFisicaOuJuridica='{pessoa}',CNPJ='{id}')")}
     parametros_ecoados = ('pessoa',)
 
 
-class ScraperBcbTarifasGrupos(_ScraperBcbTarifas, OlindaConfirmadoScraper):
+class ScraperBcbTarifasGrupos(OlindaAPIScraper):
     """Grupos de instituições das tabelas de tarifas (``/GruposConsolidados``).
 
     Os três serviços de tarifas publicam a mesma lista de 15 grupos (conferido em 2026-12-31).
@@ -82,37 +53,43 @@ class ScraperBcbTarifasGrupos(_ScraperBcbTarifas, OlindaConfirmadoScraper):
 
     nome = "BCB_TARIFAS_GRUPOS"
     servico: ClassVar[str] = "Informes_ListaTarifasPorInstituicaoFinanceira"
+    versao: ClassVar[str] = "v1"
+    LISTA_VAZIA = "recusa"
     schema_entrada = InputBcbTarifasGrupos
     schema_saida = OutputBcbTarifasGrupos
     rotas = {None: Rota("/GruposConsolidados")}
 
 
-class ScraperBcbTarifasGruposInstituicoes(_ScraperBcbTarifas):
+class ScraperBcbTarifasGruposInstituicoes(OlindaAPIScraper):
     """Instituições de um grupo (``/ListaInstituicoesDeGrupoConsolidado``)."""
 
     nome = "BCB_TARIFAS_GRUPOS_INSTITUICOES"
     servico: ClassVar[str] = "Informes_ListaTarifasPorInstituicaoFinanceira"
+    versao: ClassVar[str] = "v1"
     schema_entrada = InputBcbTarifasGruposInstituicoes
     schema_saida = OutputBcbTarifasGruposInstituicoes
     rotas = {'codigo_grupo': Rota("/ListaInstituicoesDeGrupoConsolidado(CodigoGrupoConsolidado='{id}')")}
     RENOMEADOS = {'Cnpj': 'cnpj8'}
 
 
-class ScraperBcbTarifasServicos(_ScraperBcbTarifas, OlindaConfirmadoScraper):
+class ScraperBcbTarifasServicos(OlindaAPIScraper):
     """Serviços bancários com tarifa (``/ServicosBancarios``)."""
 
     nome = "BCB_TARIFAS_SERVICOS"
     servico: ClassVar[str] = "Informes_ListaTarifaPorValores"
+    versao: ClassVar[str] = "v1"
+    LISTA_VAZIA = "recusa"
     schema_entrada = InputBcbTarifasServicos
     schema_saida = OutputBcbTarifasServicos
     rotas = {None: Rota("/ServicosBancarios")}
 
 
-class ScraperBcbTarifasPorServico(_ScraperBcbTarifas):
+class ScraperBcbTarifasPorServico(OlindaAPIScraper):
     """Tarifa de um serviço em cada instituição (``/ListaTarifasPorValores``)."""
 
     nome = "BCB_TARIFAS_POR_SERVICO"
     servico: ClassVar[str] = "Informes_ListaTarifaPorValores"
+    versao: ClassVar[str] = "v1"
     schema_entrada = InputBcbTarifasPorServico
     schema_saida = OutputBcbTarifasPorServico
     rotas = {'codigo_servico': Rota(
@@ -122,7 +99,7 @@ class ScraperBcbTarifasPorServico(_ScraperBcbTarifas):
     RENOMEADOS = {'Cnpj': 'cnpj8'}
 
 
-class ScraperBcbTarifasValores(_ScraperBcbTarifas):
+class ScraperBcbTarifasValores(OlindaAPIScraper):
     """Menor, maior e média das tarifas de cada serviço num grupo (``/ListaValoresServicoBancario``).
 
     A média do serviço 1101 nos bancos privados (3135,93) é a soma das tarifas de ``bcb.tarifas_por_servico()``
@@ -131,6 +108,7 @@ class ScraperBcbTarifasValores(_ScraperBcbTarifas):
 
     nome = "BCB_TARIFAS_VALORES"
     servico: ClassVar[str] = "Informes_ListaValoresDeServicoBancario"
+    versao: ClassVar[str] = "v1"
     schema_entrada = InputBcbTarifasValores
     schema_saida = OutputBcbTarifasValores
     rotas = {'codigo_grupo': Rota(
@@ -151,39 +129,39 @@ class ScraperBcbTarifasValores(_ScraperBcbTarifas):
         return itens
 
 
-class ScraperBcbOuvidorias(_ScraperBcbTarifas, OlindaConfirmadoScraper):
+class ScraperBcbOuvidorias(OlindaAPIScraper):
     """Ouvidoria de cada instituição (``/Ouvidorias``)."""
 
     nome = "BCB_OUVIDORIAS"
     servico: ClassVar[str] = "Informes_Ouvidorias"
+    versao: ClassVar[str] = "v1"
+    LISTA_VAZIA = "recusa"
     schema_entrada = InputBcbOuvidorias
     schema_saida = OutputBcbOuvidorias
     rotas = {None: Rota("/Ouvidorias", filtros={'cnpj8': "CNPJ eq {}", 'nome': "contains(toupper(Nome),{})"})}
     RENOMEADOS = {'CNPJ': 'cnpj8', 'WebSite': 'website'}
 
 
-class ScraperBcbOuvidoriasRanking(_ScraperBcbTarifas):
+class ScraperBcbOuvidoriasRanking(OlindaAPIScraper):
     """Ranking das ouvidorias num período (``/Relatorios``), publicado de 2017 a 2021."""
 
     nome = "BCB_OUVIDORIAS_RANKING"
     servico: ClassVar[str] = "RankingOuvidorias"
+    versao: ClassVar[str] = "v1"
     schema_entrada = InputBcbOuvidoriasRanking
     schema_saida = OutputBcbOuvidoriasRanking
     rotas = {None: Rota("/Relatorios(Ano={ano},Periodo={periodo},TipoPeriodo='{tipo_periodo}')")}
     RENOMEADOS = {'CnpjIf': 'cnpj8'}
-
-    def _tipar(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Põe os dtypes como a base, com o tempo e as notas, que vêm em texto com vírgula, como número."""
-        for coluna in ('tempo_medio_respostas', 'nota_prazo', 'nota_qualidade', 'nota_final'):
-            df[coluna] = _ponto_decimal(df[coluna])
-        return super()._tipar(df)
+    DECIMAL_COM_VIRGULA = True  # o tempo médio e as notas
 
 
-class ScraperBcbOuvidoriasRankingPeriodos(_ScraperBcbTarifas, OlindaConfirmadoScraper):
+class ScraperBcbOuvidoriasRankingPeriodos(OlindaAPIScraper):
     """Períodos com ranking das ouvidorias (``/Periodos``)."""
 
     nome = "BCB_OUVIDORIAS_RANKING_PERIODOS"
     servico: ClassVar[str] = "RankingOuvidorias"
+    versao: ClassVar[str] = "v1"
+    LISTA_VAZIA = "recusa"
     schema_entrada = InputBcbOuvidoriasRankingPeriodos
     schema_saida = OutputBcbOuvidoriasRankingPeriodos
     rotas = {None: Rota("/Periodos")}

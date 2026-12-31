@@ -23,7 +23,7 @@ from responses import matchers
 from raspe.api_scraper import APIScraper
 from raspe.playwright_scraper import PlaywrightScraper
 from raspe.schemas.documentacao import descobrir_raspadores
-from raspe.utils import ARQUIVOS_CAMARA
+from raspe.utils import API_OLINDA, ARQUIVOS_CAMARA
 
 P = TypeVar("P", bound=PlaywrightScraper)
 
@@ -131,6 +131,19 @@ def registrar_api(url: str, amostra: str, **params: str) -> None:
         **params: A query, que tem de ser exatamente esta.
     """
     _registrar_amostra(url, f"{amostra}.json", "application/json", params)
+
+
+def registrar_olinda(rota: str, amostra: str, filtro: str | None = None, **extra: str) -> None:
+    """Registra uma resposta do Olinda, do Banco Central, numa tabela sem paginação, com a query exata.
+
+    Args:
+        rota: Do serviço em diante (``SGM/versao/v1/odata/ObterMultas``).
+        amostra: Como em :func:`registrar_api`.
+        filtro: A condição do ``$filter``.
+        **extra: O resto da query, como o ``$top=1`` do pedido que confirma a busca vazia.
+    """
+    query = {"$format": "json", **extra} | ({"$filter": filtro} if filtro else {})
+    registrar_api(f"{API_OLINDA}/{rota}", amostra, **query)
 
 
 def registrar_csv_api(

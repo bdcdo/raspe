@@ -10,7 +10,7 @@ Exemplo:
 from typing import Any, ClassVar
 
 from ..api_scraper import Rota
-from ..olinda_scraper import OlindaAPIScraper, OlindaConfirmadoScraper
+from ..olinda_scraper import OlindaAPIScraper
 from ..schemas.bcb_supervisao import (
     InputBcbInabilitados,
     InputBcbMultas,
@@ -31,7 +31,7 @@ from ..schemas.bcb_supervisao import (
 _NOME_E_PROCESSO = {'nome': "contains(toupper(Nome),{})", 'pas': "PAS eq {}"}
 
 
-class ScraperBcbPenalidades(OlindaConfirmadoScraper):
+class ScraperBcbPenalidades(OlindaAPIScraper):
     """Penalidades dos processos sancionadores desde 2013 (``/QuadroGeralProcessoAdministrativoSancionador``).
 
     Visto ao vivo em 2026-12-30:
@@ -45,6 +45,7 @@ class ScraperBcbPenalidades(OlindaConfirmadoScraper):
     nome = "BCB_PENALIDADES"
     servico: ClassVar[str] = "Gepad_QuadroPenalidades"
     versao: ClassVar[str] = "v1"
+    LISTA_VAZIA = "recusa"
     schema_entrada = InputBcbPenalidades
     schema_saida = OutputBcbPenalidades
     rotas = {None: Rota(
@@ -58,11 +59,12 @@ class ScraperBcbPenalidades(OlindaConfirmadoScraper):
     )}
 
 
-class _ScraperBcbQuadrosGerais(OlindaConfirmadoScraper):
+class _ScraperBcbQuadrosGerais(OlindaAPIScraper):
     """Base dos quadros de quem cumpre penalidade."""
 
     servico: ClassVar[str] = "Gepad_QuadrosGeraisInternet"
     versao: ClassVar[str] = "v1"
+    LISTA_VAZIA = "recusa"
 
 
 class ScraperBcbInabilitados(_ScraperBcbQuadrosGerais):
@@ -81,7 +83,7 @@ class ScraperBcbProibidos(_ScraperBcbQuadrosGerais):
     """
 
     nome = "BCB_PROIBIDOS"
-    PODE_ESVAZIAR = True
+    LISTA_VAZIA = "avisa"
     schema_entrada = InputBcbProibidos
     schema_saida = OutputBcbProibidos
     rotas = {None: Rota("/QuadroGeralProibidos", filtros={'cpf_cnpj': "CPF_CNPJ eq {}", **_NOME_E_PROCESSO})}
@@ -98,12 +100,13 @@ class ScraperBcbMultas(OlindaAPIScraper):
     rotas = {None: Rota("/ObterMultas", filtros={'ano': "anoMulta eq {}"})}
 
 
-class ScraperBcbRegimesResolucao(OlindaConfirmadoScraper):
+class ScraperBcbRegimesResolucao(OlindaAPIScraper):
     """Instituições em regime de resolução (``/Regimes``): só os regimes em curso, sem histórico."""
 
     nome = "BCB_REGIMES_RESOLUCAO"
     servico: ClassVar[str] = "regimes_especiais"
     versao: ClassVar[str] = "v1"
+    LISTA_VAZIA = "recusa"
     schema_entrada = InputBcbRegimesResolucao
     schema_saida = OutputBcbRegimesResolucao
     rotas = {None: Rota("/Regimes")}
@@ -123,23 +126,14 @@ class ScraperBcbProcessosAutorizacao(_ScraperBcbAutorizacao):
     schema_entrada = InputBcbProcessosAutorizacao
     schema_saida = OutputBcbProcessosAutorizacao
     rotas = {'mes': Rota("/ProcessosAutorizacaoFuncionamentoEmAberto(dataBase='{id}')")}
+    RENOMEADOS = {'CNPJInteressado': 'CNPJ_Interessado', 'CPFInteressado': 'CPF_Interessado'}
 
     def _itens(self, corpo: Any) -> list[dict[str, Any]]:
-        """Separa a sigla da palavra em ``CNPJInteressado`` e ``CPFInteressado``, que a base juntaria numa só.
-
-        O ``###########`` que a API manda no lugar de parte dos CNPJs vira nulo.
-
-        Args:
-            corpo: Resposta decodificada.
-
-        Returns:
-            list[dict]: Os registros, com ``CNPJ_Interessado`` e ``CPF_Interessado``.
-        """
+        """Os registros, com nulo no lugar do ``###########`` que a API manda em parte dos CNPJs."""
         itens = super()._itens(corpo)
         for item in itens:
-            cnpj = item.get('CNPJInteressado')
-            item['CNPJ_Interessado'] = None if cnpj and not cnpj.strip("#") else cnpj
-            item['CPF_Interessado'] = item.get('CPFInteressado')
+            if not (item.get('CNPJ_Interessado') or "").strip("#"):
+                item['CNPJ_Interessado'] = None
         return itens
 
 
