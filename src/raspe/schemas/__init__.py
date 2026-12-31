@@ -7,6 +7,7 @@ devolve. Cada raspador aponta para os seus nos atributos de classe
 schemas de saída por :mod:`raspe.schemas.documentacao`.
 """
 
+from .anatel import InputAnatel, InputAnatelNormasTextos, OutputAnatel, OutputAnatelNormasTextos
 from .ans_nip import InputANSNip, OutputANSNip
 from .base import (
     AnoMixin,
@@ -16,6 +17,7 @@ from .base import (
     OutputRaiz,
     PaginasMixin,
     PesquisaComOperadoresMixin,
+    PesquisaLocalMixin,
     PesquisaNavegadorMixin,
     PesquisaObrigatoriaMixin,
     PesquisaOpcionalMixin,
@@ -423,6 +425,8 @@ from .senado_votacoes import (
 __all__ = [
     "AnoMixin",
     "InputANSNip",
+    "InputAnatel",
+    "InputAnatelNormasTextos",
     "InputBDTD",
     "InputCGU",
     "InputBase",
@@ -568,6 +572,8 @@ __all__ = [
     "InputSenadoVotacoesComissao",
     "IntervaloDatasMixin",
     "OutputANSNip",
+    "OutputAnatel",
+    "OutputAnatelNormasTextos",
     "OutputBDTD",
     "OutputCGUPedidos",
     "OutputCGURecursos",
@@ -791,6 +797,7 @@ __all__ = [
     "OutputSenadoVotacoesComissao",
     "PaginasMixin",
     "PesquisaComOperadoresMixin",
+    "PesquisaLocalMixin",
     "PesquisaNavegadorMixin",
     "PesquisaObrigatoriaMixin",
     "PesquisaOpcionalMixin",

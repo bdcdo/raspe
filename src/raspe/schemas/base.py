@@ -16,6 +16,7 @@ reprova schema concreto que declare um desses nomes com outro tipo.
 """
 
 import difflib
+import re
 import types
 import unicodedata
 import warnings
@@ -31,7 +32,7 @@ from pydantic import field_validator, model_validator
 from pydantic_core import ErrorDetails, PydanticUndefined
 
 from raspe.exceptions import ValidationError
-from raspe.utils import ler_busca, ler_dia, nivel_de_pilha_fora_do_pacote
+from raspe.utils import avaliar_busca, ler_busca, ler_dia, nivel_de_pilha_fora_do_pacote
 
 # Filtro de texto sem os espaços das pontas: em branco, vale como ausente. Um autor em branco
 # dá erro 500 na API da Câmara.
@@ -310,6 +311,24 @@ class PesquisaComOperadoresMixin(PesquisaOpcionalMixin):
     def _conferir_termo(cls, termo: str) -> None:
         """Levanta ``ValueError`` se o portal não entende o termo; o schema da fonte acrescenta as regras dela."""
         ler_busca(termo)
+
+
+class PesquisaLocalMixin(PesquisaComOperadoresMixin):
+    """``pesquisa`` das fontes que entregam tudo e em que o raspe filtra, com ``avaliar_busca``."""
+
+    @classmethod
+    def _conferir_termo(cls, termo: str) -> None:
+        """Recusa também o termo sem letra nem número, que casaria com qualquer registro."""
+
+        def conferir(pedaco: str) -> bool:
+            if not re.search(r"[^\W_]", pedaco):
+                raise ValueError(f"o termo {pedaco!r} da busca {termo!r} não tem letra nem número.")
+            return True
+
+        avaliar_busca(termo, conferir)
+        # Os sinais soltos ("-") não são termos: uma busca só com eles traria tudo.
+        if termo.strip() and not ler_busca(termo):
+            conferir(termo)
 
 
 class PesquisaNavegadorMixin(InputBase):

@@ -4,6 +4,41 @@
 
 Cada seção é um método do objeto que `raspe.scraper()` devolve: `camara.votos()` é o método `votos` de `raspe.scraper("camara")`. Ele devolve um `pandas.DataFrame` com exatamente estas colunas, nesta ordem, inclusive quando a busca não tem resultado. A coluna `termo_busca` repete o termo pesquisado, o que permite empilhar buscas diferentes num mesmo DataFrame. Nas tabelas das APIs de Dados Abertos sem busca por termo, quem faz esse papel são as colunas de id (`id_votacao`, `id_proposicao`...), com o id pedido. Toda quebra de linha dos textos sai como `\n`, também onde a fonte manda `\r\n` ou `\r`. Os exemplos saem das amostras usadas nos testes do pacote.
 
+## `anatel.normas()`
+
+Schema: `OutputAnatel`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `id` | inteiro | Identificador da resolução no portal. | 1371 |
+| `tipo` | texto | `Resolução` ou `Resolução Conjunta` (com a Aneel e a ANP), que tem numeração própria. | Resolução |
+| `numero` | inteiro | Número da resolução. | 717 |
+| `ano` | inteiro ou nulo | Ano da resolução. | 2019 |
+| `data` | texto ou nulo | Data da resolução, em YYYY-MM-DD. | 2019-12-23 |
+| `titulo` | texto | Título, com o número e a data; nas revogadas, termina com `(REVOGADA)`. | Resolução Anatel nº 717, de 23 de dezembro de 2019 |
+| `descricao` | texto ou nulo | Ementa. | Aprova o Regulamento de Qualidade dos Serviços de Telecomunicações - RQUAL. |
+| `situacao` | texto | `Vigente` ou `Revogada`. A Anatel não marca aqui a resolução alterada: ver `alterada_por` em `anatel.normas_textos()`. | Vigente |
+| `revogada_por` | inteiro ou nulo | Número da resolução que a revogou (o da série das conjuntas, se for uma delas). | 612 |
+| `data_revogacao` | texto ou nulo | Data da revogação informada pela Anatel, em YYYY-MM-DD. | 2013-05-02 |
+| `tema` | texto ou nulo | Tema, na classificação da Anatel. | Gestão Interna |
+| `palavras_chave` | texto ou nulo | Palavras-chave da Anatel, separadas por vírgula. | Aprovação, Regimento interno, Agência Nacional de Telecomunicações (Anatel), GestaoInterna, ResolucaoRevogada |
+| `data_publicacao` | texto ou nulo | Data de publicação no portal, em YYYY-MM-DD; nem sempre é a do Diário Oficial. | 2019-12-23 |
+| `url` | texto ou nulo | Endereço do texto no portal. | https://informacoes.anatel.gov.br/legislacao/resolucoes/2019/1371-resolucao-717 |
+| `termo_busca` | texto | Termo de busca que gerou a linha: o valor de `pesquisa` ou, numa busca com lista, o item da lista. | natjus |
+
+## `anatel.normas_textos()`
+
+Schema: `OutputAnatelNormasTextos`.
+
+| Coluna | Tipo | Descrição | Exemplo |
+| --- | --- | --- | --- |
+| `url` | texto | Endereço pedido. | https://informacoes.anatel.gov.br/legislacao/resolucoes/2017/943-resolucao-682 |
+| `titulo` | texto ou nulo | Título da página; nulo, como as demais colunas, se o portal não tem a página. | Resolução nº 682, de 31 de agosto de 2017 |
+| `data_atualizacao` | texto ou nulo | Dia da última atualização da página, em YYYY-MM-DD. | 2026-06-18 |
+| `alterada_por` | lista de textos ou nulo | Resoluções que mudaram algum dispositivo desta, como `número/ano`, lidas das notas do texto, como `(Redação dada pela Resolução nº 718, de 07 de fevereiro de 2020)`. Inclui as que só revogaram parte dela. As conjuntas e as internas saem como `Conjunta 2/2001` e `Interna 300/2024`. Lista vazia se o texto não traz nenhuma nota. | ['779/2025', '771/2024'] |
+| `texto` | texto ou nulo | Texto como o portal o mostra, com ementa, notas e anexos, uma linha por parágrafo ou por linha de tabela, com as células separadas por `\|`. Inclui os trechos riscados: dispositivos revogados e redações anteriores. | Aprova o Regulamento do Processo Eletrônico na Anatel. |
+| `texto_sem_riscados` | texto ou nulo | O mesmo texto sem os trechos que o portal mostra riscados. Na resolução vigente, é a redação em vigor; na revogada, costuma sobrar só a ementa e as notas. | Aprova o Regulamento do Processo Eletrônico na Anatel. |
+
 ## `ans.nip()`
 
 Schema: `OutputANSNip`.

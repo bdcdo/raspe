@@ -9,6 +9,7 @@ Os raspadores baseados em Playwright podem ser importados sem o extra
 efetivamente aberto.
 """
 
+from .anatel import ScraperAnatel, ScraperAnatelNormasTextos
 from .ans import ScraperANS
 from .ans_nip import ScraperANSNip
 from .anvisa import ScraperANVISA
@@ -460,6 +461,8 @@ __all__ = [
     # Raspadores Playwright
     "ScraperANS",
     "ScraperANSNip",
+    "ScraperAnatel",
+    "ScraperAnatelNormasTextos",
     "ScraperCGUPedidos",
     "ScraperCGURecursos",
     "ScraperCGUPedidosTextos",

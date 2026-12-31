@@ -62,6 +62,10 @@ e o projeto adota [Versionamento Semântico](https://semver.org/lang/pt-BR/).
   `inpi.patentes_prioridades()`, `inpi.marcas_depositantes()`, `inpi.marcas_despachos()` e `inpi.marcas_classes()`. Só a
   tabela pedida é baixada, uma vez por versão da base. O CPF mascarado é retirado antes de a tabela entrar no cache
   (#202).
+- Adicionado `anatel.normas()`, com as resoluções da Anatel e a situação de cada uma (vigente ou revogada, por qual
+  resolução e quando), do índice que a agência publica nos dados abertos, com busca por palavra, número, ano, situação e
+  tema, e `anatel.normas_textos()`, com o texto de cada resolução, com e sem os trechos riscados, e as resoluções que a
+  alteraram. O endereço do índice veio do `worldwidelaw/legal-sources` (#200).
 - Adicionada a exceção `raspe.CaptchaError`, levantada quando o portal pede captcha (hoje, em
   `receita.decisoes_drj()`). Ela não herda de `RateLimitError`, porque o captcha não passa com espera; a busca com
   vários termos para nela, e o que já foi coletado volta com aviso.
